@@ -30,3 +30,21 @@ describe("apps-script-code.gs", () => {
     expect(g.post(JSON.stringify({ c: "우리반", id: "../x", d: { n: "a" } }))).toEqual({ error: "id" });
   });
 });
+
+describe("apps-script-code.gs 3·4단계 필드", () => {
+  it("형식별 정답률·티켓·스티커·출석·오늘의 목표를 지키고 이상한 값은 버려요", () => {
+    const g = makeGas("우리반");
+    g.post(JSON.stringify({ c: "우리반", id: "pq1", d: {
+      n: "서윤", ts: 1,
+      fq: { match: [3, 4], trace: [1, "x"], evil: [9, 9] }, tk: 500, stk: ["k1", "xg", "<b>", "toolongid"],
+      att: ["2026-12-14", "2026-12-15", "bad", "2026-12-15", "<x>"], dg: 2, gk: 1, eq: { ht: "t_santa", ot: "o_hanbok" }, own: ["t_santa", "o_hanbok"]
+    } }));
+    const p = g.get("우리반").players.pq1;
+    expect(p.fq).toEqual({ match: [3, 4], trace: [1, 0] });
+    expect(p.tk).toBe(99);
+    expect(p.stk).toEqual(["k1", "xg"]);
+    expect(p.att).toEqual(["2026-12-14", "2026-12-15"]);
+    expect(p.dg).toBe(2); expect(p.gk).toBe(1);
+    expect(p.eq).toEqual({ ht: "t_santa", ot: "o_hanbok" });
+  });
+});

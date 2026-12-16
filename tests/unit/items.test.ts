@@ -1,0 +1,62 @@
+import { describe, expect, test } from "vitest";
+import { CATS, conflicts, equip, IT, ITEMS, SETS, tierOf, wornSets } from "../../src/data/items";
+import { PETS, sceneBody } from "../../src/art/extras";
+import { blank, lookOf, lookWith } from "../../src/game/player";
+import { av } from "../../src/art/avatar";
+
+describe("아이템", () => {
+  test("모든 아이템은 꾸미기 분류 중 하나에 들어 있고 id가 겹치지 않아요", () => {
+    const slots = new Set(CATS.flatMap((c) => c[1]));
+    expect(ITEMS.filter((i) => !slots.has(i.slot)).map((i) => i.id)).toEqual([]);
+    expect(new Set(ITEMS.map((i) => i.id)).size).toBe(ITEMS.length);
+  });
+  test("예전 아이템 id 72개가 모두 그대로 있어요(기존 기록 호환)", () => {
+    const old = ["h_short", "h_bob", "h_long", "h_pig", "h_bun", "h_pony", "h_curly", "h_spike", "c_black", "c_brown", "c_pink", "c_blue", "c_gold", "c_purple", "c_red", "c_mint", "o_tee", "o_dino", "o_car", "o_robot", "o_ball", "o_sport", "o_hood", "o_rain", "o_bear", "o_dress", "o_heart", "o_flower", "o_gown", "o_ice", "o_star", "m_blush", "m_lip", "m_shadow", "m_shpink", "m_shblue", "m_glitter", "t_cap", "t_magic", "t_straw", "t_grad", "p_ribbon", "p_flower", "p_star", "p_heart", "p_bfly", "p_berry", "p_rainbow", "a_glass", "a_sun", "a_heart", "a_crown", "b_pack", "b_bag", "s_white", "s_red", "s_blue", "s_pink", "s_boot", "k_red", "k_blue", "k_purple", "d_bear", "d_bunny", "d_uni", "d_robot", "d_dino", "d_car", "d_fairy", "d_princess", "d_cat", "d_rocket"];
+    expect(old.filter((id) => !IT[id])).toEqual([]);
+    expect(ITEMS.length).toBe(102);
+    expect(ITEMS.filter((i) => i.ss).length).toBe(7);
+  });
+  test("세트 아이템은 모두 있는 아이템이고, 세트를 다 입으면 세트로 인식돼요", () => {
+    for (const s of SETS) {
+      for (const id of s.items) expect(IT[id], `${s.name}: ${id}`).toBeTruthy();
+      const eq: Record<string, string> = {};
+      for (const id of s.items) equip(eq, IT[id]);
+      expect(wornSets(eq).map((x) => x.id)).toContain(s.id);
+    }
+  });
+  test("펫·배경 그림이 모두 있어요", () => {
+    for (const i of ITEMS.filter((x) => x.slot === "pe")) expect(PETS[i.v], i.id).toBeTruthy();
+    for (const i of ITEMS.filter((x) => x.slot === "sc")) expect(sceneBody(i.v), i.id).not.toBe("");
+  });
+  test("등급: 가격에 따라 기본·특별·전설", () => {
+    expect(tierOf(IT.h_short)).toBe(1);
+    expect(tierOf(IT.o_hood)).toBe(2);
+    expect(tierOf(IT.o_gown)).toBe(3);
+  });
+  test("왕관과 머리를 누르는 모자는 같이 쓰지 않아요(머리띠는 괜찮아요)", () => {
+    const eq: Record<string, string> = { cr: "a_crown" };
+    equip(eq, IT.t_cap);
+    expect(eq).toEqual({ ht: "t_cap" });
+    equip(eq, IT.a_crown);
+    expect(eq).toEqual({ cr: "a_crown" });
+    equip(eq, IT.t_bunny);
+    expect(eq).toEqual({ cr: "a_crown", ht: "t_bunny" });
+    expect(conflicts(IT.a_crown, { ht: "t_bunny" })).toEqual([]);
+  });
+  test("미리 입어 보기는 같이 못 쓰는 것을 벗기고 보여 줘요", () => {
+    const p = { ...blank("x"), n: "테스트", g: "f" as const, own: ["t_helmet", "a_crown"], eq: { ht: "t_helmet" } };
+    expect(lookOf(p, "a_crown").ht).toBeUndefined();
+    expect(lookOf(p, "a_crown").cr).toBe(1);
+    expect(lookWith(p, []).ht).toBe("helmet");
+    expect(p.eq).toEqual({ ht: "t_helmet" }); // 원래 기록은 그대로
+  });
+  test("모든 아이템을 남/여 캐릭터에 입혀도 그림이 만들어져요", () => {
+    for (const g of ["m", "f"] as const) for (const i of ITEMS) {
+      const p = { ...blank("x"), n: "테스트", g, own: [i.id], eq: { [i.slot]: i.id } };
+      const s = av(lookOf(p));
+      expect(s.startsWith("<svg"), i.id).toBe(true);
+      expect(s).not.toContain("undefined");
+      expect(s).not.toContain("NaN");
+    }
+  });
+});
