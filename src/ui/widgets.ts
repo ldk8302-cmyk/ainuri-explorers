@@ -1,0 +1,281 @@
+/**
+ * 학습지형 문제 화면과 동작
+ * - 모든 끌기(드래그)는 “눌러서 고르고 → 눌러서 놓기”로도 똑같이 할 수 있어요.
+ * - ixAct 결과: "ok" 한 칸 맞힘 · "bad" 틀림 · "done" 다 풀었어요 · "" 고르기만
+ */
+import type { Stage } from "../game/stage";
+import { GLYPH, scoreTrace, type Pt } from "../data/strokes";
+
+type Res = "ok" | "bad" | "done" | "";
+const PAIR = ["#ff6fa5", "#4cc9f0", "#52b788", "#ff9f1c", "#9b6bff"];
+
+// ── 화면 ──
+export function ixHtml(S: Stage): string {
+  const q = S.q!, x = q.x, I = S.ix, solved = I.solved;
+  const shake = (k: string) => (I.badK === k ? " shake" : "");
+  switch (q.f) {
+    case "trace": return tracePad(x.g, I.ink, solved, S.w);
+    case "match": {
+      const L = x.L as string[], Rr = x.R as string[];
+      const rOf: Record<number, number> = {};
+      for (const i in I.put) rOf[I.put[i]] = +i;
+      const colL = L.map((h, i) => {
+        const k = I.got.indexOf(i);
+        return `<button class="mc${k >= 0 ? " done" : ""}${I.sel === "L:" + i ? " sel" : ""}${shake("L:" + i)}" ${k >= 0 ? `style="--pc:${PAIR[k % 5]}"` : ""} data-act="ix" data-arg="L:${i}" data-drag="L:${i}" data-drop="L:${i}" data-side="L" data-i="${i}">${h}<span class="dot"></span></button>`;
+      }).join("");
+      const colR = Rr.map((h, j) => {
+        const i = rOf[j], k = i === undefined ? -1 : I.got.indexOf(i);
+        return `<button class="mc${k >= 0 ? " done" : ""}${I.sel === "R:" + j ? " sel" : ""}${shake("R:" + j)}" ${k >= 0 ? `style="--pc:${PAIR[k % 5]}"` : ""} data-act="ix" data-arg="R:${j}" data-drag="R:${j}" data-drop="R:${j}" data-side="R" data-i="${j}"${k >= 0 ? ` data-pair="${i}"` : ""}><span class="dot"></span>${h}</button>`;
+      }).join("");
+      return `<div class="mwrap"><svg class="mlines" aria-hidden="true"></svg><div class="mcol cl">${colL}</div><div class="mcol cr">${colR}</div></div><p class="ixhint">${solved ? "" : "👆 왼쪽 카드를 누르고 짝이 되는 오른쪽 카드를 눌러요 (끌어서 이어도 돼요)"}</p>`;
+    }
+    case "order": case "tiles": {
+      const slotsA = x.slots as (string | null)[], pool = x.pool as string[];
+      let b = 0;
+      const row = slotsA.map((v) => {
+        if (v !== null) return `<span class="slot fixed">${v}</span>`;
+        const k = I.fill[b++];
+        return k === undefined ? `<span class="slot empty${b - 1 === I.fill.length ? " next" : ""}" data-drop="slot">${b}</span>` : `<span class="slot filled">${pool[k]}</span>`;
+      }).join("");
+      const tiles = pool.map((t, k) => I.fill.includes(k) ? `<span class="tile used"></span>` : `<button class="tile${shake("t:" + k)}" data-act="ix" data-arg="t:${k}" data-drag="t:${k}">${t}</button>`).join("");
+      return `<div class="slots${x.wide ? " wide" : ""}">${row}</div><div class="tiles${x.wide ? " wide" : ""}">${solved ? "" : tiles}</div><p class="ixhint">${solved ? "" : q.f === "order" ? "👆 차례대로 카드를 눌러요 (끌어서 놓아도 돼요)" : "👆 알맞은 카드를 눌러 빈칸에 넣어요"}</p>`;
+    }
+    case "sort": {
+      const items = x.items as [string, number][];
+      const basket = (n: 0 | 1) => `<div class="basket b${n}${I.sel ? " ready" : ""}${shake("b:" + n)}" data-act="ix" data-arg="b:${n}" data-drop="b:${n}" role="button"><div class="bhead">${n ? x.B : x.A}</div><div class="bin">${items.map((it, i) => (I.put[i] === n ? `<span class="chipi">${it[0]}</span>` : "")).join("")}</div></div>`;
+      const left = items.map((it, i) => (I.put[i] !== undefined ? "" : `<button class="sitem${I.sel === "s:" + i ? " sel" : ""}${shake("s:" + i)}" data-act="ix" data-arg="s:${i}" data-drag="s:${i}">${it[0]}</button>`)).join("");
+      return `<div class="sortpool">${left}</div><div class="baskets">${basket(0)}${basket(1)}</div><p class="ixhint">${solved ? "" : "👆 카드를 누르고 알맞은 바구니를 눌러요 (끌어서 넣어도 돼요)"}</p>`;
+    }
+    case "keypad": {
+      const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok"];
+      return `<div class="kdisp${shake("k:ok")}${solved ? " good" : ""}" aria-live="polite">${I.typed || '<span class="ph">?</span>'}</div>
+        <div class="kpad">${keys.map((k) => `<button class="key${k === "ok" ? " kok pri" : k === "del" ? " kdel" : ""}" data-act="ix" data-arg="k:${k}" ${solved ? "disabled" : ""} aria-label="${k === "ok" ? "확인" : k === "del" ? "지우기" : k}">${k === "ok" ? "✔" : k === "del" ? "⌫" : k}</button>`).join("")}</div>`;
+    }
+    case "findall": {
+      const cells = x.cells as string[], hit = x.hit as number[];
+      const left = hit.length - I.got.length;
+      return `<div class="fgrid n${cells.length}">${cells.map((c, i) => `<button class="fcell${I.got.includes(i) ? " found" : ""}${shake("c:" + i)}" data-act="ix" data-arg="c:${i}">${c}${I.got.includes(i) ? '<span class="fmark">✔</span>' : ""}</button>`).join("")}</div>
+        <p class="ixhint">${solved ? "" : `🔍 ${left}개 남았어요`}</p>`;
+    }
+  }
+  return "";
+}
+
+function tracePad(g: string, ink: Pt[][], solved: boolean, w: number) {
+  const G = GLYPH[g] || [];
+  const d = (s: Pt[]) => "M" + s.map((p) => p.join(" ")).join("L");
+  const guide = G.map((s) => `<path d="${d(s)}"/>`).join("");
+  const demo = G.map((s, i) => `<path d="${d(s)}" pathLength="100" style="animation-delay:${(i * 0.9).toFixed(1)}s"/>`).join("");
+  const nums = G.map((s, i) => {
+    const [a, b] = s[0], [c, e] = s[1] || s[0];
+    const len = Math.hypot(c - a, e - b) || 1;
+    const ax = a + ((c - a) / len) * 7, ay = b + ((e - b) / len) * 7;
+    return `<g class="tn"><circle cx="${a}" cy="${b}" r="5.2"/><text x="${a}" y="${b + 2.3}">${i + 1}</text><path d="M${a} ${b}L${ax.toFixed(1)} ${ay.toFixed(1)}" class="tarr"/></g>`;
+  }).join("");
+  const inkP = ink.map((s) => (s.length > 1 ? `<path d="${d(s)}"/>` : `<circle cx="${s[0][0]}" cy="${s[0][1]}" r="3"/>`)).join("");
+  return `<div class="trwrap${solved ? " solved" : ""}">
+    <svg id="tpad" class="tpad" viewBox="-4 -4 108 108" aria-label="글자 따라 쓰기 칸">
+      <rect x="-3" y="-3" width="106" height="106" rx="10" class="tbg"/>
+      <path d="M50 -3V103M-3 50H103" class="tcross"/>
+      <g class="tguide">${guide}</g>
+      <g class="tdemo${w > 0 ? " again" : ""}">${demo}</g>
+      <g class="tink">${inkP}</g><path id="tcur" class="tcur"/>
+      ${solved ? "" : `<g class="tnums">${nums}</g>`}
+    </svg>
+    <div class="trbtns">${solved ? "" : `<button class="ghost" data-act="ix" data-arg="tr:clear">🔄 다시 쓰기</button><button class="pri" data-act="ix" data-arg="tr:check">✔ 다 썼어요</button>`}</div>
+  </div>`;
+}
+
+// ── 동작 ──
+export function ixAct(S: Stage, arg: string): Res {
+  const q = S.q!, x = q.x, I = S.ix;
+  if (I.solved) return "";
+  I.badK = "";
+  const [k, v] = [arg.slice(0, arg.indexOf(":")), arg.slice(arg.indexOf(":") + 1)];
+  const n = Number(v);
+  switch (q.f) {
+    case "match": {
+      if (k !== "L" && k !== "R") return "";
+      if (k === "L" && I.got.includes(n)) return "";
+      if (k === "R" && Object.values(I.put).includes(n)) return "";
+      const prev = I.sel;
+      if (!prev || prev[0] === k) { I.sel = arg; return ""; }
+      const li = k === "L" ? n : Number(prev.slice(2)), rj = k === "R" ? n : Number(prev.slice(2));
+      I.sel = "";
+      if (x.m[li] === rj) {
+        I.got.push(li); I.put[li] = rj;
+        return I.got.length === x.L.length ? finish(I) : "ok";
+      }
+      I.badK = arg;
+      return "bad";
+    }
+    case "order": case "tiles": {
+      if (k !== "t" || I.fill.includes(n)) return "";
+      const want = x.need[I.fill.length];
+      if (x.pool[n] === want) { I.fill.push(n); return I.fill.length === x.need.length ? finish(I) : "ok"; }
+      I.badK = arg;
+      return "bad";
+    }
+    case "sort": {
+      if (k === "s") { if (I.put[n] === undefined) I.sel = I.sel === arg ? "" : arg; return ""; }
+      if (k !== "b" || !I.sel) return "";
+      const i = Number(I.sel.slice(2));
+      I.sel = "";
+      if (x.items[i][1] === n) { I.put[i] = n; I.got.push(i); return I.got.length === x.items.length ? finish(I) : "ok"; }
+      I.badK = "s:" + i;
+      return "bad";
+    }
+    case "keypad": {
+      if (v === "del") { I.typed = I.typed.slice(0, -1); return ""; }
+      if (v === "ok") {
+        if (!I.typed) return "";
+        if (Number(I.typed) === x.n) return finish(I);
+        I.typed = ""; I.badK = "k:ok";
+        return "bad";
+      }
+      if (/^\d$/.test(v) && I.typed.length < 3) I.typed = (I.typed === "0" ? "" : I.typed) + v;
+      return "";
+    }
+    case "findall": {
+      if (k !== "c" || I.got.includes(n)) return "";
+      if (x.hit.includes(n)) { I.got.push(n); return I.got.length === x.hit.length ? finish(I) : "ok"; }
+      I.badK = arg;
+      return "bad";
+    }
+    case "trace": {
+      const sc = scoreTrace(GLYPH[x.g], I.ink);
+      if (v === "clear") { I.ink = []; return ""; }
+      if (v === "up") return sc.pass ? finish(I) : "";
+      if (v === "check") { if (sc.pass) return finish(I); I.ink = []; I.badK = "tr"; return "bad"; }
+      return "";
+    }
+  }
+  return "";
+}
+const finish = (I: Stage["ix"]): Res => { I.solved = true; I.sel = ""; return "done"; };
+
+/** 세 번 틀리면 정답을 보여 줘요 */
+export function ixReveal(S: Stage) {
+  const q = S.q!, x = q.x, I = S.ix;
+  I.solved = true; I.sel = ""; I.badK = "";
+  switch (q.f) {
+    case "match": x.L.forEach((_: string, i: number) => { if (!I.got.includes(i)) { I.got.push(i); I.put[i] = x.m[i]; } }); break;
+    case "order": case "tiles": {
+      const used = new Set<number>(I.fill);
+      for (let b = I.fill.length; b < x.need.length; b++) {
+        const k = (x.pool as string[]).findIndex((t, j) => t === x.need[b] && !used.has(j));
+        used.add(k); I.fill.push(k);
+      }
+      break;
+    }
+    case "sort": x.items.forEach((it: [string, number], i: number) => { if (I.put[i] === undefined) { I.put[i] = it[1]; I.got.push(i); } }); break;
+    case "keypad": I.typed = String(x.n); break;
+    case "findall": I.got = [...x.hit]; break;
+    case "trace": I.ink = []; break;
+  }
+}
+
+/** 정답 안내 글(세 번 틀렸을 때) */
+export function ixAnswerText(S: Stage) {
+  const q = S.q!;
+  switch (q.f) {
+    case "keypad": return `정답은 ${q.x.n}이에요.`;
+    case "trace": return "글자 쓰는 순서를 같이 볼까요?";
+    default: return "정답을 같이 볼까요?";
+  }
+}
+
+// ── 줄 긋기 선 ──
+export function drawLines() {
+  const wrap = document.querySelector(".mwrap") as HTMLElement | null;
+  const svgEl = wrap?.querySelector(".mlines") as SVGElement | null;
+  if (!wrap || !svgEl) return;
+  const r0 = wrap.getBoundingClientRect();
+  svgEl.setAttribute("viewBox", `0 0 ${r0.width.toFixed(0)} ${r0.height.toFixed(0)}`);
+  let out = "";
+  wrap.querySelectorAll<HTMLElement>(".cl .mc.done").forEach((l) => {
+    const i = l.dataset.i!, col = l.style.getPropertyValue("--pc");
+    const r = wrap.querySelector<HTMLElement>(`.cr .mc[data-pair="${i}"]`);
+    if (!r) return;
+    const a = l.getBoundingClientRect(), b = r.getBoundingClientRect();
+    const x1 = a.right - r0.left - 4, y1 = a.top + a.height / 2 - r0.top, x2 = b.left - r0.left + 4, y2 = b.top + b.height / 2 - r0.top;
+    out += `<path d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}" stroke="${col}" data-l="${i}"/>`;
+  });
+  svgEl.innerHTML = out;
+}
+
+// ── 끌어서 놓기(드래그) → 탭 동작으로 바꿔요 ──
+let drag: { el: HTMLElement; arg: string; x: number; y: number; ghost: HTMLElement | null; id: number } | null = null;
+let swallow = 0;
+export function installDrag(drop: (from: string, to: string) => void) {
+  document.addEventListener("pointerdown", (e) => {
+    const el = (e.target as HTMLElement)?.closest?.("[data-drag]") as HTMLElement | null;
+    if (!el || e.button > 0) return;
+    drag = { el, arg: el.dataset.drag!, x: e.clientX, y: e.clientY, ghost: null, id: e.pointerId };
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12) return;
+      const g = drag.el.cloneNode(true) as HTMLElement;
+      const r = drag.el.getBoundingClientRect();
+      g.classList.add("ghost-drag"); g.removeAttribute("data-act"); g.removeAttribute("data-drag"); g.removeAttribute("data-drop");
+      g.style.width = r.width + "px"; g.style.height = r.height + "px";
+      document.body.appendChild(g);
+      drag.ghost = g; drag.el.classList.add("dragging");
+    }
+    drag.ghost.style.left = e.clientX + "px"; drag.ghost.style.top = e.clientY + "px";
+    e.preventDefault();
+  }, { passive: false });
+  const end = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.ghost) return;
+    d.ghost.remove(); d.el.classList.remove("dragging");
+    swallow = Date.now();
+    const t = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+    const to = t?.closest?.("[data-drop]") as HTMLElement | null;
+    if (to && to !== d.el) drop(d.arg, to.dataset.drop!);
+  };
+  document.addEventListener("pointerup", end);
+  document.addEventListener("pointercancel", (e) => { if (drag?.ghost) drag.ghost.remove(); drag?.el.classList.remove("dragging"); if (drag && e.pointerId === drag.id) drag = null; });
+  // 끌기가 끝난 뒤 따라오는 클릭은 무시
+  document.addEventListener("click", (e) => { if (Date.now() - swallow < 350) { e.stopPropagation(); e.preventDefault(); swallow = 0; } }, true);
+}
+
+// ── 따라 쓰기 판 ──
+export function installPad(getIx: () => Stage["ix"] | null, onUp: () => void) {
+  let cur: Pt[] | null = null, pid = -1;
+  const pt = (e: PointerEvent, el: Element): Pt => {
+    const r = el.getBoundingClientRect();
+    return [+((((e.clientX - r.left) / r.width) * 108) - 4).toFixed(1), +((((e.clientY - r.top) / r.height) * 108) - 4).toFixed(1)];
+  };
+  document.addEventListener("pointerdown", (e) => {
+    const el = (e.target as Element)?.closest?.("#tpad");
+    const I = getIx();
+    if (!el || !I || I.solved) return;
+    e.preventDefault();
+    cur = [pt(e, el)]; pid = e.pointerId;
+    try { (el as Element).setPointerCapture?.(e.pointerId); } catch { /* */ }
+    el.classList.add("drawing");
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!cur || e.pointerId !== pid) return;
+    const el = document.getElementById("tpad");
+    if (!el) { cur = null; return; }
+    const p = pt(e, el), l = cur[cur.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1.2) return;
+    cur.push(p);
+    document.getElementById("tcur")?.setAttribute("d", "M" + cur.map((q) => q.join(" ")).join("L"));
+  });
+  const up = (e: PointerEvent) => {
+    if (!cur || e.pointerId !== pid) return;
+    const I = getIx();
+    if (I && !I.solved) I.ink.push(cur);
+    cur = null;
+    document.getElementById("tpad")?.classList.remove("drawing");
+    onUp();
+  };
+  document.addEventListener("pointerup", up);
+  document.addEventListener("pointercancel", up);
+}
