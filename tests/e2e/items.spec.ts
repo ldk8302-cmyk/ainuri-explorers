@@ -1,0 +1,103 @@
+import { expect, test, type Page } from "@playwright/test";
+import { enter, LOCAL, noHorizontalOverflow } from "./helpers";
+
+const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
+const rich = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 9000 }); k.render(); });
+
+test.describe("2단계: 일러스트·아이템", () => {
+  test("문제·화면의 이모지가 Fluent 일러스트로 보여요(깨진 그림 없음)", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "그림친구");
+    await p.locator("[data-act=start][data-arg=h]").click();
+    await p.evaluate(() => (window as any).__kk.demo("h", 1, "pic"));
+    const img = p.locator(".plate img.emo");
+    await expect(img).toHaveCount(1);
+    await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+    await p.locator("[data-act=quit]").click();
+    // 홈 화면의 모든 이모지 그림이 잘 불러와져요
+    await p.waitForTimeout(500);
+    const broken = await p.evaluate(() => [...document.querySelectorAll("img.emo")].filter((e) => !(e as HTMLImageElement).complete || (e as HTMLImageElement).naturalWidth === 0).map((e) => (e as HTMLImageElement).alt));
+    expect(broken).toEqual([]);
+    expect(await p.locator("img.emo").count()).toBeGreaterThan(5);
+  });
+
+  test("모자를 쓰면 왕관을 벗고, 왕관을 쓰면 머리를 누르는 모자를 벗어요", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "왕관친구", "f");
+    await rich(p);
+    await p.locator("[data-act=tab][data-arg=shop]").click();
+    await p.locator("[data-act=cat][data-arg='3']").click();
+    await p.locator("[data-act=preview][data-arg=a_crown]").click();
+    await p.locator("[data-act=buy]").click();
+    expect((await me(p)).eq.cr).toBe("a_crown");
+    await p.locator("[data-act=preview][data-arg=t_cap]").click();
+    await p.locator("[data-act=buy]").click();
+    let eq = (await me(p)).eq;
+    expect(eq.ht).toBe("t_cap"); expect(eq.cr).toBeUndefined();
+    // 머리띠는 왕관과 같이 쓸 수 있어요
+    await p.locator("[data-act=preview][data-arg=t_bunny]").click();
+    await p.locator("[data-act=buy]").click();
+    await p.locator("[data-act=preview][data-arg=a_crown]").click();
+    await p.locator("[data-act=wear]").click();
+    eq = (await me(p)).eq;
+    expect(eq.ht).toBe("t_bunny"); expect(eq.cr).toBe("a_crown");
+  });
+
+  test("동물 친구·배경·세트: 사고 입으면 놀이터에 보이고 반짝여요", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "세트친구", "m");
+    await rich(p);
+    await p.locator("[data-act=tab][data-arg=shop]").click();
+    await p.locator("[data-act=cat][data-arg='6']").click();
+    await p.locator("[data-act=preview][data-arg=e_puppy]").click();
+    await expect(p.locator(".shopstage .petwrap svg.pet")).toBeVisible();
+    await p.locator("[data-act=buy]").click();
+    await p.locator("[data-act=cat][data-arg='7']").click();
+    await p.locator("[data-act=preview][data-arg=g_space]").click();
+    await p.locator("[data-act=buy]").click();
+    // 세트: 하나씩 사서 세트 입기
+    await p.locator("[data-act=cat][data-arg='8']").click();
+    await noHorizontalOverflow(p);
+    for (const id of ["o_dino", "t_dino", "d_dino"]) {
+      await p.locator(`.setcard [data-act=preview][data-arg=${id}]`).first().click();
+      await p.locator("[data-act=buy]").click();
+    }
+    await p.locator("[data-act=previewSet][data-arg=dino]").click();
+    await p.locator("[data-act=wearSet][data-arg=dino]").click();
+    await p.locator("[data-act=tab][data-arg=home]").click();
+    await expect(p.locator(".stage.alive.hasbg svg.scene")).toHaveCount(1);
+    await expect(p.locator(".stage.alive .aura")).toHaveCount(1);
+    await expect(p.locator("#sbub")).toHaveText("크아앙! 공룡 세트 완성!");
+    await p.locator(".petwrap").click({ force: true });
+    await expect(p.locator("#sbub")).toContainText("멍멍");
+    await noHorizontalOverflow(p);
+  });
+});
+
+/** 아이템 모아 보기(검수용) → shots/items/ */
+test("아이템 모아 보기 이미지", async ({ page: p }, info) => {
+  test.skip(info.project.name !== "w390", "한 번만 만들어요");
+  test.setTimeout(120000);
+  await p.setViewportSize({ width: 1200, height: 800 });
+  await p.goto(LOCAL);
+  const n = await p.evaluate(() => {
+    const k = (window as any).__kk.art;
+    const cell = (html: string, name: string) => `<div style="display:inline-block;width:150px;text-align:center;font:13px sans-serif;margin:4px;vertical-align:top">${html}<div>${name}</div></div>`;
+    const groups: [string, string[]][] = [["머리", ["hs", "hc"]], ["옷", ["ot"]], ["얼굴", ["bl", "lp", "sd", "sp", "ac"]], ["모자핀", ["ht", "pn", "cr"]], ["신발가방", ["sh", "bg", "cp"]], ["인형", ["dl"]], ["동물배경", ["pe", "sc"]]];
+    const sheets: [string, string][] = groups.map(([g, sl]) => [g, k.ITEMS.filter((i: any) => sl.includes(i.slot)).map((i: any) => {
+      const look = (gd: string) => { const l = { ...k.BASE[gd] }; k.applyItem(l, i); return l; };
+      const h = i.slot === "pe" ? `<div style="display:inline-block">${k.av(look("m"), { size: 70 })}${k.pet(i.v, 40)}</div>` : i.slot === "sc" ? k.stageHtml(look("f"), false, 90, "stage small") : k.av(look("m"), { size: 70 }) + k.av(look("f"), { size: 70 });
+      return cell(h, `${i.name} ${i.price}P`);
+    }).join("")]);
+    const hats = k.ITEMS.filter((i: any) => i.slot === "ht" || i.slot === "cr");
+    const hairs = ["short", "bob", "long", "pig", "bun", "pony", "curly", "spike", "wave"];
+    sheets.push(["모자x머리", hats.map((h: any) => `<div style="white-space:nowrap">${hairs.map((hs) => { const l = { ...k.BASE.f, hs }; k.applyItem(l, h); return k.av(l, { size: 64, vb: "6 -14 88 88" }); }).join("")}<span style="font:13px sans-serif">${h.name}</span></div>`).join("")]);
+    sheets.push(["세트", k.SETS.map((s: any) => { const a = { ...k.BASE.m }, b = { ...k.BASE.f }; s.items.forEach((id: string) => { k.applyItem(a, k.IT[id]); k.applyItem(b, k.IT[id]); }); return cell(k.av(a, { size: 70, aura: true }) + k.av(b, { size: 70, aura: true }), s.name); }).join("")]);
+    (window as any).__sheets = sheets;
+    return sheets.length;
+  });
+  for (let g = 0; g < n; g++) {
+    const name = await p.evaluate((g) => { const [nm, html] = (window as any).__sheets[g]; document.body.innerHTML = `<div id="sh" style="background:#fff;padding:8px;width:1180px">${html}</div>`; return nm; }, g);
+    await p.locator("#sh").screenshot({ path: `shots/items/${String(g + 1).padStart(2, "0")}-${name}.png`, animations: "disabled" });
+  }
+});
