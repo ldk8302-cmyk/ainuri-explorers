@@ -1,0 +1,302 @@
+/**
+ * 학습지형 문제(3단계)
+ * 따라 쓰기 · 줄 긋기 · 순서 맞추기 · 글자 카드 · 분류하기 · 숫자 쓰기 · 모두 찾기 · 듣고 고르기
+ * 모든 문제는 레벨(1~5)에 맞는 것만 나와요. 레벨표는 README에 있어요.
+ */
+import { R, rp, sh } from "../core/util";
+import { cho, hasJong, josa } from "../core/hangul";
+import { CONS, VOWS, DIGS, UPS } from "../data/strokes";
+import { W, SO, AN, ANIM, CATW } from "./hangul";
+import { OBJ } from "./math";
+import { EW } from "./english";
+import { HABIT, BIRTH, BUG, PLANT, FLOAT, MAG, LIVE, TEMP, LIGHT, FOOD, HOME, GROW } from "./science";
+import { INSTRS, PLAY, SPN, TEMPC, COLCAT, SAFE, NOTES } from "./arts";
+import { INSTR, countRows, shape } from "../art/quizArt";
+import type { Cat } from "./common";
+import type { Fmt, Q, QOut, Subj } from "./types";
+
+export const FMT_NAME: Record<Fmt, string> = {
+  mc: "고르기", trace: "따라 쓰기", match: "줄 긋기", order: "순서 맞추기", tiles: "글자 카드", sort: "분류하기",
+  keypad: "숫자 쓰기", findall: "모두 찾기", listen: "듣고 고르기"
+};
+export const FMT_ICON: Record<Fmt, string> = {
+  mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂"
+};
+
+const CNAME: Record<string, string> = {
+  "ㄱ": "기역", "ㄴ": "니은", "ㄷ": "디귿", "ㄹ": "리을", "ㅁ": "미음", "ㅂ": "비읍", "ㅅ": "시옷", "ㅇ": "이응", "ㅈ": "지읒", "ㅊ": "치읓", "ㅋ": "키읔", "ㅌ": "티읕", "ㅍ": "피읖", "ㅎ": "히읗",
+  "ㅏ": "아", "ㅑ": "야", "ㅓ": "어", "ㅕ": "여", "ㅗ": "오", "ㅛ": "요", "ㅜ": "우", "ㅠ": "유", "ㅡ": "으", "ㅣ": "이"
+};
+const NUM_KO = ["영", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+
+type G = (d: number) => QOut;
+interface Row { f: Fmt; lo: number; hi: number; g: G }
+
+const lab = (e: string, w: string) => `<span class="lab"><span class="le">${e}</span><span class="lw">${w}</span></span>`;
+
+// ── 공통 만들기 ──
+function trace(g: string, sub: string, voice: string): QOut {
+  return { t: "trace", f: "trace", x: { g }, big: "", sub, voice, opts: [], ans: g };
+}
+function match(t: string, sub: string, pairs: [string, string][], voice?: string, big = ""): QOut {
+  const ord = sh(pairs.map((_, i) => i));
+  const L = pairs.map((p) => p[0]), Rr = ord.map((i) => pairs[i][1]);
+  const m = pairs.map((_, i) => ord.indexOf(i));
+  return { t, f: "match", x: { L, R: Rr, m }, big, sub, voice, opts: [], ans: pairs.map((p) => p[0] + "=" + p[1]).join("|") };
+}
+/** 순서·글자 카드: slots 의 null 칸을 차례로 채워요 */
+function slots(t: string, f: "order" | "tiles", sub: string, slotsA: (string | null)[], need: string[], extra: string[], o: { big?: string; voice?: string; wide?: boolean; vlang?: string } = {}): QOut {
+  const pool = sh([...need, ...extra]);
+  return { t, f, x: { slots: slotsA, need, pool, wide: !!o.wide }, big: o.big ?? "", sub, voice: o.voice, vlang: o.vlang, opts: [], ans: need.join(" ") };
+}
+function sort(t: string, sub: string, A: string, B: string, a: string[], b: string[], n: number, voice?: string): QOut {
+  const k = Math.max(2, Math.min(Math.ceil(n / 2), a.length, b.length));
+  const items: [string, number][] = sh([...sh(a).slice(0, k).map((x) => [x, 0] as [string, number]), ...sh(b).slice(0, n - k > b.length ? b.length : Math.max(2, n - k)).map((x) => [x, 1] as [string, number])]);
+  return { t, f: "sort", x: { A, B, items }, big: "", sub, voice, opts: [], ans: items.map((i) => i[0] + i[1]).sort().join("|") };
+}
+function findall(t: string, sub: string, hit: string[], miss: string[], n: number, nh: number, voice?: string): QOut {
+  const h = sh(hit).slice(0, Math.min(nh, hit.length));
+  const m = sh(miss).slice(0, n - h.length);
+  const cells = sh([...h, ...m]);
+  return { t, f: "findall", x: { cells, hit: cells.map((c, i) => (h.includes(c) ? i : -1)).filter((i) => i >= 0) }, big: "", sub, voice, opts: [], ans: h.slice().sort().join("|") };
+}
+function keypad(t: string, sub: string, n: number, big: string, voice?: string, bk?: QOut["bk"]): QOut {
+  return { t, f: "keypad", x: { n }, big, bk, sub, voice, opts: [], ans: String(n) };
+}
+/** 바구니 이름(아이가 읽기 쉬운 말) */
+const BASKET: Record<string, string> = {
+  "물": "물속에 살아요", "하늘": "하늘을 날아요", "땅": "땅에서 걸어요", "알": "알을 낳아요", "새끼": "새끼를 낳아요",
+  "곤충": "곤충이에요", "곤충아님": "곤충이 아니에요", "과일": "과일", "채소": "채소", "뜨는": "물에 떠요", "가라앉는": "가라앉아요",
+  "붙는": "자석에 붙어요", "안붙는": "자석에 안 붙어요", "빛": "스스로 빛나요", "안빛": "빛을 못 내요", "생물": "살아 있어요", "무생물": "살아 있지 않아요",
+  "뜨거운": "뜨거워요", "차가운": "차가워요", "따뜻한": "따뜻한 색", "시원한": "시원한 색", "안전": "안전한 행동", "위험": "위험한 행동"
+};
+/** 카테고리 두 묶음으로 분류 */
+function sortCats(t: string, grp: readonly Cat[], n: number) {
+  const [a, b] = sh(grp).slice(0, 2);
+  const A = a.items.map((x) => x[1]), B = b.items.map((x) => x[1]);
+  const lb = (c: Cat, other: string[]) => c.items.filter((x) => !other.includes(x[1])).map((x) => lab(x[0], x[1]));
+  const nm = (c: Cat) => `${c.icon} ${BASKET[c.name] || c.name}`;
+  return sort(t, "카드를 알맞은 바구니에 나누어 담아요", nm(a), nm(b), lb(a, B), lb(b, A), n, `${BASKET[a.name] || a.name}, ${BASKET[b.name] || b.name}. 알맞은 바구니에 나누어 담아요`);
+}
+
+// ── 한글 ──
+const H: Row[] = [
+  { f: "trace", lo: 1, hi: 2, g: () => { const c = rp(CONS); return trace(c, `‘${c}’ 글자를 따라 써 봐요`, `${josa(CNAME[c], "을/를")} 따라 써 봐요`); } },
+  { f: "trace", lo: 2, hi: 3, g: () => { const c = rp(VOWS); return trace(c, `‘${c}’ 글자를 따라 써 봐요`, `${josa(CNAME[c], "을/를")} 따라 써 봐요`); } },
+  { f: "match", lo: 1, hi: 3, g: (d) => { const w = sh(W).slice(0, d >= 3 ? 4 : 3); return match("h:pw", "그림과 낱말을 이어요", w.map((x) => [x[0], x[1]])); } },
+  {
+    f: "tiles", lo: 2, hi: 4, g: (d) => {
+      const w = rp(W.filter((x) => [...x[1]].length >= 2 && [...x[1]].length <= 3));
+      const ch = [...w[1]], k = R(0, ch.length - 1);
+      const others = sh([...new Set(W.flatMap((x) => [...x[1]]))].filter((c) => c !== ch[k])).slice(0, d >= 3 ? 3 : 2);
+      return slots("h:blank", "tiles", "빈칸에 알맞은 글자 카드를 놓아요", ch.map((c, i) => (i === k ? null : c)), [ch[k]], others, { big: w[0], voice: "빈칸에 알맞은 글자를 찾아요" });
+    }
+  },
+  {
+    f: "tiles", lo: 4, hi: 5, g: (d) => {
+      const w = rp(W.filter((x) => [...x[1]].length >= 2 && [...x[1]].length <= 4));
+      const ch = [...w[1]];
+      const others = sh([...new Set(W.flatMap((x) => [...x[1]]))].filter((c) => !ch.includes(c))).slice(0, d >= 5 ? 3 : 2);
+      return slots("h:dict", "tiles", "🔊 잘 듣고 낱말을 만들어요 (받아쓰기)", ch.map(() => null), ch, others, { big: "🎧", voice: `받아쓰기! ${w[1]}. ${w[1]}` });
+    }
+  },
+  {
+    f: "sort", lo: 2, hi: 3, g: (d) => {
+      const ks = sh(Object.keys(CATW).filter((k) => CATW[k].length >= 3)).slice(0, 2);
+      const wo = (k: string) => CATW[k].map((w) => W.find((x) => x[1] === w)).filter(Boolean).map((x) => lab(x![0], x![1]));
+      const icon: Record<string, string> = { "과일": "🧺", "동물": "🐾", "탈것": "🛣️", "음식": "🍽️", "학용품": "✏️" };
+      return sort("h:cat", `${josa(ks[0], "과/와")} ${josa(ks[1], "으로/로")} 나누어 담아요`, `${icon[ks[0]]} ${ks[0]}`, `${icon[ks[1]]} ${ks[1]}`, wo(ks[0]), wo(ks[1]), d >= 3 ? 6 : 4);
+    }
+  },
+  {
+    f: "sort", lo: 4, hi: 5, g: (d) => {
+      const last = (w: string) => w[w.length - 1];
+      const a = W.filter((x) => hasJong(last(x[1]))), b = W.filter((x) => !hasJong(last(x[1])));
+      return sort("h:jong", "마지막 글자에 받침이 있는 낱말과 없는 낱말로 나누어요", "받침 있어요", "받침 없어요", a.map((x) => lab(x[0], x[1])), b.map((x) => lab(x[0], x[1])), d >= 5 ? 6 : 4);
+    }
+  },
+  { f: "match", lo: 3, hi: 4, g: (d) => match("h:snd", "동물과 울음소리를 이어요", sh(ANIM).slice(0, d >= 4 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
+  { f: "match", lo: 4, hi: 5, g: (d) => match("h:anto", "뜻이 반대인 말끼리 이어요", sh(AN).slice(0, d >= 5 ? 4 : 3).map((x) => [x[0], x[1]] as [string, string])) },
+  {
+    f: "order", lo: 4, hi: 5, g: () => {
+      const s = rp(SO);
+      return slots("h:sent", "order", "낱말 카드를 차례대로 놓아 문장을 만들어요", s.map(() => null), s, [], { wide: true, voice: "낱말 카드를 차례대로 놓아 문장을 만들어요" });
+    }
+  },
+  {
+    f: "findall", lo: 2, hi: 4, g: (d) => {
+      const by: Record<string, typeof W> = {};
+      W.forEach((x) => { const c = cho(x[1][0]); (by[c] ||= []).push(x); });
+      const c = rp(Object.keys(by).filter((k) => by[k].length >= 2));
+      const hit = by[c].map((x) => lab(x[0], x[1])), miss = W.filter((x) => cho(x[1][0]) !== c).map((x) => lab(x[0], x[1]));
+      return findall("h:cho", `‘${c}’ 소리로 시작하는 낱말을 모두 찾아요`, hit, miss, d >= 4 ? 9 : 6, 3, `${josa(CNAME[c], "으로/로")} 시작하는 낱말을 모두 찾아요`);
+    }
+  }
+];
+
+// ── 수학 ──
+const SHAPE_N = [0, 3, 4, 5];
+const SHAPE_NAME: Record<number, string> = { 0: "동그라미", 3: "세모", 4: "네모", 5: "오각형" };
+const dotsCard = (n: number) => `<span class="dotcard">${"●".repeat(n)}</span>`;
+const M: Row[] = [
+  { f: "trace", lo: 1, hi: 2, g: () => { const n = rp(DIGS); const j = josa(NUM_KO[+n], "을/를").slice(NUM_KO[+n].length); return trace(n, `숫자 ${n}${j} 따라 써 봐요`, `숫자 ${NUM_KO[+n]}${j} 따라 써 봐요`); } },
+  {
+    f: "keypad", lo: 1, hi: 3, g: (d) => {
+      const o = rp(OBJ), n = R(d === 1 ? 2 : 4, d === 1 ? 7 : d === 2 ? 12 : 16);
+      return keypad("m:cnt", `${josa(o[1], "은/는")} 모두 몇 ${o[2]}일까요? 숫자를 눌러요`, n, countRows(o[0], n), undefined, "html");
+    }
+  },
+  {
+    f: "keypad", lo: 3, hi: 5, g: (d) => {
+      const plus = Math.random() < 0.55;
+      let a = R(2, d >= 5 ? 15 : 9), b = R(1, d >= 5 ? 9 : 6);
+      if (!plus && b > a) [a, b] = [b, a];
+      const n = plus ? a + b : a - b;
+      return keypad("m:calc", "계산해서 답을 숫자로 써요", n, `${a} ${plus ? "+" : "−"} ${b} = ?`, `${a} ${plus ? "더하기" : "빼기"} ${b}는 얼마일까요?`, "expr");
+    }
+  },
+  {
+    f: "order", lo: 2, hi: 5, g: (d) => {
+      const k = d >= 4 ? 5 : 4, mx = d >= 4 ? 30 : 12;
+      const set = new Set<number>(); while (set.size < k) set.add(R(1, mx));
+      const asc = d < 5 || Math.random() < 0.5;
+      const ns = [...set].sort((a, b) => (asc ? a - b : b - a)).map(String);
+      return slots("m:ord", "order", asc ? "작은 수부터 차례로 놓아요" : "큰 수부터 차례로 놓아요", ns.map(() => null), ns, []);
+    }
+  },
+  {
+    f: "sort", lo: 2, hi: 3, g: (d) => {
+      const all = sh([1, 2, 3, 4, 6, 7, 8, 9]);
+      return sort("m:5", "5보다 작은 수와 5보다 큰 수로 나누어요", "5보다 작아요", "5보다 커요", all.filter((n) => n < 5).map(String), all.filter((n) => n > 5).map(String), d >= 3 ? 6 : 4);
+    }
+  },
+  {
+    f: "sort", lo: 4, hi: 5, g: (d) => {
+      const all = sh([...Array(20)].map((_, i) => i + 1));
+      return sort("m:even", "짝수(둘씩 짝이 맞는 수)와 홀수로 나누어요", "짝수", "홀수", all.filter((n) => n % 2 === 0).map(String), all.filter((n) => n % 2).map(String), d >= 5 ? 6 : 4);
+    }
+  },
+  {
+    f: "findall", lo: 1, hi: 3, g: (d) => {
+      const n = rp(SHAPE_N);
+      const cell = (k: number) => shape(k, 54);
+      const hit = [...Array(4)].map(() => cell(n)).map((s, i) => s.replace("<svg", `<svg data-i="${i}"`));
+      const miss = SHAPE_N.filter((k) => k !== n).flatMap((k) => [0, 1, 2].map((i) => cell(k).replace("<svg", `<svg data-i="${k}${i}"`)));
+      return findall("m:shape", `${josa(SHAPE_NAME[n], "을/를")} 모두 찾아요`, hit, miss, d >= 3 ? 9 : 6, d >= 2 ? 3 : 2);
+    }
+  },
+  { f: "match", lo: 1, hi: 3, g: (d) => { const s = new Set<number>(); while (s.size < (d >= 3 ? 4 : 3)) s.add(R(1, d >= 2 ? 9 : 6)); return match("m:dots", "숫자와 같은 개수를 이어요", [...s].map((n) => [String(n), dotsCard(n)])); } },
+  {
+    f: "match", lo: 3, hi: 5, g: (d) => {
+      const s = new Map<number, string>();
+      let g = 0;
+      while (s.size < (d >= 4 ? 4 : 3) && g++ < 50) { const a = R(1, d >= 5 ? 9 : 6), b = R(1, d >= 5 ? 9 : 5); if (!s.has(a + b)) s.set(a + b, `${a} + ${b}`); }
+      return match("m:sum", "식과 답을 이어요", [...s].map(([n, e]) => [e, String(n)]));
+    }
+  }
+];
+
+// ── 영어 ──
+const EASY = EW.filter((x) => x[1].length <= 5 && /^[a-z]+$/.test(x[1]));
+const E: Row[] = [
+  { f: "trace", lo: 1, hi: 3, g: () => { const c = rp(UPS); return trace(c, `대문자 ${c}${"LMNR".includes(c) ? "을" : "를"} 따라 써 봐요`, `대문자 ${c}${"LMNR".includes(c) ? "을" : "를"} 따라 써 봐요`); } },
+  {
+    f: "listen", lo: 1, hi: 5, g: (d) => {
+      const w = rp(EW), pool = sh(EW.filter((x) => x[1] !== w[1] && x[0] !== w[0])).slice(0, d >= 3 ? 3 : 2);
+      return { t: "e:listen", f: "listen", x: { say: w[1], lang: "en-US" }, big: "🎧", sub: "잘 듣고 알맞은 그림을 골라요", voice: w[1], vlang: "en-US", opts: sh([w[0], ...pool.map((x) => x[0])]), ans: w[0], en: undefined };
+    }
+  },
+  { f: "match", lo: 2, hi: 4, g: (d) => { const ls = sh(UPS).slice(0, d >= 3 ? 4 : 3); return match("e:case", "대문자와 소문자를 이어요", ls.map((c) => [c, c.toLowerCase()])); } },
+  { f: "match", lo: 3, hi: 5, g: (d) => match("e:pw", "그림과 영어 낱말을 이어요", sh(EW).slice(0, d >= 4 ? 4 : 3).map((x) => [x[0], x[1]])) },
+  {
+    f: "tiles", lo: 4, hi: 5, g: (d) => {
+      const w = rp(EASY), ch = [...w[1]];
+      const extra = sh([..."abcdefghijklmnoprstuwy"].filter((c) => !ch.includes(c))).slice(0, 2);
+      if (d >= 5) return slots("e:spell", "tiles", "그림을 보고 철자를 차례대로 놓아요", ch.map(() => null), ch, extra, { big: w[0], voice: w[1], vlang: "en-US" });
+      const k = R(0, ch.length - 1);
+      return slots("e:miss", "tiles", "빈칸에 알맞은 알파벳을 놓아요", ch.map((c, i) => (i === k ? null : c)), [ch[k]], extra, { big: w[0], voice: w[1], vlang: "en-US" });
+    }
+  },
+  { f: "order", lo: 2, hi: 4, g: (d) => { const s = R(0, 26 - (d >= 3 ? 5 : 4)); const ls = UPS.slice(s, s + (d >= 3 ? 5 : 4)); return slots("e:abc", "order", "알파벳 순서대로 놓아요", ls.map(() => null), ls, []); } }
+];
+
+// ── 과학 ──
+const SDAY = ["🌅 아침", "🌞 점심", "🌙 저녁"], SSEA = ["🌸 봄", "☀️ 여름", "🍁 가을", "❄️ 겨울"];
+const growSeq = (g: string[]) => g.map((x) => { const [e, ...w] = x.split(" "); return lab(e, w.join(" ")); });
+const S: Row[] = [
+  { f: "sort", lo: 1, hi: 2, g: (d) => sortCats("s:sort1", rp([HABIT.slice(0, 2), PLANT, LIVE]), d >= 2 ? 6 : 4) },
+  { f: "sort", lo: 3, hi: 5, g: (d) => sortCats("s:sort2", rp([BIRTH, BUG, FLOAT, MAG, TEMP, LIGHT]), d >= 4 ? 6 : 5) },
+  { f: "match", lo: 1, hi: 3, g: (d) => match("s:food", "동물과 좋아하는 먹이를 이어요", sh(FOOD).slice(0, d >= 3 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
+  { f: "match", lo: 2, hi: 5, g: (d) => match("s:home", "동물과 사는 곳을 이어요", sh(HOME).slice(0, d >= 4 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
+  { f: "order", lo: 1, hi: 2, g: () => slots("s:day", "order", "하루의 순서대로 놓아요", SDAY.map(() => null), SDAY.map((x) => { const [e, w] = x.split(" "); return lab(e, w); }), []) },
+  { f: "order", lo: 2, hi: 5, g: () => { const g = rp(GROW); return slots("s:grow", "order", `${josa(g[0], "이/가")} 자라는 순서대로 놓아요`, g[1].map(() => null), growSeq(g[1]), []); } },
+  { f: "order", lo: 3, hi: 5, g: () => { const st = R(0, 3); const s = [...SSEA.slice(st), ...SSEA.slice(0, st)].map((x) => { const [e, w] = x.split(" "); return lab(e, w); }); return slots("s:season", "order", `${SSEA[st].split(" ")[1]}부터 계절 순서대로 놓아요`, [s[0], null, null, null], s.slice(1), []); } },
+  {
+    f: "findall", lo: 2, hi: 4, g: (d) => {
+      const [a, b] = rp([LIVE, FLOAT, MAG]);
+      return findall("s:find", `${a.q.replace("은?", "을 모두 찾아요").replace("는?", "를 모두 찾아요")}`, a.items.map((x) => lab(x[0], x[1])), b.items.map((x) => lab(x[0], x[1])), d >= 4 ? 8 : 6, 3);
+    }
+  }
+];
+
+// ── 예체능 ──
+const INST_MAP: Record<string, [string, string]> = {
+  piano: ["🎹", "피아노"], drum: ["🥁", "북"], xylo: [INSTR.xylo, "실로폰"], triangle: [INSTR.triangle, "트라이앵글"], tambourine: [INSTR.tambourine, "탬버린"], trumpet: ["🎺", "트럼펫"]
+};
+const instLab = (k: string) => `<span class="lab"><span class="le">${INST_MAP[k][0].replace(/width="130" height="130"/, 'width="56" height="56"')}</span><span class="lw">${INST_MAP[k][1]}</span></span>`;
+const A: Row[] = [
+  {
+    f: "listen", lo: 1, hi: 5, g: (d) => {
+      const ks = Object.keys(INST_MAP), k = rp(ks);
+      const opts = sh([k, ...sh(ks.filter((x) => x !== k)).slice(0, d >= 3 ? 3 : 2)]);
+      return { t: "a:inst", f: "listen", x: { inst: k }, big: "🎧", sub: "어떤 악기 소리일까요? 🔊를 눌러 다시 들어요", voice: "어떤 악기 소리일까요?", opts: opts.map(instLab), ans: instLab(k), long: false };
+    }
+  },
+  {
+    f: "findall", lo: 1, hi: 3, g: (d) => {
+      const c = rp(COLCAT.filter((x) => x.items.length >= 3));
+      const miss = COLCAT.filter((x) => x !== c).flatMap((x) => x.items);
+      return findall("a:col", `${c.name}인 것을 모두 찾아요`, c.items.map((x) => lab(x[0], x[1])), miss.map((x) => lab(x[0], x[1])), d >= 3 ? 9 : 6, 3);
+    }
+  },
+  { f: "match", lo: 2, hi: 4, g: (d) => match("a:sport", "운동과 필요한 물건을 이어요", sh(SPN.filter((x) => x[0] !== "🏅")).slice(0, d >= 3 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
+  { f: "match", lo: 3, hi: 5, g: (d) => match("a:play", "악기와 소리 내는 방법을 이어요", sh(PLAY).slice(0, d >= 4 ? 4 : 3).map((x) => [x[0].startsWith("<svg") ? x[1] : lab(x[0], x[1]), x[2]])) },
+  { f: "sort", lo: 2, hi: 4, g: () => sortCats("a:warm", TEMPC, 6) },
+  { f: "sort", lo: 3, hi: 5, g: (d) => sortCats("a:safe", SAFE, d >= 4 ? 6 : 4) },
+  { f: "order", lo: 2, hi: 5, g: (d) => { const k = d >= 4 ? 7 : d >= 3 ? 5 : 4, ns = NOTES.slice(0, k); return slots("a:notes", "order", "‘도’부터 음 이름을 차례로 놓아요", ns.map(() => null), ns, []); } },
+  { f: "match", lo: 1, hi: 2, g: () => match("a:instm", "악기 그림과 이름을 이어요", sh(INSTRS.filter((x) => !x[0].startsWith("<svg"))).slice(0, 3).map((x) => [x[0], x[1]])) }
+];
+
+export const GENX: Record<Subj, Row[]> = { h: H, m: M, e: E, s: S, a: A };
+
+/** 레벨에 맞는 학습지형 문제 하나(avoid 형식은 되도록 피해요) */
+export function genIx(s: Subj, d: number, avoid: string[] = []): QOut | null {
+  const rows = GENX[s].filter((r) => d >= r.lo && d <= r.hi);
+  if (!rows.length) return null;
+  const fresh = rows.filter((r) => !avoid.includes(r.f));
+  const r = rp(fresh.length ? fresh : rows);
+  return r.g(d);
+}
+
+/** 학습지형 문제 검사 */
+export function validateIx(q: Q): string | null {
+  const x = q.x;
+  if (!q.sub) return "질문 없음";
+  switch (q.f) {
+    case "trace": return x && typeof x.g === "string" ? null : "글자 없음";
+    case "match": return x && x.L.length >= 2 && x.L.length === x.R.length && new Set(x.L).size === x.L.length && new Set(x.R).size === x.R.length && x.m.every((j: number) => j >= 0 && j < x.R.length) ? null : "줄 긋기";
+    case "order": case "tiles": {
+      if (!x || !x.need.length) return "카드 없음";
+      const blanks = x.slots.filter((v: unknown) => v === null).length;
+      if (blanks !== x.need.length) return "빈칸 수";
+      const pool = [...x.pool];
+      for (const n of x.need) { const i = pool.indexOf(n); if (i < 0) return "카드 모자람"; pool.splice(i, 1); }
+      return null;
+    }
+    case "sort": return x && x.items.length >= 3 && x.items.some((i: [string, number]) => i[1] === 0) && x.items.some((i: [string, number]) => i[1] === 1) && new Set(x.items.map((i: [string, number]) => i[0])).size === x.items.length ? null : "분류";
+    case "keypad": return x && Number.isInteger(x.n) && x.n >= 0 && x.n < 1000 ? null : "숫자";
+    case "findall": return x && x.hit.length >= 1 && x.hit.length < x.cells.length && new Set(x.cells).size === x.cells.length ? null : "찾기";
+    case "listen": return q.opts.includes(q.ans) && q.opts.length >= 2 && new Set(q.opts).size === q.opts.length ? null : "듣기";
+  }
+  return null;
+}

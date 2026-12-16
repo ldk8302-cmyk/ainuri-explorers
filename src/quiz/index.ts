@@ -6,6 +6,7 @@ import { qE } from "./english";
 import { qS } from "./science";
 import { qA } from "./arts";
 import type { Q, QOut, Subj } from "./types";
+import { genIx, validateIx } from "./interactive";
 
 export const GEN: Record<Subj, (d: number) => QOut> = { h: qH, m: qM, e: qE, s: qS, a: qA };
 export const SUBJ_ORDER: Subj[] = ["h", "m", "e", "s", "a"];
@@ -22,12 +23,13 @@ export function finish(s: Subj, raw: QOut): Q {
     else bk = [...big].length <= 2 ? "one" : "pic";
   }
   const q: Q = { ...raw, s, t: raw.t, bk, big, key: "" };
-  q.key = hs(s + "|" + q.sub + "|" + q.ans + "|" + big);
+  q.key = hs(s + "|" + (q.f || "") + "|" + q.sub + "|" + q.ans + "|" + big);
   return q;
 }
 
 /** 문제가 올바른지 검사: 정답 포함, 보기 중복 없음, 보기 2~4개 */
 export function validate(q: Q): string | null {
+  if (q.f && q.f !== "mc") return validateIx(q);
   if (!q.opts || q.opts.length < 2 || q.opts.length > 4) return "보기 수";
   if (new Set(q.opts).size !== q.opts.length) return "보기 중복";
   if (!q.opts.includes(q.ans)) return "정답 없음";
@@ -45,6 +47,18 @@ export function voiceOf(q: Q): { text: string; lang: string } {
 export interface PickCtx {
   used: Set<string>;                 // 이번 단계에서 나온 문제
   seenAt: Map<string, number>;       // 예전에 푼 문제 → 순서(작을수록 오래됨)
+}
+
+/** 학습지형 문제 고르기(실패하면 null → 보통 문제) */
+export function pickIx(s: Subj, level: number, ctx: PickCtx, avoid: string[] = [], tries = 60): Q | null {
+  for (let t = 0; t < tries; t++) {
+    let q: Q;
+    try { const raw = genIx(s, level, avoid); if (!raw) return null; q = finish(s, raw); } catch { continue; }
+    if (validate(q)) continue;
+    if (ctx.used.has(q.key) || ctx.seenAt.has(q.key)) continue;
+    return q;
+  }
+  return null;
 }
 
 /** 안전한 대체 문제(모든 시도가 실패했을 때) */

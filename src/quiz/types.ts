@@ -1,6 +1,9 @@
 export type Subj = "h" | "m" | "e" | "s" | "a";
 export type Big = "pic" | "one" | "expr" | "svg" | "word" | "html" | "text";
 
+/** 문제 형식: 고르기 · 따라 쓰기 · 줄 긋기 · 순서 · 글자 카드 · 분류 · 숫자 쓰기 · 모두 찾기 · 듣고 고르기 */
+export type Fmt = "mc" | "trace" | "match" | "order" | "tiles" | "sort" | "keypad" | "findall" | "listen";
+
 export interface Q {
   s: Subj;
   t: string;          // 문제 유형
@@ -15,6 +18,9 @@ export interface Q {
   sil?: boolean;      // 그림자 모드
   long?: boolean;     // 긴 보기 → 한 줄에 하나
   key: string;        // 중복 방지용 해시
+  f?: Fmt;            // 형식(없으면 고르기)
+  x?: any;            // 형식별 자료
+  rv?: boolean;       // 복습 문제
 }
 
 export type QIn = Omit<Q, "s" | "t" | "key" | "bk"> & { bk?: Big };

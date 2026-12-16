@@ -1,7 +1,7 @@
 import { R, rp, sh } from "../core/util";
 import { callName, josa, topic } from "../core/hangul";
 import { nums, o4 } from "./common";
-import { bars, clock, coins, COL, countRows, dot, dotsPattern, shape, shapeRow } from "../art/quizArt";
+import { bars, calendar, clock, coins, COL, countRows, dot, dotsPattern, shape, shapeRow } from "../art/quizArt";
 import type { Gen, QOut } from "./types";
 
 /** 문장제에 나오는 친구 이름(입장한 친구들) */
@@ -10,7 +10,7 @@ export const setFriendNames = (n: string[]) => { NAMES = n.filter(Boolean); };
 const DEF_NAMES = ["하준", "서윤", "도윤", "지우", "하나", "시우", "수아", "은우"];
 const nm = () => callName(rp(NAMES.length ? NAMES : DEF_NAMES));
 
-const OBJ: [string, string, string][] = [["🍬", "사탕", "개"], ["🍪", "쿠키", "개"], ["🍎", "사과", "개"], ["🎈", "풍선", "개"], ["🌷", "꽃", "송이"], ["🐟", "물고기", "마리"], ["🐥", "병아리", "마리"], ["⭐", "별", "개"], ["🍓", "딸기", "개"], ["🧸", "인형", "개"], ["🚗", "자동차", "대"], ["🍩", "도넛", "개"]];
+export const OBJ: [string, string, string][] = [["🍬", "사탕", "개"], ["🍪", "쿠키", "개"], ["🍎", "사과", "개"], ["🎈", "풍선", "개"], ["🌷", "꽃", "송이"], ["🐟", "물고기", "마리"], ["🐥", "병아리", "마리"], ["⭐", "별", "개"], ["🍓", "딸기", "개"], ["🧸", "인형", "개"], ["🚗", "자동차", "대"], ["🍩", "도넛", "개"]];
 const EM = ["🍎", "⭐", "🐥", "🍪", "🦋", "🌷", "🍓", "🎈", "🐞", "🍩"];
 const WB: [string, string, string, string, string][] = [["🐘", "코끼리", "🐭", "생쥐", "무거운"], ["🐋", "고래", "🐟", "물고기", "큰"], ["🦒", "기린", "🐕", "강아지", "키가 큰"], ["🏔️", "산", "🏠", "집", "높은"], ["🚌", "버스", "🚲", "자전거", "긴"], ["🌳", "나무", "🌷", "꽃", "키가 큰"], ["🍉", "수박", "🍒", "체리", "무거운"], ["🐻", "곰", "🐿️", "다람쥐", "큰"]];
 const NW = ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
@@ -29,7 +29,7 @@ export function qM(d: number): QOut {
     more: () => {
       const a = R(2, 9); let b = R(2, 9); if (b === a) b = a === 9 ? 8 : a + 1;
       const e1 = rp(EM), e2 = rp(EM);
-      return { big: `<span class="vs">${countRows(e1, a, 3)}<b>VS</b>${countRows(e2, b, 3)}</span>`, bk: "html", sub: "어느 쪽이 더 많을까요?", opts: ["👈 왼쪽", "오른쪽 👉"], ans: a > b ? "👈 왼쪽" : "오른쪽 👉" };
+      return { big: `<span class="vs">${countRows(e1, a, 3)}<b class="vsb" aria-hidden="true"></b>${countRows(e2, b, 3)}</span>`, bk: "html", sub: "어느 쪽이 더 많을까요?", opts: ["👈 왼쪽", "오른쪽 👉"], ans: a > b ? "👈 왼쪽" : "오른쪽 👉" };
     },
     nxt: () => { const n = R(1, mx); return { big: `${n} → ?`, bk: "expr", sub: `${n} 바로 다음에 오는 수는?`, opts: nums(n + 1, 1, mx + 1), ans: String(n + 1) }; },
     prv: () => { const n = R(2, mx + 1); return { big: `? → ${n}`, bk: "expr", sub: `${n} 바로 앞에 오는 수는?`, opts: nums(n - 1, 1, mx + 1), ans: String(n - 1) }; },
@@ -63,7 +63,7 @@ export function qM(d: number): QOut {
     half: () => { const h = R(1, 12); return { big: clock(h, 30), bk: "svg", sub: "시계가 가리키는 시각은? (긴 바늘이 6에 있으면 30분)", opts: nums(h, 1, 12).map((x) => x + "시 30분"), ans: h + "시 30분" }; },
     money: () => { const a = R(1, 3), b = R(1, 2), c = R(0, 2), t = 100 * a + 50 * b + 10 * c; return { big: coins([...Array(a).fill(100), ...Array(b).fill(50), ...Array(c).fill(10)]), bk: "svg", sub: "동전은 모두 얼마일까요?", opts: mon(t, c ? 10 : 50), ans: t + "원" }; },
     money2: () => { const a = R(1, 3), b = R(0, 2), c = R(1, 2), t = 500 * c + 100 * a + 50 * b; return { big: coins([...Array(c).fill(500), ...Array(a).fill(100), ...Array(b).fill(50)]), bk: "svg", sub: "동전은 모두 얼마일까요?", opts: mon(t, 100), ans: t + "원" }; },
-    cmpw: () => { const w = rp(WB), r = Math.random() < 0.5; return { big: r ? `${w[0]} 🆚 ${w[2]}` : `${w[2]} 🆚 ${w[0]}`, bk: "text", sub: `둘 중에서 더 ${w[4]} 것은?`, opts: sh([w[0] + " " + w[1], w[2] + " " + w[3]]), ans: w[0] + " " + w[1] }; },
+    cmpw: () => { const w = rp(WB), r = Math.random() < 0.5; return { big: r ? `${w[0]}　❔　${w[2]}` : `${w[2]}　❔　${w[0]}`, bk: "text", sub: `둘 중에서 더 ${w[4]} 것은?`, opts: sh([w[0] + " " + w[1], w[2] + " " + w[3]]), ans: w[0] + " " + w[1] }; },
     two: () => { const o = rp(OBJ), n = nm(), a = R(10, 20), b = R(2, 8), c = R(2, 8), r = a - b + c; return { big: countRows(o[0], a, 5), bk: "html", sub: `${topic(n)} ${o[1]} ${a}${o[2]}가 있었어요. ${b}${o[2]}를 주고, ${c}${o[2]}를 더 받았어요. 지금은 몇 ${o[2]}일까요?`, opts: nums(r, 0, 40), ans: String(r) }; },
     tens: () => {
       if (Math.random() < 0.6) { const a = R(11, 35), b = R(10, 35); return { ...big(`${a} + ${b} = ?`), sub: "큰 수의 덧셈이에요", opts: nums(a + b, 10, 80), ans: String(a + b) }; }
@@ -96,7 +96,7 @@ export function qM(d: number): QOut {
       if (Math.random() < 0.5) return { big: NW[n - 1], bk: "word", sub: `‘${NW[n - 1]}’를 숫자로 쓰면?`, opts: nums(n, 1, 10), ans: String(n) };
       return { ...big(String(n)), sub: `숫자 ${josa(String(n), "을/를")} 우리말로 세면?`, opts: o4(NW[n - 1], NW), ans: NW[n - 1] };
     },
-    weekday: () => { const i = R(0, 6), nx = Math.random() < 0.5, t = (nx ? i + 1 : i + 6) % 7; return { big: "📅", sub: `${DAYS[i]}요일 ${nx ? "다음" : "전"} 날은 무슨 요일?`, opts: o4(DAYS[t] + "요일", DAYS.map((x) => x + "요일")), ans: DAYS[t] + "요일" }; },
+    weekday: () => { const i = R(0, 6), nx = Math.random() < 0.5, t = (nx ? i + 1 : i + 6) % 7; return { big: calendar(DAYS[i]), bk: "svg", sub: `${DAYS[i]}요일 ${nx ? "다음" : "전"} 날은 무슨 요일?`, opts: o4(DAYS[t] + "요일", DAYS.map((x) => x + "요일")), ans: DAYS[t] + "요일" }; },
     sortn: () => {
       const q = new Set<number>(); while (q.size < 3) q.add(R(2, 30));
       const a = [...q], asc = Math.random() < 0.5, ok = [...a].sort((x, y) => (asc ? x - y : y - x)).join(" → "), bad = new Set<string>();
