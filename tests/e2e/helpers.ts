@@ -1,0 +1,143 @@
+import { expect, type Page } from "@playwright/test";
+
+export const LOCAL = "http://localhost:4173/";
+export const SERVER = "http://localhost:4174/";
+
+export async function enter(p: Page, name: string, g: "m" | "f" = "m") {
+  await p.locator("#nm").fill(name);
+  await p.locator(`[data-act=gender][data-arg=${g}]`).click();
+  await p.locator("[data-act=enter]").click();
+  await expect(p.locator(".hero")).toBeVisible();
+  await closeStamp(p);
+}
+/** 하루 첫 입장 때 나오는 출석 도장 창 닫기 */
+export async function closeStamp(p: Page) {
+  const b = p.locator("[data-act=stampOk]");
+  if (await b.count()) { await b.click(); await expect(b).toHaveCount(0); }
+}
+
+export interface QInfo { i: number; k: number; n: number; lock: boolean; key: string; f: string; x: any; fill: number[]; ok: number }
+export const info = (p: Page) => p.evaluate((): QInfo | null => {
+  const S = (window as any).__kk.play.currentStage();
+  if (!S || !S.q) return null;
+  return { i: S.i, k: S.q.opts.indexOf(S.q.ans), n: S.q.opts.length, lock: S.lock, key: S.q.key, f: S.q.f || "mc", x: S.q.x || null, fill: S.ix.fill, ok: S.ok };
+});
+const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall"]);
+const tap = (p: Page, arg: string) => p.locator(`[data-act=ix][data-arg="${arg}"]`).first().click();
+
+/** 따라 쓰기: 마우스로 안내선을 따라 그어요 */
+export async function traceGlyph(p: Page, strokes: [number, number][][], jitter = 0) {
+  const box = (await p.locator("#tpad").boundingBox())!;
+  const at = (x: number, y: number) => [box.x + ((x + 4) / 108) * box.width, box.y + ((y + 4) / 108) * box.height] as const;
+  for (const s of strokes) {
+    if (await p.evaluate(() => { const S = (window as any).__kk.play.currentStage(); return !S || S.lock; })) return;
+    const [x0, y0] = at(s[0][0], s[0][1]);
+    await p.mouse.move(x0, y0); await p.mouse.down();
+    for (let i = 1; i < s.length; i++) {
+      const [x, y] = at(s[i][0] + (Math.random() - 0.5) * jitter, s[i][1] + (Math.random() - 0.5) * jitter);
+      await p.mouse.move(x, y, { steps: 6 });
+    }
+    await p.mouse.up();
+  }
+}
+
+/** 학습지형 문제 풀기(진짜로 눌러서) */
+export async function solveIx(p: Page, q: QInfo, wrong: boolean) {
+  const x = q.x;
+  switch (q.f) {
+    case "match":
+      if (wrong) { await tap(p, "L:0"); await tap(p, `R:${(x.m[0] + 1) % x.m.length}`); }
+      for (let i = 0; i < x.L.length; i++) { await tap(p, `L:${i}`); await tap(p, `R:${x.m[i]}`); }
+      break;
+    case "order": case "tiles": {
+      const used = new Set<number>();
+      for (const v of x.need) { const k = (x.pool as string[]).findIndex((t, j) => t === v && !used.has(j)); used.add(k); await tap(p, `t:${k}`); }
+      break;
+    }
+    case "sort":
+      if (wrong) { await tap(p, "s:0"); await p.locator(`[data-arg="b:${1 - x.items[0][1]}"]`).click(); }
+      for (let i = 0; i < x.items.length; i++) { await tap(p, `s:${i}`); await p.locator(`[data-arg="b:${x.items[i][1]}"]`).click(); }
+      break;
+    case "keypad":
+      if (wrong) { for (const c of String(x.n + 1)) await tap(p, `k:${c}`); await tap(p, "k:ok"); }
+      for (const c of String(x.n)) await tap(p, `k:${c}`);
+      await tap(p, "k:ok");
+      break;
+    case "findall":
+      if (wrong) { const m = x.cells.findIndex((_: string, i: number) => !x.hit.includes(i)); await tap(p, `c:${m}`); }
+      for (const i of x.hit) await tap(p, `c:${i}`);
+      break;
+    case "trace": {
+      const strokes = await p.evaluate((g: string) => (window as any).__kk.glyph(g), x.g);
+      await traceGlyph(p, strokes, 2);
+      if (!(await info(p))?.lock) await tap(p, "tr:check");
+      break;
+    }
+  }
+}
+
+export interface PlayOpt {
+  wrong?: number;        // 문제마다 틀릴 확률(0~1)
+  auto?: boolean;        // “다음 ▶” 버튼을 누르지 않고 자동 진행을 기다려요
+  keys?: string[];       // 나온 문제 키를 모아요
+  fmts?: string[];       // 나온 문제 형식을 모아요
+}
+
+/** 한 단계를 끝까지 풀어요. 멈추면 실패해요. */
+export async function playStage(p: Page, o: PlayOpt = {}) {
+  let lastI = -1, stuck = 0;
+  for (let guard = 0; guard < 200; guard++) {
+    if (await p.locator(".result").count()) return;
+    const q = await info(p);
+    if (!q) { await p.waitForTimeout(60); if (++stuck > 150) throw new Error("문제가 나타나지 않아요"); continue; }
+    stuck = 0;
+    if (!q.lock) {
+      if (q.i !== lastI) { o.keys?.push(q.key); o.fmts?.push(q.f); lastI = q.i; }
+      if (IX.has(q.f)) {
+        await solveIx(p, q, !!o.wrong && Math.random() < o.wrong);
+        await expect(p.locator(".fb.good, .err, .result").first()).toBeVisible();
+        await next(p, o, q.i);
+        continue;
+      }
+      if (o.wrong && Math.random() < o.wrong) {
+        const bad = [...Array(q.n).keys()].filter((x) => x !== q.k);
+        const times = 1 + Math.floor(Math.random() * Math.min(3, bad.length));
+        for (let t = 0; t < times; t++) await p.locator(`[data-act=pick][data-arg="${bad[t]}"]`).click();
+        const q2 = await info(p);
+        if (q2 && q2.lock) { await next(p, o, q.i); continue; }
+      }
+      await p.locator(`[data-act=pick][data-arg="${q.k}"]`).click();
+      await expect(p.locator(".fb.good, .err, .result").first()).toBeVisible();
+    }
+    await next(p, o, q.i);
+  }
+  throw new Error("단계가 끝나지 않아요");
+}
+
+async function next(p: Page, o: PlayOpt, i: number) {
+  // 정답 뒤에는 “다음 ▶” 버튼이 화면 아래에 고정돼 있어야 해요
+  const nb = p.locator("[data-act=next]");
+  if (!o.auto) {
+    if (await nb.count()) {
+      await expect(nb).toBeInViewport();
+      await nb.click({ timeout: 3000 }).catch(() => {});
+    }
+  }
+  // 자동 진행: 3.5초 안에 다음 문제(또는 결과 화면)로 넘어가야 해요
+  await expect.poll(async () => {
+    if (await p.locator(".result").count()) return true;
+    const q = await info(p);
+    return !!q && (q.i !== i || !q.lock);
+  }, { timeout: 5000, intervals: [50, 100, 200] }).toBe(true);
+}
+
+export async function goHome(p: Page) {
+  await expect(p.locator(".result .score")).toBeVisible();
+  await p.locator("[data-act=home]").click();
+  await expect(p.locator(".hero")).toBeVisible();
+}
+
+export async function noHorizontalOverflow(p: Page) {
+  const [sw, w] = await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+  expect(sw).toBeLessThanOrEqual(w);
+}
