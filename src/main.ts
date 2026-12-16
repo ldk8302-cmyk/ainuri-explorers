@@ -2,17 +2,30 @@ import "@fontsource/jua/400.css";
 import "./style.css";
 import { REFRESH_MS } from "./config";
 import { cleanName, errText, N, pid } from "./core/util";
-import { IT, PAL } from "./data/items";
+import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
+import { pet, scene } from "./art/extras";
 import { REG, MAP_TOTAL, type StageSub } from "./data/regions";
 import { st, get, loadLocal, LS, players, saveLocal, serverMode } from "./store";
 import { loadAll, saveMe } from "./api";
 import { blank, rollDay } from "./game/player";
 import { setFriendNames } from "./quiz/math";
-import { ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView } from "./ui/views";
+import { av } from "./art/avatar";
+import { stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal } from "./ui/views";
+import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
+import { certView, makeCert } from "./ui/cert";
+import { installDrag, installPad } from "./ui/widgets";
+import { delDrawing, stampToday, streakOf } from "./game/extras";
+import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
-import { hush } from "./core/speech";
+import { hush, say, setOnTalk, setSpeed } from "./core/speech";
+import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState } from "./core/sound";
+import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
+import { emojify } from "./ui/emoji";
 import { josa } from "./core/hangul";
 import { GEN, finish } from "./quiz";
+import { genIx, GENX } from "./quiz/interactive";
+import { GLYPH } from "./data/strokes";
+import { newIx } from "./game/stage";
 import type { Subj } from "./quiz/types";
 
 const app = () => document.getElementById("app")!;
@@ -27,13 +40,33 @@ function render() {
     else {
       rollDay(get(st.me));
       setFriendNames(players().map((p) => p.n));
-      const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView() : homeView();
+      const me = get(st.me);
+      if (ui.view === "home") {
+        const sp = stampToday(me);
+        if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
+      }
+      const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView()
+        : ui.view === "book" ? bookView() : ui.view === "games" ? gamesMenu(N(me.tk)) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 놀이터로</button></p>` : homeView();
       html = header() + tabs() + `<main class="view v-${ui.view}">${body}</main>`;
     }
-    app().innerHTML = html;
+    app().innerHTML = emojify(html);
+    showStamp();
+    music("home");
+    if (st.me && st.P[st.me] && ui.view === "home" && document.getElementById("sbub")) startIdle(get(st.me)); else stopIdle();
   } catch (e) {
     app().innerHTML = `<div class="card center"><p>앗, 화면을 그리다 문제가 생겼어요.</p><div class="err">⚠ ${errText(e)}</div><button class="pri wide" data-act="tab" data-arg="home">처음으로</button></div>`;
   }
+}
+
+/** 출석 도장 창(화면 전체 위에) */
+function showStamp() {
+  let m = document.getElementById("stampm");
+  if (!ui.stamp || ui.view !== "home") { m?.remove(); return; }
+  if (m) return;
+  m = document.createElement("div");
+  m.id = "stampm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "출석 도장");
+  m.innerHTML = emojify(stampModal(ui.stamp));
+  document.body.appendChild(m);
 }
 
 async function enter() {
@@ -61,14 +94,15 @@ function buy(id: string) {
   const p = get(st.me!), it = IT[id];
   if (!it || p.own.includes(id)) return;
   if (p.pt < it.price) { st.msg = "포인트가 조금 모자라요. 문제를 더 풀어 볼까요? 💪"; return render(); }
-  p.pt -= it.price; p.own.push(id); p.eq[it.slot] = id; p.ts = Date.now();
+  p.pt -= it.price; p.own.push(id); equip(p.eq, it); p.ts = Date.now();
+  sfx("coin"); flag.wear();
   ui.pv = id; st.msg = `🎉 ${josa(it.name, "을/를")} 샀어요!`;
   saveMe(); render();
 }
 function wear(id: string) {
   const p = get(st.me!), it = IT[id];
   if (!it || !p.own.includes(id)) return;
-  if (p.eq[it.slot] === id) delete p.eq[it.slot]; else p.eq[it.slot] = id;
+  if (p.eq[it.slot] === id) delete p.eq[it.slot]; else { equip(p.eq, it); flag.wear(); sfx("sparkle"); }
   p.ts = Date.now(); saveMe(); render();
 }
 
@@ -91,22 +125,66 @@ const ACT: Record<string, (arg: string) => void> = {
   tab: (v) => { ui.view = v; st.msg = ""; ui.pv = null; render(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => play.start(s as StageSub, false),
   adventure,
-  cat: (i) => { ui.cat = Number(i) || 0; ui.pv = null; st.msg = ""; render(); },
-  preview: (id) => { ui.pv = ui.pv === id ? null : id; st.msg = ""; render(); },
+  cat: (i) => { ui.cat = Number(i) || 0; ui.pv = null; ui.pvs = null; st.msg = ""; render(); },
+  preview: (id) => { ui.pv = ui.pv === id ? null : id; ui.pvs = null; st.msg = ""; render(); },
+  previewSet: (id) => { ui.pvs = ui.pvs === id ? null : id; ui.pv = null; st.msg = ""; render(); },
+  wearSet: (id) => {
+    const p = get(st.me!), set = SETS.find((x) => x.id === id);
+    if (!set || !set.items.every((i) => p.own.includes(i))) return;
+    for (const i of set.items) if (IT[i]) equip(p.eq, IT[i]);
+    p.ts = Date.now(); ui.pvs = null; flag.wear(); sfx("fanfare"); saveMe(); render();
+  },
+  petpoke: () => { if (st.me) petPoke(get(st.me)); },
   buy, wear,
   color: (c) => { const p = get(st.me!); p.ocol = PAL.includes(c) ? c : ""; p.ts = Date.now(); saveMe(); render(); },
   pick: (i) => play.pick(Number(i)),
   next: () => play.advance(),
   speak: () => play.readQuestion(),
   quit: () => play.quit(),
-  home: () => { st.hold = false; ui.view = "home"; hush(); render(); }
+  home: () => { if (gameState()) return exitGame(); st.hold = false; ui.view = "home"; hush(); render(); },
+  ix: (a) => play.ix(a),
+  replay: () => play.replaySound(),
+  games: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "games"; hush(); render(); window.scrollTo(0, 0); },
+  book: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "book"; hush(); render(); window.scrollTo(0, 0); },
+  gstart: (k) => {
+    if (!st.me || !GAMES.some((g) => g[0] === k)) return;
+    const p = get(st.me);
+    if (k !== "draw") {
+      if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 문제를 90점 이상 맞히면 받을 수 있어요"; return render(); }
+      p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe();
+    }
+    st.msg = "";
+    startGame(k as GameKind);
+    window.scrollTo(0, 0);
+  },
+  g: (a) => gAct(a),
+  gquit: () => exitGame(),
+  cert: () => {
+    if (!st.me) return;
+    const p = get(st.me);
+    app().innerHTML = `<div class="result"><div class="cong">📜 인증서를 만들고 있어요…</div></div>`;
+    makeCert(p).then((u) => { if (st.hold) app().innerHTML = emojify(certView(u, p.n)); say("축하해요! 탐험가 인증서예요!"); }).catch(() => { app().innerHTML = certView("", p.n); });
+  },
+  delArt: (i) => { if (st.me && confirm("이 그림을 지울까요?")) { delDrawing(st.me, Number(i)); render(); } },
+  stampOk: () => { ui.stamp = null; document.getElementById("stampm")?.remove(); },
+  restOk: () => { document.getElementById("rest")?.remove(); },
+  poke: () => { if (st.me) poke(get(st.me)); },
+  bgm: () => { toggleBgm(); render(); },
+  sfxT: () => { toggleSfx(); render(); },
+  vspeed: (i) => { setSpeed(Number(i)); LS.set("kk-vs", String(Number(i) || 0)); render(); say("이 빠르기로 읽어 줄게요!"); },
+  vtest: () => say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!")
 };
+/** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
+const QUIET = new Set(["pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay"]);
+function exitGameQuiet() { setGameExit(() => {}); exitGame(); setGameExit(goHomeFromGame); }
+function goHomeFromGame() { st.hold = false; ui.view = "home"; render(); }
 
 document.addEventListener("click", (e) => {
   const el = (e.target as HTMLElement)?.closest?.("[data-act]") as HTMLElement | null;
   if (!el || el.hasAttribute("disabled")) return;
   const f = ACT[el.dataset.act || ""];
   if (!f) return;
+  if (!QUIET.has(el.dataset.act || "")) sfx("tap");
   try { f(el.dataset.arg || ""); } catch (err) { st.msg = "앗! " + errText(err); if (!st.playing) render(); }
 });
 /** 이름 입력: 한글 조합 중(ㅎ→하→한)에는 건드리지 않고, 조합이 끝나면 정제해요 */
@@ -132,8 +210,46 @@ document.addEventListener("keydown", (e) => {
 });
 
 play.setHome(() => { st.hold = false; ui.view = "home"; render(); });
+setGameExit(goHomeFromGame);
+installDrag((a, b) => play.ixDrop(a, b));
+installPad(() => play.ixState(), () => play.ix("tr:up"));
+
+// 화면 시간 알림: 20분마다 “눈 쉬어요”
+const REST_MS = 20 * 60 * 1000;
+let active = 0, lastTick = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  if (!document.hidden && st.me) active += Math.min(now - lastTick, 6000);
+  lastTick = now;
+  if (active >= REST_MS) { active = 0; showRest(); }
+}, 5000);
+function showRest(sec = 20) {
+  if (document.getElementById("rest")) return;
+  const d = document.createElement("div");
+  d.id = "rest"; d.className = "modal rest"; d.setAttribute("role", "dialog");
+  d.innerHTML = emojify(`<div class="mbox"><div class="restart"><span class="eye">👀</span><span class="body">🙆</span></div>
+    <h2>눈이 쉬어야 할 시간이에요!</h2>
+    <p>20분 동안 열심히 했어요 👏<br>창밖 먼 곳을 보고, 기지개를 쭈욱 켜 봐요!</p>
+    <ol class="stretch"><li>🙆 두 팔을 위로 쭈욱</li><li>🤸 몸을 옆으로 쓰윽</li><li>😌 눈을 감고 숨을 후~</li></ol>
+    <button class="pri big wide" data-act="restOk" disabled id="restBtn">⏳ <span id="restSec">${sec}</span>초 쉬어요</button></div>`);
+  document.body.appendChild(d);
+  hush();
+  say("눈이 쉬어야 할 시간이에요. 먼 곳을 보고 기지개를 쭉 켜 봐요!");
+  let n = sec;
+  const iv = setInterval(() => {
+    n--;
+    const b = document.getElementById("restBtn"), t = document.getElementById("restSec");
+    if (!b) return clearInterval(iv);
+    if (n > 0) { if (t) t.textContent = String(n); return; }
+    clearInterval(iv);
+    b.removeAttribute("disabled"); b.innerHTML = "다 쉬었어요! 다시 놀기 ▶";
+  }, 1000);
+}
 
 // 시작
+initSound();
+setOnTalk(duck);
+setSpeed(Number(LS.get("kk-vs") ?? 1));
 loadLocal();
 render();
 if (serverMode() && st.code) loadAll().then(() => render());
@@ -146,12 +262,26 @@ setInterval(() => {
 
 // 테스트·디버그용
 (window as any).__kk = {
-  st, render, play, saveLocal,
+  st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), games: { startGame, gameState }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 특정 유형의 문제를 화면에 띄워요(디자인 확인용) */
   demo(s: Subj, d: number, t: string) {
     const S = play.currentStage();
     if (!S) return false;
-    for (let i = 0; i < 3000; i++) { const raw = GEN[s](d); if (raw.t === t) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; play.draw(); return true; } }
+    play.cancelAdvance();
+    for (let i = 0; i < 3000; i++) { const raw = GEN[s](d); if (raw.t === t) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx(); play.draw(); return true; } }
     return false;
-  }
+  },
+  /** 학습지형 문제 띄우기: t = 유형(예: "h:pw") 또는 형식(예: "match") */
+  demoIx(s: Subj, d: number, t: string) {
+    const S = play.currentStage();
+    if (!S) return false;
+    play.cancelAdvance();
+    for (let i = 0; i < 500; i++) {
+      const raw = genIx(s, d);
+      if (raw && (raw.t === t || raw.f === t)) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx(); play.draw(); return true; }
+    }
+    return false;
+  },
+  GENX,
+  glyph: (g: string) => GLYPH[g]
 };
