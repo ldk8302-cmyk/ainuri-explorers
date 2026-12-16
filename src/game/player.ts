@@ -22,6 +22,36 @@ export const blank = (id = ""): Player => ({
   q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, ocol: "", seen: [],
   day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0
 });
+
+const clampI = (v: unknown, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(N(v))));
+const pair = (v: unknown): [number, number] => (Array.isArray(v) ? [clampI(v[0], 0, 1e7), clampI(v[1], 0, 1e7)] : [0, 0]);
+
+/** 어떤 데이터가 와도 안전한 플레이어 문서로 바꿔요 */
+export function normalize(id: string, raw: any): Player {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const p = blank(id);
+  p.n = cleanName(r.n);
+  p.g = r.g === "f" ? "f" : "m";
+  for (const k of ["xp", "pt", "stars", "hc", "ht", "mc", "mt", "done", "th", "tm", "tj", "ts", "wx"] as const) p[k] = clampI(r[k], 0, 1e13);
+  p.hL = clampI(r.hL || 1, 1, 5); p.mL = clampI(r.mL || 1, 1, 5);
+  p.pg = clampI(r.pg, 0, 24);
+  const q = r.q && typeof r.q === "object" ? r.q : {};
+  p.q = { e: pair(q.e), s: pair(q.s), a: pair(q.a) };
+  p.own = Array.isArray(r.own) ? [...new Set(r.own.filter((x: unknown) => typeof x === "string" && IT[x as string]) as string[])] : [];
+  p.eq = {};
+  if (r.eq && typeof r.eq === "object") {
+    for (const s in r.eq) {
+      const item = IT[r.eq[s]];
+      if (item && p.own.includes(item.id)) p.eq[item.slot] = item.id; // 왕관은 예전 ac 칸 → cr 칸으로 옮겨요
+    }
+  }
+  p.ocol = PAL.includes(r.ocol) ? r.ocol : "";
+  p.seen = Array.isArray(r.seen) ? r.seen.filter((x: unknown) => typeof x === "string" && (x as string).length < 40).slice(-SEEN_LIMIT) : [];
+  p.day = typeof r.day === "string" ? r.day.slice(0, 10) : "";
+  p.wk = typeof r.wk === "string" ? r.wk.slice(0, 10) : "";
+  return p;
+}
+
 export function lookOf(p: Player, preview?: string | null): Look {
   const c: Look = { ...BASE[p.g] };
   for (const s in p.eq) { const it = IT[p.eq[s]]; if (it && p.own.includes(it.id)) applyItem(c, it); }
