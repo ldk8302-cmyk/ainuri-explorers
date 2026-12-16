@@ -1,7 +1,8 @@
 /** 상점 아이템. id 는 이전 버전과 같아서 기존 보유 기록(own)이 그대로 이어져요. */
 export type Slot =
   | "hs" | "hc" | "ot" | "bl" | "lp" | "sd" | "sp"
-  | "ht" | "pn" | "ac" | "cr" | "bg" | "sh" | "cp" | "dl";
+  | "ht" | "pn" | "ac" | "cr" | "bg" | "sh" | "cp" | "dl"
+  | "pe" | "sc";
 
 export interface Look {
   sk: string; // 피부
@@ -12,13 +13,31 @@ export interface Look {
   dc: string; // 옷 무늬(아이콘 이름)
   st: string; // 신발 종류 sneaker|shoe|boot
   sh: string; // 신발 색
-  bl?: number; lp?: number; sd?: string; sp?: number;
+  bl?: number; lp?: number; sd?: string; sp?: number | string;
   ht?: string; pn?: string; ac?: string; cr?: number; bg?: string; cp?: string; dl?: string;
+  ls?: number; // 속눈썹
+  cd?: string; // 카디건 색
+  pe?: string; // 동물 친구
+  sc?: string; // 배경
 }
 
-export interface Item { id: string; slot: Slot; name: string; price: number; v: any }
+export interface Item { id: string; slot: Slot; name: string; price: number; v: any; ss?: Season }
 
-const it = (id: string, slot: Slot, name: string, price: number, v: any): Item => ({ id, slot, name, price, v });
+const it = (id: string, slot: Slot, name: string, price: number, v: any, ss?: Season): Item => ({ id, slot, name, price, v, ...(ss ? { ss } : {}) });
+
+/** 계절 한정 이벤트 */
+export type Season = "xmas" | "newyear" | "kids";
+export const SEASON_INFO: Record<Season, { name: string; icon: string }> = {
+  xmas: { name: "크리스마스", icon: "🎄" }, newyear: { name: "설날", icon: "🧧" }, kids: { name: "어린이날", icon: "🎈" }
+};
+/** 오늘이 어느 이벤트 기간인지(크리스마스 12월 · 설날 1/1~2/20 · 어린이날 4/25~5/10) */
+export function seasonOf(d = new Date()): Season | null {
+  const m = d.getMonth() + 1, day = d.getDate(), md = m * 100 + day;
+  if (m === 12) return "xmas";
+  if (md >= 101 && md <= 220) return "newyear";
+  if (md >= 425 && md <= 510) return "kids";
+  return null;
+}
 
 export const ITEMS: Item[] = [
   // 머리 모양 8
@@ -47,13 +66,20 @@ export const ITEMS: Item[] = [
   it("o_gown", "ot", "핑크 공주 드레스", 300, { t: "gown", c: "#ff8fc8", d: "crown" }),
   it("o_ice", "ot", "얼음 공주 드레스", 300, { t: "gown", c: "#6ec6ff", d: "snowflake" }),
   it("o_star", "ot", "별빛 드레스", 300, { t: "gown", c: "#9b6bff", d: "star" }),
+  it("o_astro", "ot", "우주복", 260, { t: "astro", c: "#f4f6fb", d: "" }),
+  it("o_fire", "ot", "소방관 옷", 220, { t: "fire", c: "#e63946", d: "" }),
+  it("o_fairy", "ot", "요정 드레스", 260, { t: "fairy", c: "#9be3c0", d: "" }),
   // 화장 6
   it("m_blush", "bl", "볼터치", 70, 1), it("m_lip", "lp", "립스틱", 90, 1),
   it("m_shadow", "sd", "보라 아이섀도", 90, "#c9a0ff"), it("m_shpink", "sd", "분홍 아이섀도", 90, "#ff9ec7"),
   it("m_shblue", "sd", "파랑 아이섀도", 90, "#7fd1ff"), it("m_glitter", "sp", "반짝이 볼", 80, 1),
+  it("m_heart", "sp", "하트 스티커", 80, "heart"), it("m_star", "sp", "별 스티커", 80, "star"),
   // 모자 4
   it("t_cap", "ht", "야구모자", 90, "cap"), it("t_magic", "ht", "마술 모자", 100, "tophat"),
   it("t_straw", "ht", "밀짚모자", 100, "strawhat"), it("t_grad", "ht", "졸업 모자", 120, "gradcap"),
+  it("t_beanie", "ht", "털모자", 90, "beanie"), it("t_bunny", "ht", "토끼 머리띠", 80, "bunnyband"),
+  it("t_cat", "ht", "고양이 머리띠", 80, "catband"), it("t_dino", "ht", "공룡 모자", 150, "dinohat"),
+  it("t_fire", "ht", "소방관 헬멧", 150, "fire"), it("t_helmet", "ht", "우주 헬멧", 220, "helmet"),
   // 머리핀 7
   it("p_ribbon", "pn", "리본 핀", 60, "bow"), it("p_flower", "pn", "꽃 핀", 60, "flower"),
   it("p_star", "pn", "별 핀", 60, "star"), it("p_heart", "pn", "하트 핀", 60, "heart"),
@@ -61,6 +87,7 @@ export const ITEMS: Item[] = [
   it("p_rainbow", "pn", "무지개 핀", 70, "rainbow"),
   // 안경 3 · 왕관
   it("a_glass", "ac", "안경", 80, "g"), it("a_sun", "ac", "선글라스", 100, "s"), it("a_heart", "ac", "하트 안경", 100, "h"),
+  it("a_round", "ac", "금테 안경", 90, "r"),
   it("a_crown", "cr", "왕관", 250, 1),
   // 가방 2
   it("b_pack", "bg", "책가방", 100, "backpack"), it("b_bag", "bg", "예쁜 가방", 100, "handbag"),
@@ -70,6 +97,7 @@ export const ITEMS: Item[] = [
   it("s_blue", "sh", "파랑 운동화", 70, { t: "sneaker", c: "#3a86ff" }),
   it("s_pink", "sh", "분홍 구두", 80, { t: "shoe", c: "#ff8fb8" }),
   it("s_boot", "sh", "노랑 장화", 80, { t: "boot", c: "#ffd23f" }),
+  it("s_astro", "sh", "우주 부츠", 120, { t: "boot", c: "#e8eef8" }),
   // 망토 3
   it("k_red", "cp", "빨강 망토", 150, "#e63946"), it("k_blue", "cp", "파랑 망토", 150, "#3a86ff"),
   it("k_purple", "cp", "보라 망토", 150, "#9b6bff"),
@@ -78,7 +106,20 @@ export const ITEMS: Item[] = [
   it("d_uni", "dl", "유니콘 인형", 180, "unicorn"), it("d_robot", "dl", "로봇 장난감", 150, "robot"),
   it("d_dino", "dl", "공룡 장난감", 150, "dino"), it("d_car", "dl", "자동차 장난감", 120, "car"),
   it("d_fairy", "dl", "요정 인형", 160, "fairy"), it("d_princess", "dl", "공주 인형", 180, "princess"),
-  it("d_cat", "dl", "고양이 인형", 120, "cat"), it("d_rocket", "dl", "우주선 장난감", 150, "rocket")
+  it("d_cat", "dl", "고양이 인형", 120, "cat"), it("d_rocket", "dl", "우주선 장난감", 150, "rocket"),
+  // 동물 친구 5
+  it("e_puppy", "pe", "강아지", 200, "puppy"), it("e_kitty", "pe", "고양이", 200, "kitty"),
+  it("e_bunny", "pe", "토끼", 200, "bunny"), it("e_chick", "pe", "병아리", 150, "chick"),
+  it("e_dragon", "pe", "아기 용", 300, "dragon"),
+  // 배경 5
+  it("g_class", "sc", "교실", 100, "class"), it("g_forest", "sc", "숲속", 120, "forest"),
+  it("g_sea", "sc", "바닷가", 150, "sea"), it("g_space", "sc", "우주", 200, "space"),
+  it("g_castle", "sc", "공주님 성", 250, "castle"),
+  // 계절 한정 7
+  it("t_santa", "ht", "산타 모자", 120, "santa", "xmas"), it("t_deer", "ht", "루돌프 머리띠", 100, "deerband", "xmas"),
+  it("o_santa", "ot", "산타 후드", 160, { t: "hoodie", c: "#d62839", d: "snowflake" }, "xmas"), it("g_snow", "sc", "눈 오는 마을", 150, "snow", "xmas"),
+  it("o_hanbok", "ot", "색동 한복", 200, { t: "hanbok", c: "#ff6fa5", d: "" }, "newyear"), it("b_bok", "bg", "복주머니", 100, "bok", "newyear"),
+  it("t_party", "ht", "고깔모자", 90, "party", "kids")
 ];
 
 export const IT: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
@@ -86,11 +127,51 @@ export const IT: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.i
 export const CATS: [string, Slot[]][] = [
   ["머리", ["hs", "hc"]],
   ["옷", ["ot"]],
-  ["화장", ["bl", "lp", "sd", "sp"]],
-  ["모자·소품", ["ht", "pn", "ac", "cr", "bg"]],
-  ["신발·망토", ["sh", "cp"]],
-  ["인형", ["dl"]]
+  ["얼굴", ["bl", "lp", "sd", "sp", "ac"]],
+  ["모자·핀", ["ht", "pn", "cr"]],
+  ["신발·가방", ["sh", "bg", "cp"]],
+  ["인형", ["dl"]],
+  ["동물 친구", ["pe"]],
+  ["배경", ["sc"]]
 ];
+/** 세트 탭 번호(CATS 다음) */
+export const SET_TAB = CATS.length;
+
+/** 등급: 1 기본 · 2 특별 · 3 전설 */
+export const tierOf = (i: Item) => (i.price >= 220 ? 3 : i.price >= 120 ? 2 : 1);
+export const TIER_NAME = ["", "기본", "특별", "전설"];
+
+/** 세트: 모두 입으면 반짝이 효과 */
+export interface ItemSet { id: string; name: string; items: string[]; line: string }
+export const SETS: ItemSet[] = [
+  { id: "princess", name: "공주 세트", items: ["o_gown", "a_crown", "s_pink", "d_princess"], line: "공주 세트 완성! 반짝반짝!" },
+  { id: "astro", name: "우주비행사 세트", items: ["o_astro", "t_helmet", "s_astro", "d_rocket"], line: "우주비행사 출동! 3, 2, 1 발사!" },
+  { id: "dino", name: "공룡 세트", items: ["o_dino", "t_dino", "d_dino"], line: "크아앙! 공룡 세트 완성!" },
+  { id: "fire", name: "소방관 세트", items: ["o_fire", "t_fire", "s_boot"], line: "소방관 출동! 안전은 내가 지킬게!" },
+  { id: "fairy", name: "요정 세트", items: ["o_fairy", "p_bfly", "d_fairy"], line: "요정 세트 완성! 팔랑팔랑!" },
+  { id: "xmas", name: "크리스마스 세트", items: ["t_santa", "o_santa", "g_snow"], line: "메리 크리스마스! 선물 나눠 주러 가자!" },
+  { id: "newyear", name: "설날 세트", items: ["o_hanbok", "b_bok"], line: "새해 복 많이 받으세요!" }
+];
+/** 상점에 보이는 아이템: 계절 한정은 그 기간에만(이미 산 것은 언제나) */
+export const inShop = (i: Item, own: string[], d = new Date()) => !i.ss || i.ss === seasonOf(d) || own.includes(i.id);
+/** 지금 입고 있는 세트 */
+export function wornSets(eq: Record<string, string>): ItemSet[] {
+  const on = new Set(Object.values(eq));
+  return SETS.filter((s) => s.items.every((id) => on.has(id)));
+}
+
+/** 같이 쓸 수 없는 것: 머리를 누르는 모자·헬멧 ↔ 왕관 */
+const NO_CROWN = new Set(["cap", "tophat", "strawhat", "gradcap", "beanie", "fire", "dinohat", "helmet", "santa"]);
+export function conflicts(item: Item, eq: Record<string, string>): Slot[] {
+  if (item.slot === "cr") { const h = IT[eq.ht]; return h && NO_CROWN.has(h.v) ? ["ht"] : []; }
+  if (item.slot === "ht" && NO_CROWN.has(item.v)) return ["cr"];
+  return [];
+}
+/** 입기(같이 못 쓰는 것은 벗어요) */
+export function equip(eq: Record<string, string>, item: Item) {
+  for (const s of conflicts(item, eq)) delete eq[s];
+  eq[item.slot] = item.id;
+}
 
 /** 옷 색깔 견본 11가지 */
 export const PAL = ["#ff6fa5", "#ffb3d1", "#ffd23f", "#ff9f1c", "#ef476f", "#4cc9f0", "#3a86ff", "#52b788", "#9b6bff", "#ffffff", "#2b2d42"];
