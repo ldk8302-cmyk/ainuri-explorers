@@ -1,6 +1,7 @@
 import { cleanName, N, today, weekId } from "../core/util";
-import { applyItem, BASE, IT, PAL, type Look } from "../data/items";
+import { applyItem, BASE, equip, IT, PAL, type Look } from "../data/items";
 import { SEEN_LIMIT } from "../config";
+import { STK_IDS } from "../data/stickers";
 
 export interface Player {
   id: string; n: string; g: "m" | "f";
@@ -15,13 +16,20 @@ export interface Player {
   ts: number;   // 마지막 수정 시각(내 기록 보호용)
   wk: string;   // 이번 주
   wx: number;   // 이번 주에 얻은 경험치(성장왕)
+  fq: Record<string, [number, number]>; // 형식별 [처음 시도 정답, 푼 수]
+  tk: number;   // 미니게임 티켓
+  stk: string[]; // 모은 스티커
+  att: string[]; // 출석한 날(최근 60일)
+  dg: number;   // 오늘 끝낸 단계 수
+  gk: number;   // 오늘의 목표 보상 받음
 }
 
 export const blank = (id = ""): Player => ({
   id, n: "", g: "m", xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
   q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, ocol: "", seen: [],
-  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0
+  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0
 });
+export const FMTS = ["mc", "trace", "match", "order", "tiles", "sort", "keypad", "findall", "listen"];
 
 const clampI = (v: unknown, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(N(v))));
 const pair = (v: unknown): [number, number] => (Array.isArray(v) ? [clampI(v[0], 0, 1e7), clampI(v[1], 0, 1e7)] : [0, 0]);
@@ -32,7 +40,7 @@ export function normalize(id: string, raw: any): Player {
   const p = blank(id);
   p.n = cleanName(r.n);
   p.g = r.g === "f" ? "f" : "m";
-  for (const k of ["xp", "pt", "stars", "hc", "ht", "mc", "mt", "done", "th", "tm", "tj", "ts", "wx"] as const) p[k] = clampI(r[k], 0, 1e13);
+  for (const k of ["xp", "pt", "stars", "hc", "ht", "mc", "mt", "done", "th", "tm", "tj", "ts", "wx", "dg", "gk"] as const) p[k] = clampI(r[k], 0, 1e13);
   p.hL = clampI(r.hL || 1, 1, 5); p.mL = clampI(r.mL || 1, 1, 5);
   p.pg = clampI(r.pg, 0, 24);
   const q = r.q && typeof r.q === "object" ? r.q : {};
@@ -49,14 +57,28 @@ export function normalize(id: string, raw: any): Player {
   p.seen = Array.isArray(r.seen) ? r.seen.filter((x: unknown) => typeof x === "string" && (x as string).length < 40).slice(-SEEN_LIMIT) : [];
   p.day = typeof r.day === "string" ? r.day.slice(0, 10) : "";
   p.wk = typeof r.wk === "string" ? r.wk.slice(0, 10) : "";
+  p.tk = clampI(r.tk, 0, 99);
+  const fq = r.fq && typeof r.fq === "object" ? r.fq : {};
+  for (const f of FMTS) if (Array.isArray(fq[f])) p.fq[f] = pair(fq[f]);
+  p.stk = Array.isArray(r.stk) ? [...new Set(r.stk.filter((x: unknown) => typeof x === "string" && STK_IDS.has(x as string)) as string[])] : [];
+  p.att = Array.isArray(r.att) ? [...new Set(r.att.filter((x: unknown) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x as string)) as string[])].sort().slice(-60) : [];
   return p;
 }
 
 export function lookOf(p: Player, preview?: string | null): Look {
+  return lookWith(p, preview && IT[preview] ? [preview] : []);
+}
+
+/** 미리 입어 보기: 같이 못 쓰는 아이템은 벗기고 보여 줘요 */
+export function lookWith(p: Player, extra: string[]): Look {
+  const eq: Record<string, string> = {};
+  for (const s in p.eq) { const it = IT[p.eq[s]]; if (it && p.own.includes(it.id)) eq[s] = it.id; }
+  for (const id of extra) if (IT[id]) equip(eq, IT[id]);
   const c: Look = { ...BASE[p.g] };
-  for (const s in p.eq) { const it = IT[p.eq[s]]; if (it && p.own.includes(it.id)) applyItem(c, it); }
-  if (p.ocol) c.oc = p.ocol;
-  if (preview && IT[preview]) applyItem(c, IT[preview]);
+  for (const s in eq) applyItem(c, IT[eq[s]]);
+  // 내가 고른 옷 색은 내 옷에만(미리 보는 옷은 원래 색)
+  const pvOt = extra.some((id) => IT[id]?.slot === "ot");
+  if (p.ocol && !pvOt) c.oc = p.ocol;
   return c;
 }
 
@@ -66,7 +88,7 @@ export const rankScore = (p: Player) => N(p.xp) + N(p.stars) * 10;
 /** 날짜가 바뀌면 선생님 미션 초기화, 주가 바뀌면 주간 성장 초기화 */
 export function rollDay(p: Player) {
   const t = today();
-  if (p.day !== t) { p.day = t; p.th = 0; p.tm = 0; p.tj = 0; }
+  if (p.day !== t) { p.day = t; p.th = 0; p.tm = 0; p.tj = 0; p.dg = 0; p.gk = 0; }
   const w = weekId();
   if (p.wk !== w) { p.wk = w; p.wx = 0; }
 }
