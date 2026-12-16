@@ -16,3 +16,16 @@ export function fx(kind: "ok" | "no") {
     : '<svg viewBox="0 0 200 200" aria-hidden="true"><path class="rc" d="M48 48L152 152" stroke="#3a6ea5" stroke-width="20" stroke-linecap="round" fill="none"/><path class="rc rc2" d="M152 48L48 152" stroke="#3a6ea5" stroke-width="20" stroke-linecap="round" fill="none"/></svg><div class="ft">오답!</div>';
   fxT = setTimeout(clearFx, kind === "ok" ? 1050 : 900);
 }
+export function clearFx() {
+  const e = document.getElementById("fx");
+  if (e) { e.className = ""; e.innerHTML = ""; }
+}
+
+export function confetti(n = 36) {
+  const C = ["#ff6fa5", "#ffd23f", "#4cc9f0", "#52b788", "#9b6bff", "#ff9f1c"];
+  return `<div class="confetti" aria-hidden="true">${[...Array(n)].map((_, i) => {
+    const c = C[i % C.length], l = Math.round(Math.random() * 96), dl = (Math.random() * 2).toFixed(2), du = (2.6 + Math.random() * 2).toFixed(2), r = Math.round(Math.random() * 360);
+    const shape = i % 3 === 0 ? `border-radius:50%;width:12px;height:12px` : i % 3 === 1 ? `width:9px;height:16px` : `width:14px;height:7px`;
+    return `<span style="left:${l}%;background:${c};${shape};animation-delay:${dl}s;animation-duration:${du}s;transform:rotate(${r}deg)"></span>`;
+  }).join("")}</div>`;
+}
