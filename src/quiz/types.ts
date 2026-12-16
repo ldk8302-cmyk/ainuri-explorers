@@ -1,0 +1,22 @@
+export type Subj = "h" | "m" | "e" | "s" | "a";
+export type Big = "pic" | "one" | "expr" | "svg" | "word" | "html" | "text";
+
+export interface Q {
+  s: Subj;
+  t: string;          // 문제 유형
+  big: string;        // 그림(HTML): 이모지, SVG, 수식 …
+  bk: Big;            // 그림을 보여 주는 방식
+  sub: string;        // 질문(HTML 안전 문자열)
+  opts: string[];     // 보기(글자 또는 SVG)
+  ans: string;        // 정답(보기 중 하나)
+  voice?: string;     // 읽어 줄 말(없으면 질문을 읽어요)
+  vlang?: string;     // 읽어 줄 말의 언어
+  en?: string;        // 정답 후 영어 발음
+  sil?: boolean;      // 그림자 모드
+  long?: boolean;     // 긴 보기 → 한 줄에 하나
+  key: string;        // 중복 방지용 해시
+}
+
+export type QIn = Omit<Q, "s" | "t" | "key" | "bk"> & { bk?: Big };
+export type Gen = Record<string, () => QIn>;
+export type QOut = QIn & { t: string };
