@@ -53,6 +53,13 @@ function clean_(d) {
   var q = d.q || {};
   var eq = {};
   if (d.eq && typeof d.eq === 'object') for (var k in d.eq) if (/^[a-z]{2}$/.test(k) && typeof d.eq[k] === 'string' && /^[a-z]_[a-z]+$/.test(d.eq[k])) eq[k] = d.eq[k];
+  // 문제 형식별 정답률 [처음 시도 정답, 푼 수]
+  var fq = {}, FM = ['mc', 'trace', 'match', 'order', 'tiles', 'sort', 'keypad', 'findall', 'listen'];
+  if (d.fq && typeof d.fq === 'object') for (var f = 0; f < FM.length; f++) if (d.fq[FM[f]]) fq[FM[f]] = pair_(d.fq[FM[f]]);
+  // 출석한 날(YYYY-MM-DD, 최근 60일)
+  var att = [];
+  if (d.att instanceof Array) for (var a = 0; a < d.att.length && a < 400; a++) if (typeof d.att[a] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.att[a]) && att.indexOf(d.att[a]) < 0) att.push(d.att[a]);
+  att = att.sort().slice(-60);
   return {
     n: cleanName_(d.n), g: d.g === 'f' ? 'f' : 'm',
     xp: num_(d.xp, 0, 1e9), pt: num_(d.pt, 0, 1e9), stars: num_(d.stars, 0, 1e7),
@@ -64,7 +71,9 @@ function clean_(d) {
     ocol: /^#[0-9a-fA-F]{6}$/.test(d.ocol || '') ? d.ocol : '',
     seen: strArr_(d.seen, 40, SEEN_LIMIT),
     day: String(d.day || '').slice(0, 10), th: d.th ? 1 : 0, tm: d.tm ? 1 : 0, tj: d.tj ? 1 : 0,
-    ts: num_(d.ts, 0, 1e13), wk: String(d.wk || '').slice(0, 10), wx: num_(d.wx, 0, 1e9)
+    ts: num_(d.ts, 0, 1e13), wk: String(d.wk || '').slice(0, 10), wx: num_(d.wx, 0, 1e9),
+    fq: fq, tk: num_(d.tk, 0, 99), stk: strArr_(d.stk, 4, 100).filter(function (x) { return /^[a-z][a-z0-9]{1,3}$/.test(x); }), att: att,
+    dg: num_(d.dg, 0, 99), gk: d.gk ? 1 : 0
   };
 }
 
