@@ -1,0 +1,131 @@
+/**
+ * 아이누리 탐험대 — 구글 시트 서버 (Google Apps Script 웹앱)
+ *
+ * 설치 방법은 README.md 의 "구글 시트 연결" 을 보세요.
+ *
+ * ▶ 학급 코드 바꾸기
+ *   1) [프로젝트 설정(톱니바퀴)] → [스크립트 속성] → 속성 CLASS_CODE 의 값을 바꾸면 돼요. (추천)
+ *   2) 스크립트 속성이 없으면 아래 DEFAULT_CODE 를 사용해요.
+ *   코드를 바꾼 뒤에는 아이들 기기에서 새 코드를 한 번 입력해야 해요.
+ *
+ * API
+ *   GET  ?c=학급코드             → { players: { id: 플레이어문서, ... } }  (코드가 틀리면 { error: "code" })
+ *   POST {"c":학급코드,"id":..,"d":{...}}  (text/plain) → 내 기록 저장
+ */
+var DEFAULT_CODE = 'ainuri';
+var SHEET_NAME = 'players';
+var HEAD = ['id', '이름', '경험치', '별', '포인트', '한글레벨', '수학레벨', '정답 수', '완료 단계', '지도 진행', '마지막 저장', 'data'];
+var SEEN_LIMIT = 1500;
+
+function classCode_() {
+  var p = PropertiesService.getScriptProperties().getProperty('CLASS_CODE');
+  return String(p || DEFAULT_CODE).trim();
+}
+
+function sheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) sh = ss.insertSheet(SHEET_NAME);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(HEAD);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#ffe3f0');
+  }
+  return sh;
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ── 입력값 정제: 공개 정보는 이름과 학습 성과로만 제한해요 ── */
+function cleanName_(x) { return String(x == null ? '' : x).replace(/[^가-힣a-zA-Z0-9]/g, '').slice(0, 8); }
+function num_(v, lo, hi) { v = Math.round(Number(v)); if (!isFinite(v)) v = 0; return Math.max(lo, Math.min(hi, v)); }
+function pair_(v) { return (v && v.length === 2) ? [num_(v[0], 0, 1e7), num_(v[1], 0, 1e7)] : [0, 0]; }
+function strArr_(a, maxLen, maxItems) {
+  if (!(a instanceof Array)) return [];
+  var out = [];
+  for (var i = 0; i < a.length; i++) if (typeof a[i] === 'string' && a[i].length <= maxLen && /^[0-9a-zA-Z_]+$/.test(a[i])) out.push(a[i]);
+  return out.slice(-maxItems);
+}
+function clean_(d) {
+  d = d || {};
+  var q = d.q || {};
+  var eq = {};
+  if (d.eq && typeof d.eq === 'object') for (var k in d.eq) if (/^[a-z]{2}$/.test(k) && typeof d.eq[k] === 'string' && /^[a-z]_[a-z]+$/.test(d.eq[k])) eq[k] = d.eq[k];
+  return {
+    n: cleanName_(d.n), g: d.g === 'f' ? 'f' : 'm',
+    xp: num_(d.xp, 0, 1e9), pt: num_(d.pt, 0, 1e9), stars: num_(d.stars, 0, 1e7),
+    hL: num_(d.hL || 1, 1, 5), mL: num_(d.mL || 1, 1, 5),
+    hc: num_(d.hc, 0, 1e7), ht: num_(d.ht, 0, 1e7), mc: num_(d.mc, 0, 1e7), mt: num_(d.mt, 0, 1e7),
+    q: { e: pair_(q.e), s: pair_(q.s), a: pair_(q.a) },
+    done: num_(d.done, 0, 1e7), pg: num_(d.pg, 0, 24),
+    own: strArr_(d.own, 20, 200), eq: eq,
+    ocol: /^#[0-9a-fA-F]{6}$/.test(d.ocol || '') ? d.ocol : '',
+    seen: strArr_(d.seen, 40, SEEN_LIMIT),
+    day: String(d.day || '').slice(0, 10), th: d.th ? 1 : 0, tm: d.tm ? 1 : 0, tj: d.tj ? 1 : 0,
+    ts: num_(d.ts, 0, 1e13), wk: String(d.wk || '').slice(0, 10), wx: num_(d.wx, 0, 1e9)
+  };
+}
+
+function doGet(e) {
+  var c = String((e && e.parameter && e.parameter.c) || '').trim();
+  if (c !== classCode_()) return json_({ error: 'code' });
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  var players = {};
+  if (last > 1) {
+    var rows = sh.getRange(2, 1, last - 1, HEAD.length).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      var id = String(rows[i][0]);
+      if (!/^p[0-9a-z]{1,10}$/.test(id)) continue;
+      try { players[id] = JSON.parse(rows[i][HEAD.length - 1]); } catch (err) { /* 망가진 줄은 건너뛰어요 */ }
+    }
+  }
+  return json_({ players: players, at: Date.now() });
+}
+
+function doPost(e) {
+  var body;
+  try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ error: 'json' }); }
+  if (!body || String(body.c || '').trim() !== classCode_()) return json_({ error: 'code' });
+  var id = String(body.id || '');
+  if (!/^p[0-9a-z]{1,10}$/.test(id)) return json_({ error: 'id' });
+  var d = clean_(body.d);
+  if (!d.n) return json_({ error: 'name' });
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return json_({ error: 'busy' });
+  try {
+    var sh = sheet_();
+    var last = sh.getLastRow();
+    var rowNo = -1, old = null;
+    if (last > 1) {
+      var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+      for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) { rowNo = i + 2; break; }
+    }
+    if (rowNo > 0) {
+      try { old = JSON.parse(sh.getRange(rowNo, HEAD.length).getValue()); } catch (err) { old = null; }
+      // 확실히 더 오래된 기록(시각도 이전이고 완료 단계도 적음)이 오면 덮어쓰지 않아요
+      if (old && num_(old.ts, 0, 1e13) > d.ts && num_(old.done, 0, 1e7) > d.done) return json_({ ok: false, stale: true });
+    }
+    var correct = d.hc + d.mc + d.q.e[0] + d.q.s[0] + d.q.a[0];
+    var data = JSON.stringify(d);
+    if (data.length > 45000) { d.seen = d.seen.slice(-800); data = JSON.stringify(d); }
+    var row = [id, d.n, d.xp, d.stars, d.pt, d.hL, d.mL, correct, d.done, d.pg, new Date(), data];
+    if (rowNo > 0) sh.getRange(rowNo, 1, 1, row.length).setValues([row]);
+    else sh.appendRow(row);
+    return json_({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 편집기에서 한 번 실행해 권한을 허락하고 시트를 만들어요 */
+function setup() {
+  sheet_();
+  if (!PropertiesService.getScriptProperties().getProperty('CLASS_CODE')) {
+    PropertiesService.getScriptProperties().setProperty('CLASS_CODE', DEFAULT_CODE);
+  }
+  Logger.log('준비 완료! 학급 코드: ' + classCode_());
+}
