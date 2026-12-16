@@ -4,13 +4,13 @@ import { normalize } from "./game/player";
 
 export type LoadResult = "ok" | "badcode" | "neterr" | "off";
 
-/** 서버에서 모든 친구 기록 불러오기 (GET ?c=학급코드) */
+/** 서버에서 모든 친구 기록 불러오기 (GET ?k=학급코드 — c 는 Apps Script 예약 파라미터라 쓸 수 없어요) */
 export async function loadAll(): Promise<LoadResult> {
   if (!API_URL || !st.code) return "off";
   try {
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const tm = setTimeout(() => ctl?.abort(), 12000);
-    const r = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + "c=" + encodeURIComponent(st.code) + "&t=" + Date.now(), { signal: ctl?.signal, cache: "no-store" });
+    const r = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(st.code) + "&t=" + Date.now(), { signal: ctl?.signal, cache: "no-store" });
     clearTimeout(tm);
     const j = await r.json();
     if (j && j.error) {
