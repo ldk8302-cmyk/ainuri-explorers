@@ -4,16 +4,18 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "emoji": "node scripts/emoji.mjs",
+    "dev": "node scripts/emoji.mjs && vite",
+    "build": "node scripts/emoji.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
     "count": "vitest run tests/unit/count.test.ts",
     "e2e": "npm run build && npm run build:test && playwright test --trace off",
-    "build:test": "vite build --outDir dist-server --mode servertest",
+    "build:test": "node scripts/emoji.mjs && vite build --outDir dist-server --mode servertest",
     "test:all": "vitest run && npm run e2e"
   },
   "devDependencies": {
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@playwright/test": "^1.63.0",
     "typescript": "^5.9.3",
     "unicode-emoji-json": "^0.9.0",
