@@ -19,6 +19,6 @@ export const SUBJ_INFO: Record<StageSub, { name: string; icon: string; hint: str
   x: { name: "섞어서", icon: "🌈", hint: "다섯 과목" }
 };
 export const TEACHERS = [
-  { n: "이소미 선생님", mission: "한글 1단계 하기", key: "th" as const },
-  { n: "김향경 선생님", mission: "수학 1단계 하기", key: "tm" as const }
+  { n: "소미 선생님", mission: "한글 1단계 하기", key: "th" as const },
+  { n: "향경 선생님", mission: "수학 1단계 하기", key: "tm" as const }
 ];
