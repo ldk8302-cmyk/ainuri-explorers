@@ -105,3 +105,35 @@ export function countRows(e: string, n: number, per = 5) {
   for (let i = 0; i < n; i += per) out += `<span class="crow">${[...Array(Math.min(per, n - i))].map(() => `<i>${e}</i>`).join("")}</span>`;
   return `<span class="cgrid">${out}</span>`;
 }
+
+/** 한글 글자 카드 (예: ‘ㄱ’ 소리 문제) */
+export function letterCard(t: string, c = "#ff6fa5") {
+  return svg("0 0 120 110", 132, 121,
+    `<rect x="8" y="10" width="104" height="94" rx="20" fill="#000" fill-opacity=".08"/><rect x="6" y="4" width="104" height="94" rx="20" fill="#fff" stroke="${c}" stroke-width="5"/>` +
+    `<path d="M18 16H98" stroke="${c}" stroke-opacity=".18" stroke-width="8" stroke-linecap="round"/>` +
+    `<text x="58" y="76" font-size="62" text-anchor="middle" fill="${c}" ${FONT}>${t}</text>`, `${t} 글자 카드`);
+}
+
+/** 받침 자리 그림: 첫소리 + 가운데 소리 + 받침 */
+export function jongCard(has: boolean) {
+  const box = (x: number, y: number, w: number, h: number, t: string, f: string, dash = false) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${f}" stroke="${dash ? "#ff6fa5" : "#0002"}" stroke-width="${dash ? 3 : 2}" ${dash ? 'stroke-dasharray="6 5"' : ""}/>` +
+    (t ? `<text x="${x + w / 2}" y="${y + h / 2 + 12}" font-size="34" text-anchor="middle" fill="#4a4e69" ${FONT}>${t}</text>` : "");
+  const bottom = has ? box(16, 76, 124, 50, "ㅁ", "#ffd6e7") : box(16, 76, 124, 50, "", "#fff", true);
+  return svg("0 0 240 136", 252, 143,
+    box(16, 8, 60, 62, "ㄱ", "#d6f0ff") + box(80, 8, 60, 62, "ㅗ", "#fff3c4") + bottom +
+    `<path d="M146 101H166" stroke="#ff6fa5" stroke-width="3" stroke-linecap="round"/><path d="M160 95L167 101L160 107" fill="none" stroke="#ff6fa5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<text x="204" y="${has ? 98 : 94}" font-size="22" text-anchor="middle" fill="#ff4f8b" ${FONT}>받침</text>` +
+    `<text x="204" y="${has ? 122 : 118}" font-size="${has ? 20 : 18}" text-anchor="middle" fill="#6b6f85" ${FONT}>${has ? "있어요" : "없어요"}</text>`,
+    has ? "받침이 있는 글자 그림" : "받침이 없는 글자 그림");
+}
+
+/** 한국어 달력(요일 문제용) */
+export function calendar(day: string) {
+  return svg("0 0 140 130", 140, 130,
+    `<rect x="14" y="20" width="112" height="100" rx="16" fill="#000" fill-opacity=".08"/><rect x="12" y="16" width="112" height="100" rx="16" fill="#fff" stroke="#0002" stroke-width="2"/>` +
+    `<path d="M12 32Q12 16 28 16H108Q124 16 124 32V44H12Z" fill="#ff6fa5"/>` +
+    `<rect x="38" y="6" width="8" height="20" rx="4" fill="#4a4e69"/><rect x="90" y="6" width="8" height="20" rx="4" fill="#4a4e69"/>` +
+    `<text x="68" y="40" font-size="16" text-anchor="middle" fill="#fff" ${FONT}>달력</text>` +
+    `<text x="68" y="94" font-size="38" text-anchor="middle" fill="#ff4f8b" ${FONT}>${day}</text><text x="68" y="110" font-size="13" text-anchor="middle" fill="#9aa" ${FONT}>요일</text>`, `${day}요일 달력`);
+}
