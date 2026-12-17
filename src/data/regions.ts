@@ -2,10 +2,10 @@ import type { Subj } from "../quiz/types";
 export type StageSub = Subj | "x";
 export interface Region { icon: string; name: string; sub: StageSub; color: string }
 export const REG: Region[] = [
-  { icon: "tree", name: "한글 숲", sub: "h", color: "#9be37a" },
-  { icon: "house", name: "숫자 마을", sub: "m", color: "#ffd36e" },
-  { icon: "lion", name: "동물 왕국", sub: "s", color: "#ffb27a" },
-  { icon: "gem", name: "보물 동굴", sub: "e", color: "#8fd9ff" },
+  { icon: "tree", name: "한글 숲", sub: "x", color: "#9be37a" },
+  { icon: "house", name: "숫자 마을", sub: "x", color: "#ffd36e" },
+  { icon: "lion", name: "동물 왕국", sub: "x", color: "#ffb27a" },
+  { icon: "gem", name: "보물 동굴", sub: "x", color: "#8fd9ff" },
   { icon: "castle", name: "지혜의 성", sub: "x", color: "#c9a0ff" },
   { icon: "crown", name: "지식왕의 성", sub: "x", color: "#ff9ec7" }
 ];
