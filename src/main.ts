@@ -7,13 +7,14 @@ import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
 import { MAP_TOTAL, type StageSub } from "./data/regions";
 import { st, get, loadLocal, LS, players, saveLocal, serverMode } from "./store";
-import { loadAll, saveMe } from "./api";
+import { deleteRemote, loadAll, saveMe } from "./api";
 import { blank, rollDay } from "./game/player";
 import { setFriendNames } from "./quiz/math";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { BREAK_TALK, WARN_TALK } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, acctModal } from "./ui/views";
+import { clearDevice, nameOk, resetScores } from "./game/account";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
@@ -61,6 +62,46 @@ function render() {
   }
 }
 
+/** 내 기록 관리 창 */
+function showAcct(step: "menu" | "reset" | "del") {
+  if (!st.me) return;
+  document.getElementById("acctm")?.remove();
+  const m = document.createElement("div");
+  m.id = "acctm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "내 기록 관리");
+  m.innerHTML = emojify(acctModal(step, get(st.me)));
+  document.body.appendChild(m);
+  if (step !== "menu") (document.getElementById("acctName") as HTMLInputElement | null)?.focus();
+}
+async function acctGo(k: "reset" | "del") {
+  if (!st.me) return;
+  const p = get(st.me);
+  const typed = (document.getElementById("acctName") as HTMLInputElement | null)?.value ?? "";
+  if (!nameOk(typed, p.n)) return; // 2차 확인: 이름이 같아야 해요
+  const box = document.querySelector("#acctm .mbox");
+  if (k === "reset") {
+    resetScores(p);
+    saveLocal(); await saveMe(p.id);
+    document.getElementById("acctm")?.remove();
+    st.msg = "🔄 점수와 포인트를 처음으로 돌렸어요. 새롭게 출발해요!";
+    ui.view = "home"; render();
+    return;
+  }
+  if (box) box.innerHTML = emojify(`<h2>🗑️ 지우는 중… ⏳</h2>`);
+  const id = p.id, r = await deleteRemote(id);
+  if (r === "neterr") {
+    document.getElementById("acctm")?.remove();
+    st.msg = "인터넷 연결을 확인하고 다시 해 주세요. (아직 지우지 않았어요)"; return render();
+  }
+  delete st.P[id]; clearDevice(id, true);
+  st.me = null; LS.del("kk-me"); LS.del("kk-nm"); LS.del("kk-g");
+  saveLocal();
+  document.getElementById("acctm")?.remove();
+  st.msg = r === "old"
+    ? "이 기기에서는 지웠어요. 친구들 순위에서도 지우려면 선생님이 Apps Script를 새 버전으로 바꿔야 해요."
+    : "🗑️ 캐릭터를 지웠어요. 이름을 쓰고 새로 시작할 수 있어요.";
+  ui.view = "home"; render();
+}
+
 /** 친구 캐릭터 보기 창 */
 function showFriend(id: string) {
   const f = st.P[id];
@@ -87,20 +128,25 @@ function showStamp() {
 async function enter() {
   const n = cleanName((document.getElementById("nm") as HTMLInputElement | null)?.value ?? ui.ln);
   if (!n) { st.msg = "이름을 써 주세요! ✏️"; return render(); }
-  if (!ui.lg) { st.msg = "남자 친구인지 여자 친구인지 골라 주세요! 👆"; return render(); }
   const id = pid(n);
   if (serverMode()) {
     // 입장 전에 서버 최신 기록을 먼저 불러와요(예전 기록을 덮어쓰지 않도록)
+    // → 다른 기기에서도 같은 이름으로 들어오면 이어서 할 수 있어요
+    ui.ln = n;
     st.msg = "친구들 기록을 불러오는 중… ⏳"; render();
     const r = await loadAll();
     if (r === "badcode") return render();
     if (r !== "ok") { st.msg = "인터넷 연결을 확인하고 다시 눌러 주세요."; return render(); }
   }
+  const had = !!st.P[id]?.n;
+  // 이미 있는 친구는 성별을 다시 고르지 않아도 돼요
+  if (!had && !ui.lg) { st.msg = "남자 친구인지 여자 친구인지 골라 주세요! 👆"; return render(); }
   st.me = id;
   const p = get(id);
   if (!p.n) { Object.assign(p, blank(id), { n, g: ui.lg, ts: Date.now() }); await saveMe(id); }
   LS.set("kk-me", id); LS.set("kk-nm", p.n); LS.set("kk-g", p.g);
-  st.msg = ""; ui.view = "home"; ui.ln = ""; ui.lg = "";
+  st.msg = had && (N(p.done) > 0 || N(p.xp) > 0) ? `${serverMode() ? "☁️" : "📱"} ${josa(p.n, "의/의")} 기록을 이어서 해요! (별 ${N(p.stars)} · ${N(p.pt)}P)` : "";
+  ui.view = "home"; ui.ln = ""; ui.lg = "";
   saveLocal();
   render();
 }
@@ -136,6 +182,10 @@ const ACT: Record<string, (arg: string) => void> = {
   },
   gender: (g) => { ui.lg = g === "f" ? "f" : "m"; ui.ln = cleanName((document.getElementById("nm") as HTMLInputElement | null)?.value ?? ui.ln); st.msg = ""; render(); },
   enter: () => { enter().catch((e) => { st.msg = "입장 중 문제가 생겼어요: " + errText(e); render(); }); },
+  acct: () => showAcct("menu"),
+  acctStep: (k) => showAcct(k === "del" ? "del" : "reset"),
+  acctX: () => { document.getElementById("acctm")?.remove(); },
+  acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
   notMe: () => { st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
   tab: (v) => { ui.view = v; st.msg = ""; ui.pv = null; render(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { if (studyGate()) play.start(s as StageSub, false); },
@@ -221,6 +271,13 @@ document.addEventListener("input", (e) => {
   const t = e.target as HTMLInputElement;
   if (t?.dataset?.input !== "name" || (e as InputEvent).isComposing) return;
   tidyName(t);
+});
+// 기록 관리: 이름을 똑같이 써야 버튼이 켜져요
+document.addEventListener("input", (e) => {
+  const t = e.target as HTMLInputElement;
+  if (t?.id !== "acctName") return;
+  const b = document.getElementById("acctGo") as HTMLButtonElement | null;
+  if (b) b.disabled = !nameOk(t.value, t.dataset.need || "");
 });
 document.addEventListener("compositionend", (e) => {
   const t = e.target as HTMLInputElement;
