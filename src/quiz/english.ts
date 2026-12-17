@@ -2,6 +2,10 @@ import { R, rp, sh } from "../core/util";
 import { bank, nums, o4, type BankRow } from "./common";
 import { countRows, swatch } from "../art/quizArt";
 import type { Gen, QOut } from "./types";
+import { TALK, talkTypes } from "./talk";
+
+/** 영어는 기초 회화(상황별 묻고 답하기)가 먼저예요: 10문제 중 약 7문제 */
+export const TALK_RATE = 0.7;
 
 /** [그림, 영어, 뜻, 분류] */
 export const EW: [string, string, string, string][] = [
@@ -50,6 +54,7 @@ const EG: BankRow[] = [
 ];
 
 export function qE(d: number): QOut {
+  if (Math.random() < TALK_RATE) { const k = rp(talkTypes(d)); return Object.assign(TALK[k][2](d), { t: k }); }
   const mx = d <= 2 ? 5 : 10;
   const pool = d <= 1 ? EW.slice(0, 60) : EW;
   const T: Gen = {
@@ -94,11 +99,11 @@ export function qE(d: number): QOut {
     egreet: () => bank(EG)
   };
   const L = [
-    ["epic", "eword", "ecol", "enum", "ecolk"],
-    ["epic", "eword", "ekor", "ecol", "enum", "eabc", "ecolk"],
-    ["ekor", "eword", "ecol", "enum", "eabc", "efirst", "epic", "egreet", "ecat"],
-    ["ekor", "efirst", "eabc", "egreet", "ecol", "enum", "epic", "estart", "ecat"],
-    ["efirst", "egreet", "ekor", "eabc", "estart", "eword", "ecat", "epic"]
+    ["epic", "eword", "ecol", "enum", "egreet"],
+    ["epic", "eword", "ekor", "ecol", "enum", "eabc", "egreet"],
+    ["ekor", "eword", "ecol", "enum", "eabc", "efirst", "epic", "egreet"],
+    ["ekor", "efirst", "eabc", "egreet", "enum", "epic", "estart"],
+    ["efirst", "egreet", "ekor", "eabc", "estart", "eword", "ecat"]
   ][d - 1];
   const t = rp(L);
   return Object.assign(T[t](), { t });
