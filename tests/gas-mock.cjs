@@ -8,6 +8,7 @@ function makeGas(code = "testclass") {
   const sheet = {
     getLastRow: () => rows.length,
     appendRow: (r) => rows.push(r.slice()),
+    deleteRow: (n) => rows.splice(n - 1, 1),
     setFrozenRows: () => {},
     getRange: (r, c, nr = 1, nc = 1) => ({
       getValues: () => rows.slice(r - 1, r - 1 + nr).map((x) => x.slice(c - 1, c - 1 + nc)),
