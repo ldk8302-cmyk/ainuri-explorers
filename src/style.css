@@ -19,27 +19,7 @@
   --plate1: #ffffff;
   --plate2: #fff0f7;
   --shadow: 0 10px 22px rgba(120, 70, 140, 0.12);
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #f5f0ff;
-    --sub: #b9b2d4;
-    --card: #2c2a4a;
-    --card2: #35325a;
-    --line: #4a4672;
-    --sky1: #1c2046;
-    --sky2: #2c2352;
-    --sky3: #382b55;
-    --btn1: #3d3a66;
-    --btn2: #34315a;
-    --btn-sh: #1f1d3a;
-    --chip: #3d3a66;
-    --plate1: #3f3c69;
-    --plate2: #2f2c52;
-    --shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
-    color-scheme: dark;
-  }
+  color-scheme: only light; /* 휴대폰이 다크 모드여도 밝은 화면 그대로 */
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -66,7 +46,6 @@ body {
 #sky .c2 { top: 38%; left: -30%; animation-duration: 55s; transform: scale(0.7); opacity: 0.8; }
 #sky .c3 { top: 72%; left: -20%; animation-duration: 48s; animation-delay: -20s; }
 @keyframes drift { to { translate: 140vw 0; } }
-@media (prefers-color-scheme: dark) { #sky .cl { background: rgba(255, 255, 255, 0.08); } }
 @media (prefers-reduced-motion: reduce) { #sky .cl { animation: none; } }
 
 #app {
@@ -109,7 +88,6 @@ h2.sec { margin: 18px 4px 10px; }
   background: var(--card); border-radius: 26px; padding: 16px 14px; margin-bottom: 14px;
   border: 3px solid #fff; box-shadow: 0 0 0 3px var(--line), var(--shadow);
 }
-@media (prefers-color-scheme: dark) { .card { border-color: var(--card2); } }
 
 /* ── 버튼(누르면 쏙 들어가요) ── */
 button {
@@ -144,7 +122,6 @@ button.big { font-size: 24px; min-height: 66px; border-radius: 24px; }
 .gsel { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; font-size: 20px; }
 .gsel svg { max-width: 100%; height: auto; }
 .gsel.on { outline: 4px solid var(--pri2); background: linear-gradient(180deg, #fff, #ffe6f2); }
-@media (prefers-color-scheme: dark) { .gsel.on { background: linear-gradient(180deg, #4a3f6e, #5a3f6e); } }
 
 /* ── 탭 ── */
 .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; margin-bottom: 14px; }
@@ -161,7 +138,6 @@ button.big { font-size: 24px; min-height: 66px; border-radius: 24px; }
   animation: bob 3s ease-in-out infinite;
 }
 .stage.small { padding: 6px 20px 0; box-shadow: 0 0 0 4px #fff, 0 6px 0 #ffb3d1; animation: none; }
-@media (prefers-color-scheme: dark) { .stage { background: radial-gradient(circle at 50% 28%, #6e6aa6, #3f3c69 75%); } }
 @keyframes bob { 50% { transform: translateY(-4px); } }
 .ribbon { position: relative; display: block; width: fit-content; margin: -14px auto 0; z-index: 2; }
 .ribbon span {
@@ -181,7 +157,6 @@ button.big { font-size: 24px; min-height: 66px; border-radius: 24px; }
 .bubble em { font-style: normal; color: #e08a00; }
 .npc .check { font-size: 24px; }
 .npc.ok .bubble { background: #e3f9ef; }
-@media (prefers-color-scheme: dark) { .npc.ok .bubble { background: #2f5148; } }
 
 .map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .reg {
@@ -234,7 +209,6 @@ button.big { font-size: 24px; min-height: 66px; border-radius: 24px; }
 }
 .item.sel { box-shadow: 0 0 0 4px var(--pri2), 0 4px 0 var(--pri-sh); }
 .item.worn { background: linear-gradient(180deg, #fff, #ffeef6); }
-@media (prefers-color-scheme: dark) { .item.worn { background: linear-gradient(180deg, #3d3a66, #4a3f6e); } }
 .thumb { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 15px; overflow: hidden; line-height: 0; background: radial-gradient(circle at 50% 35%, #fff, #ffe8f3); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.05); }
 @supports not (aspect-ratio: 1 / 1) { .thumb { height: 0; padding-bottom: 100%; position: relative; } .thumb svg { position: absolute; inset: 0; } }
 .thumb svg { display: block; width: 100%; height: 100%; }
@@ -344,7 +318,6 @@ td small { display: block; color: var(--sub); font-size: 11px; }
   background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.85) 35%);
   display: flex; justify-content: center;
 }
-@media (prefers-color-scheme: dark) { .nextbar { background: linear-gradient(180deg, transparent, rgba(30, 28, 60, 0.9) 35%); } }
 .nextb { width: 100%; max-width: 532px; font-size: 26px; min-height: 66px; animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { filter: brightness(1.12) saturate(1.2); } }
 
@@ -704,12 +677,6 @@ td.lt { text-align: left; font-size: 14px; }
   .bal { animation-duration: 12s !important; }
   .evbox, .slot.empty.next, .plate.listen .lsp { animation: none; }
 }
-@media (prefers-color-scheme: dark) {
-  .basket, .slot.empty { background: rgba(255, 255, 255, 0.07); }
-  .tpad .tbg { fill: #fffdf6; }
-  .evbox { color: #3a2e4f; }
-  .rvnote { background: #4a3f22; color: #ffe28a; }
-}
 
 /* ───────── 5단계: 종합 퀴즈 · 친구/캐릭터 문제 · 공룡/탈것 박사 · 친구 캐릭터 보기 ───────── */
 .adv { display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -751,12 +718,6 @@ td.lt { text-align: left; font-size: 14px; }
 .fit b { font-size: 14px; word-break: keep-all; }
 .fstat { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
 .fstat span { background: var(--card2); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
-@media (prefers-color-scheme: dark) {
-  .gpicbox { border-color: var(--card2); }
-  .fset { background: #4a3f1c; color: #ffe08a; }
-  .gopt.yes { background: #245c3a; }
-  .gslot.on { background: #4a3f1c; }
-}
 /* 놀이 기회(한 번에 2번, 30분마다 채워져요) */
 .pchance { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 8px; font-size: 17px; }
 .pips { display: inline-flex; gap: 5px; }
@@ -764,7 +725,6 @@ td.lt { text-align: left; font-size: 14px; }
 .pips i.on { background: radial-gradient(circle at 35% 35%, #fff59d, #ffc93c); border-color: #f2a541; }
 .pchance em { font-style: normal; color: #9a6a00; }
 .restnote { background: #fff3c4; color: #7a5200; border-radius: 16px; padding: 10px 12px; text-align: center; font-size: 17px; margin-bottom: 10px; line-height: 1.5; }
-@media (prefers-color-scheme: dark) { .restnote { background: #4a3f1c; color: #ffe08a; } .pips i { background: #35325a; } }
 /* 영어 기초 회화 말풍선 */
 .talk { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 4px; }
 .tk-who { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
@@ -780,7 +740,6 @@ td.lt { text-align: left; font-size: 14px; }
 .tk-sit { font-size: 64px; }
 .tk-sit img.emo { width: 70px; height: 70px; }
 .f-order .wide .tile, .f-order .slot { word-break: keep-all; }
-@media (prefers-color-scheme: dark) { .tk-bub { background: #2c2a4a; color: #fff; } .tk-me { background: #4a3f1c; color: #ffe08a; } }
 
 /* ── 6단계: 선생님 힌트·응원 / 영어 보기 듣기 / 공부 시간 한도 ── */
 .tav { flex: none; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff, #ffe3f0); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--line); display: inline-block; }
@@ -821,14 +780,6 @@ td.lt { text-align: left; font-size: 14px; }
 .btea .tbub::before { display: none; }
 .brkclock { font-size: 22px; margin: 8px 0; }
 .brkclock b { font-size: 30px; color: #7a5ad8; font-variant-numeric: tabular-nums; }
-@media (prefers-color-scheme: dark) {
-  .tbub, .btea .tbub { background: #2f5148 !important; }
-  .t1 .tbub, .btea:nth-child(2) .tbub { background: #3d3466 !important; }
-  .tbar .tbub::before, .tres .tbub::before { border-right-color: transparent !important; }
-  .ttoast { background: #2e2b52; color: #fff; }
-  .sayopt { background: rgba(255, 255, 255, 0.7); }
-  .sayall { background: #2f4366; color: #fff; }
-}
 
 /* ── 7단계: 내 기록 관리 ── */
 .acctrow { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
@@ -843,12 +794,6 @@ td.lt { text-align: left; font-size: 14px; }
 .acctin { width: 100%; box-sizing: border-box; font: inherit; font-size: 20px; padding: 10px 12px; border-radius: 14px; border: 3px solid #f6c7da; margin-bottom: 10px; text-align: center; }
 .dangerb { background: linear-gradient(180deg, #ff8a8a, #e84b5a) !important; box-shadow: 0 5px 0 #b8323f !important; color: #fff; }
 #acctGo:disabled { opacity: 0.45; filter: grayscale(0.7); }
-@media (prefers-color-scheme: dark) {
-  .acctb { background: #3d3466; color: #fff; }
-  .acctb.danger { background: #5a2f3c; }
-  .acctb small { color: #cfc6e8; }
-  .acctin { background: #2e2b52; color: #fff; border-color: #6b5a9a; }
-}
 
 /* ── 선생님 화면 잠금 ── */
 .tlock .tlockic { font-size: 54px; }
