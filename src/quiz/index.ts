@@ -7,6 +7,10 @@ import { qS } from "./science";
 import { qA } from "./arts";
 import type { Q, QOut, Subj } from "./types";
 import { genIx, validateIx } from "./interactive";
+import { funQ } from "./fun";
+
+/** 친구·캐릭터 문제가 나올 비율(보통 단계 / 탐험 지도 종합 퀴즈) */
+export const FUN_RATE = 0.2, FUN_RATE_MAP = 0.4;
 
 export const GEN: Record<Subj, (d: number) => QOut> = { h: qH, m: qM, e: qE, s: qS, a: qA };
 export const SUBJ_ORDER: Subj[] = ["h", "m", "e", "s", "a"];
@@ -47,6 +51,7 @@ export function voiceOf(q: Q): { text: string; lang: string } {
 export interface PickCtx {
   used: Set<string>;                 // 이번 단계에서 나온 문제
   seenAt: Map<string, number>;       // 예전에 푼 문제 → 순서(작을수록 오래됨)
+  fun?: number;                      // 친구·캐릭터 문제 비율
 }
 
 /** 학습지형 문제 고르기(실패하면 null → 보통 문제) */
@@ -78,7 +83,10 @@ export function pickQuestion(s: Subj, level: number, ctx: PickCtx, tries = 400):
   let oldest: Q | null = null, oldestAt = Infinity;
   for (let t = 0; t < tries; t++) {
     let q: Q;
-    try { q = finish(s, GEN[s](level)); } catch { continue; }
+    try {
+      const f = Math.random() < (ctx.fun ?? FUN_RATE) ? funQ(s, level) : null;
+      q = finish(s, f || GEN[s](level));
+    } catch { continue; }
     if (validate(q)) continue;
     if (ctx.used.has(q.key)) continue;
     const at = ctx.seenAt.get(q.key);
