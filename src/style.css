@@ -938,3 +938,5 @@ button.tkbuy[disabled] { opacity: 0.5; }
 .shopt .emo { width: 62px; height: 62px; }
 .shopt.no { opacity: 0.35; }
 .shopt.yes { background: #d9fbef; border-color: #2fbf9b; }
+/* 반 이름 */
+.clsname { text-align: center; margin: -6px auto 8px; width: fit-content; font-size: 15px; font-weight: 800; color: #6b5bb5; background: #f3effa; border-radius: 99px; padding: 3px 14px; }

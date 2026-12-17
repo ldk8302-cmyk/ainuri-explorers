@@ -19,6 +19,8 @@ export async function loadAll(): Promise<LoadResult> {
       st.msg = "학급 코드가 달라요. 선생님께 여쭤보고 다시 입력해 주세요.";
       return "badcode";
     }
+    const cls = typeof j?.cls === "string" ? j.cls.slice(0, 20) : "";
+    if (cls !== st.cls) { st.cls = cls; if (cls) LS.set("kk-cls", cls); else LS.del("kk-cls"); }
     const list = (j && j.players) || {};
     const gone: Record<string, number> = (j && j.deleted) || {};
     // 지워진 캐릭터: 지운 뒤에 새로 만든 기록이 아니면 이 기기에서도 빼요

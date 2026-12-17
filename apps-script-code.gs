@@ -8,6 +8,14 @@
  *   2) 스크립트 속성이 없으면 아래 DEFAULT_CODE 를 사용해요.
  *   코드를 바꾼 뒤에는 아이들 기기에서 새 코드를 한 번 입력해야 해요.
  *
+ * ▶ 다른 반 추가하기(같은 게임을 다른 반 친구들도 따로 쓰기)
+ *   [스크립트 속성]에 속성 CLASSES 를 만들고 값에 "반이름=코드" 를 쉼표(,)로 이어서 써요.
+ *     예) 해님반=sun2027, 별님반=star2027
+ *   - 반마다 시트(players_해님반 …)·순위·지운 캐릭터 목록이 따로예요. 기존 반(CLASS_CODE)은 그대로 players 시트를 써요.
+ *   - 기존 반 이름은 속성 CLASS_NAME(예: 파랑새반)으로 정하면 앱 제목 아래에 보여요.
+ *   - 선생님 비밀번호: 반마다 TEACHER_PIN_반이름(예: TEACHER_PIN_해님반)을 만들 수 있어요. 없으면 TEACHER_PIN 을 같이 써요.
+ *   - 반을 추가할 때는 다시 배포하지 않아도 돼요(이 코드로 한 번만 배포해 두면 돼요).
+ *
  * API
  *   GET  ?k=학급코드             → { players: { id: 플레이어문서, ... } }  (코드가 틀리면 { error: "code" })
  *   POST {"c":학급코드,"id":..,"d":{...}}  (text/plain) → 내 기록 저장
@@ -27,10 +35,36 @@ function classCode_() {
   return String(p || DEFAULT_CODE).trim();
 }
 
-function sheet_() {
+/** 반 목록: 기존 반(CLASS_CODE → players 시트) + 스크립트 속성 CLASSES("반이름=코드, …") */
+function classes_() {
+  var props = PropertiesService.getScriptProperties();
+  var L = [{ code: classCode_(), name: String(props.getProperty('CLASS_NAME') || '').trim().slice(0, 20), sheet: SHEET_NAME, sfx: '' }];
+  var parts = String(props.getProperty('CLASSES') || '').split(/[,\n]/);
+  for (var i = 0; i < parts.length; i++) {
+    var kv = parts[i].split('=');
+    if (kv.length !== 2) continue;
+    var name = kv[0].replace(/[^가-힣a-zA-Z0-9]/g, '').slice(0, 20), code = kv[1].trim();
+    if (!name || !code) continue;
+    var dup = false;
+    for (var j = 0; j < L.length; j++) if (L[j].code === code || L[j].name === name) dup = true;
+    if (!dup) L.push({ code: code, name: name, sheet: SHEET_NAME + '_' + name, sfx: '_' + name });
+  }
+  return L;
+}
+/** 코드 → 반(없으면 null) */
+function classOf_(c) {
+  c = String(c || '').trim();
+  if (!c) return null;
+  var L = classes_();
+  for (var i = 0; i < L.length; i++) if (L[i].code === c) return L[i];
+  return null;
+}
+
+function sheet_(cls) {
+  var name = (cls && cls.sheet) || SHEET_NAME;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) sh = ss.insertSheet(SHEET_NAME);
+  var sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
   if (sh.getLastRow() === 0) {
     sh.appendRow(HEAD);
     sh.setFrozenRows(1);
@@ -84,33 +118,35 @@ function clean_(d) {
 }
 
 /** 지운 캐릭터 목록 { id: 지운 시각 } (60일 지나면 잊어요) */
-function tomb_() {
+function tomb_(cls) {
   var t = {};
-  try { t = JSON.parse(PropertiesService.getScriptProperties().getProperty('DELETED') || '{}') || {}; } catch (err) { t = {}; }
+  try { t = JSON.parse(PropertiesService.getScriptProperties().getProperty('DELETED' + ((cls && cls.sfx) || '')) || '{}') || {}; } catch (err) { t = {}; }
   var now = Date.now(), out = {};
   for (var k in t) if (/^p[0-9a-z]{1,10}$/.test(k) && now - Number(t[k]) < 60 * 864e5) out[k] = Number(t[k]);
   return out;
 }
-function saveTomb_(t) { PropertiesService.getScriptProperties().setProperty('DELETED', JSON.stringify(t)); }
+function saveTomb_(t, cls) { PropertiesService.getScriptProperties().setProperty('DELETED' + ((cls && cls.sfx) || ''), JSON.stringify(t)); }
 
 /** 선생님 비밀번호 확인 */
-function checkPin_(pin) {
-  var want = String(PropertiesService.getScriptProperties().getProperty('TEACHER_PIN') || '').trim();
+function checkPin_(pin, cls) {
+  var props = PropertiesService.getScriptProperties(), sfx = (cls && cls.sfx) || '';
+  var want = String((sfx && props.getProperty('TEACHER_PIN' + sfx)) || props.getProperty('TEACHER_PIN') || '').trim();
   if (!want) return { pin: false, unset: true };
   var cache = CacheService.getScriptCache();
-  var fails = Number(cache.get('pinfail') || 0);
+  var fails = Number(cache.get('pinfail' + sfx) || 0);
   if (fails >= 5) return { pin: false, wait: true };
   if (String(pin).trim() === want) return { pin: true };
-  cache.put('pinfail', String(fails + 1), 600);
+  cache.put('pinfail' + sfx, String(fails + 1), 600);
   return { pin: false };
 }
 
 function doGet(e) {
   // 학급 코드는 ?k= 로 받아요(c 는 Apps Script 예약 이름). 예전 앱(?c=)도 받아요.
   var c = String((e && e.parameter && (e.parameter.k || e.parameter.c)) || '').trim();
-  if (c !== classCode_()) return json_({ error: 'code' });
-  if (e.parameter.pin !== undefined) return json_(checkPin_(e.parameter.pin));
-  var sh = sheet_();
+  var cls = classOf_(c);
+  if (!cls) return json_({ error: 'code' });
+  if (e.parameter.pin !== undefined) return json_(checkPin_(e.parameter.pin, cls));
+  var sh = sheet_(cls);
   var last = sh.getLastRow();
   var players = {};
   if (last > 1) {
@@ -121,13 +157,14 @@ function doGet(e) {
       try { players[id] = JSON.parse(rows[i][HEAD.length - 1]); } catch (err) { /* 망가진 줄은 건너뛰어요 */ }
     }
   }
-  return json_({ players: players, deleted: tomb_(), at: Date.now() });
+  return json_({ players: players, deleted: tomb_(cls), at: Date.now(), cls: cls.name });
 }
 
 function doPost(e) {
   var body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ error: 'json' }); }
-  if (!body || String(body.c || '').trim() !== classCode_()) return json_({ error: 'code' });
+  var cls = body ? classOf_(body.c) : null;
+  if (!cls) return json_({ error: 'code' });
   var id = String(body.id || '');
   if (!/^p[0-9a-z]{1,10}$/.test(id)) return json_({ error: 'id' });
   var del = !!body.del;
@@ -137,8 +174,8 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return json_({ error: 'busy' });
   try {
-    var sh = sheet_();
-    var tomb = tomb_();
+    var sh = sheet_(cls);
+    var tomb = tomb_(cls);
     if (del) {
       var lastD = sh.getLastRow();
       if (lastD > 1) {
@@ -146,14 +183,14 @@ function doPost(e) {
         for (var j = idsD.length - 1; j >= 0; j--) if (String(idsD[j][0]) === id) sh.deleteRow(j + 2);
       }
       tomb[id] = Date.now();
-      saveTomb_(tomb);
+      saveTomb_(tomb, cls);
       return json_({ ok: true, deleted: id });
     }
     if (tomb[id]) {
       // 지우기 전에 만들어진 옛 기록은 받지 않아요. 지운 뒤에 새로 시작한 기록이면 다시 받아요.
       if (d.ts <= tomb[id]) return json_({ ok: false, error: 'deleted' });
       delete tomb[id];
-      saveTomb_(tomb);
+      saveTomb_(tomb, cls);
     }
     var last = sh.getLastRow();
     var rowNo = -1, old = null;
@@ -185,7 +222,7 @@ function doPost(e) {
 
 /** 편집기에서 한 번 실행해 권한을 허락하고 시트를 만들어요 */
 function setup() {
-  sheet_();
+  sheet_(null);
   if (!PropertiesService.getScriptProperties().getProperty('CLASS_CODE')) {
     PropertiesService.getScriptProperties().setProperty('CLASS_CODE', DEFAULT_CODE);
   }

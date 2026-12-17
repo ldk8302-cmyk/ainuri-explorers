@@ -7,6 +7,7 @@ export const st = {
   P: {} as Record<string, Player>,
   me: null as string | null,
   code: "",
+  cls: "",          // 반 이름(서버가 알려 줘요)
   net: "",          // 인터넷 안내
   msg: "",          // 화면 위 안내
   lastSave: 0,
@@ -32,6 +33,9 @@ export function get(id: string): Player {
 
 export function loadLocal() {
   st.code = LS.get("kk-code") || "";
+  st.cls = LS.get("kk-cls") || "";
+  // 이 기기의 기록(kk-p)이 어느 반 것인지 기억해요(예전 기기: 지금 코드의 반)
+  if (st.code && LS.get("kk-pc") === null) LS.set("kk-pc", st.code);
   st.me = LS.get("kk-me");
   let raw: Record<string, unknown> = {};
   try { raw = JSON.parse(LS.get("kk-p") || "{}") || {}; } catch { raw = {}; }
@@ -44,6 +48,28 @@ export function loadLocal() {
     else st.P[st.me] = Object.assign(blank(st.me), { n, g: LS.get("kk-g") === "f" ? "f" : "m" });
   }
 }
+
+/**
+ * 반(학급 코드) 바꾸기: 지금 반의 기록은 따로 보관하고, 새 반의 기록을 꺼내요.
+ * 한 기기를 여러 반이 같이 써도 친구 목록·순위·내 캐릭터가 섞이지 않아요.
+ */
+export function useClass(code: string) {
+  const pc = LS.get("kk-pc");
+  if (pc && pc !== code) {
+    LS.set("kk-p@" + pc, LS.get("kk-p") || "{}");
+    LS.set("kk-me@" + pc, JSON.stringify({ me: st.me, nm: LS.get("kk-nm"), g: LS.get("kk-g") }));
+    LS.set("kk-p", LS.get("kk-p@" + code) || "{}");
+    let m: { me?: string | null; nm?: string | null; g?: string | null } = {};
+    try { m = JSON.parse(LS.get("kk-me@" + code) || "{}") || {}; } catch { m = {}; }
+    for (const [k, v] of [["kk-me", m.me], ["kk-nm", m.nm], ["kk-g", m.g]] as const) if (v) LS.set(k, v); else LS.del(k);
+    LS.del("kk-cls");
+    try { sessionStorage.removeItem("kk-tch"); } catch { /* 선생님 화면은 반마다 다시 열어요 */ }
+  }
+  LS.set("kk-pc", code); LS.set("kk-code", code);
+  loadLocal();
+}
+/** 다른 반 코드로 들어가기(코드 입력 화면으로) */
+export function leaveClass() { st.code = ""; LS.del("kk-code"); }
 
 export function saveLocal() { LS.set("kk-p", JSON.stringify(st.P)); }
 

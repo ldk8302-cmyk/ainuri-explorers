@@ -8,7 +8,7 @@ import { cleanName, errText, N, pid } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
 import { MAP_TOTAL, type StageSub } from "./data/regions";
-import { st, get, loadLocal, LS, players, saveLocal, serverMode } from "./store";
+import { st, get, loadLocal, LS, players, saveLocal, serverMode, useClass, leaveClass } from "./store";
 import { checkPin, deleteRemote, loadAll, saveMe } from "./api";
 import { blank, rollDay } from "./game/player";
 import { setFriendNames } from "./quiz/math";
@@ -234,12 +234,13 @@ const ACT: Record<string, (arg: string) => void> = {
   setCode: () => {
     const v = (document.getElementById("cc") as HTMLInputElement | null)?.value.trim() || "";
     if (!v) return;
-    st.code = v.slice(0, 30); LS.set("kk-code", st.code); st.msg = "";
+    useClass(v.slice(0, 30)); st.msg = "";
     render(); loadAll().then(() => render());
   },
   gender: (g) => { ui.lg = g === "f" ? "f" : "m"; ui.ln = cleanName((document.getElementById("nm") as HTMLInputElement | null)?.value ?? ui.ln); st.msg = ""; render(); },
   enter: () => { enter().catch((e) => { st.msg = "입장 중 문제가 생겼어요: " + errText(e); render(); }); },
   acct: () => showAcct("menu"),
+  chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; render(); },
   acctStep: (k) => showAcct(k === "del" ? "del" : "reset"),
   acctX: () => { document.getElementById("acctm")?.remove(); },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },

@@ -41,13 +41,15 @@ export function header() {
   if (st.msg) notes.push(`<div class="note">${esc(st.msg)}</div>`);
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   if (!serverMode()) notes.push(`<div class="note soft">📱 이 기기에만 저장돼요 (친구들과 점수 공유 꺼짐)</div>`);
-  return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span></header>${notes.join("")}`;
+  const cls = serverMode() && st.code && st.cls ? `<div class="clsname">🏫 ${esc(st.cls)}</div>` : "";
+  return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span></header>${cls}${notes.join("")}`;
 }
 
 export function codeView() {
   return `${header()}<div class="card center">
     <div class="keyart">🔑</div>
     <p class="lead">우리 반 코드를 입력해요</p>
+    <p class="tiny">반마다 코드가 달라요. 선생님께 우리 반 코드를 여쭤봐요</p>
     <input id="cc" class="inp" autocomplete="off" autocapitalize="off" inputmode="text" maxlength="30" placeholder="학급 코드">
     <button class="pri big wide" data-act="setCode">들어가기 ▶</button>
   </div>`;
@@ -412,6 +414,7 @@ export function acctModal(step: "menu" | "reset" | "del", p: Player) {
     <p class="tiny">어른과 함께 해 주세요. 한 번 하면 되돌릴 수 없어요.</p>
     <button class="wide acctb" data-act="acctStep" data-arg="reset"><b>🔄 점수·포인트 처음부터</b><small>XP·별·포인트·레벨·지도·정답률·티켓을 0으로 해요</small></button>
     <button class="wide acctb danger" data-act="acctStep" data-arg="del"><b>🗑️ 캐릭터 지우기</b><small>${nm} 캐릭터와 모든 기록을 지워요</small></button>
+    ${serverMode() ? `<button class="wide acctb" data-act="chgClass"><b>🏫 다른 반 코드로 들어가기</b><small>${st.cls ? esc(st.cls) + " 기록은 이 기기에 그대로 남아요" : "지금 반 기록은 이 기기에 그대로 남아요"}</small></button>` : ""}
     <button class="ghost wide" data-act="acctX">닫기</button></div>`;
   const reset = step === "reset";
   return `<div class="mbox acct">
