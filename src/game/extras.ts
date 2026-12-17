@@ -1,11 +1,13 @@
 /**
  * 4단계: 출석 도장 · 오늘의 목표 · 복습 문제 · 스티커 · 이벤트 티켓
+ * 티켓은 하루 최대 2장(이벤트 1장 + 오늘의 목표 1장), 놀이는 한 번에 2번까지(30분마다 1번씩 다시 채워져요)
  */
 import { today } from "../core/util";
 import type { Q } from "../quiz/types";
 import { randomSticker, STK_BY } from "../data/stickers";
 import { seasonOf } from "../data/items";
 import type { Player } from "./player";
+import { PLAY_MAX, PLAY_REFILL_MIN, TK_MAX } from "../config";
 
 export const GOAL = 3;        // 오늘의 목표: 하루 3단계
 const RV_MAX = 12;
@@ -42,8 +44,7 @@ export function stampToday(p: Player, t = today()): Stamp {
   p.att = [...p.att, t].sort().slice(-60);
   const streak = streakOf(p.att, t);
   const lines: string[] = [], stk: string[] = [];
-  p.tk = Math.min(99, p.tk + 1);
-  lines.push("🎟️ 오늘 첫 출석! 미니게임 티켓 +1");
+  lines.push(`📚 오늘도 공부 탐험 출발! 목표 ${GOAL}단계를 하면 놀이 티켓을 받아요`);
   if (streak === 3) { p.pt += 30; p.xp += 30; if (giveSticker(p, "x3")) stk.push("x3"); lines.push("🏅 3일 연속 출석! +30P"); }
   if (streak > 0 && streak % 7 === 0) { p.pt += 70; p.xp += 70; if (giveSticker(p, "x7")) stk.push("x7"); lines.push(`🏆 ${streak}일 연속 출석! +70P`); }
   const ss = seasonOf(new Date(t + "T12:00:00"));
@@ -57,7 +58,7 @@ export function stampToday(p: Player, t = today()): Stamp {
 export function goalStep(p: Player): string[] {
   p.dg = (p.dg || 0) + 1;
   if (p.dg >= GOAL && !p.gk) {
-    p.gk = 1; p.pt += 30; p.xp += 30; p.tk = Math.min(99, p.tk + 1);
+    p.gk = 1; p.pt += 30; p.xp += 30; addTicket(p);
     const got = giveSticker(p, "xg") ? "xg" : giveRandomSticker(p);
     return [`🎯 오늘의 목표 달성! +30P · 티켓 +1 · ${STK_BY[got][1]} 스티커`];
   }
@@ -96,3 +97,36 @@ export function saveDrawing(id: string, url: string) {
   return false;
 }
 export function delDrawing(id: string, i: number) { const a = gallery(id); a.splice(i, 1); try { localStorage.setItem(GK(id), JSON.stringify(a)); } catch { /* */ } }
+
+// ── 미니게임 티켓 ──
+/** 티켓 1장(최대 TK_MAX장까지 모아 둘 수 있어요) */
+export function addTicket(p: Player) { p.tk = Math.min(TK_MAX, (p.tk || 0) + 1); }
+const ETK = (id: string) => "kk-et-" + id;
+/** 이벤트(100점·레벨 업·지역 클리어) 티켓: 하루 1장만. 받았으면 true */
+export function eventTicket(p: Player, t = today()): boolean {
+  try { if (localStorage.getItem(ETK(p.id)) === t) return false; localStorage.setItem(ETK(p.id), t); } catch { /* 저장소가 없으면 그냥 줘요 */ }
+  addTicket(p);
+  return true;
+}
+
+// ── 놀이 기회: 한 번에 PLAY_MAX번, 쓴 기회는 PLAY_REFILL_MIN분 뒤에 1개씩 다시 채워져요(이 기기 기준) ──
+const PLK = (id: string) => "kk-play-" + id;
+const REFILL = PLAY_REFILL_MIN * 60_000;
+function playLog(id: string, now: number): number[] {
+  try { const a = JSON.parse(localStorage.getItem(PLK(id)) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "number" && x <= now && now - x < REFILL).sort((x, y) => x - y) : []; } catch { return []; }
+}
+/** 지금 남은 놀이 기회 */
+export const playLeft = (id: string, now = Date.now()) => Math.max(0, PLAY_MAX - playLog(id, now).length);
+/** 다음 기회가 채워질 때까지 남은 밀리초(가득 차 있으면 0) */
+export function playWait(id: string, now = Date.now()) {
+  const a = playLog(id, now);
+  return a.length < PLAY_MAX ? 0 : Math.max(0, a[0] + REFILL - now);
+}
+/** 놀이 기회 1번 쓰기(없으면 false) */
+export function usePlay(id: string, now = Date.now()): boolean {
+  const a = playLog(id, now);
+  if (a.length >= PLAY_MAX) return false;
+  a.push(now);
+  try { localStorage.setItem(PLK(id), JSON.stringify(a)); } catch { /* */ }
+  return true;
+}
