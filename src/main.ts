@@ -7,14 +7,15 @@ import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
 import { MAP_TOTAL, type StageSub } from "./data/regions";
 import { st, get, loadLocal, LS, players, saveLocal, serverMode } from "./store";
-import { deleteRemote, loadAll, saveMe } from "./api";
+import { checkPin, deleteRemote, loadAll, saveMe } from "./api";
 import { blank, rollDay } from "./game/player";
 import { setFriendNames } from "./quiz/math";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { BREAK_TALK, WARN_TALK } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, acctModal } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, acctModal, tlockView } from "./ui/views";
 import { clearDevice, nameOk, resetScores } from "./game/account";
+import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, titleTap } from "./game/teacherLock";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
@@ -39,12 +40,19 @@ function render() {
   try {
     play.stop();
     let html: string;
+    // 선생님 화면: 잠겨 있으면 비밀번호부터(로그인하지 않아도 열 수 있어요)
+    if (ui.view === "admin" && !teacherOpen()) ui.view = "tlock";
+    const meOk = !!st.me && !!st.P[st.me];
     if (serverMode() && !st.code) html = codeView();
-    else if (!st.me || !st.P[st.me]) html = entryView();
+    else if (ui.view === "tlock" || (ui.view === "admin" && !meOk)) {
+      const back = meOk ? "" : `<p class="center"><button class="ghost" data-act="tcancel">← 처음 화면으로</button></p>`;
+      html = header() + (meOk ? tabs() : "") + `<main class="view v-${ui.view}">${ui.view === "tlock" ? tlockView(tlockMsg) : adminView() + back}</main>`;
+    }
+    else if (!meOk) html = entryView();
     else {
-      rollDay(get(st.me));
+      rollDay(get(st.me!));
       setFriendNames(players().map((p) => p.n));
-      const me = get(st.me);
+      const me = get(st.me!);
       if (ui.view === "home") {
         const sp = stampToday(me);
         if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
@@ -60,6 +68,33 @@ function render() {
   } catch (e) {
     app().innerHTML = `<div class="card center"><p>앗, 화면을 그리다 문제가 생겼어요.</p><div class="err">⚠ ${errText(e)}</div><button class="pri wide" data-act="tab" data-arg="home">처음으로</button></div>`;
   }
+}
+
+/** 선생님 비밀번호 확인 */
+let tlockMsg = "";
+async function tryPin() {
+  const pin = (document.getElementById("tpin") as HTMLInputElement | null)?.value.trim() ?? "";
+  const pin2 = (document.getElementById("tpin2") as HTMLInputElement | null)?.value.trim();
+  const ok = () => { openTeacher(); tlockMsg = ""; ui.view = "admin"; render(); if (serverMode()) loadAll().then(() => { if (ui.view === "admin") render(); }); };
+  if (!pin) { tlockMsg = "비밀번호를 써 주세요."; return render(); }
+  if (!serverMode()) {
+    if (!hasLocalPin()) {
+      if (!pinValid(pin)) { tlockMsg = "비밀번호는 4~12자로 정해 주세요."; return render(); }
+      if (pin !== pin2) { tlockMsg = "두 비밀번호가 달라요. 다시 써 주세요."; return render(); }
+      setLocalPin(pin); return ok();
+    }
+    if (localPinOk(pin)) return ok();
+    tlockMsg = "비밀번호가 달라요."; return render();
+  }
+  tlockMsg = "확인하는 중… ⏳"; render();
+  const r = await checkPin(pin);
+  tlockMsg = r === "bad" ? "비밀번호가 달라요."
+    : r === "wait" ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요."
+    : r === "unset" ? "Apps Script의 스크립트 속성에 TEACHER_PIN(선생님 비밀번호)을 먼저 넣어 주세요."
+    : r === "old" ? "Apps Script를 새 버전으로 다시 배포해야 선생님 화면을 열 수 있어요."
+    : r === "neterr" ? "인터넷 연결을 확인하고 다시 해 주세요." : "";
+  if (r === "ok") return ok();
+  render();
 }
 
 /** 내 기록 관리 창 */
@@ -187,6 +222,10 @@ const ACT: Record<string, (arg: string) => void> = {
   acctX: () => { document.getElementById("acctm")?.remove(); },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
   notMe: () => { st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
+  titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
+  tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
+  tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
+  tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 선생님 화면을 잠갔어요"; render(); },
   tab: (v) => { ui.view = v; st.msg = ""; ui.pv = null; render(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { if (studyGate()) play.start(s as StageSub, false); },
   adventure: () => { if (studyGate()) adventure(); },
@@ -249,7 +288,7 @@ const ACT: Record<string, (arg: string) => void> = {
   vtest: () => say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!")
 };
 /** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
-const QUIET = new Set(["pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll"]);
+const QUIET = new Set(["pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
 function exitGameQuiet() { setGameExit(() => {}); exitGame(); setGameExit(goHomeFromGame); }
 function goHomeFromGame() { st.hold = false; ui.view = "home"; render(); }
 
@@ -288,6 +327,7 @@ document.addEventListener("keydown", (e) => {
   const id = (e.target as HTMLElement)?.id;
   if (id === "cc") ACT.setCode("");
   if (id === "nm") ACT.enter("");
+  if (id === "tpin" || id === "tpin2") ACT.tpin("");
 });
 
 play.setHome(() => { st.hold = false; ui.view = "home"; render(); });
@@ -388,6 +428,7 @@ initSound();
 setOnTalk(duck);
 setSpeed(Number(LS.get("kk-vs") ?? 1));
 loadLocal();
+if (location.hash === "#teacher") ui.view = "tlock";
 render();
 if (studyState().mode === "break") showBreak();
 if (serverMode() && st.code) loadAll().then(() => render());

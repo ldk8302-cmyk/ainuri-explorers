@@ -147,7 +147,7 @@ button.big { font-size: 24px; min-height: 66px; border-radius: 24px; }
 @media (prefers-color-scheme: dark) { .gsel.on { background: linear-gradient(180deg, #4a3f6e, #5a3f6e); } }
 
 /* ── 탭 ── */
-.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px; }
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; margin-bottom: 14px; }
 .tabs button { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 2px; font-size: 15px; min-height: 58px; line-height: 1.15; }
 .tabs .ti { font-size: 22px; }
 
@@ -849,3 +849,12 @@ td.lt { text-align: left; font-size: 14px; }
   .acctb small { color: #cfc6e8; }
   .acctin { background: #2e2b52; color: #fff; border-color: #6b5a9a; }
 }
+
+/* ── 선생님 화면 잠금 ── */
+.tlock .tlockic { font-size: 54px; }
+.tlock .tlockic img.emo { width: 64px; height: 64px; }
+.tlock .inp { margin: 6px 0; -webkit-text-security: disc; }
+.tmsgx { color: #e0457b; font-size: 15px; margin: 6px 0; }
+.adminh { display: flex; align-items: center; gap: 8px; }
+.tlockb { margin-left: auto; font-size: 14px; min-height: 36px; padding: 0 10px; }
+.title { cursor: default; -webkit-user-select: none; user-select: none; }

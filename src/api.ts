@@ -1,6 +1,6 @@
 import { API_URL, REFRESH_MS } from "./config";
 import { st, get, saveLocal, LS } from "./store";
-import { normalize } from "./game/player";
+import { normalize, progress } from "./game/player";
 import { N } from "./core/util";
 
 export type LoadResult = "ok" | "badcode" | "neterr" | "off";
@@ -28,22 +28,29 @@ export async function loadAll(): Promise<LoadResult> {
       delete st.P[id];
       if (id === st.me) { st.me = null; LS.del("kk-me"); st.msg = "이 캐릭터는 지워졌어요. 이름을 다시 써서 새로 시작해요."; }
     }
-    // 서버에 없는 친구는 순위에서 빼요(지금 내 캐릭터는 빼지 않아요)
-    if (j && j.players) for (const id of Object.keys(st.P)) if (!(id in list) && id !== st.me && Date.now() - N(st.P[id].ts) > 10 * 60_000) delete st.P[id];
+    // 기록 합치기: 진행이 더 많은 쪽을 지켜요(초기화한 기록은 예외). 이 기기 기록이 더 많으면 서버로 다시 올려요.
+    const push: string[] = [];
     for (const id in list) {
       if (!/^p[0-9a-z]{1,10}$/.test(id)) continue;
       const d = normalize(id, list[id]);
       if (!d.n) continue;
-      if (id === st.me) {
-        // 내 기록 보호: 플레이 중이거나 방금 저장했거나, 내 기록이 더 새것이면 덮어쓰지 않아요
-        const mine = st.P[id];
-        if (st.playing || Date.now() - st.lastSave < REFRESH_MS) continue;
-        if (mine && mine.n && mine.ts >= d.ts) continue;
+      const mine = st.P[id];
+      if (id === st.me && (st.playing || Date.now() - st.lastSave < REFRESH_MS)) continue;
+      if (mine && mine.n) {
+        if (N(mine.rz) > N(d.rz)) { push.push(id); continue; }            // 내가 초기화했어요
+        if (N(d.rz) <= N(mine.rz) && progress(mine) > progress(d)) { push.push(id); continue; } // 이 기기가 더 많이 했어요
+        if (id === st.me && N(d.rz) <= N(mine.rz) && progress(mine) === progress(d) && mine.ts >= d.ts) continue;
       }
       st.P[id] = d;
     }
+    // 서버에 아직 없는 이 기기 기록(구글 시트 연결 전에 만든 기록 등)은 올려요
+    for (const id of Object.keys(st.P)) {
+      const p = st.P[id];
+      if (!(id in list) && !(id in gone) && p.n && (id === st.me || progress(p) > 0)) push.push(id);
+    }
     saveLocal();
     st.net = "";
+    for (const id of push) saveMe(id).catch(() => {});
     return "ok";
   } catch {
     st.net = "친구들 점수를 아직 못 불러왔어요. 인터넷을 확인해 주세요.";
@@ -76,6 +83,20 @@ export async function deleteRemote(id: string): Promise<"ok" | "old" | "neterr" 
     const j = await r.json();
     if (j && j.players && j.players[id]) return "old"; // 예전 Apps Script(지우기 기능 없음)
     return "ok";
+  } catch {
+    return "neterr";
+  }
+}
+
+/** 선생님 비밀번호 확인(서버) */
+export async function checkPin(pin: string): Promise<"ok" | "bad" | "wait" | "unset" | "old" | "neterr"> {
+  try {
+    const r = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(st.code) + "&pin=" + encodeURIComponent(pin) + "&t=" + Date.now(), { cache: "no-store" });
+    const j = await r.json();
+    if (!j || j.error) return "neterr";
+    if (!("pin" in j)) return "old"; // 예전 Apps Script
+    if (j.pin === true) return "ok";
+    return j.wait ? "wait" : j.unset ? "unset" : "bad";
   } catch {
     return "neterr";
   }
