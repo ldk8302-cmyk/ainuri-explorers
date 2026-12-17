@@ -137,11 +137,12 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await p.locator("[data-act=gender][data-arg=f]").click();
     await p.locator("[data-act=enter]").click();
     await expect(p.locator(".stampart")).toBeVisible();
-    await expect(p.locator(".mbox")).toContainText("티켓 +1");
+    await expect(p.locator(".mbox")).toContainText("놀이 티켓을 받아요"); // 출석만으로는 티켓을 주지 않아요
     if (ti.project.name === "w390") await shot(p, "4-출석도장");
     await p.locator("[data-act=stampOk]").click();
     await expect(p.locator(".aday.today.on")).toHaveCount(1);
     if (ti.project.name === "w390") await shot(p, "4-홈", true);
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 1; }); // 목표를 달성했다고 치고
     await p.locator(".tbtns [data-act=games]").click();
     await expect(p.locator(".gmenu")).toContainText("티켓 1장");
     if (ti.project.name === "w390") await shot(p, "4-놀이상자", true);
@@ -169,7 +170,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     // 티켓을 다 쓰면 놀이 버튼이 잠겨요(그림 그리기는 무료)
     await p.locator(".tabs [data-act=tab][data-arg=home]").click();
     await p.locator(".tbtns [data-act=games]").click();
-    await expect(p.locator(".gbtn.off")).toHaveCount(5);
+    await expect(p.locator(".gbtn.off")).toHaveCount(7); // 8가지 중 그림 그리기만 무료
     await p.locator("[data-act=gstart][data-arg=spot]").click({ force: true }); // 잠긴 버튼(aria-disabled)을 눌러도
     await expect(p.locator(".note", { hasText: "티켓이 필요해요" })).toBeVisible();
   });
@@ -179,6 +180,8 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await enter(p, "놀이왕");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 10; });
     const open = async (g: string) => {
+      // 놀이 기회(한 번에 2번)는 따로 시험해요: 여기서는 매번 채워 둬요
+      await p.evaluate(() => { const k = (window as any).__kk; localStorage.removeItem("kk-play-" + k.st.me); });
       await p.locator(".tbtns [data-act=games], [data-act=games]").first().click();
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
       await expect(p.locator(`.g-${g}`)).toBeVisible();
@@ -231,7 +234,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     expect(await p.evaluate(() => { const k = (window as any).__kk; return JSON.stringify(k.st.P[k.st.me]).includes("data:image"); })).toBe(false);
   });
 
-  test("90점 이상이면 이벤트(티켓), 레벨이 오르면 인증서", async ({ page: p }, ti) => {
+  test("100점이면 이벤트(티켓), 레벨이 오르면 인증서", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "인증서");
     await p.locator("[data-act=start][data-arg=h]").click();
@@ -246,7 +249,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     if (ti.project.name === "w390") await shot(p, "4-인증서", true);
     await p.locator("[data-act=home]").click();
     await expect(p.locator(".hero")).toBeVisible();
-    await expect(p.locator(".tbtns [data-act=games] .tkc")).toContainText("2"); // 출석 1 + 이벤트 1
+    expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].tk; })).toBe(1); // 이벤트 1장(출석은 티켓 없음)
   });
 
   test("틀린 문제는 다음 날 ‘복습’으로 나와요", async ({ page: p }) => {
