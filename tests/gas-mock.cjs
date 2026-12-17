@@ -18,9 +18,11 @@ function makeGas(code = "testclass") {
     })
   };
   const props = { CLASS_CODE: code };
+  const cache = {};
   const ctx = {
     SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: () => sheet, insertSheet: () => sheet }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k], setProperty: (k, v) => { props[k] = v; } }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => (cache[k] ?? null), put: (k, v) => { cache[k] = v; } }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     ContentService: { createTextOutput: (s) => ({ s, setMimeType() { return this; } }), MimeType: { JSON: "json" } },
     Logger: { log: () => {} }, Date, JSON, Math, String, Number, Array, isFinite
@@ -29,7 +31,8 @@ function makeGas(code = "testclass") {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "apps-script-code.gs"), "utf8"), ctx);
   return {
     rows, props,
-    get: (c) => JSON.parse(ctx.doGet({ parameter: { c } }).s),
+    get: (c, extra = {}) => JSON.parse(ctx.doGet({ parameter: { c, ...extra } }).s),
+    cache,
     post: (body) => JSON.parse(ctx.doPost({ postData: { contents: body } }).s)
   };
 }
