@@ -13,6 +13,9 @@ import { HABIT, BIRTH, BUG, PLANT, FLOAT, MAG, LIVE, TEMP, LIGHT, FOOD, HOME, GR
 import { INSTRS, PLAY, SPN, TEMPC, COLCAT, SAFE, NOTES } from "./arts";
 import { INSTR, countRows, shape } from "../art/quizArt";
 import type { Cat } from "./common";
+import { DINO, EWORD, VEH, dlab, vlab } from "./fun";
+import { DIALOGS, QA_PAIRS, HEAR } from "./talk";
+import { dinoArt } from "../art/fun";
 import type { Fmt, Q, QOut, Subj } from "./types";
 
 export const FMT_NAME: Record<Fmt, string> = {
@@ -30,7 +33,7 @@ const CNAME: Record<string, string> = {
 const NUM_KO = ["영", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
 
 type G = (d: number) => QOut;
-interface Row { f: Fmt; lo: number; hi: number; g: G }
+interface Row { f: Fmt; lo: number; hi: number; g: G; w?: number } // w: 더 자주 나오게(기본 1)
 
 const lab = (e: string, w: string) => `<span class="lab"><span class="le">${e}</span><span class="lw">${w}</span></span>`;
 
@@ -274,7 +277,8 @@ export function genIx(s: Subj, d: number, avoid: string[] = []): QOut | null {
   const rows = GENX[s].filter((r) => d >= r.lo && d <= r.hi);
   if (!rows.length) return null;
   const fresh = rows.filter((r) => !avoid.includes(r.f));
-  const r = rp(fresh.length ? fresh : rows);
+  const cand = fresh.length ? fresh : rows;
+  const r = rp(cand.flatMap((x) => Array(x.w || 1).fill(x) as Row[]));
   return r.g(d);
 }
 
@@ -300,3 +304,20 @@ export function validateIx(q: Q): string | null {
   }
   return null;
 }
+
+// ── 5단계: 공룡·탈것 학습지형 문제 ──
+GENX.h.push({ f: "match", lo: 3, hi: 5, g: (d) => match("h:dino", "공룡 그림과 이름을 이어요", sh(DINO).slice(0, d >= 4 ? 4 : 3).map((x) => [dinoArt(x.k, 64, "공룡"), x.n] as [string, string])) });
+GENX.s.push({ f: "sort", lo: 2, hi: 5, g: (d) => sort("s:deat", "공룡을 먹이에 따라 나누어 담아요", "🥩 고기를 먹어요", "🌿 풀을 먹어요", DINO.filter((x) => x.eat === "고기").map(dlab), DINO.filter((x) => x.eat === "풀").map(dlab), d >= 4 ? 6 : 4, "고기를 먹는 공룡과 풀을 먹는 공룡으로 나누어 담아요") });
+GENX.s.push({ f: "sort", lo: 1, hi: 3, g: (d) => sort("s:veh", "탈것을 다니는 곳에 따라 나누어 담아요", "🛣️ 땅에서 달려요", "☁️ 하늘을 날아요", VEH.filter((x) => x.at === "땅").map(vlab), VEH.filter((x) => x.at === "하늘").map(vlab), d >= 2 ? 6 : 4, "땅에서 달리는 것과 하늘을 나는 것으로 나누어 담아요") });
+GENX.e.push({ f: "match", lo: 3, hi: 5, g: (d) => match("e:toy", "그림과 영어 낱말을 이어요", sh(EWORD).slice(0, d >= 4 ? 4 : 3).map((x) => [x[0], x[1]] as [string, string])) });
+
+// ── 영어 기초 회화(학습지형): 더 자주 나와요 ──
+GENX.e.push({ f: "order", lo: 3, hi: 5, w: 2, g: (d) => {
+  const dl = rp(DIALOGS).slice(0, d >= 4 ? 4 : 3);
+  return slots("e:dlg", "order", "대화 순서대로 카드를 놓아요", [dl[0], ...dl.slice(1).map(() => null)], dl.slice(1), [], { wide: true, voice: dl.map((x) => x.replace(/^\S+\s/, "").replace(/[가-힣]+/g, "")).join(" "), vlang: "en-US" });
+} });
+GENX.e.push({ f: "match", lo: 2, hi: 5, w: 2, g: (d) => match("e:qa", "질문과 알맞은 대답을 이어요", sh(QA_PAIRS).slice(0, d >= 4 ? 4 : 3)) });
+GENX.e.push({ f: "listen", lo: 1, hi: 3, w: 2, g: (d) => {
+  const h = rp(HEAR), wrong = sh(HEAR.filter((x) => x !== h)).slice(0, d >= 3 ? 3 : 2).map((x) => x[1]);
+  return { t: "e:hear", f: "listen", x: { say: h[0], lang: "en-US" }, big: "🎧", sub: "잘 듣고 알맞은 장면을 골라요", voice: h[0], vlang: "en-US", opts: sh([h[1], ...wrong]), ans: h[1], en: h[0] };
+} });
