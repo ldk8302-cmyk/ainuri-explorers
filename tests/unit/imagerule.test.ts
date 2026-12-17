@@ -54,4 +54,12 @@ test("목소리 고르기: 또렷한 여성 음성을 먼저, 남성 음성은 �
   expect(pickVoice(V.filter((v) => !v.name.includes("SunHi")), "ko-KR")?.name).toBe("Yuna");
   expect(pickVoice(V, "en-US")?.name).toBe("Samantha");
   expect(pickVoice([{ name: "x", lang: "fr-FR" }], "ko-KR")).toBeUndefined();
+  // 안드로이드 구글 음성: 여성(ism)·온라인(network)을 먼저, 남성(jun) 뒤로
+  const A = [{ name: "ko-kr-x-jun-network", lang: "ko-KR" }, { name: "ko-kr-x-ism-local", lang: "ko-KR" }, { name: "ko-kr-x-ism-network", lang: "ko-KR" }];
+  expect(pickVoice(A, "ko-KR")?.name).toBe("ko-kr-x-ism-network");
+  // 아이폰: 고품질(Premium/향상됨) Yuna를 기본 Yuna보다 먼저
+  const I = [{ name: "Yuna", lang: "ko-KR" }, { name: "Yuna (Premium)", lang: "ko-KR" }, { name: "Yuna (향상됨)", lang: "ko-KR" }];
+  expect(pickVoice(I, "ko-KR")?.name).toBe("Yuna (Premium)");
+  // 장난감 같은 음성은 빼요
+  expect(pickVoice([{ name: "Zarvox", lang: "en-US" }, { name: "Samantha", lang: "en-US" }], "en-US")?.name).toBe("Samantha");
 });

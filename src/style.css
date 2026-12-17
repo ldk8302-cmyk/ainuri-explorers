@@ -24,7 +24,9 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; overflow-x: hidden; overflow-x: clip; max-width: 100%; }
+/* 태블릿: 화면이 좌우로 흔들리지 않게 — 옆으로 밀기·두 번 탭 확대·두 손가락 확대·옆으로 튕기기를 막고 위아래 스크롤만 */
+html, body { touch-action: pan-y; overscroll-behavior-x: none; }
 html { background: var(--sky3); }
 body {
   font-family: "Jua", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -803,3 +805,7 @@ td.lt { text-align: left; font-size: 14px; }
 .adminh { display: flex; align-items: center; gap: 8px; }
 .tlockb { margin-left: auto; font-size: 14px; min-height: 36px; padding: 0 10px; }
 .title { cursor: default; -webkit-user-select: none; user-select: none; }
+
+/* ── 목소리 고르기 ── */
+.vrow { flex-wrap: wrap; }
+.vsel { flex: 1 1 100%; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 14px; border: 3px solid #e6d9fb; background: #fff; color: var(--ink); }

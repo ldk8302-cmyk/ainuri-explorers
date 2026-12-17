@@ -14,7 +14,7 @@ async function wire(ctx: BrowserContext, gas: any, old = false) {
   await ctx.route("https://mock.sheet.test/**", async (route) => {
     const req = route.request();
     if (req.method() === "GET") {
-      const c = new URL(req.url()).searchParams.get("c") || "";
+      const c = new URL(req.url()).searchParams.get("k") || "";
       const j = gas.get(c);
       if (old) delete j.deleted;
       return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(j) });

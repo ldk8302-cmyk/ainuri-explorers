@@ -129,3 +129,15 @@ describe("apps-script-code.gs 기록 합치기", () => {
     expect(g.post(JSON.stringify({ c: "우리반", id: "pg2", d: { n: "유하", g: "f", xp: 40, done: 2, ts: 1 } })).ok).toBe(true);
   });
 });
+
+describe("apps-script-code.gs 학급 코드 파라미터", () => {
+  it("?k= 로 받아요(예전 ?c= 도 돼요)", () => {
+    const g = makeGas("우리반");
+    g.post(JSON.stringify({ c: "우리반", id: "pk1", d: { n: "도현", ts: 1 } }));
+    expect(g.get("", { k: "우리반" }).players.pk1.n).toBe("도현");
+    expect(g.get("우리반").players.pk1.n).toBe("도현");
+    expect(g.get("", { k: "틀림" })).toEqual({ error: "code" });
+    g.props.TEACHER_PIN = "4321";
+    expect(g.get("", { k: "우리반", pin: "4321" })).toEqual({ pin: true });
+  });
+});

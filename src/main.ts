@@ -22,7 +22,7 @@ import { installDrag, installPad } from "./ui/widgets";
 import { delDrawing, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
-import { hush, say, setOnTalk, setSpeed } from "./core/speech";
+import { getTone, hush, say, setOnTalk, setSpeed, setTone, setVoiceName } from "./core/speech";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
 import { emojify } from "./ui/emoji";
@@ -285,7 +285,8 @@ const ACT: Record<string, (arg: string) => void> = {
   bgm: () => { toggleBgm(); render(); },
   sfxT: () => { toggleSfx(); render(); },
   vspeed: (i) => { setSpeed(Number(i)); LS.set("kk-vs", String(Number(i) || 0)); render(); say("이 빠르기로 읽어 줄게요!"); },
-  vtest: () => say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!")
+  vtone: (i) => { setTone(Number(i)); LS.set("kk-vt", String(getTone())); render(); say("이 목소리로 읽어 줄게요!"); },
+  vtest: () => { say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!"); setTimeout(() => say("Hello! How are you today?", "en-US"), 4200); }
 };
 /** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
 const QUIET = new Set(["pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
@@ -310,6 +311,14 @@ document.addEventListener("input", (e) => {
   const t = e.target as HTMLInputElement;
   if (t?.dataset?.input !== "name" || (e as InputEvent).isComposing) return;
   tidyName(t);
+});
+// 목소리 고르기
+document.addEventListener("change", (e) => {
+  const t = e.target as HTMLSelectElement;
+  const lang = t?.dataset?.vlang as "ko" | "en" | undefined;
+  if (!lang) return;
+  setVoiceName(lang, t.value); LS.set("kk-v" + lang, t.value);
+  say(lang === "ko" ? "안녕! 이 목소리로 읽어 줄게요." : "Hi! I will read in this voice.", lang === "ko" ? "ko-KR" : "en-US");
 });
 // 기록 관리: 이름을 똑같이 써야 버튼이 켜져요
 document.addEventListener("input", (e) => {
@@ -423,10 +432,17 @@ function showRest(sec = 20) {
   }, 1000);
 }
 
+// 태블릿(아이패드 사파리)은 확대 막기 설정을 무시해서 손가락 확대 동작을 직접 막아요
+for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false } as AddEventListenerOptions);
+
 // 시작
 initSound();
 setOnTalk(duck);
 setSpeed(Number(LS.get("kk-vs") ?? 1));
+setTone(Number(LS.get("kk-vt") ?? 0));
+setVoiceName("ko", LS.get("kk-vko") || ""); setVoiceName("en", LS.get("kk-ven") || "");
+// 목소리 목록은 늦게 올 수 있어요: 선생님 화면이면 다시 그려요
+try { (window as any).speechSynthesis?.addEventListener?.("voiceschanged", () => { if (ui.view === "admin" && !st.playing) render(); }); } catch { /* */ }
 loadLocal();
 if (location.hash === "#teacher") ui.view = "tlock";
 render();

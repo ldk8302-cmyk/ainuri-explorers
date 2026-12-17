@@ -39,7 +39,7 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     await expect(p.locator("body")).not.toContainText("김향경");
   });
 
-  test("읽어 주는 목소리: 밝은 톤(높은 pitch)·여성 음성 우선·빠르기 설정", async ({ page: p }) => {
+  test("읽어 주는 목소리: 자연스러운 톤·여성 음성 우선·빠르기·톤·목소리 고르기", async ({ page: p }) => {
     await p.addInitScript(fakeSpeech);
     await p.goto(LOCAL);
     await enter(p, "서아", "f");
@@ -47,8 +47,10 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     await expect(p.locator(".play")).toBeVisible();
     await expect.poll(() => p.evaluate(() => (window as any).__said.length)).toBeGreaterThan(0);
     const first = await p.evaluate(() => (window as any).__said.at(-1));
-    expect(first.pitch).toBeGreaterThanOrEqual(1.3);
-    expect(first.rate).toBeGreaterThanOrEqual(0.95);
+    // 기본은 자연스러운 톤(목소리를 억지로 높이지 않아요)
+    expect(first.pitch).toBeGreaterThanOrEqual(0.95);
+    expect(first.pitch).toBeLessThanOrEqual(1.15);
+    expect(first.rate).toBeGreaterThanOrEqual(0.9);
     expect(["Google 한국의", "Samantha"]).toContain(first.voice);
     await p.locator("[data-act=quit]").click();
     // 선생님 화면에서 빠르기 '빠르게'
@@ -57,10 +59,22 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     const fast = await p.evaluate(() => (window as any).__said.at(-1));
     expect(fast.lang).toBe("ko-KR");
     expect(fast.voice).toBe("Google 한국의");
-    expect(fast.rate).toBeGreaterThan(1.15);
+    expect(fast.rate).toBeGreaterThanOrEqual(1.14);
+    // 톤 '밝게'
+    await p.locator("[data-act=vtone][data-arg='1']").click();
+    expect((await p.evaluate(() => (window as any).__said.at(-1))).pitch).toBeGreaterThanOrEqual(1.25);
+    // 목소리 직접 고르기
+    const sel = p.locator("select[data-vlang=ko]");
+    await expect(sel.locator("option")).toHaveCount(3); // 자동 + 2개
+    await sel.selectOption("Korean Male InJoon");
+    expect((await p.evaluate(() => (window as any).__said.at(-1))).voice).toBe("Korean Male InJoon");
     await p.reload();
     await openTeacher(p);
     await expect(p.locator("[data-act=vspeed][data-arg='2']")).toHaveClass(/on/);
+    await expect(p.locator("[data-act=vtone][data-arg='1']")).toHaveClass(/on/);
+    await expect(p.locator("select[data-vlang=ko]")).toHaveValue("Korean Male InJoon");
+    await p.locator("[data-act=vtest]").click();
+    expect((await p.evaluate(() => (window as any).__said.at(-1))).voice).toBe("Korean Male InJoon");
   });
 
   test("배경음악·효과음: 첫 터치 뒤 재생, 문제 풀 때 곡 바뀜, 끄기 설정 유지", async ({ page: p }) => {

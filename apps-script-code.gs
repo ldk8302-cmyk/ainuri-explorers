@@ -9,9 +9,9 @@
  *   코드를 바꾼 뒤에는 아이들 기기에서 새 코드를 한 번 입력해야 해요.
  *
  * API
- *   GET  ?c=학급코드             → { players: { id: 플레이어문서, ... } }  (코드가 틀리면 { error: "code" })
+ *   GET  ?k=학급코드             → { players: { id: 플레이어문서, ... } }  (코드가 틀리면 { error: "code" })
  *   POST {"c":학급코드,"id":..,"d":{...}}  (text/plain) → 내 기록 저장
- *   GET  ?c=학급코드&pin=비밀번호  → { pin: true/false }  선생님 화면 열기(스크립트 속성 TEACHER_PIN)
+ *   GET  ?k=학급코드&pin=비밀번호  → { pin: true/false }  선생님 화면 열기(스크립트 속성 TEACHER_PIN)
  *        10분에 5번 넘게 틀리면 잠깐 막아요 → { pin: false, wait: true }
  *   POST {"c":학급코드,"id":..,"del":1}       (text/plain) → 캐릭터 지우기
  *        지운 id는 60일 동안 기억해서, 다른 기기에 남은 옛 기록이 다시 저장되지 않게 막아요.
@@ -105,7 +105,8 @@ function checkPin_(pin) {
 }
 
 function doGet(e) {
-  var c = String((e && e.parameter && e.parameter.c) || '').trim();
+  // 학급 코드는 ?k= 로 받아요(c 는 Apps Script 예약 이름). 예전 앱(?c=)도 받아요.
+  var c = String((e && e.parameter && (e.parameter.k || e.parameter.c)) || '').trim();
   if (c !== classCode_()) return json_({ error: 'code' });
   if (e.parameter.pin !== undefined) return json_(checkPin_(e.parameter.pin));
   var sh = sheet_();

@@ -8,7 +8,7 @@ import { st, get, players, serverMode } from "../store";
 import { accuracy, lookOf, lookWith, missionState, rankScore, totalTries, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { soundPref } from "../core/sound";
-import { getSpeed, SPEEDS } from "../core/speech";
+import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList } from "../core/speech";
 import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, type Stamp } from "../game/extras";
 import { STK, STK_BY, STK_GROUP } from "../data/stickers";
 import { FMTS } from "../game/player";
@@ -311,8 +311,18 @@ function soundCard() {
     <div class="setrow"><b>읽어 주는 목소리 빠르기</b><div class="seg">${SPEEDS.map((x, i) => `<button class="${v === i ? "on" : ""}" data-act="vspeed" data-arg="${i}" aria-pressed="${v === i}">${x.name}</button>`).join("")}</div></div>
     <div class="setrow"><b>배경음악</b><div class="seg"><button class="${sp.bgm ? "on" : ""}" data-act="bgm">${sp.bgm ? "켜짐 🎵" : "꺼짐"}</button></div></div>
     <div class="setrow"><b>효과음</b><div class="seg"><button class="${sp.sfx ? "on" : ""}" data-act="sfxT">${sp.sfx ? "켜짐 🔔" : "꺼짐"}</button></div></div>
+    <div class="setrow"><b>목소리 톤</b><div class="seg">${TONES.map((x, i) => `<button class="${getTone() === i ? "on" : ""}" data-act="vtone" data-arg="${i}" aria-pressed="${getTone() === i}">${x.name}</button>`).join("")}</div></div>
+    ${voicePick("ko", "한국어 목소리")}
+    ${voicePick("en", "영어 목소리")}
     <button class="ghost wide" data-act="vtest">🗣️ 목소리 들어 보기</button>
-    <p class="tiny">목소리는 휴대폰에 들어 있는 음성을 써서 기기마다 조금씩 달라요.</p></div>`;
+    <p class="tiny">목소리는 이 기기에 들어 있는 음성을 써요. “고품질”은 사람 목소리에 가까운 음성이에요. 목록에 고품질이 없으면 기기 설정에서 고품질 음성을 내려받으면 훨씬 자연스러워져요(README “목소리” 참고).</p></div>`;
+}
+/** 이 기기의 목소리 고르기(바꾸면 바로 들려줘요) */
+function voicePick(lang: "ko" | "en", label: string) {
+  const list = voiceList(lang), cur = getVoiceName(lang);
+  if (!list.length) return `<div class="setrow"><b>${label}</b><span class="tiny">이 기기에 ${lang === "ko" ? "한국어" : "영어"} 음성이 없어요</span></div>`;
+  const opts = [`<option value="">자동으로 고르기 (추천: ${esc(list[0].name)})</option>`, ...list.map((v) => `<option value="${esc(v.name)}" ${v.name === cur ? "selected" : ""}>${esc(v.name)}${v.natural ? " (고품질)" : ""}</option>`)].join("");
+  return `<div class="setrow vrow"><b>${label}</b><select class="vsel" data-vlang="${lang}" aria-label="${label}">${opts}</select></div>`;
 }
 
 /** 순위에서 친구를 누르면: 친구가 꾸민 캐릭터(보기만 해요) */
