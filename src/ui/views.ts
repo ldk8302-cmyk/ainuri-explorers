@@ -14,6 +14,7 @@ import { STK, STK_BY, STK_GROUP } from "../data/stickers";
 import { FMTS } from "../game/player";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { today } from "../core/util";
+import { josa } from "../core/hangul";
 import { studyState } from "../game/study";
 import { BREAK_MIN, STUDY_MAX_MIN } from "../config";
 import type { Fmt } from "../quiz/types";
@@ -54,7 +55,7 @@ export function entryView() {
     <p class="sub">나는 어떤 친구일까요?</p>
     <div class="grid2">${gb("m", "남자 친구")}${gb("f", "여자 친구")}</div>
     <button class="pri big wide" data-act="enter">🚪 입장하기</button>
-    <p class="tiny">같은 이름으로 들어오면 내 기록이 이어져요</p>
+    <p class="tiny">${serverMode() ? "☁️ 다른 기기에서도 같은 이름으로 들어오면 내 기록이 이어져요(이미 있는 친구는 성별을 안 골라도 돼요)" : "같은 이름으로 들어오면 내 기록이 이어져요"}</p>
   </div>`;
 }
 
@@ -102,7 +103,7 @@ export function homeView() {
     <button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">🌈 한글·수학·영어·과학·예체능 종합 퀴즈</small></button>
     <h2 class="sec">✏️ 과목별 연습</h2>
     <div class="subjs">${subjBtn("h", "Lv." + N(p.hL))}${subjBtn("m", "Lv." + N(p.mL))}${subjBtn("e", "ABC")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}</div>
-    <p class="center"><button class="ghost" data-act="notMe">🙋 내가 아니에요</button></p>`;
+    <p class="center acctrow"><button class="ghost" data-act="notMe">🙋 내가 아니에요</button><button class="ghost" data-act="acct">⚙️ 내 기록 관리</button></p>`;
 }
 
 /** 공부 시간 막대: 60분이 되면 선생님이랑 쉬어요 */
@@ -327,4 +328,25 @@ export function friendModal(f: Player) {
     <div class="fstat"><span>⭐ 별 ${N(f.stars)}</span><span>📖 한글 Lv.${N(f.hL)}</span><span>🔢 수학 Lv.${N(f.mL)}</span><span>📒 스티커 ${f.stk.length}</span><span>👗 모은 아이템 ${f.own.length}</span></div>
     <button class="pri big wide" data-act="friendX">닫기</button>
   </div>`;
+}
+
+/** 내 기록 관리 창: menu → reset/del(이름을 똑같이 써야 실행) */
+export function acctModal(step: "menu" | "reset" | "del", p: Player) {
+  const nm = esc(p.n);
+  if (step === "menu") return `<div class="mbox acct">
+    <h2>⚙️ ${nm}의 기록 관리</h2>
+    <p class="tiny">어른과 함께 해 주세요. 한 번 하면 되돌릴 수 없어요.</p>
+    <button class="wide acctb" data-act="acctStep" data-arg="reset"><b>🔄 점수·포인트 처음부터</b><small>XP·별·포인트·레벨·지도·정답률·티켓을 0으로 해요</small></button>
+    <button class="wide acctb danger" data-act="acctStep" data-arg="del"><b>🗑️ 캐릭터 지우기</b><small>${nm} 캐릭터와 모든 기록을 지워요</small></button>
+    <button class="ghost wide" data-act="acctX">닫기</button></div>`;
+  const reset = step === "reset";
+  return `<div class="mbox acct">
+    <h2>${reset ? "🔄 정말 처음부터 할까요?" : "🗑️ 정말 지울까요?"}</h2>
+    ${reset
+      ? `<ul class="acctl"><li>❌ 지워져요: XP ${N(p.xp)} · 별 ${N(p.stars)} · 포인트 ${N(p.pt)}P · 레벨 · 탐험 지도 · 정답률 · 티켓 · 복습 문제</li><li>✅ 남아요: 이름 · 꾸민 모습(산 아이템) · 출석 도장 · 스티커 · 그림</li></ul>`
+      : `<ul class="acctl"><li>❌ ${nm} 캐릭터, 점수, 아이템, 스티커, 출석, 그림이 모두 지워져요.</li><li>친구들 순위에서도 사라져요. 다른 기기에서도 지워져요.</li><li>같은 이름으로 들어오면 새 캐릭터로 처음부터 시작해요.</li></ul>`}
+    <label class="acctlab" for="acctName">확인을 위해 이름 <b>${nm}</b>${josa(p.n, "을/를").slice(p.n.length)} 똑같이 써 주세요</label>
+    <input id="acctName" class="acctin" autocomplete="off" placeholder="${nm}" data-need="${nm}">
+    <button class="pri wide ${reset ? "" : "dangerb"}" id="acctGo" data-act="acctGo" data-arg="${step}" disabled>${reset ? "처음부터 하기" : "영원히 지우기"}</button>
+    <button class="ghost wide" data-act="acct">← 돌아가기</button></div>`;
 }
