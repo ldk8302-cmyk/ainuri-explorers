@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { closeStamp, enter, goHome, LOCAL, playStage, SERVER } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openTeacher } from "./helpers";
 
 /** 주요 화면 캡처(디자인 확인용) → shots/ 폴더 */
 test.use({ deviceScaleFactor: 2 });
@@ -58,7 +58,7 @@ test("주요 화면 캡처", async ({ page: p }, info) => {
   await p.locator("[data-act=buy]").click();
   await p.locator("[data-act=tab][data-arg=board]").click();
   await shot(p, `${w}-50-순위`, true);
-  await p.locator("[data-act=tab][data-arg=admin]").click();
+  await openTeacher(p);
   await shot(p, `${w}-60-선생님`, true);
 });
 

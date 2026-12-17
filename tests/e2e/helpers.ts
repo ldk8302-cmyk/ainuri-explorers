@@ -141,3 +141,15 @@ export async function noHorizontalOverflow(p: Page) {
   const [sw, w] = await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   expect(sw).toBeLessThanOrEqual(w);
 }
+
+/** 선생님 화면 열기: 이미 열린 기기면 탭, 아니면 제목 5번 → 비밀번호(이 기기 모드: 처음엔 정하기) */
+export async function openTeacher(p: Page, pin = "1234") {
+  const tab = p.locator("[data-act=tab][data-arg=admin]");
+  if (await tab.count()) { await tab.click(); await expect(p.locator(".v-admin")).toBeVisible(); return; }
+  for (let i = 0; i < 5; i++) await p.locator("header.title").click();
+  await expect(p.locator("#tpin")).toBeVisible();
+  await p.locator("#tpin").fill(pin);
+  if (await p.locator("#tpin2").count()) await p.locator("#tpin2").fill(pin);
+  await p.locator("[data-act=tpin]").click();
+  await expect(p.locator(".v-admin")).toBeVisible();
+}

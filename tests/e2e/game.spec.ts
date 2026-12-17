@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher } from "./helpers";
 
 test.describe("과목별 10단계 연속 플레이", () => {
   for (const s of ["h", "m", "e", "s", "a"]) {
@@ -183,7 +183,7 @@ test.describe("입장·꾸미기", () => {
     await expect(p.locator(".row.me")).toContainText("순위왕");
     await expect(p.locator(".awards")).toContainText("최고 성장왕");
     await noHorizontalOverflow(p);
-    await p.locator("[data-act=tab][data-arg=admin]").click();
+    await openTeacher(p);
     await expect(p.locator("table").first()).toContainText("순위왕");
     await expect(p.locator("main")).toContainText("어려워하는 형식");
     await expect(p.locator("main")).toContainText("연속");

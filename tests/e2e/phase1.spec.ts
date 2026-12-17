@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { enter, goHome, LOCAL, playStage } from "./helpers";
+import { enter, goHome, LOCAL, playStage, openTeacher } from "./helpers";
 
 /** speechSynthesis를 가짜로 바꿔서 읽어 준 말·톤을 기록해요 */
 const fakeSpeech = () => {
@@ -52,14 +52,14 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     expect(["Google 한국의", "Samantha"]).toContain(first.voice);
     await p.locator("[data-act=quit]").click();
     // 선생님 화면에서 빠르기 '빠르게'
-    await p.locator("[data-act=tab][data-arg=admin]").click();
+    await openTeacher(p);
     await p.locator("[data-act=vspeed][data-arg='2']").click();
     const fast = await p.evaluate(() => (window as any).__said.at(-1));
     expect(fast.lang).toBe("ko-KR");
     expect(fast.voice).toBe("Google 한국의");
     expect(fast.rate).toBeGreaterThan(1.15);
     await p.reload();
-    await p.locator("[data-act=tab][data-arg=admin]").click();
+    await openTeacher(p);
     await expect(p.locator("[data-act=vspeed][data-arg='2']")).toHaveClass(/on/);
   });
 

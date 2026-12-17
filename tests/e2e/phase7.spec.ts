@@ -130,6 +130,51 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
     for (const d of [A, B, C]) await d.ctx.close();
   });
 
+  test("연결 전 기록이 있던 기기 + 새 기기에서 빈 캐릭터를 만든 경우에도 원래 기록으로 이어져요", async ({ browser }, info) => {
+    test.skip(info.project.name !== "w390", "한 번만 실행");
+    test.setTimeout(120_000);
+    const gas = makeGas("우리반");
+    const ID = "p38awx"; // 지아
+    // 새 기기 B: 서버에 기록이 없어서 남자아이 빈 캐릭터가 먼저 생겼어요
+    const B = await device(browser, gas);
+    await enter(B.p, "지아", "m");
+    await expect.poll(() => gas.get("우리반").players[ID]?.g).toBe("m");
+    expect(gas.get("우리반").players[ID].done).toBe(0);
+    // 원래 기기 A: 구글 시트 연결 전에 만든 여자아이 기록이 이 기기에만 있어요
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await wire(ctx, gas);
+    const A = await ctx.newPage();
+    await A.goto(SERVER);
+    await A.evaluate((ID) => {
+      const rec = { n: "지아", g: "f", xp: 520, pt: 210, stars: 11, done: 7, pg: 3, hL: 2, mL: 2, own: [], eq: {}, ts: Date.now() - 86400000, att: ["2026-12-10"] };
+      localStorage.setItem("kk-p", JSON.stringify({ [ID]: rec }));
+      localStorage.setItem("kk-me", ID); localStorage.setItem("kk-nm", "지아"); localStorage.setItem("kk-g", "f"); localStorage.setItem("kk-code", "우리반");
+    }, ID);
+    await A.reload();
+    await closeStamp(A);
+    await expect(A.locator(".hero")).toBeVisible();
+    // A의 기록이 서버로 올라가 빈 기록을 대신해요
+    await expect.poll(() => gas.get("우리반").players[ID]?.done, { timeout: 15000 }).toBe(7);
+    expect(gas.get("우리반").players[ID].g).toBe("f");
+    expect(await myXp(A)).toBe(520);
+    // B를 새로 열면 원래 기록(여자아이)으로 바뀌어요
+    await B.p.goto(SERVER);
+    await closeStamp(B.p);
+    await expect.poll(() => myXp(B.p), { timeout: 15000 }).toBe(520);
+    expect(await B.p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].g; })).toBe("f");
+    // 또 다른 기기 D: 같은 이름이면 성별을 다르게 골라도 원래 캐릭터로
+    const D = await device(browser, gas);
+    await D.p.locator("#nm").fill("지아");
+    await D.p.locator("[data-act=gender][data-arg=m]").click();
+    await D.p.locator("[data-act=enter]").click();
+    await expect(D.p.locator(".hero")).toBeVisible();
+    await closeStamp(D.p);
+    expect(await myXp(D.p)).toBe(520);
+    expect(await D.p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].g; })).toBe("f");
+    await expect(D.p.locator(".note").first()).toContainText("이어서 해요");
+    for (const c of [ctx, B.ctx, D.ctx]) await c.close();
+  });
+
   test("예전 Apps Script(지우기 없음)면 이 기기에서만 지우고 안내해요", async ({ browser }, info) => {
     test.skip(info.project.name !== "w390", "한 번만 실행");
     const gas = makeGas("우리반");

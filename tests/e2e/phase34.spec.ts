@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph } from "./helpers";
+import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph, openTeacher } from "./helpers";
 
 const DIR = "shots/phase34";
 mkdirSync(DIR, { recursive: true });
@@ -124,7 +124,7 @@ test.describe("3단계: 학습지형 문제", () => {
       await goHome(p);
     }
     // 선생님 화면: 형식별 정답률이 쌓였어요
-    await p.locator("[data-act=tab][data-arg=admin]").click();
+    await openTeacher(p);
     await expect(p.locator(".fmtc").first()).toBeVisible();
     await expect(p.locator(".fmtgrid")).not.toContainText("0문제0문제");
   });
