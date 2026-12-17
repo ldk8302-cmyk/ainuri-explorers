@@ -9,11 +9,13 @@ import { accuracy, lookOf, lookWith, missionState, rankScore, totalTries, type P
 import { THUMB_VB } from "../art/avatar";
 import { soundPref } from "../core/sound";
 import { getSpeed, SPEEDS } from "../core/speech";
-import { GOAL, gallery, reviewCount, streakOf, prevDay, type Stamp } from "../game/extras";
+import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, type Stamp } from "../game/extras";
 import { STK, STK_BY, STK_GROUP } from "../data/stickers";
 import { FMTS } from "../game/player";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { today } from "../core/util";
+import { studyState } from "../game/study";
+import { BREAK_MIN, STUDY_MAX_MIN } from "../config";
 import type { Fmt } from "../quiz/types";
 
 export const ui = { view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null };
@@ -23,6 +25,9 @@ export const TEA_LOOK: Look[] = [
   { sk: "#ffe0c8", hs: "bob", hc: "#4a2c1d", ot: "dress", oc: "#7bd8c0", dc: "star", st: "shoe", sh: "#3bb39a", bl: 1, lp: 1, pn: "star", ls: 1 },
   { sk: "#ffe8da", hs: "wave", hc: "#7a4630", ot: "dress", oc: "#ffd6e7", dc: "", st: "shoe", sh: "#b48cf0", bl: 1, lp: 1, ls: 1, pn: "bow", cd: "#c7a6f7" }
 ];
+
+/** 선생님 얼굴(작게) */
+export const teaAv = (t: number, size = 52) => av(TEA_LOOK[t === 1 ? 1 : 0], { size, slim: true, vb: "8 -2 84 84" });
 
 export function header() {
   const notes: string[] = [];
@@ -94,10 +99,18 @@ export function homeView() {
     ${todayCard(p)}
     <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<p class="tiny">${ms.tj ? "💞 공동 미션까지 모두 성공했어요!" : "둘 다 하면 공동 미션 보너스 +30P"}</p></div>
     <div class="card"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="map">${region}</div></div>
-    <button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}</button>
+    <button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">🌈 한글·수학·영어·과학·예체능 종합 퀴즈</small></button>
     <h2 class="sec">✏️ 과목별 연습</h2>
     <div class="subjs">${subjBtn("h", "Lv." + N(p.hL))}${subjBtn("m", "Lv." + N(p.mL))}${subjBtn("e", "ABC")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}</div>
     <p class="center"><button class="ghost" data-act="notMe">🙋 내가 아니에요</button></p>`;
+}
+
+/** 공부 시간 막대: 60분이 되면 선생님이랑 쉬어요 */
+function studyLine() {
+  const s = studyState(), used = Math.min(STUDY_MAX_MIN, s.usedMin);
+  const txt = s.mode === "break" ? "🌙 쉬는 시간이에요" : s.mode === "warn" || s.mode === "due" ? `⏰ ${s.leftMin}분 뒤 쉬는 시간!` : `${used}/${STUDY_MAX_MIN}분`;
+  return `<div class="goal study ${s.mode}"><b>⏱️ 공부 시간</b><span class="gbar"><i style="width:${(used / STUDY_MAX_MIN) * 100}%"></i></span><em>${txt}</em></div>
+    <p class="tiny stnote">${STUDY_MAX_MIN}분 공부하면 선생님이랑 ${BREAK_MIN}분 쉬어요</p>`;
 }
 
 /** 지난 7일(오늘 포함) */
@@ -115,8 +128,9 @@ function todayCard(p: Player) {
     <h2>📅 출석 도장 <small>${streak}일 연속</small></h2>
     <div class="attrow">${days}</div>
     <div class="goal"><b>🎯 오늘의 목표</b><span class="gbar"><i style="width:${(dg / GOAL) * 100}%"></i></span><em>${p.gk ? "달성! 🎉" : `${dg}/${GOAL}단계`}</em></div>
+    ${studyLine()}
     ${rv ? `<p class="rvnote">🔁 어제 어려웠던 문제 ${rv}개가 복습으로 나와요!</p>` : ""}
-    <div class="grid2 tbtns"><button class="pri" data-act="games">🎮 놀이 상자 <span class="tkc">🎟️ ${N(p.tk)}</span></button><button data-act="book">📒 스티커북 <span class="tkc">${p.stk.length}/${STK.length}</span></button></div>
+    <div class="grid2 tbtns"><button class="pri" data-act="games">🎮 놀이 상자 <span class="tkc">🎟️ ${N(p.tk)} · ⚡ ${playLeft(p.id)}</span></button><button data-act="book">📒 스티커북 <span class="tkc">${p.stk.length}/${STK.length}</span></button></div>
   </div>`;
 }
 
@@ -237,7 +251,8 @@ export function boardView() {
   };
   const medal = (i: number) => (i < 3 ? `<span class="medal m${i}">${i + 1}</span>` : `<span class="rk">${i + 1}</span>`);
   return `<div class="card"><h2>🏆 친구들 순위 <small>경험치 + 별</small></h2>
-    ${L.map((r, i) => `<div class="row ${r.id === st.me ? "me" : ""}">${medal(i)}<span class="rav">${av(lookOf(r), { size: 46, vb: "12 -4 76 76" })}</span><span class="nm">${esc(r.n)}${r.id === st.me ? " <em>나</em>" : ""}<small>${praise(r, L)}</small></span><b class="sc">${rankScore(r)}<small>⭐ ${N(r.stars)}</small></b></div>`).join("") || '<p class="sub">아직 친구가 없어요</p>'}
+    <p class="tiny fhint">👆 친구를 누르면 어떻게 꾸몄는지 볼 수 있어요</p>
+    ${L.map((r, i) => `<div class="row ${r.id === st.me ? "me" : ""}" data-act="friend" data-arg="${esc(r.id)}" role="button" tabindex="0" aria-label="${esc(r.n)} 캐릭터 보기">${medal(i)}<span class="rav">${av(lookOf(r), { size: 46, vb: "12 -4 76 76" })}</span><span class="nm">${esc(r.n)}${r.id === st.me ? " <em>나</em>" : ""}<small>${praise(r, L)}</small></span><b class="sc">${rankScore(r)}<small>⭐ ${N(r.stars)}</small></b></div>`).join("") || '<p class="sub">아직 친구가 없어요</p>'}
     </div>
     <div class="card awards"><h2>🎖️ 특별상</h2>
       <div class="aw"><span>📖</span><b>한글왕</b><em>${top((x) => x.hc)}</em></div>
@@ -295,4 +310,21 @@ function soundCard() {
     <div class="setrow"><b>효과음</b><div class="seg"><button class="${sp.sfx ? "on" : ""}" data-act="sfxT">${sp.sfx ? "켜짐 🔔" : "꺼짐"}</button></div></div>
     <button class="ghost wide" data-act="vtest">🗣️ 목소리 들어 보기</button>
     <p class="tiny">목소리는 휴대폰에 들어 있는 음성을 써서 기기마다 조금씩 달라요.</p></div>`;
+}
+
+/** 순위에서 친구를 누르면: 친구가 꾸민 캐릭터(보기만 해요) */
+export function friendModal(f: Player) {
+  const look = lookOf(f), sets = wornSets(f.eq);
+  const catOf = (slot: string) => (CATS.find((c) => (c[1] as string[]).includes(slot)) || ["꾸미기"])[0];
+  const worn = Object.values(f.eq).filter((id) => IT[id]);
+  const me = f.id === st.me;
+  return `<div class="mbox fbox">
+    <h2>${me ? "👑 내 캐릭터" : `🌟 ${esc(f.n)}의 캐릭터`}</h2>
+    <div class="stagewrap">${stageHtml(look, sets.length > 0, 170, "stage")}${look.pe ? `<div class="petwrap small">${pet(look.pe, 54)}</div>` : ""}</div>
+    ${sets.length ? `<p class="fset">✨ ${sets.map((s) => esc(s.name)).join(" · ")} 완성!</p>` : ""}
+    <h3>입고 있는 아이템 <small>${worn.length}개</small></h3>
+    ${worn.length ? `<div class="fitems">${worn.map((id) => `<div class="fit"><div class="thumb">${thumb(id, f)}</div><small>${esc(catOf(IT[id].slot))}</small><b>${esc(IT[id].name)}</b></div>`).join("")}</div>` : '<p class="sub">아직 아이템을 입지 않았어요. 기본 모습도 멋져요!</p>'}
+    <div class="fstat"><span>⭐ 별 ${N(f.stars)}</span><span>📖 한글 Lv.${N(f.hL)}</span><span>🔢 수학 Lv.${N(f.mL)}</span><span>📒 스티커 ${f.stk.length}</span><span>👗 모은 아이템 ${f.own.length}</span></div>
+    <button class="pri big wide" data-act="friendX">닫기</button>
+  </div>`;
 }
