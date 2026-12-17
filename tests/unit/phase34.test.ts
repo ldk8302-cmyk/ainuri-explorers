@@ -38,7 +38,7 @@ describe("학습지형 문제 만들기", () => {
     const bad = new Set<string>();
     for (const s of ["h", "m", "s", "a"] as Subj[]) for (const r of GENX[s]) for (let d = r.lo; d <= r.hi; d++) for (let i = 0; i < 30; i++) {
       const q = finish(s, r.g(d));
-      const all = [q.big, q.sub, q.voice || "", ...q.opts, q.f === "listen" ? "" : JSON.stringify(q.x)].map(text).join(" ").replace(/"[a-zA-Z]+":/g, "").replace(/\b(true|false|null)\b/g, "");
+      const all = [q.big, q.sub, q.voice || "", ...q.opts, q.f === "listen" ? "" : JSON.stringify(q.x).replace(/\\"/g, "'")].map(text).join(" ").replace(/"[a-zA-Z]+":/g, "").replace(/\b(true|false|null)\b/g, "");
       if (/[A-Za-z]/.test(all.replace(/\\u[0-9a-f]{4}/gi, ""))) bad.add(`${q.t}: ${all.slice(0, 60)}`);
     }
     expect([...bad].slice(0, 5)).toEqual([]);
@@ -202,9 +202,9 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
     p.att = ["2026-11-14", "2026-11-15"];
     const a = stampToday(p, "2026-11-16");
     expect(a.first).toBe(true); expect(a.streak).toBe(3);
-    expect(p.stk).toContain("x3"); expect(p.tk).toBe(1); expect(p.pt).toBe(30);
+    expect(p.stk).toContain("x3"); expect(p.tk).toBe(0); expect(p.pt).toBe(30); // 출석만으로는 티켓을 주지 않아요(공부가 먼저)
     expect(stampToday(p, "2026-11-16").first).toBe(false);
-    expect(p.tk).toBe(1);
+    expect(p.tk).toBe(0);
     p.att = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15"];
     const b = stampToday(p, "2026-11-16");
     expect(b.streak).toBe(7); expect(p.stk).toContain("x7");
@@ -221,7 +221,7 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
     expect(p.gk).toBe(1); expect(p.tk).toBe(1); expect(p.stk).toContain("xg");
     expect(goalStep(p)).toEqual([]);
   });
-  test("이벤트: 90점 이상이면 미니게임 티켓, 레벨 업이면 스티커", () => {
+  test("이벤트: 100점·레벨 업이면 미니게임 티켓(하루 1장), 90점은 티켓 없음", () => {
     const p = blank("p6");
     const S = startStage(p, "h", false);
     S.pts = 100;
@@ -230,6 +230,12 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
     expect(p.tk).toBe(1); expect(p.stk).toContain("xl");
     const S2 = startStage(p, "h", false); S2.pts = 60;
     expect(finishStage(S2, p).ev).toEqual([]);
+    const S3 = startStage(p, "m", false); S3.pts = 90;
+    expect(finishStage(S3, p).ev).not.toContain("⭐ 90점 이상"); // 90점은 칭찬만, 티켓 이벤트는 아니에요
+    const S4 = startStage(p, "m", false); S4.pts = 100;
+    const r4 = finishStage(S4, p);
+    expect(r4.ev).toContain("💯 100점"); expect(r4.tk).toBe(false); // 오늘 이벤트 티켓은 이미 받았어요
+    expect(p.tk).toBe(2); // 이벤트 1 + 오늘의 목표 1 (3단계째)
   });
   test("복습: 오늘 틀린 문제는 내일부터 나와요", () => {
     const q = finish("m", { t: "x", big: "1 + 1 = ?", sub: "계산", opts: ["1", "2"], ans: "2" });
