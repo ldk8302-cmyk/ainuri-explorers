@@ -16,6 +16,7 @@ import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { today } from "../core/util";
 import { josa } from "../core/hangul";
 import { studyState } from "../game/study";
+import { teacherOpen, hasLocalPin } from "../game/teacherLock";
 import { BREAK_MIN, STUDY_MAX_MIN } from "../config";
 import type { Fmt } from "../quiz/types";
 
@@ -35,7 +36,7 @@ export function header() {
   if (st.msg) notes.push(`<div class="note">${esc(st.msg)}</div>`);
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   if (!serverMode()) notes.push(`<div class="note soft">📱 이 기기에만 저장돼요 (친구들과 점수 공유 꺼짐)</div>`);
-  return `<header class="title"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span></header>${notes.join("")}`;
+  return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span></header>${notes.join("")}`;
 }
 
 export function codeView() {
@@ -60,7 +61,8 @@ export function entryView() {
 }
 
 export function tabs() {
-  const T = [["home", "🏠", "놀이터"], ["shop", "👗", "꾸미기"], ["board", "🏆", "순위"], ["admin", "📋", "선생님"]];
+  // 선생님 탭은 비밀번호로 연 기기에서만 보여요
+  const T = [["home", "🏠", "놀이터"], ["shop", "👗", "꾸미기"], ["board", "🏆", "순위"], ...(teacherOpen() ? [["admin", "📋", "선생님"]] : [])];
   return `<nav class="tabs">${T.map((t) => `<button class="${ui.view === t[0] ? "on" : ""}" data-act="tab" data-arg="${t[0]}"><span class="ti">${t[1]}</span><span>${t[2]}</span></button>`).join("")}</nav>`;
 }
 
@@ -268,7 +270,7 @@ export function boardView() {
 export function adminView() {
   const pc = (v: number) => (v < 0 ? "–" : `<span class="pct ${v >= 80 ? "hi" : v < 50 ? "lo" : ""}">${v}%</span>`);
   const L = players().sort((a, b) => a.n.localeCompare(b.n, "ko"));
-  return `<div class="card"><h2>📋 선생님 화면</h2>
+  return `<div class="card"><h2 class="adminh">📋 선생님 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
     <div class="wrap"><table>
       <thead><tr><th>이름</th><th>한글</th><th>수학</th><th>영어</th><th>과학</th><th>예체능</th><th>완료</th><th>지도</th></tr></thead>
       <tbody>${L.map((x) => { const a = accuracy(x); return `<tr><td class="nm">${esc(x.n)}</td><td>${pc(a.h)}<small>Lv.${N(x.hL)}</small></td><td>${pc(a.m)}<small>Lv.${N(x.mL)}</small></td><td>${pc(a.e)}</td><td>${pc(a.s)}</td><td>${pc(a.a)}</td><td>${N(x.done)}</td><td>${N(x.pg)}/${MAP_TOTAL}</td></tr>`; }).join("")}</tbody>
@@ -349,4 +351,19 @@ export function acctModal(step: "menu" | "reset" | "del", p: Player) {
     <input id="acctName" class="acctin" autocomplete="off" placeholder="${nm}" data-need="${nm}">
     <button class="pri wide ${reset ? "" : "dangerb"}" id="acctGo" data-act="acctGo" data-arg="${step}" disabled>${reset ? "처음부터 하기" : "영원히 지우기"}</button>
     <button class="ghost wide" data-act="acct">← 돌아가기</button></div>`;
+}
+
+/** 선생님 화면 비밀번호 */
+export function tlockView(msg = "") {
+  const first = !serverMode() && !hasLocalPin();
+  return `<div class="card center tlock">
+    <div class="tlockic">🔒</div>
+    <h2>선생님 화면</h2>
+    <p class="tiny">${first ? "이 기기에서 처음 열어요. 선생님(어른)만 아는 비밀번호를 정해 주세요. (4~12자)" : "선생님 비밀번호를 입력해 주세요."}</p>
+    <input id="tpin" class="inp" type="password" autocomplete="off" placeholder="${first ? "새 비밀번호" : "비밀번호"}" maxlength="12">
+    ${first ? '<input id="tpin2" class="inp" type="password" autocomplete="off" placeholder="한 번 더" maxlength="12">' : ""}
+    ${msg ? `<p class="tmsgx">${esc(msg)}</p>` : ""}
+    <button class="pri big wide" data-act="tpin">${first ? "비밀번호 정하고 열기" : "열기"}</button>
+    <button class="ghost wide" data-act="tcancel">돌아가기</button>
+  </div>`;
 }
