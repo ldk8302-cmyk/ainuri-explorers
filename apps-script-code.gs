@@ -11,6 +11,9 @@
  * API
  *   GET  ?c=학급코드             → { players: { id: 플레이어문서, ... } }  (코드가 틀리면 { error: "code" })
  *   POST {"c":학급코드,"id":..,"d":{...}}  (text/plain) → 내 기록 저장
+ *   POST {"c":학급코드,"id":..,"del":1}       (text/plain) → 캐릭터 지우기
+ *        지운 id는 60일 동안 기억해서, 다른 기기에 남은 옛 기록이 다시 저장되지 않게 막아요.
+ *        (같은 이름으로 새로 시작하면 다시 만들어져요)
  */
 var DEFAULT_CODE = 'ainuri';
 var SHEET_NAME = 'players';
@@ -77,6 +80,16 @@ function clean_(d) {
   };
 }
 
+/** 지운 캐릭터 목록 { id: 지운 시각 } (60일 지나면 잊어요) */
+function tomb_() {
+  var t = {};
+  try { t = JSON.parse(PropertiesService.getScriptProperties().getProperty('DELETED') || '{}') || {}; } catch (err) { t = {}; }
+  var now = Date.now(), out = {};
+  for (var k in t) if (/^p[0-9a-z]{1,10}$/.test(k) && now - Number(t[k]) < 60 * 864e5) out[k] = Number(t[k]);
+  return out;
+}
+function saveTomb_(t) { PropertiesService.getScriptProperties().setProperty('DELETED', JSON.stringify(t)); }
+
 function doGet(e) {
   var c = String((e && e.parameter && e.parameter.c) || '').trim();
   if (c !== classCode_()) return json_({ error: 'code' });
@@ -91,7 +104,7 @@ function doGet(e) {
       try { players[id] = JSON.parse(rows[i][HEAD.length - 1]); } catch (err) { /* 망가진 줄은 건너뛰어요 */ }
     }
   }
-  return json_({ players: players, at: Date.now() });
+  return json_({ players: players, deleted: tomb_(), at: Date.now() });
 }
 
 function doPost(e) {
@@ -100,13 +113,31 @@ function doPost(e) {
   if (!body || String(body.c || '').trim() !== classCode_()) return json_({ error: 'code' });
   var id = String(body.id || '');
   if (!/^p[0-9a-z]{1,10}$/.test(id)) return json_({ error: 'id' });
-  var d = clean_(body.d);
-  if (!d.n) return json_({ error: 'name' });
+  var del = !!body.del;
+  var d = del ? null : clean_(body.d);
+  if (!del && !d.n) return json_({ error: 'name' });
 
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return json_({ error: 'busy' });
   try {
     var sh = sheet_();
+    var tomb = tomb_();
+    if (del) {
+      var lastD = sh.getLastRow();
+      if (lastD > 1) {
+        var idsD = sh.getRange(2, 1, lastD - 1, 1).getValues();
+        for (var j = idsD.length - 1; j >= 0; j--) if (String(idsD[j][0]) === id) sh.deleteRow(j + 2);
+      }
+      tomb[id] = Date.now();
+      saveTomb_(tomb);
+      return json_({ ok: true, deleted: id });
+    }
+    if (tomb[id]) {
+      // 지우기 전에 만들어진 옛 기록은 받지 않아요. 지운 뒤에 새로 시작한 기록이면 다시 받아요.
+      if (d.ts <= tomb[id]) return json_({ ok: false, error: 'deleted' });
+      delete tomb[id];
+      saveTomb_(tomb);
+    }
     var last = sh.getLastRow();
     var rowNo = -1, old = null;
     if (last > 1) {
