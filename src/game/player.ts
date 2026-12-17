@@ -22,13 +22,17 @@ export interface Player {
   att: string[]; // 출석한 날(최근 60일)
   dg: number;   // 오늘 끝낸 단계 수
   gk: number;   // 오늘의 목표 보상 받음
+  rz: number;   // 점수 초기화한 시각(이보다 앞선 기록은 되살리지 않아요)
 }
 
 export const blank = (id = ""): Player => ({
   id, n: "", g: "m", xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
   q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, ocol: "", seen: [],
-  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0
+  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0
 });
+
+/** 진행 비교: 끝낸 단계 → 경험치 순서(초기화한 기록이 더 새것이면 그쪽이 이겨요) */
+export const progress = (p: Pick<Player, "done" | "xp">) => N(p.done) * 1e9 + N(p.xp);
 export const FMTS = ["mc", "trace", "match", "order", "tiles", "sort", "keypad", "findall", "listen"];
 
 const clampI = (v: unknown, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(N(v))));
@@ -40,7 +44,7 @@ export function normalize(id: string, raw: any): Player {
   const p = blank(id);
   p.n = cleanName(r.n);
   p.g = r.g === "f" ? "f" : "m";
-  for (const k of ["xp", "pt", "stars", "hc", "ht", "mc", "mt", "done", "th", "tm", "tj", "ts", "wx", "dg", "gk"] as const) p[k] = clampI(r[k], 0, 1e13);
+  for (const k of ["xp", "pt", "stars", "hc", "ht", "mc", "mt", "done", "th", "tm", "tj", "ts", "wx", "dg", "gk", "rz"] as const) p[k] = clampI(r[k], 0, 1e13);
   p.hL = clampI(r.hL || 1, 1, 5); p.mL = clampI(r.mL || 1, 1, 5);
   p.pg = clampI(r.pg, 0, 24);
   const q = r.q && typeof r.q === "object" ? r.q : {};
