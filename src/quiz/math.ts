@@ -3,12 +3,13 @@ import { callName, josa, topic } from "../core/hangul";
 import { nums, o4 } from "./common";
 import { bars, calendar, clock, coins, COL, countRows, dot, dotsPattern, shape, shapeRow } from "../art/quizArt";
 import type { Gen, QOut } from "./types";
+import { FRIENDS } from "./fun";
 
 /** 문장제에 나오는 친구 이름(입장한 친구들) */
 let NAMES: string[] = [];
 export const setFriendNames = (n: string[]) => { NAMES = n.filter(Boolean); };
-const DEF_NAMES = ["하준", "서윤", "도윤", "지우", "하나", "시우", "수아", "은우"];
-const nm = () => callName(rp(NAMES.length ? NAMES : DEF_NAMES));
+/** 우리 반 친구 이름 + 입장한 친구 이름 */
+const nm = () => callName(rp([...FRIENDS, ...NAMES.filter((n) => /^[가-힣]{2,4}$/.test(n))]));
 
 export const OBJ: [string, string, string][] = [["🍬", "사탕", "개"], ["🍪", "쿠키", "개"], ["🍎", "사과", "개"], ["🎈", "풍선", "개"], ["🌷", "꽃", "송이"], ["🐟", "물고기", "마리"], ["🐥", "병아리", "마리"], ["⭐", "별", "개"], ["🍓", "딸기", "개"], ["🧸", "인형", "개"], ["🚗", "자동차", "대"], ["🍩", "도넛", "개"]];
 const EM = ["🍎", "⭐", "🐥", "🍪", "🦋", "🌷", "🍓", "🎈", "🐞", "🍩"];
