@@ -1,6 +1,6 @@
 /**
  * 4단계: 출석 도장 · 오늘의 목표 · 복습 문제 · 스티커 · 이벤트 티켓
- * 티켓은 하루 최대 2장(이벤트 1장 + 오늘의 목표 1장), 놀이는 한 번에 2번까지(30분마다 1번씩 다시 채워져요)
+ * 티켓은 하루 최대 3장(2단계 응원 1장 + 오늘의 목표 1장 + 이벤트 1장), 놀이는 한 번에 2번까지(20분마다 1번씩 다시 채워져요)
  */
 import { today } from "../core/util";
 import type { Q } from "../quiz/types";
@@ -10,6 +10,7 @@ import type { Player } from "./player";
 import { PLAY_MAX, PLAY_REFILL_MIN, TK_MAX } from "../config";
 
 export const GOAL = 3;        // 오늘의 목표: 하루 3단계
+export const WARM = 2;        // 2단계째에 응원 티켓
 const RV_MAX = 12;
 
 // ── 날짜 ──
@@ -55,12 +56,14 @@ export function stampToday(p: Player, t = today()): Stamp {
 }
 
 /** 단계 하나 끝: 오늘의 목표 확인 */
-export function goalStep(p: Player): string[] {
+export function goalStep(p: Player, t = today()): string[] {
   p.dg = (p.dg || 0) + 1;
+  // 2단계째: 응원 티켓 1장(하루 1번)
+  if (p.dg === WARM && !p.gk && warmTicket(p, t)) return ["🎟️ 2단계 완료! 응원 티켓 +1 (한 단계 더 하면 오늘의 목표 달성!)"];
   if (p.dg >= GOAL && !p.gk) {
-    p.gk = 1; p.pt += 30; p.xp += 30; addTicket(p);
+    p.gk = 1; p.pt += 20; p.xp += 20; addTicket(p);
     const got = giveSticker(p, "xg") ? "xg" : giveRandomSticker(p);
-    return [`🎯 오늘의 목표 달성! +30P · 티켓 +1 · ${STK_BY[got][1]} 스티커`];
+    return [`🎯 오늘의 목표 달성! +20P · 티켓 +1 · ${STK_BY[got][1]} 스티커`];
   }
   return [];
 }
@@ -102,6 +105,13 @@ export function delDrawing(id: string, i: number) { const a = gallery(id); a.spl
 /** 티켓 1장(최대 TK_MAX장까지 모아 둘 수 있어요) */
 export function addTicket(p: Player) { p.tk = Math.min(TK_MAX, (p.tk || 0) + 1); }
 const ETK = (id: string) => "kk-et-" + id;
+const WTK = (id: string) => "kk-wt-" + id;
+/** 2단계 응원 티켓: 하루 1장만. 받았으면 true */
+export function warmTicket(p: Player, t = today()): boolean {
+  try { if (localStorage.getItem(WTK(p.id)) === t) return false; localStorage.setItem(WTK(p.id), t); } catch { /* */ }
+  addTicket(p);
+  return true;
+}
 /** 이벤트(100점·레벨 업·지역 클리어) 티켓: 하루 1장만. 받았으면 true */
 export function eventTicket(p: Player, t = today()): boolean {
   try { if (localStorage.getItem(ETK(p.id)) === t) return false; localStorage.setItem(ETK(p.id), t); } catch { /* 저장소가 없으면 그냥 줘요 */ }

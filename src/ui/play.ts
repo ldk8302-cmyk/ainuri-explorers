@@ -1,3 +1,4 @@
+import { PT_RATE } from "../config";
 import { errText, fault, rp } from "../core/util";
 import { say, hush } from "../core/speech";
 import { fallbackQ, voiceOf } from "../quiz";
@@ -24,6 +25,24 @@ let watchdog: ReturnType<typeof setInterval> | undefined;
 let goHome: () => void = () => {};
 let run = 0; // 처음 시도에 연달아 맞힌 수(선생님 칭찬용)
 let keep = false; // 칭찬 말풍선을 다음 문제까지 남겨요
+// ── 찍기 방지: 생각 시간 · 틀린 뒤 잠깐 멈춤 · 마구 누르면 천천히 모드 ──
+let readyAt = 0;   // 이때부터 보기를 누를 수 있어요
+let coolUntil = 0; // 틀린 뒤 잠깐 멈춤
+let rush = 0;      // 보기가 열리자마자 눌러서 틀린 횟수
+let slow = false;  // 천천히 모드(생각 시간 늘리고 보기를 읽어 줘요)
+let nudged = false;
+/** 자동 테스트(웹드라이버)에서는 기다리지 않아요. window.__kkThink = true 면 켜져요 */
+const thinkOn = () => { try { return !(navigator as any).webdriver || !!(window as any).__kkThink; } catch { return true; } };
+/** 문제를 듣고 생각할 시간(밀리초): 질문이 길수록 조금 더 */
+export function thinkMs(q: NonNullable<Stage["q"]>) {
+  if (!thinkOn() || !isMc(q)) return 0;
+  const n = plain(q.sub).length;
+  let ms = 1200 + Math.min(2600, n * 65) + (q.f === "listen" ? 900 : 0);
+  if (slow) ms = Math.round(ms * 1.5);
+  return ms;
+}
+/** 고르기 문제의 기회: 보기 2개면 1번, 3~4개면 2번(마구 눌러서 맞히지 못하게) */
+export const triesOf = (q: NonNullable<Stage["q"]>) => (isMc(q) ? (q.opts.length <= 2 ? 1 : 2) : 3);
 export const setHome = (f: () => void) => { goHome = f; };
 export const currentStage = () => S;
 
@@ -47,7 +66,7 @@ export function start(sub: StageSub, map: boolean) {
   stopIdle(); music("play");
   try { S = startStage(get(st.me!), sub, map); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { S.rv = dueReview(st.me!).slice(0, 2); } catch { /* */ }
-  run = 0; keep = false;
+  run = 0; keep = false; rush = 0; slow = false; readyAt = 0; coolUntil = 0;
   S.tmsg = teacherLine(teacherFor(sub === "x" ? "a" : (sub as Subj), 0), "start");
   clearInterval(watchdog);
   // 감시 타이머: 정답 표시 후 4초가 지나도 안 넘어가면 강제로 다음 문제
@@ -82,6 +101,7 @@ export function advance(firstCall = false) {
     else if (S.i > 0 && !keep) S.tmsg = "";
     keep = false;
   } catch { /* */ }
+  try { nudged = false; coolUntil = 0; readyAt = S.q ? Date.now() + thinkMs(S.q) : 0; armThink(); } catch { readyAt = 0; }
   draw();
   try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; } catch { /* */ }
   try { readQuestion(); } catch (e) { note(e); }
@@ -100,6 +120,8 @@ export function readQuestion() {
     instT = setTimeout(() => { if (S?.q?.key === k) instrument(inst); }, 1700);
     return;
   }
+  // 천천히 모드: 질문을 읽고 나서 보기도 차례로 읽어 줘요
+  if (slow && canSay(S.q)) { const k = S.q.key; say(v.text, v.lang, () => { if (S?.q?.key === k && !S.lock) sayAll(); }); return; }
   say(v.text, v.lang);
 }
 /** 악기 소리만 다시 */
@@ -123,39 +145,68 @@ function right() {
   try { if (q.en) say(q.en, "en-US"); else say("정답!"); } catch { /* */ }
 }
 
-/** 틀림(고르기·학습지형 공통): 세 번째에는 정답을 보여 주고 넘어가요 */
+/** 틀림(고르기·학습지형 공통): 기회를 다 쓰면(고르기 2번·학습지형 3번) 정답을 보여 주고 넘어가요 */
 function wrong(reveal: () => string) {
   if (!S || !S.q) return;
   S.w++;
-  if (S.w >= 3) {
+  const max = triesOf(S.q);
+  if (S.w >= max) {
     S.lock = true;
     schedule(2800); // ← 먼저 타이머
     try { S.fb = reveal(); } catch (e) { note(e); }
     try { recordDone(S, get(st.me!), false); fault("done"); } catch (e) { note(e); }
     try { saveLocal(); } catch { /* */ }
   } else {
-    S.fb = rp(TRY) + " (−3점)";
+    S.fb = rp(TRY) + (max - S.w === 1 && isMc(S.q) ? " (−3점 · 마지막 기회!)" : " (−3점)");
   }
   run = 0;
-  const tl = S.w < 3 ? teacherLine(tOf(S), "wrong") : "";
-  S.tmsg = S.w >= 3 ? `${teacherName(tOf(S))}: 정답을 같이 보고 기억해요 🌟` : tl;
+  const tl = S.w < max ? teacherLine(tOf(S), "wrong") : "";
+  S.tmsg = S.w >= max ? `${teacherName(tOf(S))}: 정답을 같이 보고 기억해요 🌟` : tl;
   try { fx("no"); sfx("no"); } catch (e) { note(e); }
   draw();
-  try { say(S.w >= 3 ? "정답을 같이 볼까요?" : plain(tl)); } catch { /* */ }
+  try { say(S.w >= max ? "정답을 같이 볼까요?" : plain(tl)); } catch { /* */ }
 }
 
 export function pick(k: number) {
   if (!S || S.lock || !S.q || S.bad.has(k) || S.hid.has(k)) return;
-  const q = S.q;
+  const q = S.q, now = Date.now();
+  // 생각 시간: 문제를 끝까지 듣기 전에는 고를 수 없어요(점수는 그대로)
+  if (now < readyAt) {
+    if (!nudged) { nudged = true; S.tmsg = `${teacherName(tOf(S))}: 👂 문제를 끝까지 듣고 생각해 봐요!`; draw(); try { sfx("pop"); } catch { /* */ } }
+    return;
+  }
+  if (now < coolUntil) return; // 틀린 뒤 잠깐 생각하는 시간
   let ok = false;
   try { ok = q.opts[k] === q.ans; } catch (e) { note(e); }
   if (ok) { S.ok = k; return right(); }
   S.bad.add(k);
+  if (thinkOn()) {
+    coolUntil = now + 1500;
+    // 보기가 열리자마자 눌러서 틀렸어요 → 두 번이면 천천히 모드
+    if (now - readyAt < 1500) rush++;
+    if (rush >= 2 && !slow) { slow = true; slowNow = true; }
+  }
   wrong(() => {
     S!.ok = q.opts.indexOf(q.ans);
     return `정답은 “${q.ans.startsWith("<svg") || q.ans.includes("<span") ? "반짝이는 보기" : q.ans}”예요. 같이 기억해요! 🌟`;
   });
+  if (slowNow) {
+    slowNow = false;
+    const line = "🐢 천천히! 이제부터 보기를 하나씩 읽어 줄게요. 잘 듣고 골라요";
+    S.tmsg = `${teacherName(tOf(S))}: ${line}`;
+    draw();
+    try { say(plain(line)); } catch { /* */ }
+  }
 }
+let slowNow = false;
+/** 생각 시간이 끝나면 보기를 다시 그려요(누를 수 있게) */
+let thinkT: ReturnType<typeof setTimeout> | undefined;
+function armThink() {
+  clearTimeout(thinkT);
+  const left = readyAt - Date.now();
+  if (left > 0) thinkT = setTimeout(() => { if (S && !S.lock) { document.querySelectorAll(".opts.think").forEach((el) => el.classList.remove("think")); } }, left);
+}
+export const isSlow = () => slow;
 
 /** 지금 문제를 도와주는 선생님 */
 const tOf = (S: Stage) => teacherFor((S.q?.s ?? "a") as Subj, S.i);
@@ -211,6 +262,11 @@ export function sayAll() {
   say(live.join(ko ? ". " : ". ... "), ko ? "ko-KR" : "en-US");
 }
 /** 이 문제 보기를 소리로 들려줄 수 있나요? (영어 · 글자 보기) */
+/** 보기를 소리로 모두 읽어 줄 수 있나요? (글자로 된 보기: 한글·영어) */
+export function canSay(q: NonNullable<Stage["q"]>) {
+  if (!isMc(q) || q.opts.some((o) => o.startsWith("<svg"))) return false;
+  return q.opts.every((o) => /[가-힣]|[a-zA-Z]{2,}/.test(plain(o)));
+}
 export function canRead(q: NonNullable<Stage["q"]>) {
   if (q.s !== "e" || !isMc(q)) return false;
   return q.opts.every((o) => !o.startsWith("<svg") && !!plain(o));
@@ -274,7 +330,8 @@ function playHtml(S: Stage) {
   const cls = sv ? "svgs" : labs ? "labs" : emo ? "emos" : long ? "long" : q.opts.length === 2 ? "two" : "";
   const isIx = !!q.f && q.f !== "mc" && q.f !== "listen";
   const fmtChip = q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${FMT_NAME[q.f]}</span>` : "";
-  const rd = canRead(q);
+  const rd = canRead(q), sa = rd || canSay(q);
+  const tl = readyAt - Date.now(), think = !rev && !S.lock && tl > 0;
   return `
   <div class="playtop">
     <span class="chip psubj">${info.icon} ${info.name}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
@@ -282,10 +339,10 @@ function playHtml(S: Stage) {
     <span class="chip pscore">${S.pts}점</span>
   </div>
   <div class="card play">
-    <div class="qhead"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${rd ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기 듣기</button>' : ""}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
+    <div class="qhead"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${sa ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기 듣기</button>' : ""}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
     ${bigHtml(q, rev)}
     <p class="qtext">${q.sub}</p>
-    ${isIx ? `<div class="ix f-${q.f}">${ixHtml(S)}</div>` : `<div class="opts ${cls}${rd ? " rd" : ""}">${q.opts.map((o, i) => {
+    ${isIx ? `<div class="ix f-${q.f}">${ixHtml(S)}</div>` : `<div class="opts ${cls}${rd ? " rd" : ""}${think ? " think" : ""}"${think ? ` style="--tk:${tl}ms"` : ""}>${q.opts.map((o, i) => {
       const off = rev || S.bad.has(i) || S.hid.has(i);
       const b = `<button class="opt c${i % 4} ${rev ? (o === q.ans ? "right" : "dim") : S.bad.has(i) ? "wrong" : S.hid.has(i) ? "hoff" : ""}" data-act="pick" data-arg="${i}" ${off ? 'aria-disabled="true"' : ""}>${o}</button>`;
       return rd ? `<div class="optw">${b}<button class="sayopt" data-act="sayOpt" data-arg="${i}" aria-label="${i + 1}번 보기 듣기">🔊</button></div>` : b;
@@ -319,7 +376,7 @@ function endStage() {
     note(e);
     const sc = Math.max(0, Math.min(100, S.pts));
     r = { sc, stars: sc >= 90 ? 3 : sc >= 70 ? 2 : sc >= 50 ? 1 : 0, bonus: 0, got: sc, lines: [], win: sc >= 70, levelUp: false, mapPass: null, msg: "잘했어요!" };
-    try { p.xp += sc; p.pt += sc; p.done++; } catch { /* */ }
+    try { p.xp += sc; p.pt += Math.round(sc * PT_RATE); p.done++; } catch { /* */ }
   }
   result = r;
   try { addReview(st.me!, S.wrongs); } catch { /* */ }
@@ -335,7 +392,7 @@ function endStage() {
     <div class="cong">${head}</div>
     <div class="score ${r.sc === 100 ? "red" : ""}" id="sc">0<small>점</small></div>
     <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < r.stars ? "on" : "off"}" style="animation-delay:${(0.5 + i * 0.4).toFixed(2)}s">${starSvg(i < r.stars)}</span>`).join("")}</div>
-    <div class="pts">${ico("coin", 30)} +${r.got}P 획득!</div>
+    <div class="pts">${ico("coin", 30)} +${r.pt ?? r.got}P 획득!</div><div class="xpg">${ico("xp", 20)} 경험치 +${r.got} XP</div>
     <p class="msg">${r.msg}</p>
     <div class="tres t${rt}"><span class="tav">${teaAv(rt, 56)}</span><div class="tbub"><span class="tmsg">${rtalk}</span></div></div>
     ${r.lines.length ? `<div class="bonus">${r.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}

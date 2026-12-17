@@ -71,7 +71,7 @@ function clean_(d) {
     hL: num_(d.hL || 1, 1, 5), mL: num_(d.mL || 1, 1, 5),
     hc: num_(d.hc, 0, 1e7), ht: num_(d.ht, 0, 1e7), mc: num_(d.mc, 0, 1e7), mt: num_(d.mt, 0, 1e7),
     q: { e: pair_(q.e), s: pair_(q.s), a: pair_(q.a) },
-    done: num_(d.done, 0, 1e7), pg: num_(d.pg, 0, 24),
+    done: num_(d.done, 0, 1e7), pg: num_(d.pg, 0, 200),
     own: strArr_(d.own, 20, 200), eq: eq,
     ocol: /^#[0-9a-fA-F]{6}$/.test(d.ocol || '') ? d.ocol : '',
     seen: strArr_(d.seen, 40, SEEN_LIMIT),

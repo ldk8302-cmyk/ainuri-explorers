@@ -49,7 +49,7 @@ export function gamesMenu(tk: number, left = PLAY_MAX, wait = 0) {
     <div class="pchance"><b>⚡ 놀이 기회</b><span class="pips">${pips}</span><em>${left}/${PLAY_MAX}</em></div>
     ${left <= 0
       ? `<div class="restnote">⏰ 놀이 기회를 다 썼어요! <b>${mins}분 뒤</b>에 1번 다시 채워져요.<br>그동안 공부 탐험을 하면 티켓을 모을 수 있어요 📚</div><button class="pri big wide" data-act="adventure">🗺️ 공부 탐험 하러 가기</button>`
-      : `<p class="sub">${tk ? "하고 싶은 놀이를 골라요! (티켓 1장)" : `티켓은 <b>오늘의 목표(${GOAL}단계)</b>를 하거나, 100점·레벨 업·지역 클리어 이벤트 때 받아요(하루 최대 2장).`}</p>`}
+      : `<p class="sub">${tk ? "하고 싶은 놀이를 골라요! (티켓 1장)" : `티켓은 <b>2단계</b>를 하면 1장, <b>오늘의 목표(${GOAL}단계)</b>를 하면 1장, 100점·레벨 업·지역 클리어 이벤트 때 1장 받아요(하루 최대 3장).`}</p>`}
     <p class="tiny">놀이는 한 번에 ${PLAY_MAX}번까지 할 수 있고, ${PLAY_REFILL_MIN}분마다 1번씩 다시 채워져요.</p>
     <div class="glist">${GAMES.map(([k, ic, nm, d]) => {
       const free = k === "draw", off = left <= 0 || (!free && tk <= 0);

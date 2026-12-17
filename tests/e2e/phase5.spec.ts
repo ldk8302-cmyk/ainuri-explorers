@@ -170,7 +170,7 @@ test.describe("5단계: 순위에서 친구 캐릭터 보기", () => {
   });
 });
 
-test.describe("놀이 상자 조절: 한 번에 2번, 30분마다 1번씩 채워져요", () => {
+test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워져요", () => {
   test("놀이 기회를 다 쓰면 잠기고, 시간이 지나면 다시 채워져요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "조절왕");
@@ -195,11 +195,11 @@ test.describe("놀이 상자 조절: 한 번에 2번, 30분마다 1번씩 채워
     expect(await p.evaluate(() => (window as any).__kk.games.gameState())).toBeNull();
     // 공부 탐험 버튼으로 바로 공부하러 가요
     await expect(p.locator(".gmenu [data-act=adventure]")).toBeVisible();
-    // 31분이 지난 것처럼: 기회 1번이 채워져요
+    // 21분이 지난 것처럼: 기회 1번이 채워져요
     await p.evaluate(() => {
       const k = (window as any).__kk, key = "kk-play-" + k.st.me;
       const a = JSON.parse(localStorage.getItem(key) || "[]") as number[];
-      localStorage.setItem(key, JSON.stringify([a[0] - 31 * 60_000, a[1]]));
+      localStorage.setItem(key, JSON.stringify([a[0] - 21 * 60_000, a[1]]));
     });
     await p.locator(".tabs [data-act=tab][data-arg=home]").click();
     await expect(p.locator(".tbtns [data-act=games] .tkc")).toHaveText(/·\s*1\s*$/);

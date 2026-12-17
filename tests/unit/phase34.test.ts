@@ -214,11 +214,12 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
     stampToday(p, "2026-12-16");
     expect(p.stk).toContain("xm");
   });
-  test("오늘의 목표: 3단계째에 한 번만 보상", () => {
+  test("오늘의 목표: 2단계째 응원 티켓, 3단계째에 한 번만 보상", () => {
     const p = blank("p5");
-    expect(goalStep(p)).toEqual([]); expect(goalStep(p)).toEqual([]);
+    expect(goalStep(p)).toEqual([]);
+    expect(goalStep(p)[0]).toContain("응원 티켓"); expect(p.tk).toBe(1);
     expect(goalStep(p).length).toBe(1);
-    expect(p.gk).toBe(1); expect(p.tk).toBe(1); expect(p.stk).toContain("xg");
+    expect(p.gk).toBe(1); expect(p.tk).toBe(2); expect(p.stk).toContain("xg");
     expect(goalStep(p)).toEqual([]);
   });
   test("이벤트: 100점·레벨 업이면 미니게임 티켓(하루 1장), 90점은 티켓 없음", () => {
@@ -235,7 +236,7 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
     const S4 = startStage(p, "m", false); S4.pts = 100;
     const r4 = finishStage(S4, p);
     expect(r4.ev).toContain("💯 100점"); expect(r4.tk).toBe(false); // 오늘 이벤트 티켓은 이미 받았어요
-    expect(p.tk).toBe(2); // 이벤트 1 + 오늘의 목표 1 (3단계째)
+    expect(p.tk).toBe(3); // 이벤트 1 + 2단계 응원 1 + 오늘의 목표 1 (3단계째)
   });
   test("복습: 오늘 틀린 문제는 내일부터 나와요", () => {
     const q = finish("m", { t: "x", big: "1 + 1 = ?", sub: "계산", opts: ["1", "2"], ans: "2" });

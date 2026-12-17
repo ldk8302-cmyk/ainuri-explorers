@@ -3,9 +3,11 @@ import { av } from "../art/avatar";
 import { ico } from "../art/icons";
 import { BASE, CATS, IT, ITEMS, PAL, SET_TAB, SETS, TIER_NAME, tierOf, wornSets, inShop, seasonOf, SEASON_INFO, type Look } from "../data/items";
 import { pet, scene } from "../art/extras";
-import { REG, MAP_TOTAL, SUBJ_INFO, TEACHERS } from "../data/regions";
+import { REG, MAP_TOTAL, SUBJ_INFO, TEACHERS, CHAPTERS, regionAt } from "../data/regions";
+import { THEMES } from "../quiz/themes";
+import { installBtn } from "./install";
 import { st, get, players, serverMode } from "../store";
-import { accuracy, lookOf, lookWith, missionState, rankScore, totalTries, type Player } from "../game/player";
+import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { soundPref } from "../core/sound";
 import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList } from "../core/speech";
@@ -57,7 +59,7 @@ export function entryView() {
     <div class="grid2">${gb("m", "남자 친구")}${gb("f", "여자 친구")}</div>
     <button class="pri big wide" data-act="enter">🚪 입장하기</button>
     <p class="tiny">${serverMode() ? "☁️ 다른 기기에서도 같은 이름으로 들어오면 내 기록이 이어져요(이미 있는 친구는 성별을 안 골라도 돼요)" : "같은 이름으로 들어오면 내 기록이 이어져요"}</p>
-  </div>`;
+  </div>${installBtn("ghost wide")}`;
 }
 
 export function tabs() {
@@ -73,17 +75,25 @@ function chips(p: Player) {
 export function homeView() {
   const p = get(st.me!);
   const ms = missionState(p);
-  const pg = N(p.pg), all = pg >= MAP_TOTAL, r = Math.min(REG.length - 1, Math.floor(pg / 4)), boss = !all && pg % 4 === 3;
+  const pg = N(p.pg), all = pg >= MAP_TOTAL, r = regionAt(pg), boss = !all && pg % 4 === 3;
   const mission = TEACHERS.map((t, i) => {
     const ok = ms[t.key];
-    return `<div class="npc ${ok ? "ok" : ""}"><div class="npcav">${av(TEA_LOOK[i], { size: 64, slim: true, vb: "8 -2 84 84" })}</div><div class="bubble"><b>${t.n}</b><span>${t.mission} <em>+30P</em></span></div><span class="check">${ok ? "✅" : "⬜"}</span></div>`;
+    return `<div class="npc ${ok ? "ok" : ""}"><div class="npcav">${av(TEA_LOOK[i], { size: 64, slim: true, vb: "8 -2 84 84" })}</div><div class="bubble"><b>${t.n}</b><span>${t.mission} <em>+20P</em></span></div><span class="check">${ok ? "✅" : "⬜"}</span></div>`;
   }).join("");
-  const region = REG.map((g, i) => {
+  const ch = all ? CHAPTERS.length - 1 : REG[r].ch;
+  const region = REG.map((g, i) => ({ g, i })).filter(({ g }) => g.ch === ch).map(({ g, i }) => {
     const done = Math.min(4, Math.max(0, pg - i * 4)), lock = i > r && !all, cur = i === r && !all;
     const dots = [0, 1, 2, 3].map((k) => `<i class="${k < done ? "d" : ""} ${k === 3 ? "b" : ""}"></i>`).join("");
-    return `<div class="reg ${cur ? "cur" : ""} ${lock ? "lock" : ""}" style="--rc:${g.color}">${cur ? '<span class="here">지금 여기!</span>' : ""}<div class="ri">${ico(lock ? "lock" : g.icon, 44)}</div><b>${g.name}</b><div class="rdots">${dots}</div></div>`;
+    const icon = lock ? ico("lock", 44) : g.icon.length > 3 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 44) : `<span class="rie">${g.icon}</span>`;
+    return `<div class="reg ${cur ? "cur" : ""} ${lock ? "lock" : ""}" style="--rc:${g.color}">${cur ? '<span class="here">지금 여기!</span>' : ""}<div class="ri">${icon}</div><b>${g.name}</b><div class="rdots">${dots}</div></div>`;
   }).join("");
-  const adv = all ? "🏆 모든 지역 클리어! 또 도전하기" : boss ? `👑 ${REG[r].name} 보스 도전!` : `🗺️ ${REG[r].name} 모험 가기`;
+  const chpHtml = CHAPTERS.map((c, k) => {
+    const st0 = k * 24, d = Math.min(24, Math.max(0, pg - st0));
+    return `<span class="chp ${k === ch ? "on" : ""} ${d >= 24 ? "ok" : pg < st0 ? "lock" : ""}">${d >= 24 ? "✅" : pg < st0 ? "🔒" : c.icon} ${c.name}</span>`;
+  }).join("");
+  const theme = !all && REG[r].th.length === 1 ? THEMES[REG[r].th[0]]?.name : "";
+  const adv = all ? "🏆 모든 섬 클리어! 또 도전하기" : boss ? `👑 ${REG[r].name} 보스 도전!` : `🗺️ ${REG[r].name} 모험 가기`;
+  const advSub = all ? "🌈 한글·수학·영어·과학·예체능 종합 퀴즈" : theme ? `🌈 종합 퀴즈 + ‘${theme}’ 이야기` : "🌈 이 섬에서 배운 것 모두 모아 보스 퀴즈";
   const subjBtn = (s: "h" | "m" | "e" | "s" | "a", lv: string) => `<button class="subj s-${s}" data-act="start" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small>${lv}</small></button>`;
   const sp = soundPref();
   return `<section class="hero">
@@ -100,12 +110,12 @@ export function homeView() {
       ${chips(p)}
     </section>
     ${todayCard(p)}
-    <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<p class="tiny">${ms.tj ? "💞 공동 미션까지 모두 성공했어요!" : "둘 다 하면 공동 미션 보너스 +30P"}</p></div>
-    <div class="card"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="map">${region}</div></div>
-    <button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">🌈 한글·수학·영어·과학·예체능 종합 퀴즈</small></button>
+    <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<p class="tiny">${ms.tj ? "💞 공동 미션까지 모두 성공했어요!" : "둘 다 하면 공동 미션 보너스 +20P"}</p></div>
+    <div class="card"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${CHAPTERS[ch].icon} ${CHAPTERS[ch].name}</h3><div class="map">${region}</div></div>
+    <button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">${advSub}</small></button>
     <h2 class="sec">✏️ 과목별 연습</h2>
     <div class="subjs">${subjBtn("h", "Lv." + N(p.hL))}${subjBtn("m", "Lv." + N(p.mL))}${subjBtn("e", "ABC")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}</div>
-    <p class="center acctrow"><button class="ghost" data-act="notMe">🙋 내가 아니에요</button><button class="ghost" data-act="acct">⚙️ 내 기록 관리</button></p>`;
+    <p class="center acctrow"><button class="ghost" data-act="notMe">🙋 내가 아니에요</button><button class="ghost" data-act="acct">⚙️ 내 기록 관리</button>${installBtn()}</p>`;
 }
 
 /** 공부 시간 막대: 60분이 되면 선생님이랑 쉬어요 */
@@ -234,36 +244,44 @@ export function shopView() {
     ${grid}`;
 }
 
-/** 아이마다 가장 잘하는 점을 찾아 칭찬 배지를 줘요(순위가 낮아도 모두 받아요) */
+/** 아이마다 가장 잘하는 과목을 찾아 칭찬 배지를 줘요(순위가 낮아도 모두 받아요) */
 function praise(p: Player, L: Player[]) {
   const max = (f: (x: Player) => number) => Math.max(1, ...L.map(f));
   const cand: [number, string][] = [
-    [p.hc / max((x) => x.hc), "📖 한글 박사"], [p.mc / max((x) => x.mc), "🔢 수학 박사"], [p.done / max((x) => x.done), "💪 꾸준이"],
-    [p.wx / max((x) => x.wx), "🌱 쑥쑥 성장"], [(p.q.e[0] + p.q.s[0] + p.q.a[0]) / max((x) => x.q.e[0] + x.q.s[0] + x.q.a[0]), "🌈 척척 탐험가"],
-    [p.own.length / max((x) => x.own.length), "👗 멋쟁이"]
+    [p.hc / max((x) => x.hc), "📖 한글 박사"], [p.mc / max((x) => x.mc), "🔢 수학 박사"], [p.q.e[0] / max((x) => x.q.e[0]), "🔤 영어 박사"],
+    [p.q.s[0] / max((x) => x.q.s[0]), "🔬 과학 박사"], [p.q.a[0] / max((x) => x.q.a[0]), "🎨 예체능 박사"], [p.own.length / max((x) => x.own.length), "👗 멋쟁이"]
   ];
   cand.sort((a, b) => b[0] - a[0]);
   return cand[0][0] > 0 ? cand[0][1] : "🌟 새싹 탐험가";
 }
 
+/** 과목별 우수상: 많이 한 친구가 아니라 “처음 시도에 잘 맞힌” 친구(그 과목을 10문제 이상 푼 친구 중) */
+export const AWARD_MIN = 10;
+export function subjectAwards(L: Player[]) {
+  const S: [string, string, (x: Player) => [number, number]][] = [
+    ["📖", "한글 우수상", (x) => [x.hc, x.ht]], ["🔢", "수학 우수상", (x) => [x.mc, x.mt]], ["🔤", "영어 우수상", (x) => [x.q.e[0], x.q.e[1]]],
+    ["🔬", "과학 우수상", (x) => [x.q.s[0], x.q.s[1]]], ["🎨", "예체능 우수상", (x) => [x.q.a[0], x.q.a[1]]]
+  ];
+  return S.map(([ic, name, f]) => {
+    const ok = L.filter((x) => N(f(x)[1]) >= AWARD_MIN);
+    const pct = (x: Player) => Math.round((N(f(x)[0]) / Math.max(1, N(f(x)[1]))) * 100);
+    const m = Math.max(0, ...ok.map(pct));
+    const who = m > 0 ? ok.filter((x) => pct(x) === m).map((x) => x.n) : [];
+    return { ic, name, who };
+  });
+}
+
 export function boardView() {
   const L = players().sort((a, b) => rankScore(b) - rankScore(a));
-  const top = (f: (x: Player) => number) => {
-    const m = Math.max(0, ...L.map(f));
-    return m > 0 ? L.filter((r) => f(r) === m).map((r) => esc(r.n)).join(" · ") : "—";
-  };
   const medal = (i: number) => (i < 3 ? `<span class="medal m${i}">${i + 1}</span>` : `<span class="rk">${i + 1}</span>`);
-  return `<div class="card"><h2>🏆 친구들 순위 <small>경험치 + 별</small></h2>
+  const aw = subjectAwards(L);
+  return `<div class="card"><h2>🏆 친구들 순위</h2>
     <p class="tiny fhint">👆 친구를 누르면 어떻게 꾸몄는지 볼 수 있어요</p>
-    ${L.map((r, i) => `<div class="row ${r.id === st.me ? "me" : ""}" data-act="friend" data-arg="${esc(r.id)}" role="button" tabindex="0" aria-label="${esc(r.n)} 캐릭터 보기">${medal(i)}<span class="rav">${av(lookOf(r), { size: 46, vb: "12 -4 76 76" })}</span><span class="nm">${esc(r.n)}${r.id === st.me ? " <em>나</em>" : ""}<small>${praise(r, L)}</small></span><b class="sc">${rankScore(r)}<small>⭐ ${N(r.stars)}</small></b></div>`).join("") || '<p class="sub">아직 친구가 없어요</p>'}
+    ${L.map((r, i) => `<div class="row ${r.id === st.me ? "me" : ""}" data-act="friend" data-arg="${esc(r.id)}" role="button" tabindex="0" aria-label="${esc(r.n)} 캐릭터 보기">${medal(i)}<span class="rav">${av(lookOf(r), { size: 46, vb: "12 -4 76 76" })}</span><span class="nm">${esc(r.n)}${r.id === st.me ? " <em>나</em>" : ""}<small>${praise(r, L)}</small></span></div>`).join("") || '<p class="sub">아직 친구가 없어요</p>'}
     </div>
-    <div class="card awards"><h2>🎖️ 특별상</h2>
-      <div class="aw"><span>📖</span><b>한글왕</b><em>${top((x) => x.hc)}</em></div>
-      <div class="aw"><span>🔢</span><b>수학왕</b><em>${top((x) => x.mc)}</em></div>
-      <div class="aw"><span>💪</span><b>꾸준함 왕</b><em>${top((x) => x.done)}</em></div>
-      <div class="aw"><span>🔥</span><b>도전왕</b><em>${top(totalTries)}</em></div>
-      <div class="aw"><span>🌱</span><b>최고 성장왕</b><em>${top((x) => x.wx)}</em></div>
-      <p class="tiny">모든 친구가 칭찬 배지를 받아요. 끝까지 하면 노력 보너스 포인트도 있어요! 👏</p>
+    <div class="card awards"><h2>🎖️ 과목별 우수상</h2>
+      ${aw.map((a) => `<div class="aw"><span>${a.ic}</span><b>${a.name}</b><em>${a.who.length ? a.who.map(esc).join(" · ") : "—"}</em></div>`).join("")}
+      <p class="tiny">많이 한 친구가 아니라, 그 과목을 ${AWARD_MIN}문제 이상 풀고 <b>처음에 잘 생각해서 맞힌 친구</b>가 받아요. 모든 친구가 칭찬 배지도 받아요! 👏</p>
     </div>`;
 }
 
@@ -337,7 +355,7 @@ export function friendModal(f: Player) {
     ${sets.length ? `<p class="fset">✨ ${sets.map((s) => esc(s.name)).join(" · ")} 완성!</p>` : ""}
     <h3>입고 있는 아이템 <small>${worn.length}개</small></h3>
     ${worn.length ? `<div class="fitems">${worn.map((id) => `<div class="fit"><div class="thumb">${thumb(id, f)}</div><small>${esc(catOf(IT[id].slot))}</small><b>${esc(IT[id].name)}</b></div>`).join("")}</div>` : '<p class="sub">아직 아이템을 입지 않았어요. 기본 모습도 멋져요!</p>'}
-    <div class="fstat"><span>⭐ 별 ${N(f.stars)}</span><span>📖 한글 Lv.${N(f.hL)}</span><span>🔢 수학 Lv.${N(f.mL)}</span><span>📒 스티커 ${f.stk.length}</span><span>👗 모은 아이템 ${f.own.length}</span></div>
+    <div class="fstat"><span>📖 한글 Lv.${N(f.hL)}</span><span>🔢 수학 Lv.${N(f.mL)}</span><span>📒 스티커 ${f.stk.length}</span><span>👗 모은 아이템 ${f.own.length}</span></div>
     <button class="pri big wide" data-act="friendX">닫기</button>
   </div>`;
 }

@@ -37,7 +37,7 @@ test.describe("과목별 10단계 연속 플레이", () => {
     }
     const pg = await p.evaluate(() => (window as any).__kk.st.P[(window as any).__kk.st.me].pg);
     expect(pg).toBe(10); // 100점이면 모든 단계 통과
-    await expect(p.locator(".reg.cur")).toContainText("동물 왕국");
+    await expect(p.locator(".reg.cur")).toContainText("동물 농장");
   });
 
   test("만점 결과 화면: 빨간 100점·만점 문구·별 3개·포인트 배지", async ({ page: p }) => {
@@ -181,7 +181,8 @@ test.describe("입장·꾸미기", () => {
     await goHome(p);
     await p.locator("[data-act=tab][data-arg=board]").click();
     await expect(p.locator(".row.me")).toContainText("순위왕");
-    await expect(p.locator(".awards")).toContainText("최고 성장왕");
+    await expect(p.locator(".awards")).toContainText("과학 우수상");
+    await expect(p.locator(".row .sc")).toHaveCount(0); // 경험치·별 숫자는 순위에 안 보여요
     await noHorizontalOverflow(p);
     await openTeacher(p);
     await expect(p.locator("table").first()).toContainText("순위왕");

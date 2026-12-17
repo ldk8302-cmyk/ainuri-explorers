@@ -41,6 +41,8 @@ export async function loadAll(): Promise<LoadResult> {
         if (N(d.rz) <= N(mine.rz) && progress(mine) > progress(d)) { push.push(id); continue; } // 이 기기가 더 많이 했어요
         if (id === st.me && N(d.rz) <= N(mine.rz) && progress(mine) === progress(d) && mine.ts >= d.ts) continue;
       }
+      // 지도 진행은 줄어들지 않게(예전 Apps Script는 24단계까지만 저장했어요)
+      if (mine && N(mine.rz) === N(d.rz) && N(mine.pg) > N(d.pg)) { d.pg = N(mine.pg); }
       st.P[id] = d;
     }
     // 서버에 아직 없는 이 기기 기록(구글 시트 연결 전에 만든 기록 등)은 올려요

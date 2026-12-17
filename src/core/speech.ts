@@ -85,7 +85,8 @@ let onTalk: TalkFn = () => {};
 export const setOnTalk = (f: TalkFn) => { onTalk = f; };
 let talkTimer: ReturnType<typeof setTimeout> | undefined;
 
-export function say(text: string, lang = "ko-KR") {
+/** 읽어 주기. then: 다 읽은 뒤에 할 일(보기 읽어 주기 등) */
+export function say(text: string, lang = "ko-KR", then?: () => void) {
   try {
     fault("say");
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
@@ -105,7 +106,7 @@ export function say(text: string, lang = "ko-KR") {
     onTalk(true);
     clearTimeout(talkTimer);
     const end = () => { clearTimeout(talkTimer); onTalk(false); };
-    u.onend = end; u.onerror = end;
+    u.onend = () => { end(); if (then) { const f = then; then = undefined; setTimeout(f, 250); } }; u.onerror = end;
     talkTimer = setTimeout(end, 1200 + text.length * (en ? 90 : 160));
     ss.speak(u);
   } catch { /* 음성은 없어도 게임은 계속돼요 */ }

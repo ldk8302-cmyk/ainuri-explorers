@@ -98,14 +98,14 @@ describe("탐험 지도 = 종합 퀴즈", () => {
 });
 
 describe("놀이 상자 조절(공부가 먼저)", () => {
-  test("티켓은 하루 최대 2장: 이벤트 1장 + 오늘의 목표 1장, 출석은 0장", async () => {
+  test("티켓은 하루 최대 3장: 2단계 응원 1장 + 오늘의 목표 1장 + 이벤트 1장, 출석은 0장", async () => {
     const { finishStage } = await import("../../src/game/stage");
     const { stampToday } = await import("../../src/game/extras");
     const p = blank("ptk1", "티켓");
     stampToday(p);
     expect(p.tk).toBe(0);
     for (let i = 0; i < 8; i++) { const S = startStage(p, "x", false); S.pts = 100; finishStage(S, p); }
-    expect(p.tk).toBe(2); // 예전 규칙이면 8 + 1(목표) + 1(출석) = 10장
+    expect(p.tk).toBe(3); // 예전 규칙이면 8 + 1(목표) + 1(출석) = 10장
   });
   test("티켓은 최대 5장까지만 모아요", async () => {
     const { addTicket } = await import("../../src/game/extras");
@@ -113,20 +113,20 @@ describe("놀이 상자 조절(공부가 먼저)", () => {
     for (let i = 0; i < 9; i++) addTicket(p);
     expect(p.tk).toBe(5);
   });
-  test("놀이 기회: 한 번에 2번, 30분 뒤 1번씩 다시 채워져요", async () => {
+  test("놀이 기회: 한 번에 2번, 20분 뒤 1번씩 다시 채워져요", async () => {
     const { usePlay, playLeft, playWait } = await import("../../src/game/extras");
     const { PLAY_MAX, PLAY_REFILL_MIN } = await import("../../src/config");
-    expect(PLAY_MAX).toBe(2); expect(PLAY_REFILL_MIN).toBe(30);
+    expect(PLAY_MAX).toBe(2); expect(PLAY_REFILL_MIN).toBe(20);
     const t0 = 1_800_000_000_000, M = 60_000;
     expect(playLeft("pl1", t0)).toBe(2);
     expect(usePlay("pl1", t0)).toBe(true);
     expect(usePlay("pl1", t0 + 5 * M)).toBe(true);
     expect(playLeft("pl1", t0 + 6 * M)).toBe(0);
     expect(usePlay("pl1", t0 + 6 * M)).toBe(false);
-    expect(Math.round(playWait("pl1", t0 + 6 * M) / M)).toBe(24); // 첫 놀이 30분 뒤
-    expect(playLeft("pl1", t0 + 30 * M)).toBe(1);
-    expect(playLeft("pl1", t0 + 35 * M)).toBe(2);
-    expect(playWait("pl1", t0 + 35 * M)).toBe(0);
+    expect(Math.round(playWait("pl1", t0 + 6 * M) / M)).toBe(14); // 첫 놀이 20분 뒤
+    expect(playLeft("pl1", t0 + 20 * M)).toBe(1);
+    expect(playLeft("pl1", t0 + 25 * M)).toBe(2);
+    expect(playWait("pl1", t0 + 25 * M)).toBe(0);
   });
 });
 

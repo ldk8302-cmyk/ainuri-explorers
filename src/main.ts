@@ -26,6 +26,8 @@ import { getTone, hush, say, setOnTalk, setSpeed, setTone, setVoiceName } from "
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
 import { emojify } from "./ui/emoji";
+import { initInstall, installModal, platform, promptInstall } from "./ui/install";
+import { themeQ } from "./quiz/themes";
 import { josa } from "./core/hangul";
 import { GEN, finish } from "./quiz";
 import { genIx, GENX } from "./quiz/interactive";
@@ -137,6 +139,14 @@ async function acctGo(k: "reset" | "del") {
   ui.view = "home"; render();
 }
 
+/** 바탕화면에 추가하는 방법 창 */
+function showInstall() {
+  document.getElementById("instm")?.remove();
+  const m = document.createElement("div");
+  m.id = "instm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "바탕화면에 추가하기");
+  m.innerHTML = emojify(installModal());
+  document.body.appendChild(m);
+}
 /** 친구 캐릭터 보기 창 */
 function showFriend(id: string) {
   const f = st.P[id];
@@ -258,9 +268,9 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!studyGate()) return;
     const p = get(st.me);
     if (k !== "draw") {
-      if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 오늘의 목표(3단계)를 하면 받을 수 있어요"; return render(); }
+      if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 오늘 2단계를 하면 받을 수 있어요"; return render(); }
     }
-    // 놀이 기회(한 번에 2번, 30분마다 1번씩 다시 채워져요)
+    // 놀이 기회(한 번에 2번, 20분마다 1번씩 다시 채워져요)
     if (!usePlay(p.id)) { st.msg = `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
     if (k !== "draw") { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
     st.msg = "";
@@ -278,6 +288,8 @@ const ACT: Record<string, (arg: string) => void> = {
   delArt: (i) => { if (st.me && confirm("이 그림을 지울까요?")) { delDrawing(st.me, Number(i)); render(); } },
   friend: (id: string) => showFriend(id),
   friendX: () => { document.getElementById("friendm")?.remove(); },
+  install: () => { promptInstall().then((shown) => { if (shown) return render(); showInstall(); }); },
+  instX: () => { document.getElementById("instm")?.remove(); },
   stampOk: () => { ui.stamp = null; document.getElementById("stampm")?.remove(); },
   restOk: () => { document.getElementById("rest")?.remove(); },
   brkOk: () => { if (breakLeft() <= 0) { document.getElementById("brk")?.remove(); render(); } },
@@ -443,6 +455,7 @@ setTone(Number(LS.get("kk-vt") ?? 0));
 setVoiceName("ko", LS.get("kk-vko") || ""); setVoiceName("en", LS.get("kk-ven") || "");
 // 목소리 목록은 늦게 올 수 있어요: 선생님 화면이면 다시 그려요
 try { (window as any).speechSynthesis?.addEventListener?.("voiceschanged", () => { if (ui.view === "admin" && !st.playing) render(); }); } catch { /* */ }
+initInstall(() => { if (!st.playing) render(); });
 loadLocal();
 if (location.hash === "#teacher") ui.view = "tlock";
 render();
@@ -457,7 +470,15 @@ setInterval(() => {
 
 // 테스트·디버그용
 (window as any).__kk = {
-  st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame, gameState }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
+  install: { platform }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame, gameState }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
+  /** 테마 문제를 화면에 띄워요(디자인 확인용) */
+  demoTheme(k: string, t?: string) {
+    const S = play.currentStage();
+    if (!S) return false;
+    play.cancelAdvance();
+    for (let i = 0; i < 3000; i++) { const raw = themeQ(k, 3); if (!t || raw.t === t) { S.q = finish(raw.s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set(); S.ix = newIx(); play.draw(); return true; } }
+    return false;
+  },
   /** 특정 유형의 문제를 화면에 띄워요(디자인 확인용) */
   demo(s: Subj, d: number, t: string) {
     const S = play.currentStage();

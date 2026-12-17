@@ -1,0 +1,75 @@
+import { describe, expect, test } from "vitest";
+import { THEMES, THEME_KEYS, themeQ } from "../../src/quiz/themes";
+import { finish, validate, pickTheme } from "../../src/quiz";
+import { REG, MAP_TOTAL, CHAPTERS, regionAt } from "../../src/data/regions";
+import { blank, normalize } from "../../src/game/player";
+import { finishStage, nextQuestion, recordDone, startStage } from "../../src/game/stage";
+import { PT_RATE } from "../../src/config";
+import { today } from "../../src/core/util";
+
+describe("탐험 지도 확장: 3개 섬 · 18개 지역 · 72단계", () => {
+  test("지역 이름은 과목 이름이 아니고, 섬마다 6개 지역(마지막은 성)", () => {
+    expect(REG.length).toBe(18);
+    expect(MAP_TOTAL).toBe(72);
+    expect(CHAPTERS.length).toBe(3);
+    for (let c = 0; c < 3; c++) expect(REG.filter((r) => r.ch === c).length).toBe(6);
+    for (const r of REG) {
+      expect(r.name).not.toMatch(/한글|숫자|수학/);
+      for (const t of r.th) expect(THEME_KEYS).toContain(t);
+    }
+    expect(new Set(REG.map((r) => r.name)).size).toBe(18);
+    expect(regionAt(0)).toBe(0); expect(regionAt(23)).toBe(5); expect(regionAt(24)).toBe(6); expect(regionAt(999)).toBe(17);
+  });
+  test("테마 15개 모두 쓰이고, 문제는 레벨 1~5에서 항상 올바르게 만들어져요", () => {
+    const used = new Set(REG.flatMap((r) => r.th));
+    expect(used.size).toBe(15); expect(THEME_KEYS.length).toBe(15);
+    for (const k of THEME_KEYS) {
+      const kinds = new Set<string>(), keys = new Set<string>();
+      for (let d = 1; d <= 5; d++) for (let i = 0; i < 120; i++) {
+        const raw = themeQ(k, d);
+        const q = finish(raw.s, raw);
+        expect(validate(q), `${k} ${q.t} ${q.sub}`).toBeNull();
+        expect(q.sub).not.toMatch(/undefined|NaN|은\(는\)/);
+        kinds.add(q.t); keys.add(q.key);
+      }
+      expect(keys.size, k).toBeGreaterThanOrEqual(12); // 테마마다 서로 다른 문제가 충분히 많아요
+    }
+  });
+  test("지도 단계 뒤쪽 5문제에는 그 지역 테마 문제가 나와요", () => {
+    let theme = 0;
+    for (let k = 0; k < 10; k++) {
+      const p = blank("p9", "지도"); p.pg = 4 * 4; // 5번째 지역: 안전 마을
+      const S = startStage(p, "x", true);
+      expect(S.th).toEqual(["safe"]);
+      for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); if (q.t.startsWith("t:safe")) theme++; recordDone(S, p, true); }
+    }
+    expect(theme).toBeGreaterThanOrEqual(20); // 50문제 중 80% 쯤
+  });
+  test("테마 문제도 이미 나온 것은 다시 안 나와요", () => {
+    const used = new Set<string>();
+    for (let i = 0; i < 15; i++) { const q = pickTheme("safe", 3, { used, seenAt: new Map() })!; expect(used.has(q.key)).toBe(false); used.add(q.key); }
+  });
+  test("예전 기록(24단계 끝)은 다음 섬으로 이어지고, 72단계까지 저장돼요", () => {
+    expect(normalize("p1", { n: "가", pg: 24 }).pg).toBe(24);
+    expect(normalize("p1", { n: "가", pg: 50 }).pg).toBe(50);
+    expect(normalize("p1", { n: "가", pg: 500 }).pg).toBe(72);
+    const p = blank("p2", "나"); p.pg = 24;
+    expect(REG[regionAt(p.pg)].name).toBe("마음 정원");
+  });
+});
+
+describe("포인트는 천천히", () => {
+  test("100점이면 경험치는 100, 포인트는 그 60%", () => {
+    const p = blank("pp", "포인트"); p.th = 1; p.tm = 1; p.tj = 1; p.day = today();
+    const S = startStage(p, "e", false); S.pts = 100;
+    const r = finishStage(S, p);
+    expect(PT_RATE).toBe(0.6);
+    expect(r.got).toBe(100 + r.bonus);
+    expect(r.pt).toBe(60 + r.bonus);
+    expect(p.pt).toBe(r.pt);
+  });
+});
+
+test("테마 이름이 모두 있어요", () => {
+  for (const k of THEME_KEYS) expect(THEMES[k].name.length).toBeGreaterThan(1);
+});

@@ -96,25 +96,29 @@ export async function playStage(p: Page, o: PlayOpt = {}) {
       if (IX.has(q.f)) {
         await solveIx(p, q, !!o.wrong && Math.random() < o.wrong);
         await expect(p.locator(".fb.good, .err, .result").first()).toBeVisible();
-        await next(p, o, q.i);
+        await next(p, o, q.i, q.key);
         continue;
       }
       if (o.wrong && Math.random() < o.wrong) {
         const bad = [...Array(q.n).keys()].filter((x) => x !== q.k);
-        const times = 1 + Math.floor(Math.random() * Math.min(3, bad.length));
-        for (let t = 0; t < times; t++) await p.locator(`[data-act=pick][data-arg="${bad[t]}"]`).click();
+        // 고르기 기회는 2번(보기 2개면 1번): 기회를 다 쓰면 정답을 보여 주고 넘어가요
+        const times = 1 + Math.floor(Math.random() * Math.min(2, bad.length));
+        for (let t = 0; t < times; t++) {
+          await p.locator(`[data-act=pick][data-arg="${bad[t]}"]`).click();
+          if ((await info(p))?.lock) break;
+        }
         const q2 = await info(p);
-        if (q2 && q2.lock) { await next(p, o, q.i); continue; }
+        if (q2 && q2.lock) { await next(p, o, q.i, q.key); continue; }
       }
       await p.locator(`[data-act=pick][data-arg="${q.k}"]`).click();
       await expect(p.locator(".fb.good, .err, .result").first()).toBeVisible();
     }
-    await next(p, o, q.i);
+    await next(p, o, q.i, q.key);
   }
   throw new Error("단계가 끝나지 않아요");
 }
 
-async function next(p: Page, o: PlayOpt, i: number) {
+async function next(p: Page, o: PlayOpt, i: number, key = "") {
   // 정답 뒤에는 “다음 ▶” 버튼이 화면 아래에 고정돼 있어야 해요
   const nb = p.locator("[data-act=next]");
   if (!o.auto) {
@@ -127,7 +131,8 @@ async function next(p: Page, o: PlayOpt, i: number) {
   await expect.poll(async () => {
     if (await p.locator(".result").count()) return true;
     const q = await info(p);
-    return !!q && (q.i !== i || !q.lock);
+    // 다음 문제가 화면에 나왔어요(정답 공개 뒤에는 i가 먼저 올라가므로 문제 키로 확인해요)
+    return !!q && (key ? q.key !== key && !q.lock : q.i !== i || !q.lock);
   }, { timeout: 5000, intervals: [50, 100, 200] }).toBe(true);
 }
 

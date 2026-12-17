@@ -2,6 +2,7 @@ import { cleanName, N, today, weekId } from "../core/util";
 import { applyItem, BASE, equip, IT, PAL, type Look } from "../data/items";
 import { SEEN_LIMIT } from "../config";
 import { STK_IDS } from "../data/stickers";
+import { MAP_TOTAL } from "../data/regions";
 
 export interface Player {
   id: string; n: string; g: "m" | "f";
@@ -46,7 +47,7 @@ export function normalize(id: string, raw: any): Player {
   p.g = r.g === "f" ? "f" : "m";
   for (const k of ["xp", "pt", "stars", "hc", "ht", "mc", "mt", "done", "th", "tm", "tj", "ts", "wx", "dg", "gk", "rz"] as const) p[k] = clampI(r[k], 0, 1e13);
   p.hL = clampI(r.hL || 1, 1, 5); p.mL = clampI(r.mL || 1, 1, 5);
-  p.pg = clampI(r.pg, 0, 24);
+  p.pg = clampI(r.pg, 0, MAP_TOTAL);
   const q = r.q && typeof r.q === "object" ? r.q : {};
   p.q = { e: pair(q.e), s: pair(q.s), a: pair(q.a) };
   p.own = Array.isArray(r.own) ? [...new Set(r.own.filter((x: unknown) => typeof x === "string" && IT[x as string]) as string[])] : [];

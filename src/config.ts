@@ -21,8 +21,14 @@ export const SEEN_LIMIT = 1500;
  * TK_MAX: 모아 둘 수 있는 티켓 최대 장수
  */
 export const PLAY_MAX = 2;
-export const PLAY_REFILL_MIN = 30;
+export const PLAY_REFILL_MIN = 20;
 export const TK_MAX = 5;
+
+/**
+ * 포인트(아이템 사는 돈) 모이는 빠르기
+ * PT_RATE: 단계 점수 중 포인트로 바뀌는 비율(0.6 = 100점이면 60P). 경험치(XP)는 점수 그대로 쌓여요.
+ */
+export const PT_RATE = 0.6;
 
 /** 한 단계 문제 수 */
 export const STAGE_LEN = 10;
