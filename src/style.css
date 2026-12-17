@@ -710,3 +710,122 @@ td.lt { text-align: left; font-size: 14px; }
   .evbox { color: #3a2e4f; }
   .rvnote { background: #4a3f22; color: #ffe28a; }
 }
+
+/* ───────── 5단계: 종합 퀴즈 · 친구/캐릭터 문제 · 공룡/탈것 박사 · 친구 캐릭터 보기 ───────── */
+.adv { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.adv .advsub { font-size: 14px; font-weight: normal; opacity: 0.92; }
+.lab .le svg.dino, .lab .le svg.veh { width: 2.7em; height: 2.05em; }
+.opts.labs .opt .le svg.dino, .opts.labs .opt .le svg.veh { width: 3.1em; height: 2.3em; }
+.mc .le svg.dino, .mc .le svg.veh, .mc > svg.dino { width: 74px; height: 56px; }
+.chipi .lab .le svg.dino, .chipi .lab .le svg.veh { width: 2.2em; height: 1.65em; }
+.kline { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; font-size: 20px; }
+.kline b { background: #ff6fa5; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 16px; }
+.kline span { background: var(--card2); border: 2.5px solid #ffd3e6; border-radius: 14px; padding: 4px 9px; }
+.kline span::before { content: "🙂"; margin-right: 2px; }
+/* 공룡 박사 · 탈것 박사 */
+.gpicbox { background: var(--card); border-radius: 24px; border: 4px solid #ffe2ee; margin: 6px auto 12px; display: flex; justify-content: center; align-items: center; min-height: 190px; max-width: 360px; }
+.gpicbox svg { max-width: 100%; height: auto; }
+.gbig { font-size: 120px; line-height: 1.2; }
+.gbig img.emo { width: 140px; height: 140px; }
+.gopts { display: grid; gap: 10px; max-width: 380px; margin: 0 auto; }
+.gopt { font-size: 23px; min-height: 60px; border-radius: 20px; background: var(--card); border: 3px solid #ffd3e6; color: var(--ink); }
+.gopt.no { opacity: 0.35; text-decoration: line-through; animation: shake 0.35s; }
+.gopt.yes { background: #b8f2c9; border-color: #52b788; transform: scale(1.04); }
+.gcol { display: flex; justify-content: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+.gslot { width: 52px; height: 44px; border-radius: 12px; border: 2.5px dashed #e0c8ff; display: flex; align-items: center; justify-content: center; color: #b9a3d9; font-size: 20px; }
+.gslot.on { border-style: solid; border-color: #ffd23f; background: #fff8dd; animation: popin 0.4s; }
+.gmini img.emo { width: 34px; height: 34px; }
+/* 순위 → 친구 캐릭터 보기 */
+.board .row, .row[data-act="friend"] { cursor: pointer; }
+.row[data-act="friend"]:active { transform: scale(0.98); }
+.fhint { margin: -4px 0 6px; }
+.fbox { max-height: 88vh; overflow-y: auto; }
+.fbox h3 { margin: 10px 0 6px; font-size: 18px; }
+.fbox .stagewrap { margin: 4px auto; }
+.fset { background: #fff3c4; color: #9a6a00; border-radius: 12px; padding: 4px 10px; display: inline-block; }
+.fitems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fit { background: var(--card2); border-radius: 14px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; font-size: 13px; line-height: 1.2; }
+.fit .thumb { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 12px; background: #fff; }
+.fit .thumb svg { width: 100%; height: 100%; }
+.fit small { color: #a07ab8; }
+.fit b { font-size: 14px; word-break: keep-all; }
+.fstat { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
+.fstat span { background: var(--card2); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
+@media (prefers-color-scheme: dark) {
+  .gpicbox { border-color: var(--card2); }
+  .fset { background: #4a3f1c; color: #ffe08a; }
+  .gopt.yes { background: #245c3a; }
+  .gslot.on { background: #4a3f1c; }
+}
+/* 놀이 기회(한 번에 2번, 30분마다 채워져요) */
+.pchance { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 8px; font-size: 17px; }
+.pips { display: inline-flex; gap: 5px; }
+.pips i { width: 22px; height: 22px; border-radius: 50%; background: #ece6f5; border: 2.5px solid #d6cbef; }
+.pips i.on { background: radial-gradient(circle at 35% 35%, #fff59d, #ffc93c); border-color: #f2a541; }
+.pchance em { font-style: normal; color: #9a6a00; }
+.restnote { background: #fff3c4; color: #7a5200; border-radius: 16px; padding: 10px 12px; text-align: center; font-size: 17px; margin-bottom: 10px; line-height: 1.5; }
+@media (prefers-color-scheme: dark) { .restnote { background: #4a3f1c; color: #ffe08a; } .pips i { background: #35325a; } }
+/* 영어 기초 회화 말풍선 */
+.talk { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 4px; }
+.tk-who { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.tk-e { font-size: 50px; }
+.tk-e img.emo { width: 54px; height: 54px; }
+.tk-who small { font-size: 14px; color: #a07ab8; }
+.tk-bub { position: relative; background: #fff; border: 3px solid #ffb3d1; border-radius: 20px; padding: 10px 14px; font-size: 25px; font-family: "Jua", sans-serif; color: #2b2d42; max-width: 230px; text-align: left; word-break: keep-all; }
+.tk-bub::before { content: ""; position: absolute; left: -12px; top: 50%; margin-top: -9px; border: 9px solid transparent; border-right-color: #ffb3d1; border-left: 0; }
+.tk-ctx { flex-basis: 100%; text-align: center; font-size: 38px; line-height: 1.2; }
+.tk-ctx img.emo { width: 42px; height: 42px; }
+.tk-me { display: inline-block; font-size: 17px; background: #fff3c4; color: #7a5200; border-radius: 999px; padding: 3px 12px; vertical-align: middle; }
+.tk-me img.emo { width: 24px; height: 24px; }
+.tk-sit { font-size: 64px; }
+.tk-sit img.emo { width: 70px; height: 70px; }
+.f-order .wide .tile, .f-order .slot { word-break: keep-all; }
+@media (prefers-color-scheme: dark) { .tk-bub { background: #2c2a4a; color: #fff; } .tk-me { background: #4a3f1c; color: #ffe08a; } }
+
+/* ── 6단계: 선생님 힌트·응원 / 영어 보기 듣기 / 공부 시간 한도 ── */
+.tav { flex: none; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff, #ffe3f0); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--line); display: inline-block; }
+.tav svg { width: 100%; height: 100%; display: block; }
+.t1 .tav { background: radial-gradient(circle at 50% 40%, #fff, #efe3ff); }
+.tbar { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.tbub { position: relative; flex: 1; min-width: 0; background: #e8fbf5; border-radius: 14px; padding: 6px 10px; font-size: 15px; line-height: 1.35; display: flex; flex-direction: column; }
+.t1 .tbub { background: #f3ecff; }
+.tbub::before { content: ""; position: absolute; left: -7px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-right-color: inherit; border-left: 0; }
+.tbar.t0 .tbub::before, .tres.t0 .tbub::before { border-right-color: #e8fbf5; }
+.tbar.t1 .tbub::before, .tres.t1 .tbub::before { border-right-color: #f3ecff; }
+.tbub b { font-weight: normal; font-size: 13px; color: #8a7fa8; }
+.tmsg { animation: fadein 0.25s; }
+.hintb { flex: none; min-height: 54px; width: 64px; padding: 2px; border-radius: 16px; font-size: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; background: linear-gradient(180deg, #fff6c7, #ffe07a); box-shadow: 0 4px 0 #efc14a; }
+.hintb small { font-size: 12px; margin-top: 3px; color: #7a5a00; }
+.hintb:disabled { opacity: 0.45; box-shadow: none; filter: grayscale(0.6); }
+.hintb img.emo { width: 26px; height: 26px; }
+.opt.hoff { opacity: 0.28; filter: grayscale(1); text-decoration: line-through; pointer-events: none; }
+.optw { position: relative; display: flex; min-width: 0; }
+.optw > .opt { flex: 1; min-width: 0; padding-right: 44px; }
+.sayopt { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; font-size: 18px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); z-index: 2; }
+.sayopt img.emo { width: 20px; height: 20px; }
+.sayall { min-height: 40px; padding: 0 10px; border-radius: 14px; font-size: 15px; margin-left: auto; background: #e3f4ff; }
+.qhead .sayall + .spk { margin-left: 4px; }
+.tres { display: flex; align-items: center; gap: 10px; margin: 10px auto; max-width: 380px; text-align: left; }
+.tres .tav { width: 56px; height: 56px; }
+.ttoast { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 90; width: min(92vw, 420px); display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 18px; padding: 8px 12px; box-shadow: 0 8px 24px rgba(60, 30, 90, 0.25); font-size: 16px; animation: fadein 0.3s; }
+.goal.study .gbar i { background: linear-gradient(90deg, #7be0c3, #b48cf0); }
+.goal.study.warn em, .goal.study.due em { color: #e07000; }
+.stnote { margin: 0 0 6px; color: #8a7fa8; }
+.brk .mbox { text-align: center; }
+.brkt { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.btea { display: flex; align-items: center; gap: 8px; text-align: left; }
+.btea:nth-child(2) { flex-direction: row-reverse; }
+.btea .tav { width: 72px; height: 72px; }
+.btea .tbub { font-size: 14px; background: #e8fbf5; }
+.btea:nth-child(2) .tbub { background: #f3ecff; }
+.btea .tbub::before { display: none; }
+.brkclock { font-size: 22px; margin: 8px 0; }
+.brkclock b { font-size: 30px; color: #7a5ad8; font-variant-numeric: tabular-nums; }
+@media (prefers-color-scheme: dark) {
+  .tbub, .btea .tbub { background: #2f5148 !important; }
+  .t1 .tbub, .btea:nth-child(2) .tbub { background: #3d3466 !important; }
+  .tbar .tbub::before, .tres .tbub::before { border-right-color: transparent !important; }
+  .ttoast { background: #2e2b52; color: #fff; }
+  .sayopt { background: rgba(255, 255, 255, 0.7); }
+  .sayall { background: #2f4366; color: #fff; }
+}
