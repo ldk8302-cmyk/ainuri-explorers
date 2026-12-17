@@ -13,11 +13,17 @@ import { addReview, doneReview, dueReview } from "../game/extras";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { emojify } from "./emoji";
 import { flag, stopIdle } from "./idle";
+import { ixHint } from "./widgets";
+import { teaAv } from "./views";
+import { HINTS_PER_STAGE, ixTip, mcTip, resultTalk, teacherFor, teacherLine, teacherName } from "../game/teacher";
+import type { Subj } from "../quiz/types";
 
 let S: Stage | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let watchdog: ReturnType<typeof setInterval> | undefined;
 let goHome: () => void = () => {};
+let run = 0; // 처음 시도에 연달아 맞힌 수(선생님 칭찬용)
+let keep = false; // 칭찬 말풍선을 다음 문제까지 남겨요
 export const setHome = (f: () => void) => { goHome = f; };
 export const currentStage = () => S;
 
@@ -41,6 +47,8 @@ export function start(sub: StageSub, map: boolean) {
   stopIdle(); music("play");
   try { S = startStage(get(st.me!), sub, map); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { S.rv = dueReview(st.me!).slice(0, 2); } catch { /* */ }
+  run = 0; keep = false;
+  S.tmsg = teacherLine(teacherFor(sub === "x" ? "a" : (sub as Subj), 0), "start");
   clearInterval(watchdog);
   // 감시 타이머: 정답 표시 후 4초가 지나도 안 넘어가면 강제로 다음 문제
   watchdog = setInterval(() => { if (S && S.lock && S.lockAt && Date.now() - S.lockAt > 4000) advance(); }, 1000);
@@ -63,10 +71,17 @@ export function advance(firstCall = false) {
     nextQuestion(S, get(st.me!));
   } catch (e) {
     note(e);
-    S.q = fallbackQ(S.i); S.used.add(S.q.key); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = "";
+    S.q = fallbackQ(S.i); S.used.add(S.q.key); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set();
     S.ix = { sel: "", got: [], put: {}, fill: [], typed: "", ink: [], badK: "", solved: false };
   }
   try { if (S.q?.rv) doneReview(st.me!, S.q.key); } catch { /* */ }
+  try {
+    const t = tOf(S);
+    if (S.i === 5) S.tmsg = teacherLine(t, "half");
+    else if (S.i === STAGE_SIZE - 1) S.tmsg = teacherLine(t, "last");
+    else if (S.i > 0 && !keep) S.tmsg = "";
+    keep = false;
+  } catch { /* */ }
   draw();
   try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; } catch { /* */ }
   try { readQuestion(); } catch (e) { note(e); }
@@ -100,6 +115,7 @@ function right() {
   S.lock = true;
   schedule(q.f === "trace" || q.f === "match" ? 1800 : 1300); // ← 가장 먼저 다음 문제 타이머!
   try { const g = gainFor(S.w); S.pts += g; S.fb = rp(OKS) + ` +${g}점`; } catch (e) { note(e); }
+  try { run = S.w === 0 && !S.hq ? run + 1 : 0; keep = run === 3 || run === 6 || run === 9; S.tmsg = keep ? teacherLine(tOf(S), "streak") : ""; } catch { /* */ }
   try { fx("ok"); sfx("ok"); } catch (e) { note(e); }
   try { recordDone(S, get(st.me!), S.w === 0); fault("done"); } catch (e) { note(e); }
   try { saveLocal(); } catch { /* */ }
@@ -120,13 +136,16 @@ function wrong(reveal: () => string) {
   } else {
     S.fb = rp(TRY) + " (−3점)";
   }
+  run = 0;
+  const tl = S.w < 3 ? teacherLine(tOf(S), "wrong") : "";
+  S.tmsg = S.w >= 3 ? `${teacherName(tOf(S))}: 정답을 같이 보고 기억해요 🌟` : tl;
   try { fx("no"); sfx("no"); } catch (e) { note(e); }
   draw();
-  try { say(S.w >= 3 ? "정답을 같이 볼까요?" : "다시 한번 생각해 볼까요?"); } catch { /* */ }
+  try { say(S.w >= 3 ? "정답을 같이 볼까요?" : plain(tl)); } catch { /* */ }
 }
 
 export function pick(k: number) {
-  if (!S || S.lock || !S.q || S.bad.has(k)) return;
+  if (!S || S.lock || !S.q || S.bad.has(k) || S.hid.has(k)) return;
   const q = S.q;
   let ok = false;
   try { ok = q.opts[k] === q.ans; } catch (e) { note(e); }
@@ -136,6 +155,65 @@ export function pick(k: number) {
     S!.ok = q.opts.indexOf(q.ans);
     return `정답은 “${q.ans.startsWith("<svg") || q.ans.includes("<span") ? "반짝이는 보기" : q.ans}”예요. 같이 기억해요! 🌟`;
   });
+}
+
+/** 지금 문제를 도와주는 선생님 */
+const tOf = (S: Stage) => teacherFor((S.q?.s ?? "a") as Subj, S.i);
+/** 소리로 읽을 글(그림 글자·태그 빼기) */
+export const plain = (t: string) => t.replace(/<[^>]*>/g, " ").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+const isMc = (q: NonNullable<Stage["q"]>) => !q.f || q.f === "mc" || q.f === "listen";
+
+/** 힌트를 쓸 수 있나요? */
+export function canHint(S: Stage) {
+  const q = S.q;
+  if (!q || S.lock || S.hq || S.hints <= 0) return false;
+  if (isMc(q)) return q.opts.length - S.bad.size - S.hid.size > 2;
+  return !S.ix.solved;
+}
+
+/** 💡 선생님 힌트: 틀린 보기 하나 지우기 / 학습지형은 한 걸음 대신 해 주기(점수는 깎이지 않아요) */
+export function hint() {
+  if (!S || !S.q || !canHint(S)) return;
+  const q = S.q, t = tOf(S);
+  S.hints--; S.hu++; S.hq = true;
+  let line = "";
+  if (isMc(q)) {
+    const cand = q.opts.map((_, i) => i).filter((i) => q.opts[i] !== q.ans && !S!.bad.has(i) && !S!.hid.has(i));
+    const k = cand[Math.floor(Math.random() * cand.length)];
+    if (k !== undefined) S.hid.add(k);
+    line = mcTip(q.s);
+  } else {
+    let r: string = "";
+    try { r = ixHint(S); } catch (e) { note(e); }
+    line = q.f === "keypad" && String(q.x?.n ?? "").length < 2 ? "손가락을 하나씩 펴면서 세어 봐요! 🖐️" : ixTip(q.f!);
+    if (r === "done") { S.tmsg = `${teacherName(t)}: 같이 해냈어요! 👏`; S.ok = 0; try { sfx("pop"); } catch { /* */ } return right(); }
+  }
+  S.tmsg = `💡 ${line}`;
+  try { sfx("sparkle"); } catch { /* */ }
+  draw();
+  try { say(plain(line)); } catch { /* */ }
+}
+
+/** 영어 보기 읽어 주기(🔊 버튼) */
+export function sayOpt(k: number) {
+  const o = S?.q?.opts[k];
+  if (!o) return;
+  const t = plain(o);
+  if (t) say(t, /[가-힣]/.test(t) ? "ko-KR" : "en-US");
+}
+/** 보기를 모두 차례로 읽어 줘요 */
+export function sayAll() {
+  const q = S?.q;
+  if (!q) return;
+  const live = q.opts.map((o, i) => (S!.bad.has(i) || S!.hid.has(i) ? "" : plain(o))).filter(Boolean);
+  if (!live.length) return;
+  const ko = live.some((t) => /[가-힣]/.test(t));
+  say(live.join(ko ? ". " : ". ... "), ko ? "ko-KR" : "en-US");
+}
+/** 이 문제 보기를 소리로 들려줄 수 있나요? (영어 · 글자 보기) */
+export function canRead(q: NonNullable<Stage["q"]>) {
+  if (q.s !== "e" || !isMc(q)) return false;
+  return q.opts.every((o) => !o.startsWith("<svg") && !!plain(o));
 }
 
 /** 학습지형 문제 동작(누르기·끌어서 놓기·따라 쓰기) */
@@ -196,6 +274,7 @@ function playHtml(S: Stage) {
   const cls = sv ? "svgs" : labs ? "labs" : emo ? "emos" : long ? "long" : q.opts.length === 2 ? "two" : "";
   const isIx = !!q.f && q.f !== "mc" && q.f !== "listen";
   const fmtChip = q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${FMT_NAME[q.f]}</span>` : "";
+  const rd = canRead(q);
   return `
   <div class="playtop">
     <span class="chip psubj">${info.icon} ${info.name}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
@@ -203,15 +282,28 @@ function playHtml(S: Stage) {
     <span class="chip pscore">${S.pts}점</span>
   </div>
   <div class="card play">
-    <div class="qhead"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
+    <div class="qhead"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${rd ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기 듣기</button>' : ""}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
     ${bigHtml(q, rev)}
     <p class="qtext">${q.sub}</p>
-    ${isIx ? `<div class="ix f-${q.f}">${ixHtml(S)}</div>` : `<div class="opts ${cls}">${q.opts.map((o, i) => `<button class="opt c${i % 4} ${rev ? (o === q.ans ? "right" : "dim") : S.bad.has(i) ? "wrong" : ""}" data-act="pick" data-arg="${i}" ${rev || S.bad.has(i) ? 'aria-disabled="true"' : ""}>${o}</button>`).join("")}</div>`}
+    ${isIx ? `<div class="ix f-${q.f}">${ixHtml(S)}</div>` : `<div class="opts ${cls}${rd ? " rd" : ""}">${q.opts.map((o, i) => {
+      const off = rev || S.bad.has(i) || S.hid.has(i);
+      const b = `<button class="opt c${i % 4} ${rev ? (o === q.ans ? "right" : "dim") : S.bad.has(i) ? "wrong" : S.hid.has(i) ? "hoff" : ""}" data-act="pick" data-arg="${i}" ${off ? 'aria-disabled="true"' : ""}>${o}</button>`;
+      return rd ? `<div class="optw">${b}<button class="sayopt" data-act="sayOpt" data-arg="${i}" aria-label="${i + 1}번 보기 듣기">🔊</button></div>` : b;
+    }).join("")}</div>`}
     <div class="fb ${rev ? "good" : S.w ? "soft" : ""}" role="status">${S.fb}</div>
+    ${teaBar(S)}
     ${S.er ? `<div class="err">⚠ ${S.er}</div>` : ""}
     <button class="ghost wide quit" data-act="quit">그만하기</button>
   </div>
   ${S.lock ? nextBtn() : ""}`;
+}
+
+/** 선생님 자리: 얼굴 · 말풍선 · 💡 힌트 버튼 */
+function teaBar(S: Stage) {
+  const t = tOf(S), ok = canHint(S);
+  const msg = S.tmsg || (S.hints > 0 ? "어려우면 💡 힌트를 눌러요!" : "힌트를 다 썼어요. 혼자서도 할 수 있어요! 💪");
+  return `<div class="tbar t${t}"><span class="tav">${teaAv(t, 46)}</span><div class="tbub"><b>${teacherName(t)}</b><span class="tmsg">${msg}</span></div>
+    <button class="hintb" data-act="hint" ${ok ? "" : 'disabled aria-disabled="true"'} aria-label="선생님 힌트 ${S.hints}번 남음">💡<small>힌트 ${S.hints}/${HINTS_PER_STAGE}</small></button></div>`;
 }
 
 let result: Result | null = null;
@@ -232,6 +324,8 @@ function endStage() {
   result = r;
   try { addReview(st.me!, S.wrongs); } catch { /* */ }
   const er = S.er;
+  const rt = S.sub === "x" ? Math.floor(Math.random() * 2) : teacherFor(S.sub as Subj);
+  const rtalk = resultTalk(rt, r.sc, S.hu);
   try { flag.score(r.sc); music("home"); sfx(r.sc >= 50 ? "fanfare" : "sparkle"); } catch { /* */ }
   S = null; st.playing = false; st.hold = true;
   saveMe().catch(() => {});
@@ -243,11 +337,12 @@ function endStage() {
     <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < r.stars ? "on" : "off"}" style="animation-delay:${(0.5 + i * 0.4).toFixed(2)}s">${starSvg(i < r.stars)}</span>`).join("")}</div>
     <div class="pts">${ico("coin", 30)} +${r.got}P 획득!</div>
     <p class="msg">${r.msg}</p>
+    <div class="tres t${rt}"><span class="tav">${teaAv(rt, 56)}</span><div class="tbub"><span class="tmsg">${rtalk}</span></div></div>
     ${r.lines.length ? `<div class="bonus">${r.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}
     ${er ? `<div class="err">⚠ ${er}</div>` : ""}
-    ${r.ev && r.ev.length ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>미니게임 티켓 🎟️ +1</div><button class="pri big wide evgo" data-act="games">🎮 미니게임 하러 가기</button>` : ""}
+    ${r.ev && r.ev.length ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>${r.tk ? "미니게임 티켓 🎟️ +1" : "이벤트 티켓은 하루 1장이에요. 오늘은 이미 받았어요!"}</div>${r.tk ? '<button class="pri big wide evgo" data-act="games">🎮 미니게임 하러 가기</button>' : ""}` : ""}
     ${r.levelUp ? `<button class="wide cert" data-act="cert">📜 탐험가 인증서 받기</button>` : ""}
-    <button class="${r.ev && r.ev.length ? "" : "pri big "}wide" data-act="home">🏠 놀이터로 돌아가기</button>
+    <button class="${r.tk ? "" : "pri big "}wide" data-act="home">🏠 놀이터로 돌아가기</button>
   </div>`);
   try { window.scrollTo(0, 0); } catch { /* */ }
   const el = () => document.getElementById("sc");
