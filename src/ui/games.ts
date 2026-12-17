@@ -1,6 +1,6 @@
 /**
- * 미니게임 6가지 (한 판 약 1분 · 실패 없음 · 끝나면 포인트 + 스티커)
- * 다른 그림 찾기 · 숨은 그림 찾기 · 그림 그리기 · 카드 짝 맞추기 · 풍선 터뜨리기 · 점 잇기
+ * 미니게임 8가지 (한 판 약 1분 · 실패 없음 · 끝나면 포인트 + 스티커)
+ * 다른 그림 찾기 · 숨은 그림 찾기 · 그림 그리기 · 카드 짝 맞추기 · 풍선 터뜨리기 · 점 잇기 · 공룡 박사 · 탈것 박사
  */
 import { esc, rp, sh, R } from "../core/util";
 import { st, get, saveLocal } from "../store";
@@ -9,17 +9,23 @@ import { music, sfx } from "../core/sound";
 import { say, hush } from "../core/speech";
 import { emojify } from "./emoji";
 import { confetti, clearFx } from "./fx";
-import { giveRandomSticker, saveDrawing } from "../game/extras";
+import { giveRandomSticker, saveDrawing, GOAL } from "../game/extras";
+import { PLAY_MAX, PLAY_REFILL_MIN } from "../config";
 import { STK_BY } from "../data/stickers";
+import { DINO, FRIENDS, VEH, drawn } from "../quiz/fun";
+import { dinoArt, vehArt } from "../art/fun";
+import { josa, callName } from "../core/hangul";
 
-export type GameKind = "spot" | "hidden" | "draw" | "memory" | "balloon" | "dots";
+export type GameKind = "spot" | "hidden" | "draw" | "memory" | "balloon" | "dots" | "dino" | "car";
 export const GAMES: [GameKind, string, string, string][] = [
+  ["dino", "🦖", "공룡 박사", "공룡 이름을 맞혀요"],
+  ["car", "🚒", "탈것 박사", "자동차·탈것 이름을 맞혀요"],
   ["spot", "🔍", "다른 그림 찾기", "두 그림에서 다른 곳을 찾아요"],
   ["hidden", "🕵️", "숨은 그림 찾기", "숨어 있는 그림 5개를 찾아요"],
   ["memory", "🃏", "카드 짝 맞추기", "같은 그림 카드를 찾아요"],
   ["balloon", "🎈", "풍선 터뜨리기", "30초 동안 풍선을 톡톡!"],
   ["dots", "✏️", "점 잇기", "숫자 순서대로 점을 이어요"],
-  ["draw", "🎨", "그림 그리기", "색칠하고 갤러리에 저장해요 (티켓 없이)"]
+  ["draw", "🎨", "그림 그리기", "색칠하고 갤러리에 저장해요 (티켓 없이, 놀이 기회 1번)"]
 ];
 const REWARD = 20;
 
@@ -35,11 +41,18 @@ const later = (f: () => void, ms: number) => { timers.push(setTimeout(f, ms)); }
 const every = (f: () => void, ms: number) => { timers.push(setInterval(f, ms) as any); };
 
 /** 게임 고르기 화면 */
-export function gamesMenu(tk: number) {
+/** tk: 티켓, left: 남은 놀이 기회, wait: 다음 기회까지 남은 밀리초 */
+export function gamesMenu(tk: number, left = PLAY_MAX, wait = 0) {
+  const mins = Math.max(1, Math.ceil(wait / 60_000));
+  const pips = [...Array(PLAY_MAX)].map((_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("");
   return `<div class="card gmenu"><h2>🎮 놀이 상자 <small>🎟️ 티켓 ${tk}장</small></h2>
-    <p class="sub">${tk ? "하고 싶은 놀이를 골라요! (티켓 1장)" : "문제를 90점 이상 맞히거나, 레벨이 오르거나, 매일 첫 출석을 하면 티켓을 받아요!"}</p>
+    <div class="pchance"><b>⚡ 놀이 기회</b><span class="pips">${pips}</span><em>${left}/${PLAY_MAX}</em></div>
+    ${left <= 0
+      ? `<div class="restnote">⏰ 놀이 기회를 다 썼어요! <b>${mins}분 뒤</b>에 1번 다시 채워져요.<br>그동안 공부 탐험을 하면 티켓을 모을 수 있어요 📚</div><button class="pri big wide" data-act="adventure">🗺️ 공부 탐험 하러 가기</button>`
+      : `<p class="sub">${tk ? "하고 싶은 놀이를 골라요! (티켓 1장)" : `티켓은 <b>오늘의 목표(${GOAL}단계)</b>를 하거나, 100점·레벨 업·지역 클리어 이벤트 때 받아요(하루 최대 2장).`}</p>`}
+    <p class="tiny">놀이는 한 번에 ${PLAY_MAX}번까지 할 수 있고, ${PLAY_REFILL_MIN}분마다 1번씩 다시 채워져요.</p>
     <div class="glist">${GAMES.map(([k, ic, nm, d]) => {
-      const free = k === "draw", off = !free && tk <= 0;
+      const free = k === "draw", off = left <= 0 || (!free && tk <= 0);
       return `<button class="gbtn${off ? " off" : ""}" data-act="gstart" data-arg="${k}" ${off ? 'aria-disabled="true"' : ""}><span class="gi">${ic}</span><b>${nm}</b><small>${d}</small>${free ? '<em class="free">무료</em>' : ""}</button>`;
     }).join("")}</div></div>`;
 }
@@ -50,11 +63,12 @@ export function startGame(kind: GameKind) {
   st.hold = true;
   music("fun");
   G = { kind, t0: Date.now(), done: false };
-  ({ spot: initSpot, hidden: initHidden, draw: initDraw, memory: initMemory, balloon: initBalloon, dots: initDots } as Record<GameKind, () => void>)[kind]();
+  ({ spot: initSpot, hidden: initHidden, draw: initDraw, memory: initMemory, balloon: initBalloon, dots: initDots, dino: initGuess, car: initGuess } as Record<GameKind, () => void>)[kind]();
   paint();
   const intro: Record<GameKind, string> = {
     spot: "위아래 그림에서 다른 곳을 찾아봐!", hidden: "숨어 있는 그림을 찾아봐!", draw: "멋진 그림을 그려 볼까?",
-    memory: "같은 그림 카드 두 장을 찾아봐!", balloon: "풍선을 톡톡 터뜨려 봐!", dots: "1번부터 차례대로 점을 이어 봐!"
+    memory: "같은 그림 카드 두 장을 찾아봐!", balloon: "풍선을 톡톡 터뜨려 봐!", dots: "1번부터 차례대로 점을 이어 봐!",
+    dino: "공룡 박사 놀이! 공룡 이름을 맞혀 봐!", car: "탈것 박사 놀이! 자동차 이름을 맞혀 봐!"
   };
   say(intro[kind]);
 }
@@ -72,6 +86,7 @@ function paint() {
     case "memory": body = memoryHtml(); break;
     case "balloon": body = balloonHtml(); break;
     case "dots": body = dotsHtml(); break;
+    case "dino": case "car": body = guessHtml(); break;
   }
   app().innerHTML = emojify(`<div class="game g-${G.kind}"><div class="gtop"><span class="chip">${ic} ${nm}</span><span class="chip gst" id="gst">${status()}</span><button class="ghost gx" data-act="gquit" aria-label="그만하기">✕</button></div>${body}</div>`);
   if (G.kind === "draw") mountCanvas();
@@ -84,6 +99,7 @@ function status() {
     case "balloon": return `🎈 ${G.popped}개 · ${Math.max(0, Math.ceil((G.end - Date.now()) / 1000))}초`;
     case "dots": return `${Math.min(G.next, G.pts.length)}/${G.pts.length}`;
     case "draw": return "마음껏 그려요";
+    case "dino": case "car": return `맞힌 것 ${G.r}/${G.rounds.length}`;
   }
   return "";
 }
@@ -126,6 +142,7 @@ export function gAct(arg: string) {
     case "balloon": return balloonTap(n);
     case "dots": return dotsTap(n);
     case "draw": return drawAct(k, v);
+    case "dino": case "car": return guessTap(n);
   }
 }
 
@@ -259,7 +276,7 @@ const DOTS: [string, string, [number, number][]][] = [
   ["💗", "하트", [[50, 30], [62, 14], [80, 10], [94, 24], [92, 44], [72, 68], [50, 90], [28, 68], [8, 44], [6, 24], [20, 10], [38, 14]]],
   ["🏠", "집", [[18, 90], [18, 46], [50, 12], [82, 46], [82, 90], [60, 90], [60, 64], [40, 64], [40, 90]]],
   ["🐟", "물고기", [[8, 50], [30, 26], [58, 22], [80, 40], [96, 24], [92, 50], [96, 76], [80, 60], [58, 78], [30, 74]]],
-  ["⛵", "돛단배", [[50, 8], [50, 62], [86, 62], [72, 84], [28, 84], [14, 62], [44, 62], [44, 16], [18, 54], [44, 54]]]
+  ["⛵", "돛단배", [[50, 8], [50, 62], [86, 62], [72, 84], [28, 84], [14, 62], [40, 62], [42, 16], [18, 54], [40, 52]]]
 ];
 function initDots() {
   const [e, nm, pts] = rp(DOTS);
@@ -272,7 +289,7 @@ function dotsHtml() {
     <div class="dwrap"><svg viewBox="-6 -6 112 112" class="dsvg${done ? " done" : ""}">
       ${done ? `<path d="M${pts.map((p) => p.join(" ")).join("L")}Z" class="dfill"/>` : ""}
       ${line ? `<path d="M${line}${done ? "Z" : ""}" class="dline"/>` : ""}
-      ${pts.map((p, i) => `<g class="dp${i + 1 < G.next ? " on" : ""}${i + 1 === G.next ? " nx" : ""}" data-act="g" data-arg="d:${i + 1}"><circle cx="${p[0]}" cy="${p[1]}" r="7" class="dhit"/><circle cx="${p[0]}" cy="${p[1]}" r="3.2"/><text x="${p[0]}" y="${p[1] - 5.5}">${i + 1}</text></g>`).join("")}
+      ${pts.map((p, i) => [p, i] as const).sort((a, b) => (a[1] + 1 === G.next ? 1 : 0) - (b[1] + 1 === G.next ? 1 : 0)).map(([p, i]) => `<g class="dp${i + 1 < G.next ? " on" : ""}${i + 1 === G.next ? " nx" : ""}" data-act="g" data-arg="d:${i + 1}"><circle cx="${p[0]}" cy="${p[1]}" r="7" class="dhit"/><circle cx="${p[0]}" cy="${p[1]}" r="3.2"/><text x="${p[0]}" y="${p[1] - 5.5}">${i + 1}</text></g>`).join("")}
     </svg>${done ? `<span class="dreveal">${G.e}</span>` : ""}</div>`;
 }
 function dotsTap(n: number) {
@@ -349,4 +366,48 @@ function saveArt() {
   img.onload = () => { try { c.drawImage(img, 0, 0, 320, 320); } catch { /* */ } done(); };
   img.onerror = done;
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgTxt);
+}
+
+// ───────── 공룡 박사 · 탈것 박사 (이름 맞히기 6번) ─────────
+interface Card { pic: string; mini: string; n: string }
+function guessPool(kind: GameKind): Card[] {
+  if (kind === "dino") return DINO.map((d) => ({ pic: dinoArt(d.k, 230, "공룡"), mini: dinoArt(d.k, 44, d.n), n: d.n }));
+  return VEH.map((v) => drawn(v)
+    ? { pic: vehArt(v.p, 230, "탈것"), mini: vehArt(v.p, 44, v.n), n: v.n }
+    : { pic: `<span class="gbig">${v.p}</span>`, mini: `<span class="gmini">${v.p}</span>`, n: v.n });
+}
+function guessOpts() {
+  const a = G.rounds[G.r] as Card;
+  const others = sh((G.all as Card[]).filter((c) => c.n !== a.n)).slice(0, 2).map((c) => c.n);
+  G.opts = sh([a.n, ...others]); G.bad = []; G.who = rp(FRIENDS);
+}
+function initGuess() {
+  const all = guessPool(G.kind);
+  Object.assign(G, { all, rounds: sh(all).slice(0, 6), r: 0, busy: false, got: [] as string[] });
+  guessOpts();
+}
+function guessHtml() {
+  const a = G.rounds[Math.min(G.r, G.rounds.length - 1)] as Card;
+  const what = G.kind === "dino" ? "공룡" : "탈것";
+  return `<p class="gq">${josa(callName(G.who), "이/가")} 물어봐요. <b>이 ${what}</b>의 이름은 뭘까?</p>
+    <div class="gpicbox">${a.pic}</div>
+    <div class="gopts">${G.opts.map((o: string, i: number) => `<button class="gopt${G.bad.includes(i) ? " no" : ""}${G.busy && o === a.n ? " yes" : ""}" data-act="g" data-arg="q:${i}" ${G.bad.includes(i) ? 'aria-disabled="true"' : ""}>${o}</button>`).join("")}</div>
+    <div class="gcol" aria-label="모은 ${what}">${G.rounds.map((c: Card, i: number) => `<span class="gslot${i < G.r ? " on" : ""}">${i < G.r ? c.mini : "?"}</span>`).join("")}</div>`;
+}
+function guessTap(i: number) {
+  if (G.busy || G.bad.includes(i)) return;
+  const a = G.rounds[G.r] as Card;
+  if (G.opts[i] === a.n) {
+    G.busy = true; sfx("pop"); say(`딩동댕! ${a.n}!`);
+    paint();
+    later(() => {
+      if (!G) return;
+      G.r++; G.busy = false;
+      if (G.r >= G.rounds.length) { paint(); win(G.kind === "dino" ? "공룡 이름을 모두 맞혔어요! 공룡 박사님이에요!" : "탈것 이름을 모두 맞혔어요! 탈것 박사님이에요!"); return; }
+      guessOpts(); paint();
+    }, 1100);
+    return;
+  }
+  G.bad.push(i); sfx("tap"); say("다시 골라 봐!");
+  paint();
 }
