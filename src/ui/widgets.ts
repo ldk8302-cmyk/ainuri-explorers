@@ -154,6 +154,43 @@ export function ixAct(S: Stage, arg: string): Res {
 }
 const finish = (I: Stage["ix"]): Res => { I.solved = true; I.sel = ""; return "done"; };
 
+/** 선생님 힌트: 맞는 한 걸음을 대신 해 줘요("done"이면 다 풀림) */
+export function ixHint(S: Stage): Res {
+  const q = S.q!, x = q.x, I = S.ix;
+  if (I.solved) return "";
+  I.sel = ""; I.badK = "";
+  switch (q.f) {
+    case "match": {
+      const li = x.L.findIndex((_: string, i: number) => !I.got.includes(i));
+      if (li < 0) return "";
+      I.got.push(li); I.put[li] = x.m[li];
+      return I.got.length === x.L.length ? finish(I) : "ok";
+    }
+    case "order": case "tiles": {
+      const want = x.need[I.fill.length];
+      const k = (x.pool as string[]).findIndex((t, j) => t === want && !I.fill.includes(j));
+      if (k < 0) return "";
+      I.fill.push(k);
+      return I.fill.length === x.need.length ? finish(I) : "ok";
+    }
+    case "sort": {
+      const i = x.items.findIndex((_: unknown, j: number) => I.put[j] === undefined);
+      if (i < 0) return "";
+      I.put[i] = x.items[i][1]; I.got.push(i);
+      return I.got.length === x.items.length ? finish(I) : "ok";
+    }
+    case "keypad": { const n = String(x.n); I.typed = n.length > 1 ? n[0] : ""; return "ok"; }
+    case "findall": {
+      const h = (x.hit as number[]).find((n) => !I.got.includes(n));
+      if (h === undefined) return "";
+      I.got.push(h);
+      return I.got.length === x.hit.length ? finish(I) : "ok";
+    }
+    case "trace": I.ink = []; return "ok";
+  }
+  return "";
+}
+
 /** 세 번 틀리면 정답을 보여 줘요 */
 export function ixReveal(S: Stage) {
   const q = S.q!, x = q.x, I = S.ix;
