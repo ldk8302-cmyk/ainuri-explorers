@@ -829,3 +829,23 @@ td.lt { text-align: left; font-size: 14px; }
   .sayopt { background: rgba(255, 255, 255, 0.7); }
   .sayall { background: #2f4366; color: #fff; }
 }
+
+/* ── 7단계: 내 기록 관리 ── */
+.acctrow { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.acct h2 { margin: 0 0 6px; }
+.acctb { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 12px 14px; margin: 8px 0; border-radius: 16px; background: #f3ecff; }
+.acctb b { font-weight: normal; font-size: 19px; }
+.acctb small { font-size: 13px; color: #7a6f94; }
+.acctb.danger { background: #ffe9ea; }
+.acctl { text-align: left; font-size: 15px; line-height: 1.5; padding-left: 18px; margin: 8px 0; }
+.acctlab { display: block; font-size: 15px; margin: 10px 0 6px; text-align: left; }
+.acctlab b { color: #e0457b; }
+.acctin { width: 100%; box-sizing: border-box; font: inherit; font-size: 20px; padding: 10px 12px; border-radius: 14px; border: 3px solid #f6c7da; margin-bottom: 10px; text-align: center; }
+.dangerb { background: linear-gradient(180deg, #ff8a8a, #e84b5a) !important; box-shadow: 0 5px 0 #b8323f !important; color: #fff; }
+#acctGo:disabled { opacity: 0.45; filter: grayscale(0.7); }
+@media (prefers-color-scheme: dark) {
+  .acctb { background: #3d3466; color: #fff; }
+  .acctb.danger { background: #5a2f3c; }
+  .acctb small { color: #cfc6e8; }
+  .acctin { background: #2e2b52; color: #fff; border-color: #6b5a9a; }
+}
