@@ -1,10 +1,11 @@
 import { N } from "../core/util";
 import { SEEN_LIMIT, STAGE_LEN } from "../config";
-import { pickIx, pickQuestion, SUBJ_ORDER } from "../quiz";
+import { HINTS_PER_STAGE } from "./teacher";
+import { FUN_RATE, FUN_RATE_MAP, pickIx, pickQuestion, SUBJ_ORDER } from "../quiz";
 import type { Q, Subj } from "../quiz/types";
 import { REG, type StageSub } from "../data/regions";
 import { rollDay, type Player } from "./player";
-import { giveSticker, goalStep } from "./extras";
+import { eventTicket, giveSticker, goalStep } from "./extras";
 
 /** 학습지형 문제 진행 상태 */
 export interface IxState {
@@ -41,6 +42,11 @@ export interface Stage {
   fmts: string[];     // 이번 단계에 나온 형식
   rv: Q[];            // 오늘 낼 복습 문제
   wrongs: Q[];        // 이번 단계에서 틀린 문제(내일 복습)
+  hints: number;      // 남은 선생님 힌트
+  hu: number;         // 이번 단계에 쓴 힌트
+  hq: boolean;        // 이 문제에서 힌트를 썼나요
+  hid: Set<number>;   // 힌트로 지운 보기
+  tmsg: string;       // 선생님 말풍선
 }
 
 /** 1~9번 중 3~4자리를 골라 학습지형 문제를 내요 */
@@ -56,7 +62,8 @@ export function startStage(p: Player, sub: StageSub, map: boolean): Stage {
   return {
     sub, map, boss: map && p.pg % 4 === 3, i: 0, pts: 0, d: Math.min(5, Math.max(1, N(L) || 1)),
     st: 0, wr: 0, used: new Set(), q: null, w: 0, bad: new Set(), ok: -1, lock: false, lockAt: 0, fb: "", er: "", first: 0,
-    ix: newIx(), ixAt: pickIxSlots(), fmts: [], rv: [], wrongs: []
+    ix: newIx(), ixAt: pickIxSlots(), fmts: [], rv: [], wrongs: [],
+    hints: HINTS_PER_STAGE, hu: 0, hq: false, hid: new Set(), tmsg: ""
   };
 }
 
@@ -71,11 +78,12 @@ export function nextQuestion(S: Stage, p: Player): Q {
     const k = S.rv.findIndex((r) => (S.sub === "x" || r.s === S.sub) && !S.used.has(r.key));
     if (k >= 0) { q = { ...S.rv[k], rv: true }; S.rv.splice(k, 1); }
   }
-  if (!q && S.ixAt.includes(S.i)) q = pickIx(subjectAt(S), S.d, { used: S.used, seenAt }, S.fmts);
-  if (!q) q = pickQuestion(subjectAt(S), S.d, { used: S.used, seenAt });
+  const fun = S.map ? FUN_RATE_MAP : FUN_RATE;
+  if (!q && S.ixAt.includes(S.i)) q = pickIx(subjectAt(S), S.d, { used: S.used, seenAt, fun }, S.fmts);
+  if (!q) q = pickQuestion(subjectAt(S), S.d, { used: S.used, seenAt, fun });
   S.used.add(q.key);
   if (q.f && q.f !== "mc") S.fmts.push(q.f);
-  S.q = q; S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx();
+  S.q = q; S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx(); S.hq = false; S.hid = new Set();
   return q;
 }
 
@@ -104,7 +112,7 @@ export function recordDone(S: Stage, p: Player, first: boolean) {
 /** 맞히면 10점, 틀릴 때마다 −3점 */
 export const gainFor = (w: number) => Math.max(0, 10 - 3 * w);
 
-export interface Result { sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[] }
+export interface Result { sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[]; tk?: boolean }
 
 export function finishStage(S: Stage, p: Player): Result {
   rollDay(p);
@@ -138,15 +146,15 @@ export function finishStage(S: Stage, p: Player): Result {
   }
   const got = sc + bonus;
   p.xp += got; p.pt += got; p.wx += got; p.ts = Date.now();
-  // 이벤트: 90점 이상 · 100점 · 레벨 업 · 지역 클리어 → 미니게임 티켓
+  // 이벤트: 100점 · 레벨 업 · 지역 클리어 → 미니게임 티켓(하루 1장까지)
   const ev: string[] = [];
-  if (sc === 100) ev.push("💯 100점"); else if (sc >= 90) ev.push("⭐ 90점 이상");
+  if (sc === 100) ev.push("💯 100점");
   if (levelUp) { ev.push("⬆️ 레벨 업"); giveSticker(p, "xl"); }
   if (S.map && mapPass && S.boss) ev.push("🗺️ 지역 클리어");
-  if (ev.length) p.tk = Math.min(99, N(p.tk) + 1);
+  const tkGot = ev.length > 0 && eventTicket(p);
   lines.push(...goalStep(p));
   const msg = sc === 100 ? "우와! 100점이야! 너는 최고의 탐험가야!" : sc >= 90 ? "정말 대단해! 거의 다 맞혔어!" : sc >= 70 ? "아주 잘했어! 멋진 탐험가야!" : sc >= 50 ? "잘했어! 조금만 더 하면 별이 더 생겨!" : "끝까지 해낸 네가 정말 멋져! 우리 같이 또 해 보자!";
-  return { sc, stars, bonus, got, lines, win: sc >= 70, levelUp, mapPass, msg, ev };
+  return { sc, stars, bonus, got, lines, win: sc >= 70, levelUp, mapPass, msg, ev, tk: tkGot };
 }
 
 export const STAGE_SIZE = STAGE_LEN;
