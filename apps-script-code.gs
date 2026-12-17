@@ -11,6 +11,8 @@
  * API
  *   GET  ?c=학급코드             → { players: { id: 플레이어문서, ... } }  (코드가 틀리면 { error: "code" })
  *   POST {"c":학급코드,"id":..,"d":{...}}  (text/plain) → 내 기록 저장
+ *   GET  ?c=학급코드&pin=비밀번호  → { pin: true/false }  선생님 화면 열기(스크립트 속성 TEACHER_PIN)
+ *        10분에 5번 넘게 틀리면 잠깐 막아요 → { pin: false, wait: true }
  *   POST {"c":학급코드,"id":..,"del":1}       (text/plain) → 캐릭터 지우기
  *        지운 id는 60일 동안 기억해서, 다른 기기에 남은 옛 기록이 다시 저장되지 않게 막아요.
  *        (같은 이름으로 새로 시작하면 다시 만들어져요)
@@ -76,7 +78,7 @@ function clean_(d) {
     day: String(d.day || '').slice(0, 10), th: d.th ? 1 : 0, tm: d.tm ? 1 : 0, tj: d.tj ? 1 : 0,
     ts: num_(d.ts, 0, 1e13), wk: String(d.wk || '').slice(0, 10), wx: num_(d.wx, 0, 1e9),
     fq: fq, tk: num_(d.tk, 0, 99), stk: strArr_(d.stk, 4, 100).filter(function (x) { return /^[a-z][a-z0-9]{1,3}$/.test(x); }), att: att,
-    dg: num_(d.dg, 0, 99), gk: d.gk ? 1 : 0
+    dg: num_(d.dg, 0, 99), gk: d.gk ? 1 : 0, rz: num_(d.rz, 0, 1e13)
   };
 }
 
@@ -90,9 +92,22 @@ function tomb_() {
 }
 function saveTomb_(t) { PropertiesService.getScriptProperties().setProperty('DELETED', JSON.stringify(t)); }
 
+/** 선생님 비밀번호 확인 */
+function checkPin_(pin) {
+  var want = String(PropertiesService.getScriptProperties().getProperty('TEACHER_PIN') || '').trim();
+  if (!want) return { pin: false, unset: true };
+  var cache = CacheService.getScriptCache();
+  var fails = Number(cache.get('pinfail') || 0);
+  if (fails >= 5) return { pin: false, wait: true };
+  if (String(pin).trim() === want) return { pin: true };
+  cache.put('pinfail', String(fails + 1), 600);
+  return { pin: false };
+}
+
 function doGet(e) {
   var c = String((e && e.parameter && e.parameter.c) || '').trim();
   if (c !== classCode_()) return json_({ error: 'code' });
+  if (e.parameter.pin !== undefined) return json_(checkPin_(e.parameter.pin));
   var sh = sheet_();
   var last = sh.getLastRow();
   var players = {};
@@ -146,8 +161,13 @@ function doPost(e) {
     }
     if (rowNo > 0) {
       try { old = JSON.parse(sh.getRange(rowNo, HEAD.length).getValue()); } catch (err) { old = null; }
-      // 확실히 더 오래된 기록(시각도 이전이고 완료 단계도 적음)이 오면 덮어쓰지 않아요
-      if (old && num_(old.ts, 0, 1e13) > d.ts && num_(old.done, 0, 1e7) > d.done) return json_({ ok: false, stale: true });
+      if (old) {
+        var oRz = num_(old.rz, 0, 1e13), oDone = num_(old.done, 0, 1e7), oXp = num_(old.xp, 0, 1e9);
+        // 초기화하기 전의 옛 기록은 받지 않아요
+        if (oRz > d.rz) return json_({ ok: false, stale: true });
+        // 진행이 더 적은 기록(새 기기에서 처음 만든 빈 기록 등)은 초기화가 아니면 덮어쓰지 않아요
+        if (d.rz <= oRz && (oDone > d.done || (oDone === d.done && oXp > d.xp && num_(old.ts, 0, 1e13) > d.ts))) return json_({ ok: false, stale: true });
+      }
     }
     var correct = d.hc + d.mc + d.q.e[0] + d.q.s[0] + d.q.a[0];
     var data = JSON.stringify(d);
