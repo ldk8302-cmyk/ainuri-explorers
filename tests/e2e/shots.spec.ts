@@ -68,8 +68,20 @@ test("다크 모드·학급 코드 화면", async ({ browser }, info) => {
   const p = await ctx.newPage();
   await p.goto(LOCAL);
   await enter(p, "서윤", "f");
+  // 휴대폰이 다크 모드여도 밝은 화면 그대로예요(글자는 진하게)
+  const lum = (c: string) => { const m = c.match(/\d+(\.\d+)?/g)!.map(Number); return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255; };
+  const look = await p.evaluate(() => {
+    const cs = (sel: string) => getComputedStyle(document.querySelector(sel)!);
+    return { scheme: cs(":root").colorScheme, card: cs(".card").backgroundColor, text: cs(".card h2").color, input: "" };
+  });
+  expect(look.scheme).toContain("only");
+  expect(lum(look.card)).toBeGreaterThan(0.85);
+  expect(lum(look.text)).toBeLessThan(0.45);
   await shot(p, "w390-70-다크-홈", true);
   await p.locator("[data-act=start][data-arg=a]").click();
+  const q = await p.evaluate(() => ({ card: getComputedStyle(document.querySelector(".card.play")!).backgroundColor, text: getComputedStyle(document.querySelector(".qtext")!).color }));
+  expect(lum(q.card)).toBeGreaterThan(0.85);
+  expect(lum(q.text)).toBeLessThan(0.45);
   await shot(p, "w390-71-다크-문제");
   await ctx.close();
   const c2 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
