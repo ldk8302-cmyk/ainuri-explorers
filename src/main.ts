@@ -1,20 +1,23 @@
 import "@fontsource/jua/400.css";
+import { FUN } from "./quiz/fun";
 import "./style.css";
-import { REFRESH_MS } from "./config";
+import { REFRESH_MS, STUDY_MAX_MIN } from "./config";
 import { cleanName, errText, N, pid } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
-import { REG, MAP_TOTAL, type StageSub } from "./data/regions";
+import { MAP_TOTAL, type StageSub } from "./data/regions";
 import { st, get, loadLocal, LS, players, saveLocal, serverMode } from "./store";
 import { loadAll, saveMe } from "./api";
 import { blank, rollDay } from "./game/player";
 import { setFriendNames } from "./quiz/math";
 import { av } from "./art/avatar";
-import { stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal } from "./ui/views";
+import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
+import { BREAK_TALK, WARN_TALK } from "./game/teacher";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal } from "./ui/views";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
-import { delDrawing, stampToday, streakOf } from "./game/extras";
+import { delDrawing, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
 import { hush, say, setOnTalk, setSpeed } from "./core/speech";
@@ -46,7 +49,7 @@ function render() {
         if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
       }
       const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView()
-        : ui.view === "book" ? bookView() : ui.view === "games" ? gamesMenu(N(me.tk)) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 놀이터로</button></p>` : homeView();
+        : ui.view === "book" ? bookView() : ui.view === "games" ? gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id)) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 놀이터로</button></p>` : homeView();
       html = header() + tabs() + `<main class="view v-${ui.view}">${body}</main>`;
     }
     app().innerHTML = emojify(html);
@@ -56,6 +59,18 @@ function render() {
   } catch (e) {
     app().innerHTML = `<div class="card center"><p>앗, 화면을 그리다 문제가 생겼어요.</p><div class="err">⚠ ${errText(e)}</div><button class="pri wide" data-act="tab" data-arg="home">처음으로</button></div>`;
   }
+}
+
+/** 친구 캐릭터 보기 창 */
+function showFriend(id: string) {
+  const f = st.P[id];
+  if (!f || !f.n) return;
+  document.getElementById("friendm")?.remove();
+  const m = document.createElement("div");
+  m.id = "friendm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", f.n + " 캐릭터");
+  m.innerHTML = emojify(friendModal(f));
+  document.body.appendChild(m);
+  sfx("sparkle");
 }
 
 /** 출석 도장 창(화면 전체 위에) */
@@ -108,8 +123,8 @@ function wear(id: string) {
 
 function adventure() {
   const p = get(st.me!), pg = N(p.pg);
-  if (pg >= MAP_TOTAL) return play.start("x", false);
-  play.start(REG[Math.min(REG.length - 1, Math.floor(pg / 4))].sub, true);
+  // 탐험 지도는 어느 지역이든 다섯 과목을 섞은 종합 퀴즈예요
+  play.start("x", pg < MAP_TOTAL);
 }
 
 const ACT: Record<string, (arg: string) => void> = {
@@ -123,8 +138,11 @@ const ACT: Record<string, (arg: string) => void> = {
   enter: () => { enter().catch((e) => { st.msg = "입장 중 문제가 생겼어요: " + errText(e); render(); }); },
   notMe: () => { st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
   tab: (v) => { ui.view = v; st.msg = ""; ui.pv = null; render(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
-  start: (s) => play.start(s as StageSub, false),
-  adventure,
+  start: (s) => { if (studyGate()) play.start(s as StageSub, false); },
+  adventure: () => { if (studyGate()) adventure(); },
+  hint: () => play.hint(),
+  sayOpt: (i) => play.sayOpt(Number(i)),
+  sayAll: () => play.sayAll(),
   cat: (i) => { ui.cat = Number(i) || 0; ui.pv = null; ui.pvs = null; st.msg = ""; render(); },
   preview: (id) => { ui.pv = ui.pv === id ? null : id; ui.pvs = null; st.msg = ""; render(); },
   previewSet: (id) => { ui.pvs = ui.pvs === id ? null : id; ui.pv = null; st.msg = ""; render(); },
@@ -148,11 +166,14 @@ const ACT: Record<string, (arg: string) => void> = {
   book: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "book"; hush(); render(); window.scrollTo(0, 0); },
   gstart: (k) => {
     if (!st.me || !GAMES.some((g) => g[0] === k)) return;
+    if (!studyGate()) return;
     const p = get(st.me);
     if (k !== "draw") {
-      if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 문제를 90점 이상 맞히면 받을 수 있어요"; return render(); }
-      p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe();
+      if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 오늘의 목표(3단계)를 하면 받을 수 있어요"; return render(); }
     }
+    // 놀이 기회(한 번에 2번, 30분마다 1번씩 다시 채워져요)
+    if (!usePlay(p.id)) { st.msg = `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
+    if (k !== "draw") { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
     st.msg = "";
     startGame(k as GameKind);
     window.scrollTo(0, 0);
@@ -166,8 +187,11 @@ const ACT: Record<string, (arg: string) => void> = {
     makeCert(p).then((u) => { if (st.hold) app().innerHTML = emojify(certView(u, p.n)); say("축하해요! 탐험가 인증서예요!"); }).catch(() => { app().innerHTML = certView("", p.n); });
   },
   delArt: (i) => { if (st.me && confirm("이 그림을 지울까요?")) { delDrawing(st.me, Number(i)); render(); } },
+  friend: (id: string) => showFriend(id),
+  friendX: () => { document.getElementById("friendm")?.remove(); },
   stampOk: () => { ui.stamp = null; document.getElementById("stampm")?.remove(); },
   restOk: () => { document.getElementById("rest")?.remove(); },
+  brkOk: () => { if (breakLeft() <= 0) { document.getElementById("brk")?.remove(); render(); } },
   poke: () => { if (st.me) poke(get(st.me)); },
   bgm: () => { toggleBgm(); render(); },
   sfxT: () => { toggleSfx(); render(); },
@@ -175,7 +199,7 @@ const ACT: Record<string, (arg: string) => void> = {
   vtest: () => say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!")
 };
 /** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
-const QUIET = new Set(["pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay"]);
+const QUIET = new Set(["pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll"]);
 function exitGameQuiet() { setGameExit(() => {}); exitGame(); setGameExit(goHomeFromGame); }
 function goHomeFromGame() { st.hold = false; ui.view = "home"; render(); }
 
@@ -214,15 +238,71 @@ setGameExit(goHomeFromGame);
 installDrag((a, b) => play.ixDrop(a, b));
 installPad(() => play.ixState(), () => play.ix("tr:up"));
 
-// 화면 시간 알림: 20분마다 “눈 쉬어요”
+// 화면 시간 알림: 20분마다 “눈 쉬어요” + 하루 공부 한도(60분 → 30분 쉬기)
 const REST_MS = 20 * 60 * 1000;
 let active = 0, lastTick = Date.now();
-setInterval(() => {
+setInterval(studyTick, 5000);
+function studyTick() {
   const now = Date.now();
-  if (!document.hidden && st.me) active += Math.min(now - lastTick, 6000);
+  const dt = Math.min(now - lastTick, 6000);
   lastTick = now;
-  if (active >= REST_MS) { active = 0; showRest(); }
-}, 5000);
+  if (!document.hidden && st.me) {
+    active += dt;
+    if (addStudy(dt, now) === "warn") teacherToast(WARN_TALK);
+  }
+  const m = studyState(now).mode;
+  // 문제를 푸는 중이면 이번 단계는 끝까지 하고, 끝나면 쉬어요
+  if (m === "due" && !st.playing && !gameState()) { startBreak(now); showBreak(); return; }
+  if (m === "break") { if (!document.getElementById("brk") && !st.playing && !gameState()) showBreak(); return; }
+  if (active >= REST_MS && !document.getElementById("brk")) { active = 0; showRest(); }
+}
+/** 새 공부·놀이를 시작해도 되는지 확인(쉬는 시간이면 쉬는 화면) */
+function studyGate() {
+  const m = studyState().mode;
+  if (m === "ok" || m === "warn") return true;
+  if (m === "due") startBreak();
+  showBreak();
+  return false;
+}
+/** 선생님 알림 말풍선(잠깐 보였다 사라져요) */
+function teacherToast(text: string) {
+  document.getElementById("ttoast")?.remove();
+  const d = document.createElement("div");
+  d.id = "ttoast"; d.className = "ttoast"; d.setAttribute("role", "status");
+  d.innerHTML = emojify(`<span class="tav">${teaAv(0, 44)}</span><span>${text}</span>`);
+  document.body.appendChild(d);
+  if (!st.playing) say(play.plain(text));
+  setTimeout(() => d.remove(), 9000);
+}
+const mmss = (ms: number) => { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60); return `${m}:${String(t % 60).padStart(2, "0")}`; };
+/** 쉬는 시간 화면: 시간이 다 될 때까지 닫을 수 없어요 */
+function showBreak() {
+  if (document.getElementById("brk")) return;
+  document.getElementById("rest")?.remove();
+  const left = breakLeft();
+  if (left <= 0) return;
+  const d = document.createElement("div");
+  d.id = "brk"; d.className = "modal rest brk"; d.setAttribute("role", "dialog");
+  d.innerHTML = emojify(`<div class="mbox">
+    <div class="brkt">${[0, 1].map((t) => `<div class="btea"><span class="tav">${teaAv(t, 72)}</span><div class="tbub">${BREAK_TALK[t]}</div></div>`).join("")}</div>
+    <h2>🌙 지금은 쉬는 시간이에요</h2>
+    <p>${STUDY_MAX_MIN}분 동안 정말 열심히 했어요! 👏<br>쉬는 시간이 끝나면 다시 만나요.</p>
+    <div class="brkclock" aria-live="polite">⏳ <b id="brkLeft">${mmss(left)}</b> 남았어요</div>
+    <ol class="stretch"><li>💧 물 한 잔 마시기</li><li>🤸 몸 쭉쭉 늘리기</li><li>🌳 창밖 멀리 보기</li><li>📚 책 읽거나 그림 그리기</li></ol>
+    <button class="pri big wide" data-act="brkOk" disabled id="brkBtn">😴 쉬는 중이에요</button></div>`);
+  document.body.appendChild(d);
+  hush();
+  say("한 시간 동안 열심히 했어요! 이제 쉬는 시간이에요. 물도 마시고 몸도 움직여 봐요!");
+  const iv = setInterval(() => {
+    const b = document.getElementById("brkBtn"), t = document.getElementById("brkLeft");
+    if (!b) return clearInterval(iv);
+    const l = breakLeft();
+    if (l > 0) { if (t) t.textContent = mmss(l); return; }
+    clearInterval(iv);
+    if (t) t.textContent = "0:00";
+    b.removeAttribute("disabled"); b.innerHTML = "다 쉬었어요! 다시 시작 ▶";
+  }, 1000);
+}
 function showRest(sec = 20) {
   if (document.getElementById("rest")) return;
   const d = document.createElement("div");
@@ -252,6 +332,7 @@ setOnTalk(duck);
 setSpeed(Number(LS.get("kk-vs") ?? 1));
 loadLocal();
 render();
+if (studyState().mode === "break") showBreak();
 if (serverMode() && st.code) loadAll().then(() => render());
 setInterval(() => {
   if (st.playing || !serverMode() || !st.code) return;
@@ -262,14 +343,25 @@ setInterval(() => {
 
 // 테스트·디버그용
 (window as any).__kk = {
-  st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), games: { startGame, gameState }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
+  st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame, gameState }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 특정 유형의 문제를 화면에 띄워요(디자인 확인용) */
   demo(s: Subj, d: number, t: string) {
     const S = play.currentStage();
     if (!S) return false;
     play.cancelAdvance();
-    for (let i = 0; i < 3000; i++) { const raw = GEN[s](d); if (raw.t === t) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx(); play.draw(); return true; } }
+    for (let i = 0; i < 3000; i++) { const raw = GEN[s](d); if (raw.t === t) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set(); S.ix = newIx(); play.draw(); return true; } }
     return false;
+  },
+  /** 친구·캐릭터 문제 띄우기: t = 유형(예: "k:dname") */
+  demoFun(s: Subj, d: number, t: string) {
+    const S = play.currentStage();
+    if (!S) return false;
+    play.cancelAdvance();
+    const row = FUN[s].find((r) => r.t === t);
+    const raw = row && row.g(d);
+    if (!raw) return false;
+    S.q = finish(s, { ...raw, t }); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set(); S.ix = newIx(); play.draw();
+    return true;
   },
   /** 학습지형 문제 띄우기: t = 유형(예: "h:pw") 또는 형식(예: "match") */
   demoIx(s: Subj, d: number, t: string) {
@@ -278,7 +370,7 @@ setInterval(() => {
     play.cancelAdvance();
     for (let i = 0; i < 500; i++) {
       const raw = genIx(s, d);
-      if (raw && (raw.t === t || raw.f === t)) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx(); play.draw(); return true; }
+      if (raw && (raw.t === t || raw.f === t)) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set(); S.ix = newIx(); play.draw(); return true; }
     }
     return false;
   },
