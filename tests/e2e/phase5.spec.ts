@@ -97,9 +97,9 @@ test.describe("5단계: 공룡 박사 · 탈것 박사", () => {
     test(`${g === "dino" ? "공룡" : "탈것"} 박사: 6문제 맞히면 스티커와 포인트`, async ({ page: p }, ti) => {
       await p.goto(LOCAL);
       await enter(p, g === "dino" ? "공룡박사" : "탈것박사");
-      await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 3; });
+      await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 3; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
       await p.locator("[data-act=games]").first().click();
-      await expect(p.locator(".gbtn")).toHaveCount(8);
+      await expect(p.locator(".gbtn")).toHaveCount(11);
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
       await expect(p.locator(`.g-${g} .gpicbox`)).toBeVisible();
       await noHorizontalOverflow(p);
@@ -174,7 +174,7 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
   test("놀이 기회를 다 쓰면 잠기고, 시간이 지나면 다시 채워져요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "조절왕");
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 5; });
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 5; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
     await expect(p.locator(".tbtns [data-act=games] .tkc")).toHaveText(/·\s*2\s*$/);
     for (const g of ["dino", "draw"]) {
       await p.locator("[data-act=games]").first().click();
@@ -188,7 +188,7 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
     await expect(p.locator(".tbtns [data-act=games] .tkc")).toHaveText(/·\s*0\s*$/);
     await p.locator("[data-act=games]").first().click();
     await expect(p.locator(".restnote")).toContainText("분 뒤");
-    await expect(p.locator(".gbtn.off")).toHaveCount(8);
+    await expect(p.locator(".gbtn.off")).toHaveCount(11);
     if (ti.project.name === "w390") await shot(p, "5-놀이기회-다씀", true);
     await p.locator("[data-act=gstart][data-arg=car]").click({ force: true });
     await expect(p.locator(".note", { hasText: "놀이 기회를 다 썼어요" })).toBeVisible();

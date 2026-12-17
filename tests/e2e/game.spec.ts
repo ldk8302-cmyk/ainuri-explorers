@@ -49,7 +49,6 @@ test.describe("과목별 10단계 연속 플레이", () => {
     await expect(p.locator(".score.red")).toContainText("100", { timeout: 4000 });
     await expect(p.locator(".stars .on")).toHaveCount(3);
     await expect(p.locator(".pts")).toContainText("+");
-    await expect(p.locator(".bonus")).toContainText("향경 선생님 미션");
   });
 });
 
@@ -140,7 +139,7 @@ test.describe("입장·꾸미기", () => {
   test("상점: 미리보기 → 사기 → 착용/해제, 옷 색깔, 가로 넘침 없음·좌우 여백 같음", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "멋쟁이", "f");
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 5000; });
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 5000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
     await p.locator("[data-act=tab][data-arg=shop]").click();
     const cats = await p.locator("[data-act=cat]").count();
     expect(cats).toBe(9); // 8가지 분류 + 세트

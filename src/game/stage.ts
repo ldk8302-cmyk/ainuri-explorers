@@ -3,10 +3,11 @@ import { PT_RATE, SEEN_LIMIT, STAGE_LEN } from "../config";
 import { HINTS_PER_STAGE } from "./teacher";
 import { FUN_RATE, FUN_RATE_MAP, pickIx, pickQuestion, pickTheme, SUBJ_ORDER, THEME_RATE_MAP } from "../quiz";
 import type { Q, Subj } from "../quiz/types";
-import { REG, regionAt, type StageSub } from "../data/regions";
+import { REG, GROUP_BY, TEACHERS, regionAt, type StageSub } from "../data/regions";
 import { rp } from "../core/util";
 import { rollDay, type Player } from "./player";
-import { eventTicket, giveSticker, goalStep } from "./extras";
+import { eventTicket, giftItem, giveSticker, goalStep } from "./extras";
+import { missionReward, todayMission, type MissionCtx } from "./missions";
 
 /** 학습지형 문제 진행 상태 */
 export interface IxState {
@@ -49,6 +50,7 @@ export interface Stage {
   hid: Set<number>;   // 힌트로 지운 보기
   tmsg: string;       // 선생님 말풍선
   th: string[];       // 이 지역의 테마(탐험 지도)
+  grp?: string;       // 주제 연습(과목별 연습의 주제 묶음)
 }
 
 /** 1~9번 중 3~4자리를 골라 학습지형 문제를 내요 */
@@ -59,14 +61,15 @@ export function pickIxSlots(): number[] {
   return all.slice(0, n).sort((a, b) => a - b);
 }
 
-export function startStage(p: Player, sub: StageSub, map: boolean): Stage {
+export function startStage(p: Player, sub: StageSub, map: boolean, grp?: string): Stage {
   const L = sub === "h" ? p.hL : sub === "m" ? p.mL : Math.round((N(p.hL) + N(p.mL)) / 2);
   return {
     sub, map, boss: map && p.pg % 4 === 3, i: 0, pts: 0, d: Math.min(5, Math.max(1, N(L) || 1)),
     st: 0, wr: 0, used: new Set(), q: null, w: 0, bad: new Set(), ok: -1, lock: false, lockAt: 0, fb: "", er: "", first: 0,
     ix: newIx(), ixAt: pickIxSlots(), fmts: [], rv: [], wrongs: [],
     hints: HINTS_PER_STAGE, hu: 0, hq: false, hid: new Set(), tmsg: "",
-    th: map ? [...(REG[regionAt(N(p.pg))]?.th || [])] : []
+    th: grp && GROUP_BY[grp] ? [...GROUP_BY[grp].th] : map ? [...(REG[regionAt(N(p.pg))]?.th || [])] : [],
+    ...(grp && GROUP_BY[grp] ? { grp } : {})
   };
 }
 
@@ -82,7 +85,9 @@ export function nextQuestion(S: Stage, p: Player): Q {
     if (k >= 0) { q = { ...S.rv[k], rv: true }; S.rv.splice(k, 1); }
   }
   const fun = S.map ? FUN_RATE_MAP : FUN_RATE;
-  if (!q && S.ixAt.includes(S.i)) q = pickIx(subjectAt(S), S.d, { used: S.used, seenAt, fun }, S.fmts);
+  // 주제 연습: 매 문제가 그 주제 묶음에서 나와요
+  if (!q && S.grp) q = pickTheme(S.th[(S.i + S.d) % S.th.length], S.d, { used: S.used, seenAt });
+  if (!q && !S.grp && S.ixAt.includes(S.i)) q = pickIx(subjectAt(S), S.d, { used: S.used, seenAt, fun }, S.fmts);
   // 탐험 지도: 앞 5문제로 다섯 과목을 한 번씩, 뒤 5문제는 이 지역 테마 문제가 자주 나와요
   if (!q && S.th.length && S.i >= 5 && Math.random() < THEME_RATE_MAP) q = pickTheme(rp(S.th), S.d, { used: S.used, seenAt });
   if (!q) q = pickQuestion(subjectAt(S), S.d, { used: S.used, seenAt, fun });
@@ -126,11 +131,6 @@ export function finishStage(S: Stage, p: Player): Result {
   const lines: string[] = [];
   let bonus = 0;
   p.stars += stars; p.done++;
-  if (sc >= 50) {
-    if ((S.sub === "h" || S.sub === "x") && !p.th) { p.th = 1; bonus += 20; lines.push("👩‍🏫 소미 선생님 미션 성공! +20P"); }
-    if ((S.sub === "m" || S.sub === "x") && !p.tm) { p.tm = 1; bonus += 20; lines.push("👩‍🏫 향경 선생님 미션 성공! +20P"); }
-    if (p.th && p.tm && !p.tj) { p.tj = 1; bonus += 20; lines.push("💞 두 선생님 공동 미션 성공! +20P"); }
-  }
   let mapPass: boolean | null = null;
   if (S.map) {
     const need = S.boss ? 70 : 50;
@@ -141,13 +141,21 @@ export function finishStage(S: Stage, p: Player): Result {
       else lines.push("🗺️ 다음 길이 열렸어요!");
     } else lines.push(S.boss ? `보스까지 ${need - sc}점만 더! 다시 도전해 볼까?` : `${need - sc}점만 더 모으면 다음 길이 열려요!`);
   }
+  // 오늘의 선생님 미션: 성과(점수)에 따라 티켓·스티커·힌트, 둘 다 하면 꾸미기 선물
+  const mc: MissionCtx = { sub: S.sub, grp: S.grp, map: S.map, mapPass, sc, hu: S.hu, first: S.first };
+  (["th", "tm"] as const).forEach((k, t) => {
+    if (p[k] || !todayMission(t).ok(mc)) return;
+    p[k] = 1;
+    lines.push(`👩‍🏫 ${TEACHERS[t].n} 미션 성공! ${missionReward(p, sc)}`);
+  });
+  if (p.th && p.tm && !p.tj) { p.tj = 1; lines.push(`💞 두 선생님 공동 미션 성공! ${giftItem(p)}`); }
   // 꼼꼼 보상: 찍지 않고 잘 생각해서 한 번에 맞힌 문제가 많으면
   if (S.first >= 8) { bonus += 10; lines.push(`🧐 꼼꼼 탐험가! 한 번에 ${S.first}문제나 맞혔어요 +10P`); }
   // 노력 보상: 점수가 낮아도 끝까지 한 친구에게
   if (sc < 70) { bonus += 5; lines.push("💪 끝까지 해낸 노력 보너스 +5P"); }
   let levelUp = false;
   if (sc >= 80) {
-    const ks: ("hL" | "mL")[] = S.sub === "h" ? ["hL"] : S.sub === "m" ? ["mL"] : S.sub === "x" ? ["hL", "mL"] : [];
+    const ks: ("hL" | "mL")[] = S.grp ? [] : S.sub === "h" ? ["hL"] : S.sub === "m" ? ["mL"] : S.sub === "x" ? ["hL", "mL"] : [];
     ks.forEach((k) => { if (N(p[k]) < 5) { p[k] = N(p[k]) + 1; levelUp = true; } });
     if (levelUp) lines.push("⬆️ 레벨이 올랐어요!");
   }

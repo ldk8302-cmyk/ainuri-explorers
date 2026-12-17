@@ -142,7 +142,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await p.locator("[data-act=stampOk]").click();
     await expect(p.locator(".aday.today.on")).toHaveCount(1);
     if (ti.project.name === "w390") await shot(p, "4-홈", true);
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 1; }); // 목표를 달성했다고 치고
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 1; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); }); // 목표를 달성했다고 치고
     await p.locator(".tbtns [data-act=games]").click();
     await expect(p.locator(".gmenu")).toContainText("티켓 1장");
     if (ti.project.name === "w390") await shot(p, "4-놀이상자", true);
@@ -170,7 +170,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     // 티켓을 다 쓰면 놀이 버튼이 잠겨요(그림 그리기는 무료)
     await p.locator(".tabs [data-act=tab][data-arg=home]").click();
     await p.locator(".tbtns [data-act=games]").click();
-    await expect(p.locator(".gbtn.off")).toHaveCount(7); // 8가지 중 그림 그리기만 무료
+    await expect(p.locator(".gbtn.off")).toHaveCount(10); // 11가지 중 그림 그리기만 무료
     await p.locator("[data-act=gstart][data-arg=spot]").click({ force: true }); // 잠긴 버튼(aria-disabled)을 눌러도
     await expect(p.locator(".note", { hasText: "티켓이 필요해요" })).toBeVisible();
   });
@@ -178,7 +178,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
   test("다른 그림·숨은 그림·점 잇기·풍선·그림 그리기 모두 끝까지 할 수 있어요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "놀이왕");
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 10; });
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 10; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
     const open = async (g: string) => {
       // 놀이 기회(한 번에 2번)는 따로 시험해요: 여기서는 매번 채워 둬요
       await p.evaluate(() => { const k = (window as any).__kk; localStorage.removeItem("kk-play-" + k.st.me); });
@@ -290,7 +290,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await p.goto(LOCAL);
     await enter(p, "산타");
     await expect(p.locator(".today .seasonbar")).toContainText("크리스마스");
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 3000; k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 3000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
     await p.locator("[data-act=tab][data-arg=shop]").click();
     await p.locator("[data-act=cat][data-arg=\"3\"]").click();
     await expect(p.locator(".item.season")).toHaveCount(2);

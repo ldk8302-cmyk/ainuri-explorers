@@ -9,7 +9,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
   test("탐험 지도: 첫 섬은 새 이름 6곳, 24단계를 끝낸 친구는 두 번째 섬으로 이어가요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "지도왕");
-    await expect(p.locator(".chp")).toHaveCount(3);
+    await expect(p.locator(".chp")).toHaveCount(4);
     await expect(p.locator(".chname")).toContainText("새싹 섬");
     await expect(p.locator(".map .reg")).toHaveCount(6);
     const names = await p.locator(".map .reg b").allTextContents();
@@ -17,7 +17,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await expect(p.locator(".map")).not.toContainText("한글 숲");
     await expect(p.locator("[data-act=adventure]")).toContainText("무지개 마을 모험 가기");
     await expect(p.locator(".advsub")).toContainText("색과 모양");
-    await expect(p.locator(".card", { hasText: "탐험 지도" }).locator("h2 small")).toHaveText("0/72");
+    await expect(p.locator(".card", { hasText: "탐험 지도" }).locator("h2 small")).toHaveText("0/96");
     if (ti.project.name === "w390") { await p.locator(".card", { hasText: "탐험 지도" }).scrollIntoViewIfNeeded(); await shot(p, "1-지도-새싹섬"); }
     // 예전에 24단계를 모두 끝낸 친구
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 24; k.render(); });
@@ -132,7 +132,8 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await p.locator("[data-act=instX]").click();
     await expect(p.locator("#instm")).toHaveCount(0);
     await enter(p, "설치왕");
-    await expect(p.locator(".acctrow [data-act=install]")).toBeVisible();
+    await expect(p.locator(".sndbar [data-act=install]")).toContainText("앱 설치"); // 음악·소리 버튼 바로 아래
+    await expect(p.locator(".acctrow [data-act=install]")).toHaveCount(0);
     // 앱 정보
     const man = await p.evaluate(async () => { const l = document.querySelector("link[rel=manifest]") as HTMLLinkElement; const r = await fetch(l.href); return r.json(); });
     expect(man.name).toBe("아이누리 탐험대");

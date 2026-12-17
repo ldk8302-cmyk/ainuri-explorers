@@ -3,15 +3,18 @@ import { av } from "../art/avatar";
 import { ico } from "../art/icons";
 import { BASE, CATS, IT, ITEMS, PAL, SET_TAB, SETS, TIER_NAME, tierOf, wornSets, inShop, seasonOf, SEASON_INFO, type Look } from "../data/items";
 import { pet, scene } from "../art/extras";
-import { REG, MAP_TOTAL, SUBJ_INFO, TEACHERS, CHAPTERS, regionAt } from "../data/regions";
+import { REG, MAP_TOTAL, SUBJ_INFO, TEACHERS, CHAPTERS, GROUPS, regionAt } from "../data/regions";
 import { THEMES } from "../quiz/themes";
-import { installBtn } from "./install";
+import { installBtn, installSnd } from "./install";
+import { GAMES } from "./games";
+import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED } from "../game/unlock";
+import { todayMission, REWARD_GUIDE } from "../game/missions";
 import { st, get, players, serverMode } from "../store";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { soundPref } from "../core/sound";
 import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList } from "../core/speech";
-import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, type Stamp } from "../game/extras";
+import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, stampSlots, STAMP_GIFTS, type Stamp } from "../game/extras";
 import { STK, STK_BY, STK_GROUP } from "../data/stickers";
 import { FMTS } from "../game/player";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
@@ -22,7 +25,7 @@ import { teacherOpen, hasLocalPin } from "../game/teacherLock";
 import { BREAK_MIN, STUDY_MAX_MIN } from "../config";
 import type { Fmt } from "../quiz/types";
 
-export const ui = { view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null };
+export const ui = { mapCh: -1, view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null };
 
 /** 선생님 NPC: 소미 선생님(민트·단발), 향경 선생님(라벤더·웨이브) */
 export const TEA_LOOK: Look[] = [
@@ -78,18 +81,20 @@ export function homeView() {
   const pg = N(p.pg), all = pg >= MAP_TOTAL, r = regionAt(pg), boss = !all && pg % 4 === 3;
   const mission = TEACHERS.map((t, i) => {
     const ok = ms[t.key];
-    return `<div class="npc ${ok ? "ok" : ""}"><div class="npcav">${av(TEA_LOOK[i], { size: 64, slim: true, vb: "8 -2 84 84" })}</div><div class="bubble"><b>${t.n}</b><span>${t.mission} <em>+20P</em></span></div><span class="check">${ok ? "✅" : "⬜"}</span></div>`;
+    const m = todayMission(i);
+    return `<div class="npc ${ok ? "ok" : ""}"><div class="npcav">${av(TEA_LOOK[i], { size: 64, slim: true, vb: "8 -2 84 84" })}</div><div class="bubble"><b>${t.n}</b><span class="mtext">${m.text}</span><small class="mwhy">${m.why}</small></div>${ok ? '<span class="check">✅</span>' : `<button class="mgo" data-act="mgo" data-arg="${i}">바로<br>하기</button>`}</div>`;
   }).join("");
-  const ch = all ? CHAPTERS.length - 1 : REG[r].ch;
+  const curCh = all ? CHAPTERS.length - 1 : REG[r].ch;
+  const ch = ui.mapCh >= 0 && ui.mapCh < CHAPTERS.length ? ui.mapCh : curCh;
   const region = REG.map((g, i) => ({ g, i })).filter(({ g }) => g.ch === ch).map(({ g, i }) => {
     const done = Math.min(4, Math.max(0, pg - i * 4)), lock = i > r && !all, cur = i === r && !all;
     const dots = [0, 1, 2, 3].map((k) => `<i class="${k < done ? "d" : ""} ${k === 3 ? "b" : ""}"></i>`).join("");
-    const icon = lock ? ico("lock", 44) : g.icon.length > 3 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 44) : `<span class="rie">${g.icon}</span>`;
-    return `<div class="reg ${cur ? "cur" : ""} ${lock ? "lock" : ""}" style="--rc:${g.color}">${cur ? '<span class="here">지금 여기!</span>' : ""}<div class="ri">${icon}</div><b>${g.name}</b><div class="rdots">${dots}</div></div>`;
+    const icon = g.icon.length > 3 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 44) : `<span class="rie">${g.icon}</span>`;
+    return `<div class="reg ${cur ? "cur" : ""} ${lock ? "lock" : ""} ${done >= 4 ? "clr" : ""}" style="--rc:${g.color}" data-act="reg" data-arg="${i}" role="button" aria-label="${g.name} 안내">${cur ? '<span class="here">지금 여기!</span>' : ""}${lock ? '<span class="rlock">🔒</span>' : ""}<div class="ri">${icon}</div><b>${g.name}</b><div class="rdots">${dots}</div></div>`;
   }).join("");
   const chpHtml = CHAPTERS.map((c, k) => {
     const st0 = k * 24, d = Math.min(24, Math.max(0, pg - st0));
-    return `<span class="chp ${k === ch ? "on" : ""} ${d >= 24 ? "ok" : pg < st0 ? "lock" : ""}">${d >= 24 ? "✅" : pg < st0 ? "🔒" : c.icon} ${c.name}</span>`;
+    return `<button class="chp ${k === ch ? "on" : ""} ${d >= 24 ? "ok" : pg < st0 ? "lock" : ""}" data-act="mapch" data-arg="${k}">${d >= 24 ? "✅" : pg < st0 ? "🔒" : c.icon} ${c.name}</button>`;
   }).join("");
   const theme = !all && REG[r].th.length === 1 ? THEMES[REG[r].th[0]]?.name : "";
   const adv = all ? "🏆 모든 섬 클리어! 또 도전하기" : boss ? `👑 ${REG[r].name} 보스 도전!` : `🗺️ ${REG[r].name} 모험 가기`;
@@ -100,6 +105,7 @@ export function homeView() {
       <div class="sndbar">
         <button class="snd ${sp.bgm ? "on" : "off"}" data-act="bgm" aria-pressed="${sp.bgm}" aria-label="배경음악 ${sp.bgm ? "끄기" : "켜기"}">🎵<small>${sp.bgm ? "음악" : "끔"}</small></button>
         <button class="snd ${sp.sfx ? "on" : "off"}" data-act="sfxT" aria-pressed="${sp.sfx}" aria-label="효과음 ${sp.sfx ? "끄기" : "켜기"}">🔔<small>${sp.sfx ? "소리" : "끔"}</small></button>
+        ${installSnd()}
       </div>
       <div class="stagewrap">
         <div class="sbub" id="sbub" aria-live="polite">안녕?</div>
@@ -109,13 +115,42 @@ export function homeView() {
       <div class="ribbon"><span>${esc(p.n)}</span></div>
       ${chips(p)}
     </section>
-    ${todayCard(p)}
-    <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<p class="tiny">${ms.tj ? "💞 공동 미션까지 모두 성공했어요!" : "둘 다 하면 공동 미션 보너스 +20P"}</p></div>
-    <div class="card"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${CHAPTERS[ch].icon} ${CHAPTERS[ch].name}</h3><div class="map">${region}</div></div>
+    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${CHAPTERS[ch].icon} ${CHAPTERS[ch].name}${ch > curCh ? ' <small class="chlock">🔒 아직 잠겨 있어요 · 눌러서 미리 보기</small>' : ""}</h3><div class="map">${region}</div></div>
     <button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">${advSub}</small></button>
+    ${todayCard(p)}
+    <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<p class="mrew">🎁 ${REWARD_GUIDE}</p><p class="tiny">${ms.tj ? "💞 공동 미션까지 모두 성공했어요!" : "💞 두 미션을 모두 하면 공동 미션 🎁 꾸미기 선물!"} · 미션은 날마다 바뀌어요${N(p.bh) ? ` · 💡 모아 둔 힌트 ${N(p.bh)}개` : ""}</p></div>
     <h2 class="sec">✏️ 과목별 연습</h2>
     <div class="subjs">${subjBtn("h", "Lv." + N(p.hL))}${subjBtn("m", "Lv." + N(p.mL))}${subjBtn("e", "ABC")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}</div>
-    <p class="center acctrow"><button class="ghost" data-act="notMe">🙋 내가 아니에요</button><button class="ghost" data-act="acct">⚙️ 내 기록 관리</button>${installBtn()}</p>`;
+    <h3 class="sec2">🌈 주제별 연습 <small>유치원 생활 주제</small></h3>
+    <div class="topics">${GROUPS.map((g) => `<button class="topic" data-act="topic" data-arg="${g.k}"><span>${g.icon}</span><b>${g.name}</b></button>`).join("")}</div>
+    <p class="center acctrow"><button class="ghost" data-act="notMe">🙋 내가 아니에요</button><button class="ghost" data-act="acct">⚙️ 내 기록 관리</button></p>`;
+}
+
+/** 지역 안내 창: 어떤 퀴즈가 나오는지 · 지금 상태 · 여기서 열리는 것 */
+export function regionModal(i: number) {
+  const p = get(st.me!), g = REG[i];
+  if (!g) return "";
+  const pg = N(p.pg), done = Math.min(4, Math.max(0, pg - i * 4)), all = pg >= MAP_TOTAL, r = regionAt(pg);
+  const state = done >= 4 ? "✅ 클리어했어요!" : i === r && !all ? `🚩 지금 탐험 중이에요 (${done}/4단계)` : `🔒 ${i > 0 ? `‘${REG[i - 1].name}’까지 깨면 열려요` : "곧 열려요"}`;
+  const topics = g.th.map((k) => THEMES[k]?.name).filter(Boolean);
+  const boss = g.th.length > 1;
+  const lo = i * 4, hi = i * 4 + 4;
+  const games = GAMES.filter(([k]) => GAME_NEED[k] > lo && GAME_NEED[k] <= hi).map(([, ic, nm]) => `${ic} ${nm}`);
+  const items = ITEMS.filter((it) => { const n = itemNeed(it); return n > lo && n <= hi; }).length;
+  const opens = [
+    ...(BOX_NEED > lo && BOX_NEED <= hi ? ["🎮 놀이 상자"] : []),
+    ...(TK_BUY_NEED > lo && TK_BUY_NEED <= hi ? ["🎟️ 포인트로 티켓 사기"] : []),
+    ...games, ...(items ? [`👗 새 꾸미기 아이템 ${items}개`] : [])
+  ];
+  return `<div class="mbox regbox" style="--rc:${g.color}">
+    <div class="regtop"><span class="regic">${g.icon.length > 3 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 56) : g.icon}</span><div><small>${CHAPTERS[g.ch].icon} ${CHAPTERS[g.ch].name} · ${i % 6 + 1}번째 지역</small><h2>${g.name}</h2></div></div>
+    <p class="regstate ${done >= 4 ? "ok" : i === r && !all ? "cur" : "lock"}">${state}</p>
+    <h3>📝 이런 퀴즈가 나와요</h3>
+    <p class="regdesc">${g.desc}</p>
+    <p class="tiny">${boss ? `👑 보스 지역: ${topics.join(" · ")} 총정리` : `한글·수학·영어·과학·예체능 5문제 + ‘${topics[0]}’ 이야기 문제`}<br>4단계 중 마지막은 보스 단계(70점 이상이면 통과)</p>
+    ${opens.length ? `<h3>🎁 여기서 열리는 것</h3><div class="regopen">${opens.map((o) => `<span>${o}</span>`).join("")}</div>` : ""}
+    <button class="pri wide" data-act="regX">알겠어요</button>
+  </div>`;
 }
 
 /** 공부 시간 막대: 60분이 되면 선생님이랑 쉬어요 */
@@ -126,24 +161,26 @@ function studyLine() {
     <p class="tiny stnote">${STUDY_MAX_MIN}분 공부하면 선생님이랑 ${BREAK_MIN}분 쉬어요</p>`;
 }
 
-/** 지난 7일(오늘 포함) */
-function week(t = today()) { const a = [t]; for (let i = 0; i < 6; i++) a.unshift(prevDay(a[0])); return a; }
-const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 
 /** 오늘: 출석 도장 · 오늘의 목표 · 복습 · 놀이 상자 · 스티커북 */
 function todayCard(p: Player) {
   const t = today(), att = new Set(p.att), streak = streakOf(p.att, t);
-  const days = week(t).map((d) => `<span class="aday${att.has(d) ? " on" : ""}${d === t ? " today" : ""}"><small>${DOW[new Date(d + "T12:00:00").getDay()]}</small><i>${att.has(d) ? "🌟" : ""}</i></span>`).join("");
+  // 도장판 7칸: 왼쪽부터 차례로 채워요. 빈 칸에는 받을 선물이 보여요
+  const filled = stampSlots(N(p.ac) || p.att.length), todayOn = att.has(t);
+  const days = STAMP_GIFTS.map(([gi, gn], i) => {
+    const on = i < filled, now = on && i === filled - 1 && todayOn;
+    return `<span class="aday${on ? " on" : ""}${now ? " today" : ""}"><small>${i + 1}</small><i>${on ? "🌟" : gi}</i><em>${on ? (now ? "오늘" : "") : gn}</em></span>`;
+  }).join("");
   const dg = Math.min(GOAL, N(p.dg)), rv = reviewCount(p.id);
   const ss = seasonOf();
   return `<div class="card today">
     ${ss ? `<div class="seasonbar">${SEASON_INFO[ss].icon} <b>${SEASON_INFO[ss].name} 이벤트!</b> 꾸미기에 한정 아이템이 나왔어요</div>` : ""}
-    <h2>📅 출석 도장 <small>${streak}일 연속</small></h2>
+    <h2>📅 출석 도장판 <small>${streak}일 연속 · 7칸을 채우면 🎁</small></h2>
     <div class="attrow">${days}</div>
     <div class="goal"><b>🎯 오늘의 목표</b><span class="gbar"><i style="width:${(dg / GOAL) * 100}%"></i></span><em>${p.gk ? "달성! 🎉" : `${dg}/${GOAL}단계`}</em></div>
     ${studyLine()}
     ${rv ? `<p class="rvnote">🔁 어제 어려웠던 문제 ${rv}개가 복습으로 나와요!</p>` : ""}
-    <div class="grid2 tbtns"><button class="pri" data-act="games">🎮 놀이 상자 <span class="tkc">🎟️ ${N(p.tk)} · ⚡ ${playLeft(p.id)}</span></button><button data-act="book">📒 스티커북 <span class="tkc">${p.stk.length}/${STK.length}</span></button></div>
+    <div class="grid2 tbtns"><button class="pri" data-act="games">🎮 놀이 상자 <span class="tkc">${N(p.pg) < BOX_NEED ? "🔒 " : ""}🎟️ ${N(p.tk)} · ⚡ ${playLeft(p.id)}</span></button><button data-act="book">📒 스티커북 <span class="tkc">${p.stk.length}/${STK.length}</span></button></div>
   </div>`;
 }
 
@@ -203,7 +240,9 @@ export function shopView() {
     const badge = t > 1 ? ` <span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
     action = owned
       ? `<div class="pvbar"><b>${pv.name}${badge}</b><button class="${wearing ? "" : "pri"}" data-act="wear" data-arg="${pv.id}">${wearing ? "벗기" : "입기 ✨"}</button></div>`
-      : `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="pri buy" data-act="buy" data-arg="${pv.id}" ${p.pt < pv.price ? "disabled" : ""}>${ico("coin", 22)} ${pv.price}P 사기</button></div>${p.pt < pv.price ? `<p class="tiny">포인트가 ${pv.price - p.pt}P 더 필요해요. 문제를 풀고 모아 볼까요? 💪</p>` : ""}`;
+      : !itemOpen(pv, N(p.pg))
+        ? `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="buy" disabled aria-disabled="true">🔒 ${pv.price}P</button></div><p class="tiny lockmsg">🗺️ 탐험 지도 <b>${needPlace(itemNeed(pv))}</b>를 통과하면 살 수 있어요! 입어 보기는 지금도 돼요 👀</p>`
+        : `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="pri buy" data-act="buy" data-arg="${pv.id}" ${p.pt < pv.price ? "disabled" : ""}>${ico("coin", 22)} ${pv.price}P 사기</button></div>${p.pt < pv.price ? `<p class="tiny">포인트가 ${pv.price - p.pt}P 더 필요해요. 문제를 풀고 모아 볼까요? 💪</p>` : ""}`;
   } else if (pset) {
     const have = pset.items.filter((id) => p.own.includes(id)).length;
     action = `<div class="pvbar"><b>${pset.name} 미리보기</b>${have === pset.items.length ? `<button class="pri" data-act="wearSet" data-arg="${pset.id}">세트 입기 ✨</button>` : `<span class="tiny">${have}/${pset.items.length}개 가지고 있어요</span>`}</div>`;
@@ -214,9 +253,10 @@ export function shopView() {
   const sw = ui.cat === 1 ? `<div class="card"><h2>🎨 옷 색깔 바꾸기</h2><div class="swatches">${PAL.map((c) => `<button class="sw ${p.ocol === c ? "on" : ""}" style="--c:${c}" data-act="color" data-arg="${c}" aria-label="옷 색깔"></button>`).join("")}<button class="swr ${p.ocol ? "" : "on"}" data-act="color" data-arg="">원래 색</button></div></div>` : "";
   const tile = (i: typeof ITEMS[number]) => {
     const own = p.own.includes(i.id), on = p.eq[i.slot] === i.id, t = tierOf(i);
-    const tag = on ? `<span class="tag on">착용 중</span>` : own ? `<span class="tag own">내 것</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
+    const lk = !own && !itemOpen(i, N(p.pg));
+    const tag = on ? `<span class="tag on">착용 중</span>` : own ? `<span class="tag own">내 것</span>` : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
     const tierTag = i.ss ? `<span class="tier ss">${SEASON_INFO[i.ss].icon} 한정</span>` : t > 1 ? `<span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
-    return `<button class="item t${t} ${i.ss ? "season" : ""} ${ui.pv === i.id ? "sel" : ""} ${on ? "worn" : ""}" data-act="preview" data-arg="${i.id}">${tierTag}<span class="thumb">${thumb(i.id, p)}</span><span class="iname">${i.name}</span>${tag}</button>`;
+    return `<button class="item t${t} ${i.ss ? "season" : ""} ${ui.pv === i.id ? "sel" : ""} ${on ? "worn" : ""} ${lk ? "lockd" : ""}" data-act="preview" data-arg="${i.id}">${tierTag}<span class="thumb">${thumb(i.id, p)}</span><span class="iname">${i.name}</span>${tag}</button>`;
   };
   let grid: string;
   if (setTab) {
@@ -240,6 +280,7 @@ export function shopView() {
     </div>
     <div class="cats">${CATS.map((c, i) => `<button class="${ui.cat === i ? "on" : ""}" data-act="cat" data-arg="${i}">${c[0]}</button>`).join("")}<button class="${setTab ? "on" : ""}" data-act="cat" data-arg="${SET_TAB}">🎁 세트</button></div>
     ${banner}
+    <p class="tiny shoplock">🔒 표시 아이템은 탐험 지도를 더 깨면 살 수 있어요 (입어 보기는 언제나 OK)</p>
     ${sw}
     ${grid}`;
 }
@@ -314,6 +355,9 @@ function fmtCard(L: Player[]) {
     <tbody>${L.map((x) => `<tr><td class="nm">${esc(x.n)}</td><td class="lt">${weak(x)}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
 
+/** 지난 7일(오늘 포함, 왼쪽이 옛날) */
+function week(t = today()) { const a = [t]; for (let i = 0; i < 6; i++) a.unshift(prevDay(a[0])); return a; }
+const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 /** 출석 현황: 최근 7일 */
 function attCard(L: Player[]) {
   const t = today(), w = week(t);

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { enter, LOCAL, noHorizontalOverflow } from "./helpers";
 
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
-const rich = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 9000 }); k.render(); });
+const rich = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 9000, pg: 60 }); k.render(); });
 
 test.describe("2단계: 일러스트·아이템", () => {
   test("문제·화면의 이모지가 Fluent 일러스트로 보여요(깨진 그림 없음)", async ({ page: p }) => {

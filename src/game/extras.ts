@@ -2,10 +2,11 @@
  * 4단계: 출석 도장 · 오늘의 목표 · 복습 문제 · 스티커 · 이벤트 티켓
  * 티켓은 하루 최대 3장(2단계 응원 1장 + 오늘의 목표 1장 + 이벤트 1장), 놀이는 한 번에 2번까지(20분마다 1번씩 다시 채워져요)
  */
-import { today } from "../core/util";
+import { today, N } from "../core/util";
 import type { Q } from "../quiz/types";
 import { randomSticker, STK_BY } from "../data/stickers";
-import { seasonOf } from "../data/items";
+import { seasonOf, IT, ITEMS } from "../data/items";
+import { itemOpen } from "./unlock";
 import type { Player } from "./player";
 import { PLAY_MAX, PLAY_REFILL_MIN, TK_MAX } from "../config";
 
@@ -38,21 +39,39 @@ export function giveRandomSticker(p: Player): string {
   return id;
 }
 
-export interface Stamp { first: boolean; streak: number; lines: string[]; stk: string[] }
+export interface Stamp { first: boolean; streak: number; lines: string[]; stk: string[]; slot?: number }
+/** 출석 도장판 7칸: 칸마다 선물이 달라요(왼쪽부터 채워요) */
+export const STAMP_GIFTS: [string, string][] = [
+  ["🧸", "스티커"], ["💡", "힌트 +1"], ["💰", "20P"], ["🧸", "스티커"], ["🎟️", "티켓"], ["💡", "힌트 +2"], ["🎁", "꾸미기 선물"]
+];
+/** 도장판에서 지금 채워진 칸 수(0~7) */
+export const stampSlots = (ac: number) => (ac > 0 ? ((ac - 1) % 7) + 1 : 0);
 /** 오늘 처음 들어왔으면 출석 도장 */
 export function stampToday(p: Player, t = today()): Stamp {
   if (p.att.includes(t)) return { first: false, streak: streakOf(p.att, t), lines: [], stk: [] };
+  if (!N(p.ac)) p.ac = p.att.length; // 예전 기록: 지금까지 출석한 날로 시작
   p.att = [...p.att, t].sort().slice(-60);
+  p.ac = N(p.ac) + 1;
   const streak = streakOf(p.att, t);
   const lines: string[] = [], stk: string[] = [];
+  // 도장판 칸 선물
+  const slot = stampSlots(p.ac);
+  const gi = STAMP_GIFTS[slot - 1][0];
+  if (slot === 1 || slot === 4) { const s = giveRandomSticker(p); stk.push(s); lines.push(`${gi} ${slot}번째 칸 선물: ${STK_BY[s][1]} 스티커`); }
+  else if (slot === 2) { addHints(p, 1); lines.push(`${gi} ${slot}번째 칸 선물: 힌트 +1 (선생님 힌트를 다 쓰면 쓸 수 있어요)`); }
+  else if (slot === 3) { p.pt += 20; lines.push(`${gi} ${slot}번째 칸 선물: +20P`); }
+  else if (slot === 5) { addTicket(p); lines.push(`${gi} ${slot}번째 칸 선물: 놀이 티켓 +1`); }
+  else if (slot === 6) { addHints(p, 2); lines.push(`${gi} ${slot}번째 칸 선물: 힌트 +2`); }
+  else { const g = giftItem(p); const s = giveRandomSticker(p); stk.push(s); lines.push(`🎉 도장판 완성! ${g} + 스티커`); }
+  // 연속 출석: 꾸준함 배지 스티커 + 작은 선물
+  if (streak === 3) { if (giveSticker(p, "x3")) stk.push("x3"); addHints(p, 1); lines.push("🏅 3일 연속 출석! 배지 스티커 + 힌트 +1"); }
+  if (streak > 0 && streak % 7 === 0) { if (giveSticker(p, "x7")) stk.push("x7"); addTicket(p); lines.push(`🏆 ${streak}일 연속 출석! 배지 스티커 + 티켓 +1`); }
   lines.push(`📚 오늘도 공부 탐험 출발! 목표 ${GOAL}단계를 하면 놀이 티켓을 받아요`);
-  if (streak === 3) { p.pt += 30; p.xp += 30; if (giveSticker(p, "x3")) stk.push("x3"); lines.push("🏅 3일 연속 출석! +30P"); }
-  if (streak > 0 && streak % 7 === 0) { p.pt += 70; p.xp += 70; if (giveSticker(p, "x7")) stk.push("x7"); lines.push(`🏆 ${streak}일 연속 출석! +70P`); }
   const ss = seasonOf(new Date(t + "T12:00:00"));
   const sid = ss === "xmas" ? "xm" : ss === "newyear" ? "xn" : ss === "kids" ? "xk" : "";
   if (sid && giveSticker(p, sid)) { stk.push(sid); lines.push(`${STK_BY[sid][1]} ${STK_BY[sid][2]} 이벤트 스티커 선물!`); }
   p.ts = Date.now();
-  return { first: true, streak, lines, stk };
+  return { first: true, streak, lines, stk, slot };
 }
 
 /** 단계 하나 끝: 오늘의 목표 확인 */
@@ -103,6 +122,19 @@ export function delDrawing(id: string, i: number) { const a = gallery(id); a.spl
 
 // ── 미니게임 티켓 ──
 /** 티켓 1장(최대 TK_MAX장까지 모아 둘 수 있어요) */
+export const BH_MAX = 20;
+/** 보너스 힌트(선생님 힌트를 다 쓰면 이걸로 더 받아요) */
+export function addHints(p: Player, n: number) { p.bh = Math.min(BH_MAX, (p.bh || 0) + n); }
+/** 꾸미기 선물: 지금 열려 있고 아직 없는 아이템 하나(값이 싼 것 위주). 없으면 포인트 */
+export function giftItem(p: Player): string {
+  const pg = N(p.pg);
+  const L = ITEMS.filter((i) => !i.ss && !p.own.includes(i.id) && itemOpen(i, pg) && i.price <= 150);
+  if (!L.length) { p.pt += 40; return "💰 40P"; }
+  L.sort((a, b) => a.price - b.price);
+  const pick = L[Math.floor(Math.random() * Math.min(L.length, 6))];
+  p.own.push(pick.id);
+  return `🎁 꾸미기 선물 ‘${IT[pick.id].name}’`;
+}
 export function addTicket(p: Player) { p.tk = Math.min(TK_MAX, (p.tk || 0) + 1); }
 const ETK = (id: string) => "kk-et-" + id;
 const WTK = (id: string) => "kk-wt-" + id;

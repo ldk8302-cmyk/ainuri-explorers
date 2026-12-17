@@ -91,5 +91,7 @@ export function installModal(p: Plat = platform()): string {
   </div>`;
 }
 
-/** 놀이터·입장 화면에 넣을 버튼 */
-export const installBtn = (cls = "ghost") => (showInstall() ? `<button class="${cls} instb" data-act="install">📲 바탕화면에 추가</button>` : "");
+/** 놀이터: 음악·소리 버튼 바로 아래 동그란 버튼 */
+export const installSnd = () => (showInstall() ? `<button class="snd inst" data-act="install" aria-label="앱 설치(바탕화면에 추가)">📲<small>앱 설치</small></button>` : "");
+/** 입장 화면에 넣을 버튼 */
+export const installBtn = (cls = "ghost") => (showInstall() ? `<button class="${cls} instb" data-act="install">📲 앱 설치 (바탕화면에 추가)</button>` : "");

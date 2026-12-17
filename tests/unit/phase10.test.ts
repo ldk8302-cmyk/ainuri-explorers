@@ -1,0 +1,110 @@
+import { describe, expect, test } from "vitest";
+import { REG, GROUPS, CHAPTERS } from "../../src/data/regions";
+import { THEME_KEYS, themeQ } from "../../src/quiz/themes";
+import { finish, validate } from "../../src/quiz";
+import { blank, normalize } from "../../src/game/player";
+import { finishStage, nextQuestion, recordDone, startStage } from "../../src/game/stage";
+import { stampToday, stampSlots, STAMP_GIFTS, giftItem } from "../../src/game/extras";
+import { MISSIONS, todayMission, missionReward } from "../../src/game/missions";
+import { itemNeed, itemOpen, gameOpen, GAME_NEED, needPlace } from "../../src/game/unlock";
+import { GAMES } from "../../src/ui/games";
+import { ITEMS } from "../../src/data/items";
+import { today } from "../../src/core/util";
+
+describe("10단계: 학교 섬 · 주제 연습", () => {
+  test("4번째 섬 ‘학교 섬’과 새 주제 5개", () => {
+    expect(CHAPTERS[3].name).toBe("학교 섬");
+    for (const k of ["school", "money", "digital", "mybody", "coding"]) expect(THEME_KEYS).toContain(k);
+    expect(REG.filter((r) => r.ch === 3).map((r) => r.th[0])).toEqual(["school", "money", "digital", "mybody", "coding", "school"]);
+  });
+  test("동전 세기 정답은 동전 합과 같아요", () => {
+    for (let i = 0; i < 300; i++) {
+      const raw = themeQ("money", 4);
+      if (raw.t !== "t:coin") continue;
+      const sum = [...String(raw.big).matchAll(/class="coin c(\d+)"/g)].reduce((a, m) => a + Number(m[1]), 0);
+      expect(raw.ans).toBe(sum + "원");
+    }
+  });
+  test("로봇 길 찾기: 정답 화살표대로 가면 별에 닿아요", () => {
+    for (let i = 0; i < 300; i++) {
+      const raw = themeQ("coding", 3);
+      if (raw.t !== "t:robot") continue;
+      const cells = [...String(raw.big).matchAll(/<i class="([a-z]*)">/g)].map((m) => m[1]);
+      const me = cells.indexOf("me"), goal = cells.indexOf("goal");
+      let x = me % 3, y = Math.floor(me / 3);
+      for (const ch of [...String(raw.ans).replace(/\uFE0F/g, "")]) { if (ch === "➡") x++; if (ch === "⬅") x--; if (ch === "⬆") y--; if (ch === "⬇") y++; }
+      expect(y * 3 + x).toBe(goal);
+      const q = finish(raw.s, raw); expect(validate(q)).toBeNull();
+    }
+  });
+  test("주제 연습: 10문제 모두 그 묶음 주제에서 나오고, 레벨은 오르지 않아요", () => {
+    expect(GROUPS.length).toBe(7);
+    for (const g of GROUPS) for (const k of g.th) expect(THEME_KEYS).toContain(k);
+    const p = blank("pg1", "주제");
+    const S = startStage(p, "x", false, "safe");
+    for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); expect(q.t).toMatch(/^t:(safe|food|mybody)/); S.pts += 10; recordDone(S, p, true); }
+    const hL = p.hL; finishStage(S, p); expect(p.hL).toBe(hL);
+  });
+});
+
+describe("10단계: 출석 도장판 · 선생님 미션", () => {
+  test("도장판은 1칸부터 7칸까지 차례로, 7칸 뒤에는 다시 1칸", () => {
+    expect([1, 2, 7, 8, 14, 15].map(stampSlots)).toEqual([1, 2, 7, 1, 7, 1]);
+    expect(STAMP_GIFTS.length).toBe(7);
+  });
+  test("칸마다 선물: 2번째 칸 힌트 +1, 5번째 칸 티켓, 7번째 칸 꾸미기 선물", () => {
+    const p = blank("ps", "도장"); p.ac = 1; p.att = ["2026-10-01"];
+    stampToday(p, "2026-10-05"); expect(p.ac).toBe(2); expect(p.bh).toBe(1);
+    p.ac = 4; stampToday(p, "2026-10-08"); expect(p.tk).toBe(1);
+    p.ac = 6; const n = p.own.length; stampToday(p, "2026-10-11"); expect(p.own.length).toBe(n + 1);
+  });
+  test("예전 기록은 출석한 날 수로 도장판을 시작해요", () => {
+    const p = blank("po", "예전"); p.att = ["2026-10-01", "2026-10-02", "2026-10-03"];
+    const s = stampToday(p, "2026-10-09"); expect(p.ac).toBe(4); expect(s.slot).toBe(4);
+  });
+  test("bh·ac는 저장·불러오기 때 지켜져요", () => {
+    const p = normalize("p1", { n: "가", bh: 3, ac: 12 }); expect(p.bh).toBe(3); expect(p.ac).toBe(12);
+    expect(normalize("p1", { n: "가", bh: 999 }).bh).toBe(20);
+  });
+  test("오늘의 미션은 날짜마다 정해지고, 두 선생님 모두 6가지 중 하나", () => {
+    expect(MISSIONS[0].length).toBe(6); expect(MISSIONS[1].length).toBe(6);
+    expect(todayMission(0, "2026-12-01").id).toBe(todayMission(0, "2026-12-01").id);
+    const ids = new Set(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"].map((d) => todayMission(1, d).id));
+    expect(ids.size).toBeGreaterThan(1);
+  });
+  test("미션 보상은 성과에 따라: 100점 티켓+스티커, 90점 티켓, 그 외 힌트 2개", () => {
+    const a = blank("pa"); missionReward(a, 100); expect(a.tk).toBe(1); expect(a.stk.length).toBe(1);
+    const b = blank("pb"); missionReward(b, 92); expect(b.tk).toBe(1); expect(b.stk.length).toBe(0);
+    const c = blank("pc"); missionReward(c, 75); expect(c.tk).toBe(0); expect(c.bh).toBe(2);
+  });
+  test("‘바로 하기’ 단계를 100점으로 끝내면 두 미션 + 공동 미션(꾸미기 선물)", () => {
+    const p = blank("pm", "미션"); p.day = today();
+    for (const t of [0, 1]) {
+      const g = todayMission(t).go;
+      const S = startStage(p, g.sub, !!g.map, g.grp);
+      for (let i = 0; i < 10; i++) { nextQuestion(S, p); S.pts += 10; recordDone(S, p, true); }
+      finishStage(S, p);
+    }
+    expect(p.th).toBe(1); expect(p.tm).toBe(1); expect(p.tj).toBe(1);
+    expect(p.own.length).toBe(1);
+  });
+});
+
+describe("10단계: 지도 진행으로 열기", () => {
+  test("싼 아이템은 처음부터, 비싼 아이템은 지도를 깨야", () => {
+    const cheap = ITEMS.filter((i) => !i.ss && i.price <= 80), dear = ITEMS.filter((i) => !i.ss && i.price >= 300);
+    expect(cheap.length).toBeGreaterThan(10);
+    for (const i of cheap) expect(itemOpen(i, 0)).toBe(true);
+    for (const i of dear) { expect(itemOpen(i, 0)).toBe(false); expect(itemOpen(i, 96)).toBe(true); expect(itemNeed(i)).toBeLessThanOrEqual(96); }
+  });
+  test("꾸미기 선물은 열린 아이템 중에서", () => {
+    const p = blank("pgf"); const g = giftItem(p); expect(g).toContain("꾸미기 선물");
+    const it = ITEMS.find((i) => i.id === p.own[0])!; expect(itemOpen(it, 0)).toBe(true);
+  });
+  test("놀이 11가지는 모두 열리는 단계가 있고, 지도 안에서 다 열려요", () => {
+    expect(GAMES.length).toBe(11);
+    for (const [k] of GAMES) { expect(GAME_NEED[k]).toBeGreaterThan(0); expect(gameOpen(k, 96)).toBe(true); }
+    expect(gameOpen("dino", 0)).toBe(false); expect(gameOpen("dino", 1)).toBe(true); expect(gameOpen("shadow", 27)).toBe(false);
+    expect(needPlace(1)).toBe("무지개 마을 1단계"); expect(needPlace(4)).toBe("무지개 마을 보스"); expect(needPlace(28)).toBe("마음 정원 보스");
+  });
+});

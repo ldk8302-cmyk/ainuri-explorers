@@ -1,7 +1,9 @@
+import { GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace, itemOpen, itemNeed } from "./game/unlock";
+import { todayMission } from "./game/missions";
 import "@fontsource/jua/400.css";
 import { FUN } from "./quiz/fun";
 import "./style.css";
-import { REFRESH_MS, STUDY_MAX_MIN } from "./config";
+import { REFRESH_MS, STUDY_MAX_MIN, TK_MAX } from "./config";
 import { cleanName, errText, N, pid } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
@@ -13,13 +15,13 @@ import { setFriendNames } from "./quiz/math";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { BREAK_TALK, WARN_TALK } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, acctModal, tlockView } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, acctModal, tlockView } from "./ui/views";
 import { clearDevice, nameOk, resetScores } from "./game/account";
 import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, titleTap } from "./game/teacherLock";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
-import { delDrawing, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
+import { addTicket, delDrawing, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
 import { getTone, hush, say, setOnTalk, setSpeed, setTone, setVoiceName } from "./core/speech";
@@ -60,7 +62,7 @@ function render() {
         if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
       }
       const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView()
-        : ui.view === "book" ? bookView() : ui.view === "games" ? gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id)) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 놀이터로</button></p>` : homeView();
+        : ui.view === "book" ? bookView() : ui.view === "games" ? gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id), N(me.pg), N(me.pt)) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 놀이터로</button></p>` : homeView();
       html = header() + tabs() + `<main class="view v-${ui.view}">${body}</main>`;
     }
     app().innerHTML = emojify(html);
@@ -147,6 +149,15 @@ function showInstall() {
   m.innerHTML = emojify(installModal());
   document.body.appendChild(m);
 }
+/** 지역 안내 창 */
+function showRegion(i: number) {
+  document.getElementById("regm")?.remove();
+  const m = document.createElement("div");
+  m.id = "regm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "지역 안내");
+  m.innerHTML = emojify(regionModal(i));
+  if (!m.innerHTML) return;
+  document.body.appendChild(m);
+}
 /** 친구 캐릭터 보기 창 */
 function showFriend(id: string) {
   const f = st.P[id];
@@ -199,6 +210,7 @@ async function enter() {
 function buy(id: string) {
   const p = get(st.me!), it = IT[id];
   if (!it || p.own.includes(id)) return;
+  if (!itemOpen(it, N(p.pg))) { st.msg = `🔒 탐험 지도 ${needPlace(itemNeed(it))}를 통과하면 살 수 있어요!`; return render(); }
   if (p.pt < it.price) { st.msg = "포인트가 조금 모자라요. 문제를 더 풀어 볼까요? 💪"; return render(); }
   p.pt -= it.price; p.own.push(id); equip(p.eq, it); p.ts = Date.now();
   sfx("coin"); flag.wear();
@@ -238,7 +250,13 @@ const ACT: Record<string, (arg: string) => void> = {
   tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 선생님 화면을 잠갔어요"; render(); },
   tab: (v) => { ui.view = v; st.msg = ""; ui.pv = null; render(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { if (studyGate()) play.start(s as StageSub, false); },
-  adventure: () => { if (studyGate()) adventure(); },
+  topic: (k) => { if (studyGate()) play.start("x", false, k); },
+  mgo: (t) => {
+    const g = todayMission(Number(t) === 1 ? 1 : 0).go;
+    if (!studyGate()) return;
+    if (g.map) adventure(); else play.start(g.sub, false, g.grp);
+  },
+  adventure: () => { ui.mapCh = -1; if (studyGate()) adventure(); },
   hint: () => play.hint(),
   sayOpt: (i) => play.sayOpt(Number(i)),
   sayAll: () => play.sayAll(),
@@ -267,6 +285,7 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!st.me || !GAMES.some((g) => g[0] === k)) return;
     if (!studyGate()) return;
     const p = get(st.me);
+    if (!gameOpen(k, N(p.pg))) { st.msg = `🔒 탐험 지도 ${needPlace(GAME_NEED[k])}를 통과하면 열려요!`; ui.view = "games"; return render(); }
     if (k !== "draw") {
       if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 오늘 2단계를 하면 받을 수 있어요"; return render(); }
     }
@@ -278,6 +297,14 @@ const ACT: Record<string, (arg: string) => void> = {
     window.scrollTo(0, 0);
   },
   g: (a) => gAct(a),
+  glock: (k) => { st.msg = `🔒 탐험 지도 ${needPlace(GAME_NEED[k] || 0)}를 통과하면 열려요! 지도를 더 탐험해 봐요 🗺️`; render(); },
+  buyTk: () => {
+    const p = get(st.me!);
+    if (N(p.pg) < TK_BUY_NEED || N(p.tk) >= TK_MAX) return;
+    if (N(p.pt) < TK_PRICE) { st.msg = `포인트가 ${TK_PRICE - N(p.pt)}P 모자라요. 문제를 더 풀어 볼까요? 💪`; return render(); }
+    p.pt = N(p.pt) - TK_PRICE; addTicket(p); p.ts = Date.now(); sfx("coin");
+    st.msg = "🎟️ 티켓을 1장 샀어요!"; saveMe(); render();
+  },
   gquit: () => exitGame(),
   cert: () => {
     if (!st.me) return;
@@ -290,6 +317,9 @@ const ACT: Record<string, (arg: string) => void> = {
   friendX: () => { document.getElementById("friendm")?.remove(); },
   install: () => { promptInstall().then((shown) => { if (shown) return render(); showInstall(); }); },
   instX: () => { document.getElementById("instm")?.remove(); },
+  mapch: (k) => { ui.mapCh = Number(k); render(); },
+  reg: (i) => showRegion(Number(i)),
+  regX: () => { document.getElementById("regm")?.remove(); },
   stampOk: () => { ui.stamp = null; document.getElementById("stampm")?.remove(); },
   restOk: () => { document.getElementById("rest")?.remove(); },
   brkOk: () => { if (breakLeft() <= 0) { document.getElementById("brk")?.remove(); render(); } },
@@ -470,7 +500,7 @@ setInterval(() => {
 
 // 테스트·디버그용
 (window as any).__kk = {
-  install: { platform }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame, gameState }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
+  install: { platform }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame, gameState }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 테마 문제를 화면에 띄워요(디자인 확인용) */
   demoTheme(k: string, t?: string) {
     const S = play.currentStage();

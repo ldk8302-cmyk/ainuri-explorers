@@ -1,9 +1,9 @@
 import { PT_RATE } from "../config";
-import { errText, fault, rp } from "../core/util";
+import { errText, fault, rp, N } from "../core/util";
 import { say, hush } from "../core/speech";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
-import { SUBJ_INFO, type StageSub } from "../data/regions";
+import { SUBJ_INFO, GROUP_BY, type StageSub } from "../data/regions";
 import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
 import { clearFx, confetti, fx } from "./fx";
@@ -59,12 +59,12 @@ function schedule(ms: number) {
   if (S) S.lockAt = Date.now();
 }
 
-export function start(sub: StageSub, map: boolean) {
+export function start(sub: StageSub, map: boolean, grp?: string) {
   clearTimeout(timer);
   hush();
   st.playing = true; st.hold = false;
   stopIdle(); music("play");
-  try { S = startStage(get(st.me!), sub, map); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
+  try { S = startStage(get(st.me!), sub, map, grp); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { S.rv = dueReview(st.me!).slice(0, 2); } catch { /* */ }
   run = 0; keep = false; rush = 0; slow = false; readyAt = 0; coolUntil = 0;
   S.tmsg = teacherLine(teacherFor(sub === "x" ? "a" : (sub as Subj), 0), "start");
@@ -215,9 +215,11 @@ export const plain = (t: string) => t.replace(/<[^>]*>/g, " ").replace(/[\p{Exte
 const isMc = (q: NonNullable<Stage["q"]>) => !q.f || q.f === "mc" || q.f === "listen";
 
 /** 힌트를 쓸 수 있나요? */
+/** 출석·미션으로 모아 둔 보너스 힌트 */
+const bonusHints = () => { try { return st.me ? N(get(st.me).bh) : 0; } catch { return 0; } };
 export function canHint(S: Stage) {
   const q = S.q;
-  if (!q || S.lock || S.hq || S.hints <= 0) return false;
+  if (!q || S.lock || S.hq || (S.hints <= 0 && bonusHints() <= 0)) return false;
   if (isMc(q)) return q.opts.length - S.bad.size - S.hid.size > 2;
   return !S.ix.solved;
 }
@@ -226,7 +228,8 @@ export function canHint(S: Stage) {
 export function hint() {
   if (!S || !S.q || !canHint(S)) return;
   const q = S.q, t = tOf(S);
-  S.hints--; S.hu++; S.hq = true;
+  if (S.hints > 0) S.hints--; else { const p = get(st.me!); p.bh = Math.max(0, N(p.bh) - 1); }
+  S.hu++; S.hq = true;
   let line = "";
   if (isMc(q)) {
     const cand = q.opts.map((_, i) => i).filter((i) => q.opts[i] !== q.ans && !S!.bad.has(i) && !S!.hid.has(i));
@@ -334,7 +337,7 @@ function playHtml(S: Stage) {
   const tl = readyAt - Date.now(), think = !rev && !S.lock && tl > 0;
   return `
   <div class="playtop">
-    <span class="chip psubj">${info.icon} ${info.name}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
+    <span class="chip psubj">${S.grp && GROUP_BY[S.grp] ? `${GROUP_BY[S.grp].icon} ${GROUP_BY[S.grp].name} · ` : ""}${info.icon} ${info.name}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
     <div class="prog" aria-label="${S.i + 1}번째 문제">${prog}</div>
     <span class="chip pscore">${S.pts}점</span>
   </div>
@@ -358,9 +361,10 @@ function playHtml(S: Stage) {
 /** 선생님 자리: 얼굴 · 말풍선 · 💡 힌트 버튼 */
 function teaBar(S: Stage) {
   const t = tOf(S), ok = canHint(S);
-  const msg = S.tmsg || (S.hints > 0 ? "어려우면 💡 힌트를 눌러요!" : "힌트를 다 썼어요. 혼자서도 할 수 있어요! 💪");
+  const bh = bonusHints();
+  const msg = S.tmsg || (S.hints > 0 ? "어려우면 💡 힌트를 눌러요!" : bh > 0 ? `모아 둔 힌트가 ${bh}개 있어요. 꼭 필요할 때 써요!` : "힌트를 다 썼어요. 혼자서도 할 수 있어요! 💪");
   return `<div class="tbar t${t}"><span class="tav">${teaAv(t, 46)}</span><div class="tbub"><b>${teacherName(t)}</b><span class="tmsg">${msg}</span></div>
-    <button class="hintb" data-act="hint" ${ok ? "" : 'disabled aria-disabled="true"'} aria-label="선생님 힌트 ${S.hints}번 남음">💡<small>힌트 ${S.hints}/${HINTS_PER_STAGE}</small></button></div>`;
+    <button class="hintb" data-act="hint" ${ok ? "" : 'disabled aria-disabled="true"'} aria-label="선생님 힌트 ${S.hints}번 남음">💡<small>힌트 ${S.hints}/${HINTS_PER_STAGE}${bh ? ` +${bh}` : ""}</small></button></div>`;
 }
 
 let result: Result | null = null;

@@ -43,6 +43,8 @@ export async function loadAll(): Promise<LoadResult> {
       }
       // 지도 진행은 줄어들지 않게(예전 Apps Script는 24단계까지만 저장했어요)
       if (mine && N(mine.rz) === N(d.rz) && N(mine.pg) > N(d.pg)) { d.pg = N(mine.pg); }
+      // 예전 Apps Script는 새 칸(보너스 힌트·출석 수)을 저장하지 않아요: 없으면 이 기기 값을 지켜요
+      if (mine && N(mine.rz) === N(d.rz)) for (const k of ["bh", "ac"] as const) if (list[id]?.[k] === undefined) d[k] = N(mine[k]);
       st.P[id] = d;
     }
     // 서버에 아직 없는 이 기기 기록(구글 시트 연결 전에 만든 기록 등)은 올려요

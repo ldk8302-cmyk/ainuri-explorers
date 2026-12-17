@@ -197,12 +197,12 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
     expect(streakOf(["2026-12-13", "2026-12-15", "2026-12-16"], "2026-12-16")).toBe(2);
     expect(streakOf(["2026-12-15"], "2026-12-16")).toBe(0);
   });
-  test("출석 도장: 하루 한 번, 3일·7일 보상", () => {
+  test("출석 도장: 하루 한 번, 3일·7일 보상(도장판 3번째 칸은 20P)", () => {
     const p = blank("p3");
     p.att = ["2026-11-14", "2026-11-15"];
     const a = stampToday(p, "2026-11-16");
     expect(a.first).toBe(true); expect(a.streak).toBe(3);
-    expect(p.stk).toContain("x3"); expect(p.tk).toBe(0); expect(p.pt).toBe(30); // 출석만으로는 티켓을 주지 않아요(공부가 먼저)
+    expect(p.stk).toContain("x3"); expect(p.tk).toBe(0); expect(p.pt).toBe(20); expect(p.bh).toBe(1); expect(a.slot).toBe(3); // 출석만으로는 티켓을 주지 않아요(공부가 먼저)
     expect(stampToday(p, "2026-11-16").first).toBe(false);
     expect(p.tk).toBe(0);
     p.att = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15"];

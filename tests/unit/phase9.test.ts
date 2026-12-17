@@ -7,22 +7,23 @@ import { finishStage, nextQuestion, recordDone, startStage } from "../../src/gam
 import { PT_RATE } from "../../src/config";
 import { today } from "../../src/core/util";
 
-describe("탐험 지도 확장: 3개 섬 · 18개 지역 · 72단계", () => {
+describe("탐험 지도 확장: 4개 섬 · 24개 지역 · 96단계", () => {
   test("지역 이름은 과목 이름이 아니고, 섬마다 6개 지역(마지막은 성)", () => {
-    expect(REG.length).toBe(18);
-    expect(MAP_TOTAL).toBe(72);
-    expect(CHAPTERS.length).toBe(3);
-    for (let c = 0; c < 3; c++) expect(REG.filter((r) => r.ch === c).length).toBe(6);
+    expect(REG.length).toBe(24);
+    expect(MAP_TOTAL).toBe(96);
+    expect(CHAPTERS.length).toBe(4);
+    for (let c = 0; c < 4; c++) expect(REG.filter((r) => r.ch === c).length).toBe(6);
     for (const r of REG) {
       expect(r.name).not.toMatch(/한글|숫자|수학/);
       for (const t of r.th) expect(THEME_KEYS).toContain(t);
     }
-    expect(new Set(REG.map((r) => r.name)).size).toBe(18);
-    expect(regionAt(0)).toBe(0); expect(regionAt(23)).toBe(5); expect(regionAt(24)).toBe(6); expect(regionAt(999)).toBe(17);
+    expect(new Set(REG.map((r) => r.name)).size).toBe(24);
+    for (const r of REG) expect(r.desc.length).toBeGreaterThan(5);
+    expect(regionAt(0)).toBe(0); expect(regionAt(23)).toBe(5); expect(regionAt(24)).toBe(6); expect(regionAt(999)).toBe(23);
   });
-  test("테마 15개 모두 쓰이고, 문제는 레벨 1~5에서 항상 올바르게 만들어져요", () => {
+  test("테마 20개 모두 쓰이고, 문제는 레벨 1~5에서 항상 올바르게 만들어져요", () => {
     const used = new Set(REG.flatMap((r) => r.th));
-    expect(used.size).toBe(15); expect(THEME_KEYS.length).toBe(15);
+    expect(used.size).toBe(20); expect(THEME_KEYS.length).toBe(20);
     for (const k of THEME_KEYS) {
       const kinds = new Set<string>(), keys = new Set<string>();
       for (let d = 1; d <= 5; d++) for (let i = 0; i < 120; i++) {
@@ -43,16 +44,16 @@ describe("탐험 지도 확장: 3개 섬 · 18개 지역 · 72단계", () => {
       expect(S.th).toEqual(["safe"]);
       for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); if (q.t.startsWith("t:safe")) theme++; recordDone(S, p, true); }
     }
-    expect(theme).toBeGreaterThanOrEqual(20); // 50문제 중 80% 쯤
+    expect(theme).toBeGreaterThanOrEqual(12); // 보통 20~30개(학습지형 자리를 빼고 80%)
   });
   test("테마 문제도 이미 나온 것은 다시 안 나와요", () => {
     const used = new Set<string>();
     for (let i = 0; i < 15; i++) { const q = pickTheme("safe", 3, { used, seenAt: new Map() })!; expect(used.has(q.key)).toBe(false); used.add(q.key); }
   });
-  test("예전 기록(24단계 끝)은 다음 섬으로 이어지고, 72단계까지 저장돼요", () => {
+  test("예전 기록(24단계 끝)은 다음 섬으로 이어지고, 96단계까지 저장돼요", () => {
     expect(normalize("p1", { n: "가", pg: 24 }).pg).toBe(24);
     expect(normalize("p1", { n: "가", pg: 50 }).pg).toBe(50);
-    expect(normalize("p1", { n: "가", pg: 500 }).pg).toBe(72);
+    expect(normalize("p1", { n: "가", pg: 500 }).pg).toBe(96);
     const p = blank("p2", "나"); p.pg = 24;
     expect(REG[regionAt(p.pg)].name).toBe("마음 정원");
   });

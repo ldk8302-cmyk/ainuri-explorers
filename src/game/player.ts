@@ -24,12 +24,14 @@ export interface Player {
   dg: number;   // 오늘 끝낸 단계 수
   gk: number;   // 오늘의 목표 보상 받음
   rz: number;   // 점수 초기화한 시각(이보다 앞선 기록은 되살리지 않아요)
+  bh: number;   // 모아 둔 보너스 힌트(출석·선생님 미션 보상)
+  ac: number;   // 출석 도장 찍은 날 수(도장판 칸)
 }
 
 export const blank = (id = ""): Player => ({
   id, n: "", g: "m", xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
   q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, ocol: "", seen: [],
-  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0
+  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0
 });
 
 /** 진행 비교: 끝낸 단계 → 경험치 순서(초기화한 기록이 더 새것이면 그쪽이 이겨요) */
@@ -63,6 +65,8 @@ export function normalize(id: string, raw: any): Player {
   p.day = typeof r.day === "string" ? r.day.slice(0, 10) : "";
   p.wk = typeof r.wk === "string" ? r.wk.slice(0, 10) : "";
   p.tk = clampI(r.tk, 0, 99);
+  p.bh = clampI(r.bh, 0, 20);
+  p.ac = clampI(r.ac, 0, 100000);
   const fq = r.fq && typeof r.fq === "object" ? r.fq : {};
   for (const f of FMTS) if (Array.isArray(fq[f])) p.fq[f] = pair(fq[f]);
   p.stk = Array.isArray(r.stk) ? [...new Set(r.stk.filter((x: unknown) => typeof x === "string" && STK_IDS.has(x as string)) as string[])] : [];
