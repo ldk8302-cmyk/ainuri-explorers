@@ -40,3 +40,19 @@ describe("내 기록 관리", () => {
     expect(nameOk("유하", "지아")).toBe(false);
   });
 });
+
+import { titleTap, pinValid } from "../../src/game/teacherLock";
+describe("선생님 화면 잠금", () => {
+  test("제목을 3초 안에 5번 눌러야 열려요", () => {
+    const t = 1_000_000;
+    expect([0, 300, 600, 900].map((d) => titleTap(t + d))).toEqual([false, false, false, false]);
+    expect(titleTap(t + 1200)).toBe(true);
+    // 느리게 누르면 안 열려요
+    expect([0, 1000, 2000, 3000, 4000, 5000].map((d) => titleTap(t + 10_000 + d)).some(Boolean)).toBe(false);
+  });
+  test("비밀번호 길이 4~12자", () => {
+    expect(pinValid("123")).toBe(false);
+    expect(pinValid("1234")).toBe(true);
+    expect(pinValid("1234567890123")).toBe(false);
+  });
+});

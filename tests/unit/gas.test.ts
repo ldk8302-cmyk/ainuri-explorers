@@ -79,9 +79,53 @@ describe("apps-script-code.gs 캐릭터 지우기", () => {
     const g = makeGas("우리반");
     const post = (o: any) => g.post(JSON.stringify({ c: "우리반", ...o }));
     post({ id: "pb1", d: { n: "로운", xp: 500, pt: 300, done: 9, ts: 100, own: ["h_bob"] } });
-    expect(post({ id: "pb1", d: { n: "로운", xp: 0, pt: 0, done: 0, ts: 200, own: ["h_bob"] } }).ok).toBe(true);
+    expect(post({ id: "pb1", d: { n: "로운", xp: 0, pt: 0, done: 0, ts: 200, rz: 200, own: ["h_bob"] } }).ok).toBe(true);
     const p = g.get("우리반").players.pb1;
     expect([p.xp, p.pt, p.done]).toEqual([0, 0, 0]);
     expect(p.own).toEqual(["h_bob"]);
+  });
+});
+
+describe("apps-script-code.gs 선생님 비밀번호", () => {
+  it("TEACHER_PIN 과 같아야 열리고, 여러 번 틀리면 잠깐 막아요", () => {
+    const g = makeGas("우리반");
+    expect(g.get("우리반", { pin: "1234" })).toEqual({ pin: false, unset: true });
+    g.props.TEACHER_PIN = "7788";
+    expect(g.get("틀림", { pin: "7788" })).toEqual({ error: "code" });
+    expect(g.get("우리반", { pin: "7788" })).toEqual({ pin: true });
+    expect(g.get("우리반", { pin: " 7788 " })).toEqual({ pin: true });
+    const r = g.get("우리반", { pin: "1111" });
+    expect(r).toEqual({ pin: false });
+    expect(r.players).toBeUndefined(); // 비밀번호 확인 때는 기록을 주지 않아요
+    for (let i = 0; i < 4; i++) g.get("우리반", { pin: "0000" });
+    expect(g.get("우리반", { pin: "7788" })).toEqual({ pin: false, wait: true });
+    // 비밀번호는 기록 불러오기 응답에 들어가지 않아요
+    expect(JSON.stringify(g.get("우리반"))).not.toContain("7788");
+  });
+});
+
+describe("apps-script-code.gs 기록 합치기", () => {
+  it("새 기기의 빈 기록은 진행이 많은 기록을 덮어쓰지 못해요 · 초기화는 돼요 · 초기화 전 옛 기록은 안 돼요", () => {
+    const g = makeGas("우리반");
+    const post = (d: any) => g.post(JSON.stringify({ c: "우리반", id: "pg1", d: { n: "지아", ...d } }));
+    expect(post({ g: "f", xp: 800, done: 12, ts: 100 }).ok).toBe(true);
+    // 다른 기기에서 처음 들어와 만든 빈 기록(더 최근 시각)
+    expect(post({ g: "m", xp: 0, done: 0, ts: 500 }).stale).toBe(true);
+    expect(g.get("우리반").players.pg1.g).toBe("f");
+    expect(g.get("우리반").players.pg1.done).toBe(12);
+    // 더 많이 한 기록은 시각이 옛날이어도 받아요(연결 전 기기 기록 올리기)
+    expect(post({ g: "f", xp: 900, done: 13, ts: 50 }).ok).toBe(true);
+    // 점수 초기화(rz)
+    expect(post({ g: "f", xp: 0, done: 0, ts: 600, rz: 600 }).ok).toBe(true);
+    expect(g.get("우리반").players.pg1.done).toBe(0);
+    // 초기화 전 기록을 가진 기기가 올리면 막아요
+    expect(post({ g: "f", xp: 900, done: 13, ts: 700, rz: 0 }).stale).toBe(true);
+    expect(g.get("우리반").players.pg1.rz).toBe(600);
+    // 초기화 뒤에 더 한 기록은 받아요
+    expect(post({ g: "f", xp: 30, done: 1, ts: 800, rz: 600 }).ok).toBe(true);
+  });
+  it("서버에 없던 기록은 그대로 저장돼요", () => {
+    const g = makeGas("우리반");
+    expect(g.post(JSON.stringify({ c: "우리반", id: "pg2", d: { n: "유하", g: "f", xp: 40, done: 2, ts: 1 } })).ok).toBe(true);
   });
 });
