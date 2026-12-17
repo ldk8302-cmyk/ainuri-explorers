@@ -48,3 +48,40 @@ describe("apps-script-code.gs 3·4단계 필드", () => {
     expect(p.eq).toEqual({ ht: "t_santa", ot: "o_hanbok" });
   });
 });
+
+describe("apps-script-code.gs 캐릭터 지우기", () => {
+  it("지우면 줄이 없어지고, 지우기 전 옛 기록은 다시 저장되지 않아요", () => {
+    const g = makeGas("우리반");
+    const post = (o: any) => g.post(JSON.stringify({ c: "우리반", ...o }));
+    post({ id: "pa1", d: { n: "지아", xp: 50, done: 3, ts: 100 } });
+    post({ id: "pa2", d: { n: "유하", xp: 20, done: 1, ts: 100 } });
+    expect(g.rows.length).toBe(3);
+    expect(post({ id: "pa1", del: 1 })).toEqual({ ok: true, deleted: "pa1" });
+    expect(g.rows.length).toBe(2);
+    const all = g.get("우리반");
+    expect(all.players.pa1).toBeUndefined();
+    expect(all.players.pa2.n).toBe("유하");
+    expect(typeof all.deleted.pa1).toBe("number");
+    // 다른 기기에 남아 있던 옛 기록(지운 시각 이전)은 받지 않아요
+    expect(post({ id: "pa1", d: { n: "지아", xp: 60, done: 4, ts: 200 } }).error).toBe("deleted");
+    expect(g.get("우리반").players.pa1).toBeUndefined();
+    // 지운 뒤 같은 이름으로 새로 시작하면 다시 받아요
+    expect(post({ id: "pa1", d: { n: "지아", xp: 0, done: 0, ts: Date.now() + 1000 } }).ok).toBe(true);
+    const again = g.get("우리반");
+    expect(again.players.pa1.xp).toBe(0);
+    expect(again.deleted.pa1).toBeUndefined();
+    // 잘못된 코드·id로는 지울 수 없어요
+    expect(g.post(JSON.stringify({ c: "틀림", id: "pa2", del: 1 }))).toEqual({ error: "code" });
+    expect(post({ id: "../x", del: 1 })).toEqual({ error: "id" });
+    expect(g.get("우리반").players.pa2.n).toBe("유하");
+  });
+  it("점수 초기화(더 새 시각, 완료 단계 0)는 받아들여요", () => {
+    const g = makeGas("우리반");
+    const post = (o: any) => g.post(JSON.stringify({ c: "우리반", ...o }));
+    post({ id: "pb1", d: { n: "로운", xp: 500, pt: 300, done: 9, ts: 100, own: ["h_bob"] } });
+    expect(post({ id: "pb1", d: { n: "로운", xp: 0, pt: 0, done: 0, ts: 200, own: ["h_bob"] } }).ok).toBe(true);
+    const p = g.get("우리반").players.pb1;
+    expect([p.xp, p.pt, p.done]).toEqual([0, 0, 0]);
+    expect(p.own).toEqual(["h_bob"]);
+  });
+});
