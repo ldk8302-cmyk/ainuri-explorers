@@ -9,15 +9,15 @@ import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
 import { MAP_TOTAL, type StageSub } from "./data/regions";
 import { st, get, loadLocal, LS, players, saveLocal, serverMode, useClass, leaveClass } from "./store";
-import { checkPin, deleteRemote, loadAll, saveMe } from "./api";
+import { adminCall, checkPin, deleteRemote, loadAll, saveMe, type AdminOp } from "./api";
 import { blank, rollDay } from "./game/player";
 import { setFriendNames } from "./quiz/math";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { BREAK_TALK, WARN_TALK } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, acctModal, tlockView } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, adminModal, acctModal, tlockView } from "./ui/views";
 import { clearDevice, nameOk, resetScores } from "./game/account";
-import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, titleTap } from "./game/teacherLock";
+import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, teacherPin, titleTap } from "./game/teacherLock";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
@@ -79,7 +79,7 @@ let tlockMsg = "";
 async function tryPin() {
   const pin = (document.getElementById("tpin") as HTMLInputElement | null)?.value.trim() ?? "";
   const pin2 = (document.getElementById("tpin2") as HTMLInputElement | null)?.value.trim();
-  const ok = () => { openTeacher(); tlockMsg = ""; ui.view = "admin"; render(); if (serverMode()) loadAll().then(() => { if (ui.view === "admin") render(); }); };
+  const ok = () => { openTeacher(serverMode() ? pin : ""); tlockMsg = ""; ui.view = "admin"; render(); if (serverMode()) loadAll().then(() => { if (ui.view === "admin") render(); }); };
   if (!pin) { tlockMsg = "비밀번호를 써 주세요."; return render(); }
   if (!serverMode()) {
     if (!hasLocalPin()) {
@@ -99,6 +99,82 @@ async function tryPin() {
     : r === "neterr" ? "인터넷 연결을 확인하고 다시 해 주세요." : "";
   if (r === "ok") return ok();
   render();
+}
+
+/** 선생님: 친구 관리 창 */
+function showAdm(step: "gift" | "ren" | "del", id: string, msg = "") {
+  document.getElementById("admm")?.remove();
+  const html = adminModal(step, id, msg);
+  if (!html) return;
+  const m = document.createElement("div");
+  m.id = "admm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "친구 관리");
+  m.innerHTML = emojify(html);
+  document.body.appendChild(m);
+}
+const numIn = (id: string, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(Number((document.getElementById(id) as HTMLInputElement | null)?.value || 0)) || 0));
+async function admGo(step: "gift" | "ren" | "del", id: string) {
+  if (!teacherOpen()) return;
+  const box = document.querySelector("#admm .mbox");
+  let op: AdminOp, done = "";
+  if (step === "gift") {
+    const pt = numIn("admPt", -1000, 1000), tk = numIn("admTk", -5, 5), bh = numIn("admBh", -20, 20);
+    const note = ((document.getElementById("admNote") as HTMLInputElement | null)?.value || "").replace(/[<>]/g, "").trim().slice(0, 40);
+    if (!pt && !tk && !bh) return showAdm(step, id, "포인트·티켓·힌트 중 하나는 0이 아니어야 해요.");
+    op = { op: "give", id, pt, tk, bh, note };
+    const who = id === "*" ? "반 친구 모두" : st.P[id]?.n || "";
+    done = `🎁 ${who}에게 선물을 보냈어요! ${[pt ? `${pt > 0 ? "+" : ""}${pt}P` : "", tk ? `🎟️ ${tk > 0 ? "+" : ""}${tk}` : "", bh ? `💡 ${bh > 0 ? "+" : ""}${bh}` : ""].filter(Boolean).join(" · ")}`;
+  } else if (step === "ren") {
+    const n = cleanName((document.getElementById("admName") as HTMLInputElement | null)?.value || "");
+    const p = st.P[id];
+    if (!p) return;
+    if (!n) return showAdm(step, id, "새 이름을 써 주세요(한글·영문·숫자).");
+    const to = pid(n);
+    if (to !== id && st.P[to]?.n) return showAdm(step, id, `‘${st.P[to].n}’ 친구가 이미 있어요. 다른 이름을 써 주세요.`);
+    op = { op: "ren", id, n, to };
+    done = `✏️ ‘${p.n}’ → ‘${n}’ 이름을 바꿨어요.`;
+  } else {
+    const p = st.P[id];
+    if (!p || !nameOk((document.getElementById("acctName") as HTMLInputElement | null)?.value ?? "", p.n)) return;
+    op = { op: "del", id };
+    done = `🗑️ ‘${p.n}’ 캐릭터를 지웠어요.`;
+  }
+  if (box) box.innerHTML = emojify(`<h2>처리하는 중… ⏳</h2>`);
+  if (serverMode()) {
+    if (!teacherPin()) { document.getElementById("admm")?.remove(); lockTeacher(); tlockMsg = "친구 관리를 하려면 비밀번호를 한 번 더 입력해 주세요."; ui.view = "admin"; return render(); }
+    const r = await adminCall(teacherPin(), op);
+    if (!r.ok) {
+      if (r.error === "pin") { document.getElementById("admm")?.remove(); lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "선생님 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
+      const why = r.error === "old" ? "Apps Script를 새 버전으로 다시 배포해야 친구 관리를 쓸 수 있어요."
+        : r.error === "exists" ? "그 이름의 친구가 이미 있어요. 다른 이름을 써 주세요."
+        : r.error === "none" ? "서버에 이 친구 기록이 아직 없어요. 친구가 한 번 들어온 뒤에 해 주세요."
+        : r.error === "neterr" ? "인터넷 연결을 확인하고 다시 해 주세요." : "잘 안 됐어요. 다시 해 주세요.";
+      return showAdm(step, id, why);
+    }
+    await loadAll();
+  } else {
+    adminLocal(op);
+    saveLocal();
+  }
+  document.getElementById("admm")?.remove();
+  st.msg = done; render();
+}
+/** 이 기기에만 저장 모드: 바로 바꿔요 */
+function adminLocal(op: AdminOp) {
+  const ids = op.id === "*" ? Object.keys(st.P) : [op.id];
+  if (op.op === "give") {
+    for (const id of ids) { const p = st.P[id]; if (!p) continue; p.pt = Math.max(0, N(p.pt) + N(op.pt)); p.tk = Math.max(0, Math.min(99, N(p.tk) + N(op.tk))); p.bh = Math.max(0, Math.min(20, N(p.bh) + N(op.bh))); p.ts = Date.now(); }
+    return;
+  }
+  const p = st.P[op.id];
+  if (!p) return;
+  if (op.op === "ren") {
+    delete st.P[op.id];
+    st.P[op.to] = Object.assign(p, { id: op.to, n: op.n, ts: Date.now() });
+    if (st.me === op.id) { st.me = op.to; LS.set("kk-me", op.to); LS.set("kk-nm", op.n); }
+    return;
+  }
+  delete st.P[op.id];
+  if (st.me === op.id) { st.me = null; LS.del("kk-me"); LS.del("kk-nm"); LS.del("kk-g"); }
 }
 
 /** 내 기록 관리 창 */
@@ -184,7 +260,7 @@ function showStamp() {
 async function enter() {
   const n = cleanName((document.getElementById("nm") as HTMLInputElement | null)?.value ?? ui.ln);
   if (!n) { st.msg = "이름을 써 주세요! ✏️"; return render(); }
-  const id = pid(n);
+  let id = pid(n);
   if (serverMode()) {
     // 입장 전에 서버 최신 기록을 먼저 불러와요(예전 기록을 덮어쓰지 않도록)
     // → 다른 기기에서도 같은 이름으로 들어오면 이어서 할 수 있어요
@@ -194,6 +270,9 @@ async function enter() {
     if (r === "badcode") return render();
     if (r !== "ok") { st.msg = "인터넷 연결을 확인하고 다시 눌러 주세요."; return render(); }
   }
+  // 선생님이 이름을 바꾼 친구가 옛 이름을 쓰면 새 이름 기록으로 이어줘요
+  const rn = st.ren[id];
+  if (rn && st.P[rn[0]]?.n) id = rn[0];
   const had = !!st.P[id]?.n;
   // 이미 있는 친구는 성별을 다시 고르지 않아도 돼요
   if (!had && !ui.lg) { st.msg = "남자 친구인지 여자 친구인지 골라 주세요! 👆"; return render(); }
@@ -240,6 +319,13 @@ const ACT: Record<string, (arg: string) => void> = {
   gender: (g) => { ui.lg = g === "f" ? "f" : "m"; ui.ln = cleanName((document.getElementById("nm") as HTMLInputElement | null)?.value ?? ui.ln); st.msg = ""; render(); },
   enter: () => { enter().catch((e) => { st.msg = "입장 중 문제가 생겼어요: " + errText(e); render(); }); },
   acct: () => showAcct("menu"),
+  adm: (a) => { const [s, id] = a.split(":"); if (teacherOpen() && (s === "gift" || s === "ren" || s === "del")) showAdm(s, id); },
+  admQ: (a) => {
+    const [k, v] = a.split(":"), el = document.getElementById(k === "pt" ? "admPt" : k === "tk" ? "admTk" : "admBh") as HTMLInputElement | null;
+    if (el) el.value = String(N(el.value) + N(v));
+  },
+  admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
+  admX: () => { document.getElementById("admm")?.remove(); },
   chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; render(); },
   acctStep: (k) => showAcct(k === "del" ? "del" : "reset"),
   acctX: () => { document.getElementById("acctm")?.remove(); },

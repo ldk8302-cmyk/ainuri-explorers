@@ -21,6 +21,10 @@
  *   POST {"c":학급코드,"id":..,"d":{...}}  (text/plain) → 내 기록 저장
  *   GET  ?k=학급코드&pin=비밀번호  → { pin: true/false }  선생님 화면 열기(스크립트 속성 TEACHER_PIN)
  *        10분에 5번 넘게 틀리면 잠깐 막아요 → { pin: false, wait: true }
+ *   GET  ?k=학급코드&pin=비밀번호&op=…  → 선생님 관리(비밀번호가 맞아야 해요)
+ *        op=give&id=아이id(* = 반 전체)&pt=&tk=&bh=&note=  포인트·티켓·힌트 선물(빼기도 돼요)
+ *        op=ren&id=아이id&n=새이름&to=새id                이름 바꾸기(기록은 그대로)
+ *        op=del&id=아이id                                 캐릭터 지우기
  *   POST {"c":학급코드,"id":..,"del":1}       (text/plain) → 캐릭터 지우기
  *        지운 id는 60일 동안 기억해서, 다른 기기에 남은 옛 기록이 다시 저장되지 않게 막아요.
  *        (같은 이름으로 새로 시작하면 다시 만들어져요)
@@ -112,7 +116,7 @@ function clean_(d) {
     day: String(d.day || '').slice(0, 10), th: d.th ? 1 : 0, tm: d.tm ? 1 : 0, tj: d.tj ? 1 : 0,
     ts: num_(d.ts, 0, 1e13), wk: String(d.wk || '').slice(0, 10), wx: num_(d.wx, 0, 1e9),
     fq: fq, tk: num_(d.tk, 0, 99), stk: strArr_(d.stk, 4, 100).filter(function (x) { return /^[a-z][a-z0-9]{1,3}$/.test(x); }), att: att,
-    dg: num_(d.dg, 0, 99), gk: d.gk ? 1 : 0, rz: num_(d.rz, 0, 1e13),
+    dg: num_(d.dg, 0, 99), gk: d.gk ? 1 : 0, rz: num_(d.rz, 0, 1e13), gs: num_(d.gs, 0, 1e13),
     bh: num_(d.bh, 0, 20), ac: num_(d.ac, 0, 100000)
   };
 }
@@ -145,7 +149,12 @@ function doGet(e) {
   var c = String((e && e.parameter && (e.parameter.k || e.parameter.c)) || '').trim();
   var cls = classOf_(c);
   if (!cls) return json_({ error: 'code' });
-  if (e.parameter.pin !== undefined) return json_(checkPin_(e.parameter.pin, cls));
+  if (e.parameter.pin !== undefined) {
+    var pr = checkPin_(e.parameter.pin, cls);
+    if (!e.parameter.op) return json_(pr);
+    if (!pr.pin) return json_({ error: 'pin', wait: !!pr.wait });
+    return json_(admin_(cls, e.parameter));
+  }
   var sh = sheet_(cls);
   var last = sh.getLastRow();
   var players = {};
@@ -157,7 +166,7 @@ function doGet(e) {
       try { players[id] = JSON.parse(rows[i][HEAD.length - 1]); } catch (err) { /* 망가진 줄은 건너뛰어요 */ }
     }
   }
-  return json_({ players: players, deleted: tomb_(cls), at: Date.now(), cls: cls.name });
+  return json_({ players: players, deleted: tomb_(cls), renamed: renamed_(cls), grants: grantsBy_(cls, null), at: Date.now(), cls: cls.name });
 }
 
 function doPost(e) {
@@ -186,6 +195,8 @@ function doPost(e) {
       saveTomb_(tomb, cls);
       return json_({ ok: true, deleted: id });
     }
+    // 선생님이 이름을 바꾼 옛 id 는 받지 않아요(그 기기는 다음에 불러올 때 새 이름으로 이어져요)
+    if (renamed_(cls)[id]) return json_({ ok: false, error: 'renamed' });
     if (tomb[id]) {
       // 지우기 전에 만들어진 옛 기록은 받지 않아요. 지운 뒤에 새로 시작한 기록이면 다시 받아요.
       if (d.ts <= tomb[id]) return json_({ ok: false, error: 'deleted' });
@@ -208,6 +219,8 @@ function doPost(e) {
         if (d.rz <= oRz && (oDone > d.done || (oDone === d.done && oXp > d.xp && num_(old.ts, 0, 1e13) > d.ts))) return json_({ ok: false, stale: true });
       }
     }
+    // 선생님 선물 중 이 기기가 아직 못 받은 것을 더해요(오래된 기기가 저장해도 선물이 사라지지 않게)
+    applyGrants_(d, grantsBy_(cls, id)[id] || []);
     var correct = d.hc + d.mc + d.q.e[0] + d.q.s[0] + d.q.a[0];
     var data = JSON.stringify(d);
     if (data.length > 45000) { d.seen = d.seen.slice(-800); data = JSON.stringify(d); }
@@ -215,6 +228,121 @@ function doPost(e) {
     if (rowNo > 0) sh.getRange(rowNo, 1, 1, row.length).setValues([row]);
     else sh.appendRow(row);
     return json_({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ══════════ 선생님 관리: 선물(포인트·티켓·힌트) · 이름 바꾸기 · 지우기 ══════════ */
+var GRANT_DAYS = 60;
+/** 선물 기록 시트(반마다 따로): id, 번호(시각), 포인트, 티켓, 힌트, 메모, 날짜 */
+function grantSheet_(cls) {
+  var name = 'grants' + ((cls && cls.sfx) || '');
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (sh.getLastRow() === 0) sh.appendRow(['id', '번호', '포인트', '티켓', '힌트', '메모', '날짜']);
+  return sh;
+}
+/** 최근 선물 { id: [[번호, 포인트, 티켓, 힌트, 메모], …] } (only 가 있으면 그 아이만) */
+function grantsBy_(cls, only) {
+  var sh = grantSheet_(cls), last = sh.getLastRow(), out = {}, since = Date.now() - GRANT_DAYS * 864e5;
+  if (last < 2) return out;
+  var rows = sh.getRange(2, 1, last - 1, 6).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    var id = String(rows[i][0]), seq = Number(rows[i][1]);
+    if (only && id !== only) continue;
+    if (!/^p[0-9a-z]{1,10}$/.test(id) || !(seq > since)) continue;
+    (out[id] = out[id] || []).push([seq, Number(rows[i][2]) || 0, Number(rows[i][3]) || 0, Number(rows[i][4]) || 0, String(rows[i][5] || '')]);
+  }
+  return out;
+}
+/** 아직 안 받은 선물을 기록에 더해요(번호 gs 로 한 번만) */
+function applyGrants_(d, list) {
+  for (var i = 0; i < list.length; i++) {
+    var g = list[i];
+    if (g[0] <= num_(d.gs, 0, 1e13)) continue;
+    d.pt = num_(num_(d.pt, 0, 1e9) + g[1], 0, 1e9);
+    d.tk = num_(num_(d.tk, 0, 99) + g[2], 0, 99);
+    d.bh = num_(num_(d.bh, 0, 20) + g[3], 0, 20);
+    d.gs = g[0];
+  }
+  return d;
+}
+function renamed_(cls) {
+  var t = {};
+  try { t = JSON.parse(PropertiesService.getScriptProperties().getProperty('RENAMED' + ((cls && cls.sfx) || '')) || '{}') || {}; } catch (err) { t = {}; }
+  var now = Date.now(), out = {};
+  for (var k in t) if (t[k] && now - Number(t[k][1]) < 60 * 864e5) out[k] = t[k];
+  return out;
+}
+/** 시트에서 아이 줄 찾기 → 줄 번호(없으면 -1) */
+function rowOf_(sh, id) {
+  var last = sh.getLastRow();
+  if (last < 2) return -1;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) return i + 2;
+  return -1;
+}
+function writeRow_(sh, rowNo, id, d) {
+  var correct = d.hc + d.mc + d.q.e[0] + d.q.s[0] + d.q.a[0];
+  var row = [id, d.n, d.xp, d.stars, d.pt, d.hL, d.mL, correct, d.done, d.pg, new Date(), JSON.stringify(d)];
+  if (rowNo > 0) sh.getRange(rowNo, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+}
+function admin_(cls, p) {
+  var op = String(p.op || ''), id = String(p.id || '');
+  if (id !== '*' && !/^p[0-9a-z]{1,10}$/.test(id)) return { error: 'id' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: 'busy' };
+  try {
+    var sh = sheet_(cls), now = Date.now();
+    if (op === 'give') {
+      var pt = num_(p.pt, -1000, 1000), tk = num_(p.tk, -5, 5), bh = num_(p.bh, -20, 20), note = String(p.note || '').replace(/[<>]/g, '').slice(0, 40);
+      if (!pt && !tk && !bh) return { error: 'empty' };
+      var ids = [];
+      if (id === '*') {
+        var last = sh.getLastRow();
+        if (last > 1) { var all = sh.getRange(2, 1, last - 1, 1).getValues(); for (var i = 0; i < all.length; i++) if (/^p[0-9a-z]{1,10}$/.test(String(all[i][0]))) ids.push(String(all[i][0])); }
+      } else ids.push(id);
+      var gsh = grantSheet_(cls), n = 0;
+      for (var j = 0; j < ids.length; j++) {
+        var rowNo = rowOf_(sh, ids[j]);
+        if (rowNo < 0) continue;
+        var seq = now + j; // 아이마다 서로 다른 번호
+        gsh.appendRow([ids[j], seq, pt, tk, bh, note, new Date()]);
+        var d = clean_(JSON.parse(sh.getRange(rowNo, HEAD.length).getValue()));
+        applyGrants_(d, [[seq, pt, tk, bh, note]]);
+        writeRow_(sh, rowNo, ids[j], d);
+        n++;
+      }
+      return n ? { ok: true, n: n } : { error: 'none' };
+    }
+    if (op === 'ren') {
+      var nm = cleanName_(p.n), to = String(p.to || '');
+      if (!nm || !/^p[0-9a-z]{1,10}$/.test(to)) return { error: 'name' };
+      var r0 = rowOf_(sh, id);
+      if (r0 < 0) return { error: 'none' };
+      if (to !== id && rowOf_(sh, to) > 0) return { error: 'exists' };
+      var d2 = clean_(JSON.parse(sh.getRange(r0, HEAD.length).getValue()));
+      d2.n = nm; d2.ts = now;
+      if (to === id) { writeRow_(sh, r0, id, d2); return { ok: true }; }
+      writeRow_(sh, r0, to, d2); // 같은 줄에 새 id 로
+      // 선물 기록도 새 id 로 옮겨요
+      var gsh2 = grantSheet_(cls), gl = gsh2.getLastRow();
+      if (gl > 1) { var gid = gsh2.getRange(2, 1, gl - 1, 1).getValues(); for (var k = 0; k < gid.length; k++) if (String(gid[k][0]) === id) gsh2.getRange(k + 2, 1, 1, 1).setValues([[to]]); }
+      // 옛 id 는 지운 것으로(다른 기기의 옛 기록이 다시 저장되지 않게) + 바뀐 이름 알림(그 기기가 새 이름으로 이어서 하도록)
+      var tomb = tomb_(cls); tomb[id] = now; if (tomb[to]) delete tomb[to]; saveTomb_(tomb, cls);
+      var rn = renamed_(cls); rn[id] = [to, now, nm];
+      PropertiesService.getScriptProperties().setProperty('RENAMED' + cls.sfx, JSON.stringify(rn));
+      return { ok: true, to: to };
+    }
+    if (op === 'del') {
+      var r1 = rowOf_(sh, id);
+      while (r1 > 0) { sh.deleteRow(r1); r1 = rowOf_(sh, id); }
+      var tb = tomb_(cls); tb[id] = now; saveTomb_(tb, cls);
+      return { ok: true };
+    }
+    return { error: 'op' };
   } finally {
     lock.releaseLock();
   }

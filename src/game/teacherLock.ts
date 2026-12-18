@@ -9,8 +9,10 @@ import { hs } from "../core/util";
 const SK = "kk-tch", PK = "kk-tpin";
 const ss = () => { try { return window.sessionStorage; } catch { return null; } };
 export const teacherOpen = () => ss()?.getItem(SK) === "1";
-export function openTeacher() { try { ss()?.setItem(SK, "1"); } catch { /* */ } }
-export function lockTeacher() { try { ss()?.removeItem(SK); } catch { /* */ } }
+export function openTeacher(pin = "") { try { ss()?.setItem(SK, "1"); if (pin) ss()?.setItem("kk-tpw", pin); } catch { /* */ } }
+export function lockTeacher() { try { ss()?.removeItem(SK); ss()?.removeItem("kk-tpw"); } catch { /* */ } }
+/** 관리 기능에 쓰는 비밀번호(이 탭을 닫으면 사라져요) */
+export const teacherPin = () => { try { return ss()?.getItem("kk-tpw") || ""; } catch { return ""; } };
 
 const h = (pin: string) => hs("ainuri-pin:" + pin.trim());
 export const hasLocalPin = () => { try { return !!localStorage.getItem(PK); } catch { return false; } };

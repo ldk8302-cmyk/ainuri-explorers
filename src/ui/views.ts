@@ -331,7 +331,9 @@ export function boardView() {
 export function adminView() {
   const pc = (v: number) => (v < 0 ? "–" : `<span class="pct ${v >= 80 ? "hi" : v < 50 ? "lo" : ""}">${v}%</span>`);
   const L = players().sort((a, b) => a.n.localeCompare(b.n, "ko"));
-  return `<div class="card"><h2 class="adminh">📋 선생님 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
+  return `<h2 class="adminh admtop">📋 선생님 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
+    ${manageCard(L)}
+    <div class="card"><h2>📊 과목별 정답률</h2>
     <div class="wrap"><table>
       <thead><tr><th>이름</th><th>한글</th><th>수학</th><th>영어</th><th>과학</th><th>예체능</th><th>완료</th><th>지도</th></tr></thead>
       <tbody>${L.map((x) => { const a = accuracy(x); return `<tr><td class="nm">${esc(x.n)}</td><td>${pc(a.h)}<small>Lv.${N(x.hL)}</small></td><td>${pc(a.m)}<small>Lv.${N(x.mL)}</small></td><td>${pc(a.e)}</td><td>${pc(a.s)}</td><td>${pc(a.a)}</td><td>${N(x.done)}</td><td>${N(x.pg)}/${MAP_TOTAL}</td></tr>`; }).join("")}</tbody>
@@ -340,6 +342,52 @@ export function adminView() {
     ${fmtCard(L)}
     ${attCard(L)}
     ${soundCard()}`;
+}
+
+/** 친구 관리: 선물(포인트·티켓·힌트) · 이름 바꾸기 · 지우기 */
+function manageCard(L: Player[]) {
+  return `<div class="card mng"><h2>👥 친구 관리 <small>${L.length}명</small></h2>
+    <button class="pri wide" data-act="adm" data-arg="gift:*" ${L.length ? "" : "disabled"}>🎁 반 친구 모두에게 선물</button>
+    <div class="wrap"><table class="mngt"><thead><tr><th>이름</th><th>포인트</th><th>🎟️</th><th>💡</th><th>관리</th></tr></thead>
+    <tbody>${L.map((x) => `<tr><td class="nm">${esc(x.n)}</td><td>${N(x.pt)}P</td><td>${N(x.tk)}</td><td>${N(x.bh)}</td><td class="mbtns"><button data-act="adm" data-arg="gift:${x.id}" aria-label="${esc(x.n)} 선물">🎁</button><button data-act="adm" data-arg="ren:${x.id}" aria-label="${esc(x.n)} 이름 바꾸기">✏️</button><button data-act="adm" data-arg="del:${x.id}" aria-label="${esc(x.n)} 지우기">🗑️</button></td></tr>`).join("")}</tbody></table></div>
+    <p class="tiny">${serverMode() ? "선물은 친구가 다음에 들어오면 받아요(🎁 알림). 이름을 바꾸면 기록은 그대로이고, 친구 기기도 새 이름으로 이어져요." : "이 기기에 있는 친구 기록을 바로 바꿔요."}</p></div>`;
+}
+
+/** 친구 관리 창 */
+export function adminModal(step: "gift" | "ren" | "del", id: string, msg = "") {
+  const all = id === "*", p = all ? null : st.P[id];
+  if (!all && !p) return "";
+  const nm = p ? esc(p.n) : "반 친구 모두";
+  const err = msg ? `<p class="admmsg">${esc(msg)}</p>` : "";
+  if (step === "gift") return `<div class="mbox adm">
+    <h2>🎁 ${nm}에게 선물</h2>
+    ${p ? `<p class="tiny">지금: ${N(p.pt)}P · 🎟️ ${N(p.tk)}장 · 💡 ${N(p.bh)}개</p>` : `<p class="tiny">${players().length}명 모두에게 똑같이 줘요</p>`}
+    <div class="admq">${[10, 30, 50, 100].map((n) => `<button data-act="admQ" data-arg="pt:${n}">+${n}P</button>`).join("")}<button data-act="admQ" data-arg="tk:1">🎟️ +1</button><button data-act="admQ" data-arg="bh:3">💡 +3</button></div>
+    <div class="admin3">
+      <label>포인트<input id="admPt" type="number" inputmode="numeric" min="-1000" max="1000" value="0"></label>
+      <label>티켓<input id="admTk" type="number" inputmode="numeric" min="-5" max="5" value="0"></label>
+      <label>힌트<input id="admBh" type="number" inputmode="numeric" min="-20" max="20" value="0"></label>
+    </div>
+    <label class="admnote">한마디(선택)<input id="admNote" maxlength="40" placeholder="예) 발표 최고!"></label>
+    <p class="tiny">빼기(−)도 돼요. 포인트 ±1000, 티켓 ±5, 힌트 ±20까지(티켓은 최대 ${99}장, 힌트 최대 20개)</p>
+    ${err}
+    <button class="pri wide" data-act="admGo" data-arg="gift:${id}">선물 보내기</button>
+    <button class="ghost wide" data-act="admX">닫기</button></div>`;
+  if (step === "ren") return `<div class="mbox adm">
+    <h2>✏️ ${nm} 이름 바꾸기</h2>
+    <p class="tiny">점수·포인트·꾸민 모습·스티커 등 기록은 그대로예요. 친구는 다음부터 <b>새 이름</b>으로 들어와요.</p>
+    <input id="admName" class="acctin" maxlength="8" autocomplete="off" placeholder="새 이름(한글·영문·숫자 8자)" value="${nm}">
+    ${err}
+    <button class="pri wide" data-act="admGo" data-arg="ren:${id}">이름 바꾸기</button>
+    <button class="ghost wide" data-act="admX">닫기</button></div>`;
+  return `<div class="mbox adm">
+    <h2>🗑️ ${nm} 지우기</h2>
+    <ul class="acctl"><li>❌ 캐릭터·점수·아이템·스티커·출석이 모두 지워져요. 되돌릴 수 없어요.</li><li>다른 기기에서도 지워지고 순위에서도 사라져요.</li></ul>
+    <label class="acctlab" for="acctName">확인을 위해 이름 <b>${nm}</b>${josa(p!.n, "을/를").slice(p!.n.length)} 똑같이 써 주세요</label>
+    <input id="acctName" class="acctin" autocomplete="off" placeholder="${nm}" data-need="${nm}">
+    ${err}
+    <button class="pri wide dangerb" id="acctGo" data-act="admGo" data-arg="del:${id}" disabled>영원히 지우기</button>
+    <button class="ghost wide" data-act="admX">닫기</button></div>`;
 }
 
 /** 문제 형식별 정답률 + 아이마다 약한 형식 */

@@ -8,6 +8,7 @@ export const st = {
   me: null as string | null,
   code: "",
   cls: "",          // 반 이름(서버가 알려 줘요)
+  ren: {} as Record<string, [string, number, string]>, // 선생님이 바꾼 이름: 옛 id → [새 id, 시각, 새 이름]
   net: "",          // 인터넷 안내
   msg: "",          // 화면 위 안내
   lastSave: 0,
@@ -63,7 +64,7 @@ export function useClass(code: string) {
     try { m = JSON.parse(LS.get("kk-me@" + code) || "{}") || {}; } catch { m = {}; }
     for (const [k, v] of [["kk-me", m.me], ["kk-nm", m.nm], ["kk-g", m.g]] as const) if (v) LS.set(k, v); else LS.del(k);
     LS.del("kk-cls");
-    try { sessionStorage.removeItem("kk-tch"); } catch { /* 선생님 화면은 반마다 다시 열어요 */ }
+    try { sessionStorage.removeItem("kk-tch"); sessionStorage.removeItem("kk-tpw"); } catch { /* 선생님 화면은 반마다 다시 열어요 */ }
   }
   LS.set("kk-pc", code); LS.set("kk-code", code);
   loadLocal();

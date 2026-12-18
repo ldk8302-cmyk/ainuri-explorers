@@ -940,3 +940,17 @@ button.tkbuy[disabled] { opacity: 0.5; }
 .shopt.yes { background: #d9fbef; border-color: #2fbf9b; }
 /* 반 이름 */
 .clsname { text-align: center; margin: -6px auto 8px; width: fit-content; font-size: 15px; font-weight: 800; color: #6b5bb5; background: #f3effa; border-radius: 99px; padding: 3px 14px; }
+/* 선생님: 친구 관리 */
+.mng .mngt td, .mng .mngt th { white-space: nowrap; }
+.mbtns { display: flex; gap: 4px; justify-content: center; }
+.mbtns button { min-height: 0; padding: 4px 8px; font-size: 18px; border-radius: 10px; }
+.mng > .pri { margin-bottom: 10px; }
+.adm h2 { font-size: 20px; }
+.admq { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.admq button { min-height: 0; padding: 6px 10px; font-size: 15px; border-radius: 99px; }
+.admin3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.admin3 label, .admnote { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; text-align: left; }
+.admin3 input, .admnote input { font-size: 18px; padding: 8px; border-radius: 12px; border: 2px solid var(--line, #e4ddf5); width: 100%; box-sizing: border-box; }
+.admnote { margin-top: 8px; }
+.admmsg { background: #ffe9ec; color: #b3263e; border-radius: 12px; padding: 6px 10px; font-weight: 700; }
+.adminh.admtop { margin: 4px 4px 10px; }
