@@ -141,3 +141,16 @@ describe("apps-script-code.gs 학급 코드 파라미터", () => {
     expect(g.get("", { k: "우리반", pin: "4321" })).toEqual({ pin: true });
   });
 });
+
+describe("apps-script-code.gs 11단계: 지역별 지도 진행", () => {
+  it("rg(지역마다 0~4)를 저장하고 이상한 값은 버려요", () => {
+    const g = makeGas("우리반");
+    g.post(JSON.stringify({ c: "우리반", id: "prg1", d: { n: "지도", ts: 1, pg: 6, rg: "0420004" } }));
+    expect(g.get("우리반").players.prg1.rg).toBe("0420004");
+    expect(g.get("우리반").players.prg1.pg).toBe(6);
+    g.post(JSON.stringify({ c: "우리반", id: "prg2", d: { n: "나쁜값", ts: 1, rg: "45<x>" } }));
+    expect(g.get("우리반").players.prg2.rg).toBe("");
+    g.post(JSON.stringify({ c: "우리반", id: "prg3", d: { n: "긴값", ts: 1, rg: "4".repeat(61) } }));
+    expect(g.get("우리반").players.prg3.rg).toBe("");
+  });
+});

@@ -13,6 +13,7 @@ import { R, rp, sh } from "../core/util";
 import { josa, topic } from "../core/hangul";
 import { bank, classify, o4, type BankRow, type Cat } from "./common";
 import type { QIn, QOut, Subj } from "./types";
+import { HARD_THEMES } from "./challenge";
 
 const C = (name: string, icon: string, q: string, nq: string, items: [string, string][]): Cat => ({ name, icon, q, nq, items });
 
@@ -363,6 +364,10 @@ export const THEMES: Record<string, Theme> = {
     }
   }
 };
+// 도전 섬 문제(조금 어려워요)
+Object.assign(THEMES, HARD_THEMES);
+/** 도전 섬에만 나오는 어려운 주제 */
+export const HARD_KEYS = Object.keys(HARD_THEMES);
 export const THEME_KEYS = Object.keys(THEMES);
 
 /** 테마 문제 하나 */

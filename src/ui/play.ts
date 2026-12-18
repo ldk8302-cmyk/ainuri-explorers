@@ -16,7 +16,9 @@ import { emojify } from "./emoji";
 import { flag, stopIdle } from "./idle";
 import { ixHint } from "./widgets";
 import { teaAv } from "./views";
-import { HINTS_PER_STAGE, ixTip, mcTip, resultTalk, teacherFor, teacherLine, teacherName } from "../game/teacher";
+import { HINTS_PER_STAGE, ixTip, resultTalk, teacherFor, teacherLine, teacherName } from "../game/teacher";
+import { smartHint } from "../quiz/hint";
+import { GUESS_MAX } from "../game/stage";
 import type { Subj } from "../quiz/types";
 
 let S: Stage | null = null;
@@ -25,22 +27,17 @@ let watchdog: ReturnType<typeof setInterval> | undefined;
 let goHome: () => void = () => {};
 let run = 0; // 처음 시도에 연달아 맞힌 수(선생님 칭찬용)
 let keep = false; // 칭찬 말풍선을 다음 문제까지 남겨요
-// ── 찍기 방지: 생각 시간 · 틀린 뒤 잠깐 멈춤 · 마구 누르면 천천히 모드 ──
-let readyAt = 0;   // 이때부터 보기를 누를 수 있어요
+// ── 찍기 방지: 문제를 듣기도 전에 · 틀리자마자 바로 또 누르면 "찍기"로 세요 ──
+// 문제와 보기를 읽어 주는 동안에도 고를 수 있어요. 대신 빠르게 연달아 틀리면 경고하고,
+// 찍기가 GUESS_MAX번 쌓이면 이번 단계는 놀이 티켓(놀이 카드)을 받을 수 없어요.
+let readyAt = 0;   // 이 문제가 나온 시각
 let coolUntil = 0; // 틀린 뒤 잠깐 멈춤
-let rush = 0;      // 보기가 열리자마자 눌러서 틀린 횟수
-let slow = false;  // 천천히 모드(생각 시간 늘리고 보기를 읽어 줘요)
-let nudged = false;
-/** 자동 테스트(웹드라이버)에서는 기다리지 않아요. window.__kkThink = true 면 켜져요 */
+let lastBad = 0;   // 방금 틀린 시각
+let warned = 0;    // 경고한 찍기 수
+/** 이만큼(밀리초) 안에 틀리면 찍은 것으로 봐요 */
+export const GUESS_FIRST_MS = 2000, GUESS_AGAIN_MS = 3000;
+/** 자동 테스트(웹드라이버)에서는 찍기를 세지 않아요. window.__kkThink = true 면 켜져요 */
 const thinkOn = () => { try { return !(navigator as any).webdriver || !!(window as any).__kkThink; } catch { return true; } };
-/** 문제를 듣고 생각할 시간(밀리초): 질문이 길수록 조금 더 */
-export function thinkMs(q: NonNullable<Stage["q"]>) {
-  if (!thinkOn() || !isMc(q)) return 0;
-  const n = plain(q.sub).length;
-  let ms = 1200 + Math.min(2600, n * 65) + (q.f === "listen" ? 900 : 0);
-  if (slow) ms = Math.round(ms * 1.5);
-  return ms;
-}
 /** 고르기 문제의 기회: 보기 2개면 1번, 3~4개면 2번(마구 눌러서 맞히지 못하게) */
 export const triesOf = (q: NonNullable<Stage["q"]>) => (isMc(q) ? (q.opts.length <= 2 ? 1 : 2) : 3);
 export const setHome = (f: () => void) => { goHome = f; };
@@ -59,14 +56,14 @@ function schedule(ms: number) {
   if (S) S.lockAt = Date.now();
 }
 
-export function start(sub: StageSub, map: boolean, grp?: string) {
+export function start(sub: StageSub, map: boolean, grp?: string, reg = -1) {
   clearTimeout(timer);
   hush();
   st.playing = true; st.hold = false;
   stopIdle(); music("play");
-  try { S = startStage(get(st.me!), sub, map, grp); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
+  try { S = startStage(get(st.me!), sub, map, grp, reg); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { S.rv = dueReview(st.me!).slice(0, 2); } catch { /* */ }
-  run = 0; keep = false; rush = 0; slow = false; readyAt = 0; coolUntil = 0;
+  run = 0; keep = false; readyAt = 0; coolUntil = 0; lastBad = 0; warned = 0;
   S.tmsg = teacherLine(teacherFor(sub === "x" ? "a" : (sub as Subj), 0), "start");
   clearInterval(watchdog);
   // 감시 타이머: 정답 표시 후 4초가 지나도 안 넘어가면 강제로 다음 문제
@@ -101,7 +98,7 @@ export function advance(firstCall = false) {
     else if (S.i > 0 && !keep) S.tmsg = "";
     keep = false;
   } catch { /* */ }
-  try { nudged = false; coolUntil = 0; readyAt = S.q ? Date.now() + thinkMs(S.q) : 0; armThink(); } catch { readyAt = 0; }
+  coolUntil = 0; lastBad = 0; readyAt = Date.now();
   draw();
   try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; } catch { /* */ }
   try { readQuestion(); } catch (e) { note(e); }
@@ -120,8 +117,8 @@ export function readQuestion() {
     instT = setTimeout(() => { if (S?.q?.key === k) instrument(inst); }, 1700);
     return;
   }
-  // 천천히 모드: 질문을 읽고 나서 보기도 차례로 읽어 줘요
-  if (slow && canSay(S.q)) { const k = S.q.key; say(v.text, v.lang, () => { if (S?.q?.key === k && !S.lock) sayAll(); }); return; }
+  // 글을 아직 못 읽는 친구를 위해: 질문을 읽고 나서 보기도 차례로 읽어 줘요(읽는 중에도 고를 수 있어요)
+  if (autoRead(S.q)) { const k = S.q.key; say(v.text, v.lang, () => { if (S?.q?.key === k && !S.lock) sayAll(); }); return; }
   say(v.text, v.lang);
 }
 /** 악기 소리만 다시 */
@@ -170,43 +167,35 @@ function wrong(reveal: () => string) {
 export function pick(k: number) {
   if (!S || S.lock || !S.q || S.bad.has(k) || S.hid.has(k)) return;
   const q = S.q, now = Date.now();
-  // 생각 시간: 문제를 끝까지 듣기 전에는 고를 수 없어요(점수는 그대로)
-  if (now < readyAt) {
-    if (!nudged) { nudged = true; S.tmsg = `${teacherName(tOf(S))}: 👂 문제를 끝까지 듣고 생각해 봐요!`; draw(); try { sfx("pop"); } catch { /* */ } }
-    return;
-  }
   if (now < coolUntil) return; // 틀린 뒤 잠깐 생각하는 시간
   let ok = false;
   try { ok = q.opts[k] === q.ans; } catch (e) { note(e); }
   if (ok) { S.ok = k; return right(); }
   S.bad.add(k);
+  let guess = false;
   if (thinkOn()) {
-    coolUntil = now + 1500;
-    // 보기가 열리자마자 눌러서 틀렸어요 → 두 번이면 천천히 모드
-    if (now - readyAt < 1500) rush++;
-    if (rush >= 2 && !slow) { slow = true; slowNow = true; }
+    coolUntil = now + 1000;
+    // 문제가 나오자마자 · 틀리자마자 또 눌러서 틀렸어요 → 찍기
+    guess = lastBad ? now - lastBad < GUESS_AGAIN_MS : now - readyAt < GUESS_FIRST_MS;
+    lastBad = now;
+    if (guess) S.gs++;
   }
   wrong(() => {
     S!.ok = q.opts.indexOf(q.ans);
     return `정답은 “${q.ans.startsWith("<svg") || q.ans.includes("<span") ? "반짝이는 보기" : q.ans}”예요. 같이 기억해요! 🌟`;
   });
-  if (slowNow) {
-    slowNow = false;
-    const line = "🐢 천천히! 이제부터 보기를 하나씩 읽어 줄게요. 잘 듣고 골라요";
+  if (guess && S.gs >= 2 && warned < S.gs) {
+    warned = S.gs;
+    const line = S.gs >= GUESS_MAX
+      ? "🚫 문제를 풀지 않고 찍었어요. 이번 단계는 놀이 카드(티켓)를 받을 수 없어요. 다음 문제부터는 끝까지 듣고 골라요!"
+      : "✋ 잠깐! 빠르게 찍으면 놀이 카드(티켓)를 받을 수 없어요. 문제를 끝까지 듣고 생각해서 골라요";
     S.tmsg = `${teacherName(tOf(S))}: ${line}`;
     draw();
     try { say(plain(line)); } catch { /* */ }
   }
 }
-let slowNow = false;
-/** 생각 시간이 끝나면 보기를 다시 그려요(누를 수 있게) */
-let thinkT: ReturnType<typeof setTimeout> | undefined;
-function armThink() {
-  clearTimeout(thinkT);
-  const left = readyAt - Date.now();
-  if (left > 0) thinkT = setTimeout(() => { if (S && !S.lock) { document.querySelectorAll(".opts.think").forEach((el) => el.classList.remove("think")); } }, left);
-}
-export const isSlow = () => slow;
+/** 찍기 경고를 받은 단계인가요? */
+export const guessCount = () => S?.gs ?? 0;
 
 /** 지금 문제를 도와주는 선생님 */
 const tOf = (S: Stage) => teacherFor((S.q?.s ?? "a") as Subj, S.i);
@@ -220,11 +209,11 @@ const bonusHints = () => { try { return st.me ? N(get(st.me).bh) : 0; } catch { 
 export function canHint(S: Stage) {
   const q = S.q;
   if (!q || S.lock || S.hq || (S.hints <= 0 && bonusHints() <= 0)) return false;
-  if (isMc(q)) return q.opts.length - S.bad.size - S.hid.size > 2;
+  if (isMc(q)) return true;
   return !S.ix.solved;
 }
 
-/** 💡 선생님 힌트: 틀린 보기 하나 지우기 / 학습지형은 한 걸음 대신 해 주기(점수는 깎이지 않아요) */
+/** 💡 선생님 힌트: 고르기 문제는 푸는 방법을 알려 줘요 / 학습지형은 한 걸음 대신 해 주기(점수는 깎이지 않아요) */
 export function hint() {
   if (!S || !S.q || !canHint(S)) return;
   const q = S.q, t = tOf(S);
@@ -232,10 +221,7 @@ export function hint() {
   S.hu++; S.hq = true;
   let line = "";
   if (isMc(q)) {
-    const cand = q.opts.map((_, i) => i).filter((i) => q.opts[i] !== q.ans && !S!.bad.has(i) && !S!.hid.has(i));
-    const k = cand[Math.floor(Math.random() * cand.length)];
-    if (k !== undefined) S.hid.add(k);
-    line = mcTip(q.s);
+    try { line = smartHint(q); } catch (e) { note(e); line = "질문을 다시 듣고 보기를 하나씩 생각해 봐요"; }
   } else {
     let r: string = "";
     try { r = ixHint(S); } catch (e) { note(e); }
@@ -261,14 +247,22 @@ export function sayAll() {
   if (!q) return;
   const live = q.opts.map((o, i) => (S!.bad.has(i) || S!.hid.has(i) ? "" : plain(o))).filter(Boolean);
   if (!live.length) return;
-  const ko = live.some((t) => /[가-힣]/.test(t));
-  say(live.join(ko ? ". " : ". ... "), ko ? "ko-KR" : "en-US");
+  const ko = live.some((t) => /[가-힣]/.test(t)) || live.every((t) => /^[\d\s]+$/.test(t));
+  say(live.join(". ... "), ko ? "ko-KR" : "en-US");
 }
-/** 이 문제 보기를 소리로 들려줄 수 있나요? (영어 · 글자 보기) */
-/** 보기를 소리로 모두 읽어 줄 수 있나요? (글자로 된 보기: 한글·영어) */
+/** 보기를 소리로 모두 읽어 줄 수 있나요? (글자·숫자로 된 보기) */
 export function canSay(q: NonNullable<Stage["q"]>) {
   if (!isMc(q) || q.opts.some((o) => o.startsWith("<svg"))) return false;
-  return q.opts.every((o) => /[가-힣]|[a-zA-Z]{2,}/.test(plain(o)));
+  return q.opts.every((o) => /[가-힣]|[a-zA-Z]|\d/.test(plain(o)));
+}
+/** 글자 모양을 알아보는 문제(소리로 읽으면 답이 들려요)는 보기를 읽지 않아요 */
+const NO_READ = new Set(["same", "eabc"]);
+/** 문제를 읽은 뒤 보기도 자동으로 읽어 줄까요? */
+export function autoRead(q: NonNullable<Stage["q"]>) {
+  if (!canSay(q) || NO_READ.has(q.t)) return false;
+  if (!q.voice) return true; // 화면 글과 같은 질문(이야기 문제 등)은 언제나 보기를 읽어 줘요
+  const v = plain(q.voice).toLowerCase(), a = plain(q.ans).toLowerCase();
+  return !(a && v.includes(a)); // 들려주는 소리 자체가 정답이면(듣고 고르기 등) 보기를 읽지 않아요
 }
 export function canRead(q: NonNullable<Stage["q"]>) {
   if (q.s !== "e" || !isMc(q)) return false;
@@ -333,19 +327,19 @@ function playHtml(S: Stage) {
   const cls = sv ? "svgs" : labs ? "labs" : emo ? "emos" : long ? "long" : q.opts.length === 2 ? "two" : "";
   const isIx = !!q.f && q.f !== "mc" && q.f !== "listen";
   const fmtChip = q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${FMT_NAME[q.f]}</span>` : "";
-  const rd = canRead(q), sa = rd || canSay(q);
-  const tl = readyAt - Date.now(), think = !rev && !S.lock && tl > 0;
+  const rd = canRead(q), sa = rd || autoRead(q);
   return `
   <div class="playtop">
     <span class="chip psubj">${S.grp && GROUP_BY[S.grp] ? `${GROUP_BY[S.grp].icon} ${GROUP_BY[S.grp].name} · ` : ""}${info.icon} ${info.name}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
     <div class="prog" aria-label="${S.i + 1}번째 문제">${prog}</div>
     <span class="chip pscore">${S.pts}점</span>
+    ${S.gs >= GUESS_MAX ? '<span class="chip notk" title="찍어서 푼 단계">🚫🎟️</span>' : ""}
   </div>
   <div class="card play">
     <div class="qhead"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${sa ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기 듣기</button>' : ""}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
     ${bigHtml(q, rev)}
     <p class="qtext">${q.sub}</p>
-    ${isIx ? `<div class="ix f-${q.f}">${ixHtml(S)}</div>` : `<div class="opts ${cls}${rd ? " rd" : ""}${think ? " think" : ""}"${think ? ` style="--tk:${tl}ms"` : ""}>${q.opts.map((o, i) => {
+    ${isIx ? `<div class="ix f-${q.f}">${ixHtml(S)}</div>` : `<div class="opts ${cls}${rd ? " rd" : ""}">${q.opts.map((o, i) => {
       const off = rev || S.bad.has(i) || S.hid.has(i);
       const b = `<button class="opt c${i % 4} ${rev ? (o === q.ans ? "right" : "dim") : S.bad.has(i) ? "wrong" : S.hid.has(i) ? "hoff" : ""}" data-act="pick" data-arg="${i}" ${off ? 'aria-disabled="true"' : ""}>${o}</button>`;
       return rd ? `<div class="optw">${b}<button class="sayopt" data-act="sayOpt" data-arg="${i}" aria-label="${i + 1}번 보기 듣기">🔊</button></div>` : b;
@@ -401,9 +395,11 @@ function endStage() {
     <div class="tres t${rt}"><span class="tav">${teaAv(rt, 56)}</span><div class="tbub"><span class="tmsg">${rtalk}</span></div></div>
     ${r.lines.length ? `<div class="bonus">${r.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}
     ${er ? `<div class="err">⚠ ${er}</div>` : ""}
-    ${r.ev && r.ev.length ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>${r.tk ? "미니게임 티켓 🎟️ +1" : "이벤트 티켓은 하루 1장이에요. 오늘은 이미 받았어요!"}</div>${r.tk ? '<button class="pri big wide evgo" data-act="games">🎮 미니게임 하러 가기</button>' : ""}` : ""}
+    ${r.noTk ? `<div class="guessbox">🚫 <b>찍기 경고</b><br>문제를 풀지 않고 빠르게 찍은 것 같아요. 이번 단계는 놀이 카드(티켓)를 받을 수 없어요.<br><small>끝까지 듣고 생각해서 고르면 다음 단계에서 다시 받을 수 있어요!</small></div>` : ""}
+    ${r.ev && r.ev.length && !r.noTk ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>${r.tk ? "미니게임 티켓 🎟️ +1" : "이벤트 티켓은 하루 1장이에요. 오늘은 이미 받았어요!"}</div>${r.tk ? '<button class="pri big wide evgo" data-act="games">🎮 미니게임 하러 가기</button>' : ""}` : ""}
+    ${r.mapPass === false && (r.ri ?? -1) >= 0 ? `<button class="pri big wide retry" data-act="regGo" data-arg="${r.ri}">🔁 다시 도전하기 <small>(${r.need}점 넘기)</small></button>` : ""}
     ${r.levelUp ? `<button class="wide cert" data-act="cert">📜 탐험가 인증서 받기</button>` : ""}
-    <button class="${r.tk ? "" : "pri big "}wide" data-act="home">🏠 놀이터로 돌아가기</button>
+    <button class="${r.tk || r.mapPass === false ? "" : "pri big "}wide" data-act="home">🏠 놀이터로 돌아가기</button>
   </div>`);
   try { window.scrollTo(0, 0); } catch { /* */ }
   const el = () => document.getElementById("sc");

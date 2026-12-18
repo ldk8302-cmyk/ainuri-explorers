@@ -237,6 +237,8 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
   test("100점이면 이벤트(티켓), 레벨이 오르면 인증서", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "인증서");
+    // 날짜마다 바뀌는 ‘오늘의 미션’ 티켓은 빼고 확인해요
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].th = 1; k.st.P[k.st.me].tm = 1; });
     await p.locator("[data-act=start][data-arg=h]").click();
     await playStage(p, { wrong: 0 });
     await expect(p.locator(".evbox")).toContainText("100점");

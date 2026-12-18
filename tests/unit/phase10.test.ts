@@ -105,6 +105,6 @@ describe("10단계: 지도 진행으로 열기", () => {
     expect(GAMES.length).toBe(11);
     for (const [k] of GAMES) { expect(GAME_NEED[k]).toBeGreaterThan(0); expect(gameOpen(k, 96)).toBe(true); }
     expect(gameOpen("dino", 0)).toBe(false); expect(gameOpen("dino", 1)).toBe(true); expect(gameOpen("shadow", 27)).toBe(false);
-    expect(needPlace(1)).toBe("무지개 마을 1단계"); expect(needPlace(4)).toBe("무지개 마을 보스"); expect(needPlace(28)).toBe("마음 정원 보스");
+    expect(needPlace(1)).toBe("1단계"); expect(needPlace(28)).toBe("28단계"); expect(needPlace(0)).toBe("");
   });
 });

@@ -3,6 +3,7 @@ import { applyItem, BASE, equip, IT, PAL, type Look } from "../data/items";
 import { SEEN_LIMIT } from "../config";
 import { STK_IDS } from "../data/stickers";
 import { MAP_TOTAL } from "../data/regions";
+import { encode, fillTo, steps, total } from "./map";
 
 export interface Player {
   id: string; n: string; g: "m" | "f";
@@ -27,12 +28,13 @@ export interface Player {
   bh: number;   // 모아 둔 보너스 힌트(출석·선생님 미션 보상)
   ac: number;   // 출석 도장 찍은 날 수(도장판 칸)
   gs: number;   // 받은 선생님 선물 번호(이 번호까지 받았어요)
+  rg: string;   // 지역별 통과 단계 수(지역마다 0~4 숫자 한 글자). pg 는 이 합이에요
 }
 
 export const blank = (id = ""): Player => ({
   id, n: "", g: "m", xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
   q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, ocol: "", seen: [],
-  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0
+  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0"
 });
 
 /** 진행 비교: 끝낸 단계 → 경험치 순서(초기화한 기록이 더 새것이면 그쪽이 이겨요) */
@@ -51,6 +53,9 @@ export function normalize(id: string, raw: any): Player {
   for (const k of ["xp", "pt", "stars", "hc", "ht", "mc", "mt", "done", "th", "tm", "tj", "ts", "wx", "dg", "gk", "rz"] as const) p[k] = clampI(r[k], 0, 1e13);
   p.hL = clampI(r.hL || 1, 1, 5); p.mL = clampI(r.mL || 1, 1, 5);
   p.pg = clampI(r.pg, 0, MAP_TOTAL);
+  // 지역별 진행(예전 기록은 pg 로 앞에서부터 채워요)
+  const sg = fillTo(steps({ rg: typeof r.rg === "string" ? r.rg.slice(0, 60) : "", pg: p.pg }), p.pg);
+  p.rg = encode(sg); p.pg = total(sg);
   const q = r.q && typeof r.q === "object" ? r.q : {};
   p.q = { e: pair(q.e), s: pair(q.s), a: pair(q.a) };
   p.own = Array.isArray(r.own) ? [...new Set(r.own.filter((x: unknown) => typeof x === "string" && IT[x as string]) as string[])] : [];

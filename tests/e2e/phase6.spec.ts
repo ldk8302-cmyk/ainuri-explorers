@@ -58,7 +58,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
     await expect(p.locator(".sayopt")).toHaveCount(0);
   });
 
-  test("선생님 힌트: 틀린 보기를 지워 주고, 한 단계에 3번까지 써요", async ({ page: p }, ti) => {
+  test("선생님 힌트: 푸는 방법을 알려 주고(보기는 그대로), 한 단계에 3번까지 써요", async ({ page: p }, ti) => {
     await p.addInitScript(fakeSpeech);
     await p.goto(LOCAL);
     await enter(p, "힌트왕");
@@ -80,15 +80,12 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
       used++;
       const s = await stage(p);
       expect(s!.hints).toBe(3 - used);
-      expect(s!.hid.length).toBe(1);
-      expect(s!.hid[0]).not.toBe(s!.ans);
-      await expect(p.locator(".opt.hoff")).toHaveCount(1);
+      expect(s!.hid.length).toBe(0); // 보기를 지우지 않아요
+      await expect(p.locator(".opt.hoff")).toHaveCount(0);
+      expect(s!.tmsg.length).toBeGreaterThan(8);
       await expect(p.locator(".hintb")).toBeDisabled(); // 한 문제에 한 번
       expect((await lastSaid(p)).text.length).toBeGreaterThan(3);
-      if (used === 1 && ti.project.name === "w360") await shot(p, "힌트-보기지우기");
-      // 지운 보기는 눌러도 틀린 것이 아니에요
-      await p.locator(`[data-act=pick][data-arg="${s!.hid[0]}"]`).click({ force: true });
-      expect((await stage(p))!.w).toBe(0);
+      if (used === 1 && ti.project.name === "w360") await shot(p, "힌트-푸는방법");
       await p.locator(`[data-act=pick][data-arg="${q.k}"]`).click();
       await expect(p.locator(".fb.good")).toBeVisible();
       await p.locator("[data-act=next]").click({ timeout: 2000 }).catch(() => {});

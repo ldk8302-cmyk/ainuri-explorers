@@ -75,8 +75,9 @@ export function stampToday(p: Player, t = today()): Stamp {
 }
 
 /** 단계 하나 끝: 오늘의 목표 확인 */
-export function goalStep(p: Player, t = today()): string[] {
+export function goalStep(p: Player, t = today(), noTk = false): string[] {
   p.dg = (p.dg || 0) + 1;
+  if (noTk) return []; // 찍어서 푼 단계: 단계 수는 세지만 티켓은 없어요
   // 2단계째: 응원 티켓 1장(하루 1번)
   if (p.dg === WARM && !p.gk && warmTicket(p, t)) return ["🎟️ 2단계 완료! 응원 티켓 +1 (한 단계 더 하면 오늘의 목표 달성!)"];
   if (p.dg >= GOAL && !p.gk) {
@@ -126,11 +127,12 @@ export const BH_MAX = 20;
 /** 보너스 힌트(선생님 힌트를 다 쓰면 이걸로 더 받아요) */
 export function addHints(p: Player, n: number) { p.bh = Math.min(BH_MAX, (p.bh || 0) + n); }
 /** 꾸미기 선물: 지금 열려 있고 아직 없는 아이템 하나(값이 싼 것 위주). 없으면 포인트 */
-export function giftItem(p: Player): string {
+export function giftItem(p: Player, cap = 150): string {
   const pg = N(p.pg);
-  const L = ITEMS.filter((i) => !i.ss && !p.own.includes(i.id) && itemOpen(i, pg) && i.price <= 150);
-  if (!L.length) { p.pt += 40; return "💰 40P"; }
-  L.sort((a, b) => a.price - b.price);
+  const L = ITEMS.filter((i) => !i.ss && !p.own.includes(i.id) && (cap > 150 || itemOpen(i, pg)) && i.price <= cap);
+  if (!L.length) { const v = cap > 150 ? 150 : 40; p.pt += v; return `💰 ${v}P`; }
+  // 특별 선물(도전 섬)은 비싼 아이템 위주
+  L.sort((a, b) => (cap > 150 ? b.price - a.price : a.price - b.price));
   const pick = L[Math.floor(Math.random() * Math.min(L.length, 6))];
   p.own.push(pick.id);
   return `🎁 꾸미기 선물 ‘${IT[pick.id].name}’`;
@@ -157,17 +159,34 @@ const REFILL = PLAY_REFILL_MIN * 60_000;
 function playLog(id: string, now: number): number[] {
   try { const a = JSON.parse(localStorage.getItem(PLK(id)) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "number" && x <= now && now - x < REFILL).sort((x, y) => x - y) : []; } catch { return []; }
 }
-/** 지금 남은 놀이 기회 */
-export const playLeft = (id: string, now = Date.now()) => Math.max(0, PLAY_MAX - playLog(id, now).length);
-/** 다음 기회가 채워질 때까지 남은 밀리초(가득 차 있으면 0) */
+// ── 보너스 놀이 기회: 높은 점수 연속 · 섬 클리어(20분 충전과 따로, 최대 PLAY_BONUS_MAX개) ──
+export const PLAY_BONUS_MAX = 3;
+const PBK = (id: string) => "kk-pb-" + id;
+export const bonusPlay = (id: string) => { try { return Math.max(0, Math.min(PLAY_BONUS_MAX, Number(localStorage.getItem(PBK(id))) || 0)); } catch { return 0; } };
+function setBonus(id: string, n: number) { try { localStorage.setItem(PBK(id), String(Math.max(0, Math.min(PLAY_BONUS_MAX, n)))); } catch { /* */ } }
+export function addBonusPlay(id: string) { setBonus(id, bonusPlay(id) + 1); }
+/** 90점 이상을 2번 연속으로 받으면 true(그리고 다시 0부터 세요) */
+export const HIGH_SCORE = 90;
+const HSK = (id: string) => "kk-hs-" + id;
+export function highStreak(id: string, sc: number): boolean {
+  let n = 0;
+  try { n = Number(localStorage.getItem(HSK(id))) || 0; } catch { /* */ }
+  n = sc >= HIGH_SCORE ? n + 1 : 0;
+  const hit = n >= 2;
+  try { localStorage.setItem(HSK(id), String(hit ? 0 : n)); } catch { /* */ }
+  return hit;
+}
+/** 지금 남은 놀이 기회(보너스 포함) */
+export const playLeft = (id: string, now = Date.now()) => Math.max(0, PLAY_MAX - playLog(id, now).length) + bonusPlay(id);
+/** 다음 기회가 채워질 때까지 남은 밀리초(기회가 있으면 0) */
 export function playWait(id: string, now = Date.now()) {
   const a = playLog(id, now);
-  return a.length < PLAY_MAX ? 0 : Math.max(0, a[0] + REFILL - now);
+  return a.length < PLAY_MAX || bonusPlay(id) > 0 ? 0 : Math.max(0, a[0] + REFILL - now);
 }
-/** 놀이 기회 1번 쓰기(없으면 false) */
+/** 놀이 기회 1번 쓰기(없으면 false). 20분 충전 기회를 먼저 쓰고, 다 쓰면 보너스 기회를 써요 */
 export function usePlay(id: string, now = Date.now()): boolean {
   const a = playLog(id, now);
-  if (a.length >= PLAY_MAX) return false;
+  if (a.length >= PLAY_MAX) { const b = bonusPlay(id); if (b <= 0) return false; setBonus(id, b - 1); return true; }
   a.push(now);
   try { localStorage.setItem(PLK(id), JSON.stringify(a)); } catch { /* */ }
   return true;

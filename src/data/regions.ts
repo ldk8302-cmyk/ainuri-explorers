@@ -1,13 +1,22 @@
 import type { Subj } from "../quiz/types";
 export type StageSub = Subj | "x";
 export interface Region { icon: string; name: string; sub: StageSub; color: string; th: string[]; ch: number; desc: string }
-/** 탐험 지도: 4개의 섬 × 6개 지역 × 4단계(4번째는 보스) = 96단계 */
-export const CHAPTERS = [
-  { name: "새싹 섬", icon: "🌱" },
-  { name: "모험 섬", icon: "🧭" },
-  { name: "지혜 섬", icon: "💎" },
-  { name: "학교 섬", icon: "🏫" }
+/**
+ * 탐험 지도: 6개의 섬 × 6개 지역 × 4단계(4번째는 보스) = 144단계
+ * - 열린 섬(새싹·모험·지혜): 처음부터 아무 지역이나 골라서 풀어요. 75점 이상이면 단계 통과
+ * - 도전 섬(학교·용암·별빛): 잠겨 있다가 하나씩 열려요. 어려운 문제 · 큰 보상 · 85점 이상이면 통과
+ */
+export interface Chapter { name: string; icon: string; hard: boolean; pass: number }
+export const CHAPTERS: Chapter[] = [
+  { name: "새싹 섬", icon: "🌱", hard: false, pass: 75 },
+  { name: "모험 섬", icon: "🧭", hard: false, pass: 75 },
+  { name: "지혜 섬", icon: "💎", hard: false, pass: 75 },
+  { name: "학교 섬", icon: "🏫", hard: true, pass: 85 },
+  { name: "용암 도전 섬", icon: "🌋", hard: true, pass: 85 },
+  { name: "별빛 도전 섬", icon: "🌌", hard: true, pass: 85 }
 ];
+/** 열린 섬 수(처음부터 모두 열려 있어요) */
+export const OPEN_CH = CHAPTERS.filter((c) => !c.hard).length;
 const G = (ch: number, icon: string, name: string, color: string, th: string[], desc: string): Region => ({ icon, name, sub: "x", color, th, ch, desc });
 export const REG: Region[] = [
   G(0, "rainbow", "무지개 마을", "#ffb3d1", ["color"], "색깔 이름·색 섞기·모양 나누기"),
@@ -33,9 +42,23 @@ export const REG: Region[] = [
   G(3, "📱", "스마트 마을", "#9fd3ff", ["digital"], "화면 시간 약속·개인정보 지키기"),
   G(3, "💪", "튼튼 몸 지킴이", "#9be37a", ["mybody"], "내 몸은 소중해·싫어요 말하기·건강 습관"),
   G(3, "🤖", "코딩 로봇 공장", "#b5a8ff", ["coding"], "화살표로 로봇 길 찾기·일의 순서"),
-  G(3, "🎓", "졸업의 성", "#ff9ec7", ["school", "money", "digital", "mybody", "coding"], "초등학교 입학 준비 최종 보스전")
+  G(3, "🎓", "졸업의 성", "#ff9ec7", ["school", "money", "digital", "mybody", "coding"], "초등학교 입학 준비 최종 보스전"),
+  G(4, "📖", "이야기 숲", "#ffb27a", ["story"], "짧은 이야기를 듣고 누가·무엇을·왜 답하기"),
+  G(4, "🕵️", "추리 탐정 사무소", "#c9a0ff", ["logic"], "두 단서로 추리하기·줄 서기·저울·주머니 속 공"),
+  G(4, "⛏️", "큰 수 광산", "#ffd36e", ["calc"], "10개씩 묶음·두 자리 셈·거스름돈·뛰어 세기"),
+  G(4, "🧪", "꼬마 실험실", "#8ee0b0", ["lab"], "녹기·얼기·자석·뜨고 가라앉기·그림자"),
+  G(4, "💬", "영어 대화 마을", "#9fd3ff", ["eng2"], "쉬운 영어 문장 듣고 뜻 알기"),
+  G(4, "🌋", "용암 성", "#ff8a7a", ["story", "logic", "calc", "lab", "eng2"], "용암 도전 섬 총정리 보스전"),
+  G(5, "🙇", "예절 궁궐", "#ffc2d9", ["honor"], "높임말·바른 말로 마음 전하기"),
+  G(5, "🚀", "우주 기지", "#a9b8ff", ["sky", "lab"], "하늘과 우주 + 꼬마 실험"),
+  G(5, "🔭", "셈쟁이 천문대", "#ffe08a", ["calc", "logic"], "큰 수 계산과 추리 섞어 풀기"),
+  G(5, "🛸", "코딩 우주선", "#b5a8ff", ["coding", "logic"], "로봇 길 찾기·순서·두 단계 추리"),
+  G(5, "🗽", "세계 영어 항구", "#9fd3ff", ["eng2", "world"], "영어 문장과 세계 여러 나라"),
+  G(5, "🌠", "별빛 성", "#ff9ec7", ["honor", "story", "calc", "logic", "eng2"], "아이누리 탐험대 최종 보스전")
 ];
-/** 단계 번호(pg) → 지역 번호 */
+/** 섬의 마지막(6번째) 지역은 총정리 성이에요 */
+export const isCastle = (i: number) => i % 6 === 5;
+/** (예전 방식) 단계 번호(pg) → 지역 번호 */
 export const regionAt = (pg: number) => Math.min(REG.length - 1, Math.floor(Math.max(0, pg) / 4));
 export const MAP_TOTAL = REG.length * 4;
 /** 과목별 연습의 주제 묶음(누리과정 생활 주제) */

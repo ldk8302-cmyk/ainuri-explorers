@@ -7,7 +7,9 @@ import { REFRESH_MS, STUDY_MAX_MIN, TK_MAX } from "./config";
 import { cleanName, errText, N, pid } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
-import { MAP_TOTAL, type StageSub } from "./data/regions";
+import { REG, type StageSub } from "./data/regions";
+import { nextReg, regOpen, steps } from "./game/map";
+import { buildReport, reportText } from "./game/report";
 import { st, get, loadLocal, LS, players, saveLocal, serverMode, useClass, leaveClass } from "./store";
 import { adminCall, checkPin, deleteRemote, loadAll, saveMe, type AdminOp } from "./api";
 import { blank, rollDay } from "./game/player";
@@ -15,7 +17,7 @@ import { setFriendNames } from "./quiz/math";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { BREAK_TALK, WARN_TALK } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, adminModal, acctModal, tlockView } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, reportModal, newsModal, NEWS_VER, adminModal, acctModal, tlockView } from "./ui/views";
 import { clearDevice, nameOk, resetScores } from "./game/account";
 import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, teacherPin, titleTap } from "./game/teacherLock";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
@@ -67,6 +69,7 @@ function render() {
     }
     app().innerHTML = emojify(html);
     showStamp();
+    showNews();
     music("home");
     if (st.me && st.P[st.me] && ui.view === "home" && document.getElementById("sbub")) startIdle(get(st.me)); else stopIdle();
   } catch (e) {
@@ -226,6 +229,30 @@ function showInstall() {
   document.body.appendChild(m);
 }
 /** 지역 안내 창 */
+/** 📄 성장 리포트 창: 아이는 내 것만, 선생님은 모든 친구 */
+function showReport(id: string) {
+  const who = id && id !== st.me ? (teacherOpen() ? st.P[id] : null) : st.me ? get(st.me) : null;
+  if (!who || !who.n) return;
+  document.getElementById("repm")?.remove();
+  const m = document.createElement("div");
+  m.id = "repm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", who.n + " 성장 리포트");
+  m.innerHTML = emojify(reportModal(who));
+  document.body.appendChild(m);
+}
+async function shareReport(id: string) {
+  const who = id && id !== st.me ? (teacherOpen() ? st.P[id] : null) : st.me ? get(st.me) : null;
+  if (!who) return;
+  const text = reportText(buildReport(who));
+  const msg = (t: string) => { const el = document.getElementById("rmsg"); if (el) el.textContent = t; };
+  try {
+    const nav = navigator as any;
+    if (nav.share) { await nav.share({ title: `${who.n} 성장 리포트`, text }); msg("📤 보냈어요!"); return; }
+  } catch (e) { if ((e as any)?.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); msg("📋 복사했어요! 카카오톡·문자에 붙여 넣어 보내 주세요."); return; } catch { /* */ }
+  // 복사도 안 되면: 글 상자를 보여 줘요(길게 눌러 복사)
+  const el = document.getElementById("rmsg");
+  if (el) { el.innerHTML = ""; const ta = document.createElement("textarea"); ta.className = "rtext"; ta.readOnly = true; ta.value = text; el.appendChild(ta); ta.select(); }
+}
 function showRegion(i: number) {
   document.getElementById("regm")?.remove();
   const m = document.createElement("div");
@@ -255,6 +282,19 @@ function showStamp() {
   m.id = "stampm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "출석 도장");
   m.innerHTML = emojify(stampModal(ui.stamp));
   document.body.appendChild(m);
+}
+
+/** 📢 업데이트 소식: 친구마다 한 번만(출석 도장 창을 닫은 뒤). 자동 테스트에서는 window.__kkNews 일 때만 */
+const NVK = (id: string) => "kk-nv-" + id;
+function showNews() {
+  if (!st.me || !st.P[st.me] || ui.view !== "home" || ui.stamp || document.getElementById("newsm")) return;
+  try { if ((navigator as any).webdriver && !(window as any).__kkNews) return; } catch { /* */ }
+  if (LS.get(NVK(st.me)) === NEWS_VER) return;
+  const m = document.createElement("div");
+  m.id = "newsm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "새로운 소식");
+  m.innerHTML = emojify(newsModal());
+  document.body.appendChild(m);
+  say("새로운 소식이 있어요! 이제 섬을 골라서 마음대로 탐험할 수 있어요. 보기도 읽어 줄게요!");
 }
 
 async function enter() {
@@ -303,10 +343,14 @@ function wear(id: string) {
   p.ts = Date.now(); saveMe(); render();
 }
 
-function adventure() {
-  const p = get(st.me!), pg = N(p.pg);
+/** 탐험 지도 모험: 고른 지역(reg) → 아니면 다음 갈 곳 → 모두 깼으면 아무 지역 다시 하기 */
+function adventure(reg = -1) {
+  const a = steps(get(st.me!));
+  let i = reg >= 0 && regOpen(a, reg) ? reg : nextReg(a, ui.lastReg);
+  if (i < 0) i = Math.floor(Math.random() * REG.length);
+  ui.lastReg = i;
   // 탐험 지도는 어느 지역이든 다섯 과목을 섞은 종합 퀴즈예요
-  play.start("x", pg < MAP_TOTAL);
+  play.start("x", true, undefined, i);
 }
 
 const ACT: Record<string, (arg: string) => void> = {
@@ -407,7 +451,12 @@ const ACT: Record<string, (arg: string) => void> = {
   mapch: (k) => { ui.mapCh = Number(k); render(); },
   reg: (i) => showRegion(Number(i)),
   regX: () => { document.getElementById("regm")?.remove(); },
-  stampOk: () => { ui.stamp = null; document.getElementById("stampm")?.remove(); },
+  report: (id) => showReport(id || st.me || ""),
+  repX: () => { document.getElementById("repm")?.remove(); },
+  repShare: (id) => { shareReport(id).catch(() => {}); },
+  regGo: (i) => { document.getElementById("regm")?.remove(); ui.mapCh = -1; if (studyGate()) adventure(Number(i)); },
+  stampOk: () => { ui.stamp = null; document.getElementById("stampm")?.remove(); showNews(); },
+  newsOk: () => { if (st.me) LS.set(NVK(st.me), NEWS_VER); document.getElementById("newsm")?.remove(); hush(); },
   restOk: () => { document.getElementById("rest")?.remove(); },
   brkOk: () => { if (breakLeft() <= 0) { document.getElementById("brk")?.remove(); render(); } },
   poke: () => { if (st.me) poke(get(st.me)); },

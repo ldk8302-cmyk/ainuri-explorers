@@ -2,6 +2,7 @@ import { API_URL, REFRESH_MS } from "./config";
 import { st, get, saveLocal, LS } from "./store";
 import { normalize, progress, type Player } from "./game/player";
 import { N } from "./core/util";
+import { mergeSteps, setSteps, steps } from "./game/map";
 
 export type LoadResult = "ok" | "badcode" | "neterr" | "off";
 
@@ -64,8 +65,13 @@ export async function loadAll(): Promise<LoadResult> {
         if (N(d.rz) <= N(mine.rz) && progress(mine) > progress(d)) { push.push(id); continue; } // 이 기기가 더 많이 했어요
         if (id === st.me && N(d.rz) <= N(mine.rz) && progress(mine) === progress(d) && mine.ts >= d.ts) continue;
       }
-      // 지도 진행은 줄어들지 않게(예전 Apps Script는 24단계까지만 저장했어요)
-      if (mine && N(mine.rz) === N(d.rz) && N(mine.pg) > N(d.pg)) { d.pg = N(mine.pg); }
+      // 지도 진행은 줄어들지 않게: 지역마다 더 많이 간 쪽(예전 Apps Script는 지역별 진행 rg 를 저장하지 않아요)
+      if (mine && N(mine.rz) === N(d.rz)) {
+        const srv = list[id]?.rg;
+        // 서버에 rg 가 없으면 서버 pg 로 어림한 진행이라, 이 기기 기록이 더 많으면 이 기기 것을 그대로 써요
+        if ((typeof srv !== "string" || !/^[0-4]+$/.test(srv)) && N(mine.pg) >= N(d.pg)) setSteps(d, steps(mine));
+        else setSteps(d, mergeSteps(steps(d), steps(mine)));
+      }
       // 예전 Apps Script는 새 칸(보너스 힌트·출석 수)을 저장하지 않아요: 없으면 이 기기 값을 지켜요
       if (mine && N(mine.rz) === N(d.rz)) for (const k of ["bh", "ac"] as const) if (list[id]?.[k] === undefined) d[k] = N(mine[k]);
       st.P[id] = d;

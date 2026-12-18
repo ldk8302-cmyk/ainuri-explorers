@@ -9,22 +9,22 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
   test("탐험 지도: 첫 섬은 새 이름 6곳, 24단계를 끝낸 친구는 두 번째 섬으로 이어가요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "지도왕");
-    await expect(p.locator(".chp")).toHaveCount(4);
+    await expect(p.locator(".chp")).toHaveCount(6);
     await expect(p.locator(".chname")).toContainText("새싹 섬");
     await expect(p.locator(".map .reg")).toHaveCount(6);
     const names = await p.locator(".map .reg b").allTextContents();
     expect(names).toEqual(["무지개 마을", "냠냠 숲", "동물 농장", "반짝 바닷가", "안전 마을", "새싹 성"]);
     await expect(p.locator(".map")).not.toContainText("한글 숲");
-    await expect(p.locator("[data-act=adventure]")).toContainText("무지개 마을 모험 가기");
+    await expect(p.locator("[data-act=adventure]")).toContainText("무지개 마을 1단계 모험 가기");
     await expect(p.locator(".advsub")).toContainText("색과 모양");
-    await expect(p.locator(".card", { hasText: "탐험 지도" }).locator("h2 small")).toHaveText("0/96");
+    await expect(p.locator(".card", { hasText: "탐험 지도" }).locator("h2 small")).toHaveText("0/144");
     if (ti.project.name === "w390") { await p.locator(".card", { hasText: "탐험 지도" }).scrollIntoViewIfNeeded(); await shot(p, "1-지도-새싹섬"); }
     // 예전에 24단계를 모두 끝낸 친구
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 24; k.render(); });
     await expect(p.locator(".chname")).toContainText("모험 섬");
     await expect(p.locator(".chp.ok")).toHaveCount(1);
     await expect(p.locator(".map .reg.cur b")).toHaveText("마음 정원");
-    await expect(p.locator("[data-act=adventure]")).toContainText("마음 정원 모험 가기");
+    await expect(p.locator("[data-act=adventure]")).toContainText("마음 정원 1단계 모험 가기");
     if (ti.project.name === "w390") { await p.locator(".card", { hasText: "탐험 지도" }).scrollIntoViewIfNeeded(); await shot(p, "2-지도-모험섬"); }
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 71; k.render(); });
     await expect(p.locator("[data-act=adventure]")).toContainText("지혜왕의 성 보스 도전");
@@ -51,56 +51,33 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     }
   });
 
-  test("찍기 방지: 생각 시간 · 틀린 뒤 잠깐 멈춤 · 기회 2번 · 마구 누르면 천천히 모드", async ({ page: p }, ti) => {
+  test("찍기 방지: 읽는 중에도 고를 수 있어요 · 틀린 뒤 잠깐 멈춤 · 기회 2번", async ({ page: p }, ti) => {
     await p.addInitScript(() => { (window as any).__kkThink = true; });
     await p.goto(LOCAL);
     await enter(p, "생각왕");
     await p.locator("[data-act=start][data-arg=s]").click();
     await expect(p.locator(".qtext")).toBeVisible();
-    // 4지선다 고르기 문제로 맞춰요
-    for (let i = 0; i < 30; i++) { const q = await info(p); if (q && q.f === "mc" && q.n === 4) break; await p.evaluate(() => (window as any).__kk.demoTheme("puzzle", "t:pos")); }
-    // demo는 생각 시간을 새로 잡지 않으므로 다음 문제로 넘겨서 확인해요
     await p.evaluate(() => { const k = (window as any).__kk; const S = k.play.currentStage(); S.ixAt = []; S.th = []; S.i = 1; k.play.advance(); });
     let q = (await info(p))!;
     for (let g = 0; g < 30 && !(q.f === "mc" && q.n >= 3); g++) { await p.evaluate(() => { const k = (window as any).__kk; k.play.advance(); }); q = (await info(p))!; }
-    await expect(p.locator(".opts.think")).toBeVisible();
+    // 생각 시간 잠금은 없어요(읽어 주는 중에도 고를 수 있어요)
+    await expect(p.locator(".opts.think")).toHaveCount(0);
     if (ti.project.name === "w390") await shot(p, "4-생각시간");
-    // 생각 시간에 누르면 골라지지 않고 선생님이 알려 줘요
-    await p.locator(`[data-act=pick][data-arg="${q.k}"]`).click();
-    let s = (await stage(p))!;
-    expect(s.ok).toBe(-1); expect(s.w).toBe(0); expect(s.lock).toBe(false);
-    expect(s.tmsg).toContain("끝까지 듣고");
-    // 생각 시간이 끝나면 고를 수 있어요
-    await expect(p.locator(".opts.think")).toHaveCount(0, { timeout: 8000 });
+    await p.waitForTimeout(2100); // 문제를 듣고 생각한 뒤에 틀려요(찍기 아님)
     const bad = [...Array(q.n).keys()].filter((x) => x !== q.k);
     await p.locator(`[data-act=pick][data-arg="${bad[0]}"]`).click();
-    s = (await stage(p))!;
+    let s = (await stage(p))!;
     expect(s.w).toBe(1);
-    // 틀린 뒤 1.5초 동안은 눌러도 안 돼요
+    // 틀린 뒤 1초 동안은 눌러도 안 돼요
     await p.locator(`[data-act=pick][data-arg="${bad[1]}"]`).click();
     expect((await stage(p))!.w).toBe(1);
-    await p.waitForTimeout(1600);
+    await p.waitForTimeout(1100);
     // 두 번째로 틀리면 정답을 보여 줘요(기회 2번)
     await p.locator(`[data-act=pick][data-arg="${bad[1]}"]`).click();
     s = (await stage(p))!;
     expect(s.w).toBe(2); expect(s.lock).toBe(true); expect(s.ok).toBe(q.k);
     await expect(p.locator(".fb")).toContainText("정답은");
     if (ti.project.name === "w390") await shot(p, "5-기회2번-정답공개");
-    // 열리자마자 마구 눌러서 두 번 틀리면 천천히 모드
-    await expect.poll(async () => (await info(p))?.lock, { timeout: 8000 }).toBe(false); // 정답을 보여 준 뒤 저절로 넘어가요
-    let slow = false;
-    for (let g = 0; g < 8 && !slow; g++) {
-      const q2 = await info(p);
-      if (!q2 || q2.lock) { await p.waitForTimeout(100); continue; }
-      if (q2.f !== "mc" || q2.n < 3) { await p.evaluate(() => (window as any).__kk.play.advance()); continue; }
-      await expect(p.locator(".opts.think")).toHaveCount(0, { timeout: 8000 });
-      await p.locator(`[data-act=pick][data-arg="${[...Array(q2.n).keys()].find((x) => x !== q2.k)}"]`).click();
-      slow = await p.evaluate(() => (window as any).__kk.play.isSlow());
-      if (!slow) { await p.evaluate(() => (window as any).__kk.play.advance()); }
-    }
-    expect(slow).toBe(true);
-    await expect(p.locator(".tbar .tmsg")).toContainText("천천히");
-    if (ti.project.name === "w390") await shot(p, "6-천천히모드");
   });
 
   test("포인트는 점수의 60%, 경험치는 그대로 · 2단계 응원 티켓", async ({ page: p }) => {

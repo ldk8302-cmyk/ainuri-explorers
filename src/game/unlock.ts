@@ -1,5 +1,4 @@
 /** 탐험 지도 진행(pg)으로 열리는 것들: 꾸미기 아이템 · 놀이 상자 놀이 · 티켓 사기 */
-import { REG } from "../data/regions";
 import type { Item } from "../data/items";
 
 /** 아이템 값에 따라 필요한 지도 단계 수 */
@@ -21,9 +20,7 @@ export const gameOpen = (k: string, pg: number) => pg >= (GAME_NEED[k] ?? 0);
 export const TK_BUY_NEED = 4;
 export const TK_PRICE = 60;
 
-/** 지도 단계 수 n을 채우는 곳 이름: "무지개 마을 2단계" */
+/** 열리는 조건 안내: "12단계" (탐험 지도에서 모두 몇 단계를 통과해야 하는지 — 어느 지역이든 괜찮아요) */
 export function needPlace(n: number): string {
-  if (n <= 0) return "";
-  const r = Math.min(REG.length - 1, Math.floor((n - 1) / 4)), k = ((n - 1) % 4) + 1;
-  return `${REG[r].name} ${k === 4 ? "보스" : k + "단계"}`;
+  return n <= 0 ? "" : `${n}단계`;
 }

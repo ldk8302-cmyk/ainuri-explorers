@@ -43,7 +43,8 @@ export const todayMission = (t: number, day = today()): Mission => { const L = M
 export const REWARD_GUIDE = "100점 🎟️티켓+스티커 · 90점↑ 🎟️티켓 · 성공 💡힌트 2개";
 
 /** 미션 보상: 점수가 높을수록 좋은 선물 → 안내 문구 */
-export function missionReward(p: Player, sc: number): string {
+export function missionReward(p: Player, sc: number, noTk = false): string {
+  if (noTk) { addHints(p, 1); return "💡 힌트 +1 (찍어서 푼 단계라 티켓 대신)"; }
   if (sc >= 100) { addTicket(p); const s = giveRandomSticker(p); return `🎟️ 티켓 +1 · ${STK_BY[s][1]} 스티커`; }
   if (sc >= 90) { addTicket(p); return "🎟️ 티켓 +1"; }
   addHints(p, 2); return "💡 힌트 +2";

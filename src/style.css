@@ -954,3 +954,57 @@ button.tkbuy[disabled] { opacity: 0.5; }
 .admnote { margin-top: 8px; }
 .admmsg { background: #ffe9ec; color: #b3263e; border-radius: 12px; padding: 6px 10px; font-weight: 700; }
 .adminh.admtop { margin: 4px 4px 10px; }
+
+/* ── 11단계: 열린 섬 · 도전 섬 · 찍기 경고 · 도전 문제 그림 ── */
+.chp.hard:not(.on):not(.ok) { background: #ffe9e0; color: #c4532b; }
+.chp.hard.on { background: linear-gradient(135deg, #ff7a59, #c75cff); }
+.chname .chhard, .chname .chfree { display: block; font-size: 12px; font-weight: 700; margin-top: 2px; }
+.chname .chhard { color: #d1492a; }
+.chname .chfree { color: #3f8a2a; }
+.map.hardmap { background: radial-gradient(circle at 50% 0, #fff1ea, transparent 70%); border-radius: 18px; }
+.reg.clr { cursor: pointer; }
+.regbox .pri small { font-size: 12px; opacity: 0.85; }
+.guessbox { background: #fff0f0; border: 3px solid #ff6b6b; border-radius: 18px; padding: 10px 12px; margin: 10px 0; font-size: 16px; color: #b02a2a; line-height: 1.45; }
+.guessbox small { color: #7a4a4a; }
+.chip.notk { background: #ffe3e3; color: #c0392b; }
+.retry small { font-size: 13px; opacity: 0.85; }
+.lrow { font-size: 30px; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.lrow small { font-size: 13px; font-weight: 800; color: #fff; background: var(--pri2); border-radius: 99px; padding: 1px 7px; }
+.lrow .emo { width: 38px; height: 38px; }
+.lbag { font-size: 26px; display: inline-flex; flex-wrap: wrap; gap: 2px; justify-content: center; max-width: 260px; }
+.lbag .emo { width: 30px; height: 30px; }
+.tens { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tens i { font-style: normal; display: flex; gap: 1px; }
+.tens .emo { width: 18px; height: 18px; }
+.tens .one { margin-top: 4px; }
+/* 📄 성장 리포트 */
+.mbox.report { text-align: left; max-height: 86vh; overflow-y: auto; }
+.mbox.report h2, .mbox.report > .tiny:first-of-type { text-align: center; }
+.mbox.report h3 { font-size: 16px; margin: 12px 0 6px; }
+.rsum { background: #f6f1ff; border-radius: 14px; padding: 8px 10px; font-size: 15px; line-height: 1.45; }
+.rbars { display: flex; flex-direction: column; gap: 5px; }
+.rbar { display: grid; grid-template-columns: 7.2em 1fr 3.6em; align-items: center; gap: 6px; font-size: 13px; }
+.rbar small { grid-column: 2 / 4; margin-top: -4px; color: var(--sub); font-size: 11px; }
+.rbar .rl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rbar .rl .emo { width: 16px; height: 16px; vertical-align: -3px; }
+.rbar .rt { height: 12px; border-radius: 99px; background: #eee8f6; overflow: hidden; }
+.rbar .rt i { display: block; height: 100%; border-radius: 99px; background: #9b8cff; }
+.rbar.hi .rt i { background: #46b85a; } .rbar.lo .rt i { background: #ff7a7a; }
+.rbar.hi b { color: #2f8a3f; } .rbar.lo b { color: #d14545; } .rbar.na b { color: var(--sub); font-weight: 600; font-size: 11px; }
+.rbar b { text-align: right; }
+.rgw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.rgood, .rweak { border-radius: 14px; padding: 8px; font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+.rgood { background: #e9f8e4; } .rweak { background: #fff0ec; }
+.rtips { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; }
+.rmsg { min-height: 1em; text-align: center; font-weight: 700; color: #3f8a2a; }
+.rtext { width: 100%; height: 160px; font-size: 12px; }
+.repb { min-height: 0; padding: 2px 8px; font-size: 16px; }
+/* 📢 업데이트 소식 */
+.mbox.news { max-height: 88vh; overflow-y: auto; }
+.newsic { font-size: 46px; line-height: 1; }
+.newsic .emo { width: 52px; height: 52px; }
+.newsl { list-style: none; padding: 0; margin: 8px 0 12px; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+.newsl li { display: flex; gap: 8px; align-items: flex-start; background: #f7f3ff; border-radius: 14px; padding: 6px 9px; }
+.newsl li span { font-size: 22px; line-height: 1.2; }
+.newsl li span .emo { width: 24px; height: 24px; }
+.newsl li p { margin: 0; font-size: 14px; line-height: 1.45; }
