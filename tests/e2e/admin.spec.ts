@@ -1,5 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
-import { enter, goHome, playStage, closeStamp, openTeacher, SERVER, LOCAL } from "./helpers";
+import { enter, goHome, playStage, closeStamp, openTeacher, SERVER, LOCAL, notMe } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -39,7 +39,7 @@ test("선생님 친구 관리(구글 시트): 선물·모두에게 선물·이�
   await T.p.locator("#tpin").fill("5678"); await T.p.locator("[data-act=tpin]").click();
   await expect(T.p.locator(".mng")).toBeVisible();
   await expect(T.p.locator(".mngt tbody tr")).toHaveCount(3);
-  await T.p.locator(".mng").scrollIntoViewIfNeeded(); await shot(T.p, "1-친구관리");
+  await T.p.evaluate(() => document.querySelector(".mng")?.scrollIntoView()); await shot(T.p, "1-친구관리"); // 자동 새로고침으로 다시 그려질 수 있어요
   // 하준에게 선물: +50P, 티켓 1, 힌트 3, 한마디
   await row(T.p, "하준").locator("[data-act=adm][data-arg^=gift]").click();
   await T.p.locator("[data-act=admQ][data-arg='pt:50']").click();
@@ -97,7 +97,7 @@ test("선생님 친구 관리(이 기기 모드): 선물·이름 바꾸기·지�
   test.skip(info.project.name !== "w360", "한 번만 실행");
   await p.goto(LOCAL);
   await enter(p, "민준");
-  await p.locator("[data-act=notMe]").click();
+  await notMe(p);
   await enter(p, "하린", "f");
   await openTeacher(p, "4321");
   await row(p, "민준").locator("[data-act=adm][data-arg^=gift]").click();

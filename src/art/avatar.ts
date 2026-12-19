@@ -72,6 +72,47 @@ function frontHair(c: Look, pressed: boolean) {
   return `<path d="M25 46Q21 11 50 11Q79 11 75 46Q70 27 58 24Q46 31 34 27Q27 32 25 46Z" ${OL}/>`;
 }
 
+/** 얼굴형(머리 중심 50,44 · 귀 높이에서 폭 47에 맞춰요) */
+export const FACES = ["oval", "chubby", "vline", "square", "wide"];
+function faceShape(k: string | undefined, attr: string) {
+  const d = ({
+    oval: "M50 21C64 21 73.5 30 73.5 43C73.5 57 63 67.5 50 67.5C37 67.5 26.5 57 26.5 43C26.5 30 36 21 50 21Z",
+    chubby: "M50 22.5C65 22.5 72.5 30 73.5 40C78.5 52 71 65.5 50 65.5C29 65.5 21.5 52 26.5 40C27.5 30 35 22.5 50 22.5Z",
+    vline: "M50 22C65 22 73.5 31 73.5 43C73.5 53 63 63 50 68.5C37 63 26.5 53 26.5 43C26.5 31 35 22 50 22Z",
+    square: "M38 22H62Q74.5 22 74.5 34.5V54Q74.5 66 62 66H38Q25.5 66 25.5 54V34.5Q25.5 22 38 22Z",
+    wide: "M50 23C68 23 76.5 31 76.5 44C76.5 57 67 65 50 65C33 65 23.5 57 23.5 44C23.5 31 32 23 50 23Z"
+  } as Record<string, string>)[k || ""];
+  return d ? `<path d="${d}" ${attr}/>` : `<ellipse cx="50" cy="44" rx="23.5" ry="22" ${attr}/>`;
+}
+/** 눈 모양(눈 중심 41,46 · 59,46) */
+export const EYES = ["smile", "big", "star", "wink", "heart", "cat"];
+const EYE_DOT = (x: number, rx = 3.4, ry = 4.3) => `<ellipse cx="${x}" cy="46" rx="${rx}" ry="${ry}" fill="#2b2d42"/><circle cx="${x + 1.4}" cy="44.3" r="${rx * 0.44}" fill="#fff"/><circle cx="${x - 1.2}" cy="47.9" r=".75" fill="#fff" fill-opacity=".75"/>`;
+function eyesSvg(k?: string) {
+  const ink = 'stroke="#2b2d42" stroke-width="2.2" fill="none" stroke-linecap="round"';
+  switch (k) {
+    case "smile": return `<path d="M37 47.5Q41 42 45 47.5M55 47.5Q59 42 63 47.5" ${ink}/>`;
+    case "big": return [41, 59].map((x) => `<ellipse cx="${x}" cy="46" rx="4.8" ry="5.8" fill="#2b2d42"/><circle cx="${x + 1.8}" cy="43.6" r="2.1" fill="#fff"/><circle cx="${x - 1.6}" cy="48.6" r="1.1" fill="#fff" fill-opacity=".8"/>`).join("");
+    case "star": return [41, 59].map((x) => `<ellipse cx="${x}" cy="46" rx="3.8" ry="4.6" fill="#2b2d42"/><path d="M${x} 42.6l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#ffd23f"/>`).join("");
+    case "wink": return `${EYE_DOT(41)}<path d="M55 46.5Q59 49.5 63 46.5" ${ink}/>`;
+    case "heart": return [41, 59].map((x) => `<path d="M${x} 50.5C${x - 6} 46.5 ${x - 4.5} 41.5 ${x} 44C${x + 4.5} 41.5 ${x + 6} 46.5 ${x} 50.5Z" fill="#ff4f87" stroke="#c13a76" stroke-width=".6"/><circle cx="${x - 1.8}" cy="44.8" r=".8" fill="#fff"/>`).join("");
+    case "cat": return `<path d="M36 46.5Q40 41.5 46 44.5Q41.5 49.5 36 46.5ZM64 46.5Q60 41.5 54 44.5Q58.5 49.5 64 46.5Z" fill="#2b2d42"/><circle cx="42.4" cy="45" r="1.1" fill="#fff"/><circle cx="57.6" cy="45" r="1.1" fill="#fff"/>`;
+    default: return EYE_DOT(41) + EYE_DOT(59);
+  }
+}
+/** 입 모양(입 중심 50,57). 립스틱을 바르면 빨갛게 */
+export const MOUTHS = ["grin", "tongue", "o", "cat", "bunny"];
+function mouthSvg(k: string, lip: boolean) {
+  const L = lip ? "#e63965" : "#c0605a", IN = lip ? "#d42a5a" : "#b8404f";
+  switch (k) {
+    case "grin": return `<path d="M43 55Q50 65 57 55Z" fill="${IN}" stroke="${L}" stroke-width="1.4" stroke-linejoin="round"/><path d="M44.4 55.7H55.6Q55 57.6 50 57.6Q45 57.6 44.4 55.7Z" fill="#fff"/><path d="M47 60.5Q50 59 53 60.5Q50 62 47 60.5Z" fill="#ff8fa3"/>`;
+    case "tongue": return `<path d="M48 58.3Q47.8 63.8 50 63.8Q52.2 63.8 52 58.3Z" fill="#ff6f8f" stroke="#c13a76" stroke-width=".6"/><path d="M44 56Q50 61 56 56" stroke="${L}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    case "o": return `<ellipse cx="50" cy="57.6" rx="2.8" ry="3.4" fill="${IN}" stroke="${L}" stroke-width="1"/><ellipse cx="50" cy="59" rx="1.5" ry="1.2" fill="#ff8fa3"/>`;
+    case "cat": return `<path d="M44 55.5Q47 59.5 50 55.5Q53 59.5 56 55.5" stroke="${L}" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case "bunny": return `<path d="M44 56Q50 61 56 56" stroke="${L}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M47.7 57.6H52.3V60.6Q50 61.4 47.7 60.6Z" fill="#fff" stroke="#0004" stroke-width=".5"/><path d="M50 57.8V60.8" stroke="#0003" stroke-width=".5"/>`;
+    default: return "";
+  }
+}
+
 /** 모자 (머리 위에 맞춰 직접 그려요) */
 function hatSvg(k: string, u: string) {
   const G = `fill="url(#${u}h)"`;
@@ -274,14 +315,14 @@ export function av(c: Look, o: AvOpt = {}): string {
   const hood = ot === "hoodie" ? `<path d="M33 67Q31 55 50 55Q69 55 67 67Q58 62 50 62Q42 62 33 67Z" fill="${od}" ${OL}/>` : "";
 
   // ── 얼굴 ──
-  let f = `<g class="eyes"><ellipse cx="41" cy="46" rx="3.4" ry="4.3" fill="#2b2d42"/><ellipse cx="59" cy="46" rx="3.4" ry="4.3" fill="#2b2d42"/><circle cx="42.4" cy="44.3" r="1.5" fill="#fff"/><circle cx="60.4" cy="44.3" r="1.5" fill="#fff"/><circle cx="39.8" cy="47.9" r=".75" fill="#fff" fill-opacity=".75"/><circle cx="57.8" cy="47.9" r=".75" fill="#fff" fill-opacity=".75"/>${c.ls ? '<path d="M37.8 43.6L35.2 41.6M38.6 42.3L37.2 39.8M62.2 43.6L64.8 41.6M61.4 42.3L62.8 39.8" stroke="#2b2d42" stroke-width="1.2" stroke-linecap="round"/>' : ""}</g>`;
+  let f = `<g class="eyes">${eyesSvg(c.ey)}${c.ls ? '<path d="M37.8 43.6L35.2 41.6M38.6 42.3L37.2 39.8M62.2 43.6L64.8 41.6M61.4 42.3L62.8 39.8" stroke="#2b2d42" stroke-width="1.2" stroke-linecap="round"/>' : ""}</g>`;
   f += `<path d="M36 38.5Q41 35.5 46 38M54 38Q59 35.5 64 38.5" stroke="${hc}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M49 51Q50 52.5 51 51" stroke="#c98a70" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
   f += `<ellipse cx="34.5" cy="53" rx="4.4" ry="3.4" fill="#ff8fa3" fill-opacity="${c.bl ? 0.75 : 0.3}"/><ellipse cx="65.5" cy="53" rx="4.4" ry="3.4" fill="#ff8fa3" fill-opacity="${c.bl ? 0.75 : 0.3}"/>`;
   if (c.sd) f += `<ellipse cx="41" cy="41.5" rx="6.5" ry="3" fill="${c.sd}" fill-opacity=".75"/><ellipse cx="59" cy="41.5" rx="6.5" ry="3" fill="${c.sd}" fill-opacity=".75"/>`;
   if (c.sp === "heart") f += `<g transform="translate(29.5 51.5) scale(.24)">${ICO.heart}</g><g transform="translate(61 51.5) scale(.24)">${ICO.heart}</g>`;
   else if (c.sp === "star") f += `<g transform="translate(29.5 51.5) scale(.24)">${ICO.star}</g><g transform="translate(61 51.5) scale(.24)">${ICO.star}</g>`;
   else if (c.sp) f += `<path d="M31 56l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM69 56l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#ffd23f"/><circle cx="36" cy="57" r=".9" fill="#fff"/><circle cx="64" cy="57" r=".9" fill="#fff"/>`;
-  f += c.lp
+  f += c.mo ? mouthSvg(c.mo, !!c.lp) : c.lp
     ? `<path d="M44.5 56Q50 61.5 55.5 56Q50 58 44.5 56Z" fill="#e63965" stroke="#e63965" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="48" cy="57.4" rx="1.4" ry=".6" fill="#fff" fill-opacity=".6"/>`
     : `<path d="M44 56Q50 62.5 56 56" stroke="#c0605a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   if (c.ac === "g") f += '<g fill="#bfe9ff" fill-opacity=".25" stroke="#4a4e69" stroke-width="1.8"><circle cx="41" cy="46" r="7.5"/><circle cx="59" cy="46" r="7.5"/></g><path d="M48.5 46h3M33.5 45L28 43M66.5 45L72 43" stroke="#4a4e69" stroke-width="1.6"/>';
@@ -294,7 +335,7 @@ export function av(c: Look, o: AvOpt = {}): string {
   const bh = backHair(c, pressed);
   const legs = `<rect x="38" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/><rect x="54" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/>`;
   const neck = `<rect x="44.5" y="58" width="11" height="14" rx="4" fill="${sk}"/><path d="M44.5 68Q50 72 55.5 68V64H44.5Z" fill="#000" fill-opacity=".1"/>`;
-  const head = `<circle cx="26.5" cy="47" r="4.2" fill="${sk}" ${OL}/><circle cx="73.5" cy="47" r="4.2" fill="${sk}" ${OL}/><ellipse cx="50" cy="44" rx="23.5" ry="22" fill="${sk}" ${OL}/><ellipse cx="50" cy="44" rx="23.5" ry="22" fill="url(#${u}f)"/>`;
+  const head = `<circle cx="26.5" cy="47" r="4.2" fill="${sk}" ${OL}/><circle cx="73.5" cy="47" r="4.2" fill="${sk}" ${OL}/>${faceShape(c.fs, `fill="${sk}" ${OL}`)}${faceShape(c.fs, `fill="url(#${u}f)"`)}`;
   const hat = c.ht ? hatSvg(c.ht, u) : "";
   const band = !!c.ht && BAND.has(c.ht);
   const pin = c.pn && c.ht !== "helmet" ? (pressed ? I(c.pn, 68, 30, 0.42) : I(c.pn, band ? 64 : 60, band ? 22 : 7, 0.46)) : "";
@@ -325,5 +366,6 @@ export const THUMB_VB: Record<Slot, string> = {
   ht: "8 -12 84 84", pn: "30 -6 64 64", ac: "20 20 60 60", cr: "14 -6 72 72",
   bg: "4 56 72 72", dl: "40 60 64 64",
   sh: "22 96 56 28", cp: "0 52 100 72",
-  pe: "0 0 60 60", sc: "0 0 100 120"
+  pe: "0 0 60 60", sc: "0 0 100 120",
+  fs: "16 14 68 68", ey: "26 22 48 48", mo: "34 41 32 32"
 };

@@ -158,3 +158,28 @@ export async function openTeacher(p: Page, pin = "1234") {
   await p.locator("[data-act=tpin]").click();
   await expect(p.locator(".v-admin")).toBeVisible();
 }
+
+/** ⚙️ 설정 창 열기 */
+export async function openSettings(p: Page) {
+  await p.locator(".title [data-act=settings]").click();
+  await expect(p.locator("#acctm .setm")).toBeVisible();
+}
+/** 👨‍👩‍👧 부모님 메뉴 열기(어른 확인 곱셈 문제를 진짜로 풀어요) */
+export async function openParent(p: Page) {
+  if (!(await p.locator("#aqIn").count())) {
+    if (!(await p.locator("#acctm .setm").count())) await openSettings(p);
+    await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
+  }
+  if (await p.locator("#aqIn").count()) {
+    const t = (await p.locator("#aq").textContent()) || "";
+    const [a, b] = t.match(/\d+/g)!.map(Number);
+    await p.locator("#aqIn").fill(String(a * b));
+    await p.locator("[data-act=parGate]").click();
+  }
+  await expect(p.locator("#acctm .parm")).toBeVisible();
+}
+/** 내가 아니에요(설정 안에 있어요) */
+export async function notMe(p: Page) {
+  await openSettings(p);
+  await p.locator("#acctm [data-act=notMe]").click();
+}

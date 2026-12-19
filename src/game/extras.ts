@@ -8,7 +8,8 @@ import { groupDone, isGold, randomSticker, STK_BY, STK_GROUP } from "../data/sti
 import { seasonOf, IT, ITEMS } from "../data/items";
 import { itemOpen } from "./unlock";
 import type { Player } from "./player";
-import { PLAY_MAX, PLAY_REFILL_MIN, TK_MAX } from "../config";
+import { TK_MAX } from "../config";
+import { playMax, refillMin } from "./parent";
 
 export const GOAL = 3;        // 오늘의 목표: 하루 3단계
 export const WARM = 2;        // 2단계째에 응원 티켓
@@ -190,11 +191,11 @@ export function eventTicket(p: Player, t = today()): boolean {
   return true;
 }
 
-// ── 놀이 기회: 한 번에 PLAY_MAX번, 쓴 기회는 PLAY_REFILL_MIN분 뒤에 1개씩 다시 채워져요(이 기기 기준) ──
+// ── 놀이 기회: 한 번에 playMax()번(부모님이 정해요), 쓴 기회는 refillMin()분 뒤에 1개씩 다시 채워져요(이 기기 기준) ──
 const PLK = (id: string) => "kk-play-" + id;
-const REFILL = PLAY_REFILL_MIN * 60_000;
+const REFILL = () => refillMin() * 60_000;
 function playLog(id: string, now: number): number[] {
-  try { const a = JSON.parse(localStorage.getItem(PLK(id)) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "number" && x <= now && now - x < REFILL).sort((x, y) => x - y) : []; } catch { return []; }
+  try { const a = JSON.parse(localStorage.getItem(PLK(id)) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "number" && x <= now && now - x < REFILL()).sort((x, y) => x - y) : []; } catch { return []; }
 }
 // ── 보너스 놀이 기회: 높은 점수 연속 · 섬 클리어(20분 충전과 따로, 최대 PLAY_BONUS_MAX개) ──
 export const PLAY_BONUS_MAX = 3;
@@ -214,16 +215,18 @@ export function highStreak(id: string, sc: number): boolean {
   return hit;
 }
 /** 지금 남은 놀이 기회(보너스 포함) */
-export const playLeft = (id: string, now = Date.now()) => Math.max(0, PLAY_MAX - playLog(id, now).length) + bonusPlay(id);
+export const playLeft = (id: string, now = Date.now()) => playMax() <= 0 ? 0 : Math.max(0, playMax() - playLog(id, now).length) + bonusPlay(id);
 /** 다음 기회가 채워질 때까지 남은 밀리초(기회가 있으면 0) */
 export function playWait(id: string, now = Date.now()) {
   const a = playLog(id, now);
-  return a.length < PLAY_MAX || bonusPlay(id) > 0 ? 0 : Math.max(0, a[0] + REFILL - now);
+  if (playMax() <= 0) return 0;
+  return a.length < playMax() || bonusPlay(id) > 0 ? 0 : Math.max(0, (a[0] ?? now) + REFILL() - now);
 }
 /** 놀이 기회 1번 쓰기(없으면 false). 20분 충전 기회를 먼저 쓰고, 다 쓰면 보너스 기회를 써요 */
 export function usePlay(id: string, now = Date.now()): boolean {
   const a = playLog(id, now);
-  if (a.length >= PLAY_MAX) { const b = bonusPlay(id); if (b <= 0) return false; setBonus(id, b - 1); return true; }
+  if (playMax() <= 0) return false; // 부모님이 놀이 상자를 쉬게 했어요
+  if (a.length >= playMax()) { const b = bonusPlay(id); if (b <= 0) return false; setBonus(id, b - 1); return true; }
   a.push(now);
   try { localStorage.setItem(PLK(id), JSON.stringify(a)); } catch { /* */ }
   return true;

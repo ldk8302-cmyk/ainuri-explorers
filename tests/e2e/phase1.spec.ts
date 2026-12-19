@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { enter, goHome, LOCAL, playStage, openTeacher } from "./helpers";
+import { enter, goHome, LOCAL, playStage, openTeacher, openSettings } from "./helpers";
 
 /** speechSynthesis를 가짜로 바꿔서 읽어 준 말·톤을 기록해요 */
 const fakeSpeech = () => {
@@ -81,15 +81,17 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     await p.goto(LOCAL);
     await enter(p, "도윤");
     const S = () => p.evaluate(() => (window as any).__kk.sound());
-    await expect.poll(async () => (await S()).playing).toBe("home");
+    await expect.poll(async () => (await S()).kind).toBe("home");
     await p.locator("[data-act=start][data-arg=m]").click();
-    await expect.poll(async () => (await S()).playing).toBe("play");
+    await expect.poll(async () => (await S()).kind).toBe("play");
     await playStage(p);
     await goHome(p);
-    await expect.poll(async () => (await S()).playing).toBe("home");
-    await p.locator("[data-act=bgm]").first().click();
+    await expect.poll(async () => (await S()).kind).toBe("home");
+    await openSettings(p);
+    await p.locator("#acctm [data-act=bgm]").click();
     expect((await S()).playing).toBeNull();
-    await expect(p.locator("button.snd.off").first()).toBeVisible();
+    await expect(p.locator("#acctm .setb.off[data-act=bgm]")).toBeVisible();
+    await p.locator("#acctm [data-act=acctX]").click();
     await p.reload();
     await p.locator(".stage.alive").click();
     const s = await S();

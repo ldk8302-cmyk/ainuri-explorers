@@ -13,8 +13,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     const order = await p.evaluate(() => [...document.querySelectorAll(".hero, .mapcard, .adv, .card.today")].map((e) => e.className.split(" ")[0] === "card" ? e.className : e.className.split(" ")[0]));
     expect(order[0]).toBe("hero"); expect(order[1]).toContain("mapcard"); expect(order[3]).toContain("today");
     const btns = await p.locator(".sndbar button").evaluateAll((L) => L.map((b) => [b.getAttribute("data-act"), b.getBoundingClientRect().top]));
-    expect(btns.map((b) => b[0])).toEqual(["bgm", "sfxT", "install"]);
-    expect(Number(btns[2][1])).toBeGreaterThan(Number(btns[1][1]));
+    expect(btns.map((b) => b[0])).toEqual(["install"]); // 음악·소리는 ⚙️ 설정으로 옮겼어요
     await expect(p.locator(".sndbar [data-act=install]")).toContainText("앱 설치");
     if (ti.project.name === "w390") await shot(p, "1-홈-지도위로");
   });

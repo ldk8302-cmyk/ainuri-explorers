@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage } from "./helpers";
+import { LOCAL, enter, closeStamp, playStage, openParent } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase11/${name}.png`, fullPage: false }); };
 const setMe = (p: Page, o: Record<string, unknown>) => p.evaluate((o) => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], o); k.render(); }, o);
@@ -27,7 +27,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await enter(p, "소식이");
     await expect(p.locator("#newsm")).toBeVisible();
     await expect(p.locator("#newsm")).toContainText("새로운 소식");
-    await expect(p.locator("#newsm .newsl li")).toHaveCount(8);
+    await expect(p.locator("#newsm .newsl li")).toHaveCount(6); // 13단계 소식 5 + 지난 소식 1
     if (ti.project.name === "w390") await shot(p, "1-업데이트-소식");
     await p.locator("[data-act=newsOk]").click();
     await expect(p.locator("#newsm")).toHaveCount(0);
@@ -208,7 +208,8 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await p.goto(LOCAL);
     await enter(p, "리포트");
     await setMe(p, { hc: 18, ht: 20, mc: 5, mt: 12, q: { e: [7, 8], s: [3, 6], a: [9, 10] }, fq: { mc: [30, 40], trace: [1, 4], match: [5, 5], sort: [4, 5] } });
-    await p.locator("[data-act=report]").click();
+    await openParent(p);
+    await p.locator("#acctm [data-act=report]").click();
     await expect(p.locator("#repm")).toBeVisible();
     await expect(p.locator("#repm .rbar")).toHaveCount(5 + 4);
     await expect(p.locator("#repm .rgood")).toContainText("한글");

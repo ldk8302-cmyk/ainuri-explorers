@@ -1,4 +1,4 @@
-import { BREAK_MIN, STUDY_MAX_MIN, STUDY_WARN_MIN } from "../config";
+import { breakMin, studyMax, studyWarn } from "./parent";
 
 /**
  * 공부 시간 한도(기기 전체에 하나): 누가 들어와도 같은 시계를 써요.
@@ -19,7 +19,7 @@ function save(s: Study) { try { localStorage.setItem(KEY, JSON.stringify(s)); } 
 
 /** 오래(쉬는 시간 이상) 쉬다 왔으면 0분부터 다시 */
 function fresh(s: Study, now: number) {
-  if (s.last && now - s.last >= BREAK_MIN * MIN && s.until <= now) { s.ms = 0; s.warned = false; }
+  if (s.last && now - s.last >= breakMin() * MIN && s.until <= now) { s.ms = 0; s.warned = false; }
   return s;
 }
 
@@ -30,8 +30,8 @@ export function studyState(now = Date.now()): StudyState {
   const s = fresh(load(), now);
   const usedMin = Math.floor(s.ms / MIN);
   if (s.until > now) return { mode: "break", usedMin, leftMin: 0, breakLeft: s.until - now };
-  const mode: StudyMode = s.ms >= STUDY_MAX_MIN * MIN ? "due" : s.ms >= STUDY_WARN_MIN * MIN ? "warn" : "ok";
-  return { mode, usedMin, leftMin: Math.max(0, STUDY_MAX_MIN - usedMin), breakLeft: 0 };
+  const mode: StudyMode = s.ms >= studyMax() * MIN ? "due" : s.ms >= studyWarn() * MIN ? "warn" : "ok";
+  return { mode, usedMin, leftMin: Math.max(0, studyMax() - usedMin), breakLeft: 0 };
 }
 
 /** 화면을 보고 있는 시간 더하기. 처음 경고할 때만 "warn"을 돌려줘요 */
@@ -41,7 +41,7 @@ export function addStudy(dt: number, now = Date.now()): "warn" | "" {
   s.ms += Math.max(0, Math.min(dt, 10_000));
   s.last = now;
   let r: "warn" | "" = "";
-  if (!s.warned && s.ms >= STUDY_WARN_MIN * MIN && s.ms < STUDY_MAX_MIN * MIN) { s.warned = true; r = "warn"; }
+  if (!s.warned && s.ms >= studyWarn() * MIN && s.ms < studyMax() * MIN) { s.warned = true; r = "warn"; }
   save(s);
   return r;
 }
@@ -49,7 +49,7 @@ export function addStudy(dt: number, now = Date.now()): "warn" | "" {
 /** 쉬는 시간 시작 */
 export function startBreak(now = Date.now()) {
   const s = load();
-  s.ms = 0; s.warned = false; s.until = now + BREAK_MIN * MIN; s.last = now;
+  s.ms = 0; s.warned = false; s.until = now + breakMin() * MIN; s.last = now;
   save(s);
 }
 /** 쉬는 중이면 남은 밀리초 */
@@ -57,5 +57,5 @@ export const breakLeft = (now = Date.now()) => Math.max(0, load().until - now);
 /** 새 문제·놀이를 시작해도 되나요? (쉬는 중이거나 한도가 찼으면 안 돼요) */
 export const canStudy = (now = Date.now()) => { const m = studyState(now).mode; return m === "ok" || m === "warn"; };
 /** 테스트·부모님용: 시계 직접 설정 */
-export function setStudy(min: number, now = Date.now()) { const s = load(); s.ms = min * MIN; s.last = now; s.until = 0; s.warned = min >= STUDY_WARN_MIN; save(s); }
+export function setStudy(min: number, now = Date.now()) { const s = load(); s.ms = min * MIN; s.last = now; s.until = 0; s.warned = min >= studyWarn(); save(s); }
 export function clearStudy() { try { localStorage.removeItem(KEY); } catch { /* */ } }

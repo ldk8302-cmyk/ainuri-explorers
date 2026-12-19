@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { closeStamp, enter, info, LOCAL, noHorizontalOverflow, playStage } from "./helpers";
+import { closeStamp, enter, info, LOCAL, noHorizontalOverflow, playStage, notMe } from "./helpers";
 
 const DIR = "shots/phase6";
 mkdirSync(DIR, { recursive: true });
@@ -189,7 +189,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
     expect(await p.evaluate(() => !!(window as any).__kk.play.currentStage())).toBe(false);
     // 다른 친구로 바꿔도 같은 시계예요
     await p.evaluate(() => document.getElementById("brk")?.remove());
-    await p.locator("[data-act=notMe]").click();
+    await notMe(p);
     await enter(p, "다른친구", "f");
     await p.locator("[data-act=start][data-arg=h]").first().click();
     await expect(p.locator("#brk")).toBeVisible();

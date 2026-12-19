@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher, notMe } from "./helpers";
 
 test.describe("과목별 10단계 연속 플레이", () => {
   for (const s of ["h", "m", "e", "s", "a"]) {
@@ -128,10 +128,10 @@ test.describe("입장·꾸미기", () => {
     await playStage(p, { wrong: 0 });
     await goHome(p);
     const xp = (await p.locator(".chips").textContent()) || "";
-    await p.locator("[data-act=notMe]").click();
+    await notMe(p);
     await enter(p, "다른친구");
     await expect(p.locator(".ribbon")).toContainText("다른친구");
-    await p.locator("[data-act=notMe]").click();
+    await notMe(p);
     await enter(p, "지우", "f");
     await expect(p.locator(".chips")).toHaveText(xp);
   });
@@ -142,7 +142,7 @@ test.describe("입장·꾸미기", () => {
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 5000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
     await p.locator("[data-act=tab][data-arg=shop]").click();
     const cats = await p.locator("[data-act=cat]").count();
-    expect(cats).toBe(9); // 8가지 분류 + 세트
+    expect(cats).toBe(10); // 9가지 분류(얼굴·메이크업 포함) + 세트
     for (let c = 0; c < cats; c++) {
       await p.locator(`[data-act=cat][data-arg="${c}"]`).click();
       await noHorizontalOverflow(p);

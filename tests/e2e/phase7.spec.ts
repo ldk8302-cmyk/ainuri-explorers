@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { closeStamp, enter, goHome, LOCAL, playStage, SERVER } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openParent } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -42,9 +42,8 @@ async function enterName(p: Page, name: string) {
   await closeStamp(p);
 }
 async function openAcct(p: Page, step: "reset" | "del") {
-  await p.locator("[data-act=acct]").click();
-  await expect(p.locator("#acctm")).toBeVisible();
-  await p.locator(`[data-act=acctStep][data-arg=${step}]`).click();
+  await openParent(p);
+  await p.locator(`#acctm [data-act=acctStep][data-arg=${step}]`).click();
   await expect(p.locator("#acctGo")).toBeDisabled();
 }
 
@@ -194,7 +193,7 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
     await playStage(p);
     await goHome(p);
     expect(await myXp(p)).toBeGreaterThan(0);
-    await p.locator("[data-act=acct]").click();
+    await openParent(p);
     if (ti.project.name === "w360") await shot(p, "0-기록관리-메뉴");
     await p.locator("[data-act=acctX]").click();
     await expect(p.locator("#acctm")).toHaveCount(0);

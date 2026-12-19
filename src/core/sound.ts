@@ -34,8 +34,88 @@ export const TRACKS: Record<string, Track> = {
     bpm: 132, wave: "square", vol: 0.45, sparkle: 0.15,
     mel: C(`79 83 86 83 79 83 86 91   88 86 83 79 76 79 83 -   84 83 81 79 76 79 84 88   86 - 81 - 78 - 74 -`),
     bass: C(`43 50 43 50  40 47 40 47  36 43 36 43  38 45 38 45`)
+  },
+  // ── 놀이터 곡 더 ──
+  // 소풍 가는 길 (D – G – A – D)
+  picnic: {
+    bpm: 112, wave: "triangle", vol: 0.95, sparkle: 0.2,
+    mel: C(`74 76 78 81 78 76 74 -   79 78 76 74 71 - - -   73 76 81 79 78 76 73 -   74 78 81 86 81 - - -
+            78 - 81 - 83 81 78 -   79 - 83 - 86 83 79 -   81 78 76 73 76 78 81 76   74 - - - - - - -`),
+    bass: C(`38 45 38 45  43 50 43 50  45 52 45 52  38 45 38 45
+             38 45 38 45  43 50 43 50  45 52 45 49  38 45 38 38`)
+  },
+  // 꼬마 행진 (C – F – G – C)
+  march: {
+    bpm: 120, wave: "square", vol: 0.42, sparkle: 0.1,
+    mel: C(`72 - 72 76 79 - 79 -   77 - 81 - 79 - 77 -   76 - 79 - 77 - 74 -   72 - 76 - 72 - - -
+            79 - 79 81 79 77 76 -   77 - 77 79 77 76 74 -   76 74 72 74 76 77 79 -   72 - 84 - 72 - - -`),
+    bass: C(`48 55 48 55  41 48 41 48  43 50 43 50  48 55 48 55
+             48 55 48 55  41 48 41 48  43 50 43 50  48 43 48 48`)
+  },
+  // 회전목마 왈츠 (3박자: 한 마디 = 8분음표 6칸, 베이스 3칸)
+  waltz: {
+    bpm: 150, wave: "sine", vol: 0.85, sparkle: 0.2,
+    mel: C(`77 - 81 - 84 -   79 - - - 76 -   79 - 82 - 84 -   77 - - - - -
+            82 - 81 - 79 -   77 - 81 - 84 -   79 - 76 - 79 -   77 - - - - -`),
+    bass: C(`41 48 48  36 48 48  36 48 48  41 48 48  46 53 53  41 48 48  36 48 48  41 48 41`)
+  },
+  // 우주 탐험 (Am – F – C – G 펼침화음)
+  space: {
+    bpm: 100, wave: "sine", vol: 0.8, sparkle: 0.35,
+    mel: C(`69 72 76 81 76 72 69 72   65 69 72 77 72 69 65 69   67 72 76 79 76 72 67 72   67 71 74 79 74 71 67 71`),
+    bass: C(`45 - 45 -  41 - 41 -  48 - 48 -  43 - 43 -`)
+  },
+  // 바닷가 산책 (G – Em – C – D)
+  ocean: {
+    bpm: 96, wave: "triangle", vol: 0.85, sparkle: 0.15,
+    mel: C(`79 - 78 79 81 - 79 -   76 - 74 76 79 - - -   76 - 79 - 84 - 83 81   81 - 79 - 78 - - -
+            83 - 81 83 86 - 83 -   79 - 81 - 83 - 79 -   76 - 78 79 81 - 78 74   79 - - - - - - -`),
+    bass: C(`43 50 47 50  40 47 43 47  36 43 40 43  38 45 42 45
+             43 50 47 50  40 47 43 47  36 43 40 43  38 45 43 43`)
+  },
+  // ── 문제 풀 때 곡 더(잔잔하게) ──
+  play2: {
+    bpm: 80, wave: "sine", vol: 0.7, sparkle: 0,
+    mel: C(`76 - - - 79 - 77 -   76 - 72 - - - - -   74 - 77 - 81 - 79 -   77 - 74 - 71 - - -`),
+    bass: C(`48 - 55 -  45 - 52 -  50 - 45 -  43 - 50 -`)
+  },
+  play3: {
+    bpm: 84, wave: "triangle", vol: 0.55, sparkle: 0,
+    mel: C(`74 - 79 - 83 - 81 -   79 - 76 - 72 - - -   74 - 78 - 81 - 79 -   78 - 74 - 79 - - -`),
+    bass: C(`43 - 50 -  48 - 43 -  50 - 45 -  43 - 50 -`)
+  },
+  // ── 미니게임 곡 더 ──
+  fun2: {
+    bpm: 140, wave: "square", vol: 0.4, sparkle: 0.15,
+    mel: C(`72 76 79 76 84 79 76 79   74 79 83 79 86 83 79 74   76 81 84 81 88 84 81 76   77 81 84 81 89 - 84 -`),
+    bass: C(`48 55 48 55  43 50 43 50  45 52 45 52  41 48 41 48`)
   }
 };
+
+/** 놀이터 음악 고르기(설정): auto 면 놀이터로 돌아올 때마다 다른 곡 */
+export const HOME_SONGS = ["home", "picnic", "march", "waltz", "space", "ocean"];
+export const SONG_NAME: Record<string, string> = { auto: "🔀 바꿔 가며", home: "🌞 놀이터", picnic: "🧺 소풍 가는 길", march: "🥁 꼬마 행진", waltz: "🎠 회전목마", space: "🚀 우주 탐험", ocean: "🌊 바닷가 산책" };
+const KIND_SONGS: Record<string, string[]> = { play: ["play", "play2", "play3"], fun: ["fun", "fun2"] };
+let kindNow: string | null = null, homeIdx = -1;
+const pick: Record<string, string> = {};
+export const songPref = () => { const v = LS.get("kk-song") || "auto"; return v === "auto" || HOME_SONGS.includes(v) ? v : "auto"; };
+export function setSong(k: string) {
+  if (k !== "auto" && !HOME_SONGS.includes(k)) return;
+  LS.set("kk-song", k);
+  if (kindNow === "home") { kindNow = null; music("home"); }
+}
+function resolve(name: string): string | null {
+  const fresh = kindNow !== name || !pick[name];
+  if (name === "home") {
+    const p = songPref();
+    if (p !== "auto") return (pick.home = p);
+    if (fresh) { homeIdx = homeIdx < 0 ? Math.floor(Math.random() * HOME_SONGS.length) : (homeIdx + 1) % HOME_SONGS.length; pick.home = HOME_SONGS[homeIdx]; }
+    return pick.home;
+  }
+  const L = KIND_SONGS[name];
+  if (L) { if (fresh) pick[name] = L[Math.floor(Math.random() * L.length)]; return pick[name]; }
+  return TRACKS[name] ? name : null;
+}
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null, bgmG: GainNode | null = null, sfxG: GainNode | null = null;
@@ -142,7 +222,8 @@ export function initSound() {
 
 /** 곡 바꾸기 (같은 곡이면 그대로 이어서) */
 export function music(name: string | null) {
-  want = name && TRACKS[name] ? name : null;
+  want = name ? resolve(name) : null;
+  kindNow = name;
   if (!want) return stopLoop();
   if (playing && playing !== want) stopLoop();
   startLoop();
@@ -192,7 +273,7 @@ export function sfx(name: Sfx) {
 }
 
 /** 테스트·디버그용 상태 */
-export const soundState = () => ({ unlocked, want, playing, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
+export const soundState = () => ({ unlocked, want, playing, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
 
 /** 악기 소리 흉내(듣고 고르기 문제용) */
 export type Inst = "piano" | "drum" | "xylo" | "triangle" | "tambourine" | "trumpet";

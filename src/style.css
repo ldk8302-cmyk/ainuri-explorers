@@ -1036,3 +1036,39 @@ button.tkbuy[disabled] { opacity: 0.5; }
 .teain label > svg, .teain label > span:first-child { grid-row: 1 / 3; }
 .teain label span { font-size: 14px; color: #6b5f85; }
 .teain input { font: inherit; padding: 8px 10px; border-radius: 12px; border: 2px solid #e5dcff; min-width: 0; }
+
+/* ── 13단계: 남자·여자 친구 바탕화면 ── */
+html[data-g="m"] { --sky1: #b9e2ff; --sky2: #d8efff; --sky3: #eef8ff; --line: #cfe6ff; background: var(--sky3); }
+html[data-g="f"] { --sky1: #ffd3ea; --sky2: #f1defe; --sky3: #fff1f8; background: var(--sky3); }
+html[data-g="m"] .title { background: linear-gradient(180deg, #a9dcff, #3f9bff); box-shadow: 0 6px 0 #2a74d1, 0 12px 20px rgba(42, 116, 209, 0.3); text-shadow: 0 3px 0 #2a6fc4; }
+html[data-g="f"] .title { background: linear-gradient(180deg, #ffc4e2, #ff6fb0 60%, #c77dff); }
+#sky .deco span { position: absolute; font-size: 42px; line-height: 1; opacity: 0.24; transform: rotate(var(--r)); animation: decob 7s ease-in-out infinite; animation-delay: var(--d); }
+#sky .deco img.emo { width: 46px; height: 46px; }
+@keyframes decob { 50% { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { #sky .deco span { animation: none; } }
+
+/* ── 13단계: ⚙️ 설정 · 부모님 메뉴 ── */
+.title .gear { position: absolute; right: 8px; top: 50%; translate: 0 -50%; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; font-size: 24px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.92); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15); text-shadow: none; }
+.title .gear img.emo { width: 26px; height: 26px; }
+.setm .setgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 4px; }
+.setb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; border-radius: 18px; }
+.setb > span { font-size: 30px; line-height: 1; }
+.setb img.emo { width: 32px; height: 32px; }
+.setb small { color: var(--sub); font-size: 14px; }
+.setb.off { opacity: 0.6; filter: grayscale(0.6); }
+.seth { font-size: 17px; margin: 14px 2px 6px; font-weight: normal; display: flex; gap: 6px; align-items: baseline; }
+.seth small, .parset h3 small { color: var(--sub); font-size: 13px; }
+.songs { display: flex; flex-wrap: wrap; gap: 6px; }
+.songs button, .parseg button { min-height: 40px; padding: 6px 10px; font-size: 15px; border-radius: 14px; }
+.songs button.on, .parseg button.on { background: linear-gradient(180deg, var(--pri1), var(--pri2)); color: #fff; box-shadow: 0 3px 0 var(--pri-sh); }
+.acctb.par { border: 2.5px solid #ffd166; }
+.parm { max-height: 86vh; overflow-y: auto; }
+.parset { background: var(--card2); border-radius: 18px; padding: 4px 10px 10px; margin: 10px 0; }
+.parset h3 { font-size: 16px; margin: 10px 0 6px; font-weight: normal; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.parseg { display: flex; flex-wrap: wrap; gap: 6px; }
+.aq { font-size: 34px; text-align: center; margin: 10px 0; letter-spacing: 1px; }
+.sharepv { white-space: pre-wrap; font: inherit; font-size: 15px; background: var(--card2); border-radius: 14px; padding: 10px 12px; text-align: left; margin: 8px 0; }
+.shcode { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 16px; margin: 6px 0; }
+.shcode input { width: 22px; height: 22px; }
+.shcode small { width: 100%; color: var(--sub); font-size: 13px; padding-left: 30px; }
+.parset .tiny { font-size: 13px; }

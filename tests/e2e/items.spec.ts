@@ -26,7 +26,7 @@ test.describe("2단계: 일러스트·아이템", () => {
     await enter(p, "왕관친구", "f");
     await rich(p);
     await p.locator("[data-act=tab][data-arg=shop]").click();
-    await p.locator("[data-act=cat][data-arg='3']").click();
+    await p.locator("[data-act=cat][data-arg='4']").click();
     await p.locator("[data-act=preview][data-arg=a_crown]").click();
     await p.locator("[data-act=buy]").click();
     expect((await me(p)).eq.cr).toBe("a_crown");
@@ -48,15 +48,15 @@ test.describe("2단계: 일러스트·아이템", () => {
     await enter(p, "세트친구", "m");
     await rich(p);
     await p.locator("[data-act=tab][data-arg=shop]").click();
-    await p.locator("[data-act=cat][data-arg='6']").click();
+    await p.locator("[data-act=cat][data-arg='7']").click();
     await p.locator("[data-act=preview][data-arg=e_puppy]").click();
     await expect(p.locator(".shopstage .petwrap svg.pet")).toBeVisible();
     await p.locator("[data-act=buy]").click();
-    await p.locator("[data-act=cat][data-arg='7']").click();
+    await p.locator("[data-act=cat][data-arg='8']").click();
     await p.locator("[data-act=preview][data-arg=g_space]").click();
     await p.locator("[data-act=buy]").click();
     // 세트: 하나씩 사서 세트 입기
-    await p.locator("[data-act=cat][data-arg='8']").click();
+    await p.locator("[data-act=cat][data-arg='9']").click();
     await noHorizontalOverflow(p);
     for (const id of ["o_dino", "t_dino", "d_dino"]) {
       await p.locator(`.setcard [data-act=preview][data-arg=${id}]`).first().click();
@@ -83,7 +83,7 @@ test("아이템 모아 보기 이미지", async ({ page: p }, info) => {
   const n = await p.evaluate(() => {
     const k = (window as any).__kk.art;
     const cell = (html: string, name: string) => `<div style="display:inline-block;width:150px;text-align:center;font:13px sans-serif;margin:4px;vertical-align:top">${html}<div>${name}</div></div>`;
-    const groups: [string, string[]][] = [["머리", ["hs", "hc"]], ["옷", ["ot"]], ["얼굴", ["bl", "lp", "sd", "sp", "ac"]], ["모자핀", ["ht", "pn", "cr"]], ["신발가방", ["sh", "bg", "cp"]], ["인형", ["dl"]], ["동물배경", ["pe", "sc"]]];
+    const groups: [string, string[]][] = [["머리", ["hs", "hc"]], ["옷", ["ot"]], ["얼굴", ["fs", "ey", "mo"]], ["메이크업", ["bl", "lp", "sd", "sp", "ac"]], ["모자핀", ["ht", "pn", "cr"]], ["신발가방", ["sh", "bg", "cp"]], ["인형", ["dl"]], ["동물배경", ["pe", "sc"]]];
     const sheets: [string, string][] = groups.map(([g, sl]) => [g, k.ITEMS.filter((i: any) => sl.includes(i.slot)).map((i: any) => {
       const look = (gd: string) => { const l = { ...k.BASE[gd] }; k.applyItem(l, i); return l; };
       const h = i.slot === "pe" ? `<div style="display:inline-block">${k.av(look("m"), { size: 70 })}${k.pet(i.v, 40)}</div>` : i.slot === "sc" ? k.stageHtml(look("f"), false, 90, "stage small") : k.av(look("m"), { size: 70 }) + k.av(look("f"), { size: 70 });

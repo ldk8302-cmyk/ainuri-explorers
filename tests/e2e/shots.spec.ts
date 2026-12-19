@@ -48,11 +48,11 @@ test("주요 화면 캡처", async ({ page: p }, info) => {
   await goHome(p);
 
   await p.locator("[data-act=tab][data-arg=shop]").click();
-  for (let c = 0; c < 6; c++) {
+  for (let c = 0; c < 7; c++) {
     await p.locator(`[data-act=cat][data-arg="${c}"]`).click();
     await shot(p, `${w}-40-꾸미기-${c}`, true);
   }
-  await p.locator("[data-act=cat][data-arg='3']").click();
+  await p.locator("[data-act=cat][data-arg='4']").click();
   await p.locator("[data-act=preview][data-arg=a_crown]").click();
   await shot(p, `${w}-41-미리보기`);
   await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 60; k.render(); }); // 비싼 아이템은 지도를 깨야 살 수 있어요

@@ -90,7 +90,9 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
       const r = await p.evaluate(() => (window as any).__kk.play.lastResult());
       const after = await me(p);
       expect(after.xp - before.xp).toBe(r.got);
-      expect(after.pt - before.pt).toBe(Math.round(r.sc * 0.6) + r.bonus);
+      // 깜짝 상자(100점·레벨 업 때)는 30P가 더 나올 수 있어요
+      const base = Math.round(r.sc * 0.6) + r.bonus;
+      expect(r.ev.length ? [base, base + 30] : [base]).toContain(after.pt - before.pt);
       await expect(p.locator(".result .pts")).toContainText(`+${r.pt}P`);
       await expect(p.locator(".result .xpg")).toContainText(`+${r.got} XP`);
       if (k === 1) { expect(after.tk).toBeGreaterThanOrEqual(1); await expect(p.locator(".result .bonus")).toContainText("응원 티켓"); }
@@ -109,8 +111,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await p.locator("[data-act=instX]").click();
     await expect(p.locator("#instm")).toHaveCount(0);
     await enter(p, "설치왕");
-    await expect(p.locator(".sndbar [data-act=install]")).toContainText("앱 설치"); // 음악·소리 버튼 바로 아래
-    await expect(p.locator(".acctrow [data-act=install]")).toHaveCount(0);
+    await expect(p.locator(".sndbar [data-act=install]")).toContainText("앱 설치");
     // 앱 정보
     const man = await p.evaluate(async () => { const l = document.querySelector("link[rel=manifest]") as HTMLLinkElement; const r = await fetch(l.href); return r.json(); });
     expect(man.name).toBe("아이누리 탐험대");

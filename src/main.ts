@@ -3,7 +3,8 @@ import { todayMission } from "./game/missions";
 import "@fontsource/jua/400.css";
 import { FUN } from "./quiz/fun";
 import "./style.css";
-import { REFRESH_MS, STUDY_MAX_MIN, TK_MAX } from "./config";
+import { REFRESH_MS, TK_MAX } from "./config";
+import { studyMax, setParent, adultQ, playMax } from "./game/parent";
 import { cleanName, errText, N, pid } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
@@ -17,7 +18,7 @@ import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, reportModal, newsModal, NEWS_VER, adminModal, acctModal, tlockView } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, reportModal, newsModal, NEWS_VER, adminModal, acctModal, tlockView, shareText, type AcctStep } from "./ui/views";
 import { clearDevice, nameOk, resetScores } from "./game/account";
 import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, teacherPin, titleTap } from "./game/teacherLock";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
@@ -27,8 +28,9 @@ import { addTicket, delDrawing, playLeft, playWait, stampToday, streakOf, usePla
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
 import { getTone, hush, say, setOnTalk, setSpeed, setTone, setVoiceName } from "./core/speech";
-import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState } from "./core/sound";
+import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
+import { backdrop } from "./ui/backdrop";
 import { emojify } from "./ui/emoji";
 import { initInstall, installModal, platform, promptInstall } from "./ui/install";
 import { themeQ } from "./quiz/themes";
@@ -50,10 +52,11 @@ function render() {
     // 선생님 화면: 잠겨 있으면 비밀번호부터(로그인하지 않아도 열 수 있어요)
     if (ui.view === "admin" && !teacherOpen()) ui.view = "tlock";
     const meOk = !!st.me && !!st.P[st.me];
+    backdrop(meOk ? get(st.me!).g : "");
     if (serverMode() && !st.code) html = codeView();
     else if (ui.view === "tlock" || (ui.view === "admin" && !meOk)) {
       const back = meOk ? "" : `<p class="center"><button class="ghost" data-act="tcancel">← 처음 화면으로</button></p>`;
-      html = header() + (meOk ? tabs() : "") + `<main class="view v-${ui.view}">${ui.view === "tlock" ? tlockView(tlockMsg) : adminView() + back}</main>`;
+      html = header(meOk) + (meOk ? tabs() : "") + `<main class="view v-${ui.view}">${ui.view === "tlock" ? tlockView(tlockMsg) : adminView() + back}</main>`;
     }
     else if (!meOk) html = entryView();
     else {
@@ -66,7 +69,7 @@ function render() {
       }
       const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView()
         : ui.view === "book" ? bookView() : ui.view === "games" ? gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id), N(me.pg), N(me.pt)) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 놀이터로</button></p>` : homeView();
-      html = header() + tabs() + `<main class="view v-${ui.view}">${body}</main>`;
+      html = header(true) + tabs() + `<main class="view v-${ui.view}">${body}</main>`;
     }
     app().innerHTML = emojify(html);
     showStamp();
@@ -202,18 +205,47 @@ function adminLocal(op: AdminOp) {
   if (st.me === op.id) { st.me = null; LS.del("kk-me"); LS.del("kk-nm"); LS.del("kk-g"); }
 }
 
-/** 내 기록 관리 창 */
-function showAcct(step: "menu" | "reset" | "del") {
+/** ⚙️ 설정 · 👨‍👩‍👧 부모님 메뉴 창 */
+let acctNow: AcctStep | null = null;
+let parUntil = 0, gateQ = adultQ();
+const PAR_MS = 10 * 60_000; // 어른 확인은 10분 동안 유지돼요
+function showAcct(step: AcctStep) {
   if (!st.me) return;
+  // 부모님 메뉴·기록 관리는 어른 확인을 먼저 해요
+  if ((step === "menu" || step === "share" || step === "reset" || step === "del") && Date.now() > parUntil) { gateQ = adultQ(); step = "gate"; }
+  acctNow = step;
   document.getElementById("acctm")?.remove();
   const m = document.createElement("div");
-  m.id = "acctm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "내 기록 관리");
-  m.innerHTML = emojify(acctModal(step, get(st.me)));
+  m.id = "acctm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", step === "set" ? "설정" : "부모님 메뉴");
+  m.innerHTML = emojify(acctModal(step, get(st.me), gateQ));
   document.body.appendChild(m);
-  if (step !== "menu") (document.getElementById("acctName") as HTMLInputElement | null)?.focus();
+  if (step === "reset" || step === "del") (document.getElementById("acctName") as HTMLInputElement | null)?.focus();
+  if (step === "gate") (document.getElementById("aqIn") as HTMLInputElement | null)?.focus();
+}
+/** 열려 있는 설정 창을 다시 그려요(켜기/끄기를 누른 뒤) */
+const refreshAcct = () => { if (acctNow && document.getElementById("acctm")) showAcct(acctNow); };
+function parGate() {
+  const v = Number(((document.getElementById("aqIn") as HTMLInputElement | null)?.value ?? "").replace(/[^0-9]/g, ""));
+  if (v === gateQ.a * gateQ.b) { parUntil = Date.now() + PAR_MS; return showAcct("menu"); }
+  gateQ = adultQ();
+  showAcct("gate");
+  const el = document.getElementById("aqMsg"); if (el) el.textContent = "답이 달라요. 새 문제를 풀어 주세요.";
+}
+async function shareApp() {
+  const withCode = !!(document.getElementById("shCode") as HTMLInputElement | null)?.checked;
+  const text = shareText(withCode);
+  const msg = (t: string) => { const el = document.getElementById("shMsg"); if (el) el.textContent = t; };
+  try {
+    const nav = navigator as any;
+    if (nav.share) { await nav.share({ title: "아이누리 탐험대", text }); msg("📤 보냈어요! 고마워요"); return; }
+  } catch (e) { if ((e as any)?.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); msg("📋 복사했어요! 카카오톡·문자에 붙여 넣어 보내 주세요."); return; } catch { /* */ }
+  const el = document.getElementById("shMsg");
+  if (el) { el.innerHTML = ""; const ta = document.createElement("textarea"); ta.className = "rtext"; ta.readOnly = true; ta.value = text; el.appendChild(ta); ta.select(); }
 }
 async function acctGo(k: "reset" | "del") {
   if (!st.me) return;
+  if (Date.now() > parUntil) return showAcct("gate");
   const p = get(st.me);
   const typed = (document.getElementById("acctName") as HTMLInputElement | null)?.value ?? "";
   if (!nameOk(typed, p.n)) return; // 2차 확인: 이름이 같아야 해요
@@ -390,6 +422,12 @@ const ACT: Record<string, (arg: string) => void> = {
   gender: (g) => { ui.lg = g === "f" ? "f" : "m"; ui.ln = cleanName((document.getElementById("nm") as HTMLInputElement | null)?.value ?? ui.ln); st.msg = ""; render(); },
   enter: () => { enter().catch((e) => { st.msg = "입장 중 문제가 생겼어요: " + errText(e); render(); }); },
   acct: () => showAcct("menu"),
+  settings: () => showAcct("set"),
+  parGate: () => parGate(),
+  parSet: (a) => { const [k, v] = a.split(":"); if (setParent(k, Number(v))) { sfx("tap"); refreshAcct(); if (ui.view === "home" || ui.view === "games") render(); } },
+  song: (k) => { setSong(k); refreshAcct(); },
+  shareApp: () => { shareApp().catch(() => { /* */ }); },
+  shCode: () => { const el = document.getElementById("shTxt"); if (el) el.textContent = shareText(!!(document.getElementById("shCode") as HTMLInputElement | null)?.checked); },
   adm: (a) => { const [s, id] = a.split(":"); if (teacherOpen() && (s === "gift" || s === "ren" || s === "del")) showAdm(s, id); },
   admQ: (a) => {
     const [k, v] = a.split(":"), el = document.getElementById(k === "pt" ? "admPt" : k === "tk" ? "admTk" : "admBh") as HTMLInputElement | null;
@@ -398,10 +436,10 @@ const ACT: Record<string, (arg: string) => void> = {
   admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
   chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; render(); },
-  acctStep: (k) => showAcct(k === "del" ? "del" : "reset"),
-  acctX: () => { document.getElementById("acctm")?.remove(); },
+  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del"].includes(k) ? k : "set") as AcctStep),
+  acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
-  notMe: () => { st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
+  notMe: () => { document.getElementById("acctm")?.remove(); acctNow = null; st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
   titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
@@ -448,7 +486,7 @@ const ACT: Record<string, (arg: string) => void> = {
       if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 오늘 2단계를 하면 받을 수 있어요"; return render(); }
     }
     // 놀이 기회(한 번에 2번, 20분마다 1번씩 다시 채워져요)
-    if (!usePlay(p.id)) { st.msg = `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
+    if (!usePlay(p.id)) { st.msg = !playMax() ? "👨‍👩‍👧 지금은 부모님이 놀이 상자를 쉬게 했어요" : `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
     if (k !== "draw") { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
     st.msg = "";
     startGame(k as GameKind);
@@ -488,8 +526,8 @@ const ACT: Record<string, (arg: string) => void> = {
   restOk: () => { document.getElementById("rest")?.remove(); },
   brkOk: () => { if (breakLeft() <= 0) { document.getElementById("brk")?.remove(); render(); } },
   poke: () => { if (st.me) poke(get(st.me)); },
-  bgm: () => { toggleBgm(); render(); },
-  sfxT: () => { toggleSfx(); render(); },
+  bgm: () => { toggleBgm(); render(); refreshAcct(); },
+  sfxT: () => { toggleSfx(); render(); refreshAcct(); },
   vspeed: (i) => { setSpeed(Number(i)); LS.set("kk-vs", String(Number(i) || 0)); render(); say("이 빠르기로 읽어 줄게요!"); },
   vtone: (i) => { setTone(Number(i)); LS.set("kk-vt", String(getTone())); render(); say("이 목소리로 읽어 줄게요!"); },
   vtest: () => { say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!"); setTimeout(() => say("Hello! How are you today?", "en-US"), 4200); }
@@ -507,6 +545,8 @@ document.addEventListener("click", (e) => {
   if (!QUIET.has(el.dataset.act || "")) sfx("tap");
   try { f(el.dataset.arg || ""); } catch (err) { st.msg = "앗! " + errText(err); if (!st.playing) render(); }
 });
+// 어른 확인: 답을 쓰고 엔터
+document.addEventListener("keydown", (e) => { if ((e.target as HTMLElement)?.id === "aqIn" && e.key === "Enter") parGate(); });
 /** 이름 입력: 한글 조합 중(ㅎ→하→한)에는 건드리지 않고, 조합이 끝나면 정제해요 */
 function tidyName(t: HTMLInputElement) {
   const c = t.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, "").slice(0, 8);
@@ -598,7 +638,7 @@ function showBreak() {
   d.innerHTML = emojify(`<div class="mbox">
     <div class="brkt">${[0, 1].map((t) => `<div class="btea"><span class="tav">${teaAv(t, 72)}</span><div class="tbub">${breakTalk()[t]}</div></div>`).join("")}</div>
     <h2>🌙 지금은 쉬는 시간이에요</h2>
-    <p>${STUDY_MAX_MIN}분 동안 정말 열심히 했어요! 👏<br>쉬는 시간이 끝나면 다시 만나요.</p>
+    <p>${studyMax()}분 동안 정말 열심히 했어요! 👏<br>쉬는 시간이 끝나면 다시 만나요.</p>
     <div class="brkclock" aria-live="polite">⏳ <b id="brkLeft">${mmss(left)}</b> 남았어요</div>
     <ol class="stretch"><li>💧 물 한 잔 마시기</li><li>🤸 몸 쭉쭉 늘리기</li><li>🌳 창밖 멀리 보기</li><li>📚 책 읽거나 그림 그리기</li></ol>
     <button class="pri big wide" data-act="brkOk" disabled id="brkBtn">😴 쉬는 중이에요</button></div>`);
@@ -664,7 +704,7 @@ setInterval(() => {
 
 // 테스트·디버그용
 (window as any).__kk = {
-  install: { platform }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame, gameState }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
+  install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame, gameState }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 테마 문제를 화면에 띄워요(디자인 확인용) */
   demoTheme(k: string, t?: string) {
     const S = play.currentStage();

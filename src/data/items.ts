@@ -2,7 +2,7 @@
 export type Slot =
   | "hs" | "hc" | "ot" | "bl" | "lp" | "sd" | "sp"
   | "ht" | "pn" | "ac" | "cr" | "bg" | "sh" | "cp" | "dl"
-  | "pe" | "sc";
+  | "pe" | "sc" | "fs" | "ey" | "mo";
 
 export interface Look {
   sk: string; // 피부
@@ -19,6 +19,9 @@ export interface Look {
   cd?: string; // 카디건 색
   pe?: string; // 동물 친구
   sc?: string; // 배경
+  fs?: string; // 얼굴형(없으면 동그란 얼굴)
+  ey?: string; // 눈 모양
+  mo?: string; // 입 모양
 }
 
 export interface Item { id: string; slot: Slot; name: string; price: number; v: any; ss?: Season }
@@ -74,6 +77,16 @@ export const ITEMS: Item[] = [
   it("m_shadow", "sd", "보라 아이섀도", 90, "#c9a0ff"), it("m_shpink", "sd", "분홍 아이섀도", 90, "#ff9ec7"),
   it("m_shblue", "sd", "파랑 아이섀도", 90, "#7fd1ff"), it("m_glitter", "sp", "반짝이 볼", 80, 1),
   it("m_heart", "sp", "하트 스티커", 80, "heart"), it("m_star", "sp", "별 스티커", 80, "star"),
+  // 얼굴: 얼굴형 5 · 눈 6 · 입 5 (아무것도 안 입으면 동그란 얼굴·동글 눈·방긋 입)
+  it("f_oval", "fs", "계란형 얼굴", 60, "oval"), it("f_chubby", "fs", "통통 볼 얼굴", 60, "chubby"),
+  it("f_vline", "fs", "갸름한 얼굴", 80, "vline"), it("f_square", "fs", "네모 얼굴", 60, "square"),
+  it("f_wide", "fs", "넓적 얼굴", 60, "wide"),
+  it("y_smile", "ey", "웃는 눈", 60, "smile"), it("y_big", "ey", "왕방울 눈", 80, "big"),
+  it("y_star", "ey", "반짝 별 눈", 100, "star"), it("y_wink", "ey", "윙크 눈", 80, "wink"),
+  it("y_heart", "ey", "하트 눈", 100, "heart"), it("y_cat", "ey", "고양이 눈", 80, "cat"),
+  it("u_grin", "mo", "활짝 웃는 입", 60, "grin"), it("u_tongue", "mo", "메롱 입", 70, "tongue"),
+  it("u_o", "mo", "오! 놀란 입", 60, "o"), it("u_cat", "mo", "고양이 입", 70, "cat"),
+  it("u_bunny", "mo", "토끼 이빨", 80, "bunny"),
   // 모자 4
   it("t_cap", "ht", "야구모자", 90, "cap"), it("t_magic", "ht", "마술 모자", 100, "tophat"),
   it("t_straw", "ht", "밀짚모자", 100, "strawhat"), it("t_grad", "ht", "졸업 모자", 120, "gradcap"),
@@ -127,7 +140,8 @@ export const IT: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.i
 export const CATS: [string, Slot[]][] = [
   ["머리", ["hs", "hc"]],
   ["옷", ["ot"]],
-  ["얼굴", ["bl", "lp", "sd", "sp", "ac"]],
+  ["얼굴", ["fs", "ey", "mo"]],
+  ["메이크업", ["bl", "lp", "sd", "sp", "ac"]],
   ["모자·핀", ["ht", "pn", "cr"]],
   ["신발·가방", ["sh", "bg", "cp"]],
   ["인형", ["dl"]],

@@ -13,7 +13,7 @@ import { todayMission, REWARD_GUIDE } from "../game/missions";
 import { st, get, players, serverMode, isBaseClass } from "../store";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
-import { soundPref } from "../core/sound";
+import { soundPref, songPref, HOME_SONGS, SONG_NAME } from "../core/sound";
 import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList } from "../core/speech";
 import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, stampSlots, STAMP_GIFTS, type Stamp } from "../game/extras";
 import { STK, STK_BY, STK_GROUP } from "../data/stickers";
@@ -24,7 +24,7 @@ import { josa } from "../core/hangul";
 import { studyState } from "../game/study";
 import { buildReport, MIN_FMT, MIN_SUBJ, type Stat } from "../game/report";
 import { teacherOpen, hasLocalPin } from "../game/teacherLock";
-import { BREAK_MIN, STUDY_MAX_MIN } from "../config";
+import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, parentSet } from "../game/parent";
 import type { Fmt } from "../quiz/types";
 
 export const ui = { mapCh: -1, lastReg: -1, view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null };
@@ -38,13 +38,13 @@ export const TEA_LOOK: Look[] = [
 /** 선생님 얼굴(작게) */
 export const teaAv = (t: number, size = 52) => av(TEA_LOOK[t === 1 ? 1 : 0], { size, slim: true, vb: "8 -2 84 84" });
 
-export function header() {
+export function header(gear = false) {
   const notes: string[] = [];
   if (st.msg) notes.push(`<div class="note">${esc(st.msg)}</div>`);
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   if (!serverMode()) notes.push(`<div class="note soft">📱 이 기기에만 저장돼요 (친구들과 점수 공유 꺼짐)</div>`);
   const cls = serverMode() && st.code && st.cls ? `<div class="clsname">🏫 ${esc(st.cls)}</div>` : "";
-  return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span></header>${cls}${notes.join("")}`;
+  return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span>${gear ? '<button class="gear" data-act="settings" aria-label="설정">⚙️</button>' : ""}</header>${cls}${notes.join("")}`;
 }
 
 export function codeView() {
@@ -108,11 +108,8 @@ export function homeView() {
   const adv = all ? "🏆 모든 섬 클리어! 지도에서 골라 다시 하기" : boss ? `👑 ${R0!.name} 보스 도전!` : `🗺️ ${R0!.name} ${a[nx] + 1}단계 모험 가기`;
   const advSub = all ? "🔁 다시 하기는 포인트·경험치가 절반이에요" : `${CHAPTERS[R0!.ch].hard ? "🔥 도전 문제 · " : "🌈 종합 퀴즈"}${theme ? ` + ‘${theme}’ 이야기` : " · 배운 것 모두 모아 보스 퀴즈"} · ${CHAPTERS[R0!.ch].pass}점 이상 통과`;
   const subjBtn = (s: "h" | "m" | "e" | "s" | "a", lv: string) => `<button class="subj s-${s}" data-act="start" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small>${lv}</small></button>`;
-  const sp = soundPref();
   return `<section class="hero">
       <div class="sndbar">
-        <button class="snd ${sp.bgm ? "on" : "off"}" data-act="bgm" aria-pressed="${sp.bgm}" aria-label="배경음악 ${sp.bgm ? "끄기" : "켜기"}">🎵<small>${sp.bgm ? "음악" : "끔"}</small></button>
-        <button class="snd ${sp.sfx ? "on" : "off"}" data-act="sfxT" aria-pressed="${sp.sfx}" aria-label="효과음 ${sp.sfx ? "끄기" : "켜기"}">🔔<small>${sp.sfx ? "소리" : "끔"}</small></button>
         ${installSnd()}
       </div>
       <div class="stagewrap">
@@ -130,8 +127,7 @@ export function homeView() {
     <h2 class="sec">✏️ 과목별 연습</h2>
     <div class="subjs">${subjBtn("h", "Lv." + N(p.hL))}${subjBtn("m", "Lv." + N(p.mL))}${subjBtn("e", "ABC")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}<button class="subj s-c" data-act="topic" data-arg="code"><span class="si">🤖</span><b>코딩</b><small>로봇 길 찾기</small></button></div>
     <h3 class="sec2">🌈 주제별 연습 <small>유치원 생활 주제</small></h3>
-    <div class="topics">${GROUPS.filter((g) => !g.hide).map((g) => `<button class="topic" data-act="topic" data-arg="${g.k}"><span>${g.icon}</span><b>${g.name}</b></button>`).join("")}</div>
-    <p class="center acctrow"><button class="ghost" data-act="notMe">🙋 내가 아니에요</button><button class="ghost" data-act="report">📄 부모님 리포트</button><button class="ghost" data-act="acct">⚙️ 내 기록 관리</button></p>`;
+    <div class="topics">${GROUPS.filter((g) => !g.hide).map((g) => `<button class="topic" data-act="topic" data-arg="${g.k}"><span>${g.icon}</span><b>${g.name}</b></button>`).join("")}</div>`;
 }
 
 /** 지역 안내 창: 어떤 퀴즈가 나오는지 · 지금 상태 · 여기서 열리는 것 */
@@ -169,10 +165,10 @@ export function regionModal(i: number) {
 
 /** 공부 시간 막대: 60분이 되면 선생님이랑 쉬어요 */
 function studyLine() {
-  const s = studyState(), used = Math.min(STUDY_MAX_MIN, s.usedMin);
-  const txt = s.mode === "break" ? "🌙 쉬는 시간이에요" : s.mode === "warn" || s.mode === "due" ? `⏰ ${s.leftMin}분 뒤 쉬는 시간!` : `${used}/${STUDY_MAX_MIN}분`;
-  return `<div class="goal study ${s.mode}"><b>⏱️ 공부 시간</b><span class="gbar"><i style="width:${(used / STUDY_MAX_MIN) * 100}%"></i></span><em>${txt}</em></div>
-    <p class="tiny stnote">${STUDY_MAX_MIN}분 공부하면 선생님이랑 ${BREAK_MIN}분 쉬어요</p>`;
+  const s = studyState(), SM = studyMax(), used = Math.min(SM, s.usedMin);
+  const txt = s.mode === "break" ? "🌙 쉬는 시간이에요" : s.mode === "warn" || s.mode === "due" ? `⏰ ${s.leftMin}분 뒤 쉬는 시간!` : `${used}/${SM}분`;
+  return `<div class="goal study ${s.mode}"><b>⏱️ 공부 시간</b><span class="gbar"><i style="width:${(used / SM) * 100}%"></i></span><em>${txt}</em></div>
+    <p class="tiny stnote">${SM}분 공부하면 선생님이랑 ${breakMin()}분 쉬어요</p>`;
 }
 
 
@@ -481,16 +477,70 @@ export function friendModal(f: Player) {
   </div>`;
 }
 
-/** 내 기록 관리 창: menu → reset/del(이름을 똑같이 써야 실행) */
-export function acctModal(step: "menu" | "reset" | "del", p: Player) {
+export type AcctStep = "set" | "gate" | "menu" | "share" | "reset" | "del";
+/** 지인에게 보내는 소개 글 */
+export function shareText(withCode: boolean) {
+  const url = location.origin + location.pathname.replace(/index\.html$/, "");
+  return `🗺️ 아이누리 탐험대\n5~7세 아이가 한글·수학·영어·과학·코딩을 놀이처럼 배우는 학습 게임이에요.\n탐험 지도·꾸미기·스티커 모으기로 매일 조금씩! 공부 시간 한도와 쉬는 시간도 있어서 안심이에요.\n👉 ${url}${withCode && st.code ? `\n🔑 우리 반 학급 코드: ${st.code}` : ""}`;
+}
+const segRow = (k: string, opts: number[], cur: number, lab: (v: number) => string) =>
+  `<div class="seg parseg">${opts.map((v) => `<button class="${v === cur ? "on" : ""}" data-act="parSet" data-arg="${k}:${v}" aria-pressed="${v === cur}">${lab(v)}</button>`).join("")}</div>`;
+/**
+ * ⚙️ 설정 창: 음악·소리 · 내가 아니에요 · 👨‍👩‍👧 부모님 메뉴(어른 확인 → 리포트 · 시간·놀이 설정 · 공유 · 기록 관리)
+ * reset/del 은 이름을 똑같이 써야 실행돼요
+ */
+export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number }) {
   const nm = esc(p.n);
-  if (step === "menu") return `<div class="mbox acct">
-    <h2>⚙️ ${nm}의 기록 관리</h2>
-    <p class="tiny">어른과 함께 해 주세요. 한 번 하면 되돌릴 수 없어요.</p>
+  if (step === "set") {
+    const sp = soundPref(), sg = songPref();
+    return `<div class="mbox acct setm">
+    <h2>⚙️ 설정</h2>
+    <div class="setgrid">
+      <button class="setb ${sp.bgm ? "on" : "off"}" data-act="bgm" aria-pressed="${sp.bgm}"><span>🎵</span><b>배경음악</b><small>${sp.bgm ? "켜짐" : "꺼짐"}</small></button>
+      <button class="setb ${sp.sfx ? "on" : "off"}" data-act="sfxT" aria-pressed="${sp.sfx}"><span>🔔</span><b>효과음</b><small>${sp.sfx ? "켜짐" : "꺼짐"}</small></button>
+    </div>
+    <h3 class="seth">🎶 놀이터 음악</h3>
+    <div class="songs">${["auto", ...HOME_SONGS].map((k) => `<button class="${sg === k ? "on" : ""}" data-act="song" data-arg="${k}" aria-pressed="${sg === k}">${SONG_NAME[k]}</button>`).join("")}</div>
+    <button class="wide acctb" data-act="notMe"><b>🙋 내가 아니에요</b><small>${nm}${josa(p.n, "이/가").slice(p.n.length)} 아니면 눌러서 내 이름으로 들어가요</small></button>
+    <button class="wide acctb par" data-act="acctStep" data-arg="menu"><b>👨‍👩‍👧 부모님 메뉴 🔒</b><small>성장 리포트 · 공부/쉬는 시간 · 놀이 횟수 · 지인 공유 · 기록 관리</small></button>
+    <button class="ghost wide" data-act="acctX">닫기</button></div>`;
+  }
+  if (step === "gate") return `<div class="mbox acct">
+    <h2>👨‍👩‍👧 어른 확인</h2>
+    <p class="tiny">부모님(어른)이 풀어 주세요</p>
+    <p class="aq" id="aq">${q!.a} × ${q!.b} = ?</p>
+    <input id="aqIn" class="acctin" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="답">
+    <p class="tmsgx" id="aqMsg" role="status"></p>
+    <button class="pri wide" data-act="parGate">확인</button>
+    <button class="ghost wide" data-act="acctStep" data-arg="set">← 설정으로</button></div>`;
+  if (step === "menu") {
+    const ps = parentSet();
+    return `<div class="mbox acct parm">
+    <h2>👨‍👩‍👧 부모님 메뉴 <small>${nm}</small></h2>
+    <button class="wide acctb" data-act="report"><b>📄 성장 리포트</b><small>과목별 정답률 · 강점 · 집에서 해 볼 놀이 · 카톡으로 보내기</small></button>
+    <div class="parset">
+      <h3>⏱️ 공부 시간 <small>이만큼 하면 쉬어요</small></h3>${segRow("study", STUDY_OPTS, ps.study, (v) => v + "분")}
+      <h3>🌙 쉬는 시간 <small>이 동안은 문제·놀이를 못 해요</small></h3>${segRow("brk", BREAK_OPTS, ps.brk, (v) => v + "분")}
+      <h3>🎮 놀이 상자 <small>한 번에 할 수 있는 놀이</small></h3>${segRow("play", PLAY_OPTS, ps.play, (v) => (v ? v + "번" : "안 해요"))}
+      <h3>🔄 놀이 기회 채우기 <small>쓴 기회 1번이 다시 생기는 시간</small></h3>${segRow("refill", REFILL_OPTS, ps.refill, (v) => v + "분")}
+      <p class="tiny">이 기기에 저장되고 바로 적용돼요</p>
+    </div>
+    <button class="wide acctb" data-act="acctStep" data-arg="share"><b>💌 지인에게 소개하기</b><small>카카오톡·문자로 아이누리 탐험대 주소 보내기</small></button>
+    <h3 class="seth">🗂️ 기록 관리 <small>한 번 하면 되돌릴 수 없어요</small></h3>
     <button class="wide acctb" data-act="acctStep" data-arg="reset"><b>🔄 점수·포인트 처음부터</b><small>XP·별·포인트·레벨·지도·정답률·티켓을 0으로 해요</small></button>
     <button class="wide acctb danger" data-act="acctStep" data-arg="del"><b>🗑️ 캐릭터 지우기</b><small>${nm} 캐릭터와 모든 기록을 지워요</small></button>
     ${serverMode() ? `<button class="wide acctb" data-act="chgClass"><b>🏫 다른 반 코드로 들어가기</b><small>${st.cls ? esc(st.cls) + " 기록은 이 기기에 그대로 남아요" : "지금 반 기록은 이 기기에 그대로 남아요"}</small></button>` : ""}
+    <button class="ghost wide" data-act="acctStep" data-arg="set">← 설정으로</button>
     <button class="ghost wide" data-act="acctX">닫기</button></div>`;
+  }
+  if (step === "share") return `<div class="mbox acct">
+    <h2>💌 지인에게 소개하기</h2>
+    <p class="tiny">아래 글을 카카오톡·문자로 보내요</p>
+    <pre class="sharepv" id="shTxt">${esc(shareText(false))}</pre>
+    ${serverMode() && st.code ? `<label class="shcode"><input type="checkbox" id="shCode" data-act="shCode"> 우리 반 학급 코드도 함께 보내기<small>같은 반 친구 부모님께만 보내 주세요</small></label>` : ""}
+    <p class="rmsg" id="shMsg" role="status"></p>
+    <button class="pri wide" data-act="shareApp">📤 보내기</button>
+    <button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button></div>`;
   const reset = step === "reset";
   return `<div class="mbox acct">
     <h2>${reset ? "🔄 정말 처음부터 할까요?" : "🗑️ 정말 지울까요?"}</h2>
@@ -500,7 +550,7 @@ export function acctModal(step: "menu" | "reset" | "del", p: Player) {
     <label class="acctlab" for="acctName">확인을 위해 이름 <b>${nm}</b>${josa(p.n, "을/를").slice(p.n.length)} 똑같이 써 주세요</label>
     <input id="acctName" class="acctin" autocomplete="off" placeholder="${nm}" data-need="${nm}">
     <button class="pri wide ${reset ? "" : "dangerb"}" id="acctGo" data-act="acctGo" data-arg="${step}" disabled>${reset ? "처음부터 하기" : "영원히 지우기"}</button>
-    <button class="ghost wide" data-act="acct">← 돌아가기</button></div>`;
+    <button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button></div>`;
 }
 
 /** 📄 성장 리포트(부모님용): 과목별·형식별 정답률 막대 · 강점 · 더 연습할 점 · 집에서 해 볼 놀이 */
@@ -532,19 +582,17 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "12";
+export const NEWS_VER = "13";
 /** prev: 이 친구가 마지막으로 본 공지 번호(없으면 처음) */
 export function newsModal(prev = "") {
   const L = [
-    ["🤖", "과목별 연습에 <b>코딩</b>이 생겼어요! 로봇 명령 따라가기 · 나무 피해 길 찾기 · 🔁 반복 · 🐞 버그 고치기 · 가장 짧은 길"],
-    ["📅", "새 주제 <b>시간·달력</b>: 요일, 어제·오늘·내일, 계절, 시계 보기(정각·30분)"],
-    ["🛒", "새 주제 <b>돈·가게 놀이</b>: 동전 구별하기, 물건 사고 거스름돈 받기, 아껴 쓰기"],
-    ["👩‍🚒", "새 주제 <b>직업 탐험</b>: 소방관·의사·요리사… ‘우리 반 친구가 ○○이 되면?’"],
-    ["📒", "스티커 46종 추가! 공룡·탈것·바다·공주와 요정 · ✨ 가끔 나오는 <b>반짝 스티커</b> · 한 묶음을 다 모으면 🎁 선물"],
-    ["🎁", "100점·레벨 업·지역 클리어 때 <b>깜짝 상자</b>를 열어요(하루 3개)"],
-    ["🏅", "주제 연습 80점 이상이면 코딩 박사·시계 박사·꼬마 사장님·꿈 탐험가 특별 스티커!"]
+    ["⚙️", "맨 위 <b>⚙️ 설정</b> 버튼에 음악·소리·내가 아니에요·부모님 메뉴가 모였어요"],
+    ["👨‍👩‍👧", "<b>부모님 메뉴</b>: 성장 리포트 · 공부 시간·쉬는 시간 · 놀이 상자 횟수 정하기 · 지인에게 소개하기 · 기록 관리"],
+    ["🎨", "남자 친구는 파란 하늘에 공룡·자동차, 여자 친구는 분홍 하늘에 공주·궁전 바탕화면!"],
+    ["🎶", "배경음악 5곡 추가! 소풍 가는 길 · 꼬마 행진 · 회전목마 · 우주 탐험 · 바닷가 산책"],
+    ["😊", "꾸미기에 <b>얼굴</b>이 생겼어요: 얼굴형 · 눈 모양 · 입 모양을 바꿔요 (화장은 <b>메이크업</b>으로)"]
   ];
-  if (Number(prev || 0) < 11) L.push(["🗺️", "지난 소식: 섬을 골라 풀기(75점 통과) · 도전 섬(85점) · 보기 읽어 주기 · 찍기 경고 · 부모님 리포트"]);
+  if (Number(prev || 0) < 12) L.push(["🤖", "지난 소식: 코딩 · 시간·달력 · 돈·가게 놀이 · 직업 탐험 · 스티커 46종 · 깜짝 상자"]);
   return `<div class="mbox news">
     <div class="newsic">📢</div>
     <h2>새로운 소식이 있어요!</h2>

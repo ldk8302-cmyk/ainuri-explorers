@@ -294,15 +294,15 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await expect(p.locator(".today .seasonbar")).toContainText("크리스마스");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 3000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
     await p.locator("[data-act=tab][data-arg=shop]").click();
-    await p.locator("[data-act=cat][data-arg=\"3\"]").click();
+    await p.locator("[data-act=cat][data-arg=\"4\"]").click();
     await expect(p.locator(".item.season")).toHaveCount(2);
-    for (const [cat, id] of [["3", "t_santa"], ["1", "o_santa"], ["7", "g_snow"]]) {
+    for (const [cat, id] of [["4", "t_santa"], ["1", "o_santa"], ["8", "g_snow"]]) {
       await p.locator(`[data-act=cat][data-arg="${cat}"]`).click();
       await p.locator(`[data-act=preview][data-arg=${id}]`).click();
       await p.locator("[data-act=buy]").click();
       await expect(p.locator(`[data-act=preview][data-arg=${id}] .tag.on`)).toBeVisible();
     }
-    await p.locator(`[data-act=cat][data-arg=\"8\"]`).click();
+    await p.locator(`[data-act=cat][data-arg=\"9\"]`).click();
     await expect(p.locator(".setcard.done")).toContainText("크리스마스");
     if (ti.project.name === "w390") await shot(p, "4-크리스마스", true);
     await p.clock.setFixedTime(new Date("2027-07-01T10:00:00"));
