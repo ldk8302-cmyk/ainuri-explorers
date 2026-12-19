@@ -330,7 +330,7 @@ function playHtml(S: Stage) {
   const rd = canRead(q), sa = rd || autoRead(q);
   return `
   <div class="playtop">
-    <span class="chip psubj">${S.grp && GROUP_BY[S.grp] ? `${GROUP_BY[S.grp].icon} ${GROUP_BY[S.grp].name} · ` : ""}${info.icon} ${info.name}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
+    <span class="chip psubj">${S.grp && GROUP_BY[S.grp] ? `${GROUP_BY[S.grp].icon} ${GROUP_BY[S.grp].name}${GROUP_BY[S.grp].hide ? "" : ` · ${info.icon} ${info.name}`}` : `${info.icon} ${info.name}`}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
     <div class="prog" aria-label="${S.i + 1}번째 문제">${prog}</div>
     <span class="chip pscore">${S.pts}점</span>
     ${S.gs >= GUESS_MAX ? '<span class="chip notk" title="찍어서 푼 단계">🚫🎟️</span>' : ""}
@@ -396,7 +396,7 @@ function endStage() {
     ${r.lines.length ? `<div class="bonus">${r.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}
     ${er ? `<div class="err">⚠ ${er}</div>` : ""}
     ${r.noTk ? `<div class="guessbox">🚫 <b>찍기 경고</b><br>문제를 풀지 않고 빠르게 찍은 것 같아요. 이번 단계는 놀이 카드(티켓)를 받을 수 없어요.<br><small>끝까지 듣고 생각해서 고르면 다음 단계에서 다시 받을 수 있어요!</small></div>` : ""}
-    ${r.ev && r.ev.length && !r.noTk ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>${r.tk ? "미니게임 티켓 🎟️ +1" : "이벤트 티켓은 하루 1장이에요. 오늘은 이미 받았어요!"}</div>${r.tk ? '<button class="pri big wide evgo" data-act="games">🎮 미니게임 하러 가기</button>' : ""}` : ""}
+    ${r.ev && r.ev.length && !r.noTk ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>${r.tk ? "미니게임 티켓 🎟️ +1" : "이벤트 티켓은 하루 1장이에요. 오늘은 이미 받았어요!"}${r.box ? `<div class="boxopen"><span class="gbox">🎁</span> 깜짝 상자: <b>${r.box}</b></div>` : ""}</div>${r.tk ? '<button class="pri big wide evgo" data-act="games">🎮 미니게임 하러 가기</button>' : ""}` : ""}
     ${r.mapPass === false && (r.ri ?? -1) >= 0 ? `<button class="pri big wide retry" data-act="regGo" data-arg="${r.ri}">🔁 다시 도전하기 <small>(${r.need}점 넘기)</small></button>` : ""}
     ${r.levelUp ? `<button class="wide cert" data-act="cert">📜 탐험가 인증서 받기</button>` : ""}
     <button class="${r.tk || r.mapPass === false ? "" : "pri big "}wide" data-act="home">🏠 놀이터로 돌아가기</button>

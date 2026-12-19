@@ -4,7 +4,7 @@
  */
 import { today, N } from "../core/util";
 import type { Q } from "../quiz/types";
-import { randomSticker, STK_BY } from "../data/stickers";
+import { groupDone, isGold, randomSticker, STK_BY, STK_GROUP } from "../data/stickers";
 import { seasonOf, IT, ITEMS } from "../data/items";
 import { itemOpen } from "./unlock";
 import type { Player } from "./player";
@@ -26,11 +26,47 @@ export function streakOf(att: string[], t = today()) {
   return n;
 }
 
-/** 스티커 주기(새 것이면 true) */
+/** 스티커 주기(새 것이면 true). 묶음 하나를 다 모으면 완성 선물도 줘요 */
 export function giveSticker(p: Player, id: string): boolean {
   if (!STK_BY[id] || p.stk.includes(id)) return false;
   p.stk.push(id);
+  const g = STK_BY[id][3];
+  if (g !== "special" && groupDone(p.stk, g)) {
+    const gift = giftItem(p, 300);
+    addBonusPlay(p.id);
+    stkNews.push(`📒 ${STK_GROUP.find((x) => x[0] === g)?.[1] ?? ""} 스티커를 모두 모았어요! ${gift} + ⚡ 놀이 기회 +1`);
+  }
   return true;
+}
+// ── 12단계: 스티커 소식(묶음 완성) · 주제 박사 스티커 · 깜짝 상자 ──
+let stkNews: string[] = [];
+/** 쌓인 스티커 소식을 꺼내요(결과 화면에 보여 줘요) */
+export function takeStkNews(): string[] { const a = stkNews; stkNews = []; return a; }
+/** 스티커 이름(반짝 스티커는 ✨) */
+export const stkLabel = (id: string) => `${isGold(id) ? "✨ 반짝 " : ""}${STK_BY[id]?.[1] ?? ""} ${STK_BY[id]?.[2] ?? ""}`;
+/** 주제 연습 80점 이상 → 그 주제 박사 스티커(처음 한 번) */
+export const MASTER: Record<string, string> = { code: "xc", cal: "xt", shop: "xs", job: "xj" };
+export function masterSticker(p: Player, grp: string | undefined, sc: number): string | null {
+  const id = grp ? MASTER[grp] : undefined;
+  if (!id || sc < 80 || !giveSticker(p, id)) return null;
+  return `🏅 ‘${STK_BY[id][2]}’ 특별 스티커 ${STK_BY[id][1]}를 받았어요!`;
+}
+/** 깜짝 상자: 이벤트(100점·레벨 업·지역 클리어)가 있으면 하나 열어요. 하루 BOX_MAX개까지 */
+export const BOX_MAX = 3;
+const BXK = (id: string) => "kk-bx-" + id;
+export function boxesLeft(id: string, t = today()): number {
+  try { const o = JSON.parse(localStorage.getItem(BXK(id)) || "{}"); return o && o.d === t ? Math.max(0, BOX_MAX - (Number(o.n) || 0)) : BOX_MAX; } catch { return BOX_MAX; }
+}
+export function surpriseBox(p: Player, t = today(), rnd = Math.random): string | null {
+  const left = boxesLeft(p.id, t);
+  if (left <= 0) return null;
+  try { localStorage.setItem(BXK(p.id), JSON.stringify({ d: t, n: BOX_MAX - left + 1 })); } catch { /* */ }
+  const r = rnd();
+  if (r < 0.45) { const id = randomSticker(p.stk, rnd); giveSticker(p, id); return `${stkLabel(id)} 스티커`; }
+  if (r < 0.65) { addHints(p, 1); return "💡 힌트 +1"; }
+  if (r < 0.85) { p.pt += 30; return "💰 30P"; }
+  if (r < 0.95) { addBonusPlay(p.id); return "⚡ 놀이 기회 +1"; }
+  return giftItem(p);
 }
 /** 보통 스티커 하나 뽑아 주기 → 스티커 id */
 export function giveRandomSticker(p: Player): string {
@@ -70,6 +106,7 @@ export function stampToday(p: Player, t = today()): Stamp {
   const ss = seasonOf(new Date(t + "T12:00:00"));
   const sid = ss === "xmas" ? "xm" : ss === "newyear" ? "xn" : ss === "kids" ? "xk" : "";
   if (sid && giveSticker(p, sid)) { stk.push(sid); lines.push(`${STK_BY[sid][1]} ${STK_BY[sid][2]} 이벤트 스티커 선물!`); }
+  lines.push(...takeStkNews());
   p.ts = Date.now();
   return { first: true, streak, lines, stk, slot };
 }

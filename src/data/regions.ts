@@ -26,8 +26,8 @@ export const REG: Region[] = [
   G(0, "🚦", "안전 마을", "#ffb27a", ["safe"], "신호등·횡단보도·위험할 때 행동"),
   G(0, "castle", "새싹 성", "#c9a0ff", ["color", "food", "farm", "sea", "safe"], "새싹 섬 다섯 지역 총정리 보스전"),
   G(1, "💗", "마음 정원", "#ffc2d9", ["heart"], "기분 알기·고운 말·친구 마음"),
-  G(1, "⏰", "시계탑 마을", "#ffe08a", ["time"], "요일 순서·계절 순서·시간 약속"),
-  G(1, "🏥", "우리 동네", "#a8e6cf", ["town"], "직업 알기·동네 장소 찾기"),
+  G(1, "⏰", "시계탑 마을", "#ffe08a", ["time", "cal"], "요일 순서·계절 순서·시간 약속"),
+  G(1, "🏥", "우리 동네", "#a8e6cf", ["town", "job2"], "직업 알기·동네 장소 찾기"),
   G(1, "tree", "숲속 탐험", "#9be37a", ["forest"], "숲속 식물·나무·곤충"),
   G(1, "🏯", "꼬마 박물관", "#ffcf9e", ["korea"], "한복·명절·우리나라 문화"),
   G(1, "castle", "모험의 성", "#b5a8ff", ["heart", "time", "town", "forest", "korea"], "모험 섬 다섯 지역 총정리 보스전"),
@@ -38,10 +38,10 @@ export const REG: Region[] = [
   G(2, "✈️", "세계 여행", "#9fd3ff", ["world"], "세계 인사말·쉬운 영어 낱말·여러 나라"),
   G(2, "crown", "지혜왕의 성", "#ff9ec7", ["sky", "eco", "puzzle", "words", "world"], "지혜 섬 다섯 지역 총정리 보스전"),
   G(3, "🎒", "학교 가는 길", "#ffd36e", ["school"], "교실·급식실·수업 시간 약속"),
-  G(3, "🐷", "꼬마 시장", "#ffb3d1", ["money"], "동전 세기·저금·꼭 필요한 것 고르기"),
+  G(3, "🐷", "꼬마 시장", "#ffb3d1", ["money", "shop"], "동전 세기·저금·꼭 필요한 것 고르기"),
   G(3, "📱", "스마트 마을", "#9fd3ff", ["digital"], "화면 시간 약속·개인정보 지키기"),
   G(3, "💪", "튼튼 몸 지킴이", "#9be37a", ["mybody"], "내 몸은 소중해·싫어요 말하기·건강 습관"),
-  G(3, "🤖", "코딩 로봇 공장", "#b5a8ff", ["coding"], "화살표로 로봇 길 찾기·일의 순서"),
+  G(3, "🤖", "코딩 로봇 공장", "#b5a8ff", ["coding", "code2"], "로봇 길 찾기·반복·버그 고치기·일의 순서"),
   G(3, "🎓", "졸업의 성", "#ff9ec7", ["school", "money", "digital", "mybody", "coding"], "초등학교 입학 준비 최종 보스전"),
   G(4, "📖", "이야기 숲", "#ffb27a", ["story"], "짧은 이야기를 듣고 누가·무엇을·왜 답하기"),
   G(4, "🕵️", "추리 탐정 사무소", "#c9a0ff", ["logic"], "두 단서로 추리하기·줄 서기·저울·주머니 속 공"),
@@ -52,7 +52,7 @@ export const REG: Region[] = [
   G(5, "🙇", "예절 궁궐", "#ffc2d9", ["honor"], "높임말·바른 말로 마음 전하기"),
   G(5, "🚀", "우주 기지", "#a9b8ff", ["sky", "lab"], "하늘과 우주 + 꼬마 실험"),
   G(5, "🔭", "셈쟁이 천문대", "#ffe08a", ["calc", "logic"], "큰 수 계산과 추리 섞어 풀기"),
-  G(5, "🛸", "코딩 우주선", "#b5a8ff", ["coding", "logic"], "로봇 길 찾기·순서·두 단계 추리"),
+  G(5, "🛸", "코딩 우주선", "#b5a8ff", ["code2", "logic"], "장애물 피해 길 찾기·반복·두 단계 추리"),
   G(5, "🗽", "세계 영어 항구", "#9fd3ff", ["eng2", "world"], "영어 문장과 세계 여러 나라"),
   G(5, "🌠", "별빛 성", "#ff9ec7", ["honor", "story", "calc", "logic", "eng2"], "아이누리 탐험대 최종 보스전")
 ];
@@ -62,14 +62,19 @@ export const isCastle = (i: number) => i % 6 === 5;
 export const regionAt = (pg: number) => Math.min(REG.length - 1, Math.floor(Math.max(0, pg) / 4));
 export const MAP_TOTAL = REG.length * 4;
 /** 과목별 연습의 주제 묶음(누리과정 생활 주제) */
-export const GROUPS: { k: string; icon: string; name: string; th: string[] }[] = [
+export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide?: boolean }[] = [
   { k: "safe", icon: "🛡️", name: "안전·건강", th: ["safe", "food", "mybody"] },
   { k: "heart", icon: "💗", name: "마음·예절", th: ["heart"] },
   { k: "town", icon: "🏘️", name: "동네·나라", th: ["town", "korea", "world"] },
   { k: "nature", icon: "🌿", name: "자연·환경", th: ["farm", "sea", "forest", "sky", "eco"] },
   { k: "think", icon: "🧩", name: "생각 놀이", th: ["puzzle", "time", "color", "coding"] },
   { k: "words", icon: "📚", name: "말놀이", th: ["words"] },
-  { k: "school", icon: "🏫", name: "학교 준비", th: ["school", "money", "digital"] }
+  { k: "school", icon: "🏫", name: "학교 준비", th: ["school", "money", "digital"] },
+  { k: "cal", icon: "📅", name: "시간·달력", th: ["cal", "cal", "time"] },
+  { k: "shop", icon: "🛒", name: "돈·가게 놀이", th: ["shop", "shop", "money"] },
+  { k: "job", icon: "👩‍🚒", name: "직업 탐험", th: ["job2", "job2", "town"] },
+  // 과목별 연습의 🤖 코딩 버튼(주제 목록에는 안 보여요)
+  { k: "code", icon: "🤖", name: "코딩", th: ["code2", "code2", "coding"], hide: true }
 ];
 export const GROUP_BY = Object.fromEntries(GROUPS.map((g) => [g.k, g]));
 export const SUBJ_INFO: Record<StageSub, { name: string; icon: string; hint: string }> = {

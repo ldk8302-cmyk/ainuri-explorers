@@ -1,0 +1,77 @@
+import { test, expect, type Page } from "@playwright/test";
+import { LOCAL, enter, playStage, noHorizontalOverflow } from "./helpers";
+
+const shot = async (p: Page, name: string) => { await p.waitForTimeout(600); return p.screenshot({ path: `shots/phase12/${name}.png`, fullPage: false }); };
+const demo = (p: Page, k: string, t: string) => p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t]);
+const cur = (p: Page) => p.evaluate(() => { const S = (window as any).__kk.play.currentStage(); return S && S.q ? { t: S.q.t, ans: S.q.ans, opts: S.q.opts, f: S.q.f || "mc" } : null; });
+
+test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직업 탐험 · 스티커 · 깜짝 상자", () => {
+  test("과목별 연습에 🤖 코딩, 주제별 연습에 새 주제 3개", async ({ page: p }, ti) => {
+    await p.goto(LOCAL);
+    await enter(p, "코딩이");
+    await expect(p.locator(".subjs .subj")).toHaveCount(6);
+    await expect(p.locator(".subjs [data-arg=code]")).toContainText("코딩");
+    for (const n of ["시간·달력", "돈·가게 놀이", "직업 탐험"]) await expect(p.locator(".topics")).toContainText(n);
+    await expect(p.locator(".topics [data-arg=code]")).toHaveCount(0);
+    await noHorizontalOverflow(p);
+    if (ti.project.name === "w390") { await p.locator(".subjs").scrollIntoViewIfNeeded(); await shot(p, "1-과목별-코딩-주제"); }
+  });
+
+  test("코딩 놀이: 문제 종류별 화면 · 정답 고르기", async ({ page: p }, ti) => {
+    await p.goto(LOCAL);
+    await enter(p, "로봇이");
+    await p.locator(".subjs [data-arg=code]").click();
+    await expect(p.locator(".psubj")).toContainText("코딩");
+    await expect(p.locator(".psubj")).not.toContainText("섞어서");
+    for (const t of ["t:rgo", "t:rmaze", "t:rbug", "t:rshort", "t:rloop", "t:rloop2", "t:rcond", "t:ralgo", "t:rcount"]) {
+      expect(await demo(p, "code2", t), t).toBe(true);
+      await expect(p.locator(".qcard, .play").first()).toBeVisible();
+      await noHorizontalOverflow(p);
+      if (ti.project.name === "w390") await shot(p, `2-코딩-${t.slice(2)}`);
+    }
+    // 길 찾기 문제를 맞혀 봐요
+    await demo(p, "code2", "t:rmaze");
+    const q = (await cur(p))!;
+    await p.locator(`.opt[data-arg="${q.opts.indexOf(q.ans)}"]`).click();
+    await expect(p.locator(".opt.right").first()).toBeVisible();
+  });
+
+  test("시간·달력 · 돈·가게 놀이 · 직업 탐험 화면", async ({ page: p }, ti) => {
+    await p.goto(LOCAL);
+    await enter(p, "주제야");
+    const list: [string, string, string[]][] = [["cal", "cal", ["t:cday", "t:cclock", "t:cseasonc", "t:cdays", "t:clater"]], ["shop", "shop", ["t:scoin2", "t:schange", "t:scan", "t:ssum", "t:sswap", "t:ssave"]], ["job", "job2", ["t:jfr", "t:jwant", "t:jtool", "t:jsay", "t:jmatch"]]];
+    for (const [g, k, ts] of list) {
+      await p.locator(`.topics [data-arg=${g}]`).click();
+      await expect(p.locator(".psubj")).toBeVisible();
+      for (const t of ts) {
+        expect(await demo(p, k, t), t).toBe(true);
+        await noHorizontalOverflow(p);
+        if (ti.project.name === "w390") await shot(p, `3-${g}-${t.slice(2)}`);
+      }
+      await p.evaluate(() => (window as any).__kk.goHome?.() ?? (window as any).__kk.render?.());
+      await p.goto(LOCAL);
+      await expect(p.locator(".hero")).toBeVisible();
+    }
+  });
+
+  test("100점이면 깜짝 상자 · 스티커북에 새 묶음과 반짝 스티커", async ({ page: p }, ti) => {
+    await p.goto(LOCAL);
+    await enter(p, "상자야");
+    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { th: 1, tm: 1 }); });
+    await p.locator("[data-act=start][data-arg=h]").click();
+    await playStage(p, { wrong: 0 });
+    await expect(p.locator(".evbox .boxopen")).toBeVisible();
+    await expect(p.locator(".evbox .boxopen")).toContainText("깜짝 상자");
+    if (ti.project.name === "w390") await shot(p, "4-깜짝상자");
+    // 공룡 묶음 완성 + 반짝 스티커
+    await p.evaluate(() => { const k = (window as any).__kk, me = k.st.P[k.st.me]; me.stk = [...new Set([...me.stk, "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "g1", "g4", "c1", "o2", "p1", "xc"])]; });
+    await p.locator("[data-act=home]").click();
+    await p.locator("[data-act=book]").first().click();
+    await expect(p.locator(".book")).toContainText("공룡");
+    await expect(p.locator(".book")).toContainText("반짝");
+    await expect(p.locator(".stk.gold")).toHaveCount(2);
+    await expect(p.locator(".sdone")).toHaveCount(1);
+    await noHorizontalOverflow(p);
+    if (ti.project.name === "w390") { await shot(p, "5-스티커북"); await p.locator(".sgroup").nth(8).scrollIntoViewIfNeeded(); await shot(p, "5-스티커북-반짝"); }
+  });
+});

@@ -128,9 +128,9 @@ export function homeView() {
     ${todayCard(p)}
     <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<p class="mrew">🎁 ${REWARD_GUIDE}</p><p class="tiny">${ms.tj ? "💞 공동 미션까지 모두 성공했어요!" : "💞 두 미션을 모두 하면 공동 미션 🎁 꾸미기 선물!"} · 미션은 날마다 바뀌어요${N(p.bh) ? ` · 💡 모아 둔 힌트 ${N(p.bh)}개` : ""}</p></div>
     <h2 class="sec">✏️ 과목별 연습</h2>
-    <div class="subjs">${subjBtn("h", "Lv." + N(p.hL))}${subjBtn("m", "Lv." + N(p.mL))}${subjBtn("e", "ABC")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}</div>
+    <div class="subjs">${subjBtn("h", "Lv." + N(p.hL))}${subjBtn("m", "Lv." + N(p.mL))}${subjBtn("e", "ABC")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}<button class="subj s-c" data-act="topic" data-arg="code"><span class="si">🤖</span><b>코딩</b><small>로봇 길 찾기</small></button></div>
     <h3 class="sec2">🌈 주제별 연습 <small>유치원 생활 주제</small></h3>
-    <div class="topics">${GROUPS.map((g) => `<button class="topic" data-act="topic" data-arg="${g.k}"><span>${g.icon}</span><b>${g.name}</b></button>`).join("")}</div>
+    <div class="topics">${GROUPS.filter((g) => !g.hide).map((g) => `<button class="topic" data-act="topic" data-arg="${g.k}"><span>${g.icon}</span><b>${g.name}</b></button>`).join("")}</div>
     <p class="center acctrow"><button class="ghost" data-act="notMe">🙋 내가 아니에요</button><button class="ghost" data-act="report">📄 부모님 리포트</button><button class="ghost" data-act="acct">⚙️ 내 기록 관리</button></p>`;
 }
 
@@ -203,7 +203,7 @@ export function stampModal(s: Stamp) {
     <div class="stampart"><span>출석</span><b>${s.streak}일째</b></div>
     <h2>오늘도 와 줘서 고마워요!</h2>
     ${s.lines.map((l) => `<p>${l}</p>`).join("")}
-    ${s.stk.length ? `<div class="stkrow">${s.stk.map((k) => `<span class="stkbig">${STK_BY[k][1]}</span>`).join("")}</div>` : ""}
+    ${s.stk.length ? `<div class="stkrow">${s.stk.map((k) => `<span class="stkbig${STK_BY[k][3] === "gold" ? " gold" : ""}">${STK_BY[k][1]}</span>`).join("")}</div>` : ""}
     <button class="pri big wide" data-act="stampOk">좋아요! 👍</button>
   </div>`;
 }
@@ -213,11 +213,13 @@ export function bookView() {
   const p = get(st.me!), own = new Set(p.stk);
   const groups = STK_GROUP.map(([g, nm]) => {
     const L = STK.filter((s) => s[3] === g);
-    return `<div class="sgroup"><h3>${nm} <small>${L.filter((s) => own.has(s[0])).length}/${L.length}</small></h3><div class="sgrid">${L.map((s) => `<span class="stk${own.has(s[0]) ? " on" : ""}" title="${own.has(s[0]) ? s[2] : "아직 못 모았어요"}">${s[1]}<small>${own.has(s[0]) ? s[2] : "?"}</small></span>`).join("")}</div></div>`;
+    const done = g !== "special" && L.every((s) => own.has(s[0]));
+    return `<div class="sgroup"><h3>${nm} <small>${L.filter((s) => own.has(s[0])).length}/${L.length}</small>${done ? '<span class="sdone">🎁 완성 선물 받음</span>' : ""}</h3><div class="sgrid">${L.map((s) => `<span class="stk${own.has(s[0]) ? " on" : ""}${g === "gold" && own.has(s[0]) ? " gold" : ""}" title="${own.has(s[0]) ? s[2] : "아직 못 모았어요"}">${s[1]}<small>${own.has(s[0]) ? s[2] : "?"}</small></span>`).join("")}</div></div>`;
   }).join("");
   const gal = gallery(p.id);
   return `<div class="card book"><h2>📒 스티커북 <small>${p.stk.length}/${STK.length}</small></h2>
-      <p class="sub">미니게임을 하거나 출석·목표를 달성하면 스티커가 생겨요!</p>${groups}</div>
+      <p class="sub">미니게임을 하거나 출석·목표를 달성하면 스티커가 생겨요!</p>
+      <p class="tiny">✨ 반짝 스티커는 가끔만 나와요 · 한 묶음을 모두 모으면 🎁 꾸미기 선물 + ⚡ 놀이 기회! · 100점·레벨 업·지역 클리어 때는 🎁 깜짝 상자(하루 3개)</p>${groups}</div>
     <div class="card"><h2>🖼️ 내 그림 갤러리 <small>${gal.length}/12</small></h2>
       ${gal.length ? `<div class="gal">${gal.map((u, i) => `<figure><img src="${u}" alt="내 그림 ${i + 1}"><button class="ghost" data-act="delArt" data-arg="${i}" aria-label="지우기">🗑️</button></figure>`).join("")}</div>` : '<p class="sub">아직 그림이 없어요. 놀이 상자의 🎨 그림 그리기를 해 봐요!</p>'}
       <p class="tiny">그림은 이 기기에만 저장돼요.</p>
@@ -517,18 +519,19 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "11";
-export function newsModal() {
+export const NEWS_VER = "12";
+/** prev: 이 친구가 마지막으로 본 공지 번호(없으면 처음) */
+export function newsModal(prev = "") {
   const L = [
-    ["🗺️", "새싹·모험·지혜 섬이 처음부터 모두 열려요! 풀고 싶은 지역을 골라요. <b>75점</b>을 넘어야 통과해요"],
-    ["🔁", "깬 지역도 다시 할 수 있어요(포인트·경험치는 절반)"],
-    ["🌋", "새 도전 섬 2개! 학교 섬 → 용암 도전 섬 → 별빛 도전 섬 차례로 열려요. 어려운 문제 · 보상 1.5배 · <b>85점</b> 이상 통과"],
-    ["🔊", "보기도 읽어 줘요. 읽는 중에도 바로 고를 수 있어요"],
-    ["💡", "선생님 힌트가 똑똑해졌어요. 보기를 지우지 않고 푸는 방법을 알려 줘요"],
-    ["🚫", "빠르게 찍으면 그 단계는 놀이 카드(티켓)를 받을 수 없어요"],
-    ["⚡", "90점 이상 2번 연속, 또는 섬을 모두 깨면 놀이 기회 +1"],
-    ["📄", "부모님 리포트: 과목별·문제 형식별 강점과 연습할 점을 부모님께 보낼 수 있어요"]
+    ["🤖", "과목별 연습에 <b>코딩</b>이 생겼어요! 로봇 명령 따라가기 · 나무 피해 길 찾기 · 🔁 반복 · 🐞 버그 고치기 · 가장 짧은 길"],
+    ["📅", "새 주제 <b>시간·달력</b>: 요일, 어제·오늘·내일, 계절, 시계 보기(정각·30분)"],
+    ["🛒", "새 주제 <b>돈·가게 놀이</b>: 동전 구별하기, 물건 사고 거스름돈 받기, 아껴 쓰기"],
+    ["👩‍🚒", "새 주제 <b>직업 탐험</b>: 소방관·의사·요리사… ‘우리 반 친구가 ○○이 되면?’"],
+    ["📒", "스티커 46종 추가! 공룡·탈것·바다·공주와 요정 · ✨ 가끔 나오는 <b>반짝 스티커</b> · 한 묶음을 다 모으면 🎁 선물"],
+    ["🎁", "100점·레벨 업·지역 클리어 때 <b>깜짝 상자</b>를 열어요(하루 3개)"],
+    ["🏅", "주제 연습 80점 이상이면 코딩 박사·시계 박사·꼬마 사장님·꿈 탐험가 특별 스티커!"]
   ];
+  if (Number(prev || 0) < 11) L.push(["🗺️", "지난 소식: 섬을 골라 풀기(75점 통과) · 도전 섬(85점) · 보기 읽어 주기 · 찍기 경고 · 부모님 리포트"]);
   return `<div class="mbox news">
     <div class="newsic">📢</div>
     <h2>새로운 소식이 있어요!</h2>

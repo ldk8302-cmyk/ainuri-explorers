@@ -70,7 +70,7 @@ describe("11단계: 열린 섬 · 도전 섬", () => {
     S = startStage(p, "x", true, undefined, 18); S.pts = 90; S.first = 0;
     const pt0 = p.pt; r = finishStage(S, p);
     expect(r.mapPass).toBe(true); expect(steps(p)[18]).toBe(1);
-    expect(r.pt).toBe(Math.round((Math.round(90 * 0.6) + r.bonus) * 1.5)); expect(p.pt - pt0).toBe(r.pt);
+    expect(r.pt).toBe(Math.round((Math.round(90 * 0.6) + r.bonus) * 1.5)); expect(p.pt - pt0).toBe(r.pt + Number(/💰 (\d+)P/.exec(r.box || "")?.[1] || 0)); // 깜짝 상자 포인트는 따로
     // 보스(4번째 단계)
     const a = steps(p); a[18] = 3; setSteps(p, a); p.tk = 0;
     S = startStage(p, "x", true, undefined, 18); expect(S.boss).toBe(true); S.pts = 100;

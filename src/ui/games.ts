@@ -11,7 +11,8 @@ import { music, sfx } from "../core/sound";
 import { say, hush } from "../core/speech";
 import { emojify } from "./emoji";
 import { confetti, clearFx } from "./fx";
-import { giveRandomSticker, saveDrawing, GOAL } from "../game/extras";
+import { giveRandomSticker, saveDrawing, GOAL, takeStkNews } from "../game/extras";
+import { isGold } from "../data/stickers";
 import { PLAY_MAX, PLAY_REFILL_MIN } from "../config";
 import { STK_BY } from "../data/stickers";
 import { DINO, FRIENDS, VEH, drawn } from "../quiz/fun";
@@ -135,7 +136,7 @@ function win(extra = "") {
   clearTimers();
   const p = get(st.me!);
   p.pt += REWARD; p.xp += REWARD; p.ts = Date.now();
-  const sid = giveRandomSticker(p);
+  const sid = giveRandomSticker(p), news = takeStkNews(), gold = isGold(sid);
   saveLocal(); saveMe().catch(() => {});
   sfx("fanfare");
   const s = STK_BY[sid];
@@ -143,13 +144,14 @@ function win(extra = "") {
     app().innerHTML = emojify(`${confetti(40)}<div class="result gwin">
       <div class="cong">🎉 놀이 완성! 🎉</div>
       ${extra ? `<p class="msg">${extra}</p>` : ""}
-      <div class="stkwin"><span class="stkbig">${s[1]}</span><b>${esc(s[2])} 스티커를 받았어요!</b></div>
+      <div class="stkwin"><span class="stkbig${gold ? " gold" : ""}">${s[1]}</span><b>${gold ? "✨ 반짝 " : ""}${esc(s[2])} 스티커를 받았어요!</b></div>
+      ${news.map((l) => `<p class="msg">${l}</p>`).join("")}
       <div class="pts">💰 +${REWARD}P</div>
       <button class="pri big wide" data-act="book">📒 스티커북 보기</button>
       <button class="wide" data-act="games">🎮 다른 놀이 하기</button>
       <button class="ghost wide" data-act="gquit">🏠 놀이터로</button>
     </div>`);
-    say(`우와! ${s[2]} 스티커를 받았어요!`);
+    say(`우와! ${gold ? "반짝 " : ""}${s[2]} 스티커를 받았어요!`);
   }, 700);
 }
 

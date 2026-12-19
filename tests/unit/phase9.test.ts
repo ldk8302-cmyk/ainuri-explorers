@@ -21,9 +21,9 @@ describe("탐험 지도 확장: 6개 섬 · 36개 지역 · 144단계", () => {
     for (const r of REG) expect(r.desc.length).toBeGreaterThan(5);
     expect(regionAt(0)).toBe(0); expect(regionAt(23)).toBe(5); expect(regionAt(24)).toBe(6); expect(regionAt(999)).toBe(35);
   });
-  test("테마 26개 모두 쓰이고, 문제는 레벨 1~5에서 항상 올바르게 만들어져요", () => {
+  test("테마 30개 모두 쓰이고, 문제는 레벨 1~5에서 항상 올바르게 만들어져요", () => {
     const used = new Set(REG.flatMap((r) => r.th));
-    expect(used.size).toBe(26); expect(THEME_KEYS.length).toBe(26);
+    expect(used.size).toBe(30); expect(THEME_KEYS.length).toBe(30);
     for (const k of THEME_KEYS) {
       const kinds = new Set<string>(), keys = new Set<string>();
       for (let d = 1; d <= 5; d++) for (let i = 0; i < 120; i++) {
@@ -68,7 +68,7 @@ describe("포인트는 천천히", () => {
     expect(PT_RATE).toBe(0.6);
     expect(r.got).toBe(100 + r.bonus);
     expect(r.pt).toBe(60 + r.bonus);
-    expect(p.pt).toBe(r.pt);
+    expect(p.pt).toBe(r.pt + Number(/💰 (\d+)P/.exec(r.box || "")?.[1] || 0)); // 깜짝 상자 포인트는 따로
   });
 });
 

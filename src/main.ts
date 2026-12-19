@@ -292,7 +292,7 @@ function showNews() {
   if (LS.get(NVK(st.me)) === NEWS_VER) return;
   const m = document.createElement("div");
   m.id = "newsm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "새로운 소식");
-  m.innerHTML = emojify(newsModal());
+  m.innerHTML = emojify(newsModal(LS.get(NVK(st.me)) || ""));
   document.body.appendChild(m);
   say("새로운 소식이 있어요! 이제 섬을 골라서 마음대로 탐험할 수 있어요. 보기도 읽어 줄게요!");
 }
