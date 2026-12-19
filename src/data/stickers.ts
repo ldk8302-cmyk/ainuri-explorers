@@ -26,7 +26,9 @@ export const STK: [string, string, string, StkGroup][] = [
   ["x3", "🏅", "3일 출석", "special"], ["x7", "🏆", "7일 출석", "special"], ["xg", "🎯", "오늘의 목표", "special"],
   ["xm", "🎅", "크리스마스", "special"], ["xn", "🧧", "설날", "special"], ["xk", "🎈", "어린이날", "special"], ["xl", "🎓", "레벨 업", "special"],
   ["xc", "🤖", "코딩 박사", "special"], ["xt", "⏰", "시계 박사", "special"], ["xs", "🛒", "꼬마 사장님", "special"], ["xj", "👩‍🚒", "꿈 탐험가", "special"],
-  ["xb", "🔥", "도전 섬 보스", "special"], ["xi", "🏝️", "섬 정복", "special"]
+  ["xb", "🔥", "도전 섬 보스", "special"], ["xi", "🏝️", "섬 정복", "special"],
+  // 17단계: 과목별 연습 1~5단계를 모두 습득하면
+  ["xh", "📖", "한글 박사", "special"], ["xq", "🧮", "수학 박사", "special"], ["xe", "🔠", "영어 박사", "special"]
 ];
 export const STK_IDS = new Set(STK.map((s) => s[0]));
 export const STK_BY: Record<string, (typeof STK)[number]> = Object.fromEntries(STK.map((s) => [s[0], s]));

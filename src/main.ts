@@ -9,7 +9,9 @@ import { studyMax, setParent, adultQ, playMax, setBoxMode } from "./game/parent"
 import { cleanName, errText, N, pid } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
-import { setTeachers, teaName, TEACHERS, REG, type StageSub } from "./data/regions";
+import { setTeachers, teaName, TEACHERS, REG, SUBJ_INFO, type StageSub } from "./data/regions";
+import { setLv } from "./game/levels";
+import { genLevel, type LvSubj } from "./quiz/levels";
 import { nextReg, regOpen, steps } from "./game/map";
 import { buildReport, reportText } from "./game/report";
 import { st, get, loadLocal, LS, players, isBaseClass, saveLocal, serverMode, useClass, leaveClass } from "./store";
@@ -19,7 +21,7 @@ import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, acctModal, tlockView, shareText, type AcctStep } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, acctModal, tlockView, shareText, type AcctStep } from "./ui/views";
 import { clearDevice, nameOk, resetScores } from "./game/account";
 import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, teacherPin, titleTap } from "./game/teacherLock";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
@@ -38,7 +40,7 @@ import { themeQ } from "./quiz/themes";
 import { josa } from "./core/hangul";
 import { GEN, finish } from "./quiz";
 import { genIx, GENX } from "./quiz/interactive";
-import { GLYPH } from "./data/strokes";
+import { glyphOf } from "./data/strokes";
 import { newIx } from "./game/stage";
 import type { Subj } from "./quiz/types";
 
@@ -308,6 +310,17 @@ async function shareReport(id: string) {
   const el = document.getElementById("rmsg");
   if (el) { el.innerHTML = ""; const ta = document.createElement("textarea"); ta.className = "rtext"; ta.readOnly = true; ta.value = text; el.appendChild(ta); ta.select(); }
 }
+/** 과목별 연습 단계 고르기 창 */
+function showLevels(s: LvSubj) {
+  if (!["h", "m", "e"].includes(s) || !st.me) return;
+  document.getElementById("lvm")?.remove();
+  const m = document.createElement("div");
+  m.id = "lvm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "단계 고르기");
+  m.innerHTML = emojify(lvModal(s));
+  document.body.appendChild(m);
+  sfx("sparkle");
+  say(`${SUBJ_INFO[s].name} 단계를 골라요. 어느 단계든 마음대로 골라도 돼요!`);
+}
 function showRegion(i: number) {
   document.getElementById("regm")?.remove();
   const m = document.createElement("div");
@@ -446,7 +459,17 @@ const ACT: Record<string, (arg: string) => void> = {
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
   tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 선생님 화면을 잠갔어요"; render(); },
   tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
-  start: (s) => { if (studyGate()) play.start(s as StageSub, false); },
+  start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false); },
+  lvpick: (s) => showLevels(s as LvSubj),
+  lvX: () => { document.getElementById("lvm")?.remove(); },
+  lvGo: (a) => {
+    const [s, l] = a.split(":"), lv = Number(l);
+    if (!["h", "m", "e"].includes(s) || !(lv >= 1 && lv <= 5)) return;
+    document.getElementById("lvm")?.remove();
+    const p = get(st.me!);
+    setLv(p, s as LvSubj, lv); saveMe().catch(() => {});
+    if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv);
+  },
   topic: (k) => { if (studyGate()) play.start("x", false, k); },
   mgo: (t) => {
     const g = todayMission(Number(t) === 1 ? 1 : 0).go;
@@ -756,6 +779,17 @@ setInterval(() => {
     }
     return false;
   },
+  /** 과목별 연습 단계 문제 띄우기: t = 유형(예: "lv:mtens"), g = 따라 쓰기 글자 조건(정규식) */
+  demoLv(s: LvSubj, lv: number, t: string, g = "") {
+    const S = play.currentStage();
+    if (!S) return false;
+    play.cancelAdvance();
+    for (let i = 0; i < 3000; i++) {
+      const raw = genLevel(s, lv);
+      if (raw.t === t && (!g || new RegExp(g).test(raw.x?.g || ""))) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set(); S.ix = newIx(); play.draw(); return true; }
+    }
+    return false;
+  },
   GENX,
-  glyph: (g: string) => GLYPH[g]
+  glyph: (g: string) => glyphOf(g)
 };

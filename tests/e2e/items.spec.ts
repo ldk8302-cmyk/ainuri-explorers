@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { enter, LOCAL, noHorizontalOverflow } from "./helpers";
+import { enter, LOCAL, noHorizontalOverflow, subj } from "./helpers";
 
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
 const rich = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 9000, pg: 60 }); k.render(); });
@@ -8,7 +8,7 @@ test.describe("2단계: 일러스트·아이템", () => {
   test("문제·화면의 이모지가 Fluent 일러스트로 보여요(깨진 그림 없음)", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "그림친구");
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await subj(p, "h");
     await p.evaluate(() => (window as any).__kk.demo("h", 1, "pic"));
     const img = p.locator(".plate img.emo");
     await expect(img).toHaveCount(1);

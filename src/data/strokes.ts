@@ -123,3 +123,78 @@ export function scoreTrace(g: Glyph, ink: Pt[][]): TraceScore {
   const ratio = inkLen / glyphLen(g);
   return { cover, outside, ratio, pass: cover >= 0.65 && outside <= 0.35 && ratio >= 0.5 };
 }
+
+// ── 영어 소문자(4줄 공책: 위 8 · 가운데 38 · 바닥 74 · 아래 96) ──
+export const LOW_GLYPH: Record<string, Glyph> = {
+  a: [ell(48, 56, 20, 18, 0, 360), L([68, 38], [68, 74])],
+  b: [L([30, 8], [30, 74]), ell(48, 56, 18, 18, 180, 540)],
+  c: [ell(52, 56, 20, 18, -40, -320)],
+  d: [ell(48, 56, 18, 18, 0, 360), L([66, 8], [66, 74])],
+  e: [[[30, 56], [70, 56], ...ell(50, 56, 20, 18, 0, -300)]],
+  f: [[...ell(58, 22, 12, 12, -30, -180), [46, 74]], L([32, 40], [62, 40])],
+  g: [ell(48, 56, 18, 18, 0, 360), [[66, 38], [66, 82], ...ell(50, 82, 16, 12, 0, 150)]],
+  h: [L([30, 8], [30, 74]), [[30, 54], ...ell(48, 54, 18, 16, 180, 360), [66, 74]]],
+  i: [L([50, 18], [50, 23]), L([50, 38], [50, 74])],
+  j: [L([56, 18], [56, 23]), [[56, 38], [56, 84], ...ell(44, 84, 12, 10, 0, 160)]],
+  k: [L([32, 8], [32, 74]), L([66, 38], [32, 60]), L([44, 52], [68, 74])],
+  l: [L([50, 8], [50, 74])],
+  m: [L([22, 38], [22, 74]), [[22, 52], ...ell(36, 52, 14, 14, 180, 360), [50, 74]], [[50, 52], ...ell(64, 52, 14, 14, 180, 360), [78, 74]]],
+  n: [L([32, 38], [32, 74]), [[32, 54], ...ell(50, 54, 18, 16, 180, 360), [68, 74]]],
+  o: [ell(50, 56, 20, 18, -90, 270)],
+  p: [L([32, 38], [32, 96]), ell(50, 56, 18, 18, 180, 540)],
+  q: [ell(48, 56, 18, 18, 0, 360), L([66, 38], [66, 96])],
+  r: [L([36, 38], [36, 74]), [[36, 56], ...ell(54, 56, 18, 16, 180, 300)]],
+  s: [[...ell(50, 47, 16, 9, -20, -270), ...ell(50, 65, 17, 9, -90, 160)]],
+  t: [L([46, 16], [46, 74], [62, 74]), L([30, 38], [64, 38])],
+  u: [[[32, 38], [32, 58], ...ell(50, 58, 18, 16, 180, 0)], L([68, 38], [68, 74])],
+  v: [L([28, 38], [50, 74], [72, 38])],
+  w: [L([16, 38], [30, 74], [50, 48], [70, 74], [84, 38])],
+  x: [L([30, 38], [70, 74]), L([70, 38], [30, 74])],
+  y: [L([28, 38], [50, 74]), L([72, 38], [40, 96])],
+  z: [L([30, 38], [70, 38], [30, 74], [72, 74])]
+};
+export const LOWS = [..."abcdefghijklmnopqrstuvwxyz"];
+
+// ── 한글 글자(가, 곰 …): 자음·모음 모양을 칸에 맞게 줄여서 모아 써요 ──
+const CHO = [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"];
+const JUNG = [..."ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"];
+const JONG = ["", ..."ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"];
+type Box = [number, number, number, number];
+function bbox(g: Glyph): Box {
+  const xs = g.flat().map((p) => p[0]), ys = g.flat().map((p) => p[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+/** 글자 g 를 칸 b 에 맞춰요(가는 획은 가운데로) */
+function fit(g: Glyph, b: Box): Glyph {
+  const [x0, y0, x1, y1] = bbox(g);
+  const sx = x1 - x0 < 1 ? 0 : (b[2] - b[0]) / (x1 - x0), sy = y1 - y0 < 1 ? 0 : (b[3] - b[1]) / (y1 - y0);
+  const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  return g.map((s) => s.map(([x, y]) => [+(sx ? b[0] + (x - x0) * sx : cx).toFixed(1), +(sy ? b[1] + (y - y0) * sy : cy).toFixed(1)] as Pt));
+}
+/** 받침 없는·쉬운 받침 글자를 자음·모음 획으로 만들어요(만들 수 없으면 null) */
+export function syllableGlyph(ch: string): Glyph | null {
+  const c = ch.charCodeAt(0) - 0xac00;
+  if (ch.length !== 1 || c < 0 || c > 11171) return null;
+  const a = CHO[Math.floor(c / 588)], v = JUNG[Math.floor((c % 588) / 28)], z = JONG[c % 28];
+  if (!GLYPH[a] || !GLYPH[v] || (z && !GLYPH[z])) return null;
+  const tall = "ㅏㅑㅓㅕㅣ".includes(v);
+  const out: Glyph = [];
+  if (tall) {
+    const inner = "ㅓㅕ".includes(v) ? 8 : 0; // ㅓ·ㅕ는 짧은 획이 자음 쪽으로 나와요
+    out.push(...fit(GLYPH[a], z ? [10, 10, 48 - inner, 46] : [8, 24, 50 - inner, 76]));
+    out.push(...fit(GLYPH[v], z ? [56 - inner, 4, 86, 56] : [58 - inner, 6, 90, 94]));
+  } else {
+    out.push(...fit(GLYPH[a], z ? [28, 4, 72, 28] : [26, 6, 74, 42]));
+    out.push(...fit(GLYPH[v], z ? [10, 32, 90, 58] : [8, 50, 92, 88]));
+  }
+  if (z) out.push(...fit(GLYPH[z], tall ? [24, 64, 76, 96] : [26, 66, 74, 96]));
+  return out;
+}
+const SYL_CACHE: Record<string, Glyph | null> = {};
+/** 따라 쓰기 글자 모양: 자음·모음·숫자·대문자 → 소문자 → 한글 글자 */
+export function glyphOf(g: string): Glyph | undefined {
+  if (GLYPH[g]) return GLYPH[g];
+  if (LOW_GLYPH[g]) return LOW_GLYPH[g];
+  if (!(g in SYL_CACHE)) SYL_CACHE[g] = syllableGlyph(g);
+  return SYL_CACHE[g] || undefined;
+}

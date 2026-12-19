@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { closeStamp, enter, goHome, info, LOCAL, noHorizontalOverflow, playStage } from "./helpers";
+import { closeStamp, enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, subj } from "./helpers";
 
 /** 단계 중간에 홈으로(새로 열기) */
 async function leave(p: Page) {
@@ -31,7 +31,7 @@ test.describe("5단계: 종합 퀴즈 · 친구·캐릭터 문제", () => {
     for (const [s, d, t, name] of LIST) {
       if (s !== cur) {
         if (cur) await leave(p);
-        await p.locator(`[data-act=start][data-arg=${s}]`).click();
+        await subj(p, s);
         await expect(p.locator(".qtext")).toBeVisible();
         cur = s;
       }
@@ -54,7 +54,7 @@ test.describe("5단계: 종합 퀴즈 · 친구·캐릭터 문제", () => {
     await p.goto(LOCAL);
     await enter(p, "공룡분류");
     for (const [s, d, t, name] of [["h", 4, "h:dino", "공룡-줄긋기"], ["s", 4, "s:deat", "공룡-분류"], ["s", 2, "s:veh", "탈것-분류"]] as const) {
-      await p.locator(`[data-act=start][data-arg=${s}]`).click();
+      await subj(p, s);
       await expect(p.locator(".qtext")).toBeVisible();
       expect(await p.evaluate(([s, d, t]) => (window as any).__kk.demoIx(s, d, t), [s, d, t] as const)).toBe(true);
       await noHorizontalOverflow(p);
@@ -213,7 +213,7 @@ test.describe("영어 기초 회화(상황별 묻고 답하기)", () => {
   test("말풍선 회화 문제와 학습지형 회화를 풀 수 있어요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "영어회화");
-    await p.locator("[data-act=start][data-arg=e]").click();
+    await subj(p, "e");
     await expect(p.locator(".qtext")).toBeVisible();
     for (const [d, t, name] of [[1, "c:reply", "회화-대답"], [2, "c:feel", "회화-기분"], [1, "c:say", "회화-상황"], [1, "c:mean", "회화-교실영어"], [3, "c:like", "회화-좋아해"], [5, "c:doing", "회화-뭐해"]] as const) {
       expect(await p.evaluate(([d, t]) => (window as any).__kk.demo("e", d, t), [d, t] as const)).toBe(true);

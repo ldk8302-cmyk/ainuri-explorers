@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openTeacher } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openTeacher, subj } from "./helpers";
 
 /** 주요 화면 캡처(디자인 확인용) → shots/ 폴더 */
 test.use({ deviceScaleFactor: 2 });
@@ -18,7 +18,7 @@ test("주요 화면 캡처", async ({ page: p }, info) => {
   await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 2000, xp: 860, stars: 23, pg: 6 }); k.render(); });
   await shot(p, `${w}-03-홈`, true);
 
-  await p.locator("[data-act=start][data-arg=m]").click();
+  await subj(p, "m");
   const types: [string, number, string, string][] = [["m", 4, "clock", "시계"], ["m", 4, "money", "동전"], ["m", 1, "cnt", "개수"], ["m", 3, "dots", "색구슬"], ["h", 1, "pic", "그림이름"], ["h", 4, "sd", "이야기"], ["h", 1, "sil", "그림자"], ["e", 1, "ecol", "영어색"], ["e", 2, "eword", "단어그림"], ["s", 3, "cls", "과학분류"], ["a", 2, "amix", "색섞기"], ["a", 1, "apic", "악기"]];
   for (const [s, d, t, label] of types) {
     const ok = await p.evaluate(([s, d, t]) => (window as any).__kk.demo(s, d, t), [s, d, t] as const);
@@ -36,12 +36,12 @@ test("주요 화면 캡처", async ({ page: p }, info) => {
   await shot(p, `${w}-21-정답`);
   await p.locator("[data-act=quit]").click();
 
-  await p.locator("[data-act=start][data-arg=h]").click();
+  await subj(p, "h");
   await playStage(p, { wrong: 0 });
   await p.waitForTimeout(2600);
   await shot(p, `${w}-30-결과-만점`);
   await goHome(p);
-  await p.locator("[data-act=start][data-arg=e]").click();
+  await subj(p, "e");
   await playStage(p, { wrong: 0.9 });
   await p.waitForTimeout(2600);
   await shot(p, `${w}-31-결과-노력`);
@@ -79,7 +79,7 @@ test("다크 모드·학급 코드 화면", async ({ browser }, info) => {
   expect(lum(look.card)).toBeGreaterThan(0.85);
   expect(lum(look.text)).toBeLessThan(0.45);
   await shot(p, "w390-70-다크-홈", true);
-  await p.locator("[data-act=start][data-arg=a]").click();
+  await subj(p, "a");
   const q = await p.evaluate(() => ({ card: getComputedStyle(document.querySelector(".card.play")!).backgroundColor, text: getComputedStyle(document.querySelector(".qtext")!).color }));
   expect(lum(q.card)).toBeGreaterThan(0.85);
   expect(lum(q.text)).toBeLessThan(0.45);

@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openParent } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openParent, subj } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -54,7 +54,7 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
     const gas = makeGas("우리반");
     const A = await device(browser, gas);
     await enter(A.p, "지아", "f");
-    await A.p.locator("[data-act=start][data-arg=m]").click();
+    await subj(A.p, "m");
     await playStage(A.p);
     await goHome(A.p);
     await expect.poll(() => Object.values(gas.get("우리반").players).map((x: any) => x.done)).toEqual([1]);
@@ -189,7 +189,7 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
   test("이 기기에만 저장 모드: 초기화·지우기", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "채이", "f");
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await subj(p, "h");
     await playStage(p);
     await goHome(p);
     expect(await myXp(p)).toBeGreaterThan(0);

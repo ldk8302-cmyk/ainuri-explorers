@@ -4,7 +4,7 @@
  * - ixAct 결과: "ok" 한 칸 맞힘 · "bad" 틀림 · "done" 다 풀었어요 · "" 고르기만
  */
 import type { Stage } from "../game/stage";
-import { GLYPH, scoreTrace, type Pt } from "../data/strokes";
+import { glyphOf, LOW_GLYPH, scoreTrace, type Pt } from "../data/strokes";
 
 type Res = "ok" | "bad" | "done" | "";
 const PAIR = ["#ff6fa5", "#4cc9f0", "#52b788", "#ff9f1c", "#9b6bff"];
@@ -62,7 +62,7 @@ export function ixHtml(S: Stage): string {
 }
 
 function tracePad(g: string, ink: Pt[][], solved: boolean, w: number) {
-  const G = GLYPH[g] || [];
+  const G = glyphOf(g) || [];
   const d = (s: Pt[]) => "M" + s.map((p) => p.join(" ")).join("L");
   const guide = G.map((s) => `<path d="${d(s)}"/>`).join("");
   const demo = G.map((s, i) => `<path d="${d(s)}" pathLength="100" style="animation-delay:${(i * 0.9).toFixed(1)}s"/>`).join("");
@@ -76,7 +76,7 @@ function tracePad(g: string, ink: Pt[][], solved: boolean, w: number) {
   return `<div class="trwrap${solved ? " solved" : ""}">
     <svg id="tpad" class="tpad" viewBox="-4 -4 108 108" aria-label="글자 따라 쓰기 칸">
       <rect x="-3" y="-3" width="106" height="106" rx="10" class="tbg"/>
-      <path d="M50 -3V103M-3 50H103" class="tcross"/>
+      ${LOW_GLYPH[g] ? `<path d="M-3 8H103M-3 96H103" class="tcross"/><path d="M-3 38H103" class="tcross tmid"/><path d="M-3 74H103" class="tbase"/>` : `<path d="M50 -3V103M-3 50H103" class="tcross"/>`}
       <g class="tguide">${guide}</g>
       <g class="tdemo${w > 0 ? " again" : ""}">${demo}</g>
       <g class="tink">${inkP}</g><path id="tcur" class="tcur"/>
@@ -143,7 +143,7 @@ export function ixAct(S: Stage, arg: string): Res {
       return "bad";
     }
     case "trace": {
-      const sc = scoreTrace(GLYPH[x.g], I.ink);
+      const sc = scoreTrace(glyphOf(x.g) || [], I.ink);
       if (v === "clear") { I.ink = []; return ""; }
       if (v === "up") return sc.pass ? finish(I) : "";
       if (v === "check") { if (sc.pass) return finish(I); I.ink = []; I.badK = "tr"; return "bad"; }

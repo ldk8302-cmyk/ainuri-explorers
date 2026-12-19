@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { closeStamp, enter, LOCAL } from "./helpers";
+import { closeStamp, enter, LOCAL, subj } from "./helpers";
 
 const DIR = "shots/tablet";
 mkdirSync(DIR, { recursive: true });
@@ -37,7 +37,7 @@ test.describe("태블릿: 세로·가로 모두 가운데 고정", () => {
       await enter(p, "태블릿", "f");
       await steady(p);
       await p.screenshot({ path: `${DIR}/${name}-홈.png` });
-      await p.locator("[data-act=start][data-arg=m]").click();
+      await subj(p, "m");
       await expect(p.locator(".qtext")).toBeVisible();
       await steady(p);
       // 끌기 문제도 그대로 돼요(끄는 칸은 touch-action: none)

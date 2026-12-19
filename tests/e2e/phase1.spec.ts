@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { enter, goHome, LOCAL, playStage, openTeacher, openSettings } from "./helpers";
+import { enter, goHome, LOCAL, playStage, openTeacher, openSettings, subj } from "./helpers";
 
 /** speechSynthesis를 가짜로 바꿔서 읽어 준 말·톤을 기록해요 */
 const fakeSpeech = () => {
@@ -43,7 +43,7 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     await p.addInitScript(fakeSpeech);
     await p.goto(LOCAL);
     await enter(p, "서아", "f");
-    await p.locator("[data-act=start][data-arg=e]").click();
+    await subj(p, "e");
     await expect(p.locator(".play")).toBeVisible();
     await expect.poll(() => p.evaluate(() => (window as any).__said.length)).toBeGreaterThan(0);
     const first = await p.evaluate(() => (window as any).__said.at(-1));
@@ -82,7 +82,7 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     await enter(p, "도윤");
     const S = () => p.evaluate(() => (window as any).__kk.sound());
     await expect.poll(async () => (await S()).kind).toBe("home");
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     await expect.poll(async () => (await S()).kind).toBe("play");
     await playStage(p);
     await goHome(p);
@@ -108,7 +108,7 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     await p.goto(LOCAL);
     await enter(p, "소리없음");
     await p.locator(".stage.alive").click();
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await subj(p, "h");
     await playStage(p, { wrong: 0.3 });
     await goHome(p);
     expect(errors).toEqual([]);

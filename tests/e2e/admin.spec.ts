@@ -1,5 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
-import { enter, goHome, playStage, closeStamp, openTeacher, SERVER, LOCAL, notMe } from "./helpers";
+import { enter, goHome, playStage, closeStamp, openTeacher, SERVER, LOCAL, notMe, subj } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -24,7 +24,7 @@ test("선생님 친구 관리(구글 시트): 선물·모두에게 선물·이�
   const dev = async () => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await wire(ctx, gas); const p = await ctx.newPage(); await p.goto(SERVER); await p.locator("#cc").fill("우리반"); await p.locator("[data-act=setCode]").click(); return { ctx, p }; };
   // 아이 기기 두 대
   const A = await dev(); await enter(A.p, "하준");
-  await A.p.locator("[data-act=start][data-arg=m]").click(); await playStage(A.p, { wrong: 0 }); await goHome(A.p);
+  await subj(A.p, "m"); await playStage(A.p, { wrong: 0 }); await goHome(A.p);
   const B = await dev(); await enter(B.p, "서윤", "f");
   const C = await dev(); await enter(C.p, "지우개");
   await expect.poll(() => Object.keys(gas.get("우리반").players).length).toBe(3);

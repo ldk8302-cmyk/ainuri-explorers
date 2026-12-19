@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { closeStamp, enter, info, LOCAL, noHorizontalOverflow, playStage, notMe } from "./helpers";
+import { closeStamp, enter, info, LOCAL, noHorizontalOverflow, playStage, notMe, subj } from "./helpers";
 
 const DIR = "shots/phase6";
 mkdirSync(DIR, { recursive: true });
@@ -27,7 +27,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
     await p.addInitScript(fakeSpeech);
     await p.goto(LOCAL);
     await enter(p, "영어듣기");
-    await p.locator("[data-act=start][data-arg=e]").click();
+    await subj(p, "e");
     await expect(p.locator(".qtext")).toBeVisible();
     for (const [d, t, name] of [[1, "c:reply", "대답"], [2, "c:feel", "기분"], [3, "c:like", "좋아해"]] as const) {
       expect(await p.evaluate(([d, t]) => (window as any).__kk.demo("e", d, t), [d, t] as const)).toBe(true);
@@ -53,7 +53,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
     // 수학 문제에는 보기 듣기 버튼이 없어요
     await p.goto(LOCAL);
     await closeStamp(p);
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     await expect(p.locator(".qtext")).toBeVisible();
     await expect(p.locator(".sayopt")).toHaveCount(0);
   });
@@ -62,7 +62,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
     await p.addInitScript(fakeSpeech);
     await p.goto(LOCAL);
     await enter(p, "힌트왕");
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await subj(p, "h");
     await expect(p.locator(".tbar")).toBeVisible();
     await expect(p.locator(".tbar .tbub b")).toHaveText("소미 선생님");
     expect((await p.locator(".tbar .tmsg").textContent())!.trim().length).toBeGreaterThan(3);
@@ -101,7 +101,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
     await p.addInitScript(fakeSpeech);
     await p.goto(LOCAL);
     await enter(p, "응원왕");
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     await expect(p.locator(".tbar")).toBeVisible();
     await expect(p.locator(".tbar .tbub b")).toHaveText("향경 선생님");
     // 틀리면 선생님이 응원해요(말풍선 + 목소리)
@@ -141,7 +141,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
   test("결과 화면에서 선생님이 한마디 해 줘요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "결과보기");
-    await p.locator("[data-act=start][data-arg=s]").click();
+    await subj(p, "s");
     await playStage(p);
     await expect(p.locator(".result .tres")).toBeVisible();
     await expect(p.locator(".result .tres .tmsg")).toContainText("향경 선생님");
@@ -166,7 +166,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
     await expect(p.locator(".goal.study em")).toContainText("분 뒤 쉬는 시간");
     if (ti.project.name === "w360") { await p.locator(".goal.study").scrollIntoViewIfNeeded(); await shot(p, "공부시간-홈막대"); }
     // 60분이 되어도 풀던 단계는 끝까지 해요
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     await expect(p.locator(".qtext")).toBeVisible();
     await p.evaluate(() => (window as any).__kk.study.set(60));
     await p.evaluate(() => (window as any).__kk.study.tick());
@@ -192,14 +192,14 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
     await p.evaluate(() => document.getElementById("brk")?.remove());
     await notMe(p);
     await enter(p, "다른친구", "f");
-    await p.locator("[data-act=start][data-arg=h]").first().click();
+    await subj(p, "h");
     await expect(p.locator("#brk")).toBeVisible();
     // 쉬는 시간이 끝나면 다시 할 수 있어요
     await p.evaluate(() => { const s = JSON.parse(localStorage.getItem("kk-study")!); s.until = Date.now() - 1; localStorage.setItem("kk-study", JSON.stringify(s)); });
     await expect(p.locator("#brkBtn")).toBeEnabled({ timeout: 3000 });
     await p.locator("#brkBtn").click();
     await expect(p.locator("#brk")).toHaveCount(0);
-    await p.locator("[data-act=start][data-arg=h]").first().click();
+    await subj(p, "h");
     await expect(p.locator(".qtext")).toBeVisible();
   });
 });

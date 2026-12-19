@@ -183,3 +183,12 @@ export async function notMe(p: Page) {
   await openSettings(p);
   await p.locator("#acctm [data-act=notMe]").click();
 }
+
+/** 과목별 연습 시작: 한글·수학·영어는 단계 고르기 창에서 “골고루 섞어서 연습”(lv 를 주면 그 단계) */
+export async function subj(p: Page, s: string, lv = 0) {
+  if (["h", "m", "e"].includes(s)) {
+    await p.locator(`[data-act=lvpick][data-arg=${s}]`).first().click();
+    if (lv) { await p.locator(`[data-act=lvGo][data-arg="${s}:${lv}"]`).click(); return; }
+  }
+  await p.locator(`[data-act=start][data-arg=${s}]`).first().click();
+}

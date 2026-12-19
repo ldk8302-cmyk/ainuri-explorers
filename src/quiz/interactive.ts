@@ -26,29 +26,29 @@ export const FMT_ICON: Record<Fmt, string> = {
   mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂"
 };
 
-const CNAME: Record<string, string> = {
+export const CNAME: Record<string, string> = {
   "ㄱ": "기역", "ㄴ": "니은", "ㄷ": "디귿", "ㄹ": "리을", "ㅁ": "미음", "ㅂ": "비읍", "ㅅ": "시옷", "ㅇ": "이응", "ㅈ": "지읒", "ㅊ": "치읓", "ㅋ": "키읔", "ㅌ": "티읕", "ㅍ": "피읖", "ㅎ": "히읗",
   "ㅏ": "아", "ㅑ": "야", "ㅓ": "어", "ㅕ": "여", "ㅗ": "오", "ㅛ": "요", "ㅜ": "우", "ㅠ": "유", "ㅡ": "으", "ㅣ": "이"
 };
-const NUM_KO = ["영", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+export const NUM_KO = ["영", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
 
 type G = (d: number) => QOut;
 interface Row { f: Fmt; lo: number; hi: number; g: G; w?: number } // w: 더 자주 나오게(기본 1)
 
-const lab = (e: string, w: string) => `<span class="lab"><span class="le">${e}</span><span class="lw">${w}</span></span>`;
+export const lab = (e: string, w: string) => `<span class="lab"><span class="le">${e}</span><span class="lw">${w}</span></span>`;
 
 // ── 공통 만들기 ──
-function trace(g: string, sub: string, voice: string): QOut {
+export function trace(g: string, sub: string, voice: string): QOut {
   return { t: "trace", f: "trace", x: { g }, big: "", sub, voice, opts: [], ans: g };
 }
-function match(t: string, sub: string, pairs: [string, string][], voice?: string, big = ""): QOut {
+export function match(t: string, sub: string, pairs: [string, string][], voice?: string, big = ""): QOut {
   const ord = sh(pairs.map((_, i) => i));
   const L = pairs.map((p) => p[0]), Rr = ord.map((i) => pairs[i][1]);
   const m = pairs.map((_, i) => ord.indexOf(i));
   return { t, f: "match", x: { L, R: Rr, m }, big, sub, voice, opts: [], ans: pairs.map((p) => p[0] + "=" + p[1]).join("|") };
 }
 /** 순서·글자 카드: slots 의 null 칸을 차례로 채워요 */
-function slots(t: string, f: "order" | "tiles", sub: string, slotsA: (string | null)[], need: string[], extra: string[], o: { big?: string; voice?: string; wide?: boolean; vlang?: string } = {}): QOut {
+export function slots(t: string, f: "order" | "tiles", sub: string, slotsA: (string | null)[], need: string[], extra: string[], o: { big?: string; voice?: string; wide?: boolean; vlang?: string } = {}): QOut {
   const pool = sh([...need, ...extra]);
   return { t, f, x: { slots: slotsA, need, pool, wide: !!o.wide }, big: o.big ?? "", sub, voice: o.voice, vlang: o.vlang, opts: [], ans: need.join(" ") };
 }
@@ -63,7 +63,7 @@ function findall(t: string, sub: string, hit: string[], miss: string[], n: numbe
   const cells = sh([...h, ...m]);
   return { t, f: "findall", x: { cells, hit: cells.map((c, i) => (h.includes(c) ? i : -1)).filter((i) => i >= 0) }, big: "", sub, voice, opts: [], ans: h.slice().sort().join("|") };
 }
-function keypad(t: string, sub: string, n: number, big: string, voice?: string, bk?: QOut["bk"]): QOut {
+export function keypad(t: string, sub: string, n: number, big: string, voice?: string, bk?: QOut["bk"]): QOut {
   return { t, f: "keypad", x: { n }, big, bk, sub, voice, opts: [], ans: String(n) };
 }
 /** 바구니 이름(아이가 읽기 쉬운 말) */

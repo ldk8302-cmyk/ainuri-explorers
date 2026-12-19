@@ -120,7 +120,9 @@ function clean_(d) {
     dg: num_(d.dg, 0, 99), gk: d.gk ? 1 : 0, rz: num_(d.rz, 0, 1e13), gs: num_(d.gs, 0, 1e13),
     bh: num_(d.bh, 0, 20), ac: num_(d.ac, 0, 100000),
     // 지역별 통과 단계(지역마다 0~4 숫자 한 글자)
-    rg: /^[0-4]{1,60}$/.test(String(d.rg || '')) ? String(d.rg) : ''
+    rg: /^[0-4]{1,60}$/.test(String(d.rg || '')) ? String(d.rg) : '',
+    // 과목별 연습 1~5단계(영어 고른 단계 + 단계별 기록 15칸)
+    lp: /^[1-5][0-3]{15}$/.test(String(d.lp || '')) ? String(d.lp) : ''
   };
 }
 

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, playStage, noHorizontalOverflow, openTeacher } from "./helpers";
+import { LOCAL, enter, playStage, noHorizontalOverflow, openTeacher, subj } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(600); return p.screenshot({ path: `shots/phase12/${name}.png`, fullPage: false }); };
 const demo = (p: Page, k: string, t: string) => p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t]);
@@ -91,7 +91,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await expect(p.locator("main")).toContainText("민지 선생님");
     await expect(p.locator("main")).toContainText("수진 선생님");
     await expect(p.locator("main")).not.toContainText("소미 선생님");
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await subj(p, "h");
     await expect(p.locator(".play")).toBeVisible();
     expect(await p.evaluate(() => (window as any).__kk.st.tea)).toEqual(["민지", "수진"]);
   });

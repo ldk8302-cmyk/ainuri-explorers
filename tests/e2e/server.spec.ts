@@ -1,5 +1,5 @@
 import { test, expect, type BrowserContext } from "@playwright/test";
-import { enter, goHome, playStage, SERVER } from "./helpers";
+import { enter, goHome, playStage, SERVER, subj } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -34,7 +34,7 @@ test("서버 모드: 학급 코드 → 여러 기기에서 기록 공유·이어
   await A.p.locator("#cc").fill("우리반");
   await A.p.locator("[data-act=setCode]").click();
   await enter(A.p, "하준");
-  await A.p.locator("[data-act=start][data-arg=m]").click();
+  await subj(A.p, "m");
   await playStage(A.p, { wrong: 0 });
   await goHome(A.p);
   await expect.poll(() => gas.get("우리반").players && Object.values(gas.get("우리반").players).map((x: any) => x.done)).toEqual([1]);
@@ -50,7 +50,7 @@ test("서버 모드: 학급 코드 → 여러 기기에서 기록 공유·이어
   await enter(B.p, "하준");
   const xpA = gas.get("우리반").players[row[0]].xp;
   await expect(B.p.locator(".chips")).toContainText(`${xpA} XP`);
-  await B.p.locator("[data-act=start][data-arg=h]").click();
+  await subj(B.p, "h");
   await playStage(B.p, { wrong: 0.3 });
   await goHome(B.p);
   await expect.poll(() => gas.get("우리반").players[row[0]].done).toBe(2);

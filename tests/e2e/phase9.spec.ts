@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, info, playStage } from "./helpers";
+import { LOCAL, enter, closeStamp, info, playStage, subj } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase9/${name}.png`, fullPage: false }); };
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
@@ -40,7 +40,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
   test("테마 문제 화면: 위치·규칙·우리 동네·안전", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "테마왕");
-    await p.locator("[data-act=start][data-arg=s]").click();
+    await subj(p, "s");
     await expect(p.locator(".qtext")).toBeVisible();
     for (const [k, t, name] of [["puzzle", "t:pos", "위치"], ["puzzle", "t:pat", "규칙"], ["town", "t:job", "직업"], ["safe", "t:safe", "안전"], ["heart", "t:feel", "마음"], ["eco", "t:recycle", "분리수거"], ["words", "t:chain", "끝말잇기"]] as const) {
       expect(await p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t] as const)).toBe(true);
@@ -55,7 +55,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await p.addInitScript(() => { (window as any).__kkThink = true; });
     await p.goto(LOCAL);
     await enter(p, "생각왕");
-    await p.locator("[data-act=start][data-arg=s]").click();
+    await subj(p, "s");
     await expect(p.locator(".qtext")).toBeVisible();
     await p.evaluate(() => { const k = (window as any).__kk; const S = k.play.currentStage(); S.ixAt = []; S.th = []; S.i = 1; k.play.advance(); });
     let q = (await info(p))!;

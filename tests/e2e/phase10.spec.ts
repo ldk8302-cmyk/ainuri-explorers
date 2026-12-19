@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage, goHome } from "./helpers";
+import { LOCAL, enter, closeStamp, playStage, goHome, subj } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase10/${name}.png`, fullPage: false }); };
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
@@ -109,7 +109,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await p.goto(LOCAL);
     await enter(p, "힌트왕");
     await setMe(p, { bh: 2 });
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     await expect(p.locator(".hintb small")).toContainText("+2");
     // 이 문제에서 힌트를 쓸 수 있을 때(보기가 3개 이상 남은 문제): 선생님 힌트 0개여도 보너스 힌트로 돼요
     await p.waitForTimeout(300);

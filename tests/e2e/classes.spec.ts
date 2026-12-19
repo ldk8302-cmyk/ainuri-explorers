@@ -1,5 +1,5 @@
 import { test, expect, type BrowserContext } from "@playwright/test";
-import { enter, goHome, playStage, closeStamp, SERVER, openParent } from "./helpers";
+import { enter, goHome, playStage, closeStamp, SERVER, openParent, subj } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -29,7 +29,7 @@ test("여러 반: 코드마다 시트·순위가 따로, 한 기기에서 반을
   await p.locator("[data-act=setCode]").click();
   await enter(p, "하준");
   await expect(p.locator(".clsname")).toContainText("파랑새반");
-  await p.locator("[data-act=start][data-arg=m]").click();
+  await subj(p, "m");
   await playStage(p, { wrong: 0 });
   await goHome(p);
   await expect.poll(() => Object.keys(gas.get("blue").players).length).toBe(1);
@@ -50,7 +50,7 @@ test("여러 반: 코드마다 시트·순위가 따로, 한 기기에서 반을
   await expect(p.locator(".card:has(.npc)")).toContainText("민지 선생님");
   await expect(p.locator(".card:has(.npc)")).toContainText("부담임 선생님");
   await expect(p.locator("main")).not.toContainText("소미 선생님");
-  await p.locator("[data-act=start][data-arg=h]").click();
+  await subj(p, "h");
   await playStage(p, { wrong: 0 });
   await goHome(p);
   await expect.poll(() => Object.values(gas.get("sun2027").players).map((x: any) => x.n)).toEqual(["서윤"]);
@@ -88,7 +88,7 @@ test("반 코드가 없던 예전 기기: 다른 반 코드로 들어가도 예�
   await p.locator("#cc").fill("blue");
   await p.locator("[data-act=setCode]").click();
   await enter(p, "하준");
-  await p.locator("[data-act=start][data-arg=m]").click();
+  await subj(p, "m");
   await playStage(p, { wrong: 0 });
   await goHome(p);
   await expect.poll(() => Object.keys(gas.get("blue").players).length).toBe(1);

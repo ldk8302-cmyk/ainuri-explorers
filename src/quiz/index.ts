@@ -9,6 +9,7 @@ import type { Q, QOut, Subj } from "./types";
 import { genIx, validateIx } from "./interactive";
 import { funQ } from "./fun";
 import { themeQ, themesOf } from "./themes";
+import { genLevel, type LvSubj } from "./levels";
 
 /** 친구·캐릭터 문제가 나올 비율(보통 단계 / 탐험 지도 종합 퀴즈) */
 export const FUN_RATE = 0.2, FUN_RATE_MAP = 0.4;
@@ -94,6 +95,20 @@ export function pickQuestion(s: Subj, level: number, ctx: PickCtx, tries = 400):
     } catch { continue; }
     if (validate(q)) continue;
     if (ctx.used.has(q.key)) continue;
+    const at = ctx.seenAt.get(q.key);
+    if (at === undefined) return q;
+    if (at < oldestAt) { oldestAt = at; oldest = q; }
+  }
+  return oldest || fallbackQ(ctx.used.size);
+}
+
+/** 과목별 연습 1~5단계 문제 — 이번 단계에 나온 문제는 빼고, 예전에 푼 문제는 가장 오래된 것부터 다시 */
+export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200): Q {
+  let oldest: Q | null = null, oldestAt = Infinity;
+  for (let t = 0; t < tries; t++) {
+    let q: Q;
+    try { q = finish(s, genLevel(s, lv)); } catch { continue; }
+    if (validate(q) || ctx.used.has(q.key)) continue;
     const at = ctx.seenAt.get(q.key);
     if (at === undefined) return q;
     if (at < oldestAt) { oldestAt = at; oldest = q; }

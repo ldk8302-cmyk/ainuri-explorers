@@ -29,12 +29,16 @@ export interface Player {
   ac: number;   // 출석 도장 찍은 날 수(도장판 칸)
   gs: number;   // 받은 선생님 선물 번호(이 번호까지 받았어요)
   rg: string;   // 지역별 통과 단계 수(지역마다 0~4 숫자 한 글자). pg 는 이 합이에요
+  lp: string;   // 과목별 연습 1~5단계: [영어 고른 단계] + 한글·수학·영어 단계별 기록 15칸(0 아직 · 1 연습 중 · 2 습득 · 3 만점)
 }
+/** 과목별 연습 단계 기록의 처음 값 */
+export const LP0 = "1" + "0".repeat(15);
+export const LP_RE = /^[1-5][0-3]{15}$/;
 
 export const blank = (id = ""): Player => ({
   id, n: "", g: "m", xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
   q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, ocol: "", seen: [],
-  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0"
+  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0", lp: LP0
 });
 
 /** 진행 비교: 끝낸 단계 → 경험치 순서(초기화한 기록이 더 새것이면 그쪽이 이겨요) */
@@ -74,6 +78,7 @@ export function normalize(id: string, raw: any): Player {
   p.bh = clampI(r.bh, 0, 20);
   p.ac = clampI(r.ac, 0, 100000);
   p.gs = clampI(r.gs, 0, 1e13);
+  p.lp = typeof r.lp === "string" && LP_RE.test(r.lp) ? r.lp : LP0;
   const fq = r.fq && typeof r.fq === "object" ? r.fq : {};
   for (const f of FMTS) if (Array.isArray(fq[f])) p.fq[f] = pair(fq[f]);
   p.stk = Array.isArray(r.stk) ? [...new Set(r.stk.filter((x: unknown) => typeof x === "string" && STK_IDS.has(x as string)) as string[])] : [];

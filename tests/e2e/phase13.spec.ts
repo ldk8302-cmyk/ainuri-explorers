@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, noHorizontalOverflow, openSettings, openParent, notMe } from "./helpers";
+import { LOCAL, enter, noHorizontalOverflow, openSettings, openParent, notMe, subj } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(500); return p.screenshot({ path: `shots/phase13/${name}.png`, fullPage: false }); };
 
@@ -141,7 +141,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await expect.poll(async () => (await S()).kind).toBe("home");
     const seen = new Set<string>();
     for (let i = 0; i < 8; i++) {
-      await p.locator("[data-act=start][data-arg=m]").click();
+      await subj(p, "m");
       await expect.poll(async () => (await S()).kind).toBe("play");
       seen.add((await S()).want);
       await p.locator("[data-act=quit]").click();

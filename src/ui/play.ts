@@ -25,6 +25,8 @@ import { smartHint, deepHint } from "../quiz/hint";
 import { jo } from "../core/hangul";
 import { GUESS_MAX } from "../game/stage";
 import type { Subj } from "../quiz/types";
+import { gradeOf } from "../game/levels";
+import type { LvSubj } from "../quiz/levels";
 
 let S: Stage | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -61,15 +63,18 @@ function schedule(ms: number) {
   if (S) S.lockAt = Date.now();
 }
 
-export function start(sub: StageSub, map: boolean, grp?: string, reg = -1) {
+/** 단계 연습 응원(시작할 때 · 맞혔을 때 가끔) */
+const LV_CHEER = ["천천히 해도 괜찮아요 😊", "틀려도 괜찮아요. 다시 하면 돼요!", "선생님이 응원할게요! 💪", "하나씩 차근차근 해 봐요!"];
+const LV_GOOD = ["와, 실력이 쑥쑥 늘고 있어요! 🌱", "정말 잘 읽었어요! 👏", "멋져요! 이렇게만 하면 메달이 보여요 🏅", "하나 더 배웠어요! ✨", "집중력 최고예요! 🌟"];
+export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0) {
   clearTimeout(timer);
   hush();
   st.playing = true; st.hold = false;
   stopIdle(); music("play");
-  try { S = startStage(get(st.me!), sub, map, grp, reg); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
+  try { S = startStage(get(st.me!), sub, map, grp, reg, lv); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { S.rv = dueReview(st.me!).slice(0, 2); } catch { /* */ }
   run = 0; keep = false; readyAt = 0; coolUntil = 0; lastBad = 0; warned = 0;
-  S.tmsg = teacherLine(teacherFor(sub === "x" ? "a" : (sub as Subj), 0), "start");
+  S.tmsg = S.lv ? `${S.lv}단계 시작! ${rp(LV_CHEER)}` : teacherLine(teacherFor(sub === "x" ? "a" : (sub as Subj), 0), "start");
   clearInterval(watchdog);
   // 감시 타이머: 정답 표시 후 4초가 지나도 안 넘어가면 강제로 다음 문제
   watchdog = setInterval(() => { if (S && S.lock && S.lockAt && Date.now() - S.lockAt > 4000) advance(); }, 1000);
@@ -139,7 +144,7 @@ function right() {
   S.lock = true;
   schedule(q.f === "trace" || q.f === "match" ? 1800 : 1300); // ← 가장 먼저 다음 문제 타이머!
   try { const g = gainFor(S.w); S.pts += g; S.fb = rp(OKS) + ` +${g}점`; } catch (e) { note(e); }
-  try { run = S.w === 0 && !S.hq ? run + 1 : 0; keep = run === 3 || run === 6 || run === 9; S.tmsg = keep ? teacherLine(tOf(S), "streak") : ""; } catch { /* */ }
+  try { run = S.w === 0 && !S.hq ? run + 1 : 0; keep = run === 3 || run === 6 || run === 9; S.tmsg = keep ? teacherLine(tOf(S), "streak") : S.lv && Math.random() < 0.4 ? rp(LV_GOOD) : ""; } catch { /* */ }
   try { fx("ok"); sfx("ok"); } catch (e) { note(e); }
   try { recordDone(S, get(st.me!), S.w === 0); fault("done"); } catch (e) { note(e); }
   try { saveLocal(); } catch { /* */ }
@@ -305,7 +310,8 @@ export function canSay(q: NonNullable<Stage["q"]>) {
 const NO_READ = new Set(["same", "eabc"]);
 /** 문제를 읽은 뒤 보기도 자동으로 읽어 줄까요? */
 export function autoRead(q: NonNullable<Stage["q"]>) {
-  if (!canSay(q) || NO_READ.has(q.t)) return false;
+  if (!canSay(q) || NO_READ.has(q.t) || q.x?.nr) return false;
+  if (q.x?.rd) return true; // 이야기 문제: 이야기에 정답 말이 들어 있어도 보기를 읽어 줘요
   if (!q.voice) return true; // 화면 글과 같은 질문(이야기 문제 등)은 언제나 보기를 읽어 줘요
   const v = plain(q.voice).toLowerCase(), a = plain(q.ans).toLowerCase();
   return !(a && v.includes(a)); // 들려주는 소리 자체가 정답이면(듣고 고르기 등) 보기를 읽지 않아요
@@ -376,7 +382,7 @@ function playHtml(S: Stage) {
   const rd = canRead(q), sa = rd || autoRead(q);
   return `
   <div class="playtop">
-    <span class="chip psubj">${S.grp && GROUP_BY[S.grp] ? `${GROUP_BY[S.grp].icon} ${GROUP_BY[S.grp].name}${GROUP_BY[S.grp].hide ? "" : ` · ${info.icon} ${info.name}`}` : `${info.icon} ${info.name}`}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
+    <span class="chip psubj">${S.lv ? `${info.icon} ${info.name} · <b class="lvchip">${S.lv}단계</b>` : S.grp && GROUP_BY[S.grp] ? `${GROUP_BY[S.grp].icon} ${GROUP_BY[S.grp].name}${GROUP_BY[S.grp].hide ? "" : ` · ${info.icon} ${info.name}`}` : `${info.icon} ${info.name}`}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
     <div class="prog" aria-label="${S.i + 1}번째 문제">${prog}</div>
     <span class="chip pscore">${S.pts}점</span>
     ${S.gs >= GUESS_MAX ? '<span class="chip notk" title="찍어서 푼 단계">🚫🎟️</span>' : ""}
@@ -432,10 +438,21 @@ function endStage() {
   try { flag.score(r.sc); music("home"); sfx(r.sc >= 50 ? "fanfare" : "sparkle"); } catch { /* */ }
   S = null; st.playing = false; st.hold = true;
   saveMe().catch(() => {});
+  const lg = r.lvg, LS = r.lsub as LvSubj | undefined, LL = r.lv || 0;
+  const lvWin = lg && LS ? `<div class="lvwin ${lg.first || lg.perfect ? "big" : ""}">
+      <div class="lvmedal">${lg.all ? "🎓" : lg.perfect ? "👑" : lg.first ? "🏅" : lg.grade >= 2 ? "⭐" : "🌱"}</div>
+      <b>${SUBJ_INFO[LS].name} ${LL}단계 ${lg.all ? "· 모든 단계 습득!" : lg.first ? (lg.perfect ? "습득! 만점 왕관까지!" : "습득! 메달 획득!") : lg.perfect ? "만점 왕관!" : lg.grade >= 2 ? "복습 완료!" : "연습 완료!"}</b>
+      <div class="lvdots">${[1, 2, 3, 4, 5].map((l) => { const g = gradeOf(p, LS, l); return `<i class="g${g}${l === LL ? " cur" : ""}">${g >= 3 ? "👑" : g >= 2 ? "🏅" : l}</i>`; }).join("")}</div>
+    </div>` : "";
+  const lvBtns = LS ? `<div class="lvnext">
+      <button class="${r.sc >= 80 ? "" : "pri "}lvb" data-act="lvGo" data-arg="${LS}:${LL}">🔁 ${LL}단계 다시</button>
+      ${LL < 5 ? `<button class="${r.sc >= 80 ? "pri " : ""}lvb" data-act="lvGo" data-arg="${LS}:${LL + 1}">▶ ${LL + 1}단계 도전</button>` : `<button class="lvb" data-act="lvpick" data-arg="${LS}">📚 단계 고르기</button>`}
+    </div>` : "";
   const head = r.sc === 100 ? "🏆 만점이에요! 🏆" : r.win ? "🎉 축하해요! 🎉" : r.sc >= 50 ? "👏 잘했어요! 👏" : "💪 멋지게 해냈어요! 💪";
-  app().innerHTML = emojify(`${r.sc >= 50 ? confetti(r.sc === 100 ? 60 : 36) : ""}
+  app().innerHTML = emojify(`${r.sc >= 50 || lg?.first ? confetti(lg?.first || lg?.perfect ? 90 : r.sc === 100 ? 60 : 36) : ""}
   <div class="result">
     <div class="cong">${head}</div>
+    ${lvWin}
     <div class="score ${r.sc === 100 ? "red" : ""}" id="sc">0<small>점</small></div>
     <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < r.stars ? "on" : "off"}" style="animation-delay:${(0.5 + i * 0.4).toFixed(2)}s">${starSvg(i < r.stars)}</span>`).join("")}</div>
     <div class="pts">${ico("coin", 30)} +${r.pt ?? r.got}P 획득!</div><div class="xpg">${ico("xp", 20)} 경험치 +${r.got} XP</div>
@@ -449,6 +466,7 @@ function endStage() {
     ${r.mapPass === false && (r.ri ?? -1) >= 0 ? `<button class="pri big wide retry" data-act="regGo" data-arg="${r.ri}">🔁 다시 도전하기 <small>(${r.need}점 넘기)</small></button>` : ""}
     ${r.levelUp ? `<button class="wide cert" data-act="cert">📜 탐험가 인증서 받기</button>` : ""}
     ${nd ? `<div class="nudge t${rt}"><span class="tav">${teaAv(rt, 50)}</span><p>${nd.text}</p></div>${nd.k === "g" && r.tk ? "" : `<button class="tgo ${nd.k === "g" ? "tg" : "ts"} wide nudgo" data-act="${nd.k === "g" ? "games" : "tab"}" ${nd.k === "s" ? 'data-arg="shop"' : ""}>${nd.btn}</button>`}` : goRow(p, !!r.tk)}
+    ${lvBtns}
     ${r.prac ? `<button class="wide advgo" data-act="adventure">🗺️ 탐험 모험 하러 가기</button>` : ""}
     <button class="${r.tk || r.mapPass === false ? "" : "pri big "}wide" data-act="home">🏠 놀이터로 돌아가기</button>
   </div>`);
@@ -462,6 +480,7 @@ function endStage() {
     if (e) e.innerHTML = `${n}<small>점</small>`;
     if (n >= r.sc || !e) clearInterval(iv);
   }, 28);
+  if (lg?.first || lg?.perfect) { try { setTimeout(() => sfx("fanfare"), 900); } catch { /* */ } say(lg.all ? `우와! ${SUBJ_INFO[LS!].name} 다섯 단계를 모두 습득했어요! 정말 대단해요!` : lg.first ? `축하해요! ${LL}단계를 습득해서 메달을 받았어요! 정말 멋져요!` : `우와! ${LL}단계 만점 왕관이에요!`); return; }
   say(r.sc === 100 ? "축하해요! 백 점이에요!" : r.win ? `축하해요! ${r.sc}점이에요!` : `${r.sc}점이에요. 끝까지 해내서 멋져요!`);
 }
 

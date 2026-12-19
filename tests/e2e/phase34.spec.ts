@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph, openTeacher } from "./helpers";
+import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph, openTeacher, subj } from "./helpers";
 
 const DIR = "shots/phase34";
 mkdirSync(DIR, { recursive: true });
@@ -13,7 +13,7 @@ async function demo(p: Page, s: string, d: number, t: string) {
   expect(await p.evaluate(([s, d, t]) => (window as any).__kk.demoIx(s, d, t), [s, d, t] as const)).toBe(true);
 }
 async function startPractice(p: Page, s = "h") {
-  await p.locator(`[data-act=start][data-arg=${s}]`).click();
+  await subj(p, s);
   await expect(p.locator(".qtext")).toBeVisible();
 }
 
@@ -116,7 +116,7 @@ test.describe("3단계: 학습지형 문제", () => {
     await enter(p, "섞어서");
     for (const s of ["h", "m", "e", "s", "a"]) {
       const fmts: string[] = [];
-      await p.locator(`[data-act=start][data-arg=${s}]`).click();
+      await subj(p, s);
       await playStage(p, { wrong: 0.25, fmts });
       const ix = fmts.filter((f) => f !== "mc" && f !== "listen");
       expect(ix.length + fmts.filter((f) => f === "listen").length, `${s}: ${fmts}`).toBeGreaterThanOrEqual(3);
@@ -257,7 +257,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
   test("틀린 문제는 다음 날 ‘복습’으로 나와요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "복습");
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     await playStage(p, { wrong: 1 });
     await goHome(p);
     // 하루가 지난 것처럼 날짜를 옮겨요
@@ -269,7 +269,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
       k.render();
     });
     await expect(p.locator(".rvnote")).toBeVisible();
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     await expect(p.locator(".rvchip")).toBeVisible();
     await playStage(p, { wrong: 0 });
     await goHome(p);

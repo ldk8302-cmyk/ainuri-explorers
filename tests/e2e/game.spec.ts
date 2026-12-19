@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher, notMe } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher, notMe, subj } from "./helpers";
 
 test.describe("과목별 10단계 연속 플레이", () => {
   for (const s of ["h", "m", "e", "s", "a"]) {
@@ -11,7 +11,7 @@ test.describe("과목별 10단계 연속 플레이", () => {
       await enter(p, "테스트" + s, s === "a" ? "f" : "m");
       const keys: string[] = [];
       for (let k = 0; k < 10; k++) {
-        await p.locator(`[data-act=start][data-arg=${s}]`).click();
+        await subj(p, s);
         await playStage(p, { wrong: 0.3, keys });
         await expect(p.locator(".stars")).toBeVisible();
         await expect(p.locator(".pts")).toContainText("P 획득");
@@ -43,7 +43,7 @@ test.describe("과목별 10단계 연속 플레이", () => {
   test("만점 결과 화면: 빨간 100점·만점 문구·별 3개·포인트 배지", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "만점이");
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     await playStage(p, { wrong: 0 });
     await expect(p.locator(".cong")).toContainText("만점이에요");
     await expect(p.locator(".score.red")).toContainText("100", { timeout: 4000 });
@@ -56,7 +56,7 @@ test.describe("안정성", () => {
   test("정답 뒤 아무것도 누르지 않아도 다음 문제로 넘어가요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "기다림");
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await subj(p, "h");
     await playStage(p, { auto: true, wrong: 0.4 });
     await goHome(p);
   });
@@ -66,7 +66,7 @@ test.describe("안정성", () => {
     await enter(p, "오류쟁이");
     for (const s of ["h", "m", "e", "s", "a"]) {
       await p.evaluate(() => { (window as any).__kkFault = { draw: 3, done: 3, next: 3, fx: 50, say: 999, end: 1 }; });
-      await p.locator(`[data-act=start][data-arg=${s}]`).click();
+      await subj(p, s);
       await playStage(p, { wrong: 0.3, auto: s === "h" || s === "s" });
       await expect(p.locator(".result .err")).toBeVisible(); // 원인을 작은 글씨로 보여 줘요
       await goHome(p);
@@ -90,7 +90,7 @@ test.describe("안정성", () => {
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(LOCAL);
     await enter(p, "카톡친구", "f");
-    await p.locator("[data-act=start][data-arg=e]").click();
+    await subj(p, "e");
     await playStage(p, { wrong: 0.3 });
     await goHome(p);
     expect(errors).toEqual([]);
@@ -102,7 +102,7 @@ test.describe("안정성", () => {
     const p = await ctx.newPage();
     await p.goto(LOCAL);
     await enter(p, "삼성");
-    await p.locator("[data-act=start][data-arg=a]").click();
+    await subj(p, "a");
     await playStage(p, { wrong: 0.2 });
     await goHome(p);
     await ctx.close();
@@ -124,7 +124,7 @@ test.describe("입장·꾸미기", () => {
     await p.locator("[data-act=gender][data-arg=f]").click();
     await p.locator("[data-act=enter]").click();
     await closeStamp(p);
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await subj(p, "h");
     await playStage(p, { wrong: 0 });
     await goHome(p);
     const xp = (await p.locator(".chips").textContent()) || "";
@@ -176,7 +176,7 @@ test.describe("입장·꾸미기", () => {
   test("순위·선생님 화면", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "순위왕");
-    await p.locator("[data-act=start][data-arg=s]").click();
+    await subj(p, "s");
     await playStage(p, { wrong: 0.5 });
     await goHome(p);
     await p.locator("[data-act=tab][data-arg=board]").click();

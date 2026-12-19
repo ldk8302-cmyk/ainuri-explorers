@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage, openParent } from "./helpers";
+import { LOCAL, enter, closeStamp, playStage, openParent, subj } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase11/${name}.png`, fullPage: false }); };
 const setMe = (p: Page, o: Record<string, unknown>) => p.evaluate((o) => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], o); k.render(); }, o);
@@ -27,7 +27,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await enter(p, "소식이");
     await expect(p.locator("#newsm")).toBeVisible();
     await expect(p.locator("#newsm")).toContainText("새로운 소식");
-    await expect(p.locator("#newsm .newsl li")).toHaveCount(13); // 16단계 소식 5 + 15단계 1 + 14단계 1 + 13단계 5 + 지난 소식 1
+    await expect(p.locator("#newsm .newsl li")).toHaveCount(13); // 17단계 소식 4 + 16단계 1 + 15단계 1 + 14단계 1 + 13단계 5 + 지난 소식 1
     if (ti.project.name === "w390") await shot(p, "1-업데이트-소식");
     await p.locator("[data-act=newsOk]").click();
     await expect(p.locator("#newsm")).toHaveCount(0);
@@ -115,7 +115,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
   test("도전 섬 문제 화면: 이야기 · 추리 · 큰 수 · 실험 · 영어 문장", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "어려운문제");
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     await expect(p.locator(".qtext")).toBeVisible();
     for (const [k, t, name] of [["story", "t:story", "이야기"], ["logic", "t:lline", "줄서기"], ["logic", "t:lbag", "주머니"], ["logic", "t:lscale", "저울"], ["calc", "t:tens", "묶음"], ["calc", "t:change", "거스름돈"], ["lab", "t:lab", "실험"], ["eng2", "t:esen", "영어문장"], ["honor", "t:honor", "높임말"]] as const) {
       expect(await p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t] as const)).toBe(true);
@@ -129,7 +129,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
   test("💡 힌트는 보기를 지우지 않고 푸는 방법을 알려 줘요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "힌트왕");
-    await p.locator("[data-act=start][data-arg=m]").click();
+    await subj(p, "m");
     let done = false;
     for (let g = 0; g < 10 && !done; g++) {
       await expect(p.locator(".qtext")).toBeVisible();
@@ -152,7 +152,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await p.addInitScript(fakeSpeech);
     await p.goto(LOCAL);
     await enter(p, "읽어줘");
-    await p.locator("[data-act=start][data-arg=s]").click();
+    await subj(p, "s");
     let ok = false;
     for (let g = 0; g < 12 && !ok; g++) {
       await expect(p.locator(".qtext")).toBeVisible();
@@ -184,7 +184,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await p.addInitScript(() => { (window as any).__kkThink = true; (window as any).__kkGuessX = 3; }); // 테스트 기기가 바빠도 ‘빠른 찍기’로 세어요
     await p.goto(LOCAL);
     await enter(p, "찍기금지");
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await subj(p, "h");
     let warned = false;
     for (let g = 0; g < 14; g++) {
       await expect(p.locator(".qtext")).toBeVisible();

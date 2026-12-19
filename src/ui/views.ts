@@ -27,6 +27,8 @@ import { teacherOpen, hasLocalPin } from "../game/teacherLock";
 import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, parentSet, UNL, boxMode, unlimitedStudy, unlimitedPlay, playMax } from "../game/parent";
 import type { Fmt } from "../quiz/types";
 import { SET_POWER, powersOf, buyable, newGames, gamesOpenCount, pracStamps, PRAC_GOAL, PRAC_PASS } from "../game/hub";
+import { LV_INFO, type LvSubj } from "../quiz/levels";
+import { gradeOf, lvOf, masteredCount, LV_PASS, LV_STK } from "../game/levels";
 
 export const ui = { mapCh: -1, lastReg: -1, view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null };
 
@@ -112,6 +114,8 @@ export function homeView() {
   const adv = all ? "🏆 모든 섬 클리어! 지도에서 골라 다시 하기" : boss ? `👑 ${R0!.name} 보스 도전!` : `🗺️ ${R0!.name} ${a[nx] + 1}단계 모험 가기`;
   const advSub = all ? "🔁 다시 하기는 포인트·경험치가 절반이에요" : `${CHAPTERS[R0!.ch].hard ? "🔥 도전 · " : ""}${theme ? `‘${theme}’ 이야기 · ` : "총정리 · "}${CHAPTERS[R0!.ch].pass}점 넘으면 통과`;
   const subjBtn = (s: "h" | "m" | "e" | "s" | "a", lv: string) => `<button class="subj s-${s}" data-act="start" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small>${lv}</small></button>`;
+  // 한글·수학·영어: 1~5단계 고르기(지금 단계 · 모은 메달)
+  const lvBtn = (s: LvSubj) => { const m = masteredCount(p, s); return `<button class="subj s-${s} lvsub" data-act="lvpick" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small class="lvtag">Lv.${lvOf(p, s)}</small><span class="lvmed">${m ? `🏅${m}/5` : "1~5단계"}</span></button>`; };
   return `<section class="hero">
       <div class="sndbar">
         <button class="snd setb" data-act="settings" aria-label="설정">⚙️<small>설정</small></button>
@@ -140,7 +144,7 @@ export function homeView() {
     <div class="zhead"><span class="zic">✏️</span><div><b>연습장</b><small>헷갈리는 것을 연습하고 탐험에서 써 봐요</small></div></div>
     ${pracCard(p)}
     <h3 class="sec2">📚 과목별 연습</h3>
-    <div class="subjs">${subjBtn("h", "Lv." + N(p.hL))}${subjBtn("m", "Lv." + N(p.mL))}${subjBtn("e", "ABC")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}<button class="subj s-c" data-act="topic" data-arg="code"><span class="si">🤖</span><b>코딩</b><small>로봇 길 찾기</small></button></div>
+    <div class="subjs">${lvBtn("h")}${lvBtn("m")}${lvBtn("e")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}<button class="subj s-c" data-act="topic" data-arg="code"><span class="si">🤖</span><b>코딩</b><small>로봇 길 찾기</small></button></div>
     <h3 class="sec2">🌈 주제별 연습 <small>유치원 생활 주제</small></h3>
     <div class="topics">${GROUPS.filter((g) => !g.hide).map((g) => `<button class="topic" data-act="topic" data-arg="${g.k}"><span>${g.icon}</span><b>${g.name}</b></button>`).join("")}</div>
     </div>`;
@@ -162,6 +166,28 @@ function pracCard(p: Player) {
   const n = pracStamps(p.id);
   const cells = Array.from({ length: PRAC_GOAL }, (_, i) => `<i class="${i < n ? "on" : ""}">${i < n ? "✏️" : i === PRAC_GOAL - 1 ? "🎁" : ""}</i>`).join("");
   return `<div class="pracbar"><div class="pstamps">${cells}</div><p><b>연습 보상</b>: 포인트 절반 + ✏️ 도장<br><small>${PRAC_PASS}점을 넘으면 도장 1개 · ${PRAC_GOAL}개면 💡힌트+스티커</small></p></div>`;
+}
+
+/** 과목별 연습 단계 고르기 창: 1~5단계 · 지금 단계 · 단계별 메달 */
+const MEDAL = ["", "🌱", "🏅", "👑"], MEDAL_T = ["도전!", "연습 중", "습득", "만점"];
+export function lvModal(s: LvSubj) {
+  const p = get(st.me!), cur = lvOf(p, s), info = SUBJ_INFO[s], m = masteredCount(p, s);
+  const rows = LV_INFO[s].map((x, i) => {
+    const l = i + 1, g = gradeOf(p, s, l);
+    return `<button class="lvc g${g}${l === cur ? " cur" : ""}" data-act="lvGo" data-arg="${s}:${l}">
+      <span class="lvn">${l}<small>단계</small></span>
+      <span class="lvt"><b>${x.icon} ${x.title}</b><small>${x.desc}</small></span>
+      <span class="lvm"><i>${MEDAL[g] || "⭐"}</i><small>${l === cur ? "지금 단계" : MEDAL_T[g]}</small></span>
+    </button>`;
+  }).join("");
+  const stk = STK_BY[LV_STK[s]];
+  return `<div class="mbox lvbox s-${s}">
+    <div class="lvhead"><span class="lvic">${info.icon}</span><div><h2>${info.name} 단계 고르기</h2><small>어느 단계든 마음대로 골라요!</small></div></div>
+    <div class="lvlist">${rows}</div>
+    <div class="lvgoal"><span>🏅 습득 <b>${m}</b>/5</span><span class="lvbar"><i style="width:${m * 20}%"></i></span><small>${LV_PASS}점을 넘으면 메달 · 모두 모으면 ${stk[1]} ${stk[2]}</small></div>
+    <button class="ghost wide" data-act="start" data-arg="${s}">🎲 골고루 섞어서 연습하기</button>
+    <button class="ghost wide" data-act="lvX">닫기</button>
+  </div>`;
 }
 
 /** 지역 안내 창: 어떤 퀴즈가 나오는지 · 지금 상태 · 여기서 열리는 것 */
@@ -645,16 +671,16 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "16";
-/** prev: 이 친구가 마지막으로 본 공지 번호(없으면 처음) */
+export const NEWS_VER = "17";
+/** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
-    ["🔊", "보기를 읽어 줄 때 <b>지금 읽는 보기가 노랗게</b> 빛나요"],
-    ["💡", "힌트를 <b>한 번 더</b> 누르면 선생님이 같이 풀어 주고, 틀린 보기 하나를 지워 줘요"],
-    ["✨", "세트를 모두 입으면 <b>세트 효과</b>! 힌트 +1 · 포인트 +20% 같은 특별한 힘이 생겨요"],
-    ["📒", "스티커북에서 모은 스티커를 누르면 크게 볼 수 있어요"],
-    ["👨‍👩‍👧", "부모님 메뉴: <b>무제한</b> 버튼 · 놀이 상자를 <b>처음부터 모두 열기</b> 선택 · 놀이 횟수를 늘리면 빈 칸이 차례로 채워져요"]
+    ["📚", "과목별 연습에 <b>1~5단계</b>가 생겼어요! 한글·수학·영어 카드를 누르고 단계를 마음대로 골라요"],
+    ["🏅", "80점을 넘으면 단계 <b>메달</b> · 100점이면 👑 왕관 · 5단계를 모두 모으면 박사 스티커!"],
+    ["✏️", "한글 글자(가·곰)와 영어 소문자도 손가락으로 <b>따라 써요</b>"],
+    ["🗺️", "탐험 지도: 새싹 섬은 1단계, 모험 섬은 2단계, 지혜 섬은 3단계 문제로 차근차근!"]
   ];
+  if (Number(prev || 0) < 16) L.push(["🔊", "지난 소식: 읽는 보기가 빛나요 · 힌트 두 번 · 세트 효과 · 스티커 크게 보기 · 부모님 메뉴 무제한"]);
   if (Number(prev || 0) < 15) L.push(
     ["🧭", "<b>탐험을 떠나자!</b>가 본게임이에요. 연습장은 포인트 절반 + ✏️ 연습 도장"]
   );

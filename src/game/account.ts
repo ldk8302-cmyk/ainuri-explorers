@@ -1,4 +1,4 @@
-import type { Player } from "./player";
+import { LP0, type Player } from "./player";
 import { today } from "../core/util";
 
 /**
@@ -11,7 +11,7 @@ export function resetScores(p: Player, now = Date.now()) {
     xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
     q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, seen: [],
     day: today(), th: 0, tm: 0, tj: 0, wx: 0, fq: {}, tk: 0, dg: 0, gk: 0,
-    ts: now, rz: now
+    ts: now, rz: now, lp: LP0
   });
   clearDevice(p.id, false);
   return p;
@@ -19,7 +19,7 @@ export function resetScores(p: Player, now = Date.now()) {
 
 /** 이 기기에 따로 저장된 그 친구의 기록(복습·놀이 기회·이벤트 티켓, 지울 때는 그림까지) */
 export function clearDevice(id: string, all: boolean) {
-  const keys = ["kk-rv-", "kk-play-", "kk-et-", ...(all ? ["kk-gal-"] : [])];
+  const keys = ["kk-rv-", "kk-play-", "kk-et-", "kk-lp-", ...(all ? ["kk-gal-"] : [])];
   for (const k of keys) { try { localStorage.removeItem(k + id); } catch { /* */ } }
 }
 
