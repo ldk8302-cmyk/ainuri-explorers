@@ -4,7 +4,7 @@
  * - 큰 수(묶음·두 자리 셈·거스름돈) · 꼬마 실험실(뜨고 가라앉기·자석·녹기) · 영어 문장
  */
 import { R, rp, sh } from "../core/util";
-import { josa } from "../core/hangul";
+import { jo, josa } from "../core/hangul";
 import { bank, classify, nums, o4, type BankRow, type Cat } from "./common";
 import type { QIn, Subj } from "./types";
 
@@ -61,7 +61,7 @@ const LAB_B: BankRow[] = [
   ["자석에 붙는 것은?", "쇠못", "나무젓가락", "고무지우개", "🧲"],
   ["자석끼리 같은 쪽(N과 N)을 가까이 하면?", "서로 밀어내요", "꼭 붙어요", "녹아요", "🧲"],
   ["물에 넣으면 둥둥 뜨는 것은?", "나뭇잎", "돌멩이", "쇠구슬", "🍃"],
-  ["물에 넣으면 가라앉는 것은?", "돌멩이", "탁구공", "스티로폼", "🗿"],
+  ["물에 넣으면 가라앉는 것은?", "돌멩이", "탁구공", "스티로폼", "🛁"],
   ["설탕을 물에 넣고 저으면 어떻게 될까요?", "녹아서 안 보여요", "커다래져요", "색이 파래져요", "🥄"],
   ["손전등 앞에 손을 대면 벽에 생기는 것은?", "그림자", "무지개", "거울", "🔦"],
   ["씨앗이 싹 트려면 꼭 필요한 것은?", "물", "사탕", "모래만", "🌱"],
@@ -74,7 +74,7 @@ const LAB_B: BankRow[] = [
 ];
 const LAB_CAT: Cat[] = [
   C("자석에 붙는 것", "🧲", "자석에 붙는 것은?", "자석에 붙지 않는 것은?", [["📎", "클립"], ["🔩", "나사"], ["🥄", "쇠숟가락"], ["🔑", "쇠 열쇠"], ["🧷", "옷핀"]]),
-  C("자석에 안 붙는 것", "🧸", "자석에 붙지 않는 것은?", "자석에 붙는 것은?", [["🧸", "곰 인형"], ["🍎", "사과"], ["📄", "종이"], ["🧽", "스펀지"], ["🥢", "나무젓가락"]])
+  C("자석에 안 붙는 것", "🧲", "자석에 붙지 않는 것은?", "자석에 붙는 것은?", [["🧸", "곰 인형"], ["🍎", "사과"], ["📄", "종이"], ["🧽", "스펀지"], ["🥢", "나무젓가락"]])
 ];
 
 // ── 영어 문장(영어 대화 마을) ──
@@ -180,9 +180,9 @@ export const HARD_THEMES: Record<string, HardTheme> = {
   eng2: {
     s: "e", name: "영어 문장", g: () => {
       const w = rp(ENG2);
-      if (Math.random() < 0.65) return T("t:esen", { big: w[0], bk: "word", sub: `‘${w[0]}’는 무슨 뜻일까요?`, opts: sh([w[1], w[2], w[3]]), ans: w[1], voice: w[0], vlang: "en-US", en: w[0], long: true });
+      if (Math.random() < 0.65) return T("t:esen", { big: w[0], bk: "word", sub: `‘${w[0]}’${jo(w[0], "은/는")} 무슨 뜻일까요?`, opts: sh([w[1], w[2], w[3]]), ans: w[1], voice: w[0], vlang: "en-US", en: w[0], long: true });
       const others = sh(ENG2.filter((x) => x !== w)).slice(0, 2).map((x) => x[0]);
-      return T("t:esenr", { big: w[4], sub: `‘${w[1]}’를 영어로 말하면?`, opts: sh([w[0], ...others]), ans: w[0], en: w[0], long: true });
+      return T("t:esenr", { big: w[4], sub: `‘${w[1]}’${jo(w[1], "을/를")} 영어로 말하면?`, opts: sh([w[0], ...others]), ans: w[0], en: w[0], long: true });
     }
   }
 };

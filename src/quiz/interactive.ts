@@ -6,10 +6,10 @@
 import { R, rp, sh } from "../core/util";
 import { cho, hasJong, josa } from "../core/hangul";
 import { CONS, VOWS, DIGS, UPS } from "../data/strokes";
-import { W, SO, AN, ANIM, CATW } from "./hangul";
+import { W, SO, AN, ANIM, CATW, catClash } from "./hangul";
 import { OBJ } from "./math";
 import { EW } from "./english";
-import { HABIT, BIRTH, BUG, PLANT, FLOAT, MAG, LIVE, TEMP, LIGHT, FOOD, HOME, GROW } from "./science";
+import { HABIT, BIRTH, BUG, PLANT, FLOAT, MAG, LIVE, TEMP, LIGHT, FOOD, HOME, GROW, apartRows } from "./science";
 import { INSTRS, PLAY, SPN, TEMPC, COLCAT, SAFE, NOTES } from "./arts";
 import { INSTR, countRows, shape } from "../art/quizArt";
 import type { Cat } from "./common";
@@ -105,7 +105,8 @@ const H: Row[] = [
   },
   {
     f: "sort", lo: 2, hi: 3, g: (d) => {
-      const ks = sh(Object.keys(CATW).filter((k) => CATW[k].length >= 3)).slice(0, 2);
+      const ks0 = sh(Object.keys(CATW).filter((k) => CATW[k].length >= 3));
+      const ks = [ks0[0], ks0.slice(1).find((k) => !catClash(ks0[0], k))!];
       const wo = (k: string) => CATW[k].map((w) => W.find((x) => x[1] === w)).filter(Boolean).map((x) => lab(x![0], x![1]));
       const icon: Record<string, string> = { "과일": "🧺", "동물": "🐾", "탈것": "🛣️", "음식": "🍽️", "학용품": "✏️" };
       return sort("h:cat", `${josa(ks[0], "과/와")} ${josa(ks[1], "으로/로")} 나누어 담아요`, `${icon[ks[0]]} ${ks[0]}`, `${icon[ks[1]]} ${ks[1]}`, wo(ks[0]), wo(ks[1]), d >= 3 ? 6 : 4);
@@ -155,7 +156,7 @@ const M: Row[] = [
       let a = R(2, d >= 5 ? 15 : 9), b = R(1, d >= 5 ? 9 : 6);
       if (!plus && b > a) [a, b] = [b, a];
       const n = plus ? a + b : a - b;
-      return keypad("m:calc", "계산해서 답을 숫자로 써요", n, `${a} ${plus ? "+" : "−"} ${b} = ?`, `${a} ${plus ? "더하기" : "빼기"} ${b}는 얼마일까요?`, "expr");
+      return keypad("m:calc", "계산해서 답을 숫자로 써요", n, `${a} ${plus ? "+" : "−"} ${b} = ?`, `${a} ${plus ? "더하기" : "빼기"} ${josa(String(b), "은/는")} 얼마일까요?`, "expr");
     }
   },
   {
@@ -205,7 +206,7 @@ const E: Row[] = [
   { f: "trace", lo: 1, hi: 3, g: () => { const c = rp(UPS); return trace(c, `대문자 ${c}${"LMNR".includes(c) ? "을" : "를"} 따라 써 봐요`, `대문자 ${c}${"LMNR".includes(c) ? "을" : "를"} 따라 써 봐요`); } },
   {
     f: "listen", lo: 1, hi: 5, g: (d) => {
-      const w = rp(EW), pool = sh(EW.filter((x) => x[1] !== w[1] && x[0] !== w[0])).slice(0, d >= 3 ? 3 : 2);
+      const w = rp(EW), pool = sh(EW.filter((x) => x[0] !== w[0] && !x[1].includes(w[1]) && !w[1].includes(x[1]))).slice(0, d >= 3 ? 3 : 2);
       return { t: "e:listen", f: "listen", x: { say: w[1], lang: "en-US" }, big: "🎧", sub: "잘 듣고 알맞은 그림을 골라요", voice: w[1], vlang: "en-US", opts: sh([w[0], ...pool.map((x) => x[0])]), ans: w[0], en: undefined };
     }
   },
@@ -229,8 +230,8 @@ const growSeq = (g: string[]) => g.map((x) => { const [e, ...w] = x.split(" "); 
 const S: Row[] = [
   { f: "sort", lo: 1, hi: 2, g: (d) => sortCats("s:sort1", rp([HABIT.slice(0, 2), PLANT, LIVE]), d >= 2 ? 6 : 4) },
   { f: "sort", lo: 3, hi: 5, g: (d) => sortCats("s:sort2", rp([BIRTH, BUG, FLOAT, MAG, TEMP, LIGHT]), d >= 4 ? 6 : 5) },
-  { f: "match", lo: 1, hi: 3, g: (d) => match("s:food", "동물과 좋아하는 먹이를 이어요", sh(FOOD).slice(0, d >= 3 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
-  { f: "match", lo: 2, hi: 5, g: (d) => match("s:home", "동물과 사는 곳을 이어요", sh(HOME).slice(0, d >= 4 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
+  { f: "match", lo: 1, hi: 3, g: (d) => match("s:food", "동물과 좋아하는 먹이를 이어요", apartRows(FOOD, d >= 3 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
+  { f: "match", lo: 2, hi: 5, g: (d) => match("s:home", "동물과 사는 곳을 이어요", apartRows(HOME, d >= 4 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
   { f: "order", lo: 1, hi: 2, g: () => slots("s:day", "order", "하루의 순서대로 놓아요", SDAY.map(() => null), SDAY.map((x) => { const [e, w] = x.split(" "); return lab(e, w); }), []) },
   { f: "order", lo: 2, hi: 5, g: () => { const g = rp(GROW); return slots("s:grow", "order", `${josa(g[0], "이/가")} 자라는 순서대로 놓아요`, g[1].map(() => null), growSeq(g[1]), []); } },
   { f: "order", lo: 3, hi: 5, g: () => { const st = R(0, 3); const s = [...SSEA.slice(st), ...SSEA.slice(0, st)].map((x) => { const [e, w] = x.split(" "); return lab(e, w); }); return slots("s:season", "order", `${SSEA[st].split(" ")[1]}부터 계절 순서대로 놓아요`, [s[0], null, null, null], s.slice(1), []); } },
@@ -262,7 +263,7 @@ const A: Row[] = [
       return findall("a:col", `${c.name}인 것을 모두 찾아요`, c.items.map((x) => lab(x[0], x[1])), miss.map((x) => lab(x[0], x[1])), d >= 3 ? 9 : 6, 3);
     }
   },
-  { f: "match", lo: 2, hi: 4, g: (d) => match("a:sport", "운동과 필요한 물건을 이어요", sh(SPN.filter((x) => x[0] !== "🏅")).slice(0, d >= 3 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
+  { f: "match", lo: 2, hi: 4, g: (d) => match("a:sport", "운동과 필요한 물건을 이어요", apartRows(SPN, d >= 3 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
   { f: "match", lo: 3, hi: 5, g: (d) => match("a:play", "악기와 소리 내는 방법을 이어요", sh(PLAY).slice(0, d >= 4 ? 4 : 3).map((x) => [x[0].startsWith("<svg") ? x[1] : lab(x[0], x[1]), x[2]])) },
   { f: "sort", lo: 2, hi: 4, g: () => sortCats("a:warm", TEMPC, 6) },
   { f: "sort", lo: 3, hi: 5, g: (d) => sortCats("a:safe", SAFE, d >= 4 ? 6 : 4) },
@@ -316,7 +317,7 @@ GENX.e.push({ f: "order", lo: 3, hi: 5, w: 2, g: (d) => {
   const dl = rp(DIALOGS).slice(0, d >= 4 ? 4 : 3);
   return slots("e:dlg", "order", "대화 순서대로 카드를 놓아요", [dl[0], ...dl.slice(1).map(() => null)], dl.slice(1), [], { wide: true, voice: dl.map((x) => x.replace(/^\S+\s/, "").replace(/[가-힣]+/g, "")).join(" "), vlang: "en-US" });
 } });
-GENX.e.push({ f: "match", lo: 2, hi: 5, w: 2, g: (d) => match("e:qa", "질문과 알맞은 대답을 이어요", sh(QA_PAIRS).slice(0, d >= 4 ? 4 : 3)) });
+GENX.e.push({ f: "match", lo: 2, hi: 5, w: 2, g: (d) => match("e:qa", "말과 알맞은 대답을 이어요", sh(QA_PAIRS).slice(0, d >= 4 ? 4 : 3)) });
 GENX.e.push({ f: "listen", lo: 1, hi: 3, w: 2, g: (d) => {
   const h = rp(HEAR), wrong = sh(HEAR.filter((x) => x !== h)).slice(0, d >= 3 ? 3 : 2).map((x) => x[1]);
   return { t: "e:hear", f: "listen", x: { say: h[0], lang: "en-US" }, big: "🎧", sub: "잘 듣고 알맞은 장면을 골라요", voice: h[0], vlang: "en-US", opts: sh([h[1], ...wrong]), ans: h[1], en: h[0] };

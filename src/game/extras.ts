@@ -3,6 +3,7 @@
  * 티켓은 하루 최대 3장(2단계 응원 1장 + 오늘의 목표 1장 + 이벤트 1장), 놀이는 한 번에 2번까지(20분마다 1번씩 다시 채워져요)
  */
 import { today, N } from "../core/util";
+import { josa } from "../core/hangul";
 import type { Q } from "../quiz/types";
 import { groupDone, isGold, randomSticker, STK_BY, STK_GROUP } from "../data/stickers";
 import { seasonOf, IT, ITEMS } from "../data/items";
@@ -50,7 +51,7 @@ export const MASTER: Record<string, string> = { code: "xc", cal: "xt", shop: "xs
 export function masterSticker(p: Player, grp: string | undefined, sc: number): string | null {
   const id = grp ? MASTER[grp] : undefined;
   if (!id || sc < 80 || !giveSticker(p, id)) return null;
-  return `🏅 ‘${STK_BY[id][2]}’ 특별 스티커 ${STK_BY[id][1]}를 받았어요!`;
+  return `🏅 ‘${STK_BY[id][2]}’ 특별 스티커 ${josa(STK_BY[id][1], "을/를")} 받았어요!`;
 }
 /** 깜짝 상자: 이벤트(100점·레벨 업·지역 클리어)가 있으면 하나 열어요. 하루 BOX_MAX개까지 */
 export const BOX_MAX = 3;

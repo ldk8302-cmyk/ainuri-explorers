@@ -1,5 +1,5 @@
 import { R, rp, sh } from "../core/util";
-import { josa, topic } from "../core/hangul";
+import { jo, josa, topic } from "../core/hangul";
 import { bank, classify, nums, o4, type BankRow, type Cat } from "./common";
 import { countRows, INSTR, mix, swatch } from "../art/quizArt";
 import type { Gen, QOut } from "./types";
@@ -50,7 +50,11 @@ export const INSTRS: [string, string][] = [["🥁", "북"], ["🎹", "피아노"
 export const PLAY: [string, string, string][] = [["🥁", "북", "두드려서"], ["🎹", "피아노", "건반을 눌러서"], ["🎺", "트럼펫", "입으로 불어서"], ["🎸", "기타", "줄을 튕겨서"], ["🎻", "바이올린", "활로 줄을 켜서"], [INSTR.maraca, "마라카스", "흔들어서"], [INSTR.recorder, "리코더", "구멍을 막고 불어서"], [INSTR.xylo, "실로폰", "채로 두드려서"], [INSTR.castanet, "캐스터네츠", "맞부딪쳐서"]];
 const C = (name: string, icon: string, q: string, nq: string, items: [string, string][]): Cat => ({ name, icon, q, nq, items });
 const SPT: [string, string][] = [["⚽", "축구"], ["🏀", "농구"], ["🏊", "수영"], ["🚴", "자전거 타기"], ["⛸️", "스케이트"], ["🎾", "테니스"], ["🏐", "배구"], ["🥋", "태권도"], ["🤸", "체조"], ["⛷️", "스키"], ["⚾", "야구"], ["🏓", "탁구"], ["🏸", "배드민턴"], ["🏃", "달리기"], ["🤾", "핸드볼"], ["🏒", "하키"]];
-export const SPN: [string, string, string][] = [["🏊", "수영", "수영복"], ["🥅", "축구", "축구공"], ["🥋", "태권도", "도복"], ["🎾", "테니스", "라켓"], ["⛸️", "스케이트", "스케이트화"], ["🚴", "자전거 타기", "헬멧"], ["⚾", "야구", "글러브"], ["🏅", "배드민턴", "셔틀콕"], ["⛷️", "스키", "스키 장갑"], ["🏅", "탁구", "탁구채"]];
+/** [그림, 운동, 필요한 물건, 그 운동에 함께 쓰여서 오답으로 쓰면 헷갈리는 물건] */
+export const SPN: [string, string, string, string[]][] = [
+  ["🏊", "수영", "수영복", []], ["🥅", "축구", "축구공", []], ["🥋", "태권도", "도복", []], ["🎾", "테니스", "라켓", ["탁구채"]], ["⛸️", "스케이트", "스케이트화", ["헬멧", "스키 장갑"]],
+  ["🚴", "자전거 타기", "헬멧", []], ["⚾", "야구", "글러브", ["헬멧"]], ["🏸", "배드민턴", "셔틀콕", ["라켓", "탁구채"]], ["⛷️", "스키", "스키 장갑", ["헬멧"]], ["🏓", "탁구", "탁구채", ["라켓"]]
+];
 export const SPCAT: Cat[] = [
   C("공", "⚽", "공을 가지고 하는 운동은?", "공을 쓰지 않는 운동은?", [["⚽", "축구"], ["🏀", "농구"], ["🏐", "배구"], ["⚾", "야구"], ["🎾", "테니스"], ["🏓", "탁구"]]),
   C("물", "🌊", "물에서 하는 운동은?", "물에서 하지 않는 운동은?", [["🏊", "수영"], ["🚣", "조정"], ["🏄", "서핑"], ["🤽", "수구"]]),
@@ -60,7 +64,7 @@ export const KCOL: [string, string][] = [["빨강", "#e63946"], ["파랑", "#3a8
 const MIX: [string, string, string, string, string][] = [["#ff4d5e", "#ffd23f", "주황", "빨강", "노랑"], ["#ffd23f", "#4cc9f0", "초록", "노랑", "파랑"], ["#ff4d5e", "#4a6cf7", "보라", "빨강", "파랑"], ["#ff4d5e", "#ffffff", "분홍", "빨강", "하양"], ["#4a6cf7", "#ffffff", "하늘색", "파랑", "하양"], ["#2b2d42", "#ffffff", "회색", "검정", "하양"]];
 export const TEMPC: Cat[] = [
   C("따뜻한", "🔥", "따뜻한 느낌이 나는 색은?", "따뜻한 느낌의 색이 아닌 것은?", [["🔴", "빨강"], ["🟠", "주황"], ["🟡", "노랑"]]),
-  C("시원한", "🧊", "시원한 느낌이 나는 색은?", "시원한 느낌의 색이 아닌 것은?", [["🔵", "파랑"], ["🟢", "초록"], ["🟣", "보라"]])
+  C("시원한", "🧊", "시원한 느낌이 나는 색은?", "시원한 느낌의 색이 아닌 것은?", [["🔵", "파랑"], ["🌊", "바다색"], ["💧", "물색"]])
 ];
 const TOOL: [string, string, string, string][] = [["✂️", "가위", "종이를 잘라요", "종이를 자를 때"], ["🖌️", "붓", "물감을 칠해요", "물감을 칠할 때"], ["🖍️", "크레파스", "그림에 색을 칠해요", "크레파스 그림을 그릴 때"], ["✏️", "연필", "글씨를 써요", "글씨를 쓸 때"], ["📏", "자", "곧은 선을 그어요", "곧은 선을 그을 때"], ["🧽", "스펀지", "물감을 닦아요", "물감을 닦을 때"], ["📎", "클립", "종이를 집어요", "종이를 집어 둘 때"], ["🎨", "팔레트", "물감을 섞어요", "물감을 섞을 때"]];
 
@@ -74,14 +78,21 @@ export const COLCAT: Cat[] = [
   C("갈색", "🟤", "갈색인 것은?", "갈색이 아닌 것은?", [["🐻", "곰"], ["🍫", "초콜릿"], ["🌰", "밤"], ["🥔", "감자"]]),
   C("하얀색", "⚪", "하얀색인 것은?", "하얀색이 아닌 것은?", [["⛄", "눈사람"], ["☁️", "구름"], ["🥛", "우유"], ["🍚", "밥"]]),
   C("파란색", "🔵", "파란색인 것은?", "파란색이 아닌 것은?", [["🌊", "바다"], ["🐳", "고래"], ["💎", "파란 보석"], ["🦋", "파란 나비"]]),
-  C("분홍색", "💗", "분홍색인 것은?", "분홍색이 아닌 것은?", [["🐷", "돼지"], ["🌸", "벚꽃"], ["🍑", "복숭아"], ["🦩", "플라밍고"]])
+  C("분홍색", "💗", "분홍색인 것은?", "분홍색이 아닌 것은?", [["🐷", "돼지"], ["🍑", "복숭아"], ["🦩", "플라밍고"]])
 ];
 export const SAFE: Cat[] = [
   C("안전", "✅", "안전한 행동은?", "", [["🚸", "손 들고 횡단보도 건너기"], ["🚴", "헬멧 쓰고 자전거 타기"], ["🚌", "차에서 안전벨트 매기"], ["🚶", "복도에서 천천히 걷기"], ["🧘", "운동 전에 준비 운동 하기"], ["🙋", "모르는 일은 어른께 묻기"]]),
   C("위험", "⚠️", "위험한 행동은?", "", [["🔌", "콘센트에 손가락 넣기"], ["🔥", "불장난하기"], ["🚗", "찻길에서 공놀이하기"], ["✂️", "가위 들고 뛰어다니기"], ["💊", "약을 사탕처럼 먹기"], ["🌊", "혼자 깊은 물에 들어가기"]])
 ];
 const MOVE: [string, string, string][] = [["🐰", "토끼", "깡충깡충 뛰어요"], ["🐍", "뱀", "구불구불 기어요"], ["🐧", "펭귄", "뒤뚱뒤뚱 걸어요"], ["🦋", "나비", "팔랑팔랑 날아요"], ["🐘", "코끼리", "쿵쿵 걸어요"], ["🐢", "거북이", "엉금엉금 기어요"], ["🦘", "캥거루", "껑충껑충 뛰어요"], ["🐟", "물고기", "살랑살랑 헤엄쳐요"]];
-const SBODY: [string, string, string][] = [["⚽", "축구", "발"], ["🏀", "농구", "손"], ["🏊", "수영", "온몸"], ["🤾", "핸드볼", "손"], ["🏸", "배드민턴", "라켓을 쥔 손"], ["🏃", "달리기", "다리"], ["🤸", "줄넘기", "다리와 팔"]];
+/** [그림, 운동, 가장 많이 쓰는 곳, 함께 맞다고 볼 수 있는 곳(오답에서 빼요)] */
+const SBODY: [string, string, string, string[]][] = [
+  ["⚽", "축구", "발", ["다리", "온몸", "다리와 팔"]], ["🏀", "농구", "손", ["온몸", "다리와 팔", "라켓을 쥔 손"]], ["🏊", "수영", "온몸", ["다리와 팔", "다리", "손", "발"]],
+  ["🤾", "핸드볼", "손", ["온몸", "다리와 팔", "라켓을 쥔 손"]], ["🏸", "배드민턴", "라켓을 쥔 손", ["손", "온몸", "다리와 팔"]], ["🏃", "달리기", "다리", ["발", "다리와 팔", "온몸"]],
+  ["🤸", "줄넘기", "다리와 팔", ["다리", "발", "온몸", "손"]]
+];
+/** 운동과 상관없는 몸(누가 봐도 틀린 보기) */
+const SBODY_NO = ["귀", "코", "눈썹"];
 export const NOTES = ["도", "레", "미", "파", "솔", "라", "시"];
 const ORD = ["첫", "두", "세", "네", "다섯", "여섯", "일곱"];
 
@@ -96,8 +107,8 @@ export function qA(d: number): QOut {
       return { big: a[0], bk: isSvg ? "svg" : undefined, sub: `${topic(a[1])} 어떻게 소리를 낼까요?`, opts: o4(a[2], PLAY.map((x) => x[2])), ans: a[2], long: true };
     },
     asp: () => { const w = rp(SPT); return { big: w[0], sub: "이 운동의 이름은?", opts: o4(w[1], SPT.map((x) => x[1])), ans: w[1] }; },
-    asp2: () => { const a = rp(SPN); return { big: a[0], sub: `‘${a[1]}’ 운동에 필요한 것은?`, opts: o4(a[2], SPN.map((x) => x[2])), ans: a[2] }; },
-    asp3: () => { const a = rp(SPN); return { big: "🎒", sub: `‘${a[2]}’${josa(a[2], "이/가").slice(a[2].length)} 필요한 운동은?`, opts: o4(a[0] + " " + a[1], SPN.map((x) => x[0] + " " + x[1])), ans: a[0] + " " + a[1], long: true }; },
+    asp2: () => { const a = rp(SPN); return { big: a[0], sub: `‘${a[1]}’ 운동에 필요한 것은?`, opts: o4(a[2], SPN.map((x) => x[2]).filter((x) => !a[3].includes(x))), ans: a[2] }; },
+    asp3: () => { const a = rp(SPN); return { big: "🎒", sub: `‘${a[2]}’${josa(a[2], "이/가").slice(a[2].length)} 필요한 운동은?`, opts: o4(a[0] + " " + a[1], SPN.filter((x) => !x[3].includes(a[2])).map((x) => x[0] + " " + x[1])), ans: a[0] + " " + a[1], long: true }; },
     aspc: () => classify(SPCAT),
     acolor: () => { const c = rp(KCOL); return { big: swatch(c[1], 110), bk: "svg", sub: "이 색깔의 이름은?", opts: o4(c[0], KCOL.map((x) => x[0])), ans: c[0] }; },
     acolr: () => {
@@ -123,15 +134,15 @@ export function qA(d: number): QOut {
     atool: () => { const a = rp(TOOL); return { big: a[0], sub: `${topic(a[1])} 무엇을 할 때 쓸까요?`, opts: o4(a[2], TOOL.map((x) => x[2])), ans: a[2], long: true }; },
     atool2: () => { const a = rp(TOOL); return { big: "🧰", sub: `${a[3]} 쓰는 도구는?`, opts: o4(a[0] + " " + a[1], TOOL.map((x) => x[0] + " " + x[1])), ans: a[0] + " " + a[1], long: true }; },
     acc: () => classify(COLCAT),
-    acc2: () => { const g = rp(COLCAT), a = rp(g.items); return { big: a[0], sub: `${topic(a[1])} 무슨 색일까요?`, opts: o4(g.name, COLCAT.map((x) => x.name)), ans: g.name }; },
+    acc2: () => { const g = rp(COLCAT), a = rp(g.items.filter((x) => !/(빨간|노란|초록|보라|주황|갈색|하얀|파란|분홍)/.test(x[1]))); return { big: a[0], sub: `${topic(a[1])} 무슨 색일까요?`, opts: o4(g.name, COLCAT.map((x) => x.name)), ans: g.name }; },
     asafe: () => classify(SAFE),
     amove: () => {
       const a = rp(MOVE);
       if (Math.random() < 0.5) return { big: a[0], sub: `${a[1]} 흉내를 내요. 어떻게 움직일까요?`, opts: o4(a[2], MOVE.map((x) => x[2])), ans: a[2], long: true };
       return { big: "🕺", sub: `‘${a[2]}’ 하고 흉내 내는 동물은?`, opts: o4(a[0] + " " + a[1], MOVE.map((x) => x[0] + " " + x[1])), ans: a[0] + " " + a[1], long: true };
     },
-    abody: () => { const a = rp(SBODY); return { big: a[0], sub: `${topic(a[1])} 몸의 어디를 가장 많이 쓸까요?`, opts: o4(a[2], [...new Set(SBODY.map((x) => x[2]))]), ans: a[2] }; },
-    anpos: () => { const i = R(0, 6); return { big: "도 레 미 파 솔 라 시", bk: "word", sub: `‘${NOTES[i]}’는 몇 번째 음일까요?`, opts: o4(ORD[i] + " 번째", ORD.map((x) => x + " 번째")), ans: ORD[i] + " 번째" }; },
+    abody: () => { const a = rp(SBODY); return { big: a[0], sub: `${topic(a[1])} 몸의 어디를 가장 많이 쓸까요?`, opts: o4(a[2], [...new Set([...SBODY.map((x) => x[2]), ...SBODY_NO])].filter((x) => !a[3].includes(x))), ans: a[2] }; },
+    anpos: () => { const i = R(0, 6); return { big: "도 레 미 파 솔 라 시", bk: "word", sub: `‘${NOTES[i]}’${jo(NOTES[i], "은/는")} 몇 번째 음일까요?`, opts: o4(ORD[i] + " 번째", ORD.map((x) => x + " 번째")), ans: ORD[i] + " 번째" }; },
     ab: () => ({ ...bank(AB), long: true })
   };
   const L = [

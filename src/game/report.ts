@@ -66,7 +66,7 @@ export function buildReport(p: Player, t = today()): Report {
   if (!judged.length) summary = `${josa(nm, "은/는")} 아직 푼 문제가 적어요. 문제를 조금 더 풀면 강점과 연습할 점을 알려 드릴게요.`;
   else {
     summary = good.length ? `${josa(nm, "은/는")} ${list(good)}에서 특히 잘하고 있어요.` : `${josa(nm, "은/는")} 고르게 차근차근 배우고 있어요.`;
-    summary += weak.length ? ` ${list(weak)}은 조금 더 연습하면 좋아요.` : " 크게 어려워하는 영역은 없어요. 👍";
+    summary += weak.length ? ` ${josa(list(weak), "은/는")} 조금 더 연습하면 좋아요.` : " 크게 어려워하는 영역은 없어요. 👍";
   }
   let days30 = 0, d = t;
   const att = new Set(p.att);

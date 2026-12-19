@@ -1,5 +1,5 @@
 import { R, rp, sh } from "../core/util";
-import { callName, josa, topic } from "../core/hangul";
+import { callName, jo, josa, topic } from "../core/hangul";
 import { nums, o4 } from "./common";
 import { bars, calendar, clock, coins, COL, countRows, dot, dotsPattern, shape, shapeRow } from "../art/quizArt";
 import type { Gen, QOut } from "./types";
@@ -41,7 +41,7 @@ export function qM(d: number): QOut {
     },
     pic10: () => {
       const a = R(1, 5), b = R(1, 5), e = rp(EM);
-      return { big: `<span class="vs">${countRows(e, a, 5)}<b>+</b>${countRows(e, b, 5)}</span>`, bk: "html", sub: `${a} 더하기 ${b}는 얼마일까요?`, opts: nums(a + b, 1, 10), ans: String(a + b) };
+      return { big: `<span class="vs">${countRows(e, a, 5)}<b>+</b>${countRows(e, b, 5)}</span>`, bk: "html", sub: `${a} 더하기 ${josa(String(b), "은/는")} 얼마일까요?`, opts: nums(a + b, 1, 10), ans: String(a + b) };
     },
     fr10: () => { const a = R(1, 9); return { ...big(`${a} + ? = 10`), sub: "10이 되는 짝꿍 수를 찾아요", opts: nums(10 - a, 0, 10), ans: String(10 - a) }; },
     add20: () => { const a = R(6, 15), b = R(2, 20 - a), m = Math.random() < 0.5, r = m ? a + b : a; return { ...big(m ? `${a} + ${b} = ?` : `${a + b} − ${b} = ?`), sub: "계산해 봐요", opts: nums(r, 0, 20), ans: String(r) }; },
@@ -93,7 +93,7 @@ export function qM(d: number): QOut {
     },
     numword: () => {
       const n = R(1, 10);
-      if (Math.random() < 0.5) return { big: NW[n - 1], bk: "word", sub: `‘${NW[n - 1]}’를 숫자로 쓰면?`, opts: nums(n, 1, 10), ans: String(n) };
+      if (Math.random() < 0.5) return { big: NW[n - 1], bk: "word", sub: `‘${NW[n - 1]}’${jo(NW[n - 1], "을/를")} 숫자로 쓰면?`, opts: nums(n, 1, 10), ans: String(n) };
       return { ...big(String(n)), sub: `숫자 ${josa(String(n), "을/를")} 우리말로 세면?`, opts: o4(NW[n - 1], NW), ans: NW[n - 1] };
     },
     weekday: () => { const i = R(0, 6), nx = Math.random() < 0.5, t = (nx ? i + 1 : i + 6) % 7; return { big: calendar(DAYS[i]), bk: "svg", sub: `${DAYS[i]}요일 ${nx ? "다음" : "전"} 날은 무슨 요일?`, opts: o4(DAYS[t] + "요일", DAYS.map((x) => x + "요일")), ans: DAYS[t] + "요일" }; },

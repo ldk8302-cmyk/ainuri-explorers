@@ -315,7 +315,7 @@ function initDots() {
 function dotsHtml() {
   const pts: [number, number][] = G.pts, done = G.next > pts.length;
   const line = pts.slice(0, Math.min(G.next, pts.length)).map((p) => p.join(" ")).join("L");
-  return `<p class="gq">${done ? `<b>${G.nm}</b>${G.nm === "집" ? "이" : "가"} 나타났어요!` : `<b>${G.next}번</b> 점을 눌러요!`}</p>
+  return `<p class="gq">${done ? `<b>${G.nm}</b>${josa(G.nm, "이/가").slice(G.nm.length)} 나타났어요!` : `<b>${G.next}번</b> 점을 눌러요!`}</p>
     <div class="dwrap"><svg viewBox="-6 -6 112 112" class="dsvg${done ? " done" : ""}">
       ${done ? `<path d="M${pts.map((p) => p.join(" ")).join("L")}Z" class="dfill"/>` : ""}
       ${line ? `<path d="M${line}${done ? "Z" : ""}" class="dline"/>` : ""}

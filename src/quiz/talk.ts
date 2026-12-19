@@ -142,7 +142,7 @@ export const TALK: Record<string, [number, number, (d: number) => QOut]> = {
   }],
   "c:want": [4, 5, (d) => {
     const w = rp(WANT);
-    return talkQ(speaker(rp(["m", "t"] as Who[])), "What do you want?", w[1], WANT.filter((x) => x !== w).map((x) => x[1]), d, `<span class="tk-me">내가 먹고 싶은 것 ${w[0]}</span>`);
+    return talkQ(speaker(rp(["m", "t"] as Who[])), "What do you want?", w[1], WANT.filter((x) => x !== w).map((x) => x[1]), d, `<span class="tk-me">내가 고른 것 ${w[0]}</span>`);
   }],
   "c:can": [4, 5, (d) => {
     const yes = Math.random() < 0.5, a = rp([["🏊", "swim"], ["🚴", "ride a bike"], ["🎤", "sing"], ["⚽", "kick a ball"]]);
@@ -173,7 +173,7 @@ export const talkTypes = (d: number) => Object.keys(TALK).filter((k) => d >= TAL
 export const DIALOGS: string[][] = [
   ["🧒 Hello!", "👧 Hi! How are you?", "🧒 I'm fine, thank you."],
   ["👩‍🏫 Good morning!", "🧒 Good morning!", "👩‍🏫 How are you?", "🧒 I'm happy!"],
-  ["🧒 Happy birthday!", "👧 Thank you!", "🧒 Here you are. 🎁", "👧 Wow! Thank you!"],
+  ["🧒 Happy birthday!", "👧 Thank you!", "🧒 This is for you. 🎁", "👧 Wow! I love it!"],
   ["🧒 What's your name?", "👧 My name is 지아.", "🧒 Nice to meet you!", "👧 Nice to meet you, too!"],
   ["👩 What do you want?", "🧒 Milk, please.", "👩 Here you are.", "🧒 Thank you!"],
   ["🧒 I'm sorry.", "👧 That's okay.", "🧒 Let's play!", "👧 Okay!"]

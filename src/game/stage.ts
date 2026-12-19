@@ -1,4 +1,5 @@
 import { N } from "../core/util";
+import { josa } from "../core/hangul";
 import { PT_RATE, SEEN_LIMIT, STAGE_LEN } from "../config";
 import { HINTS_PER_STAGE } from "./teacher";
 import { FUN_RATE, FUN_RATE_MAP, pickIx, pickQuestion, pickTheme, SUBJ_ORDER, THEME_RATE_MAP } from "../quiz";
@@ -180,7 +181,7 @@ export function finishStage(S: Stage, p: Player): Result {
       }
       if (!wasCh && chDone(a, g.ch)) {
         const c = CHAPTERS[g.ch];
-        lines.push(`🎉 ${c.icon} ${c.name}을 모두 깼어요! ${giftItem(p, hard ? 400 : 150)}`);
+        lines.push(`🎉 ${c.icon} ${josa(c.name, "을/를")} 모두 깼어요! ${giftItem(p, hard ? 400 : 150)}`);
         addBonusPlay(p.id); play = true;
         lines.push("⚡ 섬 클리어 선물: 놀이 기회 +1");
         if (giveSticker(p, "xi")) lines.push("🏝️ ‘섬 정복’ 특별 스티커를 받았어요!");

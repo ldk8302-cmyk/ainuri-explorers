@@ -1,5 +1,5 @@
 import { R, rp, sh } from "../core/util";
-import { cho, jg, topic } from "../core/hangul";
+import { cho, jg, jo, topic } from "../core/hangul";
 import { bank, o4, o4j, type BankRow } from "./common";
 import type { Gen, QOut } from "./types";
 import { jongCard, letterCard } from "../art/quizArt";
@@ -107,6 +107,8 @@ const GR: BankRow[] = [
 ];
 export const AN = [["크다", "작다"], ["길다", "짧다"], ["높다", "낮다"], ["많다", "적다"], ["빠르다", "느리다"], ["덥다", "춥다"], ["무겁다", "가볍다"], ["밝다", "어둡다"], ["열다", "닫다"], ["앉다", "서다"], ["웃다", "울다"], ["위", "아래"], ["앞", "뒤"], ["안", "밖"], ["넓다", "좁다"], ["깨끗하다", "더럽다"], ["뜨겁다", "차갑다"], ["굵다", "가늘다"]];
 export const ANIM: [string, string, string][] = [["🐶", "강아지", "멍멍"], ["🐱", "고양이", "야옹"], ["🐷", "돼지", "꿀꿀"], ["🐮", "소", "음매"], ["🐔", "닭", "꼬꼬댁"], ["🐸", "개구리", "개굴개굴"], ["🐦", "새", "짹짹"], ["🐑", "양", "메에"], ["🦆", "오리", "꽥꽥"], ["🐴", "말", "히힝"], ["🐭", "쥐", "찍찍"], ["🦁", "사자", "어흥"]];
+/** 과일도 음식이라서 ‘음식’과 ‘과일’은 서로 나누는 문제로 쓰지 않아요 */
+export const catClash = (a: string, b: string) => [a, b].includes("음식") && [a, b].includes("과일");
 export const CATW: Record<string, string[]> = {
   "과일": ["사과", "포도", "수박", "바나나", "딸기", "복숭아", "레몬", "체리", "키위"],
   "동물": ["토끼", "고양이", "강아지", "코끼리", "호랑이", "사자", "원숭이", "펭귄", "거북이", "상어", "고래", "문어", "오리", "돼지", "기린", "여우", "판다"],
@@ -144,9 +146,9 @@ export function qH(d: number): QOut {
     },
     sen: () => { const s = rp(SN); return { big: s[0], sub: "그림에 맞는 문장은?", opts: o4(s[1], SN.map((x) => x[1])), ans: s[1], long: true }; },
     odd: () => {
-      const ks = Object.keys(CATW), A = rp(ks), B = rp(ks.filter((k) => k !== A)), neg = Math.random() < 0.6;
+      const ks = Object.keys(CATW), A = rp(ks), B = rp(ks.filter((k) => k !== A && !catClash(A, k))), neg = Math.random() < 0.6;
       const a3 = sh(CATW[A]).slice(0, neg ? 3 : 1), b = neg ? [rp(CATW[B])] : sh(CATW[B]).slice(0, 3), ans = neg ? b[0] : a3[0];
-      return { big: "🧺", sub: neg ? `다음 중 ‘${A}’이 아닌 것은?` : `다음 중 ‘${A}’인 것은?`, opts: sh([...a3, ...b]).map(lb), ans: lb(ans), long: true };
+      return { big: "🧺", sub: neg ? `다음 중 ‘${A}’${jo(A, "이/가")} 아닌 것은?` : `다음 중 ‘${A}’인 것은?`, opts: sh([...a3, ...b]).map(lb), ans: lb(ans), long: true };
     },
     ant: () => {
       const p = rp(AN), r = Math.random() < 0.5, x = r ? p[0] : p[1], y = r ? p[1] : p[0];
@@ -169,7 +171,7 @@ export function qH(d: number): QOut {
       const x = rp(SYL), pool = SYL.filter((y) => y !== x && cho(y) === cho(x));
       return { big: x, bk: "word", sub: "똑같은 글자를 찾아요", opts: o4(x, pool.length >= 3 ? pool : SYL), ans: x, voice: "똑같은 글자를 찾아요" };
     },
-    cnts: () => { const w = rp(W.filter((x) => x[1].length >= 2 && x[1].length <= 5)); return { big: w[0], sub: `‘${w[1]}’는 몇 글자일까요?`, opts: ["2글자", "3글자", "4글자", "5글자"], ans: w[1].length + "글자" }; },
+    cnts: () => { const w = rp(W.filter((x) => x[1].length >= 2 && x[1].length <= 5)); return { big: w[0], sub: `‘${w[1]}’${jo(w[1], "은/는")} 몇 글자일까요?`, opts: ["2글자", "3글자", "4글자", "5글자"], ans: w[1].length + "글자" }; },
     cl: () => bank(SC),
     on: () => bank(ON), gr: () => bank(GR), sd: () => ({ ...bank(SD), long: true }), se: () => bank(SE)
   };

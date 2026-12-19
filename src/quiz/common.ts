@@ -18,6 +18,16 @@ export function o4j(a: string, pool: readonly string[], n = 4) {
   return o4(a, pool.filter((x) => hasJong(x) === j), n);
 }
 
+/** 서로 헷갈리지 않는 줄만 골라요(한 동물의 답이 다른 동물에게도 맞으면 함께 내지 않아요) */
+export function apartRows<T extends [string, string, string, string[]]>(rows: T[], n: number): T[] {
+  const out: T[] = [];
+  for (const r of sh(rows)) {
+    if (out.length >= n) break;
+    if (out.some((o) => o[3].includes(r[2]) || r[3].includes(o[2]))) continue;
+    out.push(r);
+  }
+  return out;
+}
 /** 숫자 보기 */
 export function nums(a: number, lo: number, hi: number, n = 4): string[] {
   const q = new Set([a]);

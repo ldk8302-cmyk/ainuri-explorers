@@ -149,7 +149,7 @@ const M: Row[] = [
   } },
   { t: "k:more", lo: 1, hi: 3, g: () => {
     const [a, b] = friends(2), x = R(2, 9); let y = R(2, 9); if (y === x) y = x === 9 ? 8 : x + 1;
-    return { t: "", big: `<span class="vs">${countRows("⭐", x, 5)}<b class="vsb" aria-hidden="true"></b>${countRows("⭐", y, 5)}</span>`, bk: "html",
+    return { t: "", big: `<span class="vs"><span class="vsg">${countRows("⭐", x, 5)}<small>${a}</small></span><b class="vsb" aria-hidden="true"></b><span class="vsg">${countRows("⭐", y, 5)}<small>${b}</small></span></span>`, bk: "html",
       sub: `${topic(cn(a))} 스티커 ${x}장, ${topic(cn(b))} ${y}장을 모았어요. 누가 더 많이 모았을까요?`, opts: [a, b], ans: x > y ? a : b };
   } },
   { t: "k:wheel", lo: 3, hi: 5, g: () => {

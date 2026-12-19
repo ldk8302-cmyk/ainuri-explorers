@@ -327,7 +327,7 @@ function shopQ(d: number): TQ {
     const cheap = GOODS.filter((g) => g[2] < 100), g = rp(d >= 3 && Math.random() < 0.5 ? GOODS.filter((x) => x[2] < 500 && x[2] >= 100) : cheap);
     const pay = g[2] < 100 ? 100 : 500, ch = pay - g[2], f = friend();
     const opts = o4(won(ch), [ch + 10, ch - 10, ch + 50, ch - 50, g[2], ch + 100].filter((x) => x > 0 && x !== ch).map(won));
-    return T("t:schange", { big: `<div class="shop"><span class="gd">${g[0]}<small>${won(g[2])}</small></span><span class="pay">➡️ ${coinArt([pay])}</span></div>`, bk: "html", sub: `${nmJ(f, "이/가")} ${won(g[2])}짜리 ${josa(g[1], "을/를")} 사고 ${won(pay)}을 냈어요. 거스름돈은 얼마일까요?`, opts, ans: won(ch), voice: `${nmJ(f, "이/가")} ${g[2]}원짜리 ${g[1]}을 사고 ${pay}원을 냈어요. 거스름돈은 얼마일까요?`, long: true });
+    return T("t:schange", { big: `<div class="shop"><span class="gd">${g[0]}<small>${won(g[2])}</small></span><span class="pay">➡️ ${coinArt([pay])}</span></div>`, bk: "html", sub: `${nmJ(f, "이/가")} ${won(g[2])}짜리 ${josa(g[1], "을/를")} 사고 ${won(pay)}을 냈어요. 거스름돈은 얼마일까요?`, opts, ans: won(ch), voice: `${nmJ(f, "이/가")} ${g[2]}원짜리 ${josa(g[1], "을/를")} 사고 ${pay}원을 냈어요. 거스름돈은 얼마일까요?`, long: true });
   }
   if (k === 4) return T("t:ssave", { ...bank(SAVE_B), long: true });
   if (k === 5) {
@@ -360,7 +360,7 @@ export const JOBS: Job[] = [
   { i: "👩‍🔬", n: "과학자", does: "실험하며 궁금한 것을 알아내요", tool: "🔬 현미경", place: "🧪 연구실", say: "왜 그럴까? 실험해 봐야지!", want: "실험으로 새로운 것을 알아내는" },
   { i: "👩‍💻", n: "프로그래머", does: "컴퓨터에 명령(코딩)을 해서 프로그램과 게임을 만들어요", tool: "💻 컴퓨터", place: "🏢 회사", say: "로봇아, 앞으로 세 칸 가!", want: "코딩으로 게임과 로봇을 만드는" },
   { i: "💇", n: "미용사", does: "머리카락을 자르고 예쁘게 꾸며 줘요", tool: "✂️ 가위", place: "💈 미용실", say: "어떤 머리 모양으로 해 줄까요?", want: "머리를 예쁘게 꾸며 주는" },
-  { i: "🦷", n: "치과 의사", does: "이를 검사하고 충치를 치료해요", tool: "🔦 작은 손전등", place: "🏥 치과", say: "아~ 하고 입을 크게 벌려 볼까요?", want: "튼튼한 이를 지켜 주는" },
+  { i: "🦷", n: "치과 의사", does: "이를 검사하고 충치를 치료해요", tool: "🔦 작은 손전등", place: "🦷 치과", say: "아~ 하고 입을 크게 벌려 볼까요?", want: "튼튼한 이를 지켜 주는" },
   { i: "👷", n: "건축가", does: "집과 건물을 설계하고 지어요", tool: "🏗️ 크레인", place: "🚧 공사장", say: "튼튼한 집을 지어 줄게요!", want: "멋진 집과 건물을 짓는" },
   { i: "🎤", n: "가수", does: "노래를 불러 사람들을 즐겁게 해요", tool: "🎤 마이크", place: "🎭 무대", say: "제 노래를 들어 주세요!", want: "노래로 사람들을 즐겁게 하는" }
 ];
