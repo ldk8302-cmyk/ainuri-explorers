@@ -1,4 +1,5 @@
 import { hs, R } from "../core/util";
+import { micOn } from "../core/listen";
 import { nums } from "./common";
 import { qH } from "./hangul";
 import { qM } from "./math";
@@ -109,6 +110,7 @@ export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200): Q {
     let q: Q;
     try { q = finish(s, genLevel(s, lv)); } catch { continue; }
     if (validate(q) || ctx.used.has(q.key)) continue;
+    if (q.f === "speak" && !micOn()) continue; // 마이크를 쓸 수 없는 기기에서는 말하기 문제를 빼요
     const at = ctx.seenAt.get(q.key);
     if (at === undefined) return q;
     if (at < oldestAt) { oldestAt = at; oldest = q; }

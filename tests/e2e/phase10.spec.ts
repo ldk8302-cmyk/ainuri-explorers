@@ -6,12 +6,11 @@ const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; retur
 const setMe = (p: Page, o: Record<string, unknown>) => p.evaluate((o) => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], o); k.render(); }, o);
 
 test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주제 연습 · 보상 · 잠금 · 새 놀이", () => {
-  test("홈 화면: 지도는 캐릭터 바로 아래, 앱 설치 버튼은 음악·소리 아래", async ({ page: p }, ti) => {
+  test("홈 화면 순서(18단계): 캐릭터 → 출석 → 놀이 상자·스티커 → 탐험 지도 → 연습장 → 선생님 미션, 앱 설치 버튼은 설정 아래", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "배치왕");
-    // 순서: 캐릭터(hero) → 탐험 지도 → 모험 버튼 → 출석 카드
-    const order = await p.evaluate(() => [...document.querySelectorAll(".hero, .mapcard, .adv, .card.today")].map((e) => e.className.split(" ")[0] === "card" ? e.className : e.className.split(" ")[0]));
-    expect(order[0]).toBe("hero"); expect(order[1]).toContain("mapcard"); expect(order[3]).toContain("today");
+    const order = await p.evaluate(() => [...document.querySelectorAll(".hero, .card.today, .treasure, .mapcard, .adv, .zprac, .npc")].map((e) => ["hero", "today", "treasure", "mapcard", "adv", "zprac", "npc"].find((c) => e.classList.contains(c))));
+    expect([...new Set(order)]).toEqual(["hero", "today", "treasure", "mapcard", "adv", "zprac", "npc"]);
     const btns = await p.locator(".sndbar button").evaluateAll((L) => L.map((b) => [b.getAttribute("data-act"), b.getBoundingClientRect().top]));
     expect(btns.map((b) => b[0])).toEqual(["settings", "install"]); // 음악·소리 자리에 ⚙️ 설정, 그 아래 앱 설치
     await expect(p.locator(".sndbar [data-act=install]")).toContainText("앱 설치");

@@ -22,13 +22,14 @@ export const info = (p: Page) => p.evaluate((): QInfo | null => {
   if (!S || !S.q) return null;
   return { i: S.i, k: S.q.opts.indexOf(S.q.ans), n: S.q.opts.length, lock: S.lock, key: S.q.key, f: S.q.f || "mc", x: S.q.x || null, fill: S.ix.fill, ok: S.ok };
 });
-const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall"]);
+const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak"]);
 const tap = (p: Page, arg: string) => p.locator(`[data-act=ix][data-arg="${arg}"]`).first().click();
 
 /** 따라 쓰기: 마우스로 안내선을 따라 그어요 */
 export async function traceGlyph(p: Page, strokes: [number, number][][], jitter = 0) {
   const box = (await p.locator("#tpad").boundingBox())!;
-  const at = (x: number, y: number) => [box.x + ((x + 4) / 108) * box.width, box.y + ((y + 4) / 108) * box.height] as const;
+  const vw = Number(await p.locator("#tpad").getAttribute("data-w")) || 108;
+  const at = (x: number, y: number) => [box.x + ((x + 4) / vw) * box.width, box.y + ((y + 4) / 108) * box.height] as const;
   for (const s of strokes) {
     if (await p.evaluate(() => { const S = (window as any).__kk.play.currentStage(); return !S || S.lock; })) return;
     const [x0, y0] = at(s[0][0], s[0][1]);
@@ -67,6 +68,13 @@ export async function solveIx(p: Page, q: QInfo, wrong: boolean) {
       if (wrong) { const m = x.cells.findIndex((_: string, i: number) => !x.hit.includes(i)); await tap(p, `c:${m}`); }
       for (const i of x.hit) await tap(p, `c:${i}`);
       break;
+    case "speak": {
+      // 🎤 마이크 대신 들린 말을 정해 줘요(틀리기 → 정답)
+      if (wrong) { await p.evaluate(() => { (window as any).__kkHear = "음음"; }); await tap(p, "sp:go"); await expect(p.locator(".spheard b")).toBeVisible(); }
+      await p.evaluate((a: string) => { (window as any).__kkHear = a; }, x.say);
+      await tap(p, "sp:go");
+      break;
+    }
     case "trace": {
       const strokes = await p.evaluate((g: string) => (window as any).__kk.glyph(g), x.g);
       await traceGlyph(p, strokes, 2);
@@ -161,6 +169,8 @@ export async function openTeacher(p: Page, pin = "1234") {
 
 /** ⚙️ 설정 창 열기 */
 export async function openSettings(p: Page) {
+  // ⚙️ 설정은 첫 화면에만 있어요(18단계)
+  if (!(await p.locator("[data-act=settings]").count())) await p.locator("[data-act=tab][data-arg=home]").first().click();
   await p.locator("[data-act=settings]").first().click();
   await expect(p.locator("#acctm .setm")).toBeVisible();
 }

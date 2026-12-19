@@ -98,7 +98,7 @@ function clean_(d) {
   var eq = {};
   if (d.eq && typeof d.eq === 'object') for (var k in d.eq) if (/^[a-z]{2}$/.test(k) && typeof d.eq[k] === 'string' && /^[a-z]_[a-z]+$/.test(d.eq[k])) eq[k] = d.eq[k];
   // 문제 형식별 정답률 [처음 시도 정답, 푼 수]
-  var fq = {}, FM = ['mc', 'trace', 'match', 'order', 'tiles', 'sort', 'keypad', 'findall', 'listen'];
+  var fq = {}, FM = ['mc', 'trace', 'match', 'order', 'tiles', 'sort', 'keypad', 'findall', 'listen', 'speak'];
   if (d.fq && typeof d.fq === 'object') for (var f = 0; f < FM.length; f++) if (d.fq[FM[f]]) fq[FM[f]] = pair_(d.fq[FM[f]]);
   // 출석한 날(YYYY-MM-DD, 최근 60일)
   var att = [];

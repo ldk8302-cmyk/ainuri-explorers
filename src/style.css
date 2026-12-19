@@ -1140,7 +1140,8 @@ html[data-g="f"] .title { background: linear-gradient(180deg, #ffc4e2, #ff6fb0 6
 .sayopt.reading { background: #ffcf33; }
 /* 꾸미기: 캐릭터 창은 위에 고정(아이템을 눌러도 바로 보여요) */
 .shopstage { position: sticky; top: 0; z-index: 20; padding-top: 6px; padding-bottom: 6px; box-shadow: 0 8px 16px rgba(120, 80, 160, 0.18); }
-.shopstage .stage.small svg { width: 118px; height: auto; }
+.shopstage .stage.small svg:not(.scene) { width: 118px; height: auto; }
+.shopstage .stage.small > svg.scene { width: 100%; height: 100%; }
 .shopstage .sub { margin: 4px 0; font-size: 15px; }
 /* 세트 효과 */
 .spow { margin: 2px 0 8px; padding: 6px 10px; border-radius: 14px; background: #f3efff; font-size: 14px; line-height: 1.4; text-align: center; }
@@ -1235,3 +1236,30 @@ button.seasonbar { display: block; width: 100%; min-height: 0; border: none; fon
 .lvdots i.cur { outline: 3px solid #ff6fa5; }
 .lvnext { display: flex; gap: 8px; margin: 8px 0; }
 .lvnext .lvb { flex: 1; font-size: 17px; padding: 12px 6px; }
+/* 낱말 따라 쓰기: 칸이 옆으로 넓어져요 */
+.trwrap.wide .tpad { height: auto; }
+.trwrap.wide.n2 .tpad { width: min(90vw, 340px); aspect-ratio: 208 / 108; }
+.trwrap.wide.n3 .tpad { width: min(92vw, 360px); aspect-ratio: 308 / 108; }
+.trwrap.wide.n4 .tpad { width: min(92vw, 380px); aspect-ratio: 408 / 108; }
+.tpad .tsep { stroke: #ffb3d1; stroke-width: 1; fill: none; }
+
+/* ── 18단계: 🎤 말하기 문제 ── */
+.setm .setgrid .setb:nth-child(3) { grid-column: span 2; }
+.spkq { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 2px; }
+.spheard { margin: 0; min-height: 30px; font-size: 18px; text-align: center; color: #5a4a6a; }
+.spheard.tip { font-size: 16px; color: #8a7a9a; }
+.spheard.ok b { color: #2f9e6b; font-size: 22px; }
+.spheard b { color: #d6336c; }
+.spbtn { width: 170px; height: 170px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: linear-gradient(180deg, #ff8fb8, #ff5c95); color: #fff; font-size: 17px; border: 0; box-shadow: 0 6px 0 #d63d78, 0 0 0 6px #fff, 0 0 0 9px #ffc2d9; }
+.spbtn .spmic { font-size: 64px; line-height: 1; }
+.spbtn .spmic img.emo { width: 64px; height: 64px; }
+.spbtn.on { background: linear-gradient(180deg, #6fd3a0, #2fb27a); box-shadow: 0 6px 0 #1f8a5c, 0 0 0 6px #fff, 0 0 0 9px #b8f0d4; animation: spglow 1s ease-in-out infinite; }
+@keyframes spglow { 50% { box-shadow: 0 6px 0 #1f8a5c, 0 0 0 10px #fff, 0 0 0 18px rgba(111, 211, 160, 0.45); } }
+.spsub { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.spsub .ghost { min-height: 44px; font-size: 16px; }
+.plate .spic { display: block; font-size: 60px; line-height: 1.1; margin-bottom: 4px; }
+.plate .spic img.emo { width: 64px; height: 64px; }
+
+/* 19단계: 순서수 줄(한 줄로) */
+.lvline{display:inline-flex;flex-wrap:nowrap;align-items:flex-end;gap:2px;font-size:34px;line-height:1.1;white-space:nowrap}
+.lvline i{font-style:normal}

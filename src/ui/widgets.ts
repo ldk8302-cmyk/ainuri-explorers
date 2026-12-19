@@ -4,7 +4,9 @@
  * - ixAct 결과: "ok" 한 칸 맞힘 · "bad" 틀림 · "done" 다 풀었어요 · "" 고르기만
  */
 import type { Stage } from "../game/stage";
-import { glyphOf, LOW_GLYPH, scoreTrace, type Pt } from "../data/strokes";
+import { glyphOf, glyphCells, LOW_GLYPH, scoreTrace, type Pt } from "../data/strokes";
+import { heardOk } from "../core/listen";
+import { esc } from "../core/util";
 
 type Res = "ok" | "bad" | "done" | "";
 const PAIR = ["#ff6fa5", "#4cc9f0", "#52b788", "#ff9f1c", "#9b6bff"];
@@ -15,6 +17,14 @@ export function ixHtml(S: Stage): string {
   const shake = (k: string) => (I.badK === k ? " shake" : "");
   switch (q.f) {
     case "trace": return tracePad(x.g, I.ink, solved, S.w);
+    case "speak": {
+      const en = String(x.lang).startsWith("en");
+      const said = solved ? `<p class="spheard ok">✅ <b>${esc(x.say)}</b></p>` : I.heard ? `<p class="spheard${I.badK === "sp" ? " shake" : ""}">👂 들린 말: <b>“${esc(I.heard)}”</b></p>` : `<p class="spheard tip">${I.mic ? "또박또박 크게 말해요 🗣️" : en ? "🔊 먼저 들어 보고 따라 말해도 좋아요" : "🎤 버튼을 누르고 또박또박 말해요"}</p>`;
+      return `<div class="spkq">${said}
+        ${solved ? "" : `<button class="spbtn${I.mic ? " on" : ""}" data-act="ix" data-arg="sp:go" aria-label="말하기"><span class="spmic">🎤</span><b>${I.mic ? "듣고 있어요…" : "눌러서 말하기"}</b></button>
+        <div class="spsub"><button class="ghost" data-act="ix" data-arg="sp:model">🔊 들어 보기</button><button class="ghost" data-act="ix" data-arg="sp:skip">🙈 넘어가기</button></div>`}
+      </div>`;
+    }
     case "match": {
       const L = x.L as string[], Rr = x.R as string[];
       const rOf: Record<number, number> = {};
@@ -63,20 +73,28 @@ export function ixHtml(S: Stage): string {
 
 function tracePad(g: string, ink: Pt[][], solved: boolean, w: number) {
   const G = glyphOf(g) || [];
+  const n = glyphCells(g), W = n * 100;
   const d = (s: Pt[]) => "M" + s.map((p) => p.join(" ")).join("L");
   const guide = G.map((s) => `<path d="${d(s)}"/>`).join("");
-  const demo = G.map((s, i) => `<path d="${d(s)}" pathLength="100" style="animation-delay:${(i * 0.9).toFixed(1)}s"/>`).join("");
-  const nums = G.map((s, i) => {
+  const demo = G.map((s, i) => `<path d="${d(s)}" pathLength="100" style="animation-delay:${(i * (n > 1 ? 0.6 : 0.9)).toFixed(1)}s"/>`).join("");
+  // 획 번호는 글자마다 1부터
+  const cnt: Record<number, number> = {};
+  const nums = G.map((s) => {
     const [a, b] = s[0], [c, e] = s[1] || s[0];
+    const cell = Math.min(n - 1, Math.max(0, Math.floor((a + 2) / 100)));
+    const k = (cnt[cell] = (cnt[cell] || 0) + 1);
     const len = Math.hypot(c - a, e - b) || 1;
     const ax = a + ((c - a) / len) * 7, ay = b + ((e - b) / len) * 7;
-    return `<g class="tn"><circle cx="${a}" cy="${b}" r="5.2"/><text x="${a}" y="${b + 2.3}">${i + 1}</text><path d="M${a} ${b}L${ax.toFixed(1)} ${ay.toFixed(1)}" class="tarr"/></g>`;
+    return `<g class="tn"><circle cx="${a}" cy="${b}" r="5.2"/><text x="${a}" y="${b + 2.3}">${k}</text><path d="M${a} ${b}L${ax.toFixed(1)} ${ay.toFixed(1)}" class="tarr"/></g>`;
   }).join("");
   const inkP = ink.map((s) => (s.length > 1 ? `<path d="${d(s)}"/>` : `<circle cx="${s[0][0]}" cy="${s[0][1]}" r="3"/>`)).join("");
-  return `<div class="trwrap${solved ? " solved" : ""}">
-    <svg id="tpad" class="tpad" viewBox="-4 -4 108 108" aria-label="글자 따라 쓰기 칸">
-      <rect x="-3" y="-3" width="106" height="106" rx="10" class="tbg"/>
-      ${LOW_GLYPH[g] ? `<path d="M-3 8H103M-3 96H103" class="tcross"/><path d="M-3 38H103" class="tcross tmid"/><path d="M-3 74H103" class="tbase"/>` : `<path d="M50 -3V103M-3 50H103" class="tcross"/>`}
+  const low = [...g].every((c) => LOW_GLYPH[c]);
+  const lines = low ? `<path d="M-3 8H${W + 3}M-3 96H${W + 3}" class="tcross"/><path d="M-3 38H${W + 3}" class="tcross tmid"/><path d="M-3 74H${W + 3}" class="tbase"/>`
+    : [...Array(n)].map((_, i) => `<path d="M${i * 100 + 50} -3V103M${i * 100 - 3} 50H${i * 100 + 103}" class="tcross"/>`).join("") + [...Array(n - 1)].map((_, i) => `<path d="M${(i + 1) * 100} -3V103" class="tsep"/>`).join("");
+  return `<div class="trwrap${solved ? " solved" : ""}${n > 1 ? " wide n" + Math.min(n, 4) : ""}">
+    <svg id="tpad" class="tpad" viewBox="-4 -4 ${W + 8} 108" data-w="${W + 8}" aria-label="글자 따라 쓰기 칸">
+      <rect x="-3" y="-3" width="${W + 6}" height="106" rx="10" class="tbg"/>
+      ${lines}
       <g class="tguide">${guide}</g>
       <g class="tdemo${w > 0 ? " again" : ""}">${demo}</g>
       <g class="tink">${inkP}</g><path id="tcur" class="tcur"/>
@@ -140,6 +158,15 @@ export function ixAct(S: Stage, arg: string): Res {
       if (k !== "c" || I.got.includes(n)) return "";
       if (x.hit.includes(n)) { I.got.push(n); return I.got.length === x.hit.length ? finish(I) : "ok"; }
       I.badK = arg;
+      return "bad";
+    }
+    case "speak": {
+      if (k !== "sp" || !v.startsWith("h:")) return "";
+      let alts: string[] = [];
+      try { alts = JSON.parse(v.slice(2)); } catch { /* */ }
+      I.mic = 0; I.heard = alts[0] || "";
+      if (heardOk([x.say, ...((x.alt as string[]) || [])], alts, x.lang)) return finish(I);
+      I.badK = "sp";
       return "bad";
     }
     case "trace": {
@@ -218,6 +245,7 @@ export function ixAnswerText(S: Stage) {
   switch (q.f) {
     case "keypad": return `정답은 ${q.x.n}이에요.`;
     case "trace": return "글자 쓰는 순서를 같이 볼까요?";
+    case "speak": return `정답은 “${q.x.say}”예요.`;
     default: return "정답을 같이 볼까요?";
   }
 }
@@ -284,8 +312,8 @@ export function installDrag(drop: (from: string, to: string) => void) {
 export function installPad(getIx: () => Stage["ix"] | null, onUp: () => void) {
   let cur: Pt[] | null = null, pid = -1;
   const pt = (e: PointerEvent, el: Element): Pt => {
-    const r = el.getBoundingClientRect();
-    return [+((((e.clientX - r.left) / r.width) * 108) - 4).toFixed(1), +((((e.clientY - r.top) / r.height) * 108) - 4).toFixed(1)];
+    const r = el.getBoundingClientRect(), vw = Number((el as HTMLElement).dataset?.w) || 108;
+    return [+((((e.clientX - r.left) / r.width) * vw) - 4).toFixed(1), +((((e.clientY - r.top) / r.height) * 108) - 4).toFixed(1)];
   };
   document.addEventListener("pointerdown", (e) => {
     const el = (e.target as Element)?.closest?.("#tpad");

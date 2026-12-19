@@ -97,7 +97,7 @@ describe("17단계: 단계 고르기·메달", () => {
   it("단계 연습은 고른 단계 문제만 나오고 레벨은 저절로 오르지 않아요", () => {
     const p = blank("lv2");
     const S = startStage(p, "m", false, undefined, -1, 4);
-    for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); expect(q.t.startsWith("lv:m") || q.t === "trace" || q.t === "fb").toBe(true); S.pts += 10; recordDone(S, p, true); }
+    for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); expect(q.t.startsWith("lv:m") || q.t.startsWith("trace") || q.t === "fb").toBe(true); S.pts += 10; recordDone(S, p, true); }
     const r = finishStage(S, p);
     expect(r.lvg?.first).toBe(true);
     expect(p.mL).toBe(1);

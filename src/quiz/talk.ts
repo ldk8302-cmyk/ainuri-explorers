@@ -79,7 +79,7 @@ const SAY: Say[] = [
 /** 교실 영어: [말, 뜻, 그림] */
 const MEAN: [string, string, string][] = [
   ["Stand up!", "일어나요", "🧍"], ["Sit down, please.", "앉아요", "🪑"], ["Clap your hands!", "박수 쳐요", "👏"], ["Line up!", "줄을 서요", "🚶"],
-  ["Be quiet, please.", "조용히 해요", "🤫"], ["Come here!", "이리 와요", "🙌"], ["Wash your hands.", "손을 씻어요", "🧼"], ["Open your book.", "책을 펴요", "📖"],
+  ["Be quiet, please.", "조용히 해요", "🤫"], ["Come here!", "이리 와요", "👋"], ["Wash your hands.", "손을 씻어요", "🧼"], ["Open your book.", "책을 펴요", "📖"],
   ["Jump!", "점프해요", "🦘"], ["Let's eat!", "밥 먹자!", "🍚"], ["Good job!", "잘했어요", "👍"], ["Look at me!", "나를 봐요", "👀"], ["Raise your hand.", "손을 들어요", "🙋"]
 ];
 const BODY: [string, string][] = [["👃", "nose"], ["👀", "eyes"], ["👂", "ears"], ["👄", "mouth"], ["✋", "hand"], ["🦶", "foot"]];

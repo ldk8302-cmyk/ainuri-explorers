@@ -5,6 +5,7 @@ import { playLeft } from "../game/extras";
 import { boxOpen } from "../game/unlock";
 import type { Player } from "../game/player";
 import { say, hush } from "../core/speech";
+import { listen, stopListen } from "../core/listen";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
 import { SUBJ_INFO, GROUP_BY, type StageSub } from "../data/regions";
@@ -88,6 +89,7 @@ export function stop() {
 
 /** 다음 문제로(자동·“다음 ▶” 버튼·감시 타이머 모두 여기로) */
 export function advance(firstCall = false) {
+  try { stopListen(); } catch { /* */ }
   if (!S) return;
   clearTimeout(timer);
   if (!firstCall) S.lockAt = 0;
@@ -203,7 +205,12 @@ export function pick(k: number) {
       : "✋ 잠깐! 빠르게 찍으면 놀이 카드(티켓)를 받을 수 없어요. 문제를 끝까지 듣고 생각해서 골라요";
     S.tmsg = `${teacherName(tOf(S))}: ${line}`;
     draw();
-    try { say(plain(line)); } catch { /* */ }
+    // 경고는 끝까지 들려줘요: 말하는 동안은 보기를 못 누르고, 다음 문제로 넘어가는 것도 말이 끝난 뒤에 해요
+    const text = plain(line), dur = Math.min(12000, 1500 + text.length * 150);
+    coolUntil = Date.now() + dur;
+    const moving = S.lock;
+    if (moving) schedule(dur + 600); // 말이 끝났다는 신호가 안 오는 기기도 있어서 넉넉히
+    try { say(text, "ko-KR", () => { coolUntil = 0; if (moving && S?.lock) schedule(700); }); } catch { /* */ }
   }
 }
 /** 찍기 경고를 받은 단계인가요? */
@@ -247,13 +254,13 @@ export function hint() {
   } else {
     let r: string = "";
     try { r = ixHint(S); } catch (e) { note(e); }
-    line = q.f === "keypad" && String(q.x?.n ?? "").length < 2 ? "손가락을 하나씩 펴면서 세어 봐요! 🖐️" : ixTip(q.f!);
+    line = q.f === "keypad" && String(q.x?.n ?? "").length < 2 ? "손가락을 하나씩 펴면서 세어 봐요! 🖐️" : q.f === "speak" ? `‘${q.x.say}’ 하고 말해 봐요. 선생님을 따라 해요!` : ixTip(q.f!);
     if (r === "done") { S.tmsg = `${teacherName(t)}: 같이 해냈어요! 👏`; S.ok = 0; try { sfx("pop"); } catch { /* */ } return right(); }
   }
   S.tmsg = `💡 ${line}`;
   try { sfx("sparkle"); } catch { /* */ }
   draw();
-  try { say(plain(line)); } catch { /* */ }
+  try { if (q.f === "speak" && String(q.x.lang).startsWith("en")) say(q.x.say, q.x.lang); else say(plain(line)); } catch { /* */ }
 }
 
 // ── 보기 읽어 주기: 지금 읽는 보기를 노랗게 빛내요 ──
@@ -324,6 +331,9 @@ export function canRead(q: NonNullable<Stage["q"]>) {
 /** 학습지형 문제 동작(누르기·끌어서 놓기·따라 쓰기) */
 export function ix(arg: string) {
   if (!S || S.lock || !S.q || !S.q.f || S.q.f === "mc" || S.q.f === "listen") return;
+  if (S.q.f === "speak" && arg === "sp:go") return micGo();
+  if (S.q.f === "speak" && arg === "sp:model") { try { hush(); say(S.q.x.say, S.q.x.lang); } catch { /* */ } return; }
+  if (S.q.f === "speak" && arg === "sp:skip") return micSkip("");
   let r: string = "";
   try { r = ixAct(S, arg); } catch (e) { note(e); }
   if (r === "done") { S.ok = 0; return right(); }
@@ -336,6 +346,39 @@ export function ix(arg: string) {
   draw();
 }
 export const ixState = () => S?.ix ?? null;
+
+/** 🎤 말하기: 한 번 듣고 맞았는지 봐요(소리가 안 들리면 틀린 걸로 치지 않아요) */
+function micGo() {
+  if (!S?.q || S.ix.mic) return;
+  const q = S.q;
+  try { hush(); } catch { /* */ }
+  S.ix.mic = 1; S.ix.heard = ""; S.ix.badK = ""; S.fb = "";
+  try { sfx("tap"); } catch { /* */ }
+  draw();
+  listen(q.x.lang, (alts) => {
+    if (!S || S.q !== q) return;
+    ix("sp:h:" + JSON.stringify(alts.slice(0, 5)));
+  }, (why) => {
+    if (!S || S.q !== q) return;
+    S.ix.mic = 0;
+    if (why === "denied") return micSkip("🎤 마이크를 쓸 수 없어서 말하기 문제는 넘어가요. (설정에서 마이크를 허락하면 다시 나와요)");
+    S.fb = why === "none" ? "🎤 소리가 안 들렸어요. 버튼을 누르고 크게 말해요!" : "🎤 잘 안 들렸어요. 다시 한 번 해 봐요!";
+    draw();
+  });
+}
+/** 말하기가 어려우면 정답을 들려주고 넘어가요 */
+function micSkip(msg: string) {
+  if (!S?.q || S.lock) return;
+  const q = S.q;
+  stopListen();
+  S.lock = true;
+  schedule(2800);
+  try { ixReveal(S); S.ok = 0; S.fb = msg || `정답은 “${q.x.say}”예요. 다음에 또 말해 봐요! 🌟`; } catch (e) { note(e); }
+  try { recordDone(S, get(st.me!), false); } catch (e) { note(e); }
+  try { saveLocal(); } catch { /* */ }
+  draw();
+  try { say(q.x.say, q.x.lang); } catch { /* */ }
+}
 /** 디자인 확인용: 기다리던 자동 진행을 취소 */
 export function cancelAdvance() { clearTimeout(timer); if (S) S.lockAt = 0; }
 export const ixDrop = (from: string, to: string) => {

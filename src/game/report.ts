@@ -32,7 +32,8 @@ const FMT_TIP: Record<string, string> = {
   sort: "빨래 개기·장난감 정리를 하며 색깔·종류별로 나누어 보게 해 주세요.",
   keypad: "달력·엘리베이터·리모컨의 숫자를 읽고 직접 눌러 보게 해 주세요.",
   findall: "숨은그림찾기, ‘빨간 것 모두 찾기’ 같은 놀이가 도움이 돼요.",
-  listen: "동물 소리·낱말을 듣고 그림을 가리키는 소리 맞히기 놀이를 해 보세요."
+  listen: "동물 소리·낱말을 듣고 그림을 가리키는 소리 맞히기 놀이를 해 보세요.",
+  speak: "그림책을 읽을 때 아이가 한 낱말씩 소리 내어 따라 읽게 해 주세요."
 };
 
 export interface Stat { k: string; icon: string; name: string; pct: number; n: number }

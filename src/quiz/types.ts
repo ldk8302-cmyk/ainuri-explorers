@@ -2,7 +2,7 @@ export type Subj = "h" | "m" | "e" | "s" | "a";
 export type Big = "pic" | "one" | "expr" | "svg" | "word" | "html" | "text";
 
 /** 문제 형식: 고르기 · 따라 쓰기 · 줄 긋기 · 순서 · 글자 카드 · 분류 · 숫자 쓰기 · 모두 찾기 · 듣고 고르기 */
-export type Fmt = "mc" | "trace" | "match" | "order" | "tiles" | "sort" | "keypad" | "findall" | "listen";
+export type Fmt = "mc" | "trace" | "match" | "order" | "tiles" | "sort" | "keypad" | "findall" | "listen" | "speak";
 
 export interface Q {
   s: Subj;

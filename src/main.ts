@@ -1,4 +1,5 @@
 import { seeGames, visited } from "./game/hub";
+import { micOn, micPref, setMicPref } from "./core/listen";
 import { GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace, itemOpen, itemNeed } from "./game/unlock";
 import { todayMission } from "./game/missions";
 import "@fontsource/jua/400.css";
@@ -562,6 +563,7 @@ const ACT: Record<string, (arg: string) => void> = {
   poke: () => { if (st.me) poke(get(st.me)); },
   bgm: () => { toggleBgm(); render(); refreshAcct(); },
   sfxT: () => { toggleSfx(); render(); refreshAcct(); },
+  micT: () => { setMicPref(!micPref()); refreshAcct(); },
   vspeed: (i) => { setSpeed(Number(i)); LS.set("kk-vs", String(Number(i) || 0)); render(); say("이 빠르기로 읽어 줄게요!"); },
   vtone: (i) => { setTone(Number(i)); LS.set("kk-vt", String(getTone())); render(); say("이 목소리로 읽어 줄게요!"); },
   vtest: () => { say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!"); setTimeout(() => say("Hello! How are you today?", "en-US"), 4200); }
@@ -780,6 +782,7 @@ setInterval(() => {
     return false;
   },
   /** 과목별 연습 단계 문제 띄우기: t = 유형(예: "lv:mtens"), g = 따라 쓰기 글자 조건(정규식) */
+  micOn: () => micOn(),
   demoLv(s: LvSubj, lv: number, t: string, g = "") {
     const S = play.currentStage();
     if (!S) return false;

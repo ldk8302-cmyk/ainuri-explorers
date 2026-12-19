@@ -25,6 +25,8 @@ export interface IxState {
   ink: [number, number][][];   // 따라 쓰기 선
   badK: string;                // 방금 틀린 카드(흔들기)
   solved: boolean;             // 다 풀었거나 정답 공개
+  mic?: 0 | 1;                 // 말하기: 1 = 듣는 중
+  heard?: string;              // 말하기: 방금 들린 말
 }
 export const newIx = (): IxState => ({ sel: "", got: [], put: {}, fill: [], typed: "", ink: [], badK: "", solved: false });
 

@@ -27,13 +27,13 @@ export const GLYPH: Record<string, Glyph> = {
   "ㅁ": [L([24, 20], [24, 80]), L([24, 20], [76, 20], [76, 80]), L([24, 80], [76, 80])],
   "ㅂ": [L([26, 16], [26, 82]), L([74, 16], [74, 82]), L([26, 48], [74, 48]), L([26, 82], [74, 82])],
   "ㅅ": [L([50, 16], [22, 84]), L([48, 46], [80, 84])],
-  "ㅇ": [ell(50, 50, 30, 30, -90, 270)],
+  "ㅇ": [ell(50, 50, 30, 30, -90, -450)], // 위에서 시작해 왼쪽으로(시계 반대 방향)
   "ㅈ": [L([22, 20], [78, 20], [24, 84]), L([52, 50], [80, 84])],
-  "ㅊ": [L([40, 8], [60, 8]), L([22, 28], [78, 28], [24, 88]), L([52, 56], [80, 88])],
+  "ㅊ": [L([50, 4], [50, 16]), L([22, 28], [78, 28], [24, 88]), L([52, 56], [80, 88])],
   "ㅋ": [L([22, 20], [78, 20], [76, 84]), L([22, 50], [77, 50])],
   "ㅌ": [L([24, 16], [78, 16]), L([24, 48], [76, 48]), L([24, 16], [24, 82], [80, 82])],
   "ㅍ": [L([16, 20], [84, 20]), L([36, 20], [36, 78]), L([64, 20], [64, 78]), L([14, 80], [86, 80])],
-  "ㅎ": [L([40, 8], [60, 8]), L([20, 26], [80, 26]), ell(50, 62, 22, 22, -90, 270)],
+  "ㅎ": [L([50, 4], [50, 16]), L([20, 26], [80, 26]), ell(50, 62, 22, 22, -90, -450)],
   // 모음
   "ㅏ": [L([38, 10], [38, 90]), L([38, 50], [68, 50])],
   "ㅑ": [L([36, 10], [36, 90]), L([36, 38], [66, 38]), L([36, 62], [66, 62])],
@@ -46,16 +46,16 @@ export const GLYPH: Record<string, Glyph> = {
   "ㅡ": [L([10, 50], [90, 50])],
   "ㅣ": [L([50, 10], [50, 90])],
   // 숫자
-  "0": [ell(50, 50, 26, 38, -90, 270)],
+  "0": [ell(50, 50, 26, 38, -90, -450)],
   "1": [L([36, 24], [52, 12], [52, 88])],
   "2": [[...ell(50, 34, 24, 22, -170, 30), [24, 88], [78, 88]]],
   "3": [[...ell(48, 31, 22, 19, -160, 90), ...ell(48, 69, 25, 19, -90, 160)]],
   "4": [L([58, 12], [20, 64], [82, 64]), L([60, 32], [60, 90])],
   "5": [[[32, 14], [28, 46], ...ell(46, 64, 26, 22, -140, 150)], L([32, 14], [72, 14])],
-  "6": [[[66, 12], [42, 34], ...ell(50, 66, 22, 22, 180, 540)]],
+  "6": [[[66, 12], [42, 34], ...ell(50, 66, 22, 22, 180, -180)]],
   "7": [L([22, 14], [78, 14], [42, 88])],
-  "8": [ell(50, 30, 18, 17, 90, 450), ell(50, 68, 22, 20, -90, 270)],
-  "9": [ell(48, 34, 22, 20, 0, 360), L([70, 34], [66, 88])],
+  "8": [[...ell(50, 30, 18, 17, -20, -270), ...ell(50, 68, 22, 20, -90, 270), ...ell(50, 30, 18, 17, 90, -20)]],
+  "9": [ell(48, 34, 22, 20, -10, -370), L([70, 30], [68, 88])],
   // 영어 대문자
   "A": [L([50, 10], [18, 90]), L([50, 10], [82, 90]), L([30, 62], [70, 62])],
   "B": [L([24, 10], [24, 90]), [[24, 10], [56, 10], ...ell(56, 30, 20, 20, -90, 90), [24, 50]], [[24, 50], [60, 50], ...ell(60, 70, 20, 20, -90, 90), [24, 90]]],
@@ -69,11 +69,11 @@ export const GLYPH: Record<string, Glyph> = {
   "J": [[[66, 10], [66, 66], ...ell(46, 66, 20, 22, 0, 180)]],
   "K": [L([24, 10], [24, 90]), L([76, 10], [24, 58]), L([42, 44], [78, 90])],
   "L": [L([26, 10], [26, 90], [76, 90])],
-  "M": [L([16, 90], [20, 10], [50, 64], [80, 10], [84, 90])],
-  "N": [L([22, 90], [22, 10], [78, 90], [78, 10])],
-  "O": [ell(50, 50, 32, 40, -90, 270)],
+  "M": [L([18, 10], [18, 90]), L([18, 10], [50, 64], [82, 10], [82, 90])],
+  "N": [L([22, 10], [22, 90]), L([22, 10], [78, 90], [78, 10])],
+  "O": [ell(50, 50, 32, 40, -90, -450)],
   "P": [L([24, 10], [24, 90]), [[24, 10], [56, 10], ...ell(56, 30, 20, 20, -90, 90), [24, 50]]],
-  "Q": [ell(50, 50, 32, 40, -90, 270), L([58, 66], [84, 92])],
+  "Q": [ell(50, 50, 32, 40, -90, -450), L([58, 66], [84, 92])],
   "R": [L([24, 10], [24, 90]), [[24, 10], [56, 10], ...ell(56, 30, 20, 20, -90, 90), [24, 50]], L([48, 50], [80, 90])],
   "S": [[...ell(50, 30, 26, 20, -20, -270), ...ell(50, 70, 28, 20, -90, 160)]],
   "T": [L([14, 12], [86, 12]), L([50, 12], [50, 90])],
@@ -105,34 +105,43 @@ export function sample(g: Glyph, step = 4): Pt[] {
 }
 export const glyphLen = (g: Glyph) => g.reduce((a, s) => a + s.slice(1).reduce((b, p, i) => b + Math.hypot(p[0] - s[i][0], p[1] - s[i][1]), 0), 0);
 
-export interface TraceScore { cover: number; outside: number; ratio: number; pass: boolean }
+export interface TraceScore { cover: number; outside: number; ratio: number; worst: number; pass: boolean }
 /**
- * 너그러운 판정
- * - cover: 안내선 점 중 내 선 가까이(11) 있는 비율 ≥ 0.65
- * - outside: 내 선 점 중 안내선에서 멀리(16) 벗어난 비율 ≤ 0.35
- * - ratio: 내 선 길이 / 안내선 길이 ≥ 0.5 (점만 콕콕 찍으면 안 돼요)
+ * 판정(다 쓰기 전에는 넘어가지 않아요)
+ * - cover: 안내선 점 중 내 선 가까이(10) 있는 비율 ≥ 0.75
+ * - worst: 획마다 덮은 비율 중 가장 낮은 값 ≥ 0.6 (한 획이라도 빠뜨리면 안 돼요)
+ * - outside: 내 선 점 중 안내선에서 멀리(15) 벗어난 비율 ≤ 0.35
+ * - ratio: 내 선 길이 / 안내선 길이 ≥ 0.65 (점만 콕콕 찍으면 안 돼요)
  */
 export function scoreTrace(g: Glyph, ink: Pt[][]): TraceScore {
-  const guide = sample(g, 4);
+  if (!g.length) return { cover: 0, outside: 1, ratio: 0, worst: 0, pass: false };
   const drawn = ink.flatMap((s) => sample([s], 3));
-  if (!drawn.length) return { cover: 0, outside: 1, ratio: 0, pass: false };
+  if (!drawn.length) return { cover: 0, outside: 1, ratio: 0, worst: 0, pass: false };
   const near = (p: Pt, set: Pt[], r: number) => set.some((q) => (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 <= r * r);
-  const cover = guide.filter((p) => near(p, drawn, 11)).length / guide.length;
-  const outside = drawn.filter((p) => !near(p, guide, 16)).length / drawn.length;
+  // 내 선의 점마다 가장 가까운 획을 정해서, 그 획을 쓴 점으로만 그 획을 덮어요(옆 획 끝이 대신 덮지 않게)
+  const strokePts = g.map((s) => sample([s], 3));
+  const d2 = (p: Pt, set: Pt[]) => set.reduce((m, q) => Math.min(m, (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2), Infinity);
+  const mine: Pt[][] = g.map(() => []);
+  for (const p of drawn) { let bi = 0, bd = Infinity; strokePts.forEach((sp, i) => { const d = d2(p, sp); if (d < bd) { bd = d; bi = i; } }); mine[bi].push(p); }
+  const per = g.map((s, i) => { const pts = sample([s], 4); return pts.filter((p) => near(p, mine[i], 10)).length / pts.length; });
+  const guide = sample(g, 4);
+  const cover = guide.filter((p) => near(p, drawn, 10)).length / guide.length;
+  const outside = drawn.filter((p) => !near(p, guide, 15)).length / drawn.length;
   const inkLen = ink.reduce((a, s) => a + s.slice(1).reduce((b, p, i) => b + Math.hypot(p[0] - s[i][0], p[1] - s[i][1]), 0), 0);
   const ratio = inkLen / glyphLen(g);
-  return { cover, outside, ratio, pass: cover >= 0.65 && outside <= 0.35 && ratio >= 0.5 };
+  const worst = Math.min(...per);
+  return { cover, outside, ratio, worst, pass: cover >= 0.75 && worst >= 0.6 && outside <= 0.35 && ratio >= 0.65 };
 }
 
 // ── 영어 소문자(4줄 공책: 위 8 · 가운데 38 · 바닥 74 · 아래 96) ──
 export const LOW_GLYPH: Record<string, Glyph> = {
-  a: [ell(48, 56, 20, 18, 0, 360), L([68, 38], [68, 74])],
+  a: [ell(48, 56, 20, 18, -20, -380), L([68, 38], [68, 74])],
   b: [L([30, 8], [30, 74]), ell(48, 56, 18, 18, 180, 540)],
   c: [ell(52, 56, 20, 18, -40, -320)],
-  d: [ell(48, 56, 18, 18, 0, 360), L([66, 8], [66, 74])],
+  d: [ell(48, 56, 18, 18, -20, -380), L([66, 8], [66, 74])],
   e: [[[30, 56], [70, 56], ...ell(50, 56, 20, 18, 0, -300)]],
   f: [[...ell(58, 22, 12, 12, -30, -180), [46, 74]], L([32, 40], [62, 40])],
-  g: [ell(48, 56, 18, 18, 0, 360), [[66, 38], [66, 82], ...ell(50, 82, 16, 12, 0, 150)]],
+  g: [ell(48, 56, 18, 18, -20, -380), [[66, 38], [66, 82], ...ell(50, 82, 16, 12, 0, 150)]],
   h: [L([30, 8], [30, 74]), [[30, 54], ...ell(48, 54, 18, 16, 180, 360), [66, 74]]],
   i: [L([50, 18], [50, 23]), L([50, 38], [50, 74])],
   j: [L([56, 18], [56, 23]), [[56, 38], [56, 84], ...ell(44, 84, 12, 10, 0, 160)]],
@@ -140,9 +149,9 @@ export const LOW_GLYPH: Record<string, Glyph> = {
   l: [L([50, 8], [50, 74])],
   m: [L([22, 38], [22, 74]), [[22, 52], ...ell(36, 52, 14, 14, 180, 360), [50, 74]], [[50, 52], ...ell(64, 52, 14, 14, 180, 360), [78, 74]]],
   n: [L([32, 38], [32, 74]), [[32, 54], ...ell(50, 54, 18, 16, 180, 360), [68, 74]]],
-  o: [ell(50, 56, 20, 18, -90, 270)],
+  o: [ell(50, 56, 20, 18, -90, -450)],
   p: [L([32, 38], [32, 96]), ell(50, 56, 18, 18, 180, 540)],
-  q: [ell(48, 56, 18, 18, 0, 360), L([66, 38], [66, 96])],
+  q: [ell(48, 56, 18, 18, -20, -380), L([66, 38], [66, 96])],
   r: [L([36, 38], [36, 74]), [[36, 56], ...ell(54, 56, 18, 16, 180, 300)]],
   s: [[...ell(50, 47, 16, 9, -20, -270), ...ell(50, 65, 17, 9, -90, 160)]],
   t: [L([46, 16], [46, 74], [62, 74]), L([30, 38], [64, 38])],
@@ -164,12 +173,14 @@ function bbox(g: Glyph): Box {
   const xs = g.flat().map((p) => p[0]), ys = g.flat().map((p) => p[1]);
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
-/** 글자 g 를 칸 b 에 맞춰요(가는 획은 가운데로) */
-function fit(g: Glyph, b: Box): Glyph {
+/** 글자 g 를 칸 b 에 맞춰요: 가로세로 비율을 거의 지키고(k배까지만 늘려요) 칸 가운데에 놓아요. 가는 획(ㅡ·ㅣ)은 칸 길이만큼 */
+function fit(g: Glyph, b: Box, k = 1.35): Glyph {
   const [x0, y0, x1, y1] = bbox(g);
-  const sx = x1 - x0 < 1 ? 0 : (b[2] - b[0]) / (x1 - x0), sy = y1 - y0 < 1 ? 0 : (b[3] - b[1]) / (y1 - y0);
-  const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
-  return g.map((s) => s.map(([x, y]) => [+(sx ? b[0] + (x - x0) * sx : cx).toFixed(1), +(sy ? b[1] + (y - y0) * sy : cy).toFixed(1)] as Pt));
+  const w = x1 - x0, h = y1 - y0, bw = b[2] - b[0], bh = b[3] - b[1];
+  let sx = w < 1 ? 0 : bw / w, sy = h < 1 ? 0 : bh / h;
+  if (sx && sy) { const m = Math.min(sx, sy); sx = Math.min(sx, m * k); sy = Math.min(sy, m * k); }
+  const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, gx = (x0 + x1) / 2, gy = (y0 + y1) / 2;
+  return g.map((s) => s.map(([x, y]) => [+(sx ? cx + (x - gx) * sx : cx).toFixed(1), +(sy ? cy + (y - gy) * sy : cy).toFixed(1)] as Pt));
 }
 /** 받침 없는·쉬운 받침 글자를 자음·모음 획으로 만들어요(만들 수 없으면 null) */
 export function syllableGlyph(ch: string): Glyph | null {
@@ -178,22 +189,34 @@ export function syllableGlyph(ch: string): Glyph | null {
   const a = CHO[Math.floor(c / 588)], v = JUNG[Math.floor((c % 588) / 28)], z = JONG[c % 28];
   if (!GLYPH[a] || !GLYPH[v] || (z && !GLYPH[z])) return null;
   const tall = "ㅏㅑㅓㅕㅣ".includes(v);
+  const left = "ㅓㅕ".includes(v); // 짧은 획이 자음 쪽으로 나오는 모음
+  const round = (j: string) => ("ㅇㅎ".includes(j) ? 1.12 : undefined); // 동그라미는 찌그러지지 않게
   const out: Glyph = [];
   if (tall) {
-    const inner = "ㅓㅕ".includes(v) ? 8 : 0; // ㅓ·ㅕ는 짧은 획이 자음 쪽으로 나와요
-    out.push(...fit(GLYPH[a], z ? [10, 10, 48 - inner, 46] : [8, 24, 50 - inner, 76]));
-    out.push(...fit(GLYPH[v], z ? [56 - inner, 4, 86, 56] : [58 - inner, 6, 90, 94]));
+    // 자음은 왼쪽, 모음은 오른쪽 세로로 길게
+    out.push(...fit(GLYPH[a], z ? [8, 8, left ? 40 : 48, 46] : [6, 18, left ? 42 : 52, 78], round(a)));
+    out.push(...fit(GLYPH[v], z ? [left ? 44 : 56, 2, 90, 58] : [left ? 46 : 58, 4, 94, 96], 1.6));
   } else {
-    out.push(...fit(GLYPH[a], z ? [28, 4, 72, 28] : [26, 6, 74, 42]));
-    out.push(...fit(GLYPH[v], z ? [10, 32, 90, 58] : [8, 50, 92, 88]));
+    // 자음은 위, 모음은 아래 가로로 넓게
+    out.push(...fit(GLYPH[a], z ? [28, 2, 72, 24] : [22, 4, 78, 46], round(a)));
+    out.push(...fit(GLYPH[v], z ? [8, 31, 92, 56] : [6, 50, 94, 92], 1.6));
   }
-  if (z) out.push(...fit(GLYPH[z], tall ? [24, 64, 76, 96] : [26, 66, 74, 96]));
+  if (z) out.push(...fit(GLYPH[z], tall ? [16, 64, 84, 97] : [20, 64, 80, 97], round(z) || 1.5));
   return out;
 }
 const SYL_CACHE: Record<string, Glyph | null> = {};
-/** 따라 쓰기 글자 모양: 자음·모음·숫자·대문자 → 소문자 → 한글 글자 */
+/** 따라 쓰기 글자 수(낱말이면 글자 수만큼 칸이 넓어져요) */
+export const glyphCells = (g: string) => Math.max(1, [...g].length);
+/** 따라 쓰기 글자 모양: 자음·모음·숫자·대문자 → 소문자 → 한글 글자 → 낱말 */
 export function glyphOf(g: string): Glyph | undefined {
   if (GLYPH[g]) return GLYPH[g];
+  const cs = [...g];
+  if (cs.length > 1) {
+    // 낱말(나비 · cat · 12): 글자마다 100칸씩 옆으로 이어 붙여요
+    const parts = cs.map(glyphOf);
+    if (parts.some((x) => !x)) return undefined;
+    return parts.flatMap((G, i) => G!.map((st) => st.map(([x, y]) => [x + i * 100, y] as Pt)));
+  }
   if (LOW_GLYPH[g]) return LOW_GLYPH[g];
   if (!(g in SYL_CACHE)) SYL_CACHE[g] = syllableGlyph(g);
   return SYL_CACHE[g] || undefined;

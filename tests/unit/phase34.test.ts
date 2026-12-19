@@ -1,7 +1,7 @@
 import { describe, expect, test, beforeEach } from "vitest";
 import { finish, validate, pickIx } from "../../src/quiz";
 import { GENX, genIx } from "../../src/quiz/interactive";
-import { GLYPH, CONS, VOWS, DIGS, UPS, scoreTrace, sample, type Pt } from "../../src/data/strokes";
+import { GLYPH, CONS, VOWS, DIGS, UPS, LOWS, glyphOf, scoreTrace, sample, type Pt } from "../../src/data/strokes";
 import { ixAct, ixReveal } from "../../src/ui/widgets";
 import { newIx, nextQuestion, startStage, recordDone, pickIxSlots, finishStage, type Stage } from "../../src/game/stage";
 import { blank, normalize } from "../../src/game/player";
@@ -79,6 +79,22 @@ describe("따라 쓰기 글자와 판정", () => {
     }
     // ㅂ 의 첫 획만 쓰면 아직이에요
     expect(scoreTrace(GLYPH["ㅂ"], [GLYPH["ㅂ"][0]]).pass).toBe(false);
+  });
+  test("글자·낱말·영어도 다 쓰기 전엔 정답이 아니에요(마지막 획 하나만 빠져도)", () => {
+    for (const w of ["가", "곰", "밥", "나비", "나무", "cat", "Aa", "12", "E", "ㅎ", "m", "b"]) {
+      const g = glyphOf(w)!;
+      expect(g, w).toBeTruthy();
+      expect(scoreTrace(g, g).pass, w + " 전부").toBe(true);
+      expect(scoreTrace(g, g.slice(0, -1)).pass, w + " 한 획 빠짐").toBe(false);
+      expect(scoreTrace(g, g.slice(0, Math.ceil(g.length / 2))).pass, w + " 반만").toBe(false);
+    }
+  });
+  test("모든 소문자·받침 글자도 칸 안에 그려져요", () => {
+    for (const w of [...LOWS, ..."곰밥문달별눈손발공집산물불북컵귤말강감솜"]) {
+      const g = glyphOf(w);
+      expect(g, w).toBeTruthy();
+      for (const st of g!) for (const [x, y] of st) { expect(x, w).toBeGreaterThanOrEqual(-2); expect(x, w).toBeLessThanOrEqual(102); expect(y, w).toBeGreaterThanOrEqual(-4); expect(y, w).toBeLessThanOrEqual(102); }
+    }
   });
 });
 

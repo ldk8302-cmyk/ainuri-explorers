@@ -20,10 +20,10 @@ import type { Fmt, Q, QOut, Subj } from "./types";
 
 export const FMT_NAME: Record<Fmt, string> = {
   mc: "고르기", trace: "따라 쓰기", match: "줄 긋기", order: "순서 맞추기", tiles: "글자 카드", sort: "분류하기",
-  keypad: "숫자 쓰기", findall: "모두 찾기", listen: "듣고 고르기"
+  keypad: "숫자 쓰기", findall: "모두 찾기", listen: "듣고 고르기", speak: "말하기"
 };
 export const FMT_ICON: Record<Fmt, string> = {
-  mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂"
+  mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂", speak: "🎤"
 };
 
 export const CNAME: Record<string, string> = {
@@ -38,8 +38,13 @@ interface Row { f: Fmt; lo: number; hi: number; g: G; w?: number } // w: 더 자
 export const lab = (e: string, w: string) => `<span class="lab"><span class="le">${e}</span><span class="lw">${w}</span></span>`;
 
 // ── 공통 만들기 ──
-export function trace(g: string, sub: string, voice: string): QOut {
-  return { t: "trace", f: "trace", x: { g }, big: "", sub, voice, opts: [], ans: g };
+/** 따라 쓰기. big: 그림(또는 🎧 듣고 쓰기), vlang: 읽어 줄 말의 언어 */
+export function trace(g: string, sub: string, voice: string, o: { big?: string; t?: string; vlang?: string } = {}): QOut {
+  return { t: o.t || "trace", f: "trace", x: { g }, big: o.big || "", sub, voice, vlang: o.vlang, opts: [], ans: g };
+}
+/** 🎤 말하기: say 를 소리 내어 말하면 정답(alt: 다르게 말해도 되는 것) */
+export function speak(t: string, sub: string, sayText: string, lang: "ko-KR" | "en-US", o: { big?: string; bk?: QOut["bk"]; voice?: string; vlang?: string; alt?: string[] } = {}): QOut {
+  return { t, f: "speak", x: { say: sayText, lang, alt: o.alt || [] }, big: o.big ?? "", bk: o.bk, sub, voice: o.voice, vlang: o.vlang, opts: [], ans: sayText };
 }
 export function match(t: string, sub: string, pairs: [string, string][], voice?: string, big = ""): QOut {
   const ord = sh(pairs.map((_, i) => i));
@@ -301,6 +306,7 @@ export function validateIx(q: Q): string | null {
     case "sort": return x && x.items.length >= 3 && x.items.some((i: [string, number]) => i[1] === 0) && x.items.some((i: [string, number]) => i[1] === 1) && new Set(x.items.map((i: [string, number]) => i[0])).size === x.items.length ? null : "분류";
     case "keypad": return x && Number.isInteger(x.n) && x.n >= 0 && x.n < 1000 ? null : "숫자";
     case "findall": return x && x.hit.length >= 1 && x.hit.length < x.cells.length && new Set(x.cells).size === x.cells.length ? null : "찾기";
+    case "speak": return x && typeof x.say === "string" && x.say && /^(ko|en)-/.test(x.lang || "") ? null : "말하기";
     case "listen": return q.opts.includes(q.ans) && q.opts.length >= 2 && new Set(q.opts).size === q.opts.length ? null : "듣기";
   }
   return null;

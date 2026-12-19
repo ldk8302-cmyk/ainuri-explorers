@@ -1,4 +1,5 @@
 import { esc, N } from "../core/util";
+import { micPref, micSupported } from "../core/listen";
 import { av } from "../art/avatar";
 import { ico } from "../art/icons";
 import { BASE, CATS, IT, ITEMS, PAL, SET_TAB, SETS, TIER_NAME, tierOf, wornSets, inShop, seasonOf, SEASON_INFO, type Look } from "../data/items";
@@ -47,7 +48,7 @@ export function header(gear = false) {
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   if (!serverMode()) notes.push(`<div class="note soft">📱 이 기기에만 저장돼요 (친구들과 점수 공유 꺼짐)</div>`);
   const cls = serverMode() && st.code && st.cls ? `<div class="clsname">🏫 ${esc(st.cls)}</div>` : "";
-  return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span>${gear && ui.view !== "home" ? '<button class="gear" data-act="settings" aria-label="설정">⚙️</button>' : ""}</header>${cls}${notes.join("")}`;
+  return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span></header>${cls}${notes.join("")}`;
 }
 
 export function codeView() {
@@ -69,7 +70,7 @@ export function entryView() {
     <div class="grid2">${gb("m", "남자 친구")}${gb("f", "여자 친구")}</div>
     <button class="pri big wide" data-act="enter">🚪 입장하기</button>
     <p class="tiny">${serverMode() ? "☁️ 다른 기기에서도 같은 이름으로 들어오면 내 기록이 이어져요(이미 있는 친구는 성별을 안 골라도 돼요)" : "같은 이름으로 들어오면 내 기록이 이어져요"}</p>
-  </div>${installBtn("ghost wide")}`;
+  </div>${serverMode() && st.code ? `<button class="ghost wide backcls" data-act="chgClass">🏫 학급 코드 다시 입력하기</button>` : ""}${installBtn("ghost wide")}`;
 }
 
 export function tabs() {
@@ -130,16 +131,13 @@ export function homeView() {
       ${chips(p)}
       ${powersOf(p.eq).map((w) => `<div class="powchip">${w.icon} <b>${w.name}</b> · ${w.desc}</div>`).join("")}
     </section>
+    ${todayCard(p)}
+    ${treasure(p)}
     <div class="zone zmain">
     <div class="zhead"><span class="zic">🧭</span><div><b>탐험을 떠나자!</b><small>포인트·티켓을 가장 많이 받는 진짜 모험!<br>깰수록 새 놀이와 꾸미기가 열려요</small></div></div>
     <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} ${chNote}</h3><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
     <button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">${advSub}</small></button>
     </div>
-    ${treasure(p)}
-    ${todayCard(p)}
-    <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<div class="mrew"><b>🎁 미션 선물</b>
-      <ul><li><span>💯 100점</span><em>🎟️ 티켓 + 스티커</em></li><li><span>⭐ 90점 이상</span><em>🎟️ 티켓</em></li><li><span>✅ 성공</span><em>💡 힌트 2개</em></li><li class="mj"><span>💞 두 미션 모두</span><em>${ms.tj ? "성공했어요! 🎉" : "👗 꾸미기 선물"}</em></li></ul></div>
-      <p class="tiny">미션은 날마다 바뀌어요${N(p.bh) ? ` · 💡 모아 둔 힌트 ${N(p.bh)}개` : ""}</p></div>
     <div class="zone zprac">
     <div class="zhead"><span class="zic">✏️</span><div><b>연습장</b><small>헷갈리는 것을 연습하고 탐험에서 써 봐요</small></div></div>
     ${pracCard(p)}
@@ -147,7 +145,10 @@ export function homeView() {
     <div class="subjs">${lvBtn("h")}${lvBtn("m")}${lvBtn("e")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}<button class="subj s-c" data-act="topic" data-arg="code"><span class="si">🤖</span><b>코딩</b><small>로봇 길 찾기</small></button></div>
     <h3 class="sec2">🌈 주제별 연습 <small>유치원 생활 주제</small></h3>
     <div class="topics">${GROUPS.filter((g) => !g.hide).map((g) => `<button class="topic" data-act="topic" data-arg="${g.k}"><span>${g.icon}</span><b>${g.name}</b></button>`).join("")}</div>
-    </div>`;
+    </div>
+    <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<div class="mrew"><b>🎁 미션 선물</b>
+      <ul><li><span>💯 100점</span><em>🎟️ 티켓 + 스티커</em></li><li><span>⭐ 90점 이상</span><em>🎟️ 티켓</em></li><li><span>✅ 성공</span><em>💡 힌트 2개</em></li><li class="mj"><span>💞 두 미션 모두</span><em>${ms.tj ? "성공했어요! 🎉" : "👗 꾸미기 선물"}</em></li></ul></div>
+      <p class="tiny">미션은 날마다 바뀌어요${N(p.bh) ? ` · 💡 모아 둔 힌트 ${N(p.bh)}개` : ""}</p></div>`;
 }
 
 /** 놀이 상자 · 스티커북: 모은 것을 쓰고 보는 곳을 크게 보여 줘요 */
@@ -585,6 +586,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <div class="setgrid">
       <button class="setb ${sp.bgm ? "on" : "off"}" data-act="bgm" aria-pressed="${sp.bgm}"><span>🎵</span><b>배경음악</b><small>${sp.bgm ? "켜짐" : "꺼짐"}</small></button>
       <button class="setb ${sp.sfx ? "on" : "off"}" data-act="sfxT" aria-pressed="${sp.sfx}"><span>🔔</span><b>효과음</b><small>${sp.sfx ? "켜짐" : "꺼짐"}</small></button>
+      ${micSupported() ? `<button class="setb ${micPref() ? "on" : "off"}" data-act="micT" aria-pressed="${micPref()}"><span>🎤</span><b>말하기 문제</b><small>${micPref() ? "켜짐" : "꺼짐"}</small></button>` : ""}
     </div>
     <h3 class="seth">🎶 놀이터 음악</h3>
     <div class="songs">${["auto", ...HOME_SONGS].map((k) => `<button class="${sg === k ? "on" : ""}" data-act="song" data-arg="${k}" aria-pressed="${sg === k}">${SONG_NAME[k]}</button>`).join("")}</div>
@@ -671,15 +673,17 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "17";
+export const NEWS_VER = "18";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
-    ["📚", "과목별 연습에 <b>1~5단계</b>가 생겼어요! 한글·수학·영어 카드를 누르고 단계를 마음대로 골라요"],
-    ["🏅", "80점을 넘으면 단계 <b>메달</b> · 100점이면 👑 왕관 · 5단계를 모두 모으면 박사 스티커!"],
-    ["✏️", "한글 글자(가·곰)와 영어 소문자도 손가락으로 <b>따라 써요</b>"],
-    ["🗺️", "탐험 지도: 새싹 섬은 1단계, 모험 섬은 2단계, 지혜 섬은 3단계 문제로 차근차근!"]
+    ["✏️", "따라 쓰기가 더 정확해졌어요: 글자를 <b>끝까지 다 써야</b> 정답! 글자 모양·쓰는 순서도 바르게 고쳤어요"],
+    ["📝", "쓰기 문제가 많아졌어요: 그림 이름 쓰기 · 듣고 쓰기 · 빈칸 글자 · 숫자 22 · 영어 cat · Aa"],
+    ["🎤", "<b>말하기 문제</b>가 생겼어요! 🎤 버튼을 누르고 또박또박 말해요 (⚙️ 설정에서 끌 수 있어요)"],
+    ["📘", "학습지처럼 차근차근! 받침 붙이기 · 쌍자음 · 첫째·둘째 · 모양 · 시계 · 규칙 찾기 · 영어 라임 문제가 생기고, 헷갈리는 보기를 정리했어요"],
+    ["🏠", "첫 화면 순서: 캐릭터 → 출석 도장 → 놀이 상자·스티커 → 탐험 지도 → 연습장 → 선생님 미션"]
   ];
+  if (Number(prev || 0) < 17) L.push(["📚", "지난 소식: 과목별 연습 <b>1~5단계</b> · 단계 메달·👑 왕관·박사 스티커 · 탐험 지도 섬별 수준"]);
   if (Number(prev || 0) < 16) L.push(["🔊", "지난 소식: 읽는 보기가 빛나요 · 힌트 두 번 · 세트 효과 · 스티커 크게 보기 · 부모님 메뉴 무제한"]);
   if (Number(prev || 0) < 15) L.push(
     ["🧭", "<b>탐험을 떠나자!</b>가 본게임이에요. 연습장은 포인트 절반 + ✏️ 연습 도장"]
