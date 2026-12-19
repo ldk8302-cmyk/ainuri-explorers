@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { genLevel, BLANK_WRONG, BAT, SSW, FAM, setJong } from "../../src/quiz/levels";
 import { cho, hasJong } from "../../src/core/hangul";
+import { genIx } from "../../src/quiz/interactive";
+import { glyphOf } from "../../src/data/strokes";
 
 const all = () => {
   const out: any[] = [];
@@ -83,5 +85,19 @@ describe("19단계: 학습지 순서로 더한 문제", () => {
   it("영어 낱말 뒤에 한국어 조사를 붙이지 않아요", () => {
     for (const { q } of QS) if (/^trace:(cvc|esw)$/.test(q.t)) expect(q.sub).not.toMatch(/[a-z]’[을를]/);
     expect(QS.some((x) => x.q.t === "lv:esp" && /I like/.test(x.q.ans))).toBe(false);
+  });
+
+  it("수학 숫자 쓰기: 탐험 지도·섞기 문제에도 세어서·듣고·다음 수·묶음 쓰기가 나와요", () => {
+    const seen = new Set<string>();
+    for (let d = 1; d <= 5; d++) for (let i = 0; i < 1500; i++) {
+      const q: any = genIx("m", d);
+      if (q?.f !== "trace") continue;
+      seen.add(q.t);
+      expect(glyphOf(q.x.g), q.x.g).toBeTruthy();
+      expect(q.ans).toBe(q.x.g);
+      if (q.t === "m:tnext") expect(Number(q.ans)).toBe(Number(q.big.split(" ")[0]) + 1);
+    }
+    for (const t of ["m:tcnt", "m:thear", "m:tnext", "m:ttens"]) expect(seen.has(t), t).toBe(true);
+    expect(has("trace:mnext") && has("trace:mprev")).toBe(true);
   });
 });

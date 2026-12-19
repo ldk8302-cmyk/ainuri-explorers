@@ -149,6 +149,43 @@ function checkPin_(pin, cls) {
   return { pin: false };
 }
 
+/* ══════════ 🔑 그림 비밀번호(아이마다 그림 3개) ══════════
+ * 기록 시트와 따로 스크립트 속성 PW(반마다 PW_해님반 …)에 { id: 암호 } 로 보관해요.
+ * 친구 목록(doGet)에는 암호를 절대 내보내지 않고, 비밀번호가 있는 아이 id 만 알려 줘요. */
+function pwKey_(cls) { return 'PW' + ((cls && cls.sfx) || ''); }
+function pwMap_(cls) {
+  var t = {};
+  try { t = JSON.parse(PropertiesService.getScriptProperties().getProperty(pwKey_(cls)) || '{}') || {}; } catch (err) { t = {}; }
+  return t;
+}
+function savePw_(cls, t) { PropertiesService.getScriptProperties().setProperty(pwKey_(cls), JSON.stringify(t)); }
+function pwOk_(h) { return /^[0-9a-f]{8,16}$/.test(String(h || '')); }
+/** 그림 비밀번호 확인(틀리면 5번까지, 그다음은 5분 쉬어요) / 처음 정하기 */
+function pwCall_(cls, e) {
+  var id = String(e.parameter.id || '');
+  if (!/^p[0-9a-z]{1,10}$/.test(id)) return { error: 'id' };
+  var cache = CacheService.getScriptCache(), ck = 'pwfail' + ((cls && cls.sfx) || '') + id;
+  if (e.parameter.pwc !== undefined) {
+    var want = pwMap_(cls)[id];
+    if (!want) return { pw: 'none' };
+    var fails = Number(cache.get(ck) || 0);
+    if (fails >= 5) return { pw: 'wait' };
+    if (String(e.parameter.pwc) === want) { cache.remove(ck); return { pw: 'ok' }; }
+    cache.put(ck, String(fails + 1), 300);
+    return { pw: 'bad' };
+  }
+  var h = String(e.parameter.pws || '');
+  if (!pwOk_(h)) return { error: 'pw' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: 'busy' };
+  try {
+    var t = pwMap_(cls);
+    if (t[id]) return { pw: 'has' }; // 이미 정했어요(바꾸려면 선생님이 먼저 지워 줘요)
+    t[id] = h; savePw_(cls, t);
+    return { pw: 'set' };
+  } finally { lock.releaseLock(); }
+}
+
 function doGet(e) {
   // 학급 코드는 ?k= 로 받아요(c 는 Apps Script 예약 이름). 예전 앱(?c=)도 받아요.
   var c = String((e && e.parameter && (e.parameter.k || e.parameter.c)) || '').trim();
@@ -160,6 +197,7 @@ function doGet(e) {
     if (!pr.pin) return json_({ error: 'pin', wait: !!pr.wait });
     return json_(admin_(cls, e.parameter));
   }
+  if (e.parameter.pwc !== undefined || e.parameter.pws !== undefined) return json_(pwCall_(cls, e));
   var sh = sheet_(cls);
   var last = sh.getLastRow();
   var players = {};
@@ -171,7 +209,7 @@ function doGet(e) {
       try { players[id] = JSON.parse(rows[i][HEAD.length - 1]); } catch (err) { /* 망가진 줄은 건너뛰어요 */ }
     }
   }
-  return json_({ players: players, deleted: tomb_(cls), renamed: renamed_(cls), grants: grantsBy_(cls, null), at: Date.now(), cls: cls.name, tea: teachers_(cls) });
+  return json_({ players: players, deleted: tomb_(cls), renamed: renamed_(cls), grants: grantsBy_(cls, null), at: Date.now(), cls: cls.name, tea: teachers_(cls), pwv: 1, pwk: Object.keys(pwMap_(cls)) });
 }
 
 function doPost(e) {
@@ -316,6 +354,11 @@ function admin_(cls, p) {
   if (!lock.tryLock(15000)) return { error: 'busy' };
   try {
     var sh = sheet_(cls), now = Date.now();
+    if (op === 'pwr') {
+      var pm = pwMap_(cls); delete pm[id]; savePw_(cls, pm);
+      CacheService.getScriptCache().remove('pwfail' + ((cls && cls.sfx) || '') + id);
+      return { ok: true };
+    }
     if (op === 'give') {
       var pt = num_(p.pt, -1000, 1000), tk = num_(p.tk, -5, 5), bh = num_(p.bh, -20, 20), note = String(p.note || '').replace(/[<>]/g, '').slice(0, 40);
       if (!pt && !tk && !bh) return { error: 'empty' };
@@ -352,6 +395,7 @@ function admin_(cls, p) {
       if (gl > 1) { var gid = gsh2.getRange(2, 1, gl - 1, 1).getValues(); for (var k = 0; k < gid.length; k++) if (String(gid[k][0]) === id) gsh2.getRange(k + 2, 1, 1, 1).setValues([[to]]); }
       // 옛 id 는 지운 것으로(다른 기기의 옛 기록이 다시 저장되지 않게) + 바뀐 이름 알림(그 기기가 새 이름으로 이어서 하도록)
       var tomb = tomb_(cls); tomb[id] = now; if (tomb[to]) delete tomb[to]; saveTomb_(tomb, cls);
+      var pm2 = pwMap_(cls); if (pm2[id]) { pm2[to] = pm2[id]; delete pm2[id]; savePw_(cls, pm2); }
       var rn = renamed_(cls); rn[id] = [to, now, nm];
       PropertiesService.getScriptProperties().setProperty('RENAMED' + cls.sfx, JSON.stringify(rn));
       return { ok: true, to: to };
@@ -360,6 +404,7 @@ function admin_(cls, p) {
       var r1 = rowOf_(sh, id);
       while (r1 > 0) { sh.deleteRow(r1); r1 = rowOf_(sh, id); }
       var tb = tomb_(cls); tb[id] = now; saveTomb_(tb, cls);
+      var pm3 = pwMap_(cls); if (pm3[id]) { delete pm3[id]; savePw_(cls, pm3); }
       return { ok: true };
     }
     return { error: 'op' };

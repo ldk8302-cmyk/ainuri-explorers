@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher, notMe, subj } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher, notMe, subj, passPw } from "./helpers";
 
 test.describe("과목별 10단계 연속 플레이", () => {
   for (const s of ["h", "m", "e", "s", "a"]) {
@@ -123,6 +123,7 @@ test.describe("입장·꾸미기", () => {
     await expect(p.locator(".note", { hasText: "골라 주세요" })).toBeVisible();
     await p.locator("[data-act=gender][data-arg=f]").click();
     await p.locator("[data-act=enter]").click();
+    await passPw(p);
     await closeStamp(p);
     await subj(p, "h");
     await playStage(p, { wrong: 0 });

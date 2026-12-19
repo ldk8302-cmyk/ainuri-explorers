@@ -24,6 +24,9 @@ export async function loadAll(): Promise<LoadResult> {
     if (cls !== st.cls) { st.cls = cls; if (cls) LS.set("kk-cls", cls); else LS.del("kk-cls"); }
     // 반마다 선생님 이름(예전 Apps Script면 tea 가 없어요 → 이 기기에 정한 이름 그대로)
     if (Array.isArray(j?.tea)) { st.tea = j.tea.slice(0, 2).map((x: unknown) => String(x ?? "").slice(0, 10)); LS.set("kk-tea", JSON.stringify(st.tea)); }
+    // 🔑 그림 비밀번호를 정한 친구(예전 Apps Script면 pwv 가 없어요 → 비밀번호 없이 들어가요)
+    st.pwv = j?.pwv === 1;
+    st.pwk = Array.isArray(j?.pwk) ? j.pwk.filter((x: unknown) => typeof x === "string") : [];
     const list = (j && j.players) || {};
     const gone: Record<string, number> = (j && j.deleted) || {};
     // 선생님이 이름을 바꿨어요: 이 기기의 옛 기록은 새 이름으로 이어서 해요
@@ -130,7 +133,7 @@ export function applyGrants(p: Player, list: [number, number, number, number, st
 }
 
 /** 선생님 관리(서버): 비밀번호와 함께 GET 으로 보내요 */
-export type AdminOp = { op: "give"; id: string; pt?: number; tk?: number; bh?: number; note?: string } | { op: "ren"; id: string; n: string; to: string } | { op: "del"; id: string } | { op: "tea"; id: "*"; t0: string; t1: string };
+export type AdminOp = { op: "give"; id: string; pt?: number; tk?: number; bh?: number; note?: string } | { op: "ren"; id: string; n: string; to: string } | { op: "del"; id: string } | { op: "pwr"; id: string } | { op: "tea"; id: "*"; t0: string; t1: string };
 export async function adminCall(pin: string, a: AdminOp): Promise<{ ok?: boolean; error?: string; n?: number; wait?: boolean; tea?: string[] }> {
   if (!API_URL || !st.code) return { error: "off" };
   const q = new URLSearchParams({ k: st.code, pin, t: String(Date.now()) });
@@ -184,6 +187,20 @@ export async function checkPin(pin: string): Promise<"ok" | "bad" | "wait" | "un
     if (!("pin" in j)) return "old"; // 예전 Apps Script
     if (j.pin === true) return "ok";
     return j.wait ? "wait" : j.unset ? "unset" : "bad";
+  } catch {
+    return "neterr";
+  }
+}
+
+/** 🔑 그림 비밀번호 확인·정하기(서버) */
+export async function pwCall(id: string, kind: "pwc" | "pws", h: string): Promise<"ok" | "bad" | "none" | "wait" | "set" | "has" | "neterr"> {
+  if (!API_URL || !st.code) return "neterr";
+  try {
+    const q = new URLSearchParams({ k: st.code, id, [kind]: h, t: String(Date.now()) });
+    const r = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + q.toString(), { cache: "no-store" });
+    const j = await r.json();
+    const v = j?.pw;
+    return ["ok", "bad", "none", "wait", "set", "has"].includes(v) ? v : "neterr";
   } catch {
     return "neterr";
   }

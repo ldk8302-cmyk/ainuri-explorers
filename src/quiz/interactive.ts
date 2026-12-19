@@ -31,6 +31,7 @@ export const CNAME: Record<string, string> = {
   "ㅏ": "아", "ㅑ": "야", "ㅓ": "어", "ㅕ": "여", "ㅗ": "오", "ㅛ": "요", "ㅜ": "우", "ㅠ": "유", "ㅡ": "으", "ㅣ": "이"
 };
 export const NUM_KO = ["영", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+const NW_KO = ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
 
 type G = (d: number) => QOut;
 interface Row { f: Fmt; lo: number; hi: number; g: G; w?: number } // w: 더 자주 나오게(기본 1)
@@ -149,6 +150,11 @@ const SHAPE_NAME: Record<number, string> = { 0: "동그라미", 3: "세모", 4: 
 const dotsCard = (n: number) => `<span class="dotcard">${"●".repeat(n)}</span>`;
 const M: Row[] = [
   { f: "trace", lo: 1, hi: 2, g: () => { const n = rp(DIGS); const j = josa(NUM_KO[+n], "을/를").slice(NUM_KO[+n].length); return trace(n, `숫자 ${n}${j} 따라 써 봐요`, `숫자 ${NUM_KO[+n]}${j} 따라 써 봐요`); } },
+  // ✏️ 숫자 쓰기: 세어서 쓰기 · 듣고 쓰기 · 다음 수 쓰기 · 묶음과 낱개
+  { f: "trace", lo: 1, hi: 3, g: () => { const o = rp(OBJ), n = R(1, 9); return trace(String(n), `${josa(o[1], "을/를")} 세어 보고 몇 ${o[2]}인지 숫자로 써요`, `${josa(o[1], "을/를")} 세어 보고 숫자로 써요`, { big: countRows(o[0], n), t: "m:tcnt" }); } },
+  { f: "trace", lo: 2, hi: 4, g: (d) => { const n = R(1, d <= 2 ? 10 : 30); return trace(String(n), "잘 듣고 들은 수를 숫자로 써요", n <= 10 ? NW_KO[n - 1] : String(n), { big: "🎧", t: "m:thear" }); } },
+  { f: "trace", lo: 2, hi: 5, g: (d) => { const n = R(1, d <= 3 ? 9 : 49), a = n + 1; return trace(String(a), `${n} 다음에 오는 수를 써요`, `${n} 다음에 오는 수를 써요`, { big: `${n} → ?`, t: "m:tnext" }); } },
+  { f: "trace", lo: 3, hi: 5, g: () => { const t = R(1, 4), o = R(1, 9), n = t * 10 + o; return trace(String(n), `10개씩 묶음 ${t}개와 낱개 ${o}개는 몇일까요? 숫자로 써요`, `10개씩 묶음 ${t}개와 낱개 ${o}개는 몇일까요? 숫자로 써요`, { big: `📦×${t} + ●×${o}`, t: "m:ttens" }); } },
   {
     f: "keypad", lo: 1, hi: 3, g: (d) => {
       const o = rp(OBJ), n = R(d === 1 ? 2 : 4, d === 1 ? 7 : d === 2 ? 12 : 16);

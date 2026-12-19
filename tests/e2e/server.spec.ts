@@ -8,8 +8,8 @@ async function wire(ctx: BrowserContext, gas: any) {
   await ctx.route("https://mock.sheet.test/**", async (route) => {
     const req = route.request();
     if (req.method() === "GET") {
-      const c = new URL(req.url()).searchParams.get("k") || "";
-      return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(gas.get(c)) });
+      const u = new URL(req.url()), all: any = {}; u.searchParams.forEach((v, k) => { if (k !== "k" && k !== "t") all[k] = v; });
+      return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(gas.get(u.searchParams.get("k") || "", all)) });
     }
     gas.post(req.postData() || "");
     return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });

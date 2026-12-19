@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openTeacher, subj } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openTeacher, subj, passPw } from "./helpers";
 
 /** 주요 화면 캡처(디자인 확인용) → shots/ 폴더 */
 test.use({ deviceScaleFactor: 2 });
@@ -14,6 +14,7 @@ test("주요 화면 캡처", async ({ page: p }, info) => {
   await p.locator("[data-act=gender][data-arg=m]").click();
   await shot(p, `${w}-02-입장-선택`);
   await p.locator("[data-act=enter]").click();
+  await passPw(p);
   await closeStamp(p);
   await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 2000, xp: 860, stars: 23, pg: 6 }); k.render(); });
   await shot(p, `${w}-03-홈`, true);

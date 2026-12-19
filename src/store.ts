@@ -13,6 +13,8 @@ export const st = {
   net: "",          // 인터넷 안내
   msg: "",          // 화면 위 안내
   lastSave: 0,
+  pwv: false,       // 서버가 그림 비밀번호를 알아요(새 Apps Script)
+  pwk: [] as string[], // 그림 비밀번호를 정한 친구 id
   playing: false,
   hold: false       // 결과 화면을 보여 주는 중
 };
@@ -57,6 +59,7 @@ export function loadLocal() {
  * 한 기기를 여러 반이 같이 써도 친구 목록·순위·내 캐릭터가 섞이지 않아요.
  */
 export function useClass(code: string) {
+  st.pwv = false; st.pwk = []; // 🔑 그림 비밀번호 목록은 그 반 서버에서 새로 받아요
   const pc = LS.get("kk-pc");
   if (pc && pc !== code) {
     LS.set("kk-p@" + pc, LS.get("kk-p") || "{}");
@@ -73,7 +76,7 @@ export function useClass(code: string) {
   loadLocal();
 }
 /** 다른 반 코드로 들어가기(코드 입력 화면으로) */
-export function leaveClass() { st.code = ""; LS.del("kk-code"); }
+export function leaveClass() { st.code = ""; LS.del("kk-code"); st.pwv = false; st.pwk = []; }
 
 export function saveLocal() { LS.set("kk-p", JSON.stringify(st.P)); }
 

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph, openTeacher, subj } from "./helpers";
+import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph, openTeacher, subj, passPw } from "./helpers";
 
 const DIR = "shots/phase34";
 mkdirSync(DIR, { recursive: true });
@@ -136,6 +136,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await p.locator("#nm").fill("출석왕");
     await p.locator("[data-act=gender][data-arg=f]").click();
     await p.locator("[data-act=enter]").click();
+    await passPw(p);
     await expect(p.locator(".stampart")).toBeVisible();
     await expect(p.locator(".mbox")).toContainText("놀이 티켓을 받아요"); // 출석만으로는 티켓을 주지 않아요
     if (ti.project.name === "w390") await shot(p, "4-출석도장");

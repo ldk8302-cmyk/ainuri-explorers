@@ -71,7 +71,7 @@ test.describe("선생님 화면 잠금", () => {
       if (req.method() === "GET") {
         const u = new URL(req.url());
         const extra: any = {};
-        if (u.searchParams.has("pin")) extra.pin = u.searchParams.get("pin");
+        u.searchParams.forEach((v, k) => { if (k !== "k" && k !== "t") extra[k] = v; });
         return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(gas.get(u.searchParams.get("k") || "", extra)) });
       }
       gas.post(req.postData() || "");

@@ -360,6 +360,7 @@ const M: LRow[][] = [
   ],
   // 3단계: 한 자리 수 덧셈·뺄셈(10까지)
   [
+    { g: () => { const n = R(1, 9); return trace(String(n + 1), `${n} 다음에 오는 수를 써요`, `${n} 다음에 오는 수를 써요`, { big: `${n} → ?`, t: "trace:mnext" }); } },
     { g: () => { const b = rp(WB), rev = Math.random() < 0.5, adj = rev ? OPP[b[4]] : b[4], ans = rev ? b[2] : b[0]; return { t: rev ? "lv:mcmp-" : "lv:mcmp", big: `${b[0]} ${b[2]}`, sub: `${josa(b[1], "과/와")} ${b[3]} 중에서 더 ${adj} 것은?`, opts: sh([b[0], b[2]]), ans }; } },
     {
       g: () => {
@@ -397,6 +398,7 @@ const M: LRow[][] = [
   ],
   // 5단계: 10을 넘는 덧셈·뺄셈 · 그림 이야기 문제
   [
+    { g: () => { const n = R(12, 50); return trace(String(n - 1), `${n}보다 1 작은 수를 써요`, `${n}보다 1 작은 수를 써요`, { big: `? ← ${n}`, t: "trace:mprev" }); } },
     { g: () => { const h = R(1, 12); return { t: "lv:mclk30", big: clock(h, 30), bk: "svg", sub: "몇 시 몇 분일까요? (긴 바늘이 6을 가리키면 30분)", opts: numOpts(h, 1, 12).map((x) => x + "시 30분"), ans: h + "시 30분" }; } },
     { g: () => { const up = Math.random() < 0.5, n = up ? R(11, 49) : R(12, 50), a = up ? n + 1 : n - 1; return { t: up ? "lv:mup2" : "lv:mdn2", big: String(n), bk: "expr", sub: up ? `${n}보다 1 큰 수는 무엇일까요?` : `${n}보다 1 작은 수는 무엇일까요?`, opts: numOpts(a, 10, 50), ans: String(a) }; } },
     { g: () => { const n = R(11, 50); return trace(String(n), "잘 듣고 들은 수를 써요", `${n}`, { big: "🎧", t: "trace:mhear2" }); }, w: 2 },

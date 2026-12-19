@@ -1,4 +1,5 @@
 import { esc, N } from "../core/util";
+import { PW_PICS, hasPw } from "../game/pw";
 import { micPref, micSupported } from "../core/listen";
 import { av } from "../art/avatar";
 import { ico } from "../art/icons";
@@ -31,7 +32,8 @@ import { SET_POWER, powersOf, buyable, newGames, gamesOpenCount, pracStamps, PRA
 import { LV_INFO, type LvSubj } from "../quiz/levels";
 import { gradeOf, lvOf, masteredCount, LV_PASS, LV_STK } from "../game/levels";
 
-export const ui = { mapCh: -1, lastReg: -1, view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null };
+export type PwState = { id: string; n: string; g: "" | "m" | "f"; mode: "set" | "again" | "check"; picks: number[]; first: number[]; tries: number; msg: string; busy: boolean; late: boolean };
+export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastReg: -1, view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null };
 
 /** 선생님 NPC: 소미 선생님(민트·단발), 향경 선생님(라벤더·웨이브) */
 export const TEA_LOOK: Look[] = [
@@ -69,8 +71,26 @@ export function entryView() {
     <p class="sub">나는 어떤 친구일까요?</p>
     <div class="grid2">${gb("m", "남자 친구")}${gb("f", "여자 친구")}</div>
     <button class="pri big wide" data-act="enter">🚪 입장하기</button>
-    <p class="tiny">${serverMode() ? "☁️ 다른 기기에서도 같은 이름으로 들어오면 내 기록이 이어져요(이미 있는 친구는 성별을 안 골라도 돼요)" : "같은 이름으로 들어오면 내 기록이 이어져요"}</p>
+    <p class="tiny">${serverMode() ? "☁️ 다른 기기에서도 같은 이름 + 🔑 그림 비밀번호로 들어오면 내 기록이 이어져요(이미 있는 친구는 성별을 안 골라도 돼요)" : "같은 이름 + 🔑 그림 비밀번호로 들어오면 내 기록이 이어져요"}</p>
   </div>${serverMode() && st.code ? `<button class="ghost wide backcls" data-act="chgClass">🏫 학급 코드 다시 입력하기</button>` : ""}${installBtn("ghost wide")}`;
+}
+
+/** 🔑 그림 비밀번호 화면(처음 정하기 · 한 번 더 · 확인) */
+export function pwView(w: PwState) {
+  const lead = w.mode === "set" ? "그림 <b>3개</b>를 차례대로 골라 내 비밀번호를 정해요. 꼭 기억해요!"
+    : w.mode === "again" ? "한 번 더! <b>똑같은 그림</b>을 <b>같은 순서</b>로 골라요"
+    : "내가 정한 그림 3개를 차례대로 눌러요";
+  const slot = (i: number) => { const k = w.picks[i]; return `<span class="pwslot ${k !== undefined ? "on" : ""}">${k === undefined ? "" : w.mode === "check" ? "⭐" : PW_PICS[k]}</span>`; };
+  return `${header()}<div class="card center pwv" id="pwv" data-mode="${w.mode}">
+    <div class="pwic">🔑</div>
+    <h2>${esc(josa(w.n, "의/의"))} 그림 비밀번호</h2>
+    <p class="lead">${lead}</p>
+    <div class="pwslots">${[0, 1, 2].map(slot).join("")}</div>
+    ${w.msg ? `<p class="pwmsg">${esc(w.msg)}</p>` : ""}
+    <div class="pwgrid">${PW_PICS.map((e, i) => `<button class="pwpic" data-act="pwPick" data-arg="${i}" ${w.busy ? "disabled" : ""} aria-label="그림 ${i + 1}">${e}</button>`).join("")}</div>
+    <div class="grid2"><button class="ghost" data-act="pwUndo" ${w.picks.length && !w.busy ? "" : "disabled"}>⬅️ 하나 지우기</button>${w.late ? `<button class="ghost" data-act="pwSkip">다음에 할게요</button>` : `<button class="ghost" data-act="pwBack">🔙 다른 이름</button>`}</div>
+    <p class="tiny">다른 친구가 내 이름으로 들어오지 못하게 지켜 줘요. 이 기기에서는 다음부터 묻지 않아요.<br>잊어버리면 선생님께 말해요. 선생님이 다시 정하게 해 줄 수 있어요.</p>
+  </div>`;
 }
 
 export function tabs() {
@@ -458,12 +478,12 @@ function manageCard(L: Player[]) {
   return `<div class="card mng"><h2>👥 친구 관리 <small>${L.length}명</small></h2>
     <button class="pri wide" data-act="adm" data-arg="gift:*" ${L.length ? "" : "disabled"}>🎁 반 친구 모두에게 선물</button>
     <div class="wrap"><table class="mngt"><thead><tr><th>이름</th><th>포인트</th><th>🎟️</th><th>💡</th><th>관리</th></tr></thead>
-    <tbody>${L.map((x) => `<tr><td class="nm">${esc(x.n)}</td><td>${N(x.pt)}P</td><td>${N(x.tk)}</td><td>${N(x.bh)}</td><td class="mbtns"><button data-act="adm" data-arg="gift:${x.id}" aria-label="${esc(x.n)} 선물">🎁</button><button data-act="adm" data-arg="ren:${x.id}" aria-label="${esc(x.n)} 이름 바꾸기">✏️</button><button data-act="adm" data-arg="del:${x.id}" aria-label="${esc(x.n)} 지우기">🗑️</button></td></tr>`).join("")}</tbody></table></div>
-    <p class="tiny">${serverMode() ? "선물은 친구가 다음에 들어오면 받아요(🎁 알림). 이름을 바꾸면 기록은 그대로이고, 친구 기기도 새 이름으로 이어져요." : "이 기기에 있는 친구 기록을 바로 바꿔요."}</p></div>`;
+    <tbody>${L.map((x) => `<tr><td class="nm">${esc(x.n)}</td><td>${N(x.pt)}P</td><td>${N(x.tk)}</td><td>${N(x.bh)}</td><td class="mbtns"><button data-act="adm" data-arg="gift:${x.id}" aria-label="${esc(x.n)} 선물">🎁</button><button data-act="adm" data-arg="ren:${x.id}" aria-label="${esc(x.n)} 이름 바꾸기">✏️</button><button data-act="adm" data-arg="del:${x.id}" aria-label="${esc(x.n)} 지우기">🗑️</button>${hasPw(x.id) ? `<button data-act="adm" data-arg="pwr:${x.id}" aria-label="${esc(x.n)} 그림 비밀번호 다시 정하기">🔑</button>` : ""}</td></tr>`).join("")}</tbody></table></div>
+    <p class="tiny">${serverMode() ? "선물은 친구가 다음에 들어오면 받아요(🎁 알림). 이름을 바꾸면 기록은 그대로이고, 친구 기기도 새 이름으로 이어져요." : "이 기기에 있는 친구 기록을 바로 바꿔요."} 🔑을 누르면 그 친구의 그림 비밀번호를 지워서 다음에 들어올 때 새로 정해요.</p></div>`;
 }
 
 /** 친구 관리 창 */
-export function adminModal(step: "gift" | "ren" | "del", id: string, msg = "") {
+export function adminModal(step: "gift" | "ren" | "del" | "pwr", id: string, msg = "") {
   const all = id === "*", p = all ? null : st.P[id];
   if (!all && !p) return "";
   const nm = p ? esc(p.n) : "반 친구 모두";
@@ -488,6 +508,12 @@ export function adminModal(step: "gift" | "ren" | "del", id: string, msg = "") {
     <input id="admName" class="acctin" maxlength="8" autocomplete="off" placeholder="새 이름(한글·영문·숫자 8자)" value="${nm}">
     ${err}
     <button class="pri wide" data-act="admGo" data-arg="ren:${id}">이름 바꾸기</button>
+    <button class="ghost wide" data-act="admX">닫기</button></div>`;
+  if (step === "pwr") return `<div class="mbox adm">
+    <h2>🔑 ${nm} 그림 비밀번호</h2>
+    <p class="tiny">그림 비밀번호를 지우면 ${nm} 친구가 다음에 들어올 때 <b>새 그림 3개</b>를 정해요. 기록은 그대로예요.</p>
+    ${err}
+    <button class="pri wide" data-act="admGo" data-arg="pwr:${id}">그림 비밀번호 지우기</button>
     <button class="ghost wide" data-act="admX">닫기</button></div>`;
   return `<div class="mbox adm">
     <h2>🗑️ ${nm} 지우기</h2>
@@ -680,6 +706,7 @@ export function newsModal(prev = "") {
     ["✏️", "따라 쓰기가 더 정확해졌어요: 글자를 <b>끝까지 다 써야</b> 정답! 글자 모양·쓰는 순서도 바르게 고쳤어요"],
     ["📝", "쓰기 문제가 많아졌어요: 그림 이름 쓰기 · 듣고 쓰기 · 빈칸 글자 · 숫자 22 · 영어 cat · Aa"],
     ["🎤", "<b>말하기 문제</b>가 생겼어요! 🎤 버튼을 누르고 또박또박 말해요 (⚙️ 설정에서 끌 수 있어요)"],
+    ["🔑", "<b>그림 비밀번호</b>가 생겼어요! 그림 3개를 골라 두면 다른 친구가 내 이름으로 들어올 수 없어요(이 기기는 다음부터 안 물어봐요)"],
     ["📘", "학습지처럼 차근차근! 받침 붙이기 · 쌍자음 · 첫째·둘째 · 모양 · 시계 · 규칙 찾기 · 영어 라임 문제가 생기고, 헷갈리는 보기를 정리했어요"],
     ["🏠", "첫 화면 순서: 캐릭터 → 출석 도장 → 놀이 상자·스티커 → 탐험 지도 → 연습장 → 선생님 미션"]
   ];

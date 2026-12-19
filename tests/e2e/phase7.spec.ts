@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openParent, subj } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openParent, subj, passPw } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -14,8 +14,8 @@ async function wire(ctx: BrowserContext, gas: any, old = false) {
   await ctx.route("https://mock.sheet.test/**", async (route) => {
     const req = route.request();
     if (req.method() === "GET") {
-      const c = new URL(req.url()).searchParams.get("k") || "";
-      const j = gas.get(c);
+      const u = new URL(req.url()), all: any = {}; u.searchParams.forEach((v, k) => { if (k !== "k" && k !== "t") all[k] = v; });
+      const j = gas.get(u.searchParams.get("k") || "", all);
       if (old) delete j.deleted;
       return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(j) });
     }
@@ -38,6 +38,7 @@ async function device(browser: any, gas: any, old = false) {
 async function enterName(p: Page, name: string) {
   await p.locator("#nm").fill(name);
   await p.locator("[data-act=enter]").click();
+  await passPw(p);
   await expect(p.locator(".hero")).toBeVisible();
   await closeStamp(p);
 }
@@ -74,6 +75,7 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
     await expect(C.p.locator(".note").first()).toContainText("골라 주세요");
     await C.p.locator("[data-act=gender][data-arg=f]").click();
     await C.p.locator("[data-act=enter]").click();
+    await passPw(C.p);
     await expect(C.p.locator(".hero")).toBeVisible();
     await closeStamp(C.p);
 
@@ -150,6 +152,7 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
       localStorage.setItem("kk-me", ID); localStorage.setItem("kk-nm", "지아"); localStorage.setItem("kk-g", "f"); localStorage.setItem("kk-code", "우리반");
     }, ID);
     await A.reload();
+    await passPw(A);
     await closeStamp(A);
     await expect(A.locator(".hero")).toBeVisible();
     // A의 기록이 서버로 올라가 빈 기록을 대신해요
@@ -166,6 +169,7 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
     await D.p.locator("#nm").fill("지아");
     await D.p.locator("[data-act=gender][data-arg=m]").click();
     await D.p.locator("[data-act=enter]").click();
+    await passPw(D.p);
     await expect(D.p.locator(".hero")).toBeVisible();
     await closeStamp(D.p);
     expect(await myXp(D.p)).toBe(520);

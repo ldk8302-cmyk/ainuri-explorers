@@ -16,13 +16,14 @@ import { genLevel, type LvSubj } from "./quiz/levels";
 import { nextReg, regOpen, steps } from "./game/map";
 import { buildReport, reportText } from "./game/report";
 import { st, get, loadLocal, LS, players, isBaseClass, saveLocal, serverMode, useClass, leaveClass } from "./store";
-import { adminCall, checkPin, deleteRemote, loadAll, loadOrphans, saveMe, saveOrphans, type AdminOp } from "./api";
+import { adminCall, checkPin, deleteRemote, loadAll, loadOrphans, pwCall, saveMe, saveOrphans, type AdminOp } from "./api";
+import { hasPw, pwActive, pwHash, setLocalPw, trust, trusted, untrust, localPw, PW_LEN } from "./game/pw";
 import { blank, rollDay } from "./game/player";
 import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, acctModal, tlockView, shareText, type AcctStep } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, type AcctStep } from "./ui/views";
 import { clearDevice, nameOk, resetScores } from "./game/account";
 import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, teacherPin, titleTap } from "./game/teacherLock";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
@@ -62,11 +63,18 @@ function render() {
       const back = meOk ? "" : `<p class="center"><button class="ghost" data-act="tcancel">← 처음 화면으로</button></p>`;
       html = header(meOk) + (meOk ? tabs() : "") + `<main class="view v-${ui.view}">${ui.view === "tlock" ? tlockView(tlockMsg) : adminView() + back}</main>`;
     }
+    else if (ui.view === "pw" && ui.pw) html = pwView(ui.pw);
     else if (!meOk) html = entryView();
     else {
       rollDay(get(st.me!));
       setClassFriends(players().map((p) => p.n), isBaseClass());
       const me = get(st.me!);
+      // 🔑 그림 비밀번호를 아직 안 정한 친구(예전에 들어온 친구)는 첫 화면에서 정하게 해요
+      if (ui.view === "home" && pwActive() && !hasPw(me.id) && !ui.pwSkip) {
+        ui.pw = { id: me.id, n: me.n, g: me.g, mode: "set", picks: [], first: [], tries: 0, msg: "", busy: false, late: true };
+        ui.view = "pw";
+        return render();
+      }
       if (ui.view === "home") {
         const sp = stampToday(me);
         if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
@@ -113,7 +121,7 @@ async function tryPin() {
 }
 
 /** 선생님: 친구 관리 창 */
-function showAdm(step: "gift" | "ren" | "del", id: string, msg = "") {
+function showAdm(step: "gift" | "ren" | "del" | "pwr", id: string, msg = "") {
   document.getElementById("admm")?.remove();
   const html = adminModal(step, id, msg);
   if (!html) return;
@@ -123,7 +131,7 @@ function showAdm(step: "gift" | "ren" | "del", id: string, msg = "") {
   document.body.appendChild(m);
 }
 const numIn = (id: string, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(Number((document.getElementById(id) as HTMLInputElement | null)?.value || 0)) || 0));
-async function admGo(step: "gift" | "ren" | "del", id: string) {
+async function admGo(step: "gift" | "ren" | "del" | "pwr", id: string) {
   if (!teacherOpen()) return;
   const box = document.querySelector("#admm .mbox");
   let op: AdminOp, done = "";
@@ -143,6 +151,11 @@ async function admGo(step: "gift" | "ren" | "del", id: string) {
     if (to !== id && st.P[to]?.n) return showAdm(step, id, `‘${st.P[to].n}’ 친구가 이미 있어요. 다른 이름을 써 주세요.`);
     op = { op: "ren", id, n, to };
     done = `✏️ ‘${p.n}’ → ‘${n}’ 이름을 바꿨어요.`;
+  } else if (step === "pwr") {
+    const p = st.P[id];
+    if (!p) return;
+    op = { op: "pwr", id };
+    done = `🔑 ‘${p.n}’ 친구의 그림 비밀번호를 지웠어요. 다음에 들어올 때 새로 정해요.`;
   } else {
     const p = st.P[id];
     if (!p || !nameOk((document.getElementById("acctName") as HTMLInputElement | null)?.value ?? "", p.n)) return;
@@ -197,15 +210,19 @@ function adminLocal(op: AdminOp) {
     for (const id of ids) { const p = st.P[id]; if (!p) continue; p.pt = Math.max(0, N(p.pt) + N(op.pt)); p.tk = Math.max(0, Math.min(99, N(p.tk) + N(op.tk))); p.bh = Math.max(0, Math.min(20, N(p.bh) + N(op.bh))); p.ts = Date.now(); }
     return;
   }
+  if (op.op === "pwr") { setLocalPw(op.id, null); untrust(op.id); return; }
   const p = st.P[op.id];
   if (!p) return;
   if (op.op === "ren") {
+    const pw = localPw()[op.id];
+    if (pw) { setLocalPw(op.id, null); setLocalPw(op.to, pw); }
     delete st.P[op.id];
     st.P[op.to] = Object.assign(p, { id: op.to, n: op.n, ts: Date.now() });
     if (st.me === op.id) { st.me = op.to; LS.set("kk-me", op.to); LS.set("kk-nm", op.n); }
     return;
   }
   delete st.P[op.id];
+  setLocalPw(op.id, null); untrust(op.id);
   if (st.me === op.id) { st.me = null; LS.del("kk-me"); LS.del("kk-nm"); LS.del("kk-g"); }
 }
 
@@ -390,13 +407,63 @@ async function enter() {
   const had = !!st.P[id]?.n;
   // 이미 있는 친구는 성별을 다시 고르지 않아도 돼요
   if (!had && !ui.lg) { st.msg = "남자 친구인지 여자 친구인지 골라 주세요! 👆"; return render(); }
+  // 🔑 그림 비밀번호: 이 기기에서 맞힌 적이 없으면 먼저 확인해요(처음이면 정해요)
+  if (pwActive() && !(hasPw(id) && trusted(id))) {
+    ui.pw = { id, n: st.P[id]?.n || n, g: ui.lg, mode: hasPw(id) ? "check" : "set", picks: [], first: [], tries: 0, msg: "", busy: false, late: false };
+    ui.view = "pw"; st.msg = "";
+    return render();
+  }
+  await finishEnter(id, n, ui.lg);
+}
+async function finishEnter(id: string, n: string, g: "" | "m" | "f") {
+  const had = !!st.P[id]?.n;
   st.me = id;
   const p = get(id);
-  if (!p.n) { Object.assign(p, blank(id), { n, g: ui.lg, ts: Date.now() }); await saveMe(id); }
+  if (!p.n) { Object.assign(p, blank(id), { n, g: g || "m", ts: Date.now() }); await saveMe(id); }
   LS.set("kk-me", id); LS.set("kk-nm", p.n); LS.set("kk-g", p.g); LS.set("kk-mec", st.code || "");
   st.msg = had && (N(p.done) > 0 || N(p.xp) > 0) ? `${serverMode() ? "☁️" : "📱"} ${josa(p.n, "의/의")} 기록을 이어서 해요! (별 ${N(p.stars)} · ${N(p.pt)}P)` : "";
   ui.view = "home"; ui.ln = ""; ui.lg = "";
   saveLocal();
+  render();
+}
+
+/** 🔑 그림 비밀번호: 그림 하나 고르기 */
+async function pwPick(i: number) {
+  const w = ui.pw;
+  if (!w || w.busy || !(i >= 0 && i < 12) || w.picks.length >= PW_LEN) return;
+  w.picks.push(i); w.msg = "";
+  sfx("pop");
+  if (w.picks.length < PW_LEN) return render();
+  const picks = w.picks;
+  if (w.mode === "set") { w.first = picks; w.picks = []; w.mode = "again"; return render(); }
+  const done = async () => {
+    trust(w.id); ui.pw = null;
+    if (w.late) { ui.view = "home"; st.msg = "🔑 그림 비밀번호를 정했어요! 꼭 기억해요"; return render(); }
+    ui.view = "home";
+    await finishEnter(w.id, w.n, w.g);
+  };
+  w.busy = true; render();
+  if (w.mode === "again") {
+    if (w.first.join() !== picks.join()) { Object.assign(w, { mode: "set", first: [], picks: [], busy: false, msg: "앗, 처음과 달라요. 처음부터 다시 정해요!" }); return render(); }
+    const h = pwHash(w.id, picks);
+    if (serverMode()) {
+      const r = await pwCall(w.id, "pws", h);
+      if (r === "has") { if (!st.pwk.includes(w.id)) st.pwk.push(w.id); Object.assign(w, { mode: "check", first: [], picks: [], busy: false, msg: "이 이름은 벌써 그림 비밀번호가 있어요. 정한 그림을 눌러요." }); return render(); }
+      if (r !== "set") { Object.assign(w, { picks: [], busy: false, msg: "인터넷 연결을 확인하고 다시 골라 주세요." }); return render(); }
+      if (!st.pwk.includes(w.id)) st.pwk.push(w.id);
+    } else setLocalPw(w.id, h);
+    sfx("fanfare");
+    return done();
+  }
+  // 확인
+  const h = pwHash(w.id, picks);
+  const r = serverMode() ? await pwCall(w.id, "pwc", h) : localPw()[w.id] === h ? "ok" : localPw()[w.id] ? "bad" : "none";
+  if (r === "ok") { sfx("coin"); return done(); }
+  if (r === "none") { st.pwk = st.pwk.filter((x) => x !== w.id); Object.assign(w, { mode: "set", first: [], picks: [], busy: false, msg: "선생님이 그림 비밀번호를 지웠어요. 새로 정해요!" }); return render(); }
+  w.picks = []; w.busy = false;
+  if (r === "bad") { w.tries++; w.msg = w.tries >= 3 ? "그림이 달라요. 기억이 안 나면 선생님께 말해요!" : "그림이 달라요. 다시 해 볼까요?"; sfx("no"); }
+  else if (r === "wait") w.msg = "여러 번 틀렸어요. 5분 뒤에 다시 해 주세요. 기억이 안 나면 선생님께 말해요!";
+  else w.msg = "인터넷 연결을 확인하고 다시 눌러 주세요.";
   render();
 }
 
@@ -443,18 +510,22 @@ const ACT: Record<string, (arg: string) => void> = {
   song: (k) => { setSong(k); refreshAcct(); },
   shareApp: () => { shareApp().catch(() => { /* */ }); },
   shCode: () => { const el = document.getElementById("shTxt"); if (el) el.textContent = shareText(!!(document.getElementById("shCode") as HTMLInputElement | null)?.checked); },
-  adm: (a) => { const [s, id] = a.split(":"); if (teacherOpen() && (s === "gift" || s === "ren" || s === "del")) showAdm(s, id); },
+  adm: (a) => { const [s, id] = a.split(":"); if (teacherOpen() && (s === "gift" || s === "ren" || s === "del" || s === "pwr")) showAdm(s, id); },
   admQ: (a) => {
     const [k, v] = a.split(":"), el = document.getElementById(k === "pt" ? "admPt" : k === "tk" ? "admTk" : "admBh") as HTMLInputElement | null;
     if (el) el.value = String(N(el.value) + N(v));
   },
-  admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
+  admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del" | "pwr", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
   chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; render(); },
   acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
-  notMe: () => { document.getElementById("acctm")?.remove(); acctNow = null; st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
+  pwPick: (a) => { pwPick(Number(a)).catch((e) => { if (ui.pw) { ui.pw.busy = false; ui.pw.picks = []; ui.pw.msg = "문제가 생겼어요: " + errText(e); } render(); }); },
+  pwUndo: () => { if (ui.pw && !ui.pw.busy) { ui.pw.picks.pop(); render(); } },
+  pwBack: () => { ui.pw = null; ui.view = "home"; render(); },
+  pwSkip: () => { ui.pw = null; ui.pwSkip = true; ui.view = "home"; render(); },
+  notMe: () => { if (st.me) untrust(st.me); document.getElementById("acctm")?.remove(); acctNow = null; st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
   titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },

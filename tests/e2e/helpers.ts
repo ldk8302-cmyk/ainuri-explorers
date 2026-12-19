@@ -7,8 +7,18 @@ export async function enter(p: Page, name: string, g: "m" | "f" = "m") {
   await p.locator("#nm").fill(name);
   await p.locator(`[data-act=gender][data-arg=${g}]`).click();
   await p.locator("[data-act=enter]").click();
+  await passPw(p);
   await expect(p.locator(".hero")).toBeVisible();
   await closeStamp(p);
+}
+/** 🔑 그림 비밀번호 화면이 나오면 테스트용 그림(🐶🐱🐰)으로 정하거나 확인해요 */
+export const PW_TEST = [0, 1, 2];
+export async function passPw(p: Page, picks = PW_TEST) {
+  await expect(p.locator(".hero, #pwv").first()).toBeVisible();
+  for (let k = 0; k < 2 && (await p.locator("#pwv").count()); k++) {
+    for (const i of picks) await p.locator(`#pwv [data-act=pwPick][data-arg="${i}"]`).click();
+    await expect(p.locator(".hero, #pwv[data-mode=again]").first()).toBeVisible();
+  }
 }
 /** 하루 첫 입장 때 나오는 출석 도장 창 닫기 */
 export async function closeStamp(p: Page) {
