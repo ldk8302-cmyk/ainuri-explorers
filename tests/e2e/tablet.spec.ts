@@ -46,7 +46,7 @@ test.describe("태블릿: 세로·가로 모두 가운데 고정", () => {
       await p.screenshot({ path: `${DIR}/${name}-문제.png` });
       await p.goto(LOCAL);
       await closeStamp(p);
-      await p.locator("[data-act=tab][data-arg=shop]").click();
+      await p.locator(".tabs [data-arg=shop]").click();
       await steady(p);
       await ctx.close();
     });

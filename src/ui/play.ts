@@ -1,5 +1,9 @@
 import { PT_RATE } from "../config";
 import { errText, fault, rp, N } from "../core/util";
+import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
+import { playLeft } from "../game/extras";
+import { BOX_NEED } from "../game/unlock";
+import type { Player } from "../game/player";
 import { say, hush } from "../core/speech";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
@@ -379,6 +383,8 @@ function endStage() {
   }
   result = r;
   try { addReview(st.me!, S.wrongs); } catch { /* */ }
+  let nd: Nudge | null = null;
+  try { if (S.map) nd = nudgeAfterMap(p, N(p.tk) > 0 || playLeft(p.id) > 0); } catch { /* */ }
   const er = S.er;
   const rt = S.sub === "x" ? Math.floor(Math.random() * 2) : teacherFor(S.sub as Subj);
   const rtalk = resultTalk(rt, r.sc, S.hu);
@@ -392,6 +398,7 @@ function endStage() {
     <div class="score ${r.sc === 100 ? "red" : ""}" id="sc">0<small>점</small></div>
     <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < r.stars ? "on" : "off"}" style="animation-delay:${(0.5 + i * 0.4).toFixed(2)}s">${starSvg(i < r.stars)}</span>`).join("")}</div>
     <div class="pts">${ico("coin", 30)} +${r.pt ?? r.got}P 획득!</div><div class="xpg">${ico("xp", 20)} 경험치 +${r.got} XP</div>
+    ${r.prac ? `<p class="pracnote">✏️ 연습장 보상이에요 (포인트·경험치 절반)<br><small>⭐ 큰 보상과 티켓은 탐험 모험에서 받아요!</small></p>` : ""}
     <p class="msg">${r.msg}</p>
     <div class="tres t${rt}"><span class="tav">${teaAv(rt, 56)}</span><div class="tbub"><span class="tmsg">${rtalk}</span></div></div>
     ${r.lines.length ? `<div class="bonus">${r.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}
@@ -400,6 +407,8 @@ function endStage() {
     ${r.ev && r.ev.length && !r.noTk ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>${r.tk ? "미니게임 티켓 🎟️ +1" : "이벤트 티켓은 하루 1장이에요. 오늘은 이미 받았어요!"}${r.box ? `<div class="boxopen"><span class="gbox">🎁</span> 깜짝 상자: <b>${r.box}</b></div>` : ""}</div>${r.tk ? '<button class="pri big wide evgo" data-act="games">🎮 미니게임 하러 가기</button>' : ""}` : ""}
     ${r.mapPass === false && (r.ri ?? -1) >= 0 ? `<button class="pri big wide retry" data-act="regGo" data-arg="${r.ri}">🔁 다시 도전하기 <small>(${r.need}점 넘기)</small></button>` : ""}
     ${r.levelUp ? `<button class="wide cert" data-act="cert">📜 탐험가 인증서 받기</button>` : ""}
+    ${nd ? `<div class="nudge t${rt}"><span class="tav">${teaAv(rt, 50)}</span><p>${nd.text}</p></div>${nd.k === "g" && r.tk ? "" : `<button class="tgo ${nd.k === "g" ? "tg" : "ts"} wide nudgo" data-act="${nd.k === "g" ? "games" : "tab"}" ${nd.k === "s" ? 'data-arg="shop"' : ""}>${nd.btn}</button>`}` : goRow(p, !!r.tk)}
+    ${r.prac ? `<button class="wide advgo" data-act="adventure">🗺️ 탐험 모험 하러 가기</button>` : ""}
     <button class="${r.tk || r.mapPass === false ? "" : "pri big "}wide" data-act="home">🏠 놀이터로 돌아가기</button>
   </div>`);
   try { window.scrollTo(0, 0); } catch { /* */ }
@@ -413,6 +422,15 @@ function endStage() {
     if (n >= r.sc || !e) clearInterval(iv);
   }, 28);
   say(r.sc === 100 ? "축하해요! 백 점이에요!" : r.win ? `축하해요! ${r.sc}점이에요!` : `${r.sc}점이에요. 끝까지 해내서 멋져요!`);
+}
+
+/** 결과 화면: 모은 것을 쓰러 가는 버튼(꾸미기·놀이 상자) */
+function goRow(p: Player, evgo: boolean) {
+  const nb = buyable(p), boxOn = N(p.pg) >= BOX_NEED;
+  const b: string[] = [];
+  if (nb) b.push(`<button class="tgo ts" data-act="tab" data-arg="shop">👗 꾸미기<small>${nb}개 살 수 있어요!</small></button>`);
+  if (boxOn && !evgo && (N(p.tk) > 0 || newGames(p) > 0)) b.push(`<button class="tgo tg" data-act="games">🎮 놀이 상자<small>${newGames(p) ? `새 놀이 ${newGames(p)}개!` : `🎟️ 티켓 ${N(p.tk)}장`}</small></button>`);
+  return b.length ? `<div class="goRow">${b.join("")}</div>` : "";
 }
 
 function starSvg(on: boolean) {

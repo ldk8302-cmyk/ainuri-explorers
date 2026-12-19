@@ -47,8 +47,8 @@ test("여러 반: 코드마다 시트·순위가 따로, 한 기기에서 반을
   expect(await fr()).toContain("서윤");
   expect(await fr()).not.toContain("지아");
   // 해님반 선생님 이름(정하지 않은 칸은 부담임 선생님) · 파랑새반 선생님은 안 나와요
-  await expect(p.locator(".mapcard ~ .card").nth(1)).toContainText("민지 선생님");
-  await expect(p.locator(".mapcard ~ .card").nth(1)).toContainText("부담임 선생님");
+  await expect(p.locator(".card:has(.npc)")).toContainText("민지 선생님");
+  await expect(p.locator(".card:has(.npc)")).toContainText("부담임 선생님");
   await expect(p.locator("main")).not.toContainText("소미 선생님");
   await p.locator("[data-act=start][data-arg=h]").click();
   await playStage(p, { wrong: 0 });

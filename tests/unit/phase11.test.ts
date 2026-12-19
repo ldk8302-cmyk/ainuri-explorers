@@ -187,8 +187,8 @@ describe("11단계: 찍기 경고 · 보너스 놀이", () => {
   });
   test("단계 결과: 90점 이상 연속 두 번이면 결과에 놀이 기회 +1", () => {
     const p = quiet("pq");
-    let S = startStage(p, "m", false); S.pts = 95; finishStage(S, p);
-    S = startStage(p, "m", false); S.pts = 100; const r = finishStage(S, p);
+    let S = startStage(p, "x", true, undefined, 0); S.pts = 95; finishStage(S, p);
+    S = startStage(p, "x", true, undefined, 0); S.pts = 100; const r = finishStage(S, p);
     expect(r.play).toBe(true); expect(r.lines.join(" ")).toMatch(/놀이 기회 \+1/);
   });
 });

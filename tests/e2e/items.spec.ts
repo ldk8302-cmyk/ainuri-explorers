@@ -25,7 +25,7 @@ test.describe("2단계: 일러스트·아이템", () => {
     await p.goto(LOCAL);
     await enter(p, "왕관친구", "f");
     await rich(p);
-    await p.locator("[data-act=tab][data-arg=shop]").click();
+    await p.locator(".tabs [data-arg=shop]").click();
     await p.locator("[data-act=cat][data-arg='4']").click();
     await p.locator("[data-act=preview][data-arg=a_crown]").click();
     await p.locator("[data-act=buy]").click();
@@ -47,7 +47,7 @@ test.describe("2단계: 일러스트·아이템", () => {
     await p.goto(LOCAL);
     await enter(p, "세트친구", "m");
     await rich(p);
-    await p.locator("[data-act=tab][data-arg=shop]").click();
+    await p.locator(".tabs [data-arg=shop]").click();
     await p.locator("[data-act=cat][data-arg='7']").click();
     await p.locator("[data-act=preview][data-arg=e_puppy]").click();
     await expect(p.locator(".shopstage .petwrap svg.pet")).toBeVisible();

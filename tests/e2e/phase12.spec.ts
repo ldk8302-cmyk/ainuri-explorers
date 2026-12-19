@@ -58,7 +58,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await p.goto(LOCAL);
     await enter(p, "상자야");
     await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { th: 1, tm: 1 }); });
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await p.locator("[data-act=adventure]").click(); // 깜짝 상자는 본게임(탐험 모험)에서만
     await playStage(p, { wrong: 0 });
     await expect(p.locator(".evbox .boxopen")).toBeVisible();
     await expect(p.locator(".evbox .boxopen")).toContainText("깜짝 상자");

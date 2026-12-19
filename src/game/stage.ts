@@ -11,6 +11,7 @@ import { rollDay, type Player } from "./player";
 import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, masterSticker, surpriseBox, takeStkNews } from "./extras";
 import { STK_BY } from "../data/stickers";
 import { missionReward, todayMission, type MissionCtx } from "./missions";
+import { PRAC_RATE, pracStamp } from "./hub";
 
 /** 학습지형 문제 진행 상태 */
 export interface IxState {
@@ -143,7 +144,7 @@ export function recordDone(S: Stage, p: Player, first: boolean) {
 /** 맞히면 10점, 틀릴 때마다 −3점 */
 export const gainFor = (w: number) => Math.max(0, 10 - 3 * w);
 
-export interface Result { sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[]; tk?: boolean; pt?: number; noTk?: boolean; need?: number; re?: boolean; play?: boolean; ri?: number; box?: string }
+export interface Result { sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[]; tk?: boolean; pt?: number; noTk?: boolean; need?: number; re?: boolean; play?: boolean; ri?: number; box?: string; prac?: boolean }
 
 export function finishStage(S: Stage, p: Player): Result {
   rollDay(p);
@@ -208,19 +209,23 @@ export function finishStage(S: Stage, p: Player): Result {
     ks.forEach((k) => { if (N(p[k]) < 5) { p[k] = N(p[k]) + 1; levelUp = true; } });
     if (levelUp) lines.push("⬆️ 레벨이 올랐어요!");
   }
-  // 도전 섬은 1.5배, 다시 하기는 절반
-  const mul = (S.hard ? 1.5 : 1) * (S.re ? 0.5 : 1);
+  // 도전 섬은 1.5배, 다시 하기는 절반, 연습장(과목별·주제별)도 절반 — 큰 보상은 본게임(탐험 지도)에서
+  const prac = !S.map;
+  const mul = (S.hard ? 1.5 : 1) * (S.re ? 0.5 : 1) * (prac ? PRAC_RATE : 1);
   const got = Math.round((sc + bonus) * mul);
   // 포인트는 점수의 일부만(아이템을 너무 빨리 사지 않도록) + 보너스
   const ptGot = Math.round((Math.round(sc * PT_RATE) + bonus) * mul);
   p.xp += got; p.pt += ptGot; p.wx += got; p.ts = Date.now();
-  // 이벤트: 100점 · 레벨 업 · 지역 클리어 → 미니게임 티켓(하루 1장까지)
+  // 이벤트(본게임에서만): 100점 · 레벨 업 · 지역 클리어 → 미니게임 티켓(하루 1장까지)·깜짝 상자
   const ev: string[] = [];
-  if (sc === 100) ev.push("💯 100점");
-  if (levelUp) { ev.push("⬆️ 레벨 업"); giveSticker(p, "xl"); }
-  if (S.map && mapPass && S.boss && !S.re) ev.push("🗺️ 지역 클리어");
-  // 높은 점수 연속(90점 이상 2번 연속) → 놀이 기회 +1
-  if (highStreak(p.id, sc) && !noTk) { addBonusPlay(p.id); play = true; lines.push("⚡ 90점 이상 2번 연속! 놀이 기회 +1"); }
+  if (levelUp) giveSticker(p, "xl");
+  if (!prac) {
+    if (sc === 100) ev.push("💯 100점");
+    if (levelUp) ev.push("⬆️ 레벨 업");
+    if (mapPass && S.boss && !S.re) ev.push("🗺️ 지역 클리어");
+  }
+  // 높은 점수 연속(본게임 90점 이상 2번 연속) → 놀이 기회 +1
+  if (!prac && highStreak(p.id, sc) && !noTk) { addBonusPlay(p.id); play = true; lines.push("⚡ 90점 이상 2번 연속! 놀이 기회 +1"); }
   let tkGot = false, box: string | undefined;
   if (noTk) {
     lines.push(`🚫 문제를 풀지 않고 찍은 것 같아요(${S.gs}번). 이번 단계는 놀이 티켓을 받을 수 없어요`);
@@ -229,12 +234,13 @@ export function finishStage(S: Stage, p: Player): Result {
     tkGot = ev.length > 0 && eventTicket(p);
     if (ev.length) box = surpriseBox(p) ?? undefined;
     const ms = masterSticker(p, S.grp, sc); if (ms) lines.push(ms);
+    if (prac) lines.push(...pracStamp(p, sc));
     for (const t of tickets) { addTicket(p); lines.push(`🎟️ ${t} +1`); }
     lines.push(...goalStep(p));
   }
   lines.push(...takeStkNews());
   const msg = sc === 100 ? "우와! 100점이야! 너는 최고의 탐험가야!" : sc >= 90 ? "정말 대단해! 거의 다 맞혔어!" : sc >= 70 ? "아주 잘했어! 멋진 탐험가야!" : sc >= 50 ? "잘했어! 조금만 더 하면 별이 더 생겨!" : "끝까지 해낸 네가 정말 멋져! 우리 같이 또 해 보자!";
-  return { sc, stars, bonus, got, lines, win: sc >= 70, levelUp, mapPass, msg, ev, tk: tkGot, pt: ptGot, noTk, need: S.need, re: S.re, play, ri: S.ri, box };
+  return { sc, stars, bonus, got, lines, win: sc >= 70, levelUp, mapPass, msg, ev, tk: tkGot, pt: ptGot, noTk, need: S.need, re: S.re, play, ri: S.ri, box, prac };
 }
 
 export const STAGE_SIZE = STAGE_LEN;

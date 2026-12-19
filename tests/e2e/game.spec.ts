@@ -140,7 +140,7 @@ test.describe("입장·꾸미기", () => {
     await p.goto(LOCAL);
     await enter(p, "멋쟁이", "f");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 5000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
-    await p.locator("[data-act=tab][data-arg=shop]").click();
+    await p.locator(".tabs [data-arg=shop]").click();
     const cats = await p.locator("[data-act=cat]").count();
     expect(cats).toBe(10); // 9가지 분류(얼굴·메이크업 포함) + 세트
     for (let c = 0; c < cats; c++) {

@@ -127,7 +127,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
   test("잠금: 놀이 상자·놀이·꾸미기는 탐험 지도를 깨야 열려요 + 새 놀이 3가지", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "잠금왕");
-    await p.locator(".tbtns [data-act=games]").click();
+    await p.locator(".treasure [data-act=games]").click();
     await expect(p.locator(".gmenu h2")).toContainText("잠겨");
     if (ti.project.name === "w390") await shot(p, "11-놀이상자-잠김");
     await setMe(p, { pg: 4, tk: 3, pt: 200 });
@@ -139,7 +139,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await expect(p.locator(".note", { hasText: "통과하면 열려요" })).toBeVisible();
     if (ti.project.name === "w390") await shot(p, "12-놀이상자-일부열림");
     // 꾸미기: 비싼 아이템은 잠겨 있어요
-    await p.locator("[data-act=tab][data-arg=shop]").click();
+    await p.locator(".tabs [data-arg=shop]").click();
     for (let c = 0; c < 8 && !(await p.locator(".item.lockd").count()); c++) { const b = p.locator(`[data-act=cat][data-arg="${c}"]`); if (await b.count()) await b.click(); }
     await expect(p.locator(".item.lockd").first()).toBeVisible();
     await p.locator(".item.lockd").first().click();
@@ -150,7 +150,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     for (const g of ["num", "simon", "shadow"]) {
       await p.evaluate(() => { const k = (window as any).__kk; localStorage.removeItem("kk-play-" + k.st.me); }); // 놀이 기회 다시 채우기
       await p.locator("[data-act=tab][data-arg=home]").click();
-      await p.locator(".tbtns [data-act=games]").click();
+      await p.locator(".treasure [data-act=games]").click();
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
       await expect(p.locator(`.g-${g}`)).toBeVisible();
       if (g === "num") {

@@ -85,7 +85,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await enter(p, "포인트왕");
     for (let k = 0; k < 2; k++) {
       const before = await me(p);
-      await p.locator("[data-act=start][data-arg=e]").click();
+      await p.locator("[data-act=adventure]").click(); // 본게임(연습장은 절반)
       await playStage(p, {});
       const r = await p.evaluate(() => (window as any).__kk.play.lastResult());
       const after = await me(p);

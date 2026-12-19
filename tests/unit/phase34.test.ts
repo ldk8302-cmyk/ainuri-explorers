@@ -224,16 +224,16 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
   });
   test("이벤트: 100점·레벨 업이면 미니게임 티켓(하루 1장), 90점은 티켓 없음", () => {
     const p = blank("p6");
-    const S = startStage(p, "h", false);
+    const S = startStage(p, "x", true, undefined, 0); // 이벤트는 본게임(탐험 지도)에서만
     S.pts = 100;
     const r = finishStage(S, p);
     expect(r.ev).toContain("💯 100점"); expect(r.ev).toContain("⬆️ 레벨 업");
     expect(p.tk).toBe(1); expect(p.stk).toContain("xl");
-    const S2 = startStage(p, "h", false); S2.pts = 60;
+    const S2 = startStage(p, "x", true, undefined, 0); S2.pts = 60;
     expect(finishStage(S2, p).ev).toEqual([]);
-    const S3 = startStage(p, "m", false); S3.pts = 90;
+    const S3 = startStage(p, "x", true, undefined, 0); S3.pts = 90;
     expect(finishStage(S3, p).ev).not.toContain("⭐ 90점 이상"); // 90점은 칭찬만, 티켓 이벤트는 아니에요
-    const S4 = startStage(p, "m", false); S4.pts = 100;
+    const S4 = startStage(p, "x", true, undefined, 0); S4.pts = 100;
     const r4 = finishStage(S4, p);
     expect(r4.ev).toContain("💯 100점"); expect(r4.tk).toBe(false); // 오늘 이벤트 티켓은 이미 받았어요
     expect(p.tk).toBe(3); // 이벤트 1 + 2단계 응원 1 + 오늘의 목표 1 (3단계째)

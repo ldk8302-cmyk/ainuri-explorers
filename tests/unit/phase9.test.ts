@@ -63,7 +63,7 @@ describe("탐험 지도 확장: 6개 섬 · 36개 지역 · 144단계", () => {
 describe("포인트는 천천히", () => {
   test("100점이면 경험치는 100, 포인트는 그 60%", () => {
     const p = blank("pp", "포인트"); p.th = 1; p.tm = 1; p.tj = 1; p.day = today();
-    const S = startStage(p, "e", false); S.pts = 100;
+    const S = startStage(p, "x", true, undefined, 0); S.pts = 100; // 본게임(탐험 지도)
     const r = finishStage(S, p);
     expect(PT_RATE).toBe(0.6);
     expect(r.got).toBe(100 + r.bonus);

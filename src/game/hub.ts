@@ -1,0 +1,81 @@
+/** 본게임(탐험 지도) · 연습장 · 보물(놀이 상자·꾸미기) 사이를 이어 주는 것들 */
+import { ITEMS, inShop } from "../data/items";
+import { GAME_NEED, gameOpen, itemOpen, BOX_NEED } from "./unlock";
+import { addHints, giveRandomSticker } from "./extras";
+import { STK_BY } from "../data/stickers";
+import { N } from "../core/util";
+import type { Player } from "./player";
+
+/** 연습장 보상 비율: 본게임(탐험 지도)보다 포인트·경험치가 적어요 */
+export const PRAC_RATE = 0.5;
+/** 연습 도장: 연습에서 70점을 넘으면 1개, 다 모으면 선물 */
+export const PRAC_GOAL = 5;
+export const PRAC_PASS = 70;
+
+const PRK = (id: string) => "kk-prac-" + id;
+export function pracStamps(id: string): number {
+  try { return Math.max(0, Math.min(PRAC_GOAL, Number(localStorage.getItem(PRK(id))) || 0)); } catch { return 0; }
+}
+/** 연습 도장 찍기 → 결과에 보여 줄 줄 */
+export function pracStamp(p: Player, sc: number): string[] {
+  if (sc < PRAC_PASS) return [`✏️ 연습 도장은 ${PRAC_PASS}점을 넘으면 찍어 줘요`];
+  const n = pracStamps(p.id) + 1;
+  if (n >= PRAC_GOAL) {
+    try { localStorage.setItem(PRK(p.id), "0"); } catch { /* */ }
+    addHints(p, 2);
+    const s = giveRandomSticker(p);
+    return [`✏️ 연습 도장 ${PRAC_GOAL}개 완성! 🎁 💡 힌트 +2 · ${STK_BY[s]?.[1] ?? "🧸"} 스티커 (힌트는 탐험 모험에서 써요)`];
+  }
+  try { localStorage.setItem(PRK(p.id), String(n)); } catch { /* */ }
+  return [`✏️ 연습 도장 ${n}/${PRAC_GOAL} · ${PRAC_GOAL - n}개 더 모으면 💡힌트+스티커 선물`];
+}
+
+/** 지금 포인트로 바로 살 수 있는 꾸미기 아이템 수 */
+export function buyable(p: Player): number {
+  const pg = N(p.pg), pt = N(p.pt);
+  return ITEMS.filter((i) => !p.own.includes(i.id) && inShop(i, p.own) && itemOpen(i, pg) && i.price <= pt).length;
+}
+/** 열린 놀이 수 */
+export const gamesOpenCount = (pg: number) => (pg < BOX_NEED ? 0 : Object.keys(GAME_NEED).filter((k) => gameOpen(k, pg)).length);
+
+const GSK = (id: string) => "kk-gseen-" + id;
+/** 놀이 상자에 아직 안 본 새 놀이 수 */
+export function newGames(p: Player): number {
+  let seen = 0;
+  try { seen = Number(localStorage.getItem(GSK(p.id))) || 0; } catch { /* */ }
+  return Math.max(0, gamesOpenCount(N(p.pg)) - seen);
+}
+export function seeGames(p: Player) {
+  try { localStorage.setItem(GSK(p.id), String(gamesOpenCount(N(p.pg)))); } catch { /* */ }
+}
+
+// ── 살짝 알려 주기: 탐험만 계속하면 놀이 상자로 쉬어 가기 · 포인트가 쌓이면 꾸미기 ──
+/** 탐험 모험을 이만큼 하는 동안 놀이 상자/꾸미기에 안 갔으면 한 번 알려 줘요 */
+export const NUDGE_EVERY = 3;
+/** 꾸미기 알림은 포인트가 이만큼 넘고 살 수 있는 것이 있을 때 */
+export const NUDGE_PT = 150;
+const NDK = (id: string) => "kk-nudge-" + id;
+type NState = { g: number; s: number };
+function nRead(id: string): NState {
+  try { const o = JSON.parse(localStorage.getItem(NDK(id)) || "{}"); return { g: Number(o.g) || 0, s: Number(o.s) || 0 }; } catch { return { g: 0, s: 0 }; }
+}
+const nWrite = (id: string, o: NState) => { try { localStorage.setItem(NDK(id), JSON.stringify(o)); } catch { /* */ } };
+/** 놀이 상자(g)·꾸미기(s)에 다녀오면 세기를 처음부터 */
+export function visited(id: string, k: "g" | "s") { const o = nRead(id); o[k] = 0; nWrite(id, o); }
+export interface Nudge { k: "g" | "s"; text: string; btn: string }
+/** 탐험 모험 한 단계를 끝낼 때 불러요 → 알려 줄 말(없으면 null) */
+export function nudgeAfterMap(p: Player, canPlay: boolean): Nudge | null {
+  const o = nRead(p.id);
+  o.g++; o.s++;
+  let n: Nudge | null = null;
+  const nb = buyable(p);
+  if (o.s >= NUDGE_EVERY && N(p.pt) >= NUDGE_PT && nb > 0) {
+    n = { k: "s", text: `포인트가 ${N(p.pt)}P나 모였어요! 👗 꾸미기에서 새 옷을 입어 볼까요? 지금 ${nb}개를 살 수 있어요`, btn: "👗 꾸미기 하러 가기" };
+    o.s = 0;
+  } else if (o.g >= NUDGE_EVERY && N(p.pg) >= BOX_NEED && canPlay) {
+    n = { k: "g", text: `탐험을 ${o.g}번이나 했네요! 열심히 했으니 🎮 놀이 상자에서 잠깐 쉬어 갈까요?`, btn: "🎮 놀이 상자에서 쉬기" };
+    o.g = 0;
+  }
+  nWrite(p.id, o);
+  return n;
+}

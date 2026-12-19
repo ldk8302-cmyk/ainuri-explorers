@@ -1,3 +1,4 @@
+import { seeGames, visited } from "./game/hub";
 import { GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace, itemOpen, itemNeed } from "./game/unlock";
 import { todayMission } from "./game/missions";
 import "@fontsource/jua/400.css";
@@ -444,7 +445,7 @@ const ACT: Record<string, (arg: string) => void> = {
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
   tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 선생님 화면을 잠갔어요"; render(); },
-  tab: (v) => { ui.view = v; st.msg = ""; ui.pv = null; render(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
+  tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { if (studyGate()) play.start(s as StageSub, false); },
   topic: (k) => { if (studyGate()) play.start("x", false, k); },
   mgo: (t) => {
@@ -475,7 +476,7 @@ const ACT: Record<string, (arg: string) => void> = {
   home: () => { if (gameState()) return exitGame(); st.hold = false; ui.view = "home"; hush(); render(); },
   ix: (a) => play.ix(a),
   replay: () => play.replaySound(),
-  games: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "games"; hush(); render(); window.scrollTo(0, 0); },
+  games: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "games"; try { seeGames(get(st.me!)); visited(st.me!, "g"); } catch { /* */ } hush(); render(); window.scrollTo(0, 0); },
   book: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "book"; hush(); render(); window.scrollTo(0, 0); },
   gstart: (k) => {
     if (!st.me || !GAMES.some((g) => g[0] === k)) return;

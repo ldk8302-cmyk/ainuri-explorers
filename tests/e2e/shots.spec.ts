@@ -47,7 +47,7 @@ test("주요 화면 캡처", async ({ page: p }, info) => {
   await shot(p, `${w}-31-결과-노력`);
   await goHome(p);
 
-  await p.locator("[data-act=tab][data-arg=shop]").click();
+  await p.locator(".tabs [data-arg=shop]").click();
   for (let c = 0; c < 7; c++) {
     await p.locator(`[data-act=cat][data-arg="${c}"]`).click();
     await shot(p, `${w}-40-꾸미기-${c}`, true);

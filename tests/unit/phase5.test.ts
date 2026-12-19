@@ -104,7 +104,7 @@ describe("놀이 상자 조절(공부가 먼저)", () => {
     const p = blank("ptk1", "티켓");
     stampToday(p);
     expect(p.tk).toBe(0);
-    for (let i = 0; i < 8; i++) { const S = startStage(p, "x", false); S.pts = 100; finishStage(S, p); }
+    for (let i = 0; i < 8; i++) { const S = startStage(p, "x", true, undefined, 0); S.pts = 100; finishStage(S, p); }
     expect(p.tk).toBe(3); // 예전 규칙이면 8 + 1(목표) + 1(출석) = 10장
   });
   test("티켓은 최대 5장까지만 모아요", async () => {

@@ -27,7 +27,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await enter(p, "소식이");
     await expect(p.locator("#newsm")).toBeVisible();
     await expect(p.locator("#newsm")).toContainText("새로운 소식");
-    await expect(p.locator("#newsm .newsl li")).toHaveCount(7); // 14단계 소식 1 + 13단계 소식 5 + 지난 소식 1
+    await expect(p.locator("#newsm .newsl li")).toHaveCount(10); // 15단계 소식 3 + 14단계 1 + 13단계 5 + 지난 소식 1
     if (ti.project.name === "w390") await shot(p, "1-업데이트-소식");
     await p.locator("[data-act=newsOk]").click();
     await expect(p.locator("#newsm")).toHaveCount(0);
@@ -231,6 +231,6 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await setMe(p, { pg: 8, tk: 2 });
     const id = await p.evaluate(() => (window as any).__kk.st.me);
     await p.evaluate((id) => { localStorage.setItem("kk-pb-" + id, "1"); (window as any).__kk.render(); }, id);
-    await expect(p.locator("[data-act=games] .tkc")).toHaveText(/·\s*3\s*$/);
+    await expect(p.locator(".treasure [data-act=games] small")).toHaveText(/기회\s*3\s*$/);
   });
 });

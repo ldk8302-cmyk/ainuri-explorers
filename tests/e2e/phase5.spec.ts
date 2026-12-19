@@ -71,7 +71,7 @@ test.describe("5단계: 종합 퀴즈 · 친구·캐릭터 문제", () => {
     test.setTimeout(600_000);
     await p.goto(LOCAL);
     await enter(p, "종합왕");
-    await expect(p.locator("[data-act=adventure]")).toContainText("종합 퀴즈");
+    await expect(p.locator("[data-act=adventure]")).toContainText("점 넘으면 통과");
     const subj = new Set<string>(), types: string[] = [];
     for (let k = 0; k < 2; k++) {
       await p.locator("[data-act=adventure]").click();
@@ -173,8 +173,8 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
   test("놀이 기회를 다 쓰면 잠기고, 시간이 지나면 다시 채워져요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "조절왕");
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 5; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
-    await expect(p.locator(".tbtns [data-act=games] .tkc")).toHaveText(/·\s*2\s*$/);
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 5; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
+    await expect(p.locator(".treasure [data-act=games] small")).toHaveText(/기회\s*2\s*$/);
     for (const g of ["dino", "draw"]) {
       await p.locator("[data-act=games]").first().click();
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
@@ -184,7 +184,7 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
     }
     // 티켓은 공룡 박사에만 1장 썼어요(그림 그리기는 티켓 없이, 기회만 1번)
     expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].tk; })).toBe(4);
-    await expect(p.locator(".tbtns [data-act=games] .tkc")).toHaveText(/·\s*0\s*$/);
+    await expect(p.locator(".treasure [data-act=games] small")).toHaveText(/기회\s*0\s*$/);
     await p.locator("[data-act=games]").first().click();
     await expect(p.locator(".restnote")).toContainText("분 뒤");
     await expect(p.locator(".gbtn.off")).toHaveCount(11);
@@ -201,7 +201,7 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
       localStorage.setItem(key, JSON.stringify([a[0] - 21 * 60_000, a[1]]));
     });
     await p.locator(".tabs [data-act=tab][data-arg=home]").click();
-    await expect(p.locator(".tbtns [data-act=games] .tkc")).toHaveText(/·\s*1\s*$/);
+    await expect(p.locator(".treasure [data-act=games] small")).toHaveText(/기회\s*1\s*$/);
     await p.locator("[data-act=games]").first().click();
     await expect(p.locator(".pips i.on")).toHaveCount(1);
     await expect(p.locator(".gbtn.off")).toHaveCount(0);

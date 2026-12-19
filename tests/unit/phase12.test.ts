@@ -171,10 +171,10 @@ describe("12단계: 스티커 · 깜짝 상자", () => {
     expect(surpriseBox(p)).toBeNull(); expect(boxesLeft(p.id)).toBe(0);
     expect(boxesLeft(p.id, "2099-01-01")).toBe(BOX_MAX);
     // 100점 단계 → 결과에 깜짝 상자
-    const q = quiet("pb2"); const S = startStage(q, "h", false); S.pts = 100;
+    const q = quiet("pb2"); const S = startStage(q, "x", true, undefined, 0); S.pts = 100;
     const r = finishStage(S, q); expect(r.ev!.length).toBeGreaterThan(0); expect(r.box).toBeTruthy();
     // 찍기 단계는 상자도 없어요
-    const z = quiet("pb3"); const Z = startStage(z, "h", false); Z.pts = 100; Z.gs = 3;
+    const z = quiet("pb3"); const Z = startStage(z, "x", true, undefined, 0); Z.pts = 100; Z.gs = 3;
     expect(finishStage(Z, z).box).toBeUndefined();
   });
 });

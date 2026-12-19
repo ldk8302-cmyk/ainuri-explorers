@@ -143,7 +143,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await expect(p.locator(".aday.today.on")).toHaveCount(1);
     if (ti.project.name === "w390") await shot(p, "4-홈", true);
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 1; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); }); // 목표를 달성했다고 치고
-    await p.locator(".tbtns [data-act=games]").click();
+    await p.locator(".treasure [data-act=games]").click();
     await expect(p.locator(".gmenu")).toContainText("티켓 1장");
     if (ti.project.name === "w390") await shot(p, "4-놀이상자", true);
     await p.locator("[data-act=gstart][data-arg=memory]").click();
@@ -169,7 +169,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     if (ti.project.name === "w390") await shot(p, "4-스티커북", true);
     // 티켓을 다 쓰면 놀이 버튼이 잠겨요(그림 그리기는 무료)
     await p.locator(".tabs [data-act=tab][data-arg=home]").click();
-    await p.locator(".tbtns [data-act=games]").click();
+    await p.locator(".treasure [data-act=games]").click();
     await expect(p.locator(".gbtn.off")).toHaveCount(10); // 11가지 중 그림 그리기만 무료
     await p.locator("[data-act=gstart][data-arg=spot]").click({ force: true }); // 잠긴 버튼(aria-disabled)을 눌러도
     await expect(p.locator(".note", { hasText: "티켓이 필요해요" })).toBeVisible();
@@ -182,7 +182,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     const open = async (g: string) => {
       // 놀이 기회(한 번에 2번)는 따로 시험해요: 여기서는 매번 채워 둬요
       await p.evaluate(() => { const k = (window as any).__kk; localStorage.removeItem("kk-play-" + k.st.me); });
-      await p.locator(".tbtns [data-act=games], [data-act=games]").first().click();
+      await p.locator(".treasure [data-act=games], [data-act=games]").first().click();
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
       await expect(p.locator(`.g-${g}`)).toBeVisible();
     };
@@ -239,7 +239,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await enter(p, "인증서");
     // 날짜마다 바뀌는 ‘오늘의 미션’ 티켓은 빼고 확인해요
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].th = 1; k.st.P[k.st.me].tm = 1; });
-    await p.locator("[data-act=start][data-arg=h]").click();
+    await p.locator("[data-act=adventure]").click(); // 이벤트는 본게임(탐험 모험)에서
     await playStage(p, { wrong: 0 });
     await expect(p.locator(".evbox")).toContainText("100점");
     await expect(p.locator(".evbox")).toContainText("레벨 업");
@@ -293,7 +293,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await enter(p, "산타");
     await expect(p.locator(".today .seasonbar")).toContainText("크리스마스");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 3000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
-    await p.locator("[data-act=tab][data-arg=shop]").click();
+    await p.locator(".tabs [data-arg=shop]").click();
     await p.locator("[data-act=cat][data-arg=\"4\"]").click();
     await expect(p.locator(".item.season")).toHaveCount(2);
     for (const [cat, id] of [["4", "t_santa"], ["1", "o_santa"], ["8", "g_snow"]]) {
