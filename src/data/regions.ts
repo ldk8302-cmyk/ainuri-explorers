@@ -85,7 +85,21 @@ export const SUBJ_INFO: Record<StageSub, { name: string; icon: string; hint: str
   a: { name: "예체능", icon: "🎨", hint: "음악·미술·체육" },
   x: { name: "섞어서", icon: "🌈", hint: "다섯 과목" }
 };
+/** 기존 반(파랑새반) 선생님 · 선생님 이름을 아직 안 정한 다른 반 */
+export const BASE_TEACHERS = ["소미 선생님", "향경 선생님"];
+export const NEW_TEACHERS = ["담임 선생님", "부담임 선생님"];
+/** 두 선생님(반마다 setTeachers 가 이름을 바꿔요) — 0: 한글·영어, 1: 수학·과학 */
 export const TEACHERS = [
-  { n: "소미 선생님", mission: "한글 1단계 하기", key: "th" as const },
-  { n: "향경 선생님", mission: "수학 1단계 하기", key: "tm" as const }
+  { n: BASE_TEACHERS[0], mission: "한글 1단계 하기", key: "th" as const },
+  { n: BASE_TEACHERS[1], mission: "수학 1단계 하기", key: "tm" as const }
 ];
+/** 선생님이 쓴 이름 → 부를 이름(“민지” → “민지 선생님”). 비었거나 이상하면 null */
+export function teaName(raw: unknown): string | null {
+  const n = String(raw ?? "").replace(/<[^>]*>/g, "").replace(/[^가-힣a-zA-Z ]/g, "").replace(/\s+/g, " ").trim().replace(/\s*선생님$/, "").trim().slice(0, 10);
+  return n ? `${n} 선생님` : null;
+}
+/** 반의 선생님 이름 정하기: 비어 있는 칸은 기존 반이면 원래 선생님, 다른 반이면 담임·부담임 선생님 */
+export function setTeachers(names: unknown[] | null | undefined, base: boolean) {
+  const d = base ? BASE_TEACHERS : NEW_TEACHERS;
+  TEACHERS.forEach((t, i) => { t.n = teaName(names?.[i]) ?? d[i]; });
+}

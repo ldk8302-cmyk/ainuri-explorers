@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, playStage, noHorizontalOverflow } from "./helpers";
+import { LOCAL, enter, playStage, noHorizontalOverflow, openTeacher } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(600); return p.screenshot({ path: `shots/phase12/${name}.png`, fullPage: false }); };
 const demo = (p: Page, k: string, t: string) => p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t]);
@@ -73,5 +73,26 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await expect(p.locator(".sdone")).toHaveCount(1);
     await noHorizontalOverflow(p);
     if (ti.project.name === "w390") { await shot(p, "5-스티커북"); await p.locator(".sgroup").nth(8).scrollIntoViewIfNeeded(); await shot(p, "5-스티커북-반짝"); }
+  });
+
+  test("선생님 화면에서 우리 반 선생님 이름을 바꾸면 게임 속 선생님 이름도 바뀌어요", async ({ page: p }, ti) => {
+    await p.goto(LOCAL);
+    await enter(p, "이름표");
+    await expect(p.locator("main")).toContainText("소미 선생님");
+    await openTeacher(p, "2468");
+    await expect(p.locator(".teac")).toBeVisible();
+    await expect(p.locator("#tn0")).toHaveValue("소미");
+    await p.locator("#tn0").fill("민지");
+    await p.locator("#tn1").fill("수진 선생님");
+    if (ti.project.name === "w390") { await p.locator(".teac").scrollIntoViewIfNeeded(); await shot(p, "6-선생님-이름"); }
+    await p.locator("[data-act=teaSave]").click();
+    await expect(p.locator("body")).toContainText("민지 선생님 · 수진 선생님");
+    await p.locator("[data-act=tab][data-arg=home]").click();
+    await expect(p.locator("main")).toContainText("민지 선생님");
+    await expect(p.locator("main")).toContainText("수진 선생님");
+    await expect(p.locator("main")).not.toContainText("소미 선생님");
+    await p.locator("[data-act=start][data-arg=h]").click();
+    await expect(p.locator(".play")).toBeVisible();
+    expect(await p.evaluate(() => (window as any).__kk.st.tea)).toEqual(["민지", "수진"]);
   });
 });

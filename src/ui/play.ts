@@ -176,7 +176,8 @@ export function pick(k: number) {
   if (thinkOn()) {
     coolUntil = now + 1000;
     // 문제가 나오자마자 · 틀리자마자 또 눌러서 틀렸어요 → 찍기
-    guess = lastBad ? now - lastBad < GUESS_AGAIN_MS : now - readyAt < GUESS_FIRST_MS;
+    const slow = Number((window as any).__kkGuessX) || 1; // 테스트(느린 기기 흉내)에서만 시간을 늘려요
+    guess = lastBad ? now - lastBad < GUESS_AGAIN_MS * slow : now - readyAt < GUESS_FIRST_MS * slow;
     lastBad = now;
     if (guess) S.gs++;
   }

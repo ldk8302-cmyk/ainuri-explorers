@@ -4,6 +4,7 @@ import { say } from "../core/speech";
 import { sfx } from "../core/sound";
 import { lookOf, type Player } from "../game/player";
 import { wornSets } from "../data/items";
+import { TEACHERS } from "../data/regions";
 
 /**
  * 놀이터(대기화면) 캐릭터
@@ -31,8 +32,8 @@ export function lines(p: Player, hour = new Date().getHours()): string[] {
   if (hour < 11) L.push("좋은 아침이야!", "아침 먹었어?");
   else if (hour < 17) L.push("오늘 재미있는 일 있었어?", "점심 맛있게 먹었어?");
   else L.push("저녁 먹었어?", "오늘 하루도 최고였어!");
-  if (!p.th) L.push("소미 선생님 미션 같이 해 볼까?");
-  if (!p.tm) L.push("향경 선생님 미션도 있어!");
+  if (!p.th) L.push(`${TEACHERS[0].n} 미션 같이 해 볼까?`);
+  if (!p.tm) L.push(`${TEACHERS[1].n} 미션도 있어!`);
   if (p.pt >= 60) L.push("포인트로 예쁜 옷 사러 갈까?");
   if (p.done >= 5) L.push("벌써 많이 했네, 대단해!");
   if (p.stars >= 10) L.push(`별이 ${p.stars}개나 있어!`);

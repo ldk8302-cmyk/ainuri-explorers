@@ -2,7 +2,7 @@ import type { Subj, Fmt } from "../quiz/types";
 import { TEACHERS } from "../data/regions";
 
 /**
- * 두 선생님: 소미 선생님(한글·영어), 향경 선생님(수학·과학)
+ * 두 선생님(반마다 그 반 선생님 이름): 0번(한글·영어), 1번(수학·과학)
  * 예체능·종합 퀴즈는 두 분이 번갈아 도와줘요.
  */
 export const HINTS_PER_STAGE = 3;
@@ -12,24 +12,24 @@ export const teacherName = (t: number) => TEACHERS[t]?.n ?? "선생님";
 
 const rp = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 
-/** 선생님마다 말투가 조금 달라요 */
-const L = [
-  {
-    start: ["안녕! 소미 선생님이랑 같이 해 볼까? 😊", "오늘도 반가워! 천천히 읽고 골라 봐요 📖", "소미 선생님이 옆에서 응원할게! 💚"],
+/** 선생님마다 말투가 조금 달라요(이름은 그 반 선생님) */
+const L = (t: 0 | 1) => {
+  const n = teacherName(t);
+  return t === 0 ? {
+    start: [`안녕! ${n}이랑 같이 해 볼까? 😊`, "오늘도 반가워! 천천히 읽고 골라 봐요 📖", `${n}이 옆에서 응원할게! 💚`],
     wrong: ["괜찮아, 틀리면서 배우는 거야! 🌱", "아깝다! 소리 내어 한 번 더 읽어 볼까? 🔊", "좋아, 다시 생각해 보자! 선생님이 기다릴게 😊"],
-    streak: ["우와, 연속으로 맞혔네! 소미 선생님 깜짝 놀랐어! ✨", "척척 잘하는구나! 💚"],
+    streak: [`우와, 연속으로 맞혔네! ${n} 깜짝 놀랐어! ✨`, "척척 잘하는구나! 💚"],
     half: ["벌써 반이나 왔어요! 조금만 더 힘내자 🏃"],
     last: ["마지막 문제야! 끝까지 같이 가자 🌟"]
-  },
-  {
-    start: ["향경 선생님이랑 같이 해요! 차근차근 생각해 보자 💜", "오늘도 똑똑한 탐험 시작! 🔍", "어려우면 💡 힌트를 눌러요. 선생님이 도와줄게!"],
-    wrong: ["실수해도 괜찮아요! 하나씩 세어 볼까? 🖐️", "거의 다 왔어요! 그림을 다시 잘 봐요 👀", "향경 선생님은 네가 해낼 줄 알아! 💪"],
-    streak: ["연속 정답! 향경 선생님이 박수 짝짝짝! 👏", "생각하는 힘이 쑥쑥 자라요! 🌳"],
+  } : {
+    start: [`${n}이랑 같이 해요! 차근차근 생각해 보자 💜`, "오늘도 똑똑한 탐험 시작! 🔍", "어려우면 💡 힌트를 눌러요. 선생님이 도와줄게!"],
+    wrong: ["실수해도 괜찮아요! 하나씩 세어 볼까? 🖐️", "거의 다 왔어요! 그림을 다시 잘 봐요 👀", `${n}은 네가 해낼 줄 알아! 💪`],
+    streak: [`연속 정답! ${n}이 박수 짝짝짝! 👏`, "생각하는 힘이 쑥쑥 자라요! 🌳"],
     half: ["다섯 문제 끝! 절반을 해냈어요 🎈"],
     last: ["마지막 문제! 선생님이 꼭 지켜볼게 💜"]
-  }
-];
-export const teacherLine = (t: number, k: keyof (typeof L)[0]) => rp(L[t === 1 ? 1 : 0][k]);
+  };
+};
+export const teacherLine = (t: number, k: keyof ReturnType<typeof L>) => rp(L(t === 1 ? 1 : 0)[k]);
 
 /** 학습지형 문제를 도와줄 때 하는 말 */
 const IX_TIP: Partial<Record<Fmt, string>> = {
@@ -66,9 +66,9 @@ export function resultTalk(t: number, sc: number, hintsUsed: number) {
 }
 
 /** 쉬는 시간 화면 선생님 말 */
-export const BREAK_TALK = [
-  "소미 선생님: 한 시간이나 열심히 했어요! 이제 눈이랑 몸이 쉴 차례예요 😌",
-  "향경 선생님: 물 한 잔 마시고, 밖에서 뛰어놀고 와요! 선생님들이 기다릴게요 💜"
+export const breakTalk = () => [
+  `${teacherName(0)}: 한 시간이나 열심히 했어요! 이제 눈이랑 몸이 쉴 차례예요 😌`,
+  `${teacherName(1)}: 물 한 잔 마시고, 밖에서 뛰어놀고 와요! 선생님들이 기다릴게요 💜`
 ];
 /** 곧 쉬는 시간 알림 */
-export const WARN_TALK = "소미 선생님: 10분 뒤에는 쉬는 시간이에요! 지금 하는 것까지만 하고 쉬어요 ⏰";
+export const warnTalk = () => `${teacherName(0)}: 10분 뒤에는 쉬는 시간이에요! 지금 하는 것까지만 하고 쉬어요 ⏰`;

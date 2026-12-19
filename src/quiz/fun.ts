@@ -10,8 +10,33 @@ import { countRows } from "../art/quizArt";
 import { dinoArt, vehArt, VEH_KEYS } from "../art/fun";
 import type { Big, QOut, Subj } from "./types";
 
-/** 우리 반 친구들 */
-export const FRIENDS = ["지아", "유하", "현서", "로운", "시우", "지우", "재이", "주환", "하린", "하율", "채빈", "도현", "소민", "채이"];
+/** 기존 반(파랑새반) 친구들 */
+export const BASE_FRIENDS = ["지아", "유하", "현서", "로운", "시우", "지우", "재이", "주환", "하린", "하율", "채빈", "도현", "소민", "채이"];
+/** 친구가 아직 적은 반에서 이야기에 함께 나오는 이름(실제 친구 이름이 아니에요) */
+export const STORY_FRIENDS = ["콩이", "별이", "보리", "토리", "나리", "다온", "하람", "새봄"];
+/** 문제에 나오는 우리 반 친구들(반이 바뀌면 setClassFriends 가 바꿔요) */
+export const FRIENDS: string[] = [...BASE_FRIENDS];
+export const MIN_FRIENDS = 6;
+const SURNAME = new Set([..."김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부"]);
+const SURNAME2 = ["남궁", "선우", "제갈", "황보", "독고", "사공", "서문"];
+/** 문제에 부를 이름: 성을 빼고 이름만(김지아 → 지아). 한글 이름이 아니면 null */
+export function givenName(raw: string): string | null {
+  const n = String(raw || "").replace(/\s+/g, "");
+  if (!/^[가-힣]{2,5}$/.test(n)) return null;
+  if (n.length >= 4 && SURNAME2.some((x) => n.startsWith(x))) return n.slice(2);
+  if (n.length === 3 && SURNAME.has(n[0])) return n.slice(1);
+  return n.length <= 4 ? n : null;
+}
+/**
+ * 반마다 그 반 친구 이름이 나오게: 이 반에 들어온 친구 이름으로 바꿔요.
+ * base=true(기존 반)면 원래 명단도 함께 써요. 친구가 MIN_FRIENDS 명보다 적으면 이야기 친구 이름으로 채워요.
+ */
+export function setClassFriends(names: string[], base: boolean) {
+  const own = names.map(givenName).filter((x): x is string => !!x);
+  let L = [...new Set(base ? [...BASE_FRIENDS, ...own] : own)];
+  if (L.length < MIN_FRIENDS) L = [...new Set([...L, ...STORY_FRIENDS])];
+  FRIENDS.splice(0, FRIENDS.length, ...L);
+}
 /** 티니핑 친구들(이야기 속 이름만 써요) */
 export const PING = ["하츄핑", "바로핑", "아자핑", "차차핑", "라라핑"];
 /** 동화·영화 속 공주: [이름, 이야기 힌트, 그림] */

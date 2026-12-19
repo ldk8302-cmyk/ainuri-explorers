@@ -6,10 +6,9 @@ import type { Gen, QOut } from "./types";
 import { FRIENDS } from "./fun";
 
 /** 문장제에 나오는 친구 이름(입장한 친구들) */
-let NAMES: string[] = [];
-export const setFriendNames = (n: string[]) => { NAMES = n.filter(Boolean); };
+
 /** 우리 반 친구 이름 + 입장한 친구 이름 */
-const nm = () => callName(rp([...FRIENDS, ...NAMES.filter((n) => /^[가-힣]{2,4}$/.test(n))]));
+const nm = () => callName(rp(FRIENDS));
 
 export const OBJ: [string, string, string][] = [["🍬", "사탕", "개"], ["🍪", "쿠키", "개"], ["🍎", "사과", "개"], ["🎈", "풍선", "개"], ["🌷", "꽃", "송이"], ["🐟", "물고기", "마리"], ["🐥", "병아리", "마리"], ["⭐", "별", "개"], ["🍓", "딸기", "개"], ["🧸", "인형", "개"], ["🚗", "자동차", "대"], ["🍩", "도넛", "개"]];
 const EM = ["🍎", "⭐", "🐥", "🍪", "🦋", "🌷", "🍓", "🎈", "🐞", "🍩"];

@@ -8,6 +8,7 @@ export const st = {
   me: null as string | null,
   code: "",
   cls: "",          // 반 이름(서버가 알려 줘요)
+  tea: [] as string[], // 이 반 선생님 이름(서버 또는 이 기기)
   ren: {} as Record<string, [string, number, string]>, // 선생님이 바꾼 이름: 옛 id → [새 id, 시각, 새 이름]
   net: "",          // 인터넷 안내
   msg: "",          // 화면 위 안내
@@ -35,6 +36,7 @@ export function get(id: string): Player {
 export function loadLocal() {
   st.code = LS.get("kk-code") || "";
   st.cls = LS.get("kk-cls") || "";
+  try { const t = JSON.parse(LS.get("kk-tea") || "[]"); st.tea = Array.isArray(t) ? t.map((x) => String(x ?? "")).slice(0, 2) : []; } catch { st.tea = []; }
   // 이 기기의 기록(kk-p)이 어느 반 것인지 기억해요(예전 기기: 지금 코드의 반)
   if (st.code && LS.get("kk-pc") === null) LS.set("kk-pc", st.code);
   st.me = LS.get("kk-me");
@@ -58,12 +60,13 @@ export function useClass(code: string) {
   const pc = LS.get("kk-pc");
   if (pc && pc !== code) {
     LS.set("kk-p@" + pc, LS.get("kk-p") || "{}");
-    LS.set("kk-me@" + pc, JSON.stringify({ me: st.me, nm: LS.get("kk-nm"), g: LS.get("kk-g") }));
+    LS.set("kk-me@" + pc, JSON.stringify({ me: st.me, nm: LS.get("kk-nm"), g: LS.get("kk-g"), mec: LS.get("kk-mec") }));
     LS.set("kk-p", LS.get("kk-p@" + code) || "{}");
-    let m: { me?: string | null; nm?: string | null; g?: string | null } = {};
+    let m: { me?: string | null; nm?: string | null; g?: string | null; mec?: string | null } = {};
     try { m = JSON.parse(LS.get("kk-me@" + code) || "{}") || {}; } catch { m = {}; }
     for (const [k, v] of [["kk-me", m.me], ["kk-nm", m.nm], ["kk-g", m.g]] as const) if (v) LS.set(k, v); else LS.del(k);
-    LS.del("kk-cls");
+    if (typeof m.mec === "string") LS.set("kk-mec", m.mec); else LS.del("kk-mec");
+    LS.del("kk-cls"); LS.del("kk-tea"); // 반 이름·선생님 이름은 새 반 서버가 다시 알려 줘요
     try { sessionStorage.removeItem("kk-tch"); sessionStorage.removeItem("kk-tpw"); } catch { /* 선생님 화면은 반마다 다시 열어요 */ }
   }
   LS.set("kk-pc", code); LS.set("kk-code", code);
@@ -75,3 +78,5 @@ export function leaveClass() { st.code = ""; LS.del("kk-code"); }
 export function saveLocal() { LS.set("kk-p", JSON.stringify(st.P)); }
 
 export const players = () => Object.values(st.P).filter((p) => p.n);
+/** 기존 반(파랑새반)인가요? 다른 반은 서버가 반 이름을 알려 줘요. 이 기기에만 저장하는 모드도 기존 반으로 봐요 */
+export const isBaseClass = () => !st.cls || /파랑새/.test(st.cls);

@@ -7,16 +7,16 @@ import { REFRESH_MS, STUDY_MAX_MIN, TK_MAX } from "./config";
 import { cleanName, errText, N, pid } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
-import { REG, type StageSub } from "./data/regions";
+import { setTeachers, teaName, TEACHERS, REG, type StageSub } from "./data/regions";
 import { nextReg, regOpen, steps } from "./game/map";
 import { buildReport, reportText } from "./game/report";
-import { st, get, loadLocal, LS, players, saveLocal, serverMode, useClass, leaveClass } from "./store";
-import { adminCall, checkPin, deleteRemote, loadAll, saveMe, type AdminOp } from "./api";
+import { st, get, loadLocal, LS, players, isBaseClass, saveLocal, serverMode, useClass, leaveClass } from "./store";
+import { adminCall, checkPin, deleteRemote, loadAll, loadOrphans, saveMe, saveOrphans, type AdminOp } from "./api";
 import { blank, rollDay } from "./game/player";
-import { setFriendNames } from "./quiz/math";
+import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
-import { BREAK_TALK, WARN_TALK } from "./game/teacher";
+import { breakTalk, warnTalk } from "./game/teacher";
 import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, reportModal, newsModal, NEWS_VER, adminModal, acctModal, tlockView } from "./ui/views";
 import { clearDevice, nameOk, resetScores } from "./game/account";
 import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, teacherPin, titleTap } from "./game/teacherLock";
@@ -46,6 +46,7 @@ function render() {
   try {
     play.stop();
     let html: string;
+    setTeachers(st.tea, isBaseClass()); // 반마다 그 반 선생님 이름
     // 선생님 화면: 잠겨 있으면 비밀번호부터(로그인하지 않아도 열 수 있어요)
     if (ui.view === "admin" && !teacherOpen()) ui.view = "tlock";
     const meOk = !!st.me && !!st.P[st.me];
@@ -57,7 +58,7 @@ function render() {
     else if (!meOk) html = entryView();
     else {
       rollDay(get(st.me!));
-      setFriendNames(players().map((p) => p.n));
+      setClassFriends(players().map((p) => p.n), isBaseClass());
       const me = get(st.me!);
       if (ui.view === "home") {
         const sp = stampToday(me);
@@ -160,6 +161,27 @@ async function admGo(step: "gift" | "ren" | "del", id: string) {
   }
   document.getElementById("admm")?.remove();
   st.msg = done; render();
+}
+/** 우리 반 선생님 이름 저장(서버 모드: 이 반 모든 기기 · 이 기기 모드: 이 기기만) */
+async function teaSave() {
+  if (!teacherOpen()) return;
+  const v = (i: number) => ((document.getElementById("tn" + i) as HTMLInputElement | null)?.value || "").trim();
+  const t = [v(0), v(1)].map((x) => (teaName(x) ? teaName(x)!.replace(/ 선생님$/, "") : ""));
+  if (serverMode()) {
+    if (!teacherPin()) { lockTeacher(); tlockMsg = "선생님 이름을 바꾸려면 비밀번호를 한 번 더 입력해 주세요."; ui.view = "admin"; return render(); }
+    st.msg = "저장하는 중… ⏳"; render();
+    const r = await adminCall(teacherPin(), { op: "tea", id: "*", t0: t[0], t1: t[1] });
+    if (!r.ok) {
+      if (r.error === "pin") { lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "선생님 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
+      st.msg = r.error === "old" ? "Apps Script를 새 버전으로 다시 배포해야 반마다 선생님 이름을 저장할 수 있어요." : r.error === "neterr" ? "인터넷 연결을 확인하고 다시 해 주세요." : "잘 안 됐어요. 다시 해 주세요.";
+      return render();
+    }
+    await loadAll();
+  }
+  st.tea = t; LS.set("kk-tea", JSON.stringify(t));
+  setTeachers(st.tea, isBaseClass());
+  st.msg = `👩‍🏫 선생님 이름을 저장했어요: ${TEACHERS.map((x) => x.n).join(" · ")}`;
+  render();
 }
 /** 이 기기에만 저장 모드: 바로 바꿔요 */
 function adminLocal(op: AdminOp) {
@@ -313,13 +335,18 @@ async function enter() {
   // 선생님이 이름을 바꾼 친구가 옛 이름을 쓰면 새 이름 기록으로 이어줘요
   const rn = st.ren[id];
   if (rn && st.P[rn[0]]?.n) id = rn[0];
+  // 이 기기에 보관해 둔 기록(다른 반 코드로 들어왔을 때 순위에서 뺀 기록)이 있으면 이어서 해요
+  if (!st.P[id]?.n) {
+    const o = loadOrphans();
+    if (o[id]?.n) { st.P[id] = o[id]; delete o[id]; saveOrphans(o); if (serverMode()) await saveMe(id); }
+  }
   const had = !!st.P[id]?.n;
   // 이미 있는 친구는 성별을 다시 고르지 않아도 돼요
   if (!had && !ui.lg) { st.msg = "남자 친구인지 여자 친구인지 골라 주세요! 👆"; return render(); }
   st.me = id;
   const p = get(id);
   if (!p.n) { Object.assign(p, blank(id), { n, g: ui.lg, ts: Date.now() }); await saveMe(id); }
-  LS.set("kk-me", id); LS.set("kk-nm", p.n); LS.set("kk-g", p.g);
+  LS.set("kk-me", id); LS.set("kk-nm", p.n); LS.set("kk-g", p.g); LS.set("kk-mec", st.code || "");
   st.msg = had && (N(p.done) > 0 || N(p.xp) > 0) ? `${serverMode() ? "☁️" : "📱"} ${josa(p.n, "의/의")} 기록을 이어서 해요! (별 ${N(p.stars)} · ${N(p.pt)}P)` : "";
   ui.view = "home"; ui.ln = ""; ui.lg = "";
   saveLocal();
@@ -456,6 +483,7 @@ const ACT: Record<string, (arg: string) => void> = {
   repShare: (id) => { shareReport(id).catch(() => {}); },
   regGo: (i) => { document.getElementById("regm")?.remove(); ui.mapCh = -1; if (studyGate()) adventure(Number(i)); },
   stampOk: () => { ui.stamp = null; document.getElementById("stampm")?.remove(); showNews(); },
+  teaSave: () => { void teaSave(); },
   newsOk: () => { if (st.me) LS.set(NVK(st.me), NEWS_VER); document.getElementById("newsm")?.remove(); hush(); },
   restOk: () => { document.getElementById("rest")?.remove(); },
   brkOk: () => { if (breakLeft() <= 0) { document.getElementById("brk")?.remove(); render(); } },
@@ -532,7 +560,7 @@ function studyTick() {
   lastTick = now;
   if (!document.hidden && st.me) {
     active += dt;
-    if (addStudy(dt, now) === "warn") teacherToast(WARN_TALK);
+    if (addStudy(dt, now) === "warn") teacherToast(warnTalk());
   }
   const m = studyState(now).mode;
   // 문제를 푸는 중이면 이번 단계는 끝까지 하고, 끝나면 쉬어요
@@ -568,7 +596,7 @@ function showBreak() {
   const d = document.createElement("div");
   d.id = "brk"; d.className = "modal rest brk"; d.setAttribute("role", "dialog");
   d.innerHTML = emojify(`<div class="mbox">
-    <div class="brkt">${[0, 1].map((t) => `<div class="btea"><span class="tav">${teaAv(t, 72)}</span><div class="tbub">${BREAK_TALK[t]}</div></div>`).join("")}</div>
+    <div class="brkt">${[0, 1].map((t) => `<div class="btea"><span class="tav">${teaAv(t, 72)}</span><div class="tbub">${breakTalk()[t]}</div></div>`).join("")}</div>
     <h2>🌙 지금은 쉬는 시간이에요</h2>
     <p>${STUDY_MAX_MIN}분 동안 정말 열심히 했어요! 👏<br>쉬는 시간이 끝나면 다시 만나요.</p>
     <div class="brkclock" aria-live="polite">⏳ <b id="brkLeft">${mmss(left)}</b> 남았어요</div>
@@ -653,6 +681,8 @@ setInterval(() => {
     for (let i = 0; i < 3000; i++) { const raw = GEN[s](d); if (raw.t === t) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set(); S.ix = newIx(); play.draw(); return true; } }
     return false;
   },
+  /** 지금 문제에 나오는 친구 이름(반마다 달라요) */
+  friends: () => [...FRIENDS],
   /** 친구·캐릭터 문제 띄우기: t = 유형(예: "k:dname") */
   demoFun(s: Subj, d: number, t: string) {
     const S = play.currentStage();

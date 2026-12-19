@@ -22,6 +22,7 @@
  *   GET  ?k=학급코드&pin=비밀번호  → { pin: true/false }  선생님 화면 열기(스크립트 속성 TEACHER_PIN)
  *        10분에 5번 넘게 틀리면 잠깐 막아요 → { pin: false, wait: true }
  *   GET  ?k=학급코드&pin=비밀번호&op=…  → 선생님 관리(비밀번호가 맞아야 해요)
+ *        op=tea&t0=이름&t1=이름 → 이 반 선생님 이름(앱 선생님 화면에서 정해요. 속성 TEACHERS / TEACHERS_반이름)
  *        op=give&id=아이id(* = 반 전체)&pt=&tk=&bh=&note=  포인트·티켓·힌트 선물(빼기도 돼요)
  *        op=ren&id=아이id&n=새이름&to=새id                이름 바꾸기(기록은 그대로)
  *        op=del&id=아이id                                 캐릭터 지우기
@@ -168,7 +169,7 @@ function doGet(e) {
       try { players[id] = JSON.parse(rows[i][HEAD.length - 1]); } catch (err) { /* 망가진 줄은 건너뛰어요 */ }
     }
   }
-  return json_({ players: players, deleted: tomb_(cls), renamed: renamed_(cls), grants: grantsBy_(cls, null), at: Date.now(), cls: cls.name });
+  return json_({ players: players, deleted: tomb_(cls), renamed: renamed_(cls), grants: grantsBy_(cls, null), at: Date.now(), cls: cls.name, tea: teachers_(cls) });
 }
 
 function doPost(e) {
@@ -291,9 +292,24 @@ function writeRow_(sh, rowNo, id, d) {
   var row = [id, d.n, d.xp, d.stars, d.pt, d.hL, d.mL, correct, d.done, d.pg, new Date(), JSON.stringify(d)];
   if (rowNo > 0) sh.getRange(rowNo, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
 }
+/* ══════════ 반마다 선생님 이름(스크립트 속성 TEACHERS, TEACHERS_해님반 …) ══════════ */
+function teaClean_(x) { return String(x || '').replace(/<[^>]*>/g, '').replace(/[^가-힣a-zA-Z ]/g, '').replace(/\s+/g, ' ').trim().replace(/\s*선생님$/, '').trim().slice(0, 10); }
+/** 이 반 선생님 이름 두 칸(정하지 않은 칸은 '') — 속성 값은 ["소미","향경"] 또는 "소미, 향경" */
+function teachers_(cls) {
+  var raw = PropertiesService.getScriptProperties().getProperty('TEACHERS' + ((cls && cls.sfx) || '')) || '';
+  var L = [];
+  try { L = JSON.parse(raw); } catch (err) { L = String(raw).split(','); }
+  if (!Array.isArray(L)) L = [];
+  return [teaClean_(L[0]), teaClean_(L[1])];
+}
 function admin_(cls, p) {
   var op = String(p.op || ''), id = String(p.id || '');
   if (id !== '*' && !/^p[0-9a-z]{1,10}$/.test(id)) return { error: 'id' };
+  if (op === 'tea') {
+    var tea = [teaClean_(p.t0), teaClean_(p.t1)];
+    PropertiesService.getScriptProperties().setProperty('TEACHERS' + ((cls && cls.sfx) || ''), JSON.stringify(tea));
+    return { ok: true, tea: tea };
+  }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return { error: 'busy' };
   try {

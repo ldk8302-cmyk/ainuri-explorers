@@ -15,7 +15,6 @@ const shot = async (p: Page, name: string, full = false) => {
   await p.waitForTimeout(700);
   await p.screenshot({ path: `${DIR}/${name}.png`, fullPage: full });
 };
-const FRIENDS = ["지아", "유하", "현서", "로운", "시우", "지우", "재이", "주환", "하린", "하율", "채빈", "도현", "소민", "채이"];
 
 test.describe("5단계: 종합 퀴즈 · 친구·캐릭터 문제", () => {
   test("친구·캐릭터 문제가 잘 보이고 풀려요(좁은 화면)", async ({ page: p }, ti) => {
@@ -106,7 +105,7 @@ test.describe("5단계: 공룡 박사 · 탈것 박사", () => {
       const pt0 = await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].pt; });
       for (let r = 0; r < 6; r++) {
         const G = await p.evaluate(() => { const s = (window as any).__kk.games.gameState(); return { ans: s.rounds[s.r].n, opts: s.opts, who: s.who }; });
-        expect(FRIENDS).toContain(G.who);
+        expect(await p.evaluate(() => (window as any).__kk.friends())).toContain(G.who); // 우리 반 친구 이름(기본 명단 + 들어온 친구)
         await expect(p.locator(".gq")).toContainText(G.who);
         const k = G.opts.indexOf(G.ans);
         if (r === 0) {

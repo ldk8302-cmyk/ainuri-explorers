@@ -2,6 +2,7 @@
 import { av } from "../art/avatar";
 import { lookOf, type Player } from "../game/player";
 import { N, today } from "../core/util";
+import { TEACHERS } from "../data/regions";
 
 const W = 900, H = 640;
 
@@ -49,7 +50,7 @@ export async function makeCert(p: Player): Promise<string> {
   c.font = F(22); c.fillStyle = "#7a6f99";
   c.fillText(`⭐ 별 ${N(p.stars)}개 · 완료 ${N(p.done)}단계 · ${today()}`, 380, 486);
   c.textAlign = "right"; c.font = F(26); c.fillStyle = "#2b2d42";
-  c.fillText("소미 선생님 · 향경 선생님", W - 90, H - 92);
+  c.fillText(TEACHERS.map((t) => t.n).join(" · "), W - 90, H - 92);
   // 도장
   c.save(); c.translate(W - 140, H - 190); c.rotate(-0.2);
   c.strokeStyle = "#e63946"; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 48, 0, Math.PI * 2); c.stroke();

@@ -1031,3 +1031,8 @@ button.tkbuy[disabled] { opacity: 0.5; }
 @keyframes boxpop { 0% { transform: scale(0.4) rotate(-20deg); } 60% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .boxopen .gbox { animation: none; } }
 .rbox { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.teain { display: grid; gap: 8px; margin: 8px 0; }
+.teain label { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
+.teain label > svg, .teain label > span:first-child { grid-row: 1 / 3; }
+.teain label span { font-size: 14px; color: #6b5f85; }
+.teain input { font: inherit; padding: 8px 10px; border-radius: 12px; border: 2px solid #e5dcff; min-width: 0; }

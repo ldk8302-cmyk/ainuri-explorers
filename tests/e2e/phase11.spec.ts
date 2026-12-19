@@ -181,7 +181,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
   });
 
   test("빠르게 연달아 틀리면(찍기) 경고하고, 쌓이면 놀이 카드를 못 받아요", async ({ page: p }, ti) => {
-    await p.addInitScript(() => { (window as any).__kkThink = true; });
+    await p.addInitScript(() => { (window as any).__kkThink = true; (window as any).__kkGuessX = 3; }); // 테스트 기기가 바빠도 ‘빠른 찍기’로 세어요
     await p.goto(LOCAL);
     await enter(p, "찍기금지");
     await p.locator("[data-act=start][data-arg=h]").click();

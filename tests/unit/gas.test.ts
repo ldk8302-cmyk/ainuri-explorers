@@ -154,3 +154,19 @@ describe("apps-script-code.gs 11단계: 지역별 지도 진행", () => {
     expect(g.get("우리반").players.prg3.rg).toBe("");
   });
 });
+
+describe("apps-script-code.gs 반마다 선생님 이름", () => {
+  it("선생님 화면에서 저장하면 그 반에만, 비밀번호가 맞아야 해요", () => {
+    const g = makeGas("blue");
+    Object.assign(g.props, { TEACHER_PIN: "7788", CLASSES: "해님반=sun2027" });
+    expect(g.get("blue").tea).toEqual(["", ""]);
+    expect(g.get("sun2027", { pin: "0000", op: "tea", id: "*", t0: "민지", t1: "수진" }).error).toBe("pin");
+    expect(g.get("sun2027", { pin: "7788", op: "tea", id: "*", t0: "민지 선생님<b>", t1: "" })).toEqual({ ok: true, tea: ["민지", ""] });
+    expect(g.get("sun2027").tea).toEqual(["민지", ""]);
+    expect(g.get("blue").tea).toEqual(["", ""]); // 다른 반은 그대로
+    expect(g.props["TEACHERS_해님반"]).toBe('["민지",""]');
+    // 스크립트 속성에 직접 써도 돼요("소미, 향경")
+    g.props.TEACHERS = "소미, 향경 선생님";
+    expect(g.get("blue").tea).toEqual(["소미", "향경"]);
+  });
+});

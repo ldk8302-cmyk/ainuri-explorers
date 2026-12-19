@@ -170,7 +170,7 @@ describe("단계 구성", () => {
     }
   });
   test("한 단계에 학습지형 문제가 3~4개 섞이고 형식이 겹치지 않게 골라요", () => {
-    for (const s of ["h", "m", "e", "s", "a", "x"] as const) for (let k = 0; k < 15; k++) {
+    for (const s of ["h", "m", "e", "s", "a", "x"] as const) for (let k = 0; k < 60; k++) {
       const p = blank("p1");
       const S = startStage(p, s, false);
       const f: string[] = [];

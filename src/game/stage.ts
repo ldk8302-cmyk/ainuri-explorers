@@ -106,7 +106,11 @@ export function nextQuestion(S: Stage, p: Player): Q {
   if (!q && !S.grp && S.ixAt.includes(S.i)) q = pickIx(subjectAt(S), S.d, { used: S.used, seenAt, fun }, S.fmts);
   // 탐험 지도: 앞 5문제로 다섯 과목을 한 번씩, 뒤 5문제는 이 지역 테마 문제가 자주 나와요
   if (!q && S.th.length && S.i >= 5 && Math.random() < THEME_RATE_MAP) q = pickTheme(rp(S.th), S.d, { used: S.used, seenAt });
-  if (!q) q = pickQuestion(subjectAt(S), S.d, { used: S.used, seenAt, fun });
+  if (!q) {
+    q = pickQuestion(subjectAt(S), S.d, { used: S.used, seenAt, fun });
+    // 첫 문제는 익숙한 고르기(순서 맞추기·숫자 패드 같은 새 형식이 나오면 다시 골라요)
+    for (let t = 0; S.i === 0 && q.f && q.f !== "mc" && t < 20; t++) q = pickQuestion(subjectAt(S), S.d, { used: S.used, seenAt, fun: t < 10 ? fun : 0 });
+  }
   S.used.add(q.key);
   if (q.f && q.f !== "mc") S.fmts.push(q.f);
   S.q = q; S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx(); S.hq = false; S.hid = new Set();

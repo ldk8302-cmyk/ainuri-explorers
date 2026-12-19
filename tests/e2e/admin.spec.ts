@@ -29,7 +29,9 @@ test("선생님 친구 관리(구글 시트): 선물·모두에게 선물·이�
   const C = await dev(); await enter(C.p, "지우개");
   await expect.poll(() => Object.keys(gas.get("우리반").players).length).toBe(3);
   const ha = () => Object.values(gas.get("우리반").players).find((x: any) => x.n === "하준") as any;
-  const ptA = ha().pt, tkA = ha().tk;
+  const ptA = ha().pt, tkA = ha().tk, bhA = Number(ha().bh) || 0; // 깜짝 상자 힌트 등 이미 가진 것
+  // 하준 기기는 잠시 닫아 둬요(열어 두면 자동 새로고침이 선물을 먼저 받아 가서, 다시 열었을 때 알림이 안 보여요)
+  await A.p.goto("about:blank");
   // 선생님 기기
   const T = await dev();
   await expect(T.p.locator("#nm")).toBeVisible();
@@ -73,11 +75,11 @@ test("선생님 친구 관리(구글 시트): 선물·모두에게 선물·이�
   await expect(T.p.locator(".mngt tbody tr")).toHaveCount(2);
   expect(Object.values(gas.get("우리반").players).map((x: any) => x.n).sort()).toEqual(["서윤이", "하준"]);
   // 아이 기기: 다시 불러오면 선물 알림 · 새 이름 · 지워짐
-  await A.p.reload(); await closeStamp(A.p);
+  await A.p.goto(SERVER); await closeStamp(A.p);
   await expect(A.p.locator(".note")).toContainText("선생님 선물");
   await expect(A.p.locator(".chips")).toContainText(`${ptA + 60}P`);
   await expect(A.p.locator(".tbtns [data-act=games] .tkc")).toContainText(String(tkA + 1));
-  expect(await A.p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].bh; })).toBe(3);
+  expect(await A.p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].bh; })).toBe(bhA + 3);
   await shot(A.p, "4-아이-선물알림");
   await B.p.reload(); await closeStamp(B.p);
   await expect(B.p.locator(".ribbon")).toContainText("서윤이");

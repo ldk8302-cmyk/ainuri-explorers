@@ -10,7 +10,7 @@ import { installBtn, installSnd } from "./install";
 import { GAMES } from "./games";
 import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED } from "../game/unlock";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
-import { st, get, players, serverMode } from "../store";
+import { st, get, players, serverMode, isBaseClass } from "../store";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { soundPref } from "../core/sound";
@@ -347,6 +347,7 @@ export function adminView() {
   const L = players().sort((a, b) => a.n.localeCompare(b.n, "ko"));
   return `<h2 class="adminh admtop">📋 선생님 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
     ${manageCard(L)}
+    ${teaCard()}
     <div class="card"><h2>📊 과목별 정답률</h2>
     <div class="wrap"><table>
       <thead><tr><th>이름</th><th>한글</th><th>수학</th><th>영어</th><th>과학</th><th>예체능</th><th>완료</th><th>지도</th><th>리포트</th></tr></thead>
@@ -358,6 +359,18 @@ export function adminView() {
     ${soundCard()}`;
 }
 
+/** 우리 반 선생님 이름(게임 속 선생님·미션·인증서에 나와요) */
+function teaCard() {
+  const v = (i: number) => esc(TEACHERS[i].n.replace(/ 선생님$/, ""));
+  return `<div class="card teac"><h2>👩‍🏫 우리 반 선생님 이름</h2>
+    <p class="tiny">게임 속 선생님 말·미션·인증서에 이 이름이 나와요. ${st.cls ? `<b>${esc(st.cls)}</b>에만` : "이 반에만"} 적용돼요.</p>
+    <div class="teain">
+      <label>${teaAv(0, 40)}<span>한글·영어 선생님</span><input id="tn0" maxlength="10" value="${v(0)}" placeholder="예) 소미"></label>
+      <label>${teaAv(1, 40)}<span>수학·과학 선생님</span><input id="tn1" maxlength="10" value="${v(1)}" placeholder="예) 향경"></label>
+    </div>
+    <button class="pri wide" data-act="teaSave">💾 선생님 이름 저장</button>
+    <p class="tiny">이름만 쓰면 ‘선생님’은 저절로 붙어요. 비워 두면 ${isBaseClass() ? "원래 선생님" : "담임·부담임 선생님"}으로 나와요.${serverMode() ? " 저장하면 이 반 친구들 기기에 모두 반영돼요." : ""}</p></div>`;
+}
 /** 친구 관리: 선물(포인트·티켓·힌트) · 이름 바꾸기 · 지우기 */
 function manageCard(L: Player[]) {
   return `<div class="card mng"><h2>👥 친구 관리 <small>${L.length}명</small></h2>

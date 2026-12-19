@@ -178,3 +178,43 @@ describe("12단계: 스티커 · 깜짝 상자", () => {
     expect(finishStage(Z, z).box).toBeUndefined();
   });
 });
+
+import { BASE_FRIENDS, STORY_FRIENDS, MIN_FRIENDS, givenName, setClassFriends } from "../../src/quiz/fun";
+describe("12단계: 반마다 그 반 친구 이름", () => {
+  test("이름만 불러요(성은 빼요)", () => {
+    expect(givenName("김지아")).toBe("지아"); expect(givenName("하준")).toBe("하준"); expect(givenName("남궁민수")).toBe("민수");
+    expect(givenName("Tom")).toBeNull(); expect(givenName("")).toBeNull();
+  });
+  test("다른 반은 그 반 친구만, 적으면 이야기 친구로 채워요 · 기존 반은 원래 명단도", () => {
+    setClassFriends(["김서윤", "도윤", "하은", "이준", "시아", "유나", "Tom"], false);
+    expect(FRIENDS).toEqual(["서윤", "도윤", "하은", "이준", "시아", "유나"]); // 두 글자 이름은 그대로
+    setClassFriends(["서윤"], false);
+    expect(FRIENDS[0]).toBe("서윤"); expect(FRIENDS.length).toBeGreaterThanOrEqual(MIN_FRIENDS);
+    expect(FRIENDS.some((n) => BASE_FRIENDS.includes(n))).toBe(false);
+    expect(FRIENDS.slice(1).every((n) => STORY_FRIENDS.includes(n))).toBe(true);
+    // 문제에도 그 반 이름만 나와요
+    for (let i = 0; i < 300; i++) { const raw = themeQ("job2", 3); for (const b of BASE_FRIENDS) expect(raw.sub.includes(b + "가") || raw.sub.includes(b + "는")).toBe(false); }
+    setClassFriends(["하준"], true);
+    expect(FRIENDS).toEqual([...BASE_FRIENDS, "하준"]);
+  });
+});
+
+import { TEACHERS, setTeachers, teaName, BASE_TEACHERS } from "../../src/data/regions";
+import { teacherLine, breakTalk, warnTalk } from "../../src/game/teacher";
+describe("12단계: 반마다 그 반 선생님 이름", () => {
+  test("이름만 써도 ‘선생님’이 붙고, 빈 칸은 기본 이름", () => {
+    expect(teaName("민지")).toBe("민지 선생님"); expect(teaName("민지 선생님")).toBe("민지 선생님"); expect(teaName("<>")).toBeNull();
+    setTeachers(["민지", ""], false);
+    expect(TEACHERS.map((t) => t.n)).toEqual(["민지 선생님", "부담임 선생님"]);
+    setTeachers([], true);
+    expect(TEACHERS.map((t) => t.n)).toEqual(BASE_TEACHERS);
+  });
+  test("선생님 말·미션·쉬는 시간에도 그 반 선생님 이름", () => {
+    setTeachers(["민지", "수진"], false);
+    const all = [...Array(60)].map(() => teacherLine(0, "start") + teacherLine(1, "start") + teacherLine(0, "streak") + teacherLine(1, "streak")).join(" ");
+    expect(all).toContain("민지 선생님"); expect(all).toContain("수진 선생님"); expect(all).not.toMatch(/소미|향경/);
+    expect(breakTalk().join(" ")).toMatch(/민지 선생님.*수진 선생님/); expect(warnTalk()).toMatch(/^민지 선생님/);
+    const p = quiet("ptea"); p.th = 0; p.tm = 0; p.tj = 0;
+    setTeachers([], true);
+  });
+});

@@ -22,6 +22,8 @@ export async function loadAll(): Promise<LoadResult> {
     }
     const cls = typeof j?.cls === "string" ? j.cls.slice(0, 20) : "";
     if (cls !== st.cls) { st.cls = cls; if (cls) LS.set("kk-cls", cls); else LS.del("kk-cls"); }
+    // 반마다 선생님 이름(예전 Apps Script면 tea 가 없어요 → 이 기기에 정한 이름 그대로)
+    if (Array.isArray(j?.tea)) { st.tea = j.tea.slice(0, 2).map((x: unknown) => String(x ?? "").slice(0, 10)); LS.set("kk-tea", JSON.stringify(st.tea)); }
     const list = (j && j.players) || {};
     const gone: Record<string, number> = (j && j.deleted) || {};
     // 선생님이 이름을 바꿨어요: 이 기기의 옛 기록은 새 이름으로 이어서 해요
@@ -76,11 +78,23 @@ export async function loadAll(): Promise<LoadResult> {
       if (mine && N(mine.rz) === N(d.rz)) for (const k of ["bh", "ac"] as const) if (list[id]?.[k] === undefined) d[k] = N(mine[k]);
       st.P[id] = d;
     }
-    // 서버에 아직 없는 이 기기 기록(구글 시트 연결 전에 만든 기록 등)은 올려요
+    // 서버(이 반)에 없는 이 기기 기록:
+    // - 지금 내 캐릭터는 올려요(처음 들어왔거나, 구글 시트 연결 전에 만든 기록)
+    // - 다른 친구 기록은 올리지 않아요. 다른 반 기록이 이 기기에 남아 있으면 반 순위가 섞이기 때문이에요.
+    //   순위에서 빼고 이 기기에 따로 보관해요(kk-orph). 그 친구가 자기 반에서 들어오면 그대로 이어져요.
+    //   내 캐릭터라도 다른 반 코드로 만든 기록이면(kk-mec) 올리지 않고 보관해요.
+    const orph = loadOrphans();
+    const mec = LS.get("kk-mec");
     for (const id of Object.keys(st.P)) {
       const p = st.P[id];
-      if (!(id in list) && !(id in gone) && p.n && (id === st.me || progress(p) > 0)) push.push(id);
+      if (id in list) { delete orph[id]; continue; }
+      if (id === st.me && p.n && !(id in gone) && (mec === st.code || mec === "" || (mec == null && progress(p) === 0))) { push.push(id); continue; }
+      if (p.n && progress(p) > 0) orph[id] = p;
+      delete st.P[id];
+      if (id === st.me) { st.me = null; LS.del("kk-me"); LS.del("kk-nm"); LS.del("kk-g"); }
     }
+    if (st.me && st.me in list) LS.set("kk-mec", st.code);
+    saveOrphans(orph);
     saveLocal();
     st.net = "";
     for (const id of push) saveMe(id).catch(() => {});
@@ -91,6 +105,15 @@ export async function loadAll(): Promise<LoadResult> {
   }
 }
 
+/** 이 반 서버에 없던 다른 친구 기록(이 기기에만 보관 · 최대 60명) */
+const ORK = "kk-orph";
+export function loadOrphans(): Record<string, Player> {
+  try { const o = JSON.parse(LS.get(ORK) || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; }
+}
+export function saveOrphans(o: Record<string, Player>) {
+  const ids = Object.keys(o).sort((a, b) => N(o[b].ts) - N(o[a].ts)).slice(0, 60);
+  LS.set(ORK, JSON.stringify(Object.fromEntries(ids.map((k) => [k, o[k]]))));
+}
 /** 선생님 선물 더하기 → 받은 것 안내 문구(없으면 "") */
 export function applyGrants(p: Player, list: [number, number, number, number, string][]): string {
   let pt = 0, tk = 0, bh = 0;
@@ -107,11 +130,11 @@ export function applyGrants(p: Player, list: [number, number, number, number, st
 }
 
 /** 선생님 관리(서버): 비밀번호와 함께 GET 으로 보내요 */
-export type AdminOp = { op: "give"; id: string; pt?: number; tk?: number; bh?: number; note?: string } | { op: "ren"; id: string; n: string; to: string } | { op: "del"; id: string };
-export async function adminCall(pin: string, a: AdminOp): Promise<{ ok?: boolean; error?: string; n?: number; wait?: boolean }> {
+export type AdminOp = { op: "give"; id: string; pt?: number; tk?: number; bh?: number; note?: string } | { op: "ren"; id: string; n: string; to: string } | { op: "del"; id: string } | { op: "tea"; id: "*"; t0: string; t1: string };
+export async function adminCall(pin: string, a: AdminOp): Promise<{ ok?: boolean; error?: string; n?: number; wait?: boolean; tea?: string[] }> {
   if (!API_URL || !st.code) return { error: "off" };
   const q = new URLSearchParams({ k: st.code, pin, t: String(Date.now()) });
-  for (const [k, v] of Object.entries(a)) if (v !== undefined && v !== "") q.set(k, String(v));
+  for (const [k, v] of Object.entries(a)) if (v !== undefined && (v !== "" || a.op === "tea")) q.set(k, String(v));
   try {
     const r = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + q.toString(), { cache: "no-store" });
     const j = await r.json();
