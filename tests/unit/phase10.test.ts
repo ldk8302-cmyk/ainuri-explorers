@@ -79,14 +79,16 @@ describe("10단계: 출석 도장판 · 선생님 미션", () => {
   });
   test("‘바로 하기’ 단계를 100점으로 끝내면 두 미션 + 공동 미션(꾸미기 선물)", () => {
     const p = blank("pm", "미션"); p.day = today();
+    let boxItems = 0;
     for (const t of [0, 1]) {
       const g = todayMission(t).go;
       const S = startStage(p, g.sub, !!g.map, g.grp);
       for (let i = 0; i < 10; i++) { nextQuestion(S, p); S.pts += 10; recordDone(S, p, true); }
-      finishStage(S, p);
+      const r = finishStage(S, p);
+      if (r.box?.includes("꾸미기 선물")) boxItems++; // 깜짝 상자에서 나온 아이템은 따로 세요
     }
     expect(p.th).toBe(1); expect(p.tm).toBe(1); expect(p.tj).toBe(1);
-    expect(p.own.length).toBe(1);
+    expect(p.own.length - boxItems).toBe(1);
   });
 });
 
