@@ -83,7 +83,8 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
       expect(s!.hid.length).toBe(0); // 보기를 지우지 않아요
       await expect(p.locator(".opt.hoff")).toHaveCount(0);
       expect(s!.tmsg.length).toBeGreaterThan(8);
-      await expect(p.locator(".hintb")).toBeDisabled(); // 한 문제에 한 번
+      if (used < 3) await expect(p.locator(".hintb")).toBeEnabled(); // 같은 문제에 두 번째 힌트(같이 풀기)도 돼요
+      else await expect(p.locator(".hintb")).toBeDisabled(); // 힌트를 다 썼어요
       expect((await lastSaid(p)).text.length).toBeGreaterThan(3);
       if (used === 1 && ti.project.name === "w360") await shot(p, "힌트-푸는방법");
       await p.locator(`[data-act=pick][data-arg="${q.k}"]`).click();

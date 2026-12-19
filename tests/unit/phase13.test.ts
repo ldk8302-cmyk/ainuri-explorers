@@ -20,7 +20,7 @@ describe("👨‍👩‍👧 부모님 설정", () => {
     expect(setParent("study", 30)).toBe(true);
     expect(setParent("study", 33)).toBe(false);
     expect(setParent("hack", 1)).toBe(false);
-    mem["kk-par"] = JSON.stringify({ study: 999, brk: 10 });
+    mem["kk-par"] = JSON.stringify({ study: 777, brk: 10 }); // 고를 수 없는 값(999는 무제한)
     expect(parentSet()).toMatchObject({ study: STUDY_MAX_MIN, brk: 10 });
   });
   test("공부 시간·쉬는 시간이 공부 시계에 바로 적용돼요", () => {

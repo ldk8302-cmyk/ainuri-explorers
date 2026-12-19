@@ -339,7 +339,8 @@ export function av(c: Look, o: AvOpt = {}): string {
   const hat = c.ht ? hatSvg(c.ht, u) : "";
   const band = !!c.ht && BAND.has(c.ht);
   const pin = c.pn && c.ht !== "helmet" ? (pressed ? I(c.pn, 68, 30, 0.42) : I(c.pn, band ? 64 : 60, band ? 22 : 7, 0.46)) : "";
-  const crown = c.cr && !pressed && c.ht !== "helmet" ? I("crown", 31, band ? 6 : 0, 0.9) : "";
+  // 왕관: 머리 위에 작게 얹어요(이마를 가리지 않게, 살짝 기울여서)
+  const crown = c.cr && !pressed && c.ht !== "helmet" ? `<g transform="rotate(-6 50 12)">${I("crown", 39.5, band ? 6 : 1.5, 0.53)}</g>` : "";
   const aura = o.aura
     ? `<g class="aura">${sparkle(10, 30, 4, "#ffd23f")}${sparkle(90, 22, 3.5, "#ff8fc8")}${sparkle(8, 78, 3, "#8fd3ff")}${sparkle(92, 70, 4, "#ffd23f")}${sparkle(20, 8, 2.5, "#c9a0ff")}${sparkle(84, 100, 2.6, "#ff8fc8")}</g>`
     : "";

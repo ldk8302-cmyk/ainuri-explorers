@@ -8,7 +8,7 @@ import { chDone, chOpen, lockReason, nextReg, regOpen, steps } from "../game/map
 import { THEMES } from "../quiz/themes";
 import { installBtn, installSnd } from "./install";
 import { GAMES } from "./games";
-import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED } from "../game/unlock";
+import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED, boxOpen } from "../game/unlock";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
 import { st, get, players, serverMode, isBaseClass } from "../store";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
@@ -24,9 +24,9 @@ import { josa } from "../core/hangul";
 import { studyState } from "../game/study";
 import { buildReport, MIN_FMT, MIN_SUBJ, type Stat } from "../game/report";
 import { teacherOpen, hasLocalPin } from "../game/teacherLock";
-import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, parentSet } from "../game/parent";
+import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, parentSet, UNL, boxMode, unlimitedStudy, unlimitedPlay, playMax } from "../game/parent";
 import type { Fmt } from "../quiz/types";
-import { buyable, newGames, gamesOpenCount, pracStamps, PRAC_GOAL, PRAC_PASS } from "../game/hub";
+import { SET_POWER, powersOf, buyable, newGames, gamesOpenCount, pracStamps, PRAC_GOAL, PRAC_PASS } from "../game/hub";
 
 export const ui = { mapCh: -1, lastReg: -1, view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null };
 
@@ -45,7 +45,7 @@ export function header(gear = false) {
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   if (!serverMode()) notes.push(`<div class="note soft">📱 이 기기에만 저장돼요 (친구들과 점수 공유 꺼짐)</div>`);
   const cls = serverMode() && st.code && st.cls ? `<div class="clsname">🏫 ${esc(st.cls)}</div>` : "";
-  return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span>${gear ? '<button class="gear" data-act="settings" aria-label="설정">⚙️</button>' : ""}</header>${cls}${notes.join("")}`;
+  return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span>${gear && ui.view !== "home" ? '<button class="gear" data-act="settings" aria-label="설정">⚙️</button>' : ""}</header>${cls}${notes.join("")}`;
 }
 
 export function codeView() {
@@ -90,7 +90,7 @@ export function homeView() {
   const mission = TEACHERS.map((t, i) => {
     const ok = ms[t.key];
     const m = todayMission(i);
-    return `<div class="npc ${ok ? "ok" : ""}"><div class="npcav">${av(TEA_LOOK[i], { size: 64, slim: true, vb: "8 -2 84 84" })}</div><div class="bubble"><b>${t.n}</b><span class="mtext">${m.text}</span><small class="mwhy">${m.why}</small></div>${ok ? '<span class="check">✅</span>' : `<button class="mgo" data-act="mgo" data-arg="${i}">바로<br>하기</button>`}</div>`;
+    return `<div class="npc ${ok ? "ok" : ""}"><div class="npcav">${av(TEA_LOOK[i], { size: 64, slim: true, vb: "8 -2 84 84" })}</div><div class="bubble"><small class="mwho">${t.n}</small><span class="mtext">🎯 ${m.text}</span><small class="mwhy">${m.why}</small></div>${ok ? '<span class="check">✅</span>' : `<button class="mgo" data-act="mgo" data-arg="${i}">▶<br>하기</button>`}</div>`;
   }).join("");
   const curCh = all ? CHAPTERS.length - 1 : REG[nx].ch;
   const ch = ui.mapCh >= 0 && ui.mapCh < CHAPTERS.length ? ui.mapCh : curCh;
@@ -114,6 +114,7 @@ export function homeView() {
   const subjBtn = (s: "h" | "m" | "e" | "s" | "a", lv: string) => `<button class="subj s-${s}" data-act="start" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small>${lv}</small></button>`;
   return `<section class="hero">
       <div class="sndbar">
+        <button class="snd setb" data-act="settings" aria-label="설정">⚙️<small>설정</small></button>
         ${installSnd()}
       </div>
       <div class="stagewrap">
@@ -123,17 +124,20 @@ export function homeView() {
       </div>
       <div class="ribbon"><span>${esc(p.n)}</span></div>
       ${chips(p)}
+      ${powersOf(p.eq).map((w) => `<div class="powchip">${w.icon} <b>${w.name}</b> · ${w.desc}</div>`).join("")}
     </section>
     <div class="zone zmain">
-    <div class="zhead"><span class="zic">⭐</span><div><b>본게임 · 탐험 모험</b><small>포인트·티켓을 가장 많이 받는 곳!<br>깰수록 새 놀이와 꾸미기가 열려요</small></div></div>
+    <div class="zhead"><span class="zic">🧭</span><div><b>탐험을 떠나자!</b><small>포인트·티켓을 가장 많이 받는 진짜 모험!<br>깰수록 새 놀이와 꾸미기가 열려요</small></div></div>
     <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} ${chNote}</h3><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
     <button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">${advSub}</small></button>
     </div>
     ${treasure(p)}
     ${todayCard(p)}
-    <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<p class="mrew">🎁 ${REWARD_GUIDE}</p><p class="tiny">${ms.tj ? "💞 공동 미션까지 모두 성공했어요!" : "💞 두 미션을 모두 하면 공동 미션 🎁 꾸미기 선물!"} · 미션은 날마다 바뀌어요${N(p.bh) ? ` · 💡 모아 둔 힌트 ${N(p.bh)}개` : ""}</p></div>
+    <div class="card"><h2>📣 오늘의 선생님 미션</h2>${mission}<div class="mrew"><b>🎁 미션 선물</b>
+      <ul><li><span>💯 100점</span><em>🎟️ 티켓 + 스티커</em></li><li><span>⭐ 90점 이상</span><em>🎟️ 티켓</em></li><li><span>✅ 성공</span><em>💡 힌트 2개</em></li><li class="mj"><span>💞 두 미션 모두</span><em>${ms.tj ? "성공했어요! 🎉" : "👗 꾸미기 선물"}</em></li></ul></div>
+      <p class="tiny">미션은 날마다 바뀌어요${N(p.bh) ? ` · 💡 모아 둔 힌트 ${N(p.bh)}개` : ""}</p></div>
     <div class="zone zprac">
-    <div class="zhead"><span class="zic">✏️</span><div><b>연습장</b><small>모르는 것을 연습해서 탐험 모험에서 써 봐요</small></div></div>
+    <div class="zhead"><span class="zic">✏️</span><div><b>연습장</b><small>헷갈리는 것을 연습하고 탐험에서 써 봐요</small></div></div>
     ${pracCard(p)}
     <h3 class="sec2">📚 과목별 연습</h3>
     <div class="subjs">${subjBtn("h", "Lv." + N(p.hL))}${subjBtn("m", "Lv." + N(p.mL))}${subjBtn("e", "ABC")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}<button class="subj s-c" data-act="topic" data-arg="code"><span class="si">🤖</span><b>코딩</b><small>로봇 길 찾기</small></button></div>
@@ -144,8 +148,8 @@ export function homeView() {
 
 /** 놀이 상자 · 스티커북: 모은 것을 쓰고 보는 곳을 크게 보여 줘요 */
 function treasure(p: Player) {
-  const pg = N(p.pg), boxOn = pg >= BOX_NEED, ng = boxOn ? newGames(p) : 0;
-  const gsub = !boxOn ? "🔒 탐험 1단계를 깨면 열려요" : `🎟️ 티켓 ${N(p.tk)} · ⚡ 기회 ${playLeft(p.id)}`;
+  const pg = N(p.pg), boxOn = boxOpen(pg), ng = boxOn ? newGames(p) : 0;
+  const gsub = !boxOn ? "🔒 탐험 1단계를 깨면 열려요" : `🎟️ 티켓 ${N(p.tk)} · ⚡ 기회 ${unlimitedPlay() ? "♾️" : `${playLeft(p.id)}/${playMax()}`}`;
   const gtag = !boxOn ? "" : ng ? `<em class="tnew">새 놀이 ${ng}개!</em>` : N(p.tk) ? `<em class="tnew">지금 놀 수 있어요!</em>` : `<em>놀이 ${gamesOpenCount(pg)}개</em>`;
   return `<div class="treasure">
     <button class="tcard tg ${boxOn ? "" : "off"}" data-act="games"><span class="tci">🎮</span><b>놀이 상자</b><small>${gsub}</small>${gtag}</button>
@@ -201,10 +205,11 @@ export function regionModal(i: number) {
 
 /** 공부 시간 막대: 60분이 되면 선생님이랑 쉬어요 */
 function studyLine() {
+  if (unlimitedStudy()) return `<div class="goal study ok"><b>⏱️ 공부 시간</b><span class="gbar"><i style="width:100%"></i></span><em>♾️ 무제한</em></div>`;
   const s = studyState(), SM = studyMax(), used = Math.min(SM, s.usedMin);
   const txt = s.mode === "break" ? "🌙 쉬는 시간이에요" : s.mode === "warn" || s.mode === "due" ? `⏰ ${s.leftMin}분 뒤 쉬는 시간!` : `${used}/${SM}분`;
   return `<div class="goal study ${s.mode}"><b>⏱️ 공부 시간</b><span class="gbar"><i style="width:${(used / SM) * 100}%"></i></span><em>${txt}</em></div>
-    <p class="tiny stnote">${SM}분 공부하면 선생님이랑 ${breakMin()}분 쉬어요</p>`;
+    <p class="tiny stnote">${breakMin() ? `${SM}분 공부하면 선생님이랑 ${breakMin()}분 쉬어요` : "쉬는 시간 없이 계속할 수 있어요"}</p>`;
 }
 
 
@@ -220,7 +225,7 @@ function todayCard(p: Player) {
   const dg = Math.min(GOAL, N(p.dg)), rv = reviewCount(p.id);
   const ss = seasonOf();
   return `<div class="card today">
-    ${ss ? `<div class="seasonbar">${SEASON_INFO[ss].icon} <b>${SEASON_INFO[ss].name} 이벤트!</b> 꾸미기에 한정 아이템이 나왔어요</div>` : ""}
+    ${ss ? `<button class="seasonbar sgo" data-act="seasonGo">${SEASON_INFO[ss].icon} <b>${SEASON_INFO[ss].name} 이벤트!</b> 한정 꾸미기 보러 가기 ▶</button>` : ""}
     <h2>📅 출석 도장판 <small>${streak}일 연속 · 7칸을 채우면 🎁</small></h2>
     <div class="attrow">${days}</div>
     <div class="goal"><b>🎯 오늘의 목표</b><span class="gbar"><i style="width:${(dg / GOAL) * 100}%"></i></span><em>${p.gk ? "달성! 🎉" : `${dg}/${GOAL}단계`}</em></div>
@@ -245,11 +250,13 @@ export function bookView() {
   const groups = STK_GROUP.map(([g, nm]) => {
     const L = STK.filter((s) => s[3] === g);
     const done = g !== "special" && L.every((s) => own.has(s[0]));
-    return `<div class="sgroup"><h3>${nm} <small>${L.filter((s) => own.has(s[0])).length}/${L.length}</small>${done ? '<span class="sdone">🎁 완성 선물 받음</span>' : ""}</h3><div class="sgrid">${L.map((s) => `<span class="stk${own.has(s[0]) ? " on" : ""}${g === "gold" && own.has(s[0]) ? " gold" : ""}" title="${own.has(s[0]) ? s[2] : "아직 못 모았어요"}">${s[1]}<small>${own.has(s[0]) ? s[2] : "?"}</small></span>`).join("")}</div></div>`;
+    return `<div class="sgroup"><h3>${nm} <small>${L.filter((s) => own.has(s[0])).length}/${L.length}</small>${done ? '<span class="sdone">🎁 완성 선물 받음</span>' : ""}</h3><div class="sgrid">${L.map((s) => own.has(s[0])
+      ? `<button class="stk on${g === "gold" ? " gold" : ""}" data-act="stkZoom" data-arg="${s[0]}" aria-label="${s[2]} 크게 보기">${s[1]}<small>${s[2]}</small></button>`
+      : `<span class="stk" title="아직 못 모았어요">${s[1]}<small>?</small></span>`).join("")}</div></div>`;
   }).join("");
   const gal = gallery(p.id);
   return `<div class="card book"><h2>📒 스티커북 <small>${p.stk.length}/${STK.length}</small></h2>
-      <p class="sub">미니게임을 하거나 출석·목표를 달성하면 스티커가 생겨요!</p>
+      <p class="sub">미니게임을 하거나 출석·목표를 달성하면 스티커가 생겨요!<br><b>모은 스티커를 누르면 크게 볼 수 있어요 🔍</b></p>
       <p class="tiny">✨ 반짝 스티커는 가끔만 나와요 · 한 묶음을 모두 모으면 🎁 꾸미기 선물 + ⚡ 놀이 기회! · 100점·레벨 업·지역 클리어 때는 🎁 깜짝 상자(하루 3개)</p>${groups}</div>
     <div class="card"><h2>🖼️ 내 그림 갤러리 <small>${gal.length}/12</small></h2>
       ${gal.length ? `<div class="gal">${gal.map((u, i) => `<figure><img src="${u}" alt="내 그림 ${i + 1}"><button class="ghost" data-act="delArt" data-arg="${i}" aria-label="지우기">🗑️</button></figure>`).join("")}</div>` : '<p class="sub">아직 그림이 없어요. 놀이 상자의 🎨 그림 그리기를 해 봐요!</p>'}
@@ -274,6 +281,19 @@ function thumb(id: string, p: Player) {
   return av(look, { vb: THUMB_VB[it.slot], fill: true });
 }
 
+/** 아이템 종류에 맞는 말: 옷은 입어, 얼굴·메이크업은 적용해, 모자는 써 … */
+export function tryVerb(slot: string): string {
+  if (["fs", "ey", "mo", "bl", "lp", "sd", "sp", "ac"].includes(slot)) return "적용해";
+  if (["hs", "hc", "sc"].includes(slot)) return "바꿔";
+  if (["ht", "pn", "cr"].includes(slot)) return "써";
+  if (["pe", "dl"].includes(slot)) return "데려와";
+  if (["bg", "cp"].includes(slot)) return "들어";
+  if (slot === "sh") return "신어";
+  return "입어";
+}
+
+/** 계절 한정 탭 번호(세트 탭 다음) */
+export const SEASON_TAB = SET_TAB + 1;
 export function shopView() {
   const p = get(st.me!);
   const setTab = ui.cat === SET_TAB;
@@ -281,14 +301,15 @@ export function shopView() {
   const owned = pv && p.own.includes(pv.id);
   const wearing = pv && p.eq[pv.slot] === pv.id;
   const pset = ui.pvs ? SETS.find((x) => x.id === ui.pvs) : null;
-  let action = `<p class="sub">아이템을 누르면 먼저 입어 볼 수 있어요 👀</p>`;
+  const vb = tryVerb(pv ? pv.slot : (CATS[ui.cat]?.[1][0] ?? "ot"));
+  let action = `<p class="sub">아이템을 누르면 먼저 ${vb} 볼 수 있어요 👀</p>`;
   if (pv) {
     const t = tierOf(pv);
     const badge = t > 1 ? ` <span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
     action = owned
       ? `<div class="pvbar"><b>${pv.name}${badge}</b><button class="${wearing ? "" : "pri"}" data-act="wear" data-arg="${pv.id}">${wearing ? "벗기" : "입기 ✨"}</button></div>`
       : !itemOpen(pv, N(p.pg))
-        ? `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="buy" disabled aria-disabled="true">🔒 ${pv.price}P</button></div><p class="tiny lockmsg">🗺️ 탐험 지도 <b>${needPlace(itemNeed(pv))}</b>를 통과하면 살 수 있어요! 입어 보기는 지금도 돼요 👀</p>`
+        ? `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="buy" disabled aria-disabled="true">🔒 ${pv.price}P</button></div><p class="tiny lockmsg">🗺️ 탐험 지도 <b>${needPlace(itemNeed(pv))}</b>를 통과하면 살 수 있어요! ${vb} 보기는 지금도 돼요 👀</p>`
         : `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="pri buy" data-act="buy" data-arg="${pv.id}" ${p.pt < pv.price ? "disabled" : ""}>${ico("coin", 22)} ${pv.price}P 사기</button></div>${p.pt < pv.price ? `<p class="tiny">포인트가 ${pv.price - p.pt}P 더 필요해요. 문제를 풀고 모아 볼까요? 💪</p>` : ""}`;
   } else if (pset) {
     const have = pset.items.filter((id) => p.own.includes(id)).length;
@@ -310,13 +331,16 @@ export function shopView() {
     const worn = new Set(wornSets(p.eq).map((x) => x.id));
     grid = SETS.filter((x) => x.items.every((id) => IT[id] && inShop(IT[id], p.own))).map((x) => {
       const have = x.items.filter((id) => p.own.includes(id)).length;
+      const pw = SET_POWER[x.id];
       return `<div class="card setcard ${worn.has(x.id) ? "done" : ""}"><h2>${worn.has(x.id) ? "✨" : "🎁"} ${x.name} <small>${have}/${x.items.length}</small></h2>
+        ${pw ? `<p class="spow ${worn.has(x.id) ? "on" : ""}">${pw.icon} <b>세트 효과 · ${pw.name}</b><br>${pw.desc}${worn.has(x.id) ? " <em>지금 켜져 있어요!</em>" : " <small>(모두 입으면 켜져요)</small>"}</p>` : ""}
         <div class="g3">${x.items.filter((id) => IT[id]).map((id) => tile(IT[id])).join("")}</div>
         <button class="${ui.pvs === x.id ? "pri" : ""} wide setpv" data-act="previewSet" data-arg="${x.id}">${worn.has(x.id) ? "입고 있어요! 반짝반짝 ✨" : "세트 전체 미리 입어 보기 👀"}</button></div>`;
     }).join("");
   } else {
-    const slots = CATS[ui.cat][1];
-    grid = `<div class="g3">${ITEMS.filter((i) => slots.includes(i.slot) && inShop(i, p.own)).map(tile).join("")}</div>`;
+    const ssTab = ui.cat === SEASON_TAB;
+    const slots = ssTab ? [] : (CATS[ui.cat] ?? CATS[0])[1];
+    grid = `<div class="g3">${ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, p.own)).map(tile).join("")}</div>`;
   }
   const ss = seasonOf();
   const banner = ss ? `<div class="seasonbar">${SEASON_INFO[ss].icon} <b>${SEASON_INFO[ss].name} 한정 아이템</b>이 나왔어요! 기간이 지나면 살 수 없어요</div>` : "";
@@ -325,9 +349,9 @@ export function shopView() {
       <div class="chips"><span>${ico("coin", 22)} ${N(p.pt)}P</span></div>
       ${action}
     </div>
-    <div class="cats">${CATS.map((c, i) => `<button class="${ui.cat === i ? "on" : ""}" data-act="cat" data-arg="${i}">${c[0]}</button>`).join("")}<button class="${setTab ? "on" : ""}" data-act="cat" data-arg="${SET_TAB}">🎁 세트</button></div>
+    <div class="cats">${CATS.map((c, i) => `<button class="${ui.cat === i ? "on" : ""}" data-act="cat" data-arg="${i}">${c[0]}</button>`).join("")}<button class="${setTab ? "on" : ""}" data-act="cat" data-arg="${SET_TAB}">🎁 세트</button>${seasonOf() ? `<button class="${ui.cat === SEASON_TAB ? "on" : ""} sstab" data-act="cat" data-arg="${SEASON_TAB}">${SEASON_INFO[seasonOf()!].icon} 한정</button>` : ""}</div>
     ${banner}
-    <p class="tiny shoplock">🔒 표시 아이템은 탐험 지도를 더 깨면 살 수 있어요 (입어 보기는 언제나 OK)</p>
+    <p class="tiny shoplock">🔒 표시 아이템은 탐험 지도를 더 깨면 살 수 있어요 (미리 해 보기는 언제나 OK)</p>
     ${sw}
     ${grid}`;
 }
@@ -514,8 +538,10 @@ export function friendModal(f: Player) {
 
 export type AcctStep = "set" | "gate" | "menu" | "share" | "reset" | "del";
 /** 지인에게 보내는 소개 글 */
+/** 지인에게 소개하기 주소(짧은 주소) */
+export const SHARE_URL = "https://buly.kr/GP67Dg0";
 export function shareText(withCode: boolean) {
-  const url = location.origin + location.pathname.replace(/index\.html$/, "");
+  const url = SHARE_URL;
   return `🗺️ 아이누리 탐험대\n5~7세 아이가 한글·수학·영어·과학·코딩을 놀이처럼 배우는 학습 게임이에요.\n탐험 지도·꾸미기·스티커 모으기로 매일 조금씩! 공부 시간 한도와 쉬는 시간도 있어서 안심이에요.\n👉 ${url}${withCode && st.code ? `\n🔑 우리 반 학급 코드: ${st.code}` : ""}`;
 }
 const segRow = (k: string, opts: number[], cur: number, lab: (v: number) => string) =>
@@ -554,10 +580,12 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <h2>👨‍👩‍👧 부모님 메뉴 <small>${nm}</small></h2>
     <button class="wide acctb" data-act="report"><b>📄 성장 리포트</b><small>과목별 정답률 · 강점 · 집에서 해 볼 놀이 · 카톡으로 보내기</small></button>
     <div class="parset">
-      <h3>⏱️ 공부 시간 <small>이만큼 하면 쉬어요</small></h3>${segRow("study", STUDY_OPTS, ps.study, (v) => v + "분")}
-      <h3>🌙 쉬는 시간 <small>이 동안은 문제·놀이를 못 해요</small></h3>${segRow("brk", BREAK_OPTS, ps.brk, (v) => v + "분")}
-      <h3>🎮 놀이 상자 <small>한 번에 할 수 있는 놀이</small></h3>${segRow("play", PLAY_OPTS, ps.play, (v) => (v ? v + "번" : "안 해요"))}
-      <h3>🔄 놀이 기회 채우기 <small>쓴 기회 1번이 다시 생기는 시간</small></h3>${segRow("refill", REFILL_OPTS, ps.refill, (v) => v + "분")}
+      <h3>⏱️ 공부 시간 <small>이만큼 하면 쉬어요</small></h3>${segRow("study", STUDY_OPTS, ps.study, (v) => (v >= UNL ? "♾️ 무제한" : v + "분"))}
+      <h3>🌙 쉬는 시간 <small>이 동안은 문제·놀이를 못 해요</small></h3>${segRow("brk", BREAK_OPTS, ps.brk, (v) => (v ? v + "분" : "안 쉬어요"))}
+      <h3>🎮 놀이 상자 횟수 <small>한 번에 할 수 있는 놀이</small></h3>${segRow("play", PLAY_OPTS, ps.play, (v) => (v >= UNL ? "♾️ 무제한" : v ? v + "번" : "안 해요"))}
+      <h3>🔄 놀이 기회 채우기 <small>쓴 기회 1번이 다시 생기는 시간</small></h3>${segRow("refill", REFILL_OPTS, ps.refill, (v) => (v ? v + "분" : "바로바로"))}
+      <h3>🔓 놀이 상자 열기 <small>놀이를 언제 열어 줄까요?</small></h3><div class="seg parseg">${([["map", "🗺️ 탐험 지도 따라"], ["all", "🎁 처음부터 모두"]] as const).map(([v, t]) => `<button class="${boxMode() === v ? "on" : ""}" data-act="parSet" data-arg="box:${v}" aria-pressed="${boxMode() === v}">${t}</button>`).join("")}</div>
+      <p class="tiny">${boxMode() === "all" ? "모든 놀이를 처음부터 할 수 있어요" : "탐험 지도를 깰수록 놀이가 하나씩 열려요"}</p>
       <p class="tiny">이 기기에 저장되고 바로 적용돼요</p>
     </div>
     <button class="wide acctb" data-act="acctStep" data-arg="share"><b>💌 지인에게 소개하기</b><small>카카오톡·문자로 아이누리 탐험대 주소 보내기</small></button>
@@ -617,17 +645,22 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "15";
+export const NEWS_VER = "16";
 /** prev: 이 친구가 마지막으로 본 공지 번호(없으면 처음) */
 export function newsModal(prev = "") {
   const L = [
-    ["⭐", "<b>탐험 모험</b>이 본게임이에요! 포인트·티켓·새 놀이·꾸미기는 탐험 모험에서 가장 많이 받아요"],
-    ["✏️", "과목별·주제별 연습은 <b>연습장</b>이에요: 포인트는 절반, 대신 <b>연습 도장</b> 5개를 모으면 💡힌트+스티커!"],
-    ["🎮", "<b>놀이 상자</b>·<b>스티커북</b> 버튼이 커졌어요! 위 <b>👗 꾸미기</b>에 빨간 숫자가 보이면 살 수 있는 옷이 있어요"]
+    ["🔊", "보기를 읽어 줄 때 <b>지금 읽는 보기가 노랗게</b> 빛나요"],
+    ["💡", "힌트를 <b>한 번 더</b> 누르면 선생님이 같이 풀어 주고, 틀린 보기 하나를 지워 줘요"],
+    ["✨", "세트를 모두 입으면 <b>세트 효과</b>! 힌트 +1 · 포인트 +20% 같은 특별한 힘이 생겨요"],
+    ["📒", "스티커북에서 모은 스티커를 누르면 크게 볼 수 있어요"],
+    ["👨‍👩‍👧", "부모님 메뉴: <b>무제한</b> 버튼 · 놀이 상자를 <b>처음부터 모두 열기</b> 선택 · 놀이 횟수를 늘리면 빈 칸이 차례로 채워져요"]
   ];
+  if (Number(prev || 0) < 15) L.push(
+    ["🧭", "<b>탐험을 떠나자!</b>가 본게임이에요. 연습장은 포인트 절반 + ✏️ 연습 도장"]
+  );
   if (Number(prev || 0) < 14) L.push(["🔍", "퀴즈를 꼼꼼히 다시 살펴봤어요: 영어 문제의 그림·보기·말투를 다듬었어요"]);
   if (Number(prev || 0) < 13) L.push(
-    ["⚙️", "맨 위 <b>⚙️ 설정</b> 버튼에 음악·소리·내가 아니에요·부모님 메뉴가 모였어요"],
+    ["⚙️", "캐릭터 왼쪽 <b>⚙️ 설정</b> 버튼에 음악·소리·내가 아니에요·부모님 메뉴가 모였어요"],
     ["👨‍👩‍👧", "<b>부모님 메뉴</b>: 성장 리포트 · 공부 시간·쉬는 시간 · 놀이 상자 횟수 정하기 · 지인에게 소개하기 · 기록 관리"],
     ["🎨", "남자 친구는 파란 하늘에 공룡·자동차, 여자 친구는 분홍 하늘에 공주·궁전 바탕화면!"],
     ["🎶", "배경음악 5곡 추가! 소풍 가는 길 · 꼬마 행진 · 회전목마 · 우주 탐험 · 바닷가 산책"],
@@ -654,5 +687,19 @@ export function tlockView(msg = "") {
     ${msg ? `<p class="tmsgx">${esc(msg)}</p>` : ""}
     <button class="pri big wide" data-act="tpin">${first ? "비밀번호 정하고 열기" : "열기"}</button>
     <button class="ghost wide" data-act="tcancel">돌아가기</button>
+  </div>`;
+}
+
+/** 스티커 크게 보기 */
+export function stickerModal(id: string) {
+  const s = STK_BY[id];
+  if (!s) return "";
+  const gn = STK_GROUP.find(([g]) => g === s[3])?.[1] ?? "";
+  const gold = s[3] === "gold";
+  return `<div class="mbox stkzoom${gold ? " gold" : ""}" data-act="stkX">
+    <div class="stkart">${s[1]}</div>
+    <h2>${s[2]}</h2>
+    <p class="tiny">${gn}${gold ? " · ✨ 반짝 스티커" : ""}</p>
+    <button class="pri wide" data-act="stkX">닫기</button>
   </div>`;
 }

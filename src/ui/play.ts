@@ -2,7 +2,7 @@ import { PT_RATE } from "../config";
 import { errText, fault, rp, N } from "../core/util";
 import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
 import { playLeft } from "../game/extras";
-import { BOX_NEED } from "../game/unlock";
+import { boxOpen } from "../game/unlock";
 import type { Player } from "../game/player";
 import { say, hush } from "../core/speech";
 import { fallbackQ, voiceOf } from "../quiz";
@@ -21,7 +21,8 @@ import { flag, stopIdle } from "./idle";
 import { ixHint } from "./widgets";
 import { teaAv } from "./views";
 import { HINTS_PER_STAGE, ixTip, resultTalk, teacherFor, teacherLine, teacherName } from "../game/teacher";
-import { smartHint } from "../quiz/hint";
+import { smartHint, deepHint } from "../quiz/hint";
+import { jo } from "../core/hangul";
 import { GUESS_MAX } from "../game/stage";
 import type { Subj } from "../quiz/types";
 
@@ -102,7 +103,7 @@ export function advance(firstCall = false) {
     else if (S.i > 0 && !keep) S.tmsg = "";
     keep = false;
   } catch { /* */ }
-  coolUntil = 0; lastBad = 0; readyAt = Date.now();
+  coolUntil = 0; lastBad = 0; readyAt = Date.now(); readSeq++;
   draw();
   try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; } catch { /* */ }
   try { readQuestion(); } catch (e) { note(e); }
@@ -172,6 +173,7 @@ export function pick(k: number) {
   if (!S || S.lock || !S.q || S.bad.has(k) || S.hid.has(k)) return;
   const q = S.q, now = Date.now();
   if (now < coolUntil) return; // 틀린 뒤 잠깐 생각하는 시간
+  readSeq++; // 보기를 고르면 읽어 주기를 멈춰요
   let ok = false;
   try { ok = q.opts[k] === q.ans; } catch (e) { note(e); }
   if (ok) { S.ok = k; return right(); }
@@ -213,8 +215,9 @@ const isMc = (q: NonNullable<Stage["q"]>) => !q.f || q.f === "mc" || q.f === "li
 const bonusHints = () => { try { return st.me ? N(get(st.me).bh) : 0; } catch { return 0; } };
 export function canHint(S: Stage) {
   const q = S.q;
-  if (!q || S.lock || S.hq || (S.hints <= 0 && bonusHints() <= 0)) return false;
-  if (isMc(q)) return true;
+  if (!q || S.lock || (S.hints <= 0 && bonusHints() <= 0)) return false;
+  if (isMc(q)) return (S.hl || 0) < 2; // 보기 문제: 1번째 생각하는 방법 · 2번째 같이 풀기
+  if (S.hq) return false;
   return !S.ix.solved;
 }
 
@@ -223,10 +226,19 @@ export function hint() {
   if (!S || !S.q || !canHint(S)) return;
   const q = S.q, t = tOf(S);
   if (S.hints > 0) S.hints--; else { const p = get(st.me!); p.bh = Math.max(0, N(p.bh) - 1); }
-  S.hu++; S.hq = true;
+  S.hu++; S.hq = true; S.hl = (S.hl || 0) + 1;
   let line = "";
-  if (isMc(q)) {
+  if (isMc(q) && S.hl >= 2) {
+    // 두 번째 힌트: 이 문제의 숫자로 같이 풀어 보고, 틀린 보기 하나를 지워 줘요
+    let deep: string | null = null;
+    try { deep = deepHint(q); } catch (e) { note(e); }
+    const wrong = q.opts.map((o, i) => i).filter((i) => q.opts[i] !== q.ans && !S!.bad.has(i) && !S!.hid.has(i));
+    let drop = "";
+    if (wrong.length > 1) { const k = wrong[Math.floor(Math.random() * wrong.length)]; S.hid.add(k); const nm = plain(q.opts[k]); drop = nm ? `‘${nm}’${jo(nm, "은/는")} 정답이 아니라서 지웠어요.` : "정답이 아닌 그림 하나를 지웠어요."; }
+    line = [deep || "한 번 더 같이 볼까요? 질문을 🔊로 천천히 다시 듣고, 남은 보기를 하나씩 ‘이게 맞을까?’ 하고 소리 내어 생각해 봐요.", drop].filter(Boolean).join(" ");
+  } else if (isMc(q)) {
     try { line = smartHint(q); } catch (e) { note(e); line = "질문을 다시 듣고 보기를 하나씩 생각해 봐요"; }
+    if (S.hints + bonusHints() > 0) line += " (더 어려우면 💡를 한 번 더 눌러요)";
   } else {
     let r: string = "";
     try { r = ixHint(S); } catch (e) { note(e); }
@@ -239,22 +251,51 @@ export function hint() {
   try { say(plain(line)); } catch { /* */ }
 }
 
+// ── 보기 읽어 주기: 지금 읽는 보기를 노랗게 빛내요 ──
+let readSeq = 0;
+/** 읽고 있는 보기 표시(-1: 모두 끄기) */
+function markReading(i: number) {
+  try {
+    document.querySelectorAll(".opt.reading, .sayopt.reading").forEach((e) => e.classList.remove("reading"));
+    if (i < 0) return;
+    document.querySelector(`.opt[data-act=pick][data-arg="${i}"]`)?.classList.add("reading");
+    document.querySelector(`.sayopt[data-arg="${i}"]`)?.classList.add("reading");
+  } catch { /* */ }
+}
+/** 보기 하나 읽기 → 다 읽으면 done(onend가 안 오는 기기도 있어서 시간이 지나면 넘어가요) */
+function readOne(i: number, text: string, seq: number, done: () => void) {
+  const ko = /[가-힣]/.test(text) || /^[\d\s]+$/.test(text);
+  let over = false;
+  const fin = () => { if (over) return; over = true; clearTimeout(fb); if (seq === readSeq) done(); };
+  const fb = setTimeout(fin, 2200 + text.length * (ko ? 260 : 150));
+  markReading(i);
+  say(text, ko ? "ko-KR" : "en-US", fin);
+}
 /** 영어 보기 읽어 주기(🔊 버튼) */
 export function sayOpt(k: number) {
   const o = S?.q?.opts[k];
   if (!o) return;
   const t = plain(o);
-  if (t) say(t, /[가-힣]/.test(t) ? "ko-KR" : "en-US");
+  const seq = ++readSeq;
+  if (t) readOne(k, t, seq, () => markReading(-1));
 }
-/** 보기를 모두 차례로 읽어 줘요 */
+/** 보기를 하나씩 차례로 읽어 줘요(읽는 보기가 빛나요) */
 export function sayAll() {
   const q = S?.q;
   if (!q) return;
-  const live = q.opts.map((o, i) => (S!.bad.has(i) || S!.hid.has(i) ? "" : plain(o))).filter(Boolean);
-  if (!live.length) return;
-  const ko = live.some((t) => /[가-힣]/.test(t)) || live.every((t) => /^[\d\s]+$/.test(t));
-  say(live.join(". ... "), ko ? "ko-KR" : "en-US");
+  const idx = q.opts.map((o, i) => i).filter((i) => !(S!.bad.has(i) || S!.hid.has(i)) && plain(q.opts[i]));
+  if (!idx.length) return;
+  const seq = ++readSeq;
+  let n = 0;
+  const next = () => {
+    if (seq !== readSeq || !S || S.q !== q || S.lock || n >= idx.length) { markReading(-1); return; }
+    const i = idx[n++];
+    readOne(i, plain(q.opts[i]), seq, next);
+  };
+  next();
 }
+/** 읽기 멈추기(다음 문제·보기를 눌렀을 때) */
+export function stopReading() { readSeq++; markReading(-1); }
 /** 보기를 소리로 모두 읽어 줄 수 있나요? (글자·숫자로 된 보기) */
 export function canSay(q: NonNullable<Stage["q"]>) {
   if (!isMc(q) || q.opts.some((o) => o.startsWith("<svg"))) return false;
@@ -426,7 +467,7 @@ function endStage() {
 
 /** 결과 화면: 모은 것을 쓰러 가는 버튼(꾸미기·놀이 상자) */
 function goRow(p: Player, evgo: boolean) {
-  const nb = buyable(p), boxOn = N(p.pg) >= BOX_NEED;
+  const nb = buyable(p), boxOn = boxOpen(N(p.pg));
   const b: string[] = [];
   if (nb) b.push(`<button class="tgo ts" data-act="tab" data-arg="shop">👗 꾸미기<small>${nb}개 살 수 있어요!</small></button>`);
   if (boxOn && !evgo && (N(p.tk) > 0 || newGames(p) > 0)) b.push(`<button class="tgo tg" data-act="games">🎮 놀이 상자<small>${newGames(p) ? `새 놀이 ${newGames(p)}개!` : `🎟️ 티켓 ${N(p.tk)}장`}</small></button>`);

@@ -18,7 +18,7 @@ import { STK_BY } from "../data/stickers";
 import { DINO, FRIENDS, VEH, drawn } from "../quiz/fun";
 import { dinoArt, vehArt } from "../art/fun";
 import { josa, callName } from "../core/hangul";
-import { BOX_NEED, GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace } from "../game/unlock";
+import { boxOpen, BOX_NEED, GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace } from "../game/unlock";
 import { TK_MAX } from "../config";
 
 export type GameKind = "spot" | "hidden" | "draw" | "memory" | "balloon" | "dots" | "dino" | "car" | "num" | "simon" | "shadow";
@@ -53,21 +53,22 @@ const every = (f: () => void, ms: number) => { timers.push(setInterval(f, ms) as
 export function gamesMenu(tk: number, left = playMax(), wait = 0, pg = 99, pt = 0) {
   const PM = playMax();
   const mins = Math.max(1, Math.ceil(wait / 60_000));
-  if (pg < BOX_NEED) return `<div class="card gmenu"><h2>🎮 놀이 상자 <small>🔒 잠겨 있어요</small></h2>
+  if (!boxOpen(pg)) return `<div class="card gmenu"><h2>🎮 놀이 상자 <small>🔒 잠겨 있어요</small></h2>
     <div class="restnote">🗺️ 탐험 지도 <b>${needPlace(BOX_NEED)}</b>를 통과하면 놀이 상자가 열려요!<br>공부 탐험을 먼저 시작해 볼까요?</div>
     <button class="pri big wide" data-act="adventure">🗺️ 공부 탐험 하러 가기</button>
     <div class="glist">${GAMES.map(([, ic, nm]) => `<button class="gbtn off lockd" aria-disabled="true"><span class="gi">${ic}</span><b>${nm}</b><small>🔒</small></button>`).join("")}</div></div>`;
   const buy = pg >= TK_BUY_NEED
     ? `<button class="tkbuy" data-act="buyTk" ${pt < TK_PRICE || tk >= TK_MAX ? 'disabled aria-disabled="true"' : ""}>🎟️ 티켓 사기 <b>${TK_PRICE}P</b>${tk >= TK_MAX ? " (가득 찼어요)" : ""}</button>`
     : `<p class="tiny">🔒 ${needPlace(TK_BUY_NEED)}를 통과하면 포인트로 티켓을 살 수 있어요</p>`;
-  const pips = [...Array(Math.max(PM, Math.min(left, 8)))].map((_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("");
+  const unl = PM >= 999;
+  const pips = unl ? "" : [...Array(Math.min(12, Math.max(PM, left)))].map((_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("");
   return `<div class="card gmenu"><h2>🎮 놀이 상자 <small>🎟️ 티켓 ${tk}장</small></h2>
-    <div class="pchance"><b>⚡ 놀이 기회</b><span class="pips">${pips}</span><em>${left}/${PM}</em></div>
+    <div class="pchance"><b>⚡ 놀이 기회</b><span class="pips">${pips}</span><em>${unl ? "♾️ 무제한" : `${left}/${PM}`}</em></div>
     ${left <= 0 && !PM ? `<div class="restnote">👨‍👩‍👧 지금은 부모님이 놀이 상자를 쉬게 했어요.<br>공부 탐험을 하며 티켓을 모아 둘까요? 📚</div><button class="pri big wide" data-act="adventure">🗺️ 공부 탐험 하러 가기</button>`
       : left <= 0
       ? `<div class="restnote">⏰ 놀이 기회를 다 썼어요! <b>${mins}분 뒤</b>에 1번 다시 채워져요.<br>그동안 공부 탐험을 하면 티켓을 모을 수 있어요 📚</div><button class="pri big wide" data-act="adventure">🗺️ 공부 탐험 하러 가기</button>`
       : `<p class="sub">${tk ? "하고 싶은 놀이를 골라요! (티켓 1장)" : `티켓은 <b>2단계</b>를 하면 1장, <b>오늘의 목표(${GOAL}단계)</b>를 하면 1장, 100점·레벨 업·지역 클리어 이벤트 때 1장 받아요(하루 최대 3장).`}</p>`}
-    <p class="tiny">${PM ? `놀이는 한 번에 ${PM}번까지 할 수 있고, ${refillMin()}분마다 1번씩 다시 채워져요.` : "놀이 횟수는 부모님 메뉴에서 정해요."}</p>
+    <p class="tiny">${unl ? "부모님이 놀이 횟수를 무제한으로 정했어요." : PM ? `놀이는 한 번에 ${PM}번까지 할 수 있고, ${refillMin() ? `${refillMin()}분마다 1번씩` : "쓰자마자 바로"} 다시 채워져요.` : "놀이 횟수는 부모님 메뉴에서 정해요."}</p>
     ${buy}
     <div class="glist">${[...GAMES].sort((a, b) => Number(!gameOpen(a[0], pg)) - Number(!gameOpen(b[0], pg)) || (GAME_NEED[a[0]] - GAME_NEED[b[0]]) * Number(!gameOpen(a[0], pg))).map(([k, ic, nm, d]) => {
       if (!gameOpen(k, pg)) return `<button class="gbtn off lockd" data-act="glock" data-arg="${k}" aria-disabled="true"><span class="gi">${ic}</span><b>${nm}</b><small>🔒 ${needPlace(GAME_NEED[k])} 통과하면 열려요</small></button>`;

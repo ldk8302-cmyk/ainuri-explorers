@@ -1,6 +1,6 @@
 /** 본게임(탐험 지도) · 연습장 · 보물(놀이 상자·꾸미기) 사이를 이어 주는 것들 */
-import { ITEMS, inShop } from "../data/items";
-import { GAME_NEED, gameOpen, itemOpen, BOX_NEED } from "./unlock";
+import { ITEMS, SETS, inShop } from "../data/items";
+import { GAME_NEED, gameOpen, itemOpen, boxOpen } from "./unlock";
 import { addHints, giveRandomSticker } from "./extras";
 import { STK_BY } from "../data/stickers";
 import { N } from "../core/util";
@@ -36,7 +36,7 @@ export function buyable(p: Player): number {
   return ITEMS.filter((i) => !p.own.includes(i.id) && inShop(i, p.own) && itemOpen(i, pg) && i.price <= pt).length;
 }
 /** 열린 놀이 수 */
-export const gamesOpenCount = (pg: number) => (pg < BOX_NEED ? 0 : Object.keys(GAME_NEED).filter((k) => gameOpen(k, pg)).length);
+export const gamesOpenCount = (pg: number) => (!boxOpen(pg) ? 0 : Object.keys(GAME_NEED).filter((k) => gameOpen(k, pg)).length);
 
 const GSK = (id: string) => "kk-gseen-" + id;
 /** 놀이 상자에 아직 안 본 새 놀이 수 */
@@ -72,10 +72,27 @@ export function nudgeAfterMap(p: Player, canPlay: boolean): Nudge | null {
   if (o.s >= NUDGE_EVERY && N(p.pt) >= NUDGE_PT && nb > 0) {
     n = { k: "s", text: `포인트가 ${N(p.pt)}P나 모였어요! 👗 꾸미기에서 새 옷을 입어 볼까요? 지금 ${nb}개를 살 수 있어요`, btn: "👗 꾸미기 하러 가기" };
     o.s = 0;
-  } else if (o.g >= NUDGE_EVERY && N(p.pg) >= BOX_NEED && canPlay) {
+  } else if (o.g >= NUDGE_EVERY && boxOpen(N(p.pg)) && canPlay) {
     n = { k: "g", text: `탐험을 ${o.g}번이나 했네요! 열심히 했으니 🎮 놀이 상자에서 잠깐 쉬어 갈까요?`, btn: "🎮 놀이 상자에서 쉬기" };
     o.g = 0;
   }
   nWrite(p.id, o);
   return n;
+}
+
+// ── 세트 효과: 세트 아이템을 모두 입고 있으면 특별한 힘이 생겨요 ──
+export interface SetPower { icon: string; name: string; desc: string; hint?: number; pt?: number; xp?: number; boss?: number; stage?: number }
+export const SET_POWER: Record<string, SetPower> = {
+  princess: { icon: "👑", name: "공주의 지혜", desc: "단계마다 💡 힌트 +1", hint: 1 },
+  astro: { icon: "🚀", name: "우주 부스터", desc: "포인트 +20%", pt: 0.2 },
+  dino: { icon: "🦖", name: "공룡 파워", desc: "경험치 +20%", xp: 0.2 },
+  fire: { icon: "🚒", name: "용감한 구조대", desc: "보스를 이기면 +30P 더", boss: 30 },
+  fairy: { icon: "🧚", name: "요정 가루", desc: "단계를 끝낼 때마다 +5P", stage: 5 },
+  xmas: { icon: "🎅", name: "산타의 선물", desc: "포인트 +20% · 💡 힌트 +1", pt: 0.2, hint: 1 },
+  newyear: { icon: "🧧", name: "새해 복", desc: "포인트·경험치 +10%", pt: 0.1, xp: 0.1 }
+};
+/** 지금 입고 있는 세트의 효과들 */
+export function powersOf(eq: Record<string, string>): (SetPower & { id: string })[] {
+  const on = new Set(Object.values(eq));
+  return SETS.filter((s) => s.items.every((id) => on.has(id)) && SET_POWER[s.id]).map((s) => ({ id: s.id, ...SET_POWER[s.id] }));
 }

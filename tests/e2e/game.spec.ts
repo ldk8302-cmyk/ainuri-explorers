@@ -142,7 +142,8 @@ test.describe("입장·꾸미기", () => {
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 5000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
     await p.locator(".tabs [data-arg=shop]").click();
     const cats = await p.locator("[data-act=cat]").count();
-    expect(cats).toBe(10); // 9가지 분류(얼굴·메이크업 포함) + 세트
+    const ss = await p.evaluate(() => !!(window as any).__kk.seasonOf());
+    expect(cats).toBe(10 + (ss ? 1 : 0)); // 9가지 분류(얼굴·메이크업 포함) + 세트 (+ 계절 한정 탭)
     for (let c = 0; c < cats; c++) {
       await p.locator(`[data-act=cat][data-arg="${c}"]`).click();
       await noHorizontalOverflow(p);

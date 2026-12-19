@@ -5,7 +5,7 @@ import "@fontsource/jua/400.css";
 import { FUN } from "./quiz/fun";
 import "./style.css";
 import { REFRESH_MS, TK_MAX } from "./config";
-import { studyMax, setParent, adultQ, playMax } from "./game/parent";
+import { studyMax, setParent, adultQ, playMax, setBoxMode } from "./game/parent";
 import { cleanName, errText, N, pid } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
@@ -19,13 +19,13 @@ import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, reportModal, newsModal, NEWS_VER, adminModal, acctModal, tlockView, shareText, type AcctStep } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, acctModal, tlockView, shareText, type AcctStep } from "./ui/views";
 import { clearDevice, nameOk, resetScores } from "./game/account";
 import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, teacherPin, titleTap } from "./game/teacherLock";
 import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, type GameKind } from "./ui/games";
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
-import { addTicket, delDrawing, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
+import { growPlay, addTicket, delDrawing, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
 import { getTone, hush, say, setOnTalk, setSpeed, setTone, setVoiceName } from "./core/speech";
@@ -425,7 +425,7 @@ const ACT: Record<string, (arg: string) => void> = {
   acct: () => showAcct("menu"),
   settings: () => showAcct("set"),
   parGate: () => parGate(),
-  parSet: (a) => { const [k, v] = a.split(":"); if (setParent(k, Number(v))) { sfx("tap"); refreshAcct(); if (ui.view === "home" || ui.view === "games") render(); } },
+  parSet: (a) => { const [k, v] = a.split(":"); if (k === "box") { if (setBoxMode(v)) { sfx("tap"); refreshAcct(); } return; } const before = playMax(); if (setParent(k, Number(v))) { if (k === "play" && st.me) growPlay(st.me, before, playMax()); sfx("tap"); refreshAcct(); if (ui.view === "home" || ui.view === "games") render(); } },
   song: (k) => { setSong(k); refreshAcct(); },
   shareApp: () => { shareApp().catch(() => { /* */ }); },
   shCode: () => { const el = document.getElementById("shTxt"); if (el) el.textContent = shareText(!!(document.getElementById("shCode") as HTMLInputElement | null)?.checked); },
@@ -457,6 +457,7 @@ const ACT: Record<string, (arg: string) => void> = {
   hint: () => play.hint(),
   sayOpt: (i) => play.sayOpt(Number(i)),
   sayAll: () => play.sayAll(),
+  seasonGo: () => { ui.cat = SEASON_TAB; ui.pv = null; ui.pvs = null; ACT.tab("shop"); },
   cat: (i) => { ui.cat = Number(i) || 0; ui.pv = null; ui.pvs = null; st.msg = ""; render(); },
   preview: (id) => { ui.pv = ui.pv === id ? null : id; ui.pvs = null; st.msg = ""; render(); },
   previewSet: (id) => { ui.pvs = ui.pvs === id ? null : id; ui.pv = null; st.msg = ""; render(); },
@@ -517,6 +518,15 @@ const ACT: Record<string, (arg: string) => void> = {
   mapch: (k) => { ui.mapCh = Number(k); render(); },
   reg: (i) => showRegion(Number(i)),
   regX: () => { document.getElementById("regm")?.remove(); },
+  stkZoom: (id) => {
+    document.getElementById("stkm")?.remove();
+    const m = document.createElement("div");
+    m.id = "stkm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "스티커 크게 보기");
+    m.innerHTML = emojify(stickerModal(id));
+    if (!m.innerHTML) return;
+    document.body.appendChild(m); sfx("sparkle");
+  },
+  stkX: () => { document.getElementById("stkm")?.remove(); },
   report: (id) => showReport(id || st.me || ""),
   repX: () => { document.getElementById("repm")?.remove(); },
   repShare: (id) => { shareReport(id).catch(() => {}); },

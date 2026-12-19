@@ -11,7 +11,7 @@ import { rollDay, type Player } from "./player";
 import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, masterSticker, surpriseBox, takeStkNews } from "./extras";
 import { STK_BY } from "../data/stickers";
 import { missionReward, todayMission, type MissionCtx } from "./missions";
-import { PRAC_RATE, pracStamp } from "./hub";
+import { PRAC_RATE, pracStamp, powersOf } from "./hub";
 
 /** 학습지형 문제 진행 상태 */
 export interface IxState {
@@ -51,6 +51,7 @@ export interface Stage {
   hints: number;      // 남은 선생님 힌트
   hu: number;         // 이번 단계에 쓴 힌트
   hq: boolean;        // 이 문제에서 힌트를 썼나요
+  hl?: number;        // 이 문제에서 쓴 힌트 수(보기 문제는 2번까지: 생각하는 방법 → 같이 풀기)
   hid: Set<number>;   // 힌트로 지운 보기
   tmsg: string;       // 선생님 말풍선
   th: string[];       // 이 지역의 테마(탐험 지도)
@@ -85,7 +86,7 @@ export function startStage(p: Player, sub: StageSub, map: boolean, grp?: string,
     ri, re, hard, need: ri >= 0 ? passOf(ri) : 0, gs: 0,
     st: 0, wr: 0, used: new Set(), q: null, w: 0, bad: new Set(), ok: -1, lock: false, lockAt: 0, fb: "", er: "", first: 0,
     ix: newIx(), ixAt: pickIxSlots(), fmts: [], rv: [], wrongs: [],
-    hints: HINTS_PER_STAGE, hu: 0, hq: false, hid: new Set(), tmsg: "",
+    hints: HINTS_PER_STAGE + powersOf(p.eq).reduce((n, w) => n + (w.hint || 0), 0), hu: 0, hq: false, hid: new Set(), tmsg: "",
     th: grp && GROUP_BY[grp] ? [...GROUP_BY[grp].th] : ri >= 0 ? [...(REG[ri]?.th || [])] : [],
     ...(grp && GROUP_BY[grp] ? { grp } : {})
   };
@@ -115,7 +116,7 @@ export function nextQuestion(S: Stage, p: Player): Q {
   }
   S.used.add(q.key);
   if (q.f && q.f !== "mc") S.fmts.push(q.f);
-  S.q = q; S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx(); S.hq = false; S.hid = new Set();
+  S.q = q; S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx(); S.hq = false; S.hl = 0; S.hid = new Set();
   return q;
 }
 
@@ -209,12 +210,21 @@ export function finishStage(S: Stage, p: Player): Result {
     ks.forEach((k) => { if (N(p[k]) < 5) { p[k] = N(p[k]) + 1; levelUp = true; } });
     if (levelUp) lines.push("⬆️ 레벨이 올랐어요!");
   }
+  // 세트 효과(세트를 모두 입고 있을 때)
+  const pw = powersOf(p.eq);
+  let ptMul = 1, xpMul = 1;
+  for (const w of pw) {
+    if (w.boss && S.map && mapPass && S.boss) { bonus += w.boss; lines.push(`${w.icon} ${w.name}: 보스 보너스 +${w.boss}P`); }
+    if (w.stage) { bonus += w.stage; lines.push(`${w.icon} ${w.name}: +${w.stage}P`); }
+    if (w.pt) { ptMul += w.pt; lines.push(`${w.icon} ${w.name}: 포인트 +${Math.round(w.pt * 100)}%`); }
+    if (w.xp) { xpMul += w.xp; lines.push(`${w.icon} ${w.name}: 경험치 +${Math.round(w.xp * 100)}%`); }
+  }
   // 도전 섬은 1.5배, 다시 하기는 절반, 연습장(과목별·주제별)도 절반 — 큰 보상은 본게임(탐험 지도)에서
   const prac = !S.map;
   const mul = (S.hard ? 1.5 : 1) * (S.re ? 0.5 : 1) * (prac ? PRAC_RATE : 1);
-  const got = Math.round((sc + bonus) * mul);
+  const got = Math.round((sc + bonus) * mul * xpMul);
   // 포인트는 점수의 일부만(아이템을 너무 빨리 사지 않도록) + 보너스
-  const ptGot = Math.round((Math.round(sc * PT_RATE) + bonus) * mul);
+  const ptGot = Math.round((Math.round(sc * PT_RATE) + bonus) * mul * ptMul);
   p.xp += got; p.pt += ptGot; p.wx += got; p.ts = Date.now();
   // 이벤트(본게임에서만): 100점 · 레벨 업 · 지역 클리어 → 미니게임 티켓(하루 1장까지)·깜짝 상자
   const ev: string[] = [];

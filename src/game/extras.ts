@@ -196,7 +196,7 @@ export function eventTicket(p: Player, t = today()): boolean {
 const PLK = (id: string) => "kk-play-" + id;
 const REFILL = () => refillMin() * 60_000;
 function playLog(id: string, now: number): number[] {
-  try { const a = JSON.parse(localStorage.getItem(PLK(id)) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "number" && x <= now && now - x < REFILL()).sort((x, y) => x - y) : []; } catch { return []; }
+  try { const a = JSON.parse(localStorage.getItem(PLK(id)) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "number" && now - x < REFILL()).sort((x, y) => x - y) : []; } catch { return []; }
 }
 // ── 보너스 놀이 기회: 높은 점수 연속 · 섬 클리어(20분 충전과 따로, 최대 PLAY_BONUS_MAX개) ──
 export const PLAY_BONUS_MAX = 3;
@@ -222,6 +222,18 @@ export function playWait(id: string, now = Date.now()) {
   const a = playLog(id, now);
   if (playMax() <= 0) return 0;
   return a.length < playMax() || bonusPlay(id) > 0 ? 0 : Math.max(0, (a[0] ?? now) + REFILL() - now);
+}
+/**
+ * 부모님이 놀이 횟수를 늘렸을 때: 늘어난 칸은 빈 칸으로 시작해서 채우기 시간마다 1개씩 채워져요
+ * (예: 2/2 → 5번으로 늘리면 2/5, 그다음 채우기 시간마다 3/5 → 4/5 → 5/5)
+ */
+export function growPlay(id: string, from: number, to: number, now = Date.now()) {
+  if (to <= from || to >= 999 || from <= 0 || REFILL() <= 0) return;
+  const a = playLog(id, now);
+  // 이미 채워지길 기다리는 칸이 있으면 그 뒤에 줄을 서요
+  const t0 = a.length ? Math.max(now, Math.max(...a) + REFILL()) : now;
+  for (let j = 0; j < to - from; j++) a.push(t0 + j * REFILL());
+  try { localStorage.setItem(PLK(id), JSON.stringify(a)); } catch { /* */ }
 }
 /** 놀이 기회 1번 쓰기(없으면 false). 20분 충전 기회를 먼저 쓰고, 다 쓰면 보너스 기회를 써요 */
 export function usePlay(id: string, now = Date.now()): boolean {

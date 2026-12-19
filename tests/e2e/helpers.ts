@@ -161,7 +161,7 @@ export async function openTeacher(p: Page, pin = "1234") {
 
 /** ⚙️ 설정 창 열기 */
 export async function openSettings(p: Page) {
-  await p.locator(".title [data-act=settings]").click();
+  await p.locator("[data-act=settings]").first().click();
   await expect(p.locator("#acctm .setm")).toBeVisible();
 }
 /** 👨‍👩‍👧 부모님 메뉴 열기(어른 확인 곱셈 문제를 진짜로 풀어요) */

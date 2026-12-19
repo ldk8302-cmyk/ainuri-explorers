@@ -5,10 +5,21 @@ import { BREAK_MIN, PLAY_MAX, PLAY_REFILL_MIN, STUDY_MAX_MIN } from "../config";
  * 정하지 않으면 config.ts 의 기본값을 써요.
  */
 export interface ParentSet { study: number; brk: number; play: number; refill: number }
-export const STUDY_OPTS = [20, 30, 40, 50, 60, 90];
-export const BREAK_OPTS = [10, 15, 20, 30, 60];
-export const PLAY_OPTS = [0, 1, 2, 3, 4, 5];
-export const REFILL_OPTS = [10, 20, 30, 60];
+/** 무제한(공부 시간·놀이 횟수): 이 값이면 한도가 없어요 */
+export const UNL = 999;
+export const STUDY_OPTS = [20, 30, 40, 50, 60, 90, UNL];
+/** 0 = 쉬지 않아요 */
+export const BREAK_OPTS = [10, 15, 20, 30, 60, 0];
+export const PLAY_OPTS = [0, 1, 2, 3, 4, 5, UNL];
+/** 0 = 쓰자마자 바로 다시 채워져요 */
+export const REFILL_OPTS = [10, 20, 30, 60, 0];
+/** 놀이 상자 열기: "map" 탐험 지도 진행에 따라 · "all" 처음부터 모두 */
+export const BOX_OPTS = ["map", "all"] as const;
+const BXK = "kk-par-box";
+export const boxMode = (): "map" | "all" => { try { return localStorage.getItem(BXK) === "all" ? "all" : "map"; } catch { return "map"; } };
+export function setBoxMode(v: string): boolean { if (v !== "map" && v !== "all") return false; try { localStorage.setItem(BXK, v); } catch { /* */ } return true; }
+export const unlimitedStudy = () => studyMax() >= UNL;
+export const unlimitedPlay = () => playMax() >= UNL;
 const KEY = "kk-par";
 const DEF: ParentSet = { study: STUDY_MAX_MIN, brk: BREAK_MIN, play: PLAY_MAX, refill: PLAY_REFILL_MIN };
 const OPTS: Record<keyof ParentSet, number[]> = { study: STUDY_OPTS, brk: BREAK_OPTS, play: PLAY_OPTS, refill: REFILL_OPTS };

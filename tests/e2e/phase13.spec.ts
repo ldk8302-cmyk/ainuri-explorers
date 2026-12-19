@@ -9,7 +9,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await enter(p, "설정이");
     // 놀이터에는 음악·소리·리포트·기록 관리 버튼이 따로 없어요
     await expect(p.locator(".hero [data-act=bgm], .hero [data-act=sfxT], main [data-act=report], main [data-act=acct], main [data-act=notMe]")).toHaveCount(0);
-    await expect(p.locator(".title [data-act=settings]")).toBeVisible();
+    await expect(p.locator(".sndbar [data-act=settings]")).toBeVisible(); // 캐릭터 왼쪽(예전 음악·소리 자리)
     await openSettings(p);
     if (ti.project.name === "w390") await shot(p, "1-설정");
     await p.locator("#acctm [data-act=bgm]").click();
@@ -59,7 +59,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("[data-act=acctX]").click();
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 5; k.st.P[k.st.me].tk = 3; k.render(); });
     await p.locator("[data-act=games]").first().click();
-    await expect(p.locator(".pchance em")).toContainText("4/4");
+    await expect(p.locator(".pchance em")).toContainText("2/4"); // 늘어난 칸은 채우기 시간마다 1개씩 채워져요
     await expect(p.locator(".gmenu")).toContainText("10분마다");
     // 안 해요(0번)
     await openParent(p);
@@ -80,7 +80,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("#repm [data-act=repX]").click();
     await p.locator("#acctm [data-act=acctStep][data-arg=share]").click();
     await expect(p.locator("#shTxt")).toContainText("아이누리 탐험대");
-    await expect(p.locator("#shTxt")).toContainText("localhost:4173");
+    await expect(p.locator("#shTxt")).toContainText("https://buly.kr/GP67Dg0"); // 짧은 소개 주소
     if (ti.project.name === "w390") await shot(p, "4-지인-공유");
     await p.locator("[data-act=shareApp]").click();
     await expect(p.locator("#shMsg")).not.toBeEmpty();
