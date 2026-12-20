@@ -171,7 +171,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     // 티켓을 다 쓰면 놀이 버튼이 잠겨요(그림 그리기는 무료)
     await p.locator(".tabs [data-act=tab][data-arg=home]").click();
     await p.locator(".treasure [data-act=games]").click();
-    await expect(p.locator(".gbtn.off")).toHaveCount(10); // 11가지 중 그림 그리기만 무료
+    await expect(p.locator(".gbtn.off")).toHaveCount(11); // 12가지 중 그림 그리기만 무료
     await p.locator("[data-act=gstart][data-arg=spot]").click({ force: true }); // 잠긴 버튼(aria-disabled)을 눌러도
     await expect(p.locator(".note", { hasText: "티켓이 필요해요" })).toBeVisible();
   });
@@ -221,6 +221,9 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].stk.length; })).toBeGreaterThanOrEqual(4);
 
     await open("draw");
+    await expect(p.locator(".sk")).toHaveCount(12); // 그림책 장면 12가지
+    await p.locator(".sk").first().click();
+    await p.locator("[data-arg='o:brush']").click();
     const box = (await p.locator("#dcv").boundingBox())!;
     await p.mouse.move(box.x + 60, box.y + 60); await p.mouse.down(); await p.mouse.move(box.x + 200, box.y + 160, { steps: 10 }); await p.mouse.up();
     await p.locator("[data-arg='c:#3a86ff']").click();

@@ -27,7 +27,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await enter(p, "소식이");
     await expect(p.locator("#newsm")).toBeVisible();
     await expect(p.locator("#newsm")).toContainText("새로운 소식");
-    await expect(p.locator("#newsm .newsl li")).toHaveCount(15); // 20단계 소식 4 + 18단계 1 + 17단계 1 + 16단계 1 + 15단계 1 + 14단계 1 + 13단계 5 + 지난 소식 1
+    await expect(p.locator("#newsm .newsl li")).toHaveCount(15); // 21단계 소식 3 + 20단계 1 + 18단계 1 + 17단계 1 + 16단계 1 + 15단계 1 + 14단계 1 + 13단계 5 + 지난 소식 1
     if (ti.project.name === "w390") await shot(p, "1-업데이트-소식");
     await p.locator("[data-act=newsOk]").click();
     await expect(p.locator("#newsm")).toHaveCount(0);

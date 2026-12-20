@@ -130,7 +130,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await expect(p.locator(".gmenu h2")).toContainText("잠겨");
     if (ti.project.name === "w390") await shot(p, "11-놀이상자-잠김");
     await setMe(p, { pg: 4, tk: 3, pt: 200 });
-    await expect(p.locator(".gbtn.lockd")).toHaveCount(6); // 공룡·그림·카드·탈것·풍선만 열려요
+    await expect(p.locator(".gbtn.lockd")).toHaveCount(7); // 공룡·그림·카드·탈것·풍선만 열려요(퍼즐은 6단계)
     await expect(p.locator("[data-act=buyTk]")).toBeEnabled();
     await p.locator("[data-act=buyTk]").click();
     expect((await me(p)).tk).toBe(4); expect((await me(p)).pt).toBe(140);

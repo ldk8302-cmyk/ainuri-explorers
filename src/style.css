@@ -682,7 +682,6 @@ td.lt { text-align: left; font-size: 14px; }
 .dpad { position: relative; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1; border-radius: 20px; overflow: hidden; border: 4px solid #fff; box-shadow: var(--shadow); background: #fff; }
 .dpad canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .dpad .tpl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.dpad .tpl * { fill: none; stroke: #2b2d42; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .pens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 6px; }
 .pen { width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15); }
 .pen.er { background: #fff; font-size: 20px; }
@@ -1320,3 +1319,82 @@ button.seasonbar { display: block; width: 100%; min-height: 0; border: none; fon
 .qhead .qno { white-space: nowrap; flex: none; }
 .qhead .sayall, .qhead .kohelp { white-space: nowrap; }
 @media (max-width: 400px) { .qhead:has(.kohelp) .fmtchip, .qhead:has(.sayall) .fmtchip { font-size: 13px; padding: 3px 7px; } }
+
+/* ═════════ 21단계: 놀이 상자 그림책 그림 ═════════ */
+.gbtn .gi.art { display: flex; align-items: center; justify-content: center; width: 60px; height: 58px; }
+.gbtn .gi.art svg { width: 54px; height: 54px; filter: drop-shadow(0 2px 0 rgba(61, 51, 85, 0.12)); }
+.gbtn .gi.art svg.book { border-radius: 10px; }
+svg.toy { display: block; overflow: visible; }
+/* 다른 그림 찾기 */
+.spanel.pa, .spanel.pb { display: block; position: relative; padding: 0; aspect-ratio: 1; overflow: hidden; border-radius: 20px; border: 4px solid #fff; }
+.spanel svg.book { display: block; width: 100%; height: 100%; }
+.sphit { position: absolute; min-height: 0; padding: 0; background: none; box-shadow: none; border: 0; border-radius: 50%; }
+.sphit.found::after { content: ""; position: absolute; inset: -6%; border: 4px solid #ff3d7f; border-radius: 50%; box-shadow: 0 0 0 3px #fff; animation: popin 0.3s; }
+.sphit.hint { animation: hint 0.9s ease-in-out infinite; background: rgba(255, 210, 63, 0.25); }
+.sphit.nope { animation: nopeflash 0.45s; }
+@keyframes nopeflash { 40% { background: rgba(255, 92, 138, 0.25); } }
+/* 숨은 그림 찾기 */
+.hfield svg.book { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hfield .hit { width: 14%; height: 14%; transform: none; border-radius: 50%; }
+.hfield .hit.found { background: rgba(47, 191, 155, 0.22); box-shadow: 0 0 0 3px #2fbf9b; filter: none; }
+.hfield .hit.hint { background: rgba(255, 210, 63, 0.3); }
+.ht svg { width: 44px; height: 44px; }
+/* 카드 짝 */
+.mcard .back { background: radial-gradient(circle at 30% 25%, #ffc4dc, #b28cff 70%); }
+.mcard .back svg.cback { width: 100%; height: 100%; }
+.mcard .front { flex-direction: column; gap: 0; background: linear-gradient(180deg, #fff, #fff6fb); }
+.mcard .front svg { width: 76%; height: auto; }
+.mcard .front small { font-size: 13px; color: var(--sub); line-height: 1; }
+/* 풍선 */
+.bfield svg.bsky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bal.gold svg { filter: drop-shadow(0 0 8px #ffe066) drop-shadow(0 0 3px #fff); }
+.bspark { position: absolute; width: 0; height: 0; pointer-events: none; }
+.bspark i { position: absolute; width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: #ff8fab; transform: rotate(var(--a)) translateY(0); animation: spark 0.6s ease-out forwards; }
+.bspark i:nth-child(2n) { background: #ffd23f; } .bspark i:nth-child(3n) { background: #4cc9f0; }
+.bspark.gold i { background: #ffd23f; }
+.bspark b { position: absolute; transform: translate(-50%, -50%); font-size: 26px; color: #ff9f1c; -webkit-text-stroke: 1.5px #fff; animation: popin 0.4s; }
+@keyframes spark { to { transform: rotate(var(--a)) translateY(-42px); opacity: 0; } }
+/* 점 잇기 */
+.dreveal svg { width: min(62vw, 240px); height: auto; filter: drop-shadow(0 6px 10px rgba(61, 51, 85, 0.2)); }
+.dsvg.done .dline, .dsvg.done .dfill, .dsvg.done .dp { opacity: 0.25; transition: opacity 0.6s; }
+/* 그림 그리기 */
+.skcats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; }
+.skcat { min-height: 40px; padding: 4px 12px; font-size: 16px; border-radius: 999px; background: var(--card); color: var(--ink); border: 2.5px solid #ffd3e6; box-shadow: none; }
+.skcat.on { background: #ff6fa5; color: #fff; border-color: #ff6fa5; }
+.skgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sk { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; padding: 6px; border-radius: 18px; background: #fff; border: 3px solid #f1e8ff; box-shadow: 0 3px 0 rgba(61, 51, 85, 0.08); color: var(--ink); }
+.sk svg { width: 100%; aspect-ratio: 1; height: auto; }
+.sk small { font-size: 13px; }
+.dpad .tpl { mix-blend-mode: multiply; }
+.dtools { display: flex; gap: 6px; justify-content: center; margin: 10px 0 2px; }
+.dtool { display: flex; flex-direction: column; align-items: center; min-height: 58px; min-width: 62px; padding: 4px 6px; font-size: 24px; border-radius: 16px; background: var(--card); color: var(--ink); border: 3px solid #eee4ff; box-shadow: none; }
+.dtool small { font-size: 12px; }
+.dtool.on { border-color: #ff6fa5; background: #fff0f6; transform: translateY(-2px); }
+.pens { gap: 6px; }
+.pen { width: 34px; height: 34px; }
+/* 숫자 징검다리: 연못 연잎 */
+.nfield { background: radial-gradient(ellipse at 50% 30%, #c8ecff, #8ccbee 70%, #6fb6e0); border: 4px solid #fff; box-shadow: var(--shadow); }
+.nbank { display: inline-flex; align-items: center; gap: 4px; }
+.nbank svg { width: 26px; height: 26px; }
+.nfield .nstone { background: none; border: 0; border-radius: 0; box-shadow: none; aspect-ratio: 1.1; overflow: visible; }
+.nstone svg.lily { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nstone b { position: relative; font-size: 26px; color: #2e5a2a; text-shadow: 0 2px 0 #fff, 0 -1px 0 #fff, 1px 0 0 #fff, -1px 0 0 #fff; }
+.nstone .nfrog { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); animation: popin 0.3s; z-index: 2; }
+/* 따라 하기 */
+.spad svg { width: 74%; height: auto; margin: 0 auto; }
+/* 그림자 짝 */
+.shbox { height: 200px; background: radial-gradient(circle, #fffaf0, #f3effa 70%); border: 4px solid #fff; box-shadow: var(--shadow); }
+.shbox svg { animation: popin 0.3s; }
+.shopt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 6px 2px; background: var(--card); color: var(--ink); border: 3px solid #eee4ff; }
+.shopt small { font-size: 14px; }
+/* 그림 퍼즐 */
+.pzwrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pzgrid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; width: min(100%, 380px); aspect-ratio: 1; padding: 4px; background: #fff; border-radius: 20px; box-shadow: var(--shadow); }
+.pz { min-height: 0; padding: 0; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: none; border: 0; transition: transform 0.15s; }
+.pz svg { display: block; width: 100%; height: 100%; }
+.pz.sel { outline: 4px solid #ff6fa5; transform: scale(0.92); z-index: 1; }
+.pzgrid.done { gap: 0; }
+.pzgrid.done .pz { border-radius: 0; }
+.pzpeek { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+.pzpeek svg { border-radius: 12px; box-shadow: var(--shadow); }
+.spots .spanel.pa, .spots .spanel.pb { width: min(100%, 330px, 37vh); }
