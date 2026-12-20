@@ -230,7 +230,7 @@ const A: Row[] = [
   } }
 ];
 
-export const FUN: Record<Subj, Row[]> = { h: H, m: M, e: E, s: S, a: A };
+export const FUN: Record<Subj, Row[]> = { h: H, m: M, e: E, s: S, a: A, c: [] };
 
 /** 과목·레벨에 맞는 친구·캐릭터 문제(없으면 null) */
 export function funQ(s: Subj, d: number): QOut | null {

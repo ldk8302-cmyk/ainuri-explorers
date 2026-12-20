@@ -134,7 +134,6 @@ export function homeView() {
   const theme = R0 && R0.th.length === 1 ? THEMES[R0.th[0]]?.name : "";
   const adv = all ? "🏆 모든 섬 클리어! 지도에서 골라 다시 하기" : boss ? `👑 ${R0!.name} 보스 도전!` : `🗺️ ${R0!.name} ${a[nx] + 1}단계 모험 가기`;
   const advSub = all ? "🔁 다시 하기는 포인트·경험치가 절반이에요" : `${CHAPTERS[R0!.ch].hard ? "🔥 도전 · " : ""}${theme ? `‘${theme}’ 이야기 · ` : "총정리 · "}${CHAPTERS[R0!.ch].pass}점 넘으면 통과`;
-  const subjBtn = (s: "h" | "m" | "e" | "s" | "a", lv: string) => `<button class="subj s-${s}" data-act="start" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small>${lv}</small></button>`;
   // 한글·수학·영어: 1~5단계 고르기(지금 단계 · 모은 메달)
   const lvBtn = (s: LvSubj) => { const m = masteredCount(p, s); return `<button class="subj s-${s} lvsub" data-act="lvpick" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small class="lvtag">Lv.${lvOf(p, s)}</small><span class="lvmed">${m ? `🏅${m}/5` : "1~5단계"}</span></button>`; };
   return `<section class="hero">
@@ -162,7 +161,7 @@ export function homeView() {
     <div class="zhead"><span class="zic">✏️</span><div><b>연습장</b><small>헷갈리는 것을 연습하고 탐험에서 써 봐요</small></div></div>
     ${pracCard(p)}
     <h3 class="sec2">📚 과목별 연습</h3>
-    <div class="subjs">${lvBtn("h")}${lvBtn("m")}${lvBtn("e")}${subjBtn("s", "왜 그럴까?")}${subjBtn("a", "음악·미술·체육")}<button class="subj s-c" data-act="topic" data-arg="code"><span class="si">🤖</span><b>코딩</b><small>로봇 길 찾기</small></button></div>
+    <div class="subjs">${lvBtn("h")}${lvBtn("m")}${lvBtn("e")}${lvBtn("s")}${lvBtn("a")}${lvBtn("c")}</div>
     <h3 class="sec2">🌈 주제별 연습 <small>유치원 생활 주제</small></h3>
     <div class="topics">${GROUPS.filter((g) => !g.hide).map((g) => `<button class="topic" data-act="topic" data-arg="${g.k}"><span>${g.icon}</span><b>${g.name}</b></button>`).join("")}</div>
     </div>
@@ -206,7 +205,7 @@ export function lvModal(s: LvSubj) {
     <div class="lvhead"><span class="lvic">${info.icon}</span><div><h2>${info.name} 단계 고르기</h2><small>어느 단계든 마음대로 골라요!</small></div></div>
     <div class="lvlist">${rows}</div>
     <div class="lvgoal"><span>🏅 습득 <b>${m}</b>/5</span><span class="lvbar"><i style="width:${m * 20}%"></i></span><small>${LV_PASS}점을 넘으면 메달 · 모두 모으면 ${stk[1]} ${stk[2]}</small></div>
-    <button class="ghost wide" data-act="start" data-arg="${s}">🎲 골고루 섞어서 연습하기</button>
+    ${s === "c" ? `<button class="ghost wide" data-act="topic" data-arg="code">🎲 코딩 놀이 섞어서 하기</button>` : `<button class="ghost wide" data-act="start" data-arg="${s}">🎲 골고루 섞어서 연습하기</button>`}
     <button class="ghost wide" data-act="lvX">닫기</button>
   </div>`;
 }
@@ -699,17 +698,16 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "18";
+export const NEWS_VER = "20";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
-    ["✏️", "따라 쓰기가 더 정확해졌어요: 글자를 <b>끝까지 다 써야</b> 정답! 글자 모양·쓰는 순서도 바르게 고쳤어요"],
-    ["📝", "쓰기 문제가 많아졌어요: 그림 이름 쓰기 · 듣고 쓰기 · 빈칸 글자 · 숫자 22 · 영어 cat · Aa"],
-    ["🎤", "<b>말하기 문제</b>가 생겼어요! 🎤 버튼을 누르고 또박또박 말해요 (⚙️ 설정에서 끌 수 있어요)"],
-    ["🔑", "<b>그림 비밀번호</b>가 생겼어요! 그림 3개를 골라 두면 다른 친구가 내 이름으로 들어올 수 없어요(이 기기는 다음부터 안 물어봐요)"],
-    ["📘", "학습지처럼 차근차근! 받침 붙이기 · 쌍자음 · 첫째·둘째 · 모양 · 시계 · 규칙 찾기 · 영어 라임 문제가 생기고, 헷갈리는 보기를 정리했어요"],
-    ["🏠", "첫 화면 순서: 캐릭터 → 출석 도장 → 놀이 상자·스티커 → 탐험 지도 → 연습장 → 선생님 미션"]
+    ["🔬", "새 과목 <b>과학 · 예체능 · 코딩</b>도 1~5단계로 차근차근! 단계를 다 깨면 박사 스티커를 받아요"],
+    ["⭕", "새 문제 모양: <b>맞을까 틀릴까(⭕❌)</b> · 그림 장면 속에서 세기·찾기 · 시소·색연필 비교 · 리듬 듣기 · 로봇 길 찾기"],
+    ["💡", "처음 틀리면 선생님이 <b>힌트</b>를 알려 주고, 또 틀리면 정답을 살짝 보여 줘요"],
+    ["🇺🇸", "영어 연습은 <b>영어로 묻고</b>, 어려우면 🇰🇷 한국어 도움 버튼을 눌러요"]
   ];
+  if (Number(prev || 0) < 18) L.push(["✏️", "지난 소식: 끝까지 쓰는 따라 쓰기 · 말하기 문제 🎤 · 그림 비밀번호 🔑 · 학습지처럼 차근차근 문제"]);
   if (Number(prev || 0) < 17) L.push(["📚", "지난 소식: 과목별 연습 <b>1~5단계</b> · 단계 메달·👑 왕관·박사 스티커 · 탐험 지도 섬별 수준"]);
   if (Number(prev || 0) < 16) L.push(["🔊", "지난 소식: 읽는 보기가 빛나요 · 힌트 두 번 · 세트 효과 · 스티커 크게 보기 · 부모님 메뉴 무제한"]);
   if (Number(prev || 0) < 15) L.push(

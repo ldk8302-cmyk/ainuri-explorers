@@ -1,4 +1,4 @@
-import { LP0, type Player } from "./player";
+import { LP0, LQ0, type Player } from "./player";
 import { today } from "../core/util";
 
 /**
@@ -11,7 +11,7 @@ export function resetScores(p: Player, now = Date.now()) {
     xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
     q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, seen: [],
     day: today(), th: 0, tm: 0, tj: 0, wx: 0, fq: {}, tk: 0, dg: 0, gk: 0,
-    ts: now, rz: now, lp: LP0
+    ts: now, rz: now, lp: LP0, lq: LQ0
   });
   clearDevice(p.id, false);
   return p;

@@ -10,7 +10,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await p.goto(LOCAL);
     await enter(p, "코딩이");
     await expect(p.locator(".subjs .subj")).toHaveCount(6);
-    await expect(p.locator(".subjs [data-arg=code]")).toContainText("코딩");
+    await expect(p.locator(".subjs [data-arg=c]")).toContainText("코딩");
     for (const n of ["시간·달력", "돈·가게 놀이", "직업 탐험"]) await expect(p.locator(".topics")).toContainText(n);
     await expect(p.locator(".topics [data-arg=code]")).toHaveCount(0);
     await noHorizontalOverflow(p);
@@ -20,7 +20,8 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
   test("코딩 놀이: 문제 종류별 화면 · 정답 고르기", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "로봇이");
-    await p.locator(".subjs [data-arg=code]").click();
+    await p.locator(".subjs [data-arg=c]").click();
+    await p.locator("#lvm [data-act=topic][data-arg=code]").click();
     await expect(p.locator(".psubj")).toContainText("코딩");
     await expect(p.locator(".psubj")).not.toContainText("섞어서");
     for (const t of ["t:rgo", "t:rmaze", "t:rbug", "t:rshort", "t:rloop", "t:rloop2", "t:rcond", "t:ralgo", "t:rcount"]) {

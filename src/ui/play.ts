@@ -133,6 +133,8 @@ export function readQuestion() {
   if (autoRead(S.q)) { const k = S.q.key; say(v.text, v.lang, () => { if (S?.q?.key === k && !S.lock) sayAll(); }); return; }
   say(v.text, v.lang);
 }
+/** 🇰🇷 영어 지시문 문제의 한국어 도움말 */
+export function koHelp() { if (S?.q?.ko) { hush(); say(S.q.ko, "ko-KR"); } }
 /** 악기 소리만 다시 */
 export function replaySound() {
   if (!S?.q) return;
@@ -169,11 +171,31 @@ function wrong(reveal: () => string) {
     S.fb = rp(TRY) + (max - S.w === 1 && isMc(S.q) ? " (−3점 · 마지막 기회!)" : " (−3점)");
   }
   run = 0;
+  // 처음 틀리면: 힌트를 살짝(힌트 개수는 그대로) · 학습지형에서 두 번째로 틀리면: 정답 한 조각을 놓아 줘요
+  let tip = "";
+  if (S.w < max) {
+    try {
+      const q = S.q;
+      if (S.w === 1) tip = isMc(q) ? smartHint(q) : q.f === "keypad" ? "손가락을 하나씩 펴면서 천천히 세어 봐요! 🖐️" : q.f === "speak" ? `‘${q.x.say}’ 하고 또박또박 말해 봐요` : ixTip(q.f!);
+      else if (S.w === 2 && piecesLeft(S) > 1 && ixHint(S) === "ok") tip = "정답 한 개를 살짝 놓아 주었어요. 나머지도 해 볼까요?";
+    } catch (e) { note(e); }
+  }
   const tl = S.w < max ? teacherLine(tOf(S), "wrong") : "";
-  S.tmsg = S.w >= max ? `${teacherName(tOf(S))}: 정답을 같이 보고 기억해요 🌟` : tl;
+  S.tmsg = S.w >= max ? `${teacherName(tOf(S))}: 정답을 같이 보고 기억해요 🌟` : tip ? `💡 ${tip}` : tl;
   try { fx("no"); sfx("no"); } catch (e) { note(e); }
   draw();
-  try { say(S.w >= max ? "정답을 같이 볼까요?" : plain(tl)); } catch { /* */ }
+  try { say(S.w >= max ? "정답을 같이 볼까요?" : plain(tip || tl)); } catch { /* */ }
+}
+/** 학습지형 문제에서 아직 남은 조각 수 */
+function piecesLeft(S: Stage): number {
+  const q = S.q!, x = q.x || {}, I = S.ix;
+  switch (q.f) {
+    case "match": return x.L.length - I.got.length;
+    case "order": case "tiles": return x.need.length - I.fill.length;
+    case "sort": return x.items.length - I.got.length;
+    case "findall": return x.hit.length - I.got.length;
+    default: return 0;
+  }
 }
 
 export function pick(k: number) {
@@ -419,9 +441,10 @@ function playHtml(S: Stage) {
   const emo = !sv && q.opts.every((o) => [...o].length <= 2 && /\p{Extended_Pictographic}/u.test(o));
   const long = !sv && (q.long || q.opts.some((o) => o.length > 9));
   const labs = q.opts.some((o) => o.includes('class="lab"'));
-  const cls = sv ? "svgs" : labs ? "labs" : emo ? "emos" : long ? "long" : q.opts.length === 2 ? "two" : "";
+  const cls = q.x?.ox ? "ox" : sv ? "svgs" : labs ? "labs" : emo ? "emos" : long ? "long" : q.opts.length === 2 ? "two" : "";
   const isIx = !!q.f && q.f !== "mc" && q.f !== "listen";
-  const fmtChip = q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${FMT_NAME[q.f]}</span>` : "";
+  const fmtChip = q.x?.ox ? `<span class="fmtchip">⭕❌ 맞을까 틀릴까</span>` : q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${FMT_NAME[q.f]}</span>` : "";
+  const koBtn = q.ko ? `<button class="kohelp" data-act="koHelp" aria-label="한국어로 도움 듣기">🇰🇷 한국어 도움</button>` : "";
   const rd = canRead(q), sa = rd || autoRead(q);
   return `
   <div class="playtop">
@@ -431,9 +454,9 @@ function playHtml(S: Stage) {
     ${S.gs >= GUESS_MAX ? '<span class="chip notk" title="찍어서 푼 단계">🚫🎟️</span>' : ""}
   </div>
   <div class="card play">
-    <div class="qhead"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${sa ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기 듣기</button>' : ""}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
+    <div class="qhead"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${sa ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기 듣기</button>' : ""}${koBtn}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
     ${bigHtml(q, rev)}
-    <p class="qtext">${q.sub}</p>
+    <p class="qtext${q.ko ? " en" : ""}">${q.sub}${q.ko ? `<small class="kosub">${q.ko}</small>` : ""}</p>
     ${isIx ? `<div class="ix f-${q.f}">${ixHtml(S)}</div>` : `<div class="opts ${cls}${rd ? " rd" : ""}">${q.opts.map((o, i) => {
       const off = rev || S.bad.has(i) || S.hid.has(i);
       const b = `<button class="opt c${i % 4} ${rev ? (o === q.ans ? "right" : "dim") : S.bad.has(i) ? "wrong" : S.hid.has(i) ? "hoff" : ""}" data-act="pick" data-arg="${i}" ${off ? 'aria-disabled="true"' : ""}>${o}</button>`;

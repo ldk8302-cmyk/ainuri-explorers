@@ -14,42 +14,63 @@ import { OBJ, WB } from "./math";
 import { ECOL, EW } from "./english";
 import type { QOut } from "./types";
 
-export type LvSubj = "h" | "m" | "e";
+export type LvSubj = "h" | "m" | "e" | "s" | "a" | "c";
 export const LV_SUBJ: LvSubj[] = ["h", "m", "e"];
+/** 1~5단계가 있는 모든 과목(한글·수학·영어는 lp, 과학·예체능·코딩은 lq 에 기록해요) */
+export const LV_ALL: LvSubj[] = ["h", "m", "e", "s", "a", "c"];
 export const LV_MAX = 5;
 
 /** 단계 안내(레벨 고르기 화면) */
 export const LV_INFO: Record<LvSubj, { icon: string; title: string; desc: string }[]> = {
   h: [
-    { icon: "✏️", title: "자음·모음 친구", desc: "ㄱ·ㅏ 모양과 소리 · 가, 나, 고 읽고 따라 쓰기" },
+    { icon: "✏️", title: "자음·모음 친구", desc: "ㄱ·ㅏ 모양과 소리 · 첫소리가 같은 그림 · 가, 나, 고 따라 쓰기" },
     { icon: "🦋", title: "낱말 읽기", desc: "나비·오리 → 곰·밥 · 받침 붙이기(고+ㅁ=곰) · 몇 글자?" },
-    { icon: "🐰", title: "짧은 문장", desc: "‘토끼가 밥을 먹어요’ 읽고 만들기 · 쌍자음(ㄲ ㄸ ㅃ ㅆ ㅉ)" },
-    { icon: "🎧", title: "읽고 듣고 쓰기", desc: "문장 읽고 그림 고르기 · 받아쓰기" },
-    { icon: "📖", title: "이야기 읽기", desc: "짧은 이야기 · 문장부호(. ? !) · 소리 나는 대로" }
+    { icon: "🐰", title: "짧은 문장", desc: "문장 읽고 만들기 · 쌍자음 · 반대말 · 흉내 내는 말(깡충깡충)" },
+    { icon: "🎧", title: "읽고 듣고 쓰기", desc: "문장 읽고 장면 그림 고르기 · 끝말잇기 · 받아쓰기" },
+    { icon: "📖", title: "이야기 읽기", desc: "짧은 이야기 · 이야기 순서 · 문장부호(. ? !) · 소리 나는 대로" }
   ],
   m: [
-    { icon: "🔢", title: "1~10 세기", desc: "수 세기 · 숫자 읽고 쓰기 · 1 큰 수/1 작은 수 · 첫째, 둘째" },
-    { icon: "🤲", title: "모으기·가르기", desc: "2와 3을 모으면 5 · 5는 2와 3 · 세모·네모·동그라미" },
-    { icon: "➕", title: "덧셈·뺄셈", desc: "한 자리 수 더하기·빼기 (10까지) · 비교하기 · 규칙 찾기" },
-    { icon: "🔟", title: "10 만들기·50까지", desc: "7+3=10 · 10개씩 묶음 · 몇십(서른, 마흔) · 몇 시" },
-    { icon: "🧮", title: "10을 넘는 계산", desc: "8+5, 12−4 · 그림 이야기 문제 · 몇 시 30분" }
+    { icon: "🔢", title: "1~10 세기", desc: "장면 속 세기 · 숫자 읽고 쓰기 · 위·아래·안·옆 · 첫째, 둘째" },
+    { icon: "🤲", title: "모으기·가르기", desc: "모으기·가르기 · 모양 · 길이·무게 비교(시소) · 많고 적음" },
+    { icon: "➕", title: "덧셈·뺄셈", desc: "10까지 더하기·빼기 · 15까지 세기 · 왼쪽·오른쪽 · 10원 동전" },
+    { icon: "🔟", title: "10 만들기·50까지", desc: "7+3=10 · 20까지 세기 · 10개씩 묶음 · 몇 시 · 동전 세기" },
+    { icon: "🧮", title: "20까지 계산", desc: "8+5, 12+5, 17−4 · 그림 이야기 문제 · 몇 시 30분 · 물건 사기" }
   ],
   e: [
     { icon: "🔠", title: "알파벳", desc: "대문자·소문자 읽고 따라 쓰기" },
-    { icon: "🍎", title: "첫소리", desc: "a-apple, b-ball · 그림 보고 낱말 읽기" },
-    { icon: "🐱", title: "세 글자 낱말", desc: "cat, dog, sun · 라임(cat-hat) · 색깔·동물·숫자" },
-    { icon: "👂", title: "듣고 고르기", desc: "a red apple, two cats · I, you, is" },
-    { icon: "💬", title: "짧은 문장", desc: "I see a cat. · What color? It's red." }
+    { icon: "🍎", title: "첫소리·주제 낱말", desc: "a-apple, b-ball · 가족·몸·옷·탈것·음식 낱말" },
+    { icon: "🐱", title: "CVC·사이트 워드", desc: "cat, dog, sun · c_t 모음 · I, the, is, can, like, see, my" },
+    { icon: "👂", title: "문장 듣기", desc: "The cat is on the box. · How many? · 11~20" },
+    { icon: "💬", title: "묻고 답하기", desc: "I like apples. · It is a red ball. · How do you feel?" }
+  ],
+  s: [
+    { icon: "👀", title: "몸과 감각", desc: "눈·귀·코·혀·손 · 동물 소리 듣기 · 사는 곳" },
+    { icon: "🌦️", title: "계절과 날씨", desc: "봄·여름·가을·겨울 장면 · 날씨와 준비물" },
+    { icon: "🐣", title: "동식물 한살이", desc: "알→병아리→닭 · 씨앗→싹→꽃 · 알을 낳는 동물" },
+    { icon: "💧", title: "물과 뜨고 가라앉기", desc: "얼음·물·김 · 물통 속 뜨는 것·가라앉는 것" },
+    { icon: "🧲", title: "자석·빛·그림자", desc: "자석에 붙는 것 · 스스로 빛나는 것 · 그림자" }
+  ],
+  a: [
+    { icon: "🎨", title: "색과 악기", desc: "색 이름 · 악기 소리 듣고 맞히기" },
+    { icon: "🥁", title: "색 섞기·리듬", desc: "빨강+노랑=주황 · 리듬 듣고 같은 카드 · 손뼉 세기" },
+    { icon: "🎵", title: "악기와 음", desc: "소리 내는 방법 · 도레미파솔 · 4박 리듬" },
+    { icon: "🔺", title: "모양으로 그림 만들기", desc: "세모·네모·동그라미로 만든 그림 · 미술 도구" },
+    { icon: "🤸", title: "운동과 몸 표현", desc: "운동과 준비물 · 동물 흉내 · 5박 리듬" }
+  ],
+  c: [
+    { icon: "⬆️", title: "화살표와 순서", desc: "화살표 방향 · 한 칸 움직이기 · 순서대로 명령" },
+    { icon: "🤖", title: "명령대로 길 찾기", desc: "로봇 길 찾기 · 명령을 따라가면 어디에?" },
+    { icon: "🔁", title: "반복 블록", desc: "➡️➡️➡️ = 🔁 ➡️ 3번 · 규칙 반복" },
+    { icon: "❓", title: "만약 ~이면", desc: "조건에 맞게 행동하기 · 조건으로 나누기" },
+    { icon: "🛠️", title: "틀린 곳 고치기", desc: "디버깅 · 긴 길 찾기 · 종합" }
   ]
 };
 
-type G = () => QOut;
-interface LRow { g: G; w?: number }
-const pick = <T,>(a: readonly T[], n: number, keep: T[] = []) => { const out = [...keep]; for (const x of sh(a)) { if (out.length >= n) break; if (!out.includes(x)) out.push(x); } return out; };
-/** 정답 a + 다른 보기(모두 섞어서) */
-const opt = (a: string, pool: readonly string[], n = 4) => sh(pick([...new Set(pool)].filter((x) => x !== a), n - 1, []).concat(a));
-const NR = { nr: 1 }; // 보기를 소리로 읽어 주면 답이 들리는 문제(읽기 연습)
-const sent = (s: string) => `<span class="lvsent">${s}</span>`;
+import { type LRow, pick, opt, NR, sent } from "./lvkit";
+import { XH, XM } from "./lv20";
+import { XE } from "./lv20e";
+import { S_LV, A_LV, C_LV } from "./lv20sac";
+import { enInst } from "./eninst";
 
 // ═════════════ 한글 ═════════════
 const JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
@@ -86,7 +107,7 @@ const NOJ_T = NOJ.filter((x) => x[1].length >= 2 && canTrace(x[1]));
 const JW_T = JW.filter((x) => x[1].length >= 2 && canTrace(x[1]));
 /** 받침 있는 두 글자 낱말(4·5단계 쓰기) */
 const WT5: [string, string][] = ([
-  ["👨‍👩‍👧", "가족"], ["🧒", "친구"], ["🏫", "학교"], ["🌊", "바다"], ["☁️", "구름"], ["🎵", "노래"], ["🌈", "무지개"], ["🍦", "아이스크림"], ["🌞", "햇님"], ["🌙", "달님"],
+  ["🧒", "친구"], ["🏫", "학교"], ["🌊", "바다"], ["☁️", "구름"], ["🎵", "노래"], ["🌈", "무지개"], ["🍦", "아이스크림"], ["🌞", "햇님"], ["🌙", "달님"],
   ["🍉", "수박"], ["🥕", "당근"], ["🦒", "기린"], ["🎈", "풍선"], ["🍬", "사탕"], ["🧦", "양말"], ["🌻", "해바라기"], ["🐟", "물고기"], ["🌲", "소나무"], ["🏃", "달리기"],
   ["🍎", "사과"], ["📏", "자"], ["🎨", "그림"], ["🐶", "강아지"], ["🐱", "고양이"], ["🐭", "생쥐"], ["🦔", "고슴도치"], ["🍙", "주먹밥"], ["🌽", "옥수수"], ["🥜", "땅콩"]
 ] as [string, string][]).filter((x) => x[1].length >= 2 && canTrace(x[1]));
@@ -547,10 +568,42 @@ const E: LRow[][] = [
   ]
 ];
 
-export const LV: Record<LvSubj, LRow[][]> = { h: H, m: M, e: E };
+const join = (a: LRow[][], b: LRow[][]) => a.map((rows, i) => [...rows, ...(b[i] || [])]);
+export const LV: Record<LvSubj, LRow[][]> = { h: join(H, XH), m: join(M, XM), e: join(E, XE), s: S_LV, a: A_LV, c: C_LV };
 
-/** 단계 문제 하나(형식이 고루 섞이게 가중치로 골라요) */
-export function genLevel(s: LvSubj, lv: number): QOut {
-  const rows = LV[s][Math.max(1, Math.min(LV_MAX, lv)) - 1];
-  return rp(rows.flatMap((r) => Array(r.w || 1).fill(r) as LRow[])).g();
+/**
+ * 단계 문제 하나(형식이 고루 섞이게 가중치로 골라요)
+ * prog(0~1): 단계 안에서 몇 번째 문제인지. 은행 앞쪽(쉬운 문제)부터 뒤쪽(어려운 문제)으로 창을 옮겨요.
+ */
+/** 문제 형식으로 어림한 어려움(⭕❌·고르기 → 잇기·찾기·나누기 → 쓰기·순서·말하기) */
+function hardOf(r: LRow): number {
+  try {
+    const q = r.g();
+    if (q.x?.ox) return 1;
+    if (!q.f || q.f === "mc" || q.f === "listen") return q.opts.length <= 3 ? 1.5 : 2;
+    if (q.f === "match" || q.f === "findall" || q.f === "sort") return 2.5;
+    return 3;
+  } catch { return 2; }
+}
+const SORTED = new Map<string, LRow[]>();
+/** 쉬운 것부터 어려운 것 순서로 줄 세운 문제 은행(처음 한 번만 계산) */
+export function rowsOf(s: LvSubj, lv: number): LRow[] {
+  const k = s + lv;
+  let r = SORTED.get(k);
+  if (!r) {
+    const base = LV[s][Math.max(1, Math.min(LV_MAX, lv)) - 1];
+    const d = new Map(base.map((x) => [x, hardOf(x)]));
+    r = [...base].sort((a, b) => d.get(a)! - d.get(b)!);
+    SORTED.set(k, r);
+  }
+  return r;
+}
+export function genLevel(s: LvSubj, lv: number, prog = -1): QOut {
+  let rows = prog >= 0 ? rowsOf(s, lv) : LV[s][Math.max(1, Math.min(LV_MAX, lv)) - 1];
+  if (prog >= 0 && rows.length >= 6) {
+    const n = rows.length, w = Math.max(4, Math.ceil(n * 0.6)), st = Math.round(Math.min(1, Math.max(0, prog)) * (n - w));
+    rows = rows.slice(st, st + w);
+  }
+  const q = rp(rows.flatMap((r) => Array(r.w || 1).fill(r) as LRow[])).g();
+  return s === "e" ? enInst(q) : q;
 }

@@ -21,7 +21,8 @@ const SUBJ_TIP: Record<Subj, string> = {
   m: "간식·장난감을 하나씩 세어 보고, ‘2개 더 생기면 몇 개?’처럼 생활 속 더하기·빼기를 해 보세요.",
   e: "영어 동요를 함께 부르고, 집 안 물건에 영어 이름표를 붙여 보세요.",
   s: "산책하며 날씨·나무·곤충을 관찰하고 ‘왜 그럴까?’ 질문을 나눠 보세요.",
-  a: "노래에 맞춰 박수 치기, 물감 섞기, 함께 몸으로 표현하기 놀이를 해 보세요."
+  a: "노래에 맞춰 박수 치기, 물감 섞기, 함께 몸으로 표현하기 놀이를 해 보세요.",
+  c: "‘앞으로 두 걸음, 오른쪽으로 돌기’처럼 말로 길 찾기 놀이를 하고, 하루 일과를 순서대로 말해 보세요."
 };
 const FMT_TIP: Record<string, string> = {
   mc: "책을 읽은 뒤 ‘누가? 왜?’를 물어보며 끝까지 듣고 답하는 연습을 해 보세요.",
@@ -49,8 +50,8 @@ const pc = (c: number, t: number) => (t ? Math.round((c / t) * 100) : -1);
 
 export function buildReport(p: Player, t = today()): Report {
   const a = accuracy(p);
-  const tries: Record<Subj, number> = { h: N(p.ht), m: N(p.mt), e: N(p.q.e[1]), s: N(p.q.s[1]), a: N(p.q.a[1]) };
-  const subj: Stat[] = (["h", "m", "e", "s", "a"] as Subj[]).map((k) => ({ k, icon: SUBJ_INFO[k].icon, name: SUBJ_INFO[k].name, pct: a[k], n: tries[k] }));
+  const tries: Record<Subj, number> = { h: N(p.ht), m: N(p.mt), e: N(p.q.e[1]), s: N(p.q.s[1]), a: N(p.q.a[1]), c: 0 };
+  const subj: Stat[] = (["h", "m", "e", "s", "a"] as Subj[]).map((k) => ({ k, icon: SUBJ_INFO[k].icon, name: SUBJ_INFO[k].name, pct: (a as Record<string, number>)[k] ?? -1, n: tries[k] }));
   const fmt: Stat[] = FMTS.map((f) => ({ k: f, icon: FMT_ICON[f as Fmt], name: FMT_NAME[f as Fmt], pct: pc(p.fq[f]?.[0] || 0, p.fq[f]?.[1] || 0), n: p.fq[f]?.[1] || 0 }));
   const judged = [...subj.filter((s) => s.n >= MIN_SUBJ), ...fmt.filter((s) => s.n >= MIN_FMT && s.k !== "mc")];
   const good = judged.filter((s) => s.pct >= GOOD).sort((x, y) => y.pct - x.pct).slice(0, 3);

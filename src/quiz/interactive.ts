@@ -31,7 +31,7 @@ export const CNAME: Record<string, string> = {
   "ㅏ": "아", "ㅑ": "야", "ㅓ": "어", "ㅕ": "여", "ㅗ": "오", "ㅛ": "요", "ㅜ": "우", "ㅠ": "유", "ㅡ": "으", "ㅣ": "이"
 };
 export const NUM_KO = ["영", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
-const NW_KO = ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+export const NW_KO = ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
 
 type G = (d: number) => QOut;
 interface Row { f: Fmt; lo: number; hi: number; g: G; w?: number } // w: 더 자주 나오게(기본 1)
@@ -58,12 +58,12 @@ export function slots(t: string, f: "order" | "tiles", sub: string, slotsA: (str
   const pool = sh([...need, ...extra]);
   return { t, f, x: { slots: slotsA, need, pool, wide: !!o.wide }, big: o.big ?? "", sub, voice: o.voice, vlang: o.vlang, opts: [], ans: need.join(" ") };
 }
-function sort(t: string, sub: string, A: string, B: string, a: string[], b: string[], n: number, voice?: string): QOut {
+export function sort(t: string, sub: string, A: string, B: string, a: string[], b: string[], n: number, voice?: string): QOut {
   const k = Math.max(2, Math.min(Math.ceil(n / 2), a.length, b.length));
   const items: [string, number][] = sh([...sh(a).slice(0, k).map((x) => [x, 0] as [string, number]), ...sh(b).slice(0, n - k > b.length ? b.length : Math.max(2, n - k)).map((x) => [x, 1] as [string, number])]);
   return { t, f: "sort", x: { A, B, items }, big: "", sub, voice, opts: [], ans: items.map((i) => i[0] + i[1]).sort().join("|") };
 }
-function findall(t: string, sub: string, hit: string[], miss: string[], n: number, nh: number, voice?: string): QOut {
+export function findall(t: string, sub: string, hit: string[], miss: string[], n: number, nh: number, voice?: string): QOut {
   const h = sh(hit).slice(0, Math.min(nh, hit.length));
   const m = sh(miss).slice(0, n - h.length);
   const cells = sh([...h, ...m]);
@@ -80,7 +80,7 @@ const BASKET: Record<string, string> = {
   "뜨거운": "뜨거워요", "차가운": "차가워요", "따뜻한": "따뜻한 색", "시원한": "시원한 색", "안전": "안전한 행동", "위험": "위험한 행동"
 };
 /** 카테고리 두 묶음으로 분류 */
-function sortCats(t: string, grp: readonly Cat[], n: number) {
+export function sortCats(t: string, grp: readonly Cat[], n: number) {
   const [a, b] = sh(grp).slice(0, 2);
   const A = a.items.map((x) => x[1]), B = b.items.map((x) => x[1]);
   const lb = (c: Cat, other: string[]) => c.items.filter((x) => !other.includes(x[1])).map((x) => lab(x[0], x[1]));
@@ -282,7 +282,7 @@ const A: Row[] = [
   { f: "match", lo: 1, hi: 2, g: () => match("a:instm", "악기 그림과 이름을 이어요", sh(INSTRS.filter((x) => !x[0].startsWith("<svg"))).slice(0, 3).map((x) => [x[0], x[1]])) }
 ];
 
-export const GENX: Record<Subj, Row[]> = { h: H, m: M, e: E, s: S, a: A };
+export const GENX: Record<Subj, Row[]> = { h: H, m: M, e: E, s: S, a: A, c: [] };
 
 /** 레벨에 맞는 학습지형 문제 하나(avoid 형식은 되도록 피해요) */
 export function genIx(s: Subj, d: number, avoid: string[] = []): QOut | null {

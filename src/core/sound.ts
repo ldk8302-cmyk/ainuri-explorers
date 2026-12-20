@@ -293,6 +293,12 @@ export function instrument(k: string) {
     if (!unlocked) unlock();
     if (!ctx || !sfxG) return;
     const t = ctx.currentTime + 0.02, o = sfxG;
+    // 리듬 문제: rhy:LSS → L 길게(손뼉 뒤 쉬어요) · S 짧게
+    if (k.startsWith("rhy:")) {
+      let d = 0;
+      for (const c of k.slice(4)) { tone(o, 190, t + d, c === "L" ? 0.5 : 0.16, 0.5, "triangle", 90); noise(o, t + d, 0.05, 0.18, 1500); d += c === "L" ? 0.8 : 0.36; }
+      return;
+    }
     switch (k) {
       case "piano": [60, 64, 67, 72].forEach((m, i) => { tone(o, hz(m), t + i * 0.28, 0.9, 0.22, "triangle"); tone(o, hz(m + 12), t + i * 0.28, 0.5, 0.05, "sine"); }); break;
       case "drum": [0, 0.3, 0.6, 0.75, 0.9].forEach((d) => { tone(o, 150, t + d, 0.28, 0.5, "sine", 50); noise(o, t + d, 0.06, 0.12, 800); }); break;

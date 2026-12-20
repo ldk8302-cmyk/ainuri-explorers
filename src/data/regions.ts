@@ -83,6 +83,7 @@ export const SUBJ_INFO: Record<StageSub, { name: string; icon: string; hint: str
   e: { name: "영어", icon: "🔤", hint: "ABC" },
   s: { name: "과학", icon: "🔬", hint: "왜 그럴까?" },
   a: { name: "예체능", icon: "🎨", hint: "음악·미술·체육" },
+  c: { name: "코딩", icon: "🤖", hint: "로봇에게 명령" },
   x: { name: "섞어서", icon: "🌈", hint: "다섯 과목" }
 };
 /** 기존 반(파랑새반) 선생님 · 선생님 이름을 아직 안 정한 다른 반 */

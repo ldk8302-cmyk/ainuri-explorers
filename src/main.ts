@@ -12,7 +12,7 @@ import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
 import { setTeachers, teaName, TEACHERS, REG, SUBJ_INFO, type StageSub } from "./data/regions";
 import { setLv } from "./game/levels";
-import { genLevel, type LvSubj } from "./quiz/levels";
+import { genLevel, LV_ALL, type LvSubj } from "./quiz/levels";
 import { nextReg, regOpen, steps } from "./game/map";
 import { buildReport, reportText } from "./game/report";
 import { st, get, loadLocal, LS, players, isBaseClass, saveLocal, serverMode, useClass, leaveClass } from "./store";
@@ -330,7 +330,7 @@ async function shareReport(id: string) {
 }
 /** 과목별 연습 단계 고르기 창 */
 function showLevels(s: LvSubj) {
-  if (!["h", "m", "e"].includes(s) || !st.me) return;
+  if (!LV_ALL.includes(s) || !st.me) return;
   document.getElementById("lvm")?.remove();
   const m = document.createElement("div");
   m.id = "lvm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "단계 고르기");
@@ -536,13 +536,13 @@ const ACT: Record<string, (arg: string) => void> = {
   lvX: () => { document.getElementById("lvm")?.remove(); },
   lvGo: (a) => {
     const [s, l] = a.split(":"), lv = Number(l);
-    if (!["h", "m", "e"].includes(s) || !(lv >= 1 && lv <= 5)) return;
+    if (!LV_ALL.includes(s as LvSubj) || !(lv >= 1 && lv <= 5)) return;
     document.getElementById("lvm")?.remove();
     const p = get(st.me!);
     setLv(p, s as LvSubj, lv); saveMe().catch(() => {});
     if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv);
   },
-  topic: (k) => { if (studyGate()) play.start("x", false, k); },
+  topic: (k) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start("x", false, k); },
   mgo: (t) => {
     const g = todayMission(Number(t) === 1 ? 1 : 0).go;
     if (!studyGate()) return;
@@ -568,6 +568,7 @@ const ACT: Record<string, (arg: string) => void> = {
   pick: (i) => play.pick(Number(i)),
   next: () => play.advance(),
   speak: () => play.readQuestion(),
+  koHelp: () => play.koHelp(),
   quit: () => play.quit(),
   home: () => { if (gameState()) return exitGame(); st.hold = false; ui.view = "home"; hush(); render(); },
   ix: (a) => play.ix(a),
@@ -860,7 +861,7 @@ setInterval(() => {
     play.cancelAdvance();
     for (let i = 0; i < 3000; i++) {
       const raw = genLevel(s, lv);
-      if (raw.t === t && (!g || new RegExp(g).test(raw.x?.g || ""))) { S.q = finish(s, raw); S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set(); S.ix = newIx(); play.draw(); return true; }
+      if (raw.t === t && (!g || new RegExp(g).test(raw.x?.g || ""))) { S.q = finish(s, raw); if (S.lv) S.lv = lv; S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set(); S.ix = newIx(); play.draw(); return true; }
     }
     return false;
   },

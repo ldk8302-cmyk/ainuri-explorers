@@ -160,7 +160,7 @@ describe("11단계: 진짜 힌트", () => {
     expect(smartHint(q2)).toMatch(/‘A’/);
   });
   test("힌트를 써도 보기는 지워지지 않아요(문제 생성기에 상관없이)", () => {
-    expect(Object.keys(GEN).length).toBe(5);
+    expect(Object.keys(GEN).length).toBe(6);
   });
 });
 

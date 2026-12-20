@@ -17,7 +17,7 @@ export const FUN_RATE = 0.2, FUN_RATE_MAP = 0.4;
 /** 탐험 지도에서 그 지역 테마 문제가 나올 비율 / 과목별 연습에 같은 과목 테마 문제가 섞이는 비율 */
 export const THEME_RATE_MAP = 0.8, THEME_RATE = 0.2;
 
-export const GEN: Record<Subj, (d: number) => QOut> = { h: qH, m: qM, e: qE, s: qS, a: qA };
+export const GEN: Record<Subj, (d: number) => QOut> = { h: qH, m: qM, e: qE, s: qS, a: qA, c: (d) => genLevel("c", d) };
 export const SUBJ_ORDER: Subj[] = ["h", "m", "e", "s", "a"];
 
 const stripTags = (s: string) => s.replace(/<[^>]*>/g, "");
@@ -104,11 +104,12 @@ export function pickQuestion(s: Subj, level: number, ctx: PickCtx, tries = 400):
 }
 
 /** 과목별 연습 1~5단계 문제 — 이번 단계에 나온 문제는 빼고, 예전에 푼 문제는 가장 오래된 것부터 다시 */
-export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200): Q {
+export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200, prog = -1): Q {
   let oldest: Q | null = null, oldestAt = Infinity;
   for (let t = 0; t < tries; t++) {
     let q: Q;
-    try { q = finish(s, genLevel(s, lv)); } catch { continue; }
+    // 처음 100번은 지금 차례(쉬운→어려운)에 맞는 문제에서, 그래도 없으면 단계 전체에서 골라요
+    try { q = finish(s, genLevel(s, lv, t < tries / 2 ? prog : -1)); } catch { continue; }
     if (validate(q) || ctx.used.has(q.key)) continue;
     if (q.f === "speak" && !micOn()) continue; // 마이크를 쓸 수 없는 기기에서는 말하기 문제를 빼요
     const at = ctx.seenAt.get(q.key);
