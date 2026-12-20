@@ -3,6 +3,7 @@
  * 집에서 해 볼 놀이를 알려 줘요. 정답률은 모두 "처음 시도"에 맞힌 비율이에요.
  */
 import { N, today } from "../core/util";
+import { skillStats, type SkStat, type Lvl } from "./skills";
 import { josa } from "../core/hangul";
 import { SUBJ_INFO } from "../data/regions";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
@@ -37,12 +38,14 @@ const FMT_TIP: Record<string, string> = {
   speak: "그림책을 읽을 때 아이가 한 낱말씩 소리 내어 따라 읽게 해 주세요."
 };
 
+export const LV_TXT: Record<Lvl, string> = { new: "시작", weak: "연습 중", grow: "자라는 중", good: "잘해요" };
 export interface Stat { k: string; icon: string; name: string; pct: number; n: number }
 export interface Report {
   name: string; date: string;
   subj: Stat[]; fmt: Stat[];
   good: Stat[]; weak: Stat[];
   tips: string[]; summary: string;
+  sk: SkStat[];                    // 🧠 기술별 숙달(이 기기 기록, 푼 적 있는 것만)
   pg: number; total: number; done: number; stars: number; days30: number; streak: number; hL: number; mL: number;
 }
 
@@ -56,7 +59,11 @@ export function buildReport(p: Player, t = today()): Report {
   const judged = [...subj.filter((s) => s.n >= MIN_SUBJ), ...fmt.filter((s) => s.n >= MIN_FMT && s.k !== "mc")];
   const good = judged.filter((s) => s.pct >= GOOD).sort((x, y) => y.pct - x.pct).slice(0, 3);
   const weak = judged.filter((s) => s.pct < WEAK).sort((x, y) => x.pct - y.pct).slice(0, 3);
-  const tips = weak.map((s) => (s.k in SUBJ_TIP ? `${s.icon} ${s.name}: ${SUBJ_TIP[s.k as Subj]}` : `${s.icon} ${s.name}: ${FMT_TIP[s.k] ?? ""}`));
+  const sk = skillStats(p.id).filter((x) => x.n > 0);
+  const skWeak = sk.filter((x) => x.lv === "weak").sort((a, b) => a.pct - b.pct).slice(0, 3);
+  const tips = skWeak.map((x) => `${x.sk.icon} ${x.sk.name}: ${x.sk.tip}`);
+  tips.push(...weak.filter((s) => !(s.k in SUBJ_TIP) || !skWeak.some((x) => x.sk.s === s.k)).map((s) => (s.k in SUBJ_TIP ? `${s.icon} ${s.name}: ${SUBJ_TIP[s.k as Subj]}` : `${s.icon} ${s.name}: ${FMT_TIP[s.k] ?? ""}`)));
+  tips.splice(4);
   if (!tips.length) {
     // 약한 곳이 없으면: 가장 낮은 과목(또는 아직 적게 푼 과목)을 권해요
     const low = subj.filter((s) => s.n >= MIN_SUBJ).sort((x, y) => x.pct - y.pct)[0] ?? [...subj].sort((x, y) => x.n - y.n)[0];
@@ -73,7 +80,8 @@ export function buildReport(p: Player, t = today()): Report {
   let days30 = 0, d = t;
   const att = new Set(p.att);
   for (let i = 0; i < 30; i++) { if (att.has(d)) days30++; d = prevDay(d); }
-  return { name: nm, date: t, subj, fmt, good, weak, tips, summary, pg: N(p.pg), total: MAP_TOTAL, done: N(p.done), stars: N(p.stars), days30, streak: streakOf(p.att, t), hL: N(p.hL), mL: N(p.mL) };
+  if (skWeak.length) summary += ` 요즘은 ${skWeak.map((x) => x.sk.name).join(", ")} 문제를 조금 더 자주 내 줄게요.`;
+  return { name: nm, date: t, subj, fmt, good, weak, tips, summary, sk, pg: N(p.pg), total: MAP_TOTAL, done: N(p.done), stars: N(p.stars), days30, streak: streakOf(p.att, t), hL: N(p.hL), mL: N(p.mL) };
 }
 
 /** 카카오톡·문자로 보내기 좋은 글 */
@@ -93,6 +101,7 @@ export function reportText(r: Report): string {
     r.good.length ? `⭐ 강점: ${r.good.map((s) => `${s.name} ${s.pct}%`).join(", ")}` : "",
     r.weak.length ? `🌱 더 연습할 점: ${r.weak.map((s) => `${s.name} ${s.pct}%`).join(", ")}` : "",
     "",
+    ...(r.sk.length ? ["🧠 기술별 숙달", ...r.sk.filter((x) => x.lv !== "new").map((x) => `${x.sk.icon} ${x.sk.name} ${LV_TXT[x.lv]} (${x.pct}%)`), ""] : []),
     "🏠 집에서 해 보면 좋은 놀이",
     ...r.tips.map((x) => `- ${x}`),
     "",

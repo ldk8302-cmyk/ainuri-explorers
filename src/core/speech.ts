@@ -80,6 +80,41 @@ export function pickVoice<T extends { lang?: string; name?: string; localService
   return [...cand].sort((a, b) => score(b) - score(a))[0];
 }
 
+/* ── 미리 만든 영어 목소리(public/voice/<해시>.mp3) ──
+ * 기기 영어 목소리가 없거나 로봇 같아도 똑같이 또렷한 소리를 들려주려고,
+ * 문제에 나오는 영어 문장을 미리 녹음 파일로 만들어 두었어요. 없으면 기기 목소리로 읽어요. */
+export function voiceKey(t: string): string {
+  return String(t || "").replace(/<[^>]*>/g, " ").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
+    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+}
+export function voiceHash(t: string): string {
+  const k = voiceKey(t);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+let vSet: Set<string> | null = null, vLoading = false;
+function voicePack(): Set<string> | null {
+  if (vSet || vLoading || typeof fetch === "undefined") return vSet;
+  vLoading = true;
+  fetch("voice/index.json").then((r) => (r.ok ? r.json() : [])).then((a: string[]) => { vSet = new Set(Array.isArray(a) ? a : []); })
+    .catch(() => { vSet = new Set(); }).finally(() => { vLoading = false; });
+  return null;
+}
+/** 녹음 목소리를 쓸까? 선생님이 기기 목소리를 골랐으면 그걸 따라요. 자동 시험에서는 kk-vo가 있을 때만. */
+function recOn(): boolean {
+  try {
+    if (chosen.en) return false;
+    if ((navigator as any).webdriver && !localStorage.getItem("kk-vo")) return false;
+    return typeof Audio !== "undefined";
+  } catch { return false; }
+}
+/** 이 문장의 녹음이 있나요?(기기 목소리가 없어도 영어 듣기 문제를 낼 수 있어요) */
+export const hasVoice = (t: string) => { try { return recOn() && !!vSet?.has(voiceHash(t)); } catch { return false; } };
+export function preloadVoice() { if (recOn()) voicePack(); }
+let curAudio: HTMLAudioElement | null = null;
+function stopAudio() { try { if (curAudio) { curAudio.onended = curAudio.onerror = null; curAudio.pause(); } } catch { /* */ } curAudio = null; }
+
 type TalkFn = (talking: boolean) => void;
 let onTalk: TalkFn = () => {};
 export const setOnTalk = (f: TalkFn) => { onTalk = f; };
@@ -89,6 +124,31 @@ let talkTimer: ReturnType<typeof setTimeout> | undefined;
 export function say(text: string, lang = "ko-KR", then?: () => void) {
   try {
     fault("say");
+    const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
+    const en = lang.toLowerCase().startsWith("en");
+    stopAudio();
+    if (en && text && recOn()) {
+      const set = voicePack(), h = voiceHash(text);
+      if (set && set.has(h)) {
+        try { ss?.cancel(); } catch { /* */ }
+        const a = new Audio("voice/" + h + ".mp3");
+        a.playbackRate = SPEEDS[speed].f;
+        curAudio = a;
+        onTalk(true);
+        clearTimeout(talkTimer);
+        const end = () => { clearTimeout(talkTimer); onTalk(false); if (curAudio === a) curAudio = null; };
+        a.onended = () => { end(); if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
+        a.onerror = () => { end(); if (curAudio === null) sayTts(text, lang, then); };
+        talkTimer = setTimeout(end, 1500 + text.length * 120);
+        a.play().catch(() => { if (curAudio === a) { end(); sayTts(text, lang, then); } });
+        return;
+      }
+    }
+    sayTts(text, lang, then);
+  } catch { /* 음성은 없어도 게임은 계속돼요 */ }
+}
+function sayTts(text: string, lang: string, then?: () => void) {
+  try {
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
     if (!ss || typeof SpeechSynthesisUtterance === "undefined" || !text) return;
     ss.cancel();
@@ -112,6 +172,7 @@ export function say(text: string, lang = "ko-KR", then?: () => void) {
   } catch { /* 음성은 없어도 게임은 계속돼요 */ }
 }
 export function hush() {
+  stopAudio();
   try { (window as any).speechSynthesis?.cancel(); } catch { /* */ }
   clearTimeout(talkTimer);
   try { onTalk(false); } catch { /* */ }
@@ -126,4 +187,42 @@ export function voiceList(lang: "ko" | "en") {
   const rest = cand.filter((x) => x !== best);
   const ranked = best ? [best, ...rest.sort((a, b) => (pickVoice([a, b], base) === a ? -1 : 1))] : rest;
   return ranked.map((x) => ({ name: x.name, natural: NATURAL.some((k) => x.name.toLowerCase().includes(k)) }));
+}
+
+// ── 🔇 읽어 주기를 못 하는 기기 알아내기 ──
+/** 카카오톡·네이버·인스타그램 같은 앱 안 브라우저 */
+export function inAppBrowser(ua = navigator.userAgent): "kakao" | "other" | "" {
+  if (/KAKAOTALK/i.test(ua)) return "kakao";
+  return /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(ua) ? "other" : "";
+}
+const t0 = Date.now();
+/** ok: 읽어 줄 수 있어요 · none: 읽어 주기 기능이 없어요 · novoice: 목소리가 없어요(나올 수도, 안 나올 수도) · wait: 아직 몰라요 */
+export function ttsState(): "ok" | "none" | "novoice" | "wait" {
+  if (typeof window === "undefined") return "ok"; // 브라우저 밖(문제 점검 도구)
+  try {
+    const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
+    if (!ss || typeof SpeechSynthesisUtterance === "undefined") return "none";
+    if (voices().length) return "ok";
+    return Date.now() - t0 < 3000 ? "wait" : "novoice";
+  } catch { return "none"; }
+}
+/** 안내를 보여 줄 상태(자동 테스트 브라우저는 목소리가 없어서, kk-cf 가 있을 때만 안내해요) */
+export function ttsNotice(): "ok" | "none" | "novoice" | "wait" {
+  try { if (navigator.webdriver && !localStorage.getItem("kk-cf")) return "ok"; } catch { /* */ }
+  return ttsState();
+}
+/** 듣기 문제를 낼 수 있어요?(기능이 아예 없을 때만 빼요) */
+export const ttsOk = () => ttsState() !== "none";
+
+// ── 🔤 파닉스: 알파벳 한 글자는 "B is for ball"처럼 낱말과 함께 읽어요 ──
+export const PHONICS: Record<string, string> = {
+  a: "apple", b: "ball", c: "cat", d: "dog", e: "egg", f: "fish", g: "goat", h: "hat", i: "igloo", j: "jam", k: "kite", l: "lion", m: "moon",
+  n: "nest", o: "octopus", p: "pig", q: "queen", r: "rabbit", s: "sun", t: "tiger", u: "umbrella", v: "van", w: "water", x: "fox", y: "yo-yo", z: "zebra"
+};
+/** 한 글자 알파벳이면 낱말을 붙여 읽을 글로 바꿔요 */
+export function letterSay(t: string): string {
+  const s = t.trim();
+  if (!/^[A-Za-z]$/.test(s)) return s;
+  const w = PHONICS[s.toLowerCase()];
+  return s.toLowerCase() === "x" ? `${s.toUpperCase()}. ${s.toUpperCase()}, as in fox.` : `${s.toUpperCase()}. ${s.toUpperCase()} is for ${w}.`;
 }

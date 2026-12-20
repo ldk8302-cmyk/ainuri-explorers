@@ -1,5 +1,6 @@
 import { seeGames, visited } from "./game/hub";
 import { micOn, micPref, setMicPref } from "./core/listen";
+import { applyLite, litePref, setLite } from "./ui/fx";
 import { GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace, itemOpen, itemNeed } from "./game/unlock";
 import { todayMission } from "./game/missions";
 import "@fontsource/jua/400.css";
@@ -7,10 +8,10 @@ import { FUN } from "./quiz/fun";
 import "./style.css";
 import { REFRESH_MS, TK_MAX } from "./config";
 import { studyMax, setParent, adultQ, playMax, setBoxMode } from "./game/parent";
-import { cleanName, errText, N, pid } from "./core/util";
+import { cleanName, errText, esc, N, pid } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
-import { setTeachers, teaName, TEACHERS, REG, SUBJ_INFO, type StageSub } from "./data/regions";
+import { setTeachers, teaName, TEACHERS, REG, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
 import { setLv } from "./game/levels";
 import { genLevel, LV_ALL, type LvSubj } from "./quiz/levels";
 import { nextReg, regOpen, steps } from "./game/map";
@@ -23,16 +24,35 @@ import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, type AcctStep } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, type AcctStep } from "./ui/views";
+import { clearSk } from "./game/skills";
+import { NURI_STEPS, nuriStage, nuriGrew, nuriBase, nuriArt, weekReady, weekClaimed, markWeek, WEEK_GOALS, CH_STORY, chSeen, markCh } from "./game/nuri";
+import { confetti as confettiHtml } from "./ui/fx";
+import { makeBackup, toCode, fromText, fromFileText, applyBackup, downloadBackup, qrSvg, type Backup } from "./core/backup";
 import { clearDevice, nameOk, resetScores } from "./game/account";
 import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, teacherPin, titleTap } from "./game/teacherLock";
-import { gamesMenu, startGame, exitGame, gAct, gameState, setGameExit, GAMES, sketches, type GameKind } from "./ui/games";
+import { GAMES, type GameKind } from "./ui/gameList";
+/** 놀이 상자는 처음 열 때 따로 불러와요(첫 화면을 가볍게) */
+type GamesMod = typeof import("./ui/games");
+let gm: GamesMod | null = null;
+let gmP: Promise<GamesMod> | null = null;
+function loadGames(): Promise<GamesMod> {
+  if (gm) return Promise.resolve(gm);
+  return (gmP ??= import("./ui/games").then((m) => { gm = m; m.setGameExit(goHomeFromGame); return m; }).catch((e) => { gmP = null; throw e; }));
+}
+const gameState = () => (gm ? gm.gameState() : null);
+const exitGame = () => gm?.exitGame();
+let gmErr = false;
+function gamesWait() {
+  if (!gmErr) loadGames().then(() => { if (ui.view === "games") render(); }).catch(() => { gmErr = true; if (ui.view === "games") render(); });
+  return gmErr ? `<div class="card center"><h2>📡 놀이 상자를 못 불러왔어요</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요</p><button class="pri" data-act="gRetry">🔄 다시 불러오기</button></div>` : `<div class="card center gload"><h2>🎁 놀이 상자를 여는 중…</h2></div>`;
+}
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
 import { growPlay, addTicket, delDrawing, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
-import { getTone, hush, say, setOnTalk, setSpeed, setTone, setVoiceName } from "./core/speech";
+import { getTone, hush, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName } from "./core/speech";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
 import { backdrop } from "./ui/backdrop";
@@ -80,12 +100,13 @@ function render() {
         if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
       }
       const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView()
-        : ui.view === "book" ? bookView() : ui.view === "games" ? gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id), N(me.pg), N(me.pt)) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 놀이터로</button></p>` : homeView();
+        : ui.view === "book" ? bookView() : ui.view === "games" ? (!gm ? gamesWait() : gm.gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id), N(me.pg), N(me.pt))) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 놀이터로</button></p>` : homeView();
       html = header(true) + tabs() + `<main class="view v-${ui.view}">${body}</main>`;
     }
     app().innerHTML = emojify(html);
     showStamp();
     showNews();
+    showGrow();
     music("home");
     if (st.me && st.P[st.me] && ui.view === "home" && document.getElementById("sbub")) startIdle(get(st.me)); else stopIdle();
   } catch (e) {
@@ -233,7 +254,7 @@ const PAR_MS = 10 * 60_000; // 어른 확인은 10분 동안 유지돼요
 function showAcct(step: AcctStep) {
   if (!st.me) return;
   // 부모님 메뉴·기록 관리는 어른 확인을 먼저 해요
-  if ((step === "menu" || step === "share" || step === "reset" || step === "del") && Date.now() > parUntil) { gateQ = adultQ(); step = "gate"; }
+  if ((step === "menu" || step === "share" || step === "reset" || step === "del" || step === "bak" || step === "priv") && Date.now() > parUntil) { gateQ = adultQ(); step = "gate"; }
   acctNow = step;
   document.getElementById("acctm")?.remove();
   const m = document.createElement("div");
@@ -272,7 +293,7 @@ async function acctGo(k: "reset" | "del") {
   if (!nameOk(typed, p.n)) return; // 2차 확인: 이름이 같아야 해요
   const box = document.querySelector("#acctm .mbox");
   if (k === "reset") {
-    resetScores(p);
+    resetScores(p); clearSk(p.id);
     saveLocal(); await saveMe(p.id);
     document.getElementById("acctm")?.remove();
     st.msg = "🔄 점수와 포인트를 처음으로 돌렸어요. 새롭게 출발해요!";
@@ -285,6 +306,7 @@ async function acctGo(k: "reset" | "del") {
     document.getElementById("acctm")?.remove();
     st.msg = "인터넷 연결을 확인하고 다시 해 주세요. (아직 지우지 않았어요)"; return render();
   }
+  clearSk(id);
   delete st.P[id]; clearDevice(id, true);
   st.me = null; LS.del("kk-me"); LS.del("kk-nm"); LS.del("kk-g");
   saveLocal();
@@ -339,7 +361,29 @@ function showLevels(s: LvSubj) {
   sfx("sparkle");
   say(`${SUBJ_INFO[s].name} 단계를 골라요. 어느 단계든 마음대로 골라도 돼요!`);
 }
+/** 자동 테스트 브라우저에서는 축하·이야기 창을 띄우지 않아요(__kkFx 를 켜면 띄워요) */
+const fxOk = () => { try { return !(navigator as any).webdriver || !!(window as any).__kkFx; } catch { return true; } };
+/** 🏝️ 섬 이야기 컷(그 섬 지역을 처음 누를 때) */
+let csThen: (() => void) | null = null;
+function showChStory(ch: number, then: () => void) {
+  const S = CH_STORY[ch];
+  if (!S || !st.me) return then();
+  markCh(st.me, ch);
+  csThen = then;
+  import("./art/storybook").then(({ bookArt }) => {
+    document.getElementById("csm")?.remove();
+    const m = document.createElement("div");
+    m.id = "csm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "섬 이야기");
+    m.innerHTML = emojify(`<div class="mbox csbox"><h2>${CHAPTERS[ch].icon} ${CHAPTERS[ch].name} 이야기</h2>
+      <div class="csart">${bookArt(S.art, 300, "book big")}<span class="csnuri">${nuriArt(nuriStage(N(get(st.me!).xp)), 70)}</span></div>
+      <div class="cslines">${S.lines.map((l, i) => `<p style="animation-delay:${i * 0.9}s">${l}</p>`).join("")}</div>
+      <button class="pri big wide" data-act="csGo">🧭 탐험 시작!</button></div>`);
+    document.body.appendChild(m);
+    say(S.lines.join(" "));
+  }).catch(() => then());
+}
 function showRegion(i: number) {
+  if (st.me && REG[i] && fxOk() && !chSeen(st.me, REG[i].ch)) return showChStory(REG[i].ch, () => showRegion(i));
   document.getElementById("regm")?.remove();
   const m = document.createElement("div");
   m.id = "regm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "지역 안내");
@@ -372,6 +416,19 @@ function showStamp() {
 
 /** 📢 업데이트 소식: 친구마다 한 번만(출석 도장 창을 닫은 뒤). 자동 테스트에서는 window.__kkNews 일 때만 */
 const NVK = (id: string) => "kk-nv-" + id;
+/** 🥚 누리가 자랐을 때 축하(홈에서 한 번) */
+function showGrow() {
+  if (st.me && st.P[st.me]) nuriBase(get(st.me));
+  if (!st.me || !st.P[st.me] || ui.view !== "home" || ui.stamp || st.playing || !fxOk()) return;
+  if (document.querySelector("#newsm, #consm, #growm, #csm, .modal")) return;
+  const g = nuriGrew(get(st.me));
+  if (g === null) return;
+  const m = document.createElement("div");
+  m.id = "growm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "누리가 자랐어요");
+  m.innerHTML = emojify(`<div class="mbox growbox">${confettiHtml(30)}<h2>🎉 누리가 자랐어요!</h2><div class="growart">${nuriArt(g, 160)}</div><p class="lead">${NURI_STEPS[g].name}</p><p>${NURI_STEPS[g].say}</p><button class="pri big wide" data-act="growX">좋아요!</button></div>`);
+  document.body.appendChild(m);
+  sfx("fanfare"); say(`누리가 자랐어요! ${NURI_STEPS[g].say}`);
+}
 function showNews() {
   if (!st.me || !st.P[st.me] || ui.view !== "home" || ui.stamp || document.getElementById("newsm")) return;
   try { if ((navigator as any).webdriver && !(window as any).__kkNews) return; } catch { /* */ }
@@ -518,7 +575,7 @@ const ACT: Record<string, (arg: string) => void> = {
   admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del" | "pwr", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
   chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; render(); },
-  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del"].includes(k) ? k : "set") as AcctStep),
+  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
   pwPick: (a) => { pwPick(Number(a)).catch((e) => { if (ui.pw) { ui.pw.busy = false; ui.pw.picks = []; ui.pw.msg = "문제가 생겼어요: " + errText(e); } render(); }); },
@@ -577,6 +634,7 @@ const ACT: Record<string, (arg: string) => void> = {
   book: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "book"; hush(); render(); window.scrollTo(0, 0); },
   gstart: (k) => {
     if (!st.me || !GAMES.some((g) => g[0] === k)) return;
+    if (!gm) { loadGames().then(() => ACT.gstart(k)).catch(() => { st.msg = "📡 놀이를 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); }); return; }
     if (!studyGate()) return;
     const p = get(st.me);
     if (!gameOpen(k, N(p.pg))) { st.msg = `🔒 탐험 지도 ${needPlace(GAME_NEED[k])}를 통과하면 열려요!`; ui.view = "games"; return render(); }
@@ -587,10 +645,11 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!usePlay(p.id)) { st.msg = !playMax() ? "👨‍👩‍👧 지금은 부모님이 놀이 상자를 쉬게 했어요" : `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
     if (k !== "draw") { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
     st.msg = "";
-    startGame(k as GameKind);
+    gm!.startGame(k as GameKind);
     window.scrollTo(0, 0);
   },
-  g: (a) => gAct(a),
+  g: (a) => gm?.gAct(a),
+  gRetry: () => { gmErr = false; render(); },
   glock: (k) => { st.msg = `🔒 탐험 지도 ${needPlace(GAME_NEED[k] || 0)}를 통과하면 열려요! 지도를 더 탐험해 봐요 🗺️`; render(); },
   buyTk: () => {
     const p = get(st.me!);
@@ -613,6 +672,8 @@ const ACT: Record<string, (arg: string) => void> = {
   instX: () => { document.getElementById("instm")?.remove(); },
   mapch: (k) => { ui.mapCh = Number(k); render(); },
   reg: (i) => showRegion(Number(i)),
+  growX: () => { document.getElementById("growm")?.remove(); hush(); },
+  csGo: () => { document.getElementById("csm")?.remove(); hush(); const f = csThen; csThen = null; f?.(); },
   regX: () => { document.getElementById("regm")?.remove(); },
   stkZoom: (id) => {
     document.getElementById("stkm")?.remove();
@@ -636,13 +697,69 @@ const ACT: Record<string, (arg: string) => void> = {
   bgm: () => { toggleBgm(); render(); refreshAcct(); },
   sfxT: () => { toggleSfx(); render(); refreshAcct(); },
   micT: () => { setMicPref(!micPref()); refreshAcct(); },
+  bakFile: () => { const b = makeBackup(); if (!b) return; downloadBackup(b); bakMsg("📁 파일을 저장했어요. ‘다운로드’ 폴더를 확인해 주세요"); },
+  bakCode: () => { void showBakCode(); },
+  bakCopy: () => { const t = (document.getElementById("bakCodeTx") as HTMLTextAreaElement | null)?.value || ""; navigator.clipboard?.writeText(t).then(() => bakMsg("📋 코드를 복사했어요! 메모나 카톡 나와의 채팅에 붙여 두세요"), () => bakMsg("길게 눌러 코드를 복사해 주세요")); },
+  bakLoad: () => { const t = (document.getElementById("bakIn") as HTMLTextAreaElement | null)?.value || ""; if (!t.trim()) return bakMsg("이어하기 코드를 붙여 넣어 주세요"); fromText(t).then(askRestore, (e) => bakMsg(e?.message === "old" ? "이 브라우저는 코드를 풀 수 없어요. 📁 파일로 옮겨 주세요" : "❌ 코드가 맞지 않아요. 빠진 글자가 없는지 확인해 주세요")); },
+  bakYes: () => { if (!pendingBak) return; applyBackup(pendingBak); pendingBak = null; history.replaceState(null, "", location.pathname + location.search); location.reload(); },
+  bakNo: () => { pendingBak = null; document.getElementById("bakq")?.remove(); if (location.hash.startsWith("#r=")) history.replaceState(null, "", location.pathname + location.search); },
+  privShow: () => { const m = document.createElement("div"); m.id = "privm"; m.className = "modal top"; m.setAttribute("role", "dialog"); m.innerHTML = emojify(privacyBox(`<button class="pri wide" data-act="privX">닫기</button>`)); document.body.appendChild(m); },
+  stories: () => {
+    if (!st.me) return;
+    if (gameState()) exitGameQuiet();
+    hush();
+    import("./ui/stories").then((m) => m.openShelf({
+      id: st.me!, name: get(st.me!).n,
+      reward: (pt) => { const p = get(st.me!); p.pt = N(p.pt) + pt; p.ts = Date.now(); saveLocal(); saveMe(); },
+      onClose: () => { if (ui.view === "home") render(); }
+    })).catch(() => { st.msg = "📡 그림책을 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); });
+  },
+  nuriTalk: () => { if (!st.me) return; const p = get(st.me), sg = nuriStage(N(p.xp)); say(NURI_STEPS[sg].say); st.msg = `${NURI_STEPS[sg].name}: ${NURI_STEPS[sg].say}`; render(); },
+  weekClaim: (a) => {
+    if (!st.me) return;
+    const p = get(st.me), i = weekReady(p);
+    if (i < 0 || String(i) !== a) { const c = weekClaimed(p); st.msg = c >= WEEK_GOALS.length ? "이번 주 상자는 모두 열었어요! 다음 주에 또 만나요 🎉" : `📦 이번 주 경험치 ${WEEK_GOALS[c].xp}을 모으면 열려요!`; return render(); }
+    const g = WEEK_GOALS[i];
+    if (i === 0) p.bh = Math.min(20, N(p.bh) + 1); else if (i === 1) addTicket(p); else p.pt = N(p.pt) + 100;
+    markWeek(p, i + 1); p.ts = Date.now(); saveLocal(); saveMe(); sfx("fanfare");
+    st.msg = `🎁 주간 도전 상자를 열었어요! ${g.icon} ${g.name}`; render();
+  },
+  copyUrl: () => { const u = location.origin + location.pathname; navigator.clipboard?.writeText(u).then(() => { st.msg = "📋 주소를 복사했어요! 크롬·사파리 주소창에 붙여 넣어 주세요"; render(); }, () => { st.msg = "주소: " + u; render(); }); },
+  privX: () => document.getElementById("privm")?.remove(),
+  consentOk: () => { LS.set("kk-ok", "1"); document.getElementById("consm")?.remove(); },
+  liteT: () => { setLite(!litePref()); refreshAcct(); },
   vspeed: (i) => { setSpeed(Number(i)); LS.set("kk-vs", String(Number(i) || 0)); render(); say("이 빠르기로 읽어 줄게요!"); },
   vtone: (i) => { setTone(Number(i)); LS.set("kk-vt", String(getTone())); render(); say("이 목소리로 읽어 줄게요!"); },
   vtest: () => { say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!"); setTimeout(() => say("Hello! How are you today?", "en-US"), 4200); }
 };
 /** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
 const QUIET = new Set(["pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
-function exitGameQuiet() { setGameExit(() => {}); exitGame(); setGameExit(goHomeFromGame); }
+/** 💾 백업 도우미 */
+let pendingBak: Backup | null = null;
+const bakMsg = (t: string) => { const e = document.getElementById("bakMsg"); if (e) e.textContent = t; };
+async function showBakCode() {
+  const b = makeBackup(), o = document.getElementById("bakOut");
+  if (!b || !o) return;
+  const code = await toCode(b);
+  const url = location.origin + location.pathname + "#r=" + code;
+  const qr = await qrSvg(url).catch(() => null);
+  o.innerHTML = `<textarea id="bakCodeTx" class="bakin" rows="3" readonly>${code}</textarea>
+    <button class="pri wide" data-act="bakCopy">📋 코드 복사하기</button>
+    ${qr ? `<div class="bakqr">${qr}<small>새 기기의 카메라로 찍으면 바로 불러와요</small></div>` : `<p class="tiny">기록이 많아서 QR은 만들 수 없어요. 코드나 파일로 옮겨 주세요.</p>`}`;
+}
+function askRestore(b: Backup) {
+  pendingBak = b;
+  document.getElementById("bakq")?.remove();
+  const m = document.createElement("div");
+  m.id = "bakq"; m.className = "modal top"; m.setAttribute("role", "dialog");
+  const d = new Date(b.at);
+  m.innerHTML = emojify(`<div class="mbox acct"><h2>📥 기록을 불러올까요?</h2>
+    <p><b>${esc(b.n)}</b>의 기록 (${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 저장)</p>
+    <p class="tiny">이 기기에 같은 친구 기록이 있으면 백업한 기록으로 바뀌어요. 다른 친구 기록은 그대로예요.</p>
+    <button class="pri big wide" data-act="bakYes">✅ 불러오기</button><button class="ghost wide" data-act="bakNo">취소</button></div>`);
+  document.body.appendChild(m);
+}
+function exitGameQuiet() { if (!gm) return; gm.setGameExit(() => {}); gm.exitGame(); gm.setGameExit(goHomeFromGame); }
 function goHomeFromGame() { st.hold = false; ui.view = "home"; render(); }
 
 document.addEventListener("click", (e) => {
@@ -674,6 +791,13 @@ document.addEventListener("change", (e) => {
   setVoiceName(lang, t.value); LS.set("kk-v" + lang, t.value);
   say(lang === "ko" ? "안녕! 이 목소리로 읽어 줄게요." : "Hi! I will read in this voice.", lang === "ko" ? "ko-KR" : "en-US");
 });
+// 백업 파일 고르기
+document.addEventListener("change", (e) => {
+  const t = e.target as HTMLInputElement;
+  if (t?.id !== "bakFileIn" || !t.files?.[0]) return;
+  t.files[0].text().then(fromFileText).then(askRestore, () => bakMsg("❌ 아이누리 탐험대 백업 파일이 아니에요"));
+  t.value = "";
+});
 // 기록 관리: 이름을 똑같이 써야 버튼이 켜져요
 document.addEventListener("input", (e) => {
   const t = e.target as HTMLInputElement;
@@ -694,7 +818,9 @@ document.addEventListener("keydown", (e) => {
 });
 
 play.setHome(() => { st.hold = false; ui.view = "home"; render(); });
-setGameExit(goHomeFromGame);
+// 첫 화면이 뜬 뒤 쉬는 틈에 놀이 상자를 미리 받아 둬요(오프라인 대비)
+setTimeout(() => { loadGames().catch(() => {}); }, 4000);
+setTimeout(() => { try { preloadVoice(); } catch { /* */ } }, 1500);
 installDrag((a, b) => play.ixDrop(a, b));
 installPad(() => play.ixState(), () => play.ix("tr:up"));
 
@@ -800,7 +926,17 @@ try { (window as any).speechSynthesis?.addEventListener?.("voiceschanged", () =>
 initInstall(() => { if (!st.playing) render(); });
 loadLocal();
 if (location.hash === "#teacher") ui.view = "tlock";
+applyLite();
 render();
+// 👨‍👩‍👧 처음 켰을 때 부모님 확인(자동 테스트에서는 kk-cf 가 있을 때만)
+if (!LS.get("kk-ok") && (!navigator.webdriver || LS.get("kk-cf"))) {
+  const m = document.createElement("div");
+  m.id = "consm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "부모님 확인");
+  m.innerHTML = emojify(consentBox());
+  document.body.appendChild(m);
+}
+// 📥 QR·링크로 받은 이어하기 코드
+if (location.hash.startsWith("#r=")) fromText(location.hash).then(askRestore, () => { st.msg = "❌ 이어하기 코드가 맞지 않아요"; render(); });
 if (studyState().mode === "break") showBreak();
 if (serverMode() && st.code) loadAll().then(() => render());
 setInterval(() => {
@@ -812,7 +948,7 @@ setInterval(() => {
 
 // 테스트·디버그용
 (window as any).__kk = {
-  install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame, gameState, sketches }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
+  install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame: (k: GameKind) => gm?.startGame(k), gameState, sketches: () => gm?.sketches() ?? [], load: () => loadGames().then(() => true) }, streakOf, seasonOf, art: { av, TEA_LOOK, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 테마 문제를 화면에 띄워요(디자인 확인용) */
   demoTheme(k: string, t?: string) {
     const S = play.currentStage();

@@ -2,6 +2,7 @@ import { N } from "../core/util";
 import { josa } from "../core/hangul";
 import { PT_RATE, SEEN_LIMIT, STAGE_LEN } from "../config";
 import { HINTS_PER_STAGE } from "./teacher";
+import { recordSkill, weakTest } from "./skills";
 import { FUN_RATE, FUN_RATE_MAP, pickIx, pickLevel, pickQuestion, pickTheme, SUBJ_ORDER, THEME_RATE_MAP } from "../quiz";
 import { recordLv, type LvGain } from "./levels";
 import { LV_ALL, type LvSubj } from "../quiz/levels";
@@ -128,18 +129,19 @@ export const subjectAt = (S: Stage): Subj => (S.plan && S.plan[S.i] && !S.plan[S
 export function nextQuestion(S: Stage, p: Player): Q {
   const seenAt = new Map<string, number>();
   p.seen.forEach((k, i) => seenAt.set(k, i));
+  const weak = weakTest(p.id);
   let q: Q | null = null;
   // 과목별 연습 1~5단계: 고른 단계 문제만(복습·친구 문제 없이)
   // 단계 안에서는 쉬운 형식(⭕❌·고르기)부터 어려운 형식(쓰기·순서)으로 차근차근
-  if (S.lv) q = pickLevel(S.sub as LvSubj, S.lv, { used: S.used, seenAt }, 200, S.i / Math.max(1, STAGE_SIZE - 1));
+  if (S.lv) q = pickLevel(S.sub as LvSubj, S.lv, { used: S.used, seenAt, weak: S.i >= 3 ? weak : undefined }, 200, S.i / Math.max(1, STAGE_SIZE - 1));
   // 탐험 지도: 기초 과목은 섬 수준에 맞는 단계 문제, 나머지는 이 지역 테마 · 과학 · 예체능 · 공룡·친구 문제
   const k = S.plan?.[S.i];
-  if (!q && k && !k.startsWith("o")) q = pickLevel(k as LvSubj, S.d, { used: S.used, seenAt });
+  if (!q && k && !k.startsWith("o")) q = pickLevel(k as LvSubj, S.d, { used: S.used, seenAt, weak });
   if (!q && k?.startsWith("o")) {
     const o = k.slice(2);
     if (o === "t" && S.th.length) q = pickTheme(rp(S.th), S.d, { used: S.used, seenAt });
     // 과학·예체능은 새 단계 문제(장면·⭕❌·듣기·분류…)와 예전 문제를 섞어요
-    if (!q && (o === "s" || o === "a") && Math.random() < 0.6) q = pickLevel(o, S.d, { used: S.used, seenAt });
+    if (!q && (o === "s" || o === "a") && Math.random() < 0.6) q = pickLevel(o, S.d, { used: S.used, seenAt, weak });
     if (!q) q = o === "s" || o === "a" ? pickQuestion(o, S.d, { used: S.used, seenAt, fun: FUN_RATE_MAP }) : pickQuestion(rp(SUBJ_ORDER), S.d, { used: S.used, seenAt, fun: 1, theme: false });
   }
   // 복습 문제: 단계 앞쪽에 하나씩(이번 단계 과목과 같은 것만)
@@ -171,6 +173,7 @@ export function recordDone(S: Stage, p: Player, first: boolean) {
   if (first) S.first++;
   const f = q.f || "mc";
   const fq = (p.fq[f] ||= [0, 0]); fq[1]++; if (first) fq[0]++;
+  if (!q.key.startsWith("fb")) recordSkill(p.id, q.s, q.t, first);
   if (!first && !q.key.startsWith("fb")) S.wrongs.push(q);
   if (q.s === "h") { p.ht++; if (first) p.hc++; }
   else if (q.s === "m") { p.mt++; if (first) p.mc++; }

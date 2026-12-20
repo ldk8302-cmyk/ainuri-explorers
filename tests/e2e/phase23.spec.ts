@@ -1,0 +1,216 @@
+import { test, expect, type Page } from "@playwright/test";
+import { LOCAL, enter, subj } from "./helpers";
+
+/**
+ * 22단계: 처음 확인 · 백업 · 개인정보 · 효과 줄이기 · 그림책 읽기 · 누리 · 주간 도전 · 섬 이야기 · 숙달 지도 · 그림 통일
+ * 화면 사진: shots/phase23/
+ */
+const shot = (p: Page, n: string) => p.screenshot({ path: `shots/phase23/${n}.png` });
+const K = (p: Page, f: string) => p.evaluate(f);
+const parentPass = (p: Page) => p.evaluate(() => (window as any).__kk.parent.pass());
+
+test.describe("22단계: 전체 점검 후 보강", () => {
+  test("처음 켜면 부모님 확인 창 → 개인정보 안내 → 확인하면 다시 안 나와요 · 이름 칸 별명 안내", async ({ page: p }) => {
+    await p.addInitScript(() => localStorage.setItem("kk-cf", "1"));
+    await p.goto(LOCAL);
+    await expect(p.locator("#consm")).toBeVisible();
+    await expect(p.locator("#consm")).toContainText("별명");
+    await p.locator("[data-act=privShow]").click();
+    await expect(p.locator("#privm")).toContainText("모으는 정보");
+    await expect(p.locator("#privm")).toContainText("광고");
+    await p.locator("[data-act=privX]").click();
+    await p.locator("[data-act=consentOk]").click();
+    await expect(p.locator("#consm")).toHaveCount(0);
+    await expect(p.locator(".nmtip")).toContainText("별명");
+    await p.reload();
+    await expect(p.locator("#nm")).toBeVisible();
+    await expect(p.locator("#consm")).toHaveCount(0);
+  });
+
+  test("💾 이어하기 코드로 백업하고, 기록을 지운 기기에 다시 불러와요", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "백업이");
+    await K(p, `(() => { const k = window.__kk; Object.assign(k.st.P[k.st.me], { xp: 777, pt: 345, stars: 9 }); k.saveLocal(); localStorage.setItem("kk-sk-" + k.st.me, JSON.stringify({ madd: [3, 5, "10101"] })); })()`);
+    await parentPass(p);
+    await p.locator("main [data-act=acct], [data-act=settings]").first().click();
+    await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
+    await p.locator("#acctm [data-act=acctStep][data-arg=bak]").click();
+    await p.locator("[data-act=bakCode]").click();
+    const code = await p.locator("#bakCodeTx").inputValue();
+    expect(code).toMatch(/^AN[01]\./);
+    await expect(p.locator(".bakqr svg")).toBeVisible();
+    await shot(p, "1-백업");
+    // 기록을 모두 지운 새 기기처럼
+    await p.evaluate(() => { localStorage.clear(); localStorage.setItem("kk-ok", "1"); });
+    await p.goto(LOCAL + "#r=" + code);
+    await p.reload();
+    await expect(p.locator("#bakq")).toBeVisible();
+    await expect(p.locator("#bakq")).toContainText("백업이");
+    await p.locator("[data-act=bakYes]").click();
+    await expect(p.locator(".hero")).toBeVisible();
+    const r = await K(p, `(() => { const k = window.__kk; const me = k.st.P[k.st.me]; return { n: me.n, xp: me.xp, pt: me.pt, sk: localStorage.getItem("kk-sk-" + k.st.me) }; })()`) as any;
+    expect(r.n).toBe("백업이"); expect(r.xp).toBe(777); expect(r.pt).toBe(345); expect(r.sk).toContain("madd");
+    expect(p.url()).not.toContain("#r=");
+  });
+
+  test("잘못된 코드는 불러오지 않아요 · 개인정보 안내는 부모님 메뉴에도 있어요", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "코드틀림");
+    await parentPass(p);
+    await p.locator("[data-act=settings]").first().click();
+    await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
+    await p.locator("#acctm [data-act=acctStep][data-arg=bak]").click();
+    await p.locator("#bakIn").fill("AN1.이상한코드");
+    await p.locator("[data-act=bakLoad]").click();
+    await expect(p.locator("#bakMsg")).toContainText("맞지 않아요");
+    await expect(p.locator("#bakq")).toHaveCount(0);
+    await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
+    await p.locator("#acctm [data-act=acctStep][data-arg=priv]").click();
+    await expect(p.locator("#acctm")).toContainText("보관 기간");
+  });
+
+  test("🐢 효과 줄이기를 켜고 끌 수 있어요", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "효과");
+    await p.locator("[data-act=settings]").first().click();
+    const on0 = await p.evaluate(() => document.documentElement.classList.contains("lite"));
+    await p.locator("#acctm [data-act=liteT]").click();
+    expect(await p.evaluate(() => document.documentElement.classList.contains("lite"))).toBe(!on0);
+    expect(await p.evaluate(() => localStorage.getItem("kk-lite"))).toBe(on0 ? "0" : "1");
+    await p.reload();
+    expect(await p.evaluate(() => document.documentElement.classList.contains("lite"))).toBe(!on0);
+  });
+
+  test("📚 그림책 읽기: 책 고르기 → 4쪽 읽기(낱말이 빛나요) → 질문 3개 → 포인트", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "책읽기");
+    const pt0 = await K(p, `window.__kk.st.P[window.__kk.st.me].pt`) as number;
+    await p.locator("[data-act=stories]").click();
+    await expect(p.locator("#storym .sbook")).toHaveCount(12);
+    await shot(p, "2-책장");
+    await p.locator('[data-s="o:picnic"]').click();
+    await expect(p.locator("#stext .rw").first()).toBeVisible();
+    await expect(p.locator("#stext .rw.on, #stext .rw.rd").first()).toBeVisible();
+    await shot(p, "3-읽기");
+    for (let i = 0; i < 4; i++) await p.locator('[data-s="next"]').click();
+    // 질문: 정답을 찾아 눌러요
+    const ans = ["곰돌이와 토끼", "apple", "반씩 나누어 먹었어요"];
+    for (let i = 0; i < 3; i++) {
+      await expect(p.locator(".squiz h2")).toContainText(`질문 ${i + 1}/3`);
+      if (i === 0) await shot(p, "4-질문");
+      const opts = p.locator(".sopt");
+      const n = await opts.count();
+      let hit = -1;
+      for (let j = 0; j < n; j++) { const h = await opts.nth(j).innerHTML(); if (h.includes(ans[i]) || (ans[i] === "apple" && h.includes("사과"))) { hit = j; break; } }
+      expect(hit).toBeGreaterThanOrEqual(0);
+      await opts.nth(hit).click();
+      await expect(p.locator(".sopt.yes")).toBeVisible();
+    }
+    await expect(p.locator(".sdone")).toBeVisible({ timeout: 5000 });
+    await expect(p.locator('.sstars img[alt="⭐"]')).toHaveCount(3);
+    await shot(p, "5-다읽음");
+    const pt1 = await K(p, `window.__kk.st.P[window.__kk.st.me].pt`) as number;
+    expect(pt1 - pt0).toBe(30);
+    await p.locator('.sdone [data-s="x"]').click();
+    await expect(p.locator("#storym")).toHaveCount(0);
+    await expect(p.locator("[data-act=stories]")).toContainText("1/12");
+  });
+
+  test("🥚 누리는 경험치로 자라고(축하 창), 📅 주간 도전 상자를 열어요", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "누리");
+    await expect(p.locator(".nuric")).toContainText("신비한 알");
+    await p.evaluate(() => { (window as any).__kkFx = 1; const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { xp: 700, wx: 520 }); k.render(); });
+    await expect(p.locator("#growm")).toBeVisible();
+    await expect(p.locator("#growm")).toContainText("아기 누리");
+    await shot(p, "6-누리자람");
+    await p.locator("[data-act=growX]").click();
+    await expect(p.locator(".nuric")).toContainText("아기 누리");
+    const bh0 = await K(p, `window.__kk.st.P[window.__kk.st.me].bh`) as number;
+    await expect(p.locator(".wchest.ready")).toHaveCount(1);
+    await p.locator(".wchest.ready").click({ force: true });
+    expect(await K(p, `window.__kk.st.P[window.__kk.st.me].bh`)).toBe(bh0 + 1);
+    const tk0 = await K(p, `window.__kk.st.P[window.__kk.st.me].tk`) as number;
+    await p.locator(".wchest.ready").click({ force: true });
+    expect(await K(p, `window.__kk.st.P[window.__kk.st.me].tk`)).toBe(Math.min(tk0 + 1, 99));
+    await expect(p.locator(".wchest.got")).toHaveCount(2);
+    await expect(p.locator(".wchest.ready")).toHaveCount(0); // 900은 아직
+    await shot(p, "7-주간도전");
+  });
+
+  test("🏝️ 섬 지역을 처음 누르면 섬 이야기 → 탐험 시작 → 지역 안내", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "섬이야기");
+    await p.evaluate(() => { (window as any).__kkFx = 1; });
+    await p.locator(".reg[data-act=reg]").first().click();
+    await expect(p.locator("#csm")).toBeVisible();
+    await expect(p.locator("#csm .cslines p")).toHaveCount(3);
+    await expect(p.locator("#csm svg").first()).toBeVisible();
+    await p.waitForTimeout(2600);
+    await shot(p, "8-섬이야기");
+    await p.locator("[data-act=csGo]").click();
+    await expect(p.locator("#regm")).toBeVisible();
+    await p.locator("[data-act=regX]").first().click().catch(() => {});
+    await p.locator(".reg[data-act=reg]").first().click();
+    await expect(p.locator("#csm")).toHaveCount(0);
+  });
+
+  test("🧠 푼 문제가 기술별로 쌓이고 부모님 리포트에 숙달 지도가 나와요", async ({ page: p }) => {
+    await p.goto(LOCAL);
+    await enter(p, "숙달");
+    await p.evaluate(() => { const k = (window as any).__kk; localStorage.setItem("kk-sk-" + k.st.me, JSON.stringify({ madd: [9, 10, "1111111111"], hjong: [1, 6, "000100"], ephon: [2, 3, "110"] })); });
+    await parentPass(p);
+    await p.locator("[data-act=settings]").first().click();
+    await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
+    await p.locator("#acctm [data-act=report]").click();
+    await expect(p.locator("#repm .skmap")).toBeVisible();
+    await expect(p.locator("#repm .skc.good")).toContainText("더하기");
+    await expect(p.locator("#repm .skc.weak")).toContainText("받침");
+    await expect(p.locator("#repm .rtips")).toContainText("받침");
+    await p.locator("#repm .skmap").scrollIntoViewIfNeeded();
+    await shot(p, "9-숙달지도");
+  });
+
+  test("퀴즈 그림이 그림책 그림으로 나와요 · 머리줄 버튼이 잘리지 않아요", async ({ page: p }, ti) => {
+    await p.goto(LOCAL);
+    await enter(p, "그림통일");
+    // 그림책 그림으로 바뀐 이모지 파일(🍎)
+    const svg = await p.evaluate(() => fetch("emoji/1f34e.svg").then((r) => r.text()));
+    expect(svg).toContain('viewBox="-4 -4 108 108"');
+    await subj(p, "e", 2);
+    await expect(p.locator(".card.play")).toBeVisible();
+    // 영어 ⭕❌ + 한국어 도움 + 보기 듣기가 함께 있는 문제
+    let shown = false;
+    for (const t of ["lv:eox2", "lv:eox1", "lv:eox3"]) if (!shown) shown = await p.evaluate((t) => (window as any).__kk.demoLv("e", Number(t.slice(-1)), t), t);
+    expect(shown).toBe(true);
+    await expect(p.locator(".qhead .kohelp")).toBeVisible();
+    const head = p.locator(".qhead");
+    await expect(head).toBeVisible();
+    const over = await head.evaluate((h) => [...h.children].some((c) => { const r = c.getBoundingClientRect(), hr = h.getBoundingClientRect(); return r.right > hr.right + 1 || r.left < hr.left - 1; }));
+    expect(over).toBe(false);
+    if (ti.project.name === "w360") await shot(p, "10-머리줄-360");
+  });
+
+  test("🔊 영어는 미리 만든 녹음으로 읽어요(녹음이 없으면 기기 목소리)", async ({ page: p }) => {
+    await p.addInitScript(() => {
+      localStorage.setItem("kk-vo", "1");
+      (window as any).__played = [];
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+        (window as any).__played.push(this.src);
+        setTimeout(() => this.dispatchEvent(new Event("ended")), 300);
+        return Promise.resolve();
+      };
+    });
+    await p.goto(LOCAL);
+    await enter(p, "녹음목소리");
+    const idx = await p.evaluate(() => fetch("voice/index.json").then((r) => r.json()));
+    expect(idx.length).toBeGreaterThan(1000);
+    const mp = await p.evaluate((h) => fetch(`voice/${h}.mp3`).then((r) => [r.status, r.headers.get("content-type")]), idx[0]);
+    expect(mp[0]).toBe(200);
+    await p.waitForTimeout(1800);
+    await subj(p, "e", 1);
+    await expect(p.locator(".card.play")).toBeVisible();
+    await p.locator(".qhead .spk").click();
+    await expect.poll(() => p.evaluate(() => (window as any).__played as string[]), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/[0-9a-f]{8}\.mp3$/));
+  });
+});

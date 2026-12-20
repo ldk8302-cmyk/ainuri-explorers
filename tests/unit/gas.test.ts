@@ -100,7 +100,8 @@ describe("apps-script-code.gs 선생님 비밀번호", () => {
     for (let i = 0; i < 4; i++) g.get("우리반", { pin: "0000" });
     expect(g.get("우리반", { pin: "7788" })).toEqual({ pin: false, wait: true });
     // 비밀번호는 기록 불러오기 응답에 들어가지 않아요
-    expect(JSON.stringify(g.get("우리반"))).not.toContain("7788");
+    const all = g.get("우리반"); delete all.at; // 시간값에 우연히 같은 숫자가 들어갈 수 있어요
+    expect(JSON.stringify(all)).not.toContain("7788");
   });
 });
 

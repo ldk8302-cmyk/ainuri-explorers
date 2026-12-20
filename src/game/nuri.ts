@@ -1,0 +1,97 @@
+/**
+ * 🥚 키우는 탐험 친구 "누리": 경험치(xp)가 쌓이면 알 → 아기 → 꼬마 → 어른 → 왕 누리로 자라요
+ * 📅 주간 도전: 이번 주 경험치(wx)로 보물 상자 3개를 열어요(이 기기에서 받은 상자를 기억해요)
+ * 서버 기록(xp·wx)만 쓰니까 Apps Script를 바꾸지 않아도 돼요
+ */
+import { LS } from "../store";
+import { N, weekId as weekOf } from "../core/util";
+import type { Player } from "./player";
+
+export const NURI_STEPS = [
+  { xp: 0, name: "신비한 알", say: "톡톡… 알 속에서 누가 기다리고 있어요. 문제를 풀면 알이 따뜻해져요!" },
+  { xp: 150, name: "금이 간 알", say: "알에 금이 갔어요! 조금만 더 공부하면 나올 것 같아요!" },
+  { xp: 600, name: "아기 누리", say: "안녕! 나는 누리야. 같이 탐험하자!" },
+  { xp: 2000, name: "꼬마 누리", say: "날개가 생겼어! 이제 조금 날 수 있어!" },
+  { xp: 5000, name: "어른 누리", say: "훨훨! 하늘 높이 날 수 있어! 고마워!" },
+  { xp: 10000, name: "왕 누리", say: "반짝반짝 왕관! 우리는 최고의 탐험대야! 👑" }
+];
+export function nuriStage(xp: number) { let s = 0; NURI_STEPS.forEach((x, i) => { if (xp >= x.xp) s = i; }); return s; }
+/** 다음 단계까지 [지금 진행, 필요한 양] (마지막이면 null) */
+export function nuriNext(xp: number): [number, number] | null {
+  const s = nuriStage(xp);
+  if (s >= NURI_STEPS.length - 1) return null;
+  return [xp - NURI_STEPS[s].xp, NURI_STEPS[s + 1].xp - NURI_STEPS[s].xp];
+}
+/** 처음 본 단계를 기억해 둬요(축하 창을 못 띄우는 때에도) */
+export function nuriBase(p: Player) { const k = "kk-nr-" + p.id; if (LS.get(k) === null) LS.set(k, String(nuriStage(N(p.xp)))); }
+/** 자란 것을 처음 봤을 때만 축하해요(이 기기에서 본 단계) */
+export function nuriGrew(p: Player): number | null {
+  const k = "kk-nr-" + p.id, now = nuriStage(N(p.xp)), seen = LS.get(k);
+  if (seen === null) { LS.set(k, String(now)); return null; } // 처음엔 조용히 기억만
+  if (now > Number(seen)) { LS.set(k, String(now)); return now; }
+  return null;
+}
+
+const INK = "#3d3355";
+/** 누리 그림(단계별) */
+export function nuriArt(stage: number, size = 90) {
+  const st = `stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+  const egg = (crack: boolean) => `<ellipse cx="50" cy="92" rx="26" ry="5" fill="#000" opacity=".1"/>
+    <path d="M50 18C30 18 22 48 22 62c0 17 13 28 28 28s28-11 28-28C78 48 70 18 50 18Z" fill="#fff6e0" ${st}/>
+    <circle cx="38" cy="50" r="6" fill="#9be7d8"/><circle cx="62" cy="40" r="4.5" fill="#ffc8dd"/><circle cx="60" cy="70" r="7" fill="#c8b6ff"/><circle cx="36" cy="74" r="3.5" fill="#ffd166"/>
+    <path d="M36 28q6-6 12-3" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>
+    ${crack ? `<path d="M30 56l8 -6 6 7 7 -8 6 6 7 -5 6 4" fill="none" ${st}/><circle cx="44" cy="62" r="2.4" fill="${INK}"/><circle cx="56" cy="62" r="2.4" fill="${INK}"/>` : ""}`;
+  if (stage <= 1) return `<svg class="nuri" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${egg(stage === 1)}</svg>`;
+  const body = stage >= 4 ? "#7ad7c5" : "#9be7d8";
+  const wings = stage === 3 ? `<path d="M24 54q-16-6-14 8 8 2 16 0Z" fill="#ffffff" ${st}/><path d="M76 54q16-6 14 8-8 2-16 0Z" fill="#ffffff" ${st}/>`
+    : stage >= 4 ? `<path d="M26 50q-24-16-22 6 4 8 14 6-4 6 4 8 6-2 8-8Z" fill="#ffffff" ${st}/><path d="M74 50q24-16 22 6-4 8-14 6 4 6-4 8-6-2-8-8Z" fill="#ffffff" ${st}/>` : "";
+  const tail = stage >= 3 ? `<path d="M72 78q14 2 16-10 4 8-2 14-6 4-14 2Z" fill="${body}" ${st}/>` : "";
+  const crown = stage >= 5 ? `<path d="M36 22l4-10 6 7 4-9 4 9 6-7 4 10Z" fill="#ffd166" ${st}/><circle cx="50" cy="15" r="2" fill="#ff8fab"/>` : "";
+  const horn = `<path d="M38 30l-3-9 8 5M62 30l3-9-8 5" fill="#ffd166" ${st}/>`;
+  const big = stage >= 3 ? 1 : 0;
+  return `<svg class="nuri" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">
+    <ellipse cx="50" cy="93" rx="${24 + big * 4}" ry="4.5" fill="#000" opacity=".1"/>
+    ${wings}${tail}
+    <path d="M50 26c-17 0-27 13-27 31 0 20 11 33 27 33s27-13 27-33c0-18-10-31-27-31Z" fill="${body}" ${st}/>
+    ${horn}${crown}
+    <path d="M38 66c4 12 20 12 24 0" fill="#fff6e0" opacity=".85"/>
+    <ellipse cx="41" cy="52" rx="4.6" ry="5.6" fill="${INK}"/><ellipse cx="59" cy="52" rx="4.6" ry="5.6" fill="${INK}"/>
+    <circle cx="42.6" cy="50" r="1.7" fill="#fff"/><circle cx="60.6" cy="50" r="1.7" fill="#fff"/>
+    <ellipse cx="33" cy="61" rx="4.4" ry="2.8" fill="#ff8fab" opacity=".55"/><ellipse cx="67" cy="61" rx="4.4" ry="2.8" fill="#ff8fab" opacity=".55"/>
+    <path d="M45 61q5 5 10 0" fill="none" ${st}/>
+    <path d="M30 84q-2 6 6 6M70 84q2 6-6 6" fill="none" ${st}/>
+    <path d="M36 36q5-6 12-6" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+  </svg>`;
+}
+
+// ── 📅 주간 도전 ──
+export const WEEK_GOALS = [
+  { xp: 200, icon: "💡", name: "힌트 1개" },
+  { xp: 500, icon: "🎟️", name: "티켓 1장" },
+  { xp: 900, icon: "💰", name: "100포인트" }
+];
+const wkKey = (id: string) => "kk-wc-" + id;
+/** 이번 주에 받은 상자 수 */
+export function weekClaimed(p: Player): number {
+  const v = LS.get(wkKey(p.id)) || "", [w, n] = v.split("|");
+  return w === (p.wk || weekOf()) ? Math.max(0, Math.min(3, Number(n) || 0)) : 0;
+}
+/** 받을 수 있는 다음 상자(없으면 -1) */
+export function weekReady(p: Player): number {
+  const c = weekClaimed(p);
+  return c < WEEK_GOALS.length && (p.wk === weekOf() ? N(p.wx) : 0) >= WEEK_GOALS[c].xp ? c : -1;
+}
+export function markWeek(p: Player, n: number) { LS.set(wkKey(p.id), `${p.wk || weekOf()}|${n}`); }
+
+// ── 🏝️ 섬 이야기 컷: 그 섬의 지역을 처음 누를 때 한 번 ──
+export const CH_STORY: { art: string; lines: string[] }[] = [
+  { art: "garden", lines: ["아이누리 탐험대 출발!", "새싹 섬에는 알록달록 마을과 숲, 동물 농장이 있어요.", "문제를 풀 때마다 누리 알이 따뜻해진대요. 함께 가 볼까요?"] },
+  { art: "sea", lines: ["배를 타고 모험 섬에 도착했어요!", "바다와 하늘, 숲 깊은 곳에 신기한 친구들이 숨어 있어요.", "용감한 탐험대라면 무엇이든 찾을 수 있어요!"] },
+  { art: "space", lines: ["지혜 섬은 반짝이는 보석처럼 빛나요.", "별과 우주, 생각하는 문제가 기다리고 있어요.", "천천히 생각하면 꼭 풀 수 있어요. 힘내요!"] },
+  { art: "town", lines: ["딩동댕! 학교 섬에 온 걸 환영해요.", "이제 형님·언니처럼 조금 더 어려운 문제를 풀어요.", "틀려도 괜찮아요. 다시 하면 쑥쑥 자라요!"] },
+  { art: "beach", lines: ["앗, 뜨거워! 용암 도전 섬이에요.", "아주 어려운 문제가 나와요. 진짜 탐험대만 올 수 있는 곳이에요.", "누리와 함께라면 무섭지 않아요!"] },
+  { art: "castle", lines: ["드디어 별빛 도전 섬!", "가장 높은 곳에 반짝이는 별빛 성이 있어요.", "마지막 모험이에요. 끝까지 해내 봐요! ⭐"] }
+];
+const csKey = (id: string) => "kk-cs-" + id;
+export const chSeen = (id: string, ch: number) => (LS.get(csKey(id)) || "").split(",").includes(String(ch));
+export const markCh = (id: string, ch: number) => { const s = new Set((LS.get(csKey(id)) || "").split(",").filter(Boolean)); s.add(String(ch)); LS.set(csKey(id), [...s].join(",")); };

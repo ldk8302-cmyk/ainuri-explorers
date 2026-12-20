@@ -6,6 +6,7 @@
  */
 import { emojiKey, hasEmojiArt } from "../ui/emoji";
 import { sh } from "../core/util";
+import { TOY_EMOJI_KEYS } from "./toyEmoji";
 
 export const INK = "#5b4636";
 const FONT = 'font-family="Jua,sans-serif"';
@@ -31,7 +32,7 @@ export function part(it: Item) {
   const s = it.s ?? 40, x = it.x - s / 2, y = it.y - s / 2;
   const k = emojiKey(it.e);
   const fl = it.flip ? ` transform="translate(${2 * it.x} 0) scale(-1 1)"` : "";
-  if (hasEmojiArt(it.e)) return `<image href="emoji/${k}.svg" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s}" height="${s}" filter="url(#kkline)"${fl}/>`;
+  if (hasEmojiArt(it.e)) return `<image href="emoji/${k}.svg" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s}" height="${s}" ${TOY_EMOJI_KEYS.has(k) ? "" : ' filter="url(#kkline)"'}${fl}/>`;
   return `<text x="${it.x}" y="${(it.y + s * 0.35).toFixed(1)}" font-size="${s}" text-anchor="middle">${it.e}</text>`;
 }
 

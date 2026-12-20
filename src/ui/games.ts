@@ -23,21 +23,8 @@ import { josa, callName } from "../core/hangul";
 import { boxOpen, BOX_NEED, GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace } from "../game/unlock";
 import { TK_MAX } from "../config";
 
-export type GameKind = "spot" | "hidden" | "draw" | "memory" | "balloon" | "dots" | "dino" | "car" | "num" | "simon" | "shadow" | "puzzle";
-export const GAMES: [GameKind, string, string, string][] = [
-  ["dino", "🦖", "공룡 박사", "공룡 이름을 맞혀요"],
-  ["car", "🚒", "탈것 박사", "자동차·탈것 이름을 맞혀요"],
-  ["spot", "🔍", "다른 그림 찾기", "두 그림에서 다른 곳을 찾아요"],
-  ["hidden", "🕵️", "숨은 그림 찾기", "숨어 있는 그림 5개를 찾아요"],
-  ["memory", "🃏", "카드 짝 맞추기", "같은 그림 카드를 찾아요"],
-  ["balloon", "🎈", "풍선 터뜨리기", "30초 동안 풍선을 톡톡!"],
-  ["dots", "✏️", "점 잇기", "숫자 순서대로 점을 이어요"],
-  ["num", "🐸", "숫자 징검다리", "1부터 차례로 돌을 밟아 건너요"],
-  ["simon", "🎹", "따라 하기 기억", "반짝이는 순서를 기억해 따라 눌러요"],
-  ["shadow", "👤", "그림자 짝 찾기", "까만 그림자의 주인을 찾아요"],
-  ["puzzle", "🧩", "그림 퍼즐", "조각을 바꿔 그림책 장면을 맞춰요"],
-  ["draw", "🎨", "그림 그리기", "밑그림 70가지를 골라 색칠해요 (티켓 없이, 놀이 기회 1번)"]
-];
+import { GAMES, type GameKind } from "./gameList";
+export { GAMES, type GameKind };
 const REWARD = 20;
 /** 놀이 고르기 화면의 그림(그림책 그림) */
 const GICON: Record<GameKind, () => string> = {

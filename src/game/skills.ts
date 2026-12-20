@@ -1,0 +1,112 @@
+/**
+ * 🧠 기술별 숙달 지도
+ * - 문제 유형(q.t)을 "받침", "더하기", "파닉스" 같은 기술로 묶어 처음 시도 정답을 모아요
+ * - 이 기기에만 저장해요(kk-sk-<아이 id>) — 💾 백업에는 함께 들어가요
+ * - 약한 기술은 문제 고를 때 조금 더 자주 나와요(자동 복습)
+ */
+import { LS } from "../store";
+import type { Subj } from "../quiz/types";
+
+export interface Skill { k: string; s: Subj; icon: string; name: string; re: RegExp; tip: string; x?: RegExp }
+
+export const SKILLS: Skill[] = [
+  // 한글
+  { k: "hsnd", s: "h", icon: "🔤", name: "자음·모음 소리", re: /hsnd|hlisten|hfirst|hfsame|hsd\b|hmim|trace:hear|trace:first|hjoin|hsyl|hbuild/, x: /^(first|init|same)$/, tip: "간판·과자 봉지에서 ‘ㄱ으로 시작하는 글자 찾기’ 놀이를 해 보세요." },
+  { k: "hjong", s: "h", icon: "🧱", name: "받침·쌍자음", re: /hbat|hjong|hssang/, x: /^jong$/, tip: "‘곰–고’, ‘밤–바’처럼 받침이 있고 없는 낱말을 소리 내어 비교해 보세요." },
+  { k: "hword", s: "h", icon: "📗", name: "낱말 읽기·뜻", re: /hpw|hwp|hname|hdict|hlw|hdl|hsort|hpsort|hodd|hopp|hscene|hsscene|hmiss|hblank|hsw|hsl|hsp|hps|hchain|trace:(word|dict|miss)/, x: /^(pic|who|fill|scr|odd|ant|sil|diff|sound)$/, tip: "집 안 물건에 이름표를 붙이고 함께 읽어 보세요." },
+  { k: "hsent", s: "h", icon: "📖", name: "문장·이야기 이해", re: /hsent|hstory|hseq|hpun|hnot/, x: /^(sen|ord)$/, tip: "그림책을 읽고 ‘누가? 무엇을? 왜?’를 물어봐 주세요." },
+  { k: "hspeak", s: "h", icon: "🗣️", name: "소리 내어 읽기", re: /hsay|hpr|hssw/, tip: "그림책을 한 줄씩 번갈아 소리 내어 읽어 보세요." },
+  { k: "hwrite", s: "h", icon: "✍️", name: "글자 쓰기", re: /^trace$|trace:word5/, tip: "모래·밀가루 위에 손가락으로 글자를 크게 써 보세요." },
+  // 수학
+  { k: "mcnt", s: "m", icon: "🔢", name: "수 세기·읽기", re: /mcnt|mdots|mread|mscn|msay|mhear|trace:(count|mhear)/, x: /^(dots|cnt|cntshape|numword|pic10)$/, tip: "계단·과일·장난감을 하나씩 짚으며 소리 내어 세어 보세요." },
+  { k: "mord", s: "m", icon: "📶", name: "수의 순서", re: /mord|mup|mdn|modd|trace:m(next|prev)/, x: /^(nxt|prv|sortn|weekday)$/, tip: "엘리베이터·달력에서 ‘바로 앞 수, 바로 뒤 수’를 찾아보세요." },
+  { k: "mten", s: "m", icon: "🔟", name: "10 묶음·자릿값", re: /m10|mten|trace:tens/, x: /^tens$/, tip: "빨대·블록을 10개씩 고무줄로 묶어 세어 보세요." },
+  { k: "mcmp", s: "m", icon: "⚖️", name: "크기·길이 비교", re: /mcmp|mmore|mbig|msmall|mlen|mweight/, x: /^(more|cmp|cmpw|big3|bars)$/, tip: "‘누가 더 많을까?’ 간식 나누기, 신발 길이 재기를 해 보세요." },
+  { k: "madd", s: "m", icon: "➕", name: "더하기", re: /madd|msum|mjoin|mstory\+|mstoryS\+|mcalc/, x: /^(add10|add20|dbl|two)$/, tip: "사탕 3개에 2개를 더 주며 ‘모두 몇 개?’를 물어봐 주세요." },
+  { k: "msub", s: "m", icon: "➖", name: "빼기", re: /msub|mstory-|mstoryS-/, tip: "과자 5개 중 2개를 먹고 ‘몇 개 남았지?’를 해 보세요." },
+  { k: "msplit", s: "m", icon: "🧮", name: "가르기·모으기", re: /msplit|mpair/, x: /^(half|fr10)$/, tip: "바둑돌 5개를 두 손에 나누어 쥐는 놀이를 해 보세요." },
+  { k: "mshape", s: "m", icon: "🔺", name: "도형·위치", re: /mshape|msolid|mflat|mpos|mlr/, x: /^(shape|corner)$/, tip: "집 안에서 동그라미·네모 모양 물건 찾기를 해 보세요." },
+  { k: "mclk", s: "m", icon: "⏰", name: "시계·돈", re: /mclk|mcoin|mshop/, x: /^(clock|money|money2)$/, tip: "장난감 가게 놀이로 동전 세기, 밥 먹는 시각 읽기를 해 보세요." },
+  { k: "mpat", s: "m", icon: "🔁", name: "규칙 찾기", re: /mpat/, x: /^(pat|pat4)$/, tip: "구슬 꿰기·박수 규칙(짝-짝-쿵) 이어 가기를 해 보세요." },
+  // 영어
+  { k: "eabc", s: "e", icon: "🔠", name: "알파벳", re: /eabc|ecase|efindL|esortL|elu|eul|trace:pair/, tip: "알파벳 노래를 부르며 대문자·소문자 카드 짝 맞추기를 해 보세요." },
+  { k: "ephon", s: "e", icon: "🗣️", name: "파닉스(글자 소리)", re: /ecph|efirst|ehear|evow|erhyme|esw|espell|emiss|esortF|trace:(cvc|efirst|ehear|esw)/, x: /^estart$/, tip: "‘a-apple, b-ball’처럼 글자 소리와 낱말을 같이 말해 보세요." },
+  { k: "eword", s: "e", icon: "🍎", name: "영어 낱말", re: /eani|ecol|enum|ecount|etheme|ewhat|eweather|elw|epw|esight|els\b|esp\b/, x: /^(eword|epic|ecat|ekor)$/, tip: "집 안 물건을 영어로 말하는 ‘What's this?’ 놀이를 해 보세요." },
+  { k: "esent", s: "e", icon: "💬", name: "영어 문장·표현", re: /esent|esblank|ephr|ehow|elike|efeel|ecq|escene/, x: /^(c:\w+|egreet)$/, tip: "‘I like ~’, ‘How are you?’를 하루에 한 번씩 주고받아 보세요." },
+  { k: "elisten", s: "e", icon: "🎧", name: "영어 듣고 말하기", re: /elisten|esay/, tip: "짧은 영어 동요를 듣고 따라 불러 보세요." },
+  // 과학
+  { k: "slife", s: "s", icon: "🌱", name: "생물·자람", re: /sbaby|sbirth|segg|sgrow|splant|shabit|slive/, x: /^(shome|sfood|slegs|slegn)$/, tip: "콩나물·씨앗을 키우며 날마다 달라지는 모습을 관찰해 보세요." },
+  { k: "smat", s: "s", icon: "🧲", name: "물질·힘·빛", re: /sfloat|smag|sstate|stank|swater|slight|sshadow|stool|stemp/, tip: "목욕할 때 뜨는 것·가라앉는 것 실험을 해 보세요." },
+  { k: "swx", s: "s", icon: "🌦️", name: "날씨·계절", re: /sday|sseason|swx|sweather/, tip: "날마다 하늘을 보고 날씨 그림일기를 그려 보세요." },
+  { k: "sbody", s: "s", icon: "👂", name: "몸·감각", re: /ssense|ssound/, tip: "눈 감고 소리·냄새·촉감으로 물건 맞히기를 해 보세요." },
+  // 예체능
+  { k: "acol", s: "a", icon: "🎨", name: "색·색 섞기", re: /aox2|acol|amix|awarm|apat/, tip: "물감 두 가지를 섞어 새 색을 만들어 보세요." },
+  { k: "amus", s: "a", icon: "🎵", name: "소리·리듬·음", re: /aox1|asorti|aclap|arhy|anote|ainst|aplay|aloud/, x: /^(ains|anpos)$/, tip: "냄비·통을 두드리며 박자 따라 치기를 해 보세요." },
+  { k: "aart", s: "a", icon: "✂️", name: "미술 도구·모양", re: /aox4|atool|ashape/, tip: "안전 가위로 종이 오리기, 모양 붙이기를 해 보세요." },
+  { k: "agym", s: "a", icon: "⚽", name: "운동·안전", re: /aox5|asport|asafe|amove/, x: /^(asp\w*|abody)$/, tip: "동물 흉내 걷기, 신호등 놀이로 몸과 안전 규칙을 익혀요." },
+  // 코딩
+  { k: "cdir", s: "c", icon: "➡️", name: "방향·화살표", re: /cox1|cdir|copp|ctrack|cseq/, tip: "‘오른쪽 두 칸!’ 명령으로 집 안 보물찾기를 해 보세요." },
+  { k: "cseq", s: "c", icon: "🤖", name: "순서대로 명령", re: /corder|crobot|cfollow|cfind/, tip: "양치·옷 입기 순서를 카드로 놓아 보세요." },
+  { k: "cloop", s: "c", icon: "🔁", name: "반복", re: /cloop/, tip: "‘손뼉 3번 반복!’처럼 반복 놀이를 해 보세요." },
+  { k: "cif", s: "c", icon: "🚦", name: "조건(만약 ~면)", re: /cox4|cif/, tip: "‘만약 빨간 카드면 앉고, 파란 카드면 서기’ 놀이를 해 보세요." },
+  { k: "cfix", s: "c", icon: "🐞", name: "규칙·고치기", re: /cdebug|cpat|csort/, tip: "일부러 틀린 순서를 보여 주고 고쳐 보게 해 주세요." }
+];
+export const SKILL_BY: Record<string, Skill> = Object.fromEntries(SKILLS.map((x) => [x.k, x]));
+
+/** 문제 유형 → 기술 (못 찾으면 null) */
+export function skillOf(s: Subj, t: string | undefined): Skill | null {
+  if (!t) return null;
+  if (!t.startsWith("lv:") && !t.startsWith("trace")) return SKILLS.find((x) => x.s === s && x.x?.test(t)) || SKILLS.find((x) => x.s === s && x.re.test(t)) || null;
+  const n = t.replace(/^lv:/, "");
+  return SKILLS.find((x) => x.s === s && x.re.test(n)) || null;
+}
+
+/** [처음 시도 정답, 푼 수, 최근 10번 결과("1"=정답)] */
+export type SkRec = [number, number, string];
+export type SkMap = Record<string, SkRec>;
+const key = (id: string) => "kk-sk-" + id;
+
+export function loadSk(id: string): SkMap {
+  try {
+    const o = JSON.parse(LS.get(key(id)) || "{}") || {};
+    const out: SkMap = {};
+    for (const k in o) if (SKILL_BY[k] && Array.isArray(o[k])) out[k] = [Math.max(0, Number(o[k][0]) || 0), Math.max(0, Number(o[k][1]) || 0), String(o[k][2] || "").replace(/[^01]/g, "").slice(-10)];
+    return out;
+  } catch { return {}; }
+}
+export function recordSkill(id: string, s: Subj, t: string | undefined, first: boolean) {
+  const sk = skillOf(s, t);
+  if (!sk || !id) return;
+  const m = loadSk(id), r = (m[sk.k] ||= [0, 0, ""]);
+  r[1]++; if (first) r[0]++;
+  r[2] = (r[2] + (first ? "1" : "0")).slice(-10);
+  LS.set(key(id), JSON.stringify(m));
+}
+export const clearSk = (id: string) => LS.del(key(id));
+
+/** 숙달 정도: 최근 결과 위주(푼 수가 적으면 아직 몰라요) */
+export type Lvl = "new" | "weak" | "grow" | "good";
+export function levelOf(r: SkRec | undefined): { lv: Lvl; pct: number } {
+  if (!r || r[1] < 4) return { lv: "new", pct: r && r[1] ? Math.round((r[0] / r[1]) * 100) : -1 };
+  const rec = r[2], pct = rec.length >= 4 ? Math.round(([...rec].filter((c) => c === "1").length / rec.length) * 100) : Math.round((r[0] / r[1]) * 100);
+  return { lv: pct >= 85 ? "good" : pct >= 60 ? "grow" : "weak", pct };
+}
+
+/** 약한 기술(자동 복습용) */
+export function weakSkills(id: string): Set<string> {
+  const m = loadSk(id), out = new Set<string>();
+  for (const k in m) if (levelOf(m[k]).lv === "weak") out.add(k);
+  return out;
+}
+/** 문제 고르기에 넘길 함수: 이 문제가 약한 기술이면 true */
+export function weakTest(id: string): ((s: Subj, t: string) => boolean) | undefined {
+  const w = weakSkills(id);
+  if (!w.size) return undefined;
+  return (s, t) => { const k = skillOf(s, t); return !!k && w.has(k.k); };
+}
+
+export interface SkStat { sk: Skill; lv: Lvl; pct: number; n: number }
+export function skillStats(id: string): SkStat[] {
+  const m = loadSk(id);
+  return SKILLS.map((sk) => { const r = m[sk.k], l = levelOf(r); return { sk, lv: l.lv, pct: l.pct, n: r ? r[1] : 0 }; });
+}

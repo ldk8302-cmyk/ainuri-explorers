@@ -1,5 +1,6 @@
 import { hs, R } from "../core/util";
 import { micOn } from "../core/listen";
+import { ttsOk, hasVoice } from "../core/speech";
 import { nums } from "./common";
 import { qH } from "./hangul";
 import { qM } from "./math";
@@ -58,14 +59,19 @@ export interface PickCtx {
   seenAt: Map<string, number>;       // 예전에 푼 문제 → 순서(작을수록 오래됨)
   fun?: number;                      // 친구·캐릭터 문제 비율
   theme?: boolean;                   // false면 테마 문제를 섞지 않아요
+  weak?: (s: Subj, t: string) => boolean; // 약한 기술 문제면 true(자동 복습)
 }
+/** 약한 기술 문제를 고를 확률 */
+export const WEAK_RATE = 0.35;
+/** 이 기기에서 풀 수 없는 문제: 마이크가 없는데 말하기 · 읽어 주기가 없는데 듣기 */
+export const cantHere = (q: Q) => (q.f === "speak" && !micOn()) || (q.f === "listen" && typeof q.x?.say === "string" && !ttsOk() && !(String(q.x?.lang || "").startsWith("en") && hasVoice(q.x.say)));
 
 /** 학습지형 문제 고르기(실패하면 null → 보통 문제) */
 export function pickIx(s: Subj, level: number, ctx: PickCtx, avoid: string[] = [], tries = 60): Q | null {
   for (let t = 0; t < tries; t++) {
     let q: Q;
     try { const raw = genIx(s, level, avoid); if (!raw) return null; q = finish(s, raw); } catch { continue; }
-    if (validate(q)) continue;
+    if (validate(q) || cantHere(q)) continue;
     if (ctx.used.has(q.key) || ctx.seenAt.has(q.key)) continue;
     return q;
   }
@@ -94,7 +100,7 @@ export function pickQuestion(s: Subj, level: number, ctx: PickCtx, tries = 400):
       const tk = !f && ctx.theme !== false && Math.random() < THEME_RATE ? themesOf(s) : [];
       q = tk.length ? finish(s, themeQ(tk[Math.floor(Math.random() * tk.length)], level)) : finish(s, f || GEN[s](level));
     } catch { continue; }
-    if (validate(q)) continue;
+    if (validate(q) || cantHere(q)) continue;
     if (ctx.used.has(q.key)) continue;
     const at = ctx.seenAt.get(q.key);
     if (at === undefined) return q;
@@ -106,12 +112,21 @@ export function pickQuestion(s: Subj, level: number, ctx: PickCtx, tries = 400):
 /** 과목별 연습 1~5단계 문제 — 이번 단계에 나온 문제는 빼고, 예전에 푼 문제는 가장 오래된 것부터 다시 */
 export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200, prog = -1): Q {
   let oldest: Q | null = null, oldestAt = Infinity;
+  // 🧠 가끔은 약한 기술 문제를 먼저 찾아봐요(없으면 평소처럼)
+  if (ctx.weak && Math.random() < WEAK_RATE) {
+    for (let t = 0; t < 80; t++) {
+      let q: Q;
+      try { q = finish(s, genLevel(s, lv)); } catch { continue; }
+      if (!ctx.weak(s, q.t) || validate(q) || ctx.used.has(q.key) || cantHere(q)) continue;
+      if (!ctx.seenAt.has(q.key) || t > 40) return q;
+    }
+  }
   for (let t = 0; t < tries; t++) {
     let q: Q;
     // 처음 100번은 지금 차례(쉬운→어려운)에 맞는 문제에서, 그래도 없으면 단계 전체에서 골라요
     try { q = finish(s, genLevel(s, lv, t < tries / 2 ? prog : -1)); } catch { continue; }
     if (validate(q) || ctx.used.has(q.key)) continue;
-    if (q.f === "speak" && !micOn()) continue; // 마이크를 쓸 수 없는 기기에서는 말하기 문제를 빼요
+    if (cantHere(q)) continue; // 마이크·읽어 주기를 쓸 수 없는 기기에서는 말하기·듣기 문제를 빼요
     const at = ctx.seenAt.get(q.key);
     if (at === undefined) return q;
     if (at < oldestAt) { oldestAt = at; oldest = q; }
@@ -125,7 +140,7 @@ export function pickTheme(k: string, level: number, ctx: PickCtx, tries = 120): 
   for (let t = 0; t < tries; t++) {
     let q: Q;
     try { const raw = themeQ(k, level); q = finish(raw.s, raw); } catch { continue; }
-    if (validate(q) || ctx.used.has(q.key)) continue;
+    if (validate(q) || cantHere(q) || ctx.used.has(q.key)) continue;
     const at = ctx.seenAt.get(q.key);
     if (at === undefined) return q;
     if (at < oldestAt) { oldestAt = at; oldest = q; }

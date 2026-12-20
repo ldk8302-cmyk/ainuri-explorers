@@ -1,0 +1,67 @@
+import { describe, it, expect } from "vitest";
+import { SKILLS, skillOf, levelOf } from "../../src/game/skills";
+import { nuriStage, nuriNext, NURI_STEPS, WEEK_GOALS, CH_STORY } from "../../src/game/nuri";
+import { STORIES } from "../../src/data/stories";
+import { TOYS } from "../../src/art/toy";
+import { BOOKS } from "../../src/art/storybook";
+import { TOY_EMOJI } from "../../src/art/toyEmoji";
+import { CHAPTERS } from "../../src/data/regions";
+import { letterSay, inAppBrowser } from "../../src/core/speech";
+
+describe("22단계", () => {
+  it("기술 묶음: 이름·조언이 있고, 대표 유형이 알맞은 기술로 묶여요", () => {
+    expect(SKILLS.length).toBeGreaterThanOrEqual(30);
+    for (const s of SKILLS) { expect(s.name).toBeTruthy(); expect(s.tip.length).toBeGreaterThan(10); }
+    expect(skillOf("m", "lv:madd")?.k).toBe("madd");
+    expect(skillOf("m", "lv:msub2")?.k).toBe("msub");
+    expect(skillOf("h", "lv:hjong")?.k).toBe("hjong");
+    expect(skillOf("h", "jong")?.k).toBe("hjong");
+    expect(skillOf("e", "lv:efirst")?.k).toBe("ephon");
+    expect(skillOf("c", "lv:cloopm")?.k).toBe("cloop");
+    expect(skillOf("m", "zzz")).toBeNull();
+  });
+  it("숙달 정도: 적게 풀면 시작, 최근 정답률로 잘해요/연습 중", () => {
+    expect(levelOf([1, 2, "10"]).lv).toBe("new");
+    expect(levelOf([9, 10, "1111111111"]).lv).toBe("good");
+    expect(levelOf([1, 6, "000100"]).lv).toBe("weak");
+    expect(levelOf([7, 10, "1101101011"]).lv).toBe("grow");
+  });
+  it("누리: 경험치에 따라 단계가 오르고 다음 단계까지 남은 양을 알려요", () => {
+    expect(nuriStage(0)).toBe(0);
+    expect(nuriStage(150)).toBe(1);
+    expect(nuriStage(700)).toBe(2);
+    expect(nuriStage(99999)).toBe(NURI_STEPS.length - 1);
+    expect(nuriNext(100)).toEqual([100, 150]);
+    expect(nuriNext(99999)).toBeNull();
+    expect(WEEK_GOALS.map((g) => g.xp)).toEqual([...WEEK_GOALS.map((g) => g.xp)].sort((a, b) => a - b));
+    expect(CH_STORY.length).toBe(CHAPTERS.length);
+    for (const c of CH_STORY) expect(BOOKS[c.art]).toBeTruthy();
+  });
+  it("그림책 12권: 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
+    expect(STORIES.length).toBe(12);
+    for (const s of STORIES) {
+      expect(BOOKS[s.k], s.k).toBeTruthy();
+      expect(s.pages.length).toBeGreaterThanOrEqual(4);
+      for (const [t, k] of s.pages) { expect(t.length).toBeGreaterThan(5); expect(TOYS[k], k).toBeTruthy(); }
+      expect(s.quiz.length).toBe(3);
+      for (const q of s.quiz) {
+        expect(q.opts).toContain(q.a);
+        expect(new Set(q.opts).size).toBe(q.opts.length);
+        if (q.pic) for (const o of q.opts) expect(TOYS[o], o).toBeTruthy();
+      }
+    }
+  });
+  it("그림책 그림 110가지 이상 · 퀴즈 이모지 대응표의 그림이 모두 있어요", () => {
+    expect(Object.keys(TOYS).length).toBeGreaterThanOrEqual(110);
+    for (const [e, k] of Object.entries(TOY_EMOJI)) expect(TOYS[k], e + "→" + k).toBeTruthy();
+    expect(Object.keys(TOY_EMOJI).length).toBeGreaterThanOrEqual(100);
+  });
+  it("파닉스: 알파벳 한 글자는 낱말과 함께 읽어요 · 앱 안 브라우저 알아보기", () => {
+    expect(letterSay("b")).toBe("B. B is for ball.");
+    expect(letterSay("A")).toContain("apple");
+    expect(letterSay("cat")).toBe("cat");
+    expect(inAppBrowser("Mozilla/5.0 ... KAKAOTALK 10.4.5")).toBe("kakao");
+    expect(inAppBrowser("Mozilla/5.0 ... NAVER(inapp; search; 1000)")).toBe("other");
+    expect(inAppBrowser("Mozilla/5.0 (Linux; Android 14) Chrome/126 Mobile Safari/537.36")).toBe("");
+  });
+});

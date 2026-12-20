@@ -162,7 +162,10 @@ export const A_LV: LRow[][] = [
     { g: () => { const c = rp(KCOL.slice(0, 10)), o = new Set([c[1]]); for (const x of sh(KCOL.slice(0, 10))) { if (o.size >= 4) break; o.add(x[1]); } return { t: "lv:acolr2", big: "🎨", sub: `‘${c[0]}’ 색깔을 찾아요`, opts: sh([...o]).map((h) => swatch(h, 56)), ans: swatch(c[1], 56) }; } },
     { g: () => sortCats("lv:awarm", TEMPC, 6) },
     { g: OXB("lv:aox2", A_OX2) },
-    { g: () => { const ns = NOTES.slice(0, 4); return slots("lv:anotes", "order", "‘도’부터 음 이름을 차례로 놓아요", ns.map(() => null), ns, []); } }
+    { g: () => { const ns = NOTES.slice(0, 4); return slots("lv:anotes", "order", "‘도’부터 음 이름을 차례로 놓아요", ns.map(() => null), ns, []); } },
+    { g: () => { const cs = pick(KCOL.slice(0, 8), 2), unit = R(0, 1) ? [cs[0], cs[1]] : [cs[0], cs[0], cs[1]], seq = Array.from({ length: unit.length * 2 + 1 }, (_, i) => unit[i % unit.length]), ans = seq.pop()!; const o = new Set([ans[1]]); for (const x of sh(KCOL.slice(0, 8))) { if (o.size >= 3) break; o.add(x[1]); } return { t: "lv:apat", big: `<div class="cpat">${seq.map((c) => swatch(c[1], 40)).join("")}<b>❓</b></div>`, bk: "html", sub: "색깔 규칙을 보고 ❓에 올 색을 골라요", opts: sh([...o]).map((h) => swatch(h, 56)), ans: swatch(ans[1], 56) }; } },
+    { g: () => sort("lv:aloud", "큰 소리와 작은 소리를 나누어 담아요", "📢 큰 소리", "🤫 작은 소리", [lab("⛈️", "천둥"), lab("🦁", "사자 울음"), lab("🚒", "소방차"), lab("🥁", "큰북")], [lab("🐭", "생쥐 찍찍"), lab("🍃", "나뭇잎 바스락"), lab("⏰", "시계 똑딱"), lab("🤫", "속삭임")], 6) },
+    { g: () => { const m = rp(MOVE); return { t: "lv:amove", big: m[0], sub: `${josa(m[1], "은/는")} 어떻게 움직일까요? 몸으로 따라 해 봐요`, opts: o4(m[2], MOVE.map((x) => x[2])), ans: m[2], long: true }; } }
   ],
   [
     { g: () => { const ks = Object.keys(INST_SND), k = rp(ks); return { t: "lv:ainst3", f: "listen", x: { inst: k }, big: "🎧", sub: "어떤 악기 소리일까요? 🔊를 눌러 다시 들어요", voice: "어떤 악기 소리일까요?", opts: sh([k, ...pick(ks.filter((x) => x !== k), 3)]).map(instLab), ans: instLab(k) }; } },
@@ -245,7 +248,7 @@ function cfind(t: string) {
   const a = rp(ARROWS), card = (x: string, k: number) => `${x} ${k}칸`;
   return findall(t, `${AR_KO[a]} 가는 명령을 모두 찾아요`, [1, 2, 3].map((k) => card(a, k)), ARROWS.filter((x) => x !== a).flatMap((x) => [1, 2, 3].map((k) => card(x, k))), 8, 3);
 }
-const C1_OX: [string, boolean, string][] = [["⬆️ 화살표는 위로 한 칸 가요.", true, "⬆️"], ["➡️ 화살표는 오른쪽으로 한 칸 가요.", true, "➡️"], ["⬇️ 화살표는 위로 한 칸 가요.", false, "⬇️"], ["⬅️ 화살표는 오른쪽으로 한 칸 가요.", false, "⬅️"]];
+const C1_OX: [string, boolean, string][] = [["⬅️ 화살표는 왼쪽으로 한 칸 가요.", true, "⬅️"], ["⬇️ 화살표는 아래로 한 칸 가요.", true, "⬇️"], ["➡️ 화살표는 왼쪽으로 한 칸 가요.", false, "➡️"], ["⬆️ 화살표는 아래로 한 칸 가요.", false, "⬆️"], ["⬆️ 화살표는 위로 한 칸 가요.", true, "⬆️"], ["➡️ 화살표는 오른쪽으로 한 칸 가요.", true, "➡️"], ["⬇️ 화살표는 위로 한 칸 가요.", false, "⬇️"], ["⬅️ 화살표는 오른쪽으로 한 칸 가요.", false, "⬅️"]];
 const ROUTINE: string[][] = [
   ["🌱 씨앗을 심어요", "💧 물을 줘요", "🌷 꽃이 피어요"], ["🥚 달걀을 깨요", "🍳 프라이팬에 익혀요", "🍽️ 접시에 담아요"], ["🧦 양말을 신어요", "👟 신발을 신어요", "🚶 밖으로 나가요"],
   ["✉️ 편지를 써요", "📮 우체통에 넣어요", "😊 친구가 받아요"], ["💧 손에 물을 묻혀요", "🧼 비누로 씻어요", "🤗 수건으로 닦아요"]
@@ -278,7 +281,9 @@ export const C_LV: LRow[][] = [
     { g: () => robot("lv:crobot1", 3, 1, 1) },
     { g: () => { const r = rp(ROUTINE); return slots("lv:corder", "order", "순서대로 명령 카드를 놓아요", [null, null, null], r.map(growLab), []); } },
     { g: OXB("lv:cox1", C1_OX) },
-    { g: () => { const k = R(2, 3); return keypad("lv:ctrack1", "🤖가 ⭐까지 가려면 ➡️로 몇 칸 가야 할까요? 숫자를 눌러요", k, `<div class="track">🤖${"<i></i>".repeat(k - 1)}⭐</div>`, undefined, "html"); } }
+    { g: () => { const k = R(2, 3); return keypad("lv:ctrack1", "🤖가 ⭐까지 가려면 ➡️로 몇 칸 가야 할까요? 숫자를 눌러요", k, `<div class="track">🤖${"<i></i>".repeat(k - 1)}⭐</div>`, undefined, "html"); } },
+    { g: () => { const a = rp(ARROWS), opp: Record<string, string> = { "➡️": "⬅️", "⬅️": "➡️", "⬆️": "⬇️", "⬇️": "⬆️" }; return { t: "lv:copp", big: a, sub: "이 화살표와 반대쪽을 가리키는 화살표는?", opts: [...ARROWS], ans: opp[a] }; } },
+    { g: () => { const u = pick(ARROWS, 2), seq = [u[0], u[1], u[0], u[1], u[0]]; return { t: "lv:cseq", big: `<div class="cpat">${seq.join(" ")} <b>❓</b></div>`, bk: "html", sub: "화살표 규칙을 보고 ❓에 올 화살표를 골라요", opts: [...ARROWS], ans: u[1] }; } }
   ],
   // 2단계: 명령대로 길 찾기
   [

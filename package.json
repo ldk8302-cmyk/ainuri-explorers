@@ -4,14 +4,14 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "emoji": "node scripts/emoji.mjs",
-    "dev": "node scripts/emoji.mjs && vite",
-    "build": "node scripts/emoji.mjs && tsc --noEmit && vite build",
+    "emoji": "node scripts/emoji.mjs && vite-node scripts/toyEmoji.ts",
+    "dev": "npm run emoji && vite",
+    "build": "npm run emoji && tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
     "count": "vitest run tests/unit/count.test.ts",
     "e2e": "npm run build && npm run build:test && playwright test --trace off",
-    "build:test": "node scripts/emoji.mjs && vite build --outDir dist-server --mode servertest",
+    "build:test": "npm run emoji && vite build --outDir dist-server --mode servertest",
     "test:all": "vitest run && npm run e2e"
   },
   "devDependencies": {
@@ -23,6 +23,7 @@
     "vitest": "^2.1.9"
   },
   "dependencies": {
-    "@fontsource/jua": "^5.3.1"
+    "@fontsource/jua": "^5.3.1",
+    "qrcode-generator": "^2.0.4"
   }
 }

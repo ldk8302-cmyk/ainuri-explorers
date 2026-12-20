@@ -1,6 +1,7 @@
 import { esc, N } from "../core/util";
 import { PW_PICS, hasPw } from "../game/pw";
 import { micPref, micSupported } from "../core/listen";
+import { litePref } from "./fx";
 import { av } from "../art/avatar";
 import { ico } from "../art/icons";
 import { BASE, CATS, IT, ITEMS, PAL, SET_TAB, SETS, TIER_NAME, tierOf, wornSets, inShop, seasonOf, SEASON_INFO, type Look } from "../data/items";
@@ -9,22 +10,23 @@ import { REG, MAP_TOTAL, SUBJ_INFO, TEACHERS, CHAPTERS, GROUPS, isCastle } from 
 import { chDone, chOpen, lockReason, nextReg, regOpen, steps } from "../game/map";
 import { THEMES } from "../quiz/themes";
 import { installBtn, installSnd } from "./install";
-import { GAMES } from "./games";
+import { GAMES } from "./gameList";
 import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED, boxOpen } from "../game/unlock";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
-import { st, get, players, serverMode, isBaseClass } from "../store";
+import { st, get, players, serverMode, isBaseClass, LS } from "../store";
+import { nuriArt, nuriNext, nuriStage, NURI_STEPS, weekClaimed, weekReady, WEEK_GOALS } from "../game/nuri";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { soundPref, songPref, HOME_SONGS, SONG_NAME } from "../core/sound";
-import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList } from "../core/speech";
+import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList, inAppBrowser, ttsNotice } from "../core/speech";
 import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, stampSlots, STAMP_GIFTS, type Stamp } from "../game/extras";
 import { STK, STK_BY, STK_GROUP } from "../data/stickers";
 import { FMTS } from "../game/player";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
-import { today } from "../core/util";
+import { today, weekId } from "../core/util";
 import { josa } from "../core/hangul";
 import { studyState } from "../game/study";
-import { buildReport, MIN_FMT, MIN_SUBJ, type Stat } from "../game/report";
+import { buildReport, LV_TXT, MIN_FMT, MIN_SUBJ, type Stat } from "../game/report";
 import { teacherOpen, hasLocalPin } from "../game/teacherLock";
 import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, parentSet, UNL, boxMode, unlimitedStudy, unlimitedPlay, playMax } from "../game/parent";
 import type { Fmt } from "../quiz/types";
@@ -63,11 +65,43 @@ export function codeView() {
   </div>`;
 }
 
+/** 🛡️ 개인정보 처리 안내(부모님용) */
+export function privacyBox(foot: string) {
+  return `<div class="mbox acct privm">
+    <h2>🛡️ 개인정보 처리 안내</h2>
+    <ul class="privl">
+      <li><b>모으는 정보</b> 아이가 입력한 <b>별명</b>, 고른 성별(캐릭터 모양), 학습 기록(정답률·점수·진행 단계), 꾸미기·스티커·그림, 🔑 그림 비밀번호의 확인 값. 실명·생년월일·연락처·사진·위치는 묻지 않아요.</li>
+      <li><b>저장 위치</b> 기본은 <b>이 기기(브라우저)</b>에만 저장돼요. 학급 코드로 들어오면 같은 반 기록을 모아 보도록 <b>반 선생님이 운영하는 구글 시트</b>에도 저장돼요.</li>
+      <li><b>쓰는 곳</b> 이어서 공부하기, 부모님·선생님 성장 리포트, 같은 반 순위·우수상에만 써요. 광고·외부 판매·추적 도구는 쓰지 않아요.</li>
+      <li><b>음성</b> 🎤 말하기 문제는 브라우저의 음성 인식을 써요(브라우저에 따라 음성 인식 회사의 서버를 거칠 수 있어요). 이 앱은 녹음 파일을 저장하지 않아요. 원하지 않으면 ⚙️ 설정에서 끌 수 있어요.</li>
+      <li><b>지우기</b> 👨‍👩‍👧 부모님 메뉴 → 🗑️ 캐릭터 지우기로 언제든 지울 수 있어요(학급 기록 포함). 브라우저 데이터를 지워도 이 기기 기록은 사라져요.</li>
+      <li><b>보관 기간</b> 직접 지울 때까지예요. 학급 기록은 선생님이 학기가 끝나면 정리할 수 있어요.</li>
+      <li><b>만 14세 미만</b> 아이의 이용은 보호자가 확인하고 함께 정해 주세요.</li>
+    </ul>
+    ${foot}</div>`;
+}
+
+/** 처음 켰을 때 부모님 확인(한 번만) */
+export function consentBox() {
+  return `<div class="mbox acct consm">
+    <h2>👨‍👩‍👧 부모님, 먼저 확인해 주세요</h2>
+    <p>아이누리 탐험대는 5~7세 아이를 위한 학습 놀이예요.</p>
+    <ul class="privl short">
+      <li>✏️ 이름 칸에는 <b>실명 대신 별명</b>을 써도 좋아요.</li>
+      <li>💾 기록은 이 기기에 저장돼요(학급 코드를 쓰면 반 선생님 시트에도).</li>
+      <li>⏱️ 공부·쉬는 시간과 놀이 횟수는 부모님 메뉴에서 정해요.</li>
+      <li>🚫 광고와 결제가 없어요.</li>
+    </ul>
+    <button class="ghost wide" data-act="privShow">🛡️ 개인정보 처리 안내 자세히 보기</button>
+    <button class="pri big wide" data-act="consentOk">✅ 확인했어요, 시작할게요</button></div>`;
+}
+
 export function entryView() {
   const gb = (g: "m" | "f", t: string) => `<button class="gsel ${ui.lg === g ? "on" : ""}" data-act="gender" data-arg="${g}" aria-pressed="${ui.lg === g}">${av(BASE[g], { size: 110, bg: true })}<span>${t}</span></button>`;
   return `${header()}<div class="card center">
     <p class="lead">🌟 이름을 써 주세요</p>
     <input id="nm" class="inp" value="${esc(ui.ln)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="내 이름 (8글자까지)" data-input="name">
+    <p class="tiny nmtip">✏️ 실명 대신 <b>별명</b>도 좋아요. 반에서는 선생님이 알려 준 이름으로 써요</p>
     <p class="sub">나는 어떤 친구일까요?</p>
     <div class="grid2">${gb("m", "남자 친구")}${gb("f", "여자 친구")}</div>
     <button class="pri big wide" data-act="enter">🚪 입장하기</button>
@@ -106,6 +140,15 @@ function chips(p: Player) {
   return `<div class="chips"><span>${ico("xp", 22)} ${N(p.xp)} XP</span><span>${ico("star", 22)} ${N(p.stars)}</span><span>${ico("coin", 22)} ${N(p.pt)}P</span></div>`;
 }
 
+/** 🔇 읽어 주기가 안 되는 브라우저 안내(앱 안 브라우저 · 음성 없음) */
+export function ttsWarn() {
+  const ts = ttsNotice(), ia = ts === "ok" && navigator.webdriver ? "" : inAppBrowser();
+  if (!ia && (ts === "ok" || ts === "wait")) return "";
+  const url = location.origin + location.pathname;
+  const open = ia === "kakao" ? `<a class="pri ttsgo" href="kakaotalk://web/openExternal?url=${encodeURIComponent(url)}">🌐 기본 브라우저로 열기</a>` : `<button class="pri ttsgo" data-act="copyUrl">📋 주소 복사하기</button>`;
+  return `<div class="ttswarn" role="note"><b>🔇 이 화면에서는 읽어 주기 소리가 안 나올 수 있어요</b><small>${ia ? "카카오톡·네이버 같은 앱 안에서 열었어요." : "이 브라우저에 읽어 주는 목소리가 없어요."} 크롬(안드로이드)·사파리(아이폰)에서 열면 문제를 소리로 들을 수 있어요.${ts === "none" ? " 그동안 듣기 문제는 빼고 낼게요." : ""}</small>${open}</div>`;
+}
+
 export function homeView() {
   const p = get(st.me!);
   const ms = missionState(p);
@@ -136,7 +179,7 @@ export function homeView() {
   const advSub = all ? "🔁 다시 하기는 포인트·경험치가 절반이에요" : `${CHAPTERS[R0!.ch].hard ? "🔥 도전 · " : ""}${theme ? `‘${theme}’ 이야기 · ` : "총정리 · "}${CHAPTERS[R0!.ch].pass}점 넘으면 통과`;
   // 한글·수학·영어: 1~5단계 고르기(지금 단계 · 모은 메달)
   const lvBtn = (s: LvSubj) => { const m = masteredCount(p, s); return `<button class="subj s-${s} lvsub" data-act="lvpick" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small class="lvtag">Lv.${lvOf(p, s)}</small><span class="lvmed">${m ? `🏅${m}/5` : "1~5단계"}</span></button>`; };
-  return `<section class="hero">
+  return `${ttsWarn()}<section class="hero">
       <div class="sndbar">
         <button class="snd setb" data-act="settings" aria-label="설정">⚙️<small>설정</small></button>
         ${installSnd()}
@@ -152,6 +195,7 @@ export function homeView() {
     </section>
     ${todayCard(p)}
     ${treasure(p)}
+    ${nuriCard(p)}
     <div class="zone zmain">
     <div class="zhead"><span class="zic">🧭</span><div><b>탐험을 떠나자!</b><small>포인트·티켓을 가장 많이 받는 진짜 모험!<br>깰수록 새 놀이와 꾸미기가 열려요</small></div></div>
     <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} ${chNote}</h3><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
@@ -170,6 +214,20 @@ export function homeView() {
       <p class="tiny">미션은 날마다 바뀌어요${N(p.bh) ? ` · 💡 모아 둔 힌트 ${N(p.bh)}개` : ""}</p></div>`;
 }
 
+/** 🥚 키우는 누리 + 📅 주간 도전 */
+function nuriCard(p: Player) {
+  const xp = N(p.xp), sg = nuriStage(xp), nx = nuriNext(xp), S = NURI_STEPS[sg];
+  const wx = p.wk === weekId() ? N(p.wx) : 0, got = weekClaimed(p), rd = weekReady(p), max = WEEK_GOALS[WEEK_GOALS.length - 1].xp;
+  return `<div class="nurirow">
+    <button class="nuric" data-act="nuriTalk" aria-label="누리와 이야기하기"><span class="nuriav s${sg}">${nuriArt(sg, 84)}</span>
+      <span class="nurix"><b>${S.name}</b>${nx ? `<span class="nbar"><i style="width:${Math.round((nx[0] / nx[1]) * 100)}%"></i></span><small>다음까지 경험치 ${nx[1] - nx[0]}</small>` : `<small>다 자랐어요! 👑</small>`}</span></button>
+    <div class="weekc"><b>📅 이번 주 도전</b><small>이번 주 경험치 ${wx}</small>
+      <span class="wbar"><i style="width:${Math.min(100, Math.round((wx / max) * 100))}%"></i>${WEEK_GOALS.map((g, i) => `<button class="wchest ${i < got ? "got" : i === rd ? "ready" : ""}" style="left:${Math.round((g.xp / max) * 100)}%" data-act="weekClaim" data-arg="${i}" aria-label="${g.xp} 경험치 상자: ${g.name}">${i < got ? "✅" : i === rd ? "🎁" : "📦"}</button>`).join("")}</span>
+      <small class="wgoal">${got >= WEEK_GOALS.length ? "이번 주 상자를 모두 열었어요! 🎉" : `${WEEK_GOALS[got].xp} 경험치 → ${WEEK_GOALS[got].icon} ${WEEK_GOALS[got].name}`}</small></div>
+  </div>`;
+}
+const STORY_N = 12;
+const readCount = (id: string) => { try { return Object.keys(JSON.parse(LS.get("kk-bk-" + id) || "{}") || {}).length; } catch { return 0; } };
 /** 놀이 상자 · 스티커북: 모은 것을 쓰고 보는 곳을 크게 보여 줘요 */
 function treasure(p: Player) {
   const pg = N(p.pg), boxOn = boxOpen(pg), ng = boxOn ? newGames(p) : 0;
@@ -178,6 +236,7 @@ function treasure(p: Player) {
   return `<div class="treasure">
     <button class="tcard tg ${boxOn ? "" : "off"}" data-act="games"><span class="tci">🎮</span><b>놀이 상자</b><small>${gsub}</small>${gtag}</button>
     <button class="tcard tb" data-act="book"><span class="tci">📒</span><b>스티커북</b><small>모은 스티커 ${p.stk.length}/${STK.length}</small><em>스티커 보러 가기</em></button>
+    <button class="tcard ts" data-act="stories"><span class="tci">📚</span><span class="tsx"><b>그림책 읽기</b><small>읽어 주는 그림책 ${STORY_N}권 · 다 읽고 질문 풀면 포인트!</small></span><em>${readCount(p.id)}/${STORY_N}권</em></button>
   </div>`;
 }
 
@@ -566,8 +625,8 @@ function soundCard() {
 /** 이 기기의 목소리 고르기(바꾸면 바로 들려줘요) */
 function voicePick(lang: "ko" | "en", label: string) {
   const list = voiceList(lang), cur = getVoiceName(lang);
-  if (!list.length) return `<div class="setrow"><b>${label}</b><span class="tiny">이 기기에 ${lang === "ko" ? "한국어" : "영어"} 음성이 없어요</span></div>`;
-  const opts = [`<option value="">자동으로 고르기 (추천: ${esc(list[0].name)})</option>`, ...list.map((v) => `<option value="${esc(v.name)}" ${v.name === cur ? "selected" : ""}>${esc(v.name)}${v.natural ? " (고품질)" : ""}</option>`)].join("");
+  if (!list.length) return `<div class="setrow"><b>${label}</b><span class="tiny">${lang === "en" ? "미리 녹음한 영어 목소리로 읽어요" : "이 기기에 한국어 음성이 없어요"}</span></div>`;
+  const opts = [`<option value="">${lang === "en" ? "자동으로 고르기 (미리 녹음한 또렷한 목소리)" : `자동으로 고르기 (추천: ${esc(list[0].name)})`}</option>`, ...list.map((v) => `<option value="${esc(v.name)}" ${v.name === cur ? "selected" : ""}>${esc(v.name)}${v.natural ? " (고품질)" : ""}</option>`)].join("");
   return `<div class="setrow vrow"><b>${label}</b><select class="vsel" data-vlang="${lang}" aria-label="${label}">${opts}</select></div>`;
 }
 
@@ -588,7 +647,7 @@ export function friendModal(f: Player) {
   </div>`;
 }
 
-export type AcctStep = "set" | "gate" | "menu" | "share" | "reset" | "del";
+export type AcctStep = "set" | "gate" | "menu" | "share" | "reset" | "del" | "bak" | "priv";
 /** 지인에게 보내는 소개 글 */
 /** 지인에게 소개하기 주소(짧은 주소) */
 export const SHARE_URL = "https://buly.kr/GP67Dg0";
@@ -611,6 +670,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <div class="setgrid">
       <button class="setb ${sp.bgm ? "on" : "off"}" data-act="bgm" aria-pressed="${sp.bgm}"><span>🎵</span><b>배경음악</b><small>${sp.bgm ? "켜짐" : "꺼짐"}</small></button>
       <button class="setb ${sp.sfx ? "on" : "off"}" data-act="sfxT" aria-pressed="${sp.sfx}"><span>🔔</span><b>효과음</b><small>${sp.sfx ? "켜짐" : "꺼짐"}</small></button>
+      <button class="setb ${litePref() ? "on" : "off"}" data-act="liteT" aria-pressed="${litePref()}"><span>🐢</span><b>효과 줄이기</b><small>${litePref() ? "켜짐" : "꺼짐"}</small></button>
       ${micSupported() ? `<button class="setb ${micPref() ? "on" : "off"}" data-act="micT" aria-pressed="${micPref()}"><span>🎤</span><b>말하기 문제</b><small>${micPref() ? "켜짐" : "꺼짐"}</small></button>` : ""}
     </div>
     <h3 class="seth">🎶 놀이터 음악</h3>
@@ -642,6 +702,8 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <p class="tiny">이 기기에 저장되고 바로 적용돼요</p>
     </div>
     <button class="wide acctb" data-act="acctStep" data-arg="share"><b>💌 지인에게 소개하기</b><small>카카오톡·문자로 아이누리 탐험대 주소 보내기</small></button>
+    <button class="wide acctb" data-act="acctStep" data-arg="bak"><b>💾 기록 백업 · 이어하기 코드</b><small>파일·코드·QR로 저장했다가 새 기기에서 그대로 불러와요</small></button>
+    <button class="wide acctb" data-act="acctStep" data-arg="priv"><b>🛡️ 개인정보 처리 안내</b><small>어떤 정보를 어디에 저장하는지 알려 드려요</small></button>
     <h3 class="seth">🗂️ 기록 관리 <small>한 번 하면 되돌릴 수 없어요</small></h3>
     <button class="wide acctb" data-act="acctStep" data-arg="reset"><b>🔄 점수·포인트 처음부터</b><small>XP·별·포인트·레벨·지도·정답률·티켓을 0으로 해요</small></button>
     <button class="wide acctb danger" data-act="acctStep" data-arg="del"><b>🗑️ 캐릭터 지우기</b><small>${nm} 캐릭터와 모든 기록을 지워요</small></button>
@@ -657,6 +719,19 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <p class="rmsg" id="shMsg" role="status"></p>
     <button class="pri wide" data-act="shareApp">📤 보내기</button>
     <button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button></div>`;
+  if (step === "bak") return `<div class="mbox acct bakm">
+    <h2>💾 기록 백업 · 이어하기</h2>
+    <p class="tiny">휴대폰을 바꾸거나 브라우저 기록을 지우면 이 기기의 기록이 사라질 수 있어요. 가끔 백업해 두세요.</p>
+    <h3 class="seth">📤 ${nm} 기록 저장하기</h3>
+    <div class="bakrow"><button class="pri" data-act="bakFile">📁 파일로 저장</button><button class="pri" data-act="bakCode">🔤 이어하기 코드</button></div>
+    <div id="bakOut" class="bakout"></div>
+    <h3 class="seth">📥 다른 기기의 기록 불러오기</h3>
+    <textarea id="bakIn" class="bakin" rows="3" placeholder="이어하기 코드를 붙여 넣어요" autocomplete="off" spellcheck="false"></textarea>
+    <div class="bakrow"><button class="pri" data-act="bakLoad">✅ 코드로 불러오기</button><label class="pri filebtn">📁 파일 고르기<input type="file" id="bakFileIn" accept=".json,application/json,text/plain" hidden></label></div>
+    <p class="rmsg" id="bakMsg" role="status"></p>
+    <p class="tiny">🔒 백업에는 이 아이의 이름·점수·꾸미기·학습 기록이 들어 있어요. 믿을 수 있는 곳에만 보관해 주세요. 서버로는 보내지 않아요.</p>
+    <button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button></div>`;
+  if (step === "priv") return privacyBox(`<button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button>`);
   const reset = step === "reset";
   return `<div class="mbox acct">
     <h2>${reset ? "🔄 정말 처음부터 할까요?" : "🗑️ 정말 지울까요?"}</h2>
@@ -688,6 +763,9 @@ export function reportModal(p: Player) {
       <div class="rgood"><b>⭐ 강점</b>${r.good.length ? r.good.map((s) => `<span>${s.icon} ${s.name} ${s.pct}%</span>`).join("") : "<span>조금 더 풀면 알려 드려요</span>"}</div>
       <div class="rweak"><b>🌱 더 연습할 점</b>${r.weak.length ? r.weak.map((s) => `<span>${s.icon} ${s.name} ${s.pct}%</span>`).join("") : "<span>지금은 없어요 👍</span>"}</div>
     </div>
+    ${r.sk.length ? `<h3>🧠 기술별 숙달 <small>이 기기 기록 · 최근 10문제 기준</small></h3>
+    <div class="skmap">${(["h", "m", "e", "s", "a", "c"] as const).map((sj) => { const L = r.sk.filter((x) => x.sk.s === sj); return L.length ? `<div class="skrow"><b>${SUBJ_INFO[sj].icon}</b>${L.map((x) => `<span class="skc ${x.lv}" title="${x.sk.name}">${x.sk.icon} ${x.sk.name}<small>${x.lv === "new" ? "시작" : LV_TXT[x.lv] + " " + x.pct + "%"}</small></span>`).join("")}</div>` : ""; }).join("")}</div>
+    <p class="tiny">🟢 잘해요 · 🟡 자라는 중 · 🟠 연습 중(문제에 조금 더 자주 나와요) · ⚪ 시작</p>` : ""}
     <h3>🏠 집에서 해 보면 좋은 놀이</h3>
     <ul class="rtips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
     <p class="tiny">🗺️ 탐험 지도 ${r.pg}/${r.total}단계 · 끝낸 단계 ${r.done}개 · 별 ${r.stars}개 · 최근 30일 출석 ${r.days30}일 (연속 ${r.streak}일) · 한글 Lv.${r.hL} · 수학 Lv.${r.mL}</p>
@@ -698,14 +776,14 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "21";
+export const NEWS_VER = "22";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
-    ["🎨", "<b>놀이 상자</b>가 그림책처럼 바뀌었어요! 모든 놀이에 직접 그린 귀여운 그림 친구 60가지가 나와요"],
-    ["🖍️", "그림 그리기 밑그림이 <b>72가지</b>! 그림책 장면 12가지 · 💧 톡! 채우기 · 🌈 무지개 붓 · ↩️ 되돌리기"],
-    ["🧩", "새 놀이 <b>그림 퍼즐</b>: 조각을 바꿔 그림책 장면을 맞춰요 · 풍선 놀이엔 ⭐ 별 풍선(+3)"]
+    ["📚", "새로 생겼어요! <b>그림책 읽기</b> 12권 · 🥚 알에서 자라는 <b>누리</b> · 📅 <b>주간 도전</b> 보물 상자 · 🏝️ 섬 이야기"],
+    ["🎨", "퀴즈 그림이 놀이 상자와 같은 <b>그림책 그림</b>으로 바뀌었어요(110가지) · 🎙️ 또렷한 <b>영어 녹음 목소리</b> · 🧠 부모님 리포트에 <b>기술별 숙달</b> · 💾 기록 백업"]
   ];
+  if (Number(prev || 0) < 21) L.push(["🧩", "지난 소식: 그림책 놀이 상자 · 밑그림 72가지 · 그림 퍼즐"]);
   if (Number(prev || 0) < 20) L.push(["🔬", "지난 소식: 과학·예체능·코딩 1~5단계 · ⭕❌ 문제 · 첫 오답 힌트 · 영어로 묻고 🇰🇷 한국어 도움"]);
   if (Number(prev || 0) < 18) L.push(["✏️", "지난 소식: 끝까지 쓰는 따라 쓰기 · 말하기 문제 🎤 · 그림 비밀번호 🔑 · 학습지처럼 차근차근 문제"]);
   if (Number(prev || 0) < 17) L.push(["📚", "지난 소식: 과목별 연습 <b>1~5단계</b> · 단계 메달·👑 왕관·박사 스티커 · 탐험 지도 섬별 수준"]);

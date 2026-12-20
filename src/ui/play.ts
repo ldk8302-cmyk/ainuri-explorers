@@ -4,7 +4,7 @@ import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
 import { playLeft } from "../game/extras";
 import { boxOpen } from "../game/unlock";
 import type { Player } from "../game/player";
-import { say, hush } from "../core/speech";
+import { say, hush, letterSay, ttsNotice } from "../core/speech";
 import { listen, stopListen } from "../core/listen";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
@@ -303,7 +303,7 @@ function readOne(i: number, text: string, seq: number, done: () => void) {
   const fin = () => { if (over) return; over = true; clearTimeout(fb); if (seq === readSeq) done(); };
   const fb = setTimeout(fin, 2200 + text.length * (ko ? 260 : 150));
   markReading(i);
-  say(text, ko ? "ko-KR" : "en-US", fin);
+  say(ko ? text : letterSay(text), ko ? "ko-KR" : "en-US", fin);
 }
 /** 영어 보기 읽어 주기(🔊 버튼) */
 export function sayOpt(k: number) {
@@ -444,7 +444,7 @@ function playHtml(S: Stage) {
   const cls = q.x?.ox ? "ox" : sv ? "svgs" : labs ? "labs" : emo ? "emos" : long ? "long" : q.opts.length === 2 ? "two" : "";
   const isIx = !!q.f && q.f !== "mc" && q.f !== "listen";
   const fmtChip = q.x?.ox ? `<span class="fmtchip">⭕❌ 맞을까 틀릴까</span>` : q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${FMT_NAME[q.f]}</span>` : "";
-  const koBtn = q.ko ? `<button class="kohelp" data-act="koHelp" aria-label="한국어로 도움 듣기">🇰🇷 한국어 도움</button>` : "";
+  const koBtn = q.ko ? `<button class="kohelp" data-act="koHelp" aria-label="한국어로 도움 듣기">🇰🇷 <span class="lg">한국어 </span>도움</button>` : "";
   const rd = canRead(q), sa = rd || autoRead(q);
   return `
   <div class="playtop">
@@ -454,9 +454,10 @@ function playHtml(S: Stage) {
     ${S.gs >= GUESS_MAX ? '<span class="chip notk" title="찍어서 푼 단계">🚫🎟️</span>' : ""}
   </div>
   <div class="card play">
-    <div class="qhead"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${sa ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기 듣기</button>' : ""}${koBtn}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
+    <div class="qhead${[q.rv, fmtChip, sa, koBtn].filter(Boolean).length >= 3 ? " crowd" : ""}"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${sa ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기<span class="lg"> 듣기</span></button>' : ""}${koBtn}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
     ${bigHtml(q, rev)}
     <p class="qtext${q.ko ? " en" : ""}">${q.sub}${q.ko ? `<small class="kosub">${q.ko}</small>` : ""}</p>
+    ${q.f === "listen" && typeof q.x?.say === "string" && ttsNotice() !== "ok" ? `<details class="ttscap"><summary>🔤 소리가 안 들리면 글자로 보기</summary><b lang="${q.x.lang || "ko-KR"}">${q.x.say.replace(/[<>&]/g, "")}</b></details>` : ""}
     ${isIx ? `<div class="ix f-${q.f}">${ixHtml(S)}</div>` : `<div class="opts ${cls}${rd ? " rd" : ""}">${q.opts.map((o, i) => {
       const off = rev || S.bad.has(i) || S.hid.has(i);
       const b = `<button class="opt c${i % 4} ${rev ? (o === q.ans ? "right" : "dim") : S.bad.has(i) ? "wrong" : S.hid.has(i) ? "hoff" : ""}" data-act="pick" data-arg="${i}" ${off ? 'aria-disabled="true"' : ""}>${o}</button>`;

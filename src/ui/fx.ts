@@ -1,4 +1,16 @@
 import { fault } from "../core/util";
+import { LS as store } from "../store";
+
+/** 🐢 효과 줄이기(저사양 모드): 움직임·꽃가루를 줄여 느린 기기에서도 부드럽게 */
+export function autoLite() {
+  try {
+    const n = navigator as Navigator & { deviceMemory?: number };
+    return matchMedia("(prefers-reduced-motion: reduce)").matches || (n.deviceMemory !== undefined && n.deviceMemory <= 2) || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
+  } catch { return false; }
+}
+export function litePref() { const v = store.get("kk-lite"); return v === null ? autoLite() : v === "1"; }
+export function applyLite() { document.documentElement.classList.toggle("lite", litePref()); }
+export function setLite(on: boolean) { store.set("kk-lite", on ? "1" : "0"); applyLite(); }
 
 let fxT: ReturnType<typeof setTimeout> | undefined;
 
@@ -22,6 +34,7 @@ export function clearFx() {
 }
 
 export function confetti(n = 36) {
+  if (litePref()) n = Math.min(n, 8);
   const C = ["#ff6fa5", "#ffd23f", "#4cc9f0", "#52b788", "#9b6bff", "#ff9f1c"];
   return `<div class="confetti" aria-hidden="true">${[...Array(n)].map((_, i) => {
     const c = C[i % C.length], l = Math.round(Math.random() * 96), dl = (Math.random() * 2).toFixed(2), du = (2.6 + Math.random() * 2).toFixed(2), r = Math.round(Math.random() * 360);
