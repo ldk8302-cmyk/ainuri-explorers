@@ -8,7 +8,7 @@ import { FUN } from "./quiz/fun";
 import "./style.css";
 import { REFRESH_MS, TK_MAX } from "./config";
 import { studyMax, setParent, adultQ, playMax, setBoxMode } from "./game/parent";
-import { cleanName, errText, esc, N, pid } from "./core/util";
+import { cleanName, errText, esc, N, pid, weekId } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
 import { setTeachers, teaName, TEACHERS, REG, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
@@ -26,7 +26,7 @@ import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } fro
 import { breakTalk, warnTalk } from "./game/teacher";
 import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
-import { NURI_STEPS, nuriStage, nuriGrew, nuriBase, nuriArt, weekReady, weekClaimed, markWeek, WEEK_GOALS, CH_STORY, chSeen, markCh } from "./game/nuri";
+import { NURI_STEPS, nuriNext, nuriStage, nuriGrew, nuriBase, nuriArt, weekReady, weekClaimed, markWeek, WEEK_GOALS, CH_STORY, chSeen, markCh } from "./game/nuri";
 import { confetti as confettiHtml } from "./ui/fx";
 import { makeBackup, toCode, fromText, fromFileText, applyBackup, downloadBackup, qrSvg, type Backup } from "./core/backup";
 import { clearDevice, nameOk, resetScores } from "./game/account";
@@ -224,6 +224,27 @@ async function teaSave() {
   setTeachers(st.tea, isBaseClass());
   st.msg = `👩‍🏫 선생님 이름을 저장했어요: ${TEACHERS.map((x) => x.n).join(" · ")}`;
   render();
+}
+/** 카드 위에 말풍선(조금 뒤 사라져요). party: 꽃가루도 */
+function hbubble(sel: string, text: string, party = false) {
+  const el = document.querySelector<HTMLElement>(sel);
+  const host = el?.closest<HTMLElement>(".nurirow") || el?.parentElement;
+  if (!el || !host) return;
+  // 줄 전체 폭으로 띄우고 꼬리는 누른 쪽(왼쪽 누리 · 오른쪽 상자)을 가리켜요
+  const left = el.getBoundingClientRect().left + el.offsetWidth / 2 < host.getBoundingClientRect().left + host.offsetWidth / 2;
+  host.querySelectorAll(".hbub").forEach((x) => x.remove());
+  const b = document.createElement("div");
+  b.className = "hbub " + (left ? "l" : "r"); b.setAttribute("role", "status");
+  b.innerHTML = emojify(esc(text)) + (party ? confettiHtml(16) : "");
+  host.appendChild(b);
+  setTimeout(() => b.remove(), 3600);
+}
+/** 눌렀을 때 움직임(톡 튀기 · 흔들기 · 열기) */
+function wiggle(sel: string, kind = "poke") {
+  const e = document.querySelector<HTMLElement>(sel); if (!e) return;
+  const t = e.firstElementChild as HTMLElement | null || e;
+  t.classList.remove("poke", "shake", "open"); void t.offsetWidth; t.classList.add(kind);
+  setTimeout(() => t.classList.remove(kind), 900);
 }
 /** 이 기기에만 저장 모드: 바로 바꿔요 */
 function adminLocal(op: AdminOp) {
@@ -747,15 +768,39 @@ const ACT: Record<string, (arg: string) => void> = {
       onClose: () => { if (ui.view === "home") render(); }
     })).catch(() => { st.msg = "📡 그림책을 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); });
   },
-  nuriTalk: () => { if (!st.me) return; const p = get(st.me), sg = nuriStage(N(p.xp)); say(NURI_STEPS[sg].say); st.msg = `${NURI_STEPS[sg].name}: ${NURI_STEPS[sg].say}`; render(); },
+  nuriTalk: () => {
+    if (!st.me) return;
+    const p = get(st.me), xp = N(p.xp), sg = nuriStage(xp), S = NURI_STEPS[sg], nx = nuriNext(xp);
+    const lines = sg <= 1
+      ? [S.say, "톡톡! 따뜻해요. 문제를 풀면 알이 더 따뜻해져요!", "알이 살짝 흔들렸어요! 누가 나올까요?"]
+      : [S.say, "간지러워! 히히 😆", "오늘도 같이 공부하자!", "문제를 맞히면 나도 쑥쑥 자라!", "우리 탐험 지도로 출발할까? 🚀"];
+    if (nx) lines.push(`⭐ 경험치를 ${nx[1] - nx[0]} 더 모으면 ${NURI_STEPS[sg + 1].name}가 돼요!`);
+    const t = lines[Math.floor(Math.random() * lines.length)];
+    sfx("pop"); say(t); hbubble(".nuric", t); wiggle(".nuriav");
+  },
+  weekInfo: () => {
+    if (!st.me) return;
+    const p = get(st.me), wx = p.wk === weekId() ? N(p.wx) : 0, c = weekClaimed(p);
+    const t = c >= WEEK_GOALS.length ? "이번 주 상자를 모두 열었어요! 다음 주에 또 만나요 🎉" : `이번 주에 ⭐ 경험치 ${wx}개 모았어요! ${WEEK_GOALS[c].xp}개가 되면 ${WEEK_GOALS[c].icon} 상자가 열려요`;
+    sfx("pop"); say(t); hbubble(".weekc", t);
+  },
   weekClaim: (a) => {
     if (!st.me) return;
-    const p = get(st.me), i = weekReady(p);
-    if (i < 0 || String(i) !== a) { const c = weekClaimed(p); st.msg = c >= WEEK_GOALS.length ? "이번 주 상자는 모두 열었어요! 다음 주에 또 만나요 🎉" : `📦 이번 주 경험치 ${WEEK_GOALS[c].xp}을 모으면 열려요!`; return render(); }
+    const p = get(st.me), i = weekReady(p), k = Number(a), c = weekClaimed(p), wx = p.wk === weekId() ? N(p.wx) : 0;
+    const chest = `.wchest[data-arg="${a}"]`;
+    if (i < 0 || i !== k) {
+      const g = WEEK_GOALS[k];
+      const t = k < c ? `벌써 열었어요! 안에 ${g.icon} ${g.name}가 들어 있었어요` : !g ? "" : `${g.icon} ${g.name} 상자! ⭐ 경험치 ${Math.max(0, g.xp - wx)}개 더 모으면 열려요`;
+      if (!t) return;
+      sfx(k < c ? "pop" : "no"); say(t); hbubble(".weekc", t); wiggle(chest, "shake");
+      return;
+    }
     const g = WEEK_GOALS[i];
     if (i === 0) p.bh = Math.min(20, N(p.bh) + 1); else if (i === 1) addTicket(p); else p.pt = N(p.pt) + 100;
     markWeek(p, i + 1); p.ts = Date.now(); saveLocal(); saveMe(); sfx("fanfare");
-    st.msg = `🎁 주간 도전 상자를 열었어요! ${g.icon} ${g.name}`; render();
+    render();
+    const t = `짜잔! 상자를 열었어요! ${g.icon} ${g.name}를 받았어요!`;
+    say(t); hbubble(".weekc", t, true); wiggle(chest, "open");
   },
   copyUrl: () => { const u = location.origin + location.pathname; navigator.clipboard?.writeText(u).then(() => { st.msg = "📋 주소를 복사했어요! 크롬·사파리 주소창에 붙여 넣어 주세요"; render(); }, () => { st.msg = "주소: " + u; render(); }); },
   privX: () => document.getElementById("privm")?.remove(),

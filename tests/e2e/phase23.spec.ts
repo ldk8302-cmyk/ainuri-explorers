@@ -237,11 +237,40 @@ test.describe("26단계: 명작·옛이야기 · 소리와 낱말 맞추기", ()
     }
     expect([...seen].filter((i) => i >= 0).length).toBeGreaterThanOrEqual(3);
     for (let i = 0; i < 2; i++) await p.locator('[data-s="next"]').click();
+    expect(await scene()).toBe("성에서 온 초대장"); // 27단계: 쪽마다 장면이 한 장씩
+    for (let i = 0; i < 3; i++) await p.locator('[data-s="next"]').click();
     expect(await scene()).toBe("요정 할머니의 마법");
     await expect(p.locator(".spop svg")).toHaveAttribute("aria-label", "호박 마차");
-    for (let i = 0; i < 4; i++) await p.locator('[data-s="next"]').click();
+    for (let i = 0; i < 6; i++) await p.locator('[data-s="next"]').click();
+    expect(await scene()).toBe("오래오래 행복하게");
+    await p.locator('[data-s="next"]').click();
     await expect(p.locator(".squiz")).toBeVisible();
     await p.locator('[data-s="qread"]').waitFor();
     await noHorizontalOverflow(p);
+  });
+});
+
+test.describe("27단계: 명작 한국어 낭독 녹음", () => {
+  test("🔊 한국어도 녹음으로 끝까지 이어서 읽고, 낱말이 차례로 빛나요", async ({ page: p }) => {
+    await p.addInitScript(() => {
+      localStorage.setItem("kk-vo", "1");
+      const w = window as any; w.__played = [];
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { w.__played.push(this.src); return play.call(this); };
+    });
+    await p.goto(LOCAL);
+    await enter(p, "낭독");
+    await p.locator("[data-act=stories]").click();
+    await p.locator('[data-s="o:sunmoon"]').click();
+    await p.locator('[data-s="lang:ko"]').click();
+    await expect.poll(() => p.evaluate(() => (window as any).__played as string[]), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/ko\/[0-9a-f]{8}\.mp3$/));
+    const seen = new Set<number>();
+    for (let i = 0; i < 60 && seen.size < 5; i++) {
+      seen.add(await p.evaluate(() => [...document.querySelectorAll("#stext .rw")].findIndex((x) => x.classList.contains("on"))));
+      await p.waitForTimeout(150);
+    }
+    expect([...seen].filter((i) => i >= 0).length).toBeGreaterThanOrEqual(4);
+    // 끝까지 읽으면 모든 낱말이 '읽음'이 돼요(중간에 끊기지 않아요)
+    await expect.poll(() => p.evaluate(() => [...document.querySelectorAll("#stext .rw")].every((x) => x.classList.contains("rd"))), { timeout: 20000 }).toBe(true);
   });
 });

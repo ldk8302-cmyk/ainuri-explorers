@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { writeFileSync, readFileSync } from "fs";
+import { writeFileSync, readFileSync, existsSync } from "fs";
 import { GEN, finish, voiceOf } from "../../src/quiz";
 import { genLevel } from "../../src/quiz/levels";
 import { letterSay, voiceHash } from "../../src/core/speech";
@@ -24,6 +24,8 @@ test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () =
   for (const t of [...S].sort()) { const h = voiceHash(t); if (M[h] && M[h].toLowerCase() !== t.toLowerCase()) throw new Error("collide " + t); M[h] = t; }
   if (process.env.VOICE_OUT) writeFileSync(process.env.VOICE_OUT, JSON.stringify(M));
   if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const pg of b.pages) { const p = plain(pg[2]); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
+  // 그림책 한국어 낭독(명작·옛이야기): STORY_OUT_KO=ko.json → scripts/voice/story_ko.py
+  if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const b of STORIES) if (b.cat) for (const pg of b.pages) SK[voiceHash(pg[0])] = pg[0]; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
   const have = new Set<string>(JSON.parse(readFileSync("public/voice/index.json", "utf8")));
   const keys = Object.keys(M), hit = keys.filter((h) => have.has(h)).length;
   expect(keys.length).toBeGreaterThan(1000);
@@ -45,5 +47,17 @@ test("그림책 영어는 모두 녹음과 낱말 시간표가 있어요(소리�
     expect(have.has(h), pg[2]).toBe(true);
     expect(tm[h]?.length, pg[2]).toBe(plain(pg[2]).split(/\s+/).length);
     expect([...tm[h]].sort((a, b) => a - b)).toEqual(tm[h]);
+  }
+});
+
+test("27단계: 명작·옛이야기 한국어도 모두 낭독 녹음과 어절 시간표가 있어요", () => {
+  const have = new Set<string>(JSON.parse(readFileSync("public/voice/ko/index.json", "utf8")));
+  const tm: Record<string, number[]> = JSON.parse(readFileSync("public/voice/tm.json", "utf8"));
+  for (const b of STORIES) if (b.cat) for (const pg of b.pages) {
+    const h = voiceHash(pg[0]);
+    expect(have.has(h), pg[0]).toBe(true);
+    expect(existsSync(`public/voice/ko/${h}.mp3`), pg[0]).toBe(true);
+    expect(tm[h]?.length, pg[0]).toBe(pg[0].split(/\s+/).length);
+    for (let i = 1; i < tm[h].length; i++) expect(tm[h][i], pg[0]).toBeGreaterThan(tm[h][i - 1]);
   }
 });

@@ -47,10 +47,17 @@ describe("22단계", () => {
     expect(STORIES.slice(7, 12).every((s) => s.cat === "korea")).toBe(true);
     const has = (k: string) => !!(TOYS[k] || PROPS[k] || PEOPLE[k]);
     for (const s of STORIES) {
-      if (s.cat) { expect(TALE_SCENES[s.k]?.length, s.k).toBe(3); for (const sc of TALE_SCENES[s.k]) for (const i of sc.items) expect(has(i.k), i.k).toBe(true); }
+      // 27단계: 명작·옛이야기는 9~12쪽으로 끝까지, 쪽마다 장면이 한 장씩
+      if (s.cat) {
+        expect(s.pages.length, s.k).toBeGreaterThanOrEqual(9);
+        expect(TALE_SCENES[s.k]?.length, s.k).toBe(s.pages.length);
+        for (const sc of TALE_SCENES[s.k]) for (const i of sc.it) expect(has(i.k), i.k).toBe(true);
+        s.pages.forEach((pg, i) => expect(pg[3], s.k).toBe(i));
+        for (const [t] of s.pages) expect(t.length, t).toBeLessThanOrEqual(64); // 한 쪽 글은 짧게
+      }
       else expect(BOOKS[s.k], s.k).toBeTruthy();
       expect(s.pages.length).toBeGreaterThanOrEqual(4);
-      for (const [t, k, , sc] of s.pages) { expect(t.length).toBeGreaterThan(5); expect(has(k), k).toBe(true); if (s.cat) expect([0, 1, 2]).toContain(sc); }
+      for (const [t, k, , sc] of s.pages) { expect(t.length).toBeGreaterThan(5); expect(has(k), k).toBe(true); if (s.cat) expect(typeof sc).toBe("number"); }
       for (const pg of s.pages) { expect(pg[2], s.k).toMatch(/^[A-Z"“][^가-힣]+[.!?"”]$/); }
       expect(s.en).toMatch(/^[A-Z]/);
       expect(s.quiz.length).toBe(3);

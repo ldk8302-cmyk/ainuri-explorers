@@ -93,25 +93,41 @@ export function voiceHash(t: string): string {
   for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(16).padStart(8, "0");
 }
-let vSet: Set<string> | null = null, vLoading = false;
-function voicePack(): Set<string> | null {
-  if (vSet || vLoading || typeof fetch === "undefined") return vSet;
-  vLoading = true;
-  fetch("voice/index.json").then((r) => (r.ok ? r.json() : [])).then((a: string[]) => { vSet = new Set(Array.isArray(a) ? a : []); })
-    .catch(() => { vSet = new Set(); }).finally(() => { vLoading = false; });
+/* 녹음 묶음: 영어(voice/…) · 한국어 그림책 낭독(voice/ko/…) */
+type VL = "en" | "ko";
+const vDir = (l: VL) => (l === "ko" ? "voice/ko/" : "voice/");
+const vSet: Record<VL, Set<string> | null> = { en: null, ko: null };
+const vLoading: Record<VL, boolean> = { en: false, ko: false };
+function voicePack(l: VL = "en"): Set<string> | null {
+  if (vSet[l] || vLoading[l] || typeof fetch === "undefined") return vSet[l];
+  vLoading[l] = true;
+  fetch(vDir(l) + "index.json").then((r) => (r.ok ? r.json() : [])).then((a: string[]) => { vSet[l] = new Set(Array.isArray(a) ? a : []); })
+    .catch(() => { vSet[l] = new Set(); }).finally(() => { vLoading[l] = false; });
   return null;
 }
+const vlOf = (lang: string): VL => (lang.toLowerCase().startsWith("en") ? "en" : "ko");
 /** 녹음 목소리를 쓸까? 선생님이 기기 목소리를 골랐으면 그걸 따라요. 자동 시험에서는 kk-vo가 있을 때만. */
-function recOn(): boolean {
+function recOn(l: VL = "en"): boolean {
   try {
-    if (chosen.en) return false;
+    if (chosen[l]) return false;
     if ((navigator as any).webdriver && !localStorage.getItem("kk-vo")) return false;
     return typeof Audio !== "undefined";
   } catch { return false; }
 }
 /** 이 문장의 녹음이 있나요?(기기 목소리가 없어도 영어 듣기 문제를 낼 수 있어요) */
-export const hasVoice = (t: string) => { try { return recOn() && !!vSet?.has(voiceHash(t)); } catch { return false; } };
-export function preloadVoice() { if (recOn()) voicePack(); }
+export const hasVoice = (t: string, l: VL = "en") => { try { return recOn(l) && !!vSet[l]?.has(voiceHash(t)); } catch { return false; } };
+export function preloadVoice(l: VL = "en") { if (recOn(l)) voicePack(l); }
+/** 다음 쪽 녹음을 미리 받아 두기(넘기자마자 끊김 없이 시작해요) */
+const warmed = new Set<string>();
+export function warmVoice(t: string, l: VL) {
+  try {
+    if (!hasVoice(t, l)) return;
+    const u = vDir(l) + voiceHash(t) + ".mp3";
+    if (warmed.has(u) || warmed.size > 60) return;
+    warmed.add(u);
+    fetch(u).catch(() => warmed.delete(u));
+  } catch { /* */ }
+}
 let curAudio: HTMLAudioElement | null = null;
 function stopAudio() { try { if (curAudio) { curAudio.onended = curAudio.onerror = null; curAudio.pause(); } } catch { /* */ } curAudio = null; }
 
@@ -127,13 +143,13 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
   try {
     fault("say");
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
-    const en = lang.toLowerCase().startsWith("en");
+    const l = vlOf(lang);
     stopAudio();
-    if (en && text && recOn()) {
-      const set = voicePack(), h = voiceHash(text);
+    if (text && recOn(l)) {
+      const set = voicePack(l), h = voiceHash(text);
       if (set && set.has(h)) {
         try { ss?.cancel(); } catch { /* */ }
-        const a = new Audio("voice/" + h + ".mp3");
+        const a = new Audio(vDir(l) + h + ".mp3");
         a.playbackRate = SPEEDS[speed].f;
         curAudio = a;
         onTalk(true);
@@ -142,7 +158,7 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
         a.onended = () => { end(); if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
         a.onerror = () => { end(); if (curAudio === null) sayTts(text, lang, then, hooks); };
         if (hooks?.start) { const h0 = hooks.start; a.onplaying = () => { a.onplaying = null; if (curAudio === a) h0(a); }; }
-        talkTimer = setTimeout(end, 1500 + text.length * 120);
+        talkTimer = setTimeout(end, 1500 + text.length * (l === "ko" ? 220 : 120));
         a.play().catch(() => { if (curAudio === a) { end(); sayTts(text, lang, then, hooks); } });
         return;
       }
@@ -150,6 +166,9 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
     sayTts(text, lang, then, hooks);
   } catch { /* 음성은 없어도 게임은 계속돼요 */ }
 }
+let liveU: SpeechSynthesisUtterance | null = null;
+/** 기기 목소리가 아직 읽고 있나요?(끝 알림이 안 오는 기기에서 끝을 알아내요) */
+export function ttsBusy(): boolean { try { const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined; return !!ss && (ss.speaking || ss.pending); } catch { return false; } }
 function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks) {
   try {
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
@@ -173,6 +192,7 @@ function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks)
     if (hooks?.word) { const hw = hooks.word; u.onboundary = (e) => { if (!e.name || e.name === "word") hw(e.charIndex); }; }
     u.onend = () => { end(); if (then) { const f = then; then = undefined; setTimeout(f, 250); } }; u.onerror = end;
     talkTimer = setTimeout(end, 1200 + text.length * (en ? 90 : 160));
+    liveU = u; // 붙잡아 두지 않으면 일부 브라우저가 읽는 중에 지워 버려 끝 알림이 안 와요
     ss.speak(u);
   } catch { /* 음성은 없어도 게임은 계속돼요 */ }
 }

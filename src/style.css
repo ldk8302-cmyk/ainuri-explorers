@@ -1816,3 +1816,31 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .shelfh { margin: 14px 2px 8px; font-size: 18px; color: #5b4a86; }
 .shelfh:first-of-type { margin-top: 4px; }
 .sbook small { min-height: 18px; }
+
+/* ── 26단계: 누리·이번 주 상자를 누르면 말풍선 + 움직임 ── */
+.nurirow > * { position: relative; }
+.nurirow { position: relative; }
+.hbub { position: absolute; left: 6px; right: 6px; bottom: calc(100% + 10px); z-index: 5;
+  background: #fff; border-radius: 16px; padding: 10px 14px; font-size: 16px; line-height: 1.4; color: #3d3355; box-shadow: 0 4px 14px rgba(80, 50, 140, .22); animation: hbub 3.6s ease forwards; pointer-events: none; text-align: center; }
+.hbub::after { content: ""; position: absolute; left: 22%; top: 100%; transform: translateX(-50%); border: 9px solid transparent; border-top-color: #fff; }
+.hbub.r::after { left: 76%; }
+.hbub .confetti { position: absolute; inset: -40px; pointer-events: none; }
+@keyframes hbub { 0% { opacity: 0; transform: translateY(8px) scale(.94); } 8% { opacity: 1; transform: translateY(0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+.nuriav .poke { animation: nuripoke .7s ease !important; }
+@keyframes nuripoke { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-12px) scale(1.08, .95); } 55% { transform: translateY(0) scale(.95, 1.06); } 75% { transform: translateY(-4px); } }
+.wchest > span { display: inline-flex; }
+.wchest .shake { animation: wshake .6s ease; }
+@keyframes wshake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-18deg); } 40% { transform: rotate(16deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(6deg); } }
+.wchest .open { animation: wopen .8s ease; }
+@keyframes wopen { 0% { transform: scale(1); } 40% { transform: scale(1.6) rotate(-8deg); } 70% { transform: scale(.9); } 100% { transform: scale(1); } }
+.wtitle { border: 0; background: none; padding: 0; font: inherit; display: flex; align-items: center; gap: 4px; text-align: left; }
+.wtitle i { font-style: normal; font-size: 13px; opacity: .7; }
+
+/* 27단계: 긴 쪽(명작·옛이야기)도 한 화면에 — 그림은 화면 높이에 맞춰 줄이고 글은 조금 작게 */
+.reader .sart { width: fit-content; max-width: 100%; margin: 0 auto; }
+.reader .sart > svg { display: block; width: auto; max-width: 100%; max-height: 40vh; aspect-ratio: 1; }
+.reader .sart .spop { transform: scale(.8); transform-origin: 100% 100%; }
+.reader .stext { font-size: 23px; line-height: 1.5; margin: 10px 4px 2px; }
+.reader .stext.en { font-size: 18px; line-height: 1.4; }
+/* 명작·옛이야기는 장면에 사람이 아래쪽에 많아서, 동그라미 그림을 오른쪽 위에 작게 */
+.reader .sart.tale .spop { top: -10px; bottom: auto; right: -6px; transform: scale(.62); transform-origin: 100% 0; }

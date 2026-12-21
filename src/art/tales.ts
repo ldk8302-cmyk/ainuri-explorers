@@ -6,7 +6,7 @@
  */
 import { av } from "./avatar";
 import { pen, TOYS, toyAt, INK } from "./toy";
-import { BOOKS, type Spot, type Book } from "./storybook";
+import { BOOKS, type Spot } from "./storybook";
 import { SK, type Look } from "../data/items";
 const { P, C, E, R, S, T, DZ, BL, SH, GR, EY, EC, SM, star5 } = pen;
 
@@ -108,7 +108,59 @@ export const PROPS: Record<string, Prop> = {
     P("M84 56Q96 50 94 62", "none", 2.4) + C(30, 74, 3.6, c[1], 1.6) + C(50, 76, 3.6, c[1], 1.6) + C(70, 74, 3.6, c[1], 1.6) + E(38, 76, 3, 1.6, c[2], 1) + E(62, 76, 3, 1.6, c[2], 1) },
   ricecake: { n: "떡", pal: [["#ffffff", "#ff8fab", "#b5e48c"]], d: (c) =>
     GR(50, 90, 36) + E(50, 74, 36, 10, "#c98b5a", 2.6) + E(32, 62, 12, 9, c[0], 2.4) + E(56, 62, 12, 9, c[1], 2.4) + E(44, 50, 12, 9, c[2], 2.4) + E(68, 52, 10, 8, c[0], 2.4) +
-    SH(30, 58, 4, 2) + SH(54, 58, 4, 2) }
+    SH(30, 58, 4, 2) + SH(54, 58, 4, 2) },
+  broom: { n: "빗자루", pal: [["#f2c14e", "#c98b5a"]], d: (c) =>
+    GR(40, 95, 22) + T("M74 6L44 70", c[1], 4.4) + P("M36 64L52 74L42 96Q26 98 18 90Z", c[0]) + S("M40 70L30 92M46 74L38 94", 1.6) + R(38, 64, 16, 7, "#e76f51", 2, 2.2) },
+  clock: { n: "열두 시 시계", pal: [["#ffd23f", "#fffdf2"]], d: (c) =>
+    C(50, 50, 42, c[0]) + C(50, 50, 34, c[1], 2.4) + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => C(50 + 28 * Math.sin((i * Math.PI) / 6), 50 - 28 * Math.cos((i * Math.PI) / 6), i % 3 ? 1.6 : 2.8, "#3d3355", 0)).join("") +
+    T("M50 50V22", "#e63946", 2.6) + T("M50 50V28", "#3d3355", 3.2) + C(50, 50, 4, "#3d3355", 0) + SH(30, 30, 8, 3) },
+  letter: { n: "초대장", pal: [["#fff3f8", "#ff8fab", "#ffd23f"]], d: (c) =>
+    GR(50, 90, 34) + R(12, 26, 76, 56, c[0], 4) + P("M12 30L50 58L88 30", "none", 2.6) + C(50, 58, 9, c[1], 2.4) + P(star5(50, 58, 5, 2.2), c[2], 1.2) +
+    DZ(P(star5(82, 18, 6, 2.6), c[2], 1.4)) },
+  bed: { n: "침대", pal: [["#a0673a", "#ffffff", "#8ecae6"]], d: (c) =>
+    GR(50, 96, 44) + R(4, 34, 12, 60, c[0], 4) + R(84, 52, 12, 42, c[0], 4) + R(10, 62, 80, 18, c[0], 3) + E(28, 56, 14, 8, c[1], 2.4) +
+    P("M30 52Q60 44 88 54V70H30Z", c[2]) + S("M44 56v12M60 52v16M74 52v16", 1.4) },
+  nightcap: { n: "할머니 모자", pal: [["#ffffff", "#ff8fab"]], d: (c) =>
+    P("M14 74Q20 34 56 30Q80 30 88 54Q72 46 62 58Q86 66 86 74Z", c[0]) + R(10, 70, 80, 12, c[1], 6) + C(90, 52, 6, c[1], 2.4) },
+  pot: { n: "펄펄 끓는 솥", pal: [["#4a4e69", "#ff7b3a", "#ffd23f"]], d: (c) =>
+    P("M30 96L40 78H60L70 96Z", c[1], 2.4) + P("M40 92L46 82L50 90L54 80L60 92Z", c[2], 1.6) + P("M14 40H86Q88 80 50 82Q12 80 14 40Z", c[0]) + R(8, 36, 84, 8, c[0], 4) +
+    DZ(`<path d="M34 28q-6 -8 0 -14q6 -6 0 -12M52 28q-6 -8 0 -14q6 -6 0 -12M70 28q-6 -8 0 -14q6 -6 0 -12" stroke="#c9d6e3" stroke-width="3.4" fill="none" stroke-linecap="round"/>`) + SH(26, 54, 5, 2.4) },
+  basket: { n: "바구니", pal: [["#d9a066", "#ff6b6b", "#ffffff"]], d: (c) =>
+    GR(50, 94, 34) + P("M26 50Q50 8 74 50", "none", 3.4) + P("M14 50H86L78 90H22Z", c[0]) + S("M18 62H82M20 76H80M34 50L36 90M50 50V90M66 50L64 90", 1.4) +
+    P("M20 50Q34 36 50 44Q66 34 80 50Z", c[2], 2.2) + S("M30 46l4 -4M44 44l4 -4M60 42l4 -4", 1.2) },
+  coins: { n: "금화", pal: [["#ffd23f", "#f4a261"]], d: (c) =>
+    GR(50, 94, 40) + P("M10 92Q30 58 50 54Q70 58 90 92Z", c[0]) + [[30, 76], [46, 66], [60, 78], [50, 86], [70, 88], [36, 88]].map(([x, y]) => E(x, y, 7, 4, c[0], 2) + S(`M${x - 3} ${y}h6`, 1.2)).join("") +
+    DZ(P(star5(26, 52, 6, 2.6), "#fff3b0", 1.4)) + DZ(P(star5(76, 56, 5, 2.2), "#fff3b0", 1.2)) },
+  jewels: { n: "보석", pal: [["#4cc9f0", "#ff5c8a", "#7ed957"]], d: (c) =>
+    GR(50, 94, 36) + P("M20 70l10 -14h14l10 14l-17 22z", c[0], 2.4) + S("M20 70h34M30 56l7 14l7 -14", 1.4) + P("M54 76l8 -12h12l8 12l-14 18z", c[1], 2.4) +
+    P("M38 40l6 -10h10l6 10l-11 14z", c[2], 2.4) + DZ(P(star5(78, 34, 6, 2.6), "#ffd23f", 1.4)) },
+  well: { n: "우물", pal: [["#adb5bd", "#6d4423", "#8ecae6"]], d: (c) =>
+    GR(50, 96, 40) + E(50, 54, 38, 10, c[2], 3) + P("M12 54V86Q50 100 88 86V54Q50 66 12 54Z", c[0]) + S("M12 66Q50 78 88 66M12 78Q50 90 88 78M30 60v12M50 64v12M70 60v12M40 74v12M60 74v12", 1.4) },
+  blackcow: { n: "검은 소", pal: [["#4a4e69", "#2b2d42", "#ffc2d1", "#fff3c4"]], d: (c) => TOYS.cow.d(c) },
+  sorghum: { n: "수수", pal: [["#74c69d", "#c1121f"]], d: (c) =>
+    [22, 40, 58, 76].map((x, i) => T(`M${x} 100V${30 + (i % 2) * 8}`, c[0], 3) + E(x, 22 + (i % 2) * 8, 6, 12, c[1], 2.2) + E(x - 7, 64, 7, 2.6, c[0], 1.8, -30)).join("") },
+  rock: { n: "바위", pal: [["#adb5bd"]], d: (c) =>
+    GR(50, 94, 40) + P("M10 92Q8 64 26 52Q40 30 62 38Q86 44 90 70Q92 88 86 92Z", c[0]) + S("M40 50Q46 60 42 70M66 52q6 8 4 16", 1.6) + SH(30, 60, 8, 3) },
+  tigerdoor: { n: "문틈의 호랑이 손", pal: [["#fff8e7", "#a0673a", "#ffa94d"]], d: (c) =>
+    R(18, 6, 64, 90, c[1], 2) + R(24, 12, 52, 78, c[0], 1, 2.2) + S("M24 32H76M24 52H76M24 72H76M41 12V90M58 12V90", 1.4) +
+    P("M48 54Q64 44 80 52Q94 60 86 72Q76 80 60 74Q50 70 48 54Z", c[2]) + S("M60 50l4 8M70 50l2 8M80 56l-4 6", 2.2) +
+    S("M84 64q4 2 6 0M82 70q4 2 6 0", 1.6) + E(70, 66, 5, 4, "#fff3e0", 1.6) },
+  sack: { n: "볏섬", pal: [["#e9c46a", "#b07a45"]], d: (c) =>
+    GR(50, 95, 36) + P("M18 90Q12 56 26 34Q36 22 50 22Q64 22 74 34Q88 56 82 90Q50 98 18 90Z", c[0]) + S("M24 44Q50 52 76 44M18 64Q50 72 82 64M20 82Q50 90 80 82", 2) +
+    P("M36 24L42 8L50 20L58 8L64 24", "none", 2.4) + [[40, 96], [56, 98], [64, 94]].map(([x, y]) => E(x, y, 2.4, 1.4, "#fff3b0", 1.2)).join("") },
+  hoe: { n: "부러진 호미", pal: [["#c98b5a", "#9aa5b8"]], d: (c) =>
+    GR(50, 92, 34) + T("M20 80L46 56", c[0], 5) + T("M58 46L80 26", c[0], 5) + P("M76 22Q92 26 90 44L82 40Q82 30 74 28Z", c[1], 2.4) + S("M48 52l6 -2M52 58l4 -6", 1.6) },
+  rope2: { n: "썩은 동아줄", pal: [["#a68a64", "#6d597a"]], d: (c) =>
+    T("M50 -4V54", c[0], 6) + T("M50 66V96", c[0], 6) + S("M44 56l6 -4l6 4M44 64l6 4l6 -4", 2) + Array.from({ length: 6 }, (_, i) => S(`M46 ${4 + i * 8}l8 5`, 1.4)).join("") +
+    C(58, 30, 3, "#52b788", 1.4) + C(42, 80, 2.6, "#52b788", 1.4) },
+  palanquin: { n: "원님 가마", pal: [["#c1121f", "#ffd23f", "#a0673a"]], d: (c) =>
+    GR(50, 94, 44) + T("M2 70H98", c[2], 4) + R(24, 34, 52, 44, c[0], 3) + P("M18 38L50 14L82 38Z", c[1]) + R(38, 46, 24, 22, "#ffe8ef", 2, 2.2) + S("M50 46v22M38 57h24", 1.4) },
+  palace2: { n: "궁전", pal: [["#fff3d6", "#4cc9f0", "#ffd23f"]], d: (c) =>
+    GR(50, 96, 46) + R(14, 48, 72, 46, c[0]) + P("M28 48Q28 22 50 14Q72 22 72 48Z", c[1]) + C(50, 10, 3, c[2], 1.6) + R(8, 40, 12, 54, c[0], 2) + R(80, 40, 12, 54, c[0], 2) +
+    P("M8 40Q14 22 20 40Z", c[1], 2.2) + P("M80 40Q86 22 92 40Z", c[1], 2.2) + P("M40 94V72Q50 60 60 72V94Z", "#ff9f1c", 2.4) + R(24, 58, 8, 12, "#bde0fe", 3, 2) + R(68, 58, 8, 12, "#bde0fe", 3, 2) },
+  giwa: { n: "기와집", pal: [["#fff3d6", "#5c677d", "#a0673a"]], d: (c) =>
+    GR(50, 95, 46) + R(14, 54, 72, 36, c[0], 2) + R(22, 62, 14, 20, c[2], 1, 2.2) + R(42, 60, 16, 14, "#fff", 1, 2.2) + S("M50 60v14M42 67h16", 1.2) + R(64, 62, 14, 20, c[2], 1, 2.2) + R(8, 88, 84, 6, "#d9a066", 2, 2.2) +
+    P("M2 58Q8 52 14 50L22 30H78L86 50Q92 52 98 58Q50 50 2 58Z", c[1]) + S("M22 38H78M18 46H82", 1.4) }
 };
 export const PROP_KEYS = Object.keys(PROPS);
 
@@ -145,6 +197,16 @@ export const PEOPLE: Record<string, { n: string; look: Look; slim?: boolean }> =
   patjwi: { n: "팥쥐", look: L({ jg: "#ffc2e2",  sk: SK[2], hs: "bob", hc: "#1d1d1f", ot: "hanbok", oc: "#b5179e", st: "shoe", sh: "#3d3355", mo: "o" }) },
   smom: { n: "새어머니", look: L({ jg: "#d8c5e6",  sk: SK[2], hs: "bun", hc: "#1d1d1f", ot: "hanbok", oc: "#6d597a", st: "shoe", sh: "#3d3355" }) },
   magistrate: { n: "원님", look: L({ jg: "#1f4e99",  sk: SK[1], hs: "bun", hc: "#1d1d1f", ot: "hanbok", oc: "#3a86ff", st: "boot", sh: "#3d3355", ht: "tophat" }) },
+  sis1: { n: "첫째 언니", look: L({ hs: "curly", hc: "#c0392b", ot: "gown", oc: "#ff8fab", st: "shoe", sh: "#e63946", mo: "o" }) },
+  sis2: { n: "둘째 언니", look: L({ sk: SK[1], hs: "bob", hc: "#4a3426", ot: "gown", oc: "#ffd166", st: "shoe", sh: "#f4a261", ey: "round" }) },
+  hag: { n: "변장한 왕비", look: L({ sk: SK[2], hs: "bun", hc: "#adb5bd", ot: "hoodie", oc: "#3d3355", st: "shoe", sh: "#3d3355", cp: "#5a3d8a", mo: "grin" }) },
+  oldman: { n: "콩 할아버지", look: L({ sk: SK[1], hs: "wave", hc: "#e9ecef", ot: "hoodie", oc: "#8d99ae", st: "boot", sh: "#6d4423", ht: "strawhat", ey: "smile" }) },
+  aladmom: { n: "알라딘 엄마", look: L({ sk: SK[1], hs: "bun", hc: "#1d1d1f", ot: "dress", oc: "#f4a261", st: "shoe", sh: "#c98b5a" }) },
+  redmom: { n: "빨간 모자 엄마", look: L({ hs: "bun", hc: "#e8b94a", ot: "dress", oc: "#8ecae6", st: "shoe", sh: "#6d4423" }) },
+  hwife: { n: "흥부 아내", look: L({ jg: "#fff0f5", hs: "bun", hc: "#1d1d1f", ot: "hanbok", oc: "#ff8fab", st: "shoe", sh: "#ffffff" }) },
+  seonnyeo: { n: "선녀님", look: L({ jg: "#ffffff", hs: "long", hc: "#1d1d1f", ot: "hanbok", oc: "#a2d2ff", st: "shoe", sh: "#ffc8dd", pn: "flower", ls: 1 }) },
+  villager: { n: "이웃", look: L({ jg: "#e9f5db", sk: SK[1], hs: "short", hc: "#1d1d1f", ot: "hanbok", oc: "#95d5b2", st: "shoe", sh: "#6d4423" }) },
+  kongjwi2: { n: "고운 옷 콩쥐", look: L({ jg: "#ffffff", hs: "long", hc: "#1d1d1f", ot: "hanbok", oc: "#ff8fab", st: "shoe", sh: "#ff8fab", pn: "flower", ls: 1 }) },
   dragonking: { n: "용왕님", look: L({ jg: "#ffd23f",  sk: SK[1], hs: "wave", hc: "#4cd7b0", ot: "hanbok", oc: "#3a86ff", st: "boot", sh: "#ffd23f", cr: 1, cp: "#4cc9f0" }) }
 };
 export const PEOPLE_KEYS = Object.keys(PEOPLE);
@@ -181,89 +243,244 @@ export const picName = (k: string) => PEOPLE[k]?.n || PROPS[k]?.n || "";
 const sky = (c = "#dff3ff") => R(0, 0, 100, 100, c, 0, 0);
 const hill = (y: number, c: string, amp = 6) => P(`M-2 ${y}Q25 ${y - amp} 50 ${y}T102 ${y - 2}V102H-2Z`, c, 2.4);
 const twinkle = (x: number, y: number, r = 3) => P(star5(x, y, r, r * 0.45), "#ffe066", 1.2);
+/** 풀 한 포기(색칠된 풀잎) */
+const tuft = (x: number, y: number, c = "#52b788") => P(`M${x - 5} ${y}Q${x - 5} ${y - 5} ${x - 2} ${y - 7}Q${x - 2} ${y - 3} ${x} ${y - 2}Q${x + 1} ${y - 8} ${x + 3} ${y - 9}Q${x + 3} ${y - 4} ${x + 2} ${y - 2}Q${x + 4} ${y - 5} ${x + 6} ${y - 5}Q${x + 5} ${y - 2} ${x + 5} ${y}Z`, c, 1.4);
+const bloom = (x: number, y: number, c = "#ff8fab") => S(`M${x} ${y}v-5`, 1.2) + [0, 72, 144, 216, 288].map((a) => C(x + 2.4 * Math.cos((a * Math.PI) / 180), y - 6 + 2.4 * Math.sin((a * Math.PI) / 180), 1.7, c, 1)).join("") + C(x, y - 6, 1.3, "#ffd23f", 0.8);
+const moonC = (x: number, y: number, r = 8) => P(`M${x} ${y - r}A${r} ${r} 0 1 0 ${x + r * 0.9} ${y + r * 0.4}A${r * 0.8} ${r * 0.8} 0 0 1 ${x} ${y - r}Z`, "#fff3b0", 2);
+const sunC = (x: number, y: number, r = 8) => C(x, y, r, "#ffd23f", 2);
+const treeB = (x: number, y: number, s = 1, c = "#52b788") => R(x - 2.4 * s, y - 4 * s, 4.8 * s, 16 * s, "#a0703f", 1, 2) + C(x - 6 * s, y - 8 * s, 7 * s, c, 2) + C(x + 6 * s, y - 8 * s, 7 * s, c, 2) + C(x, y - 15 * s, 9 * s, c, 2);
+const pine = (x: number, y: number, s = 1, c = "#2d6a4f") => R(x - 2 * s, y - 4 * s, 4 * s, 8 * s, "#6d4423", 1, 1.8) + P(`M${x - 11 * s} ${y - 3 * s}L${x} ${y - 30 * s}L${x + 11 * s} ${y - 3 * s}Z`, c, 2);
+const win = (x: number, y: number, w = 20, h = 22, c = "#bde0fe") => R(x, y, w, h, c, 2, 2.4) + S(`M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}`, 1.6);
+const nightSky = (c = "#2e3166") => sky(c) + twinkle(10, 10) + twinkle(30, 22, 2.4) + twinkle(56, 8, 2.4) + twinkle(90, 30, 2.4) + twinkle(44, 30, 1.8) + twinkle(70, 16, 2);
 const BG = {
-  room: (wall = "#fde2e4", floor = "#e9c46a") => sky(wall) + R(-2, 70, 104, 32, floor, 0, 2.4) + S("M0 80h100M0 90h100M20 70v10M50 80v10M80 70v10M35 90v10M65 90v10", 1.2) +
-    R(64, 14, 24, 26, "#bde0fe", 2, 2.4) + S("M76 14v26M64 27h24", 1.6),
-  palace: () => sky("#fff0f7") + R(-2, 74, 104, 28, "#ffd6e0", 0, 2.4) + P("M38 74L30 102H70L62 74Z", "#e63946", 2) +
-    [8, 84].map((x) => R(x, 10, 8, 64, "#ffffff", 2, 2.4) + R(x - 2, 8, 12, 5, "#ffd23f", 1, 2) + R(x - 2, 70, 12, 5, "#ffd23f", 1, 2)).join("") +
+  room: (wall = "#fde2e4", floor = "#e9c46a", w = true) => sky(wall) + R(-2, 74, 104, 28, floor, 0, 2.4) + S("M-2 84h104M-2 94h104M20 74v10M50 84v10M80 74v10M35 94v8M65 94v8", 1.2) + (w ? win(66, 16, 22, 24) : ""),
+  kitchen: () => sky("#f6e7d0") + R(-2, 76, 104, 26, "#c9a27a", 0, 2.4) + S("M-2 86h104M18 76v10M48 86v12M78 76v10", 1.2) +
+    R(4, 30, 40, 46, "#c96f53", 2, 2.4) + S("M4 40h40M4 50h40M4 60h40M14 30v10M34 30v10M24 40v10M14 50v10M34 50v10", 1.2) + P("M12 76V58Q24 46 36 58V76Z", "#3d3355", 2.2) +
+    P("M18 76Q16 66 22 62Q22 68 26 66Q26 60 30 58Q34 66 30 76Z", "#ff7b3a", 1.6) + R(0, 26, 48, 6, "#a0673a", 1, 2.2) + win(62, 18, 24, 24) + R(56, 50, 40, 4, "#a0673a", 1, 2) + C(66, 46, 3.6, "#fff", 1.6) + C(78, 46, 3.6, "#ffd6a5", 1.6),
+  palace: (wall = "#fff0f7") => sky(wall) + R(-2, 76, 104, 26, "#ffd6e0", 0, 2.4) + P("M38 76L30 102H70L62 76Z", "#e63946", 2) +
+    [8, 84].map((x) => R(x, 12, 8, 64, "#ffffff", 2, 2.4) + R(x - 2, 10, 12, 5, "#ffd23f", 1, 2) + R(x - 2, 72, 12, 5, "#ffd23f", 1, 2)).join("") +
     P("M18 0Q34 22 50 4Q66 22 82 0Z", "#c8a2ff", 2.2) + twinkle(30, 30) + twinkle(70, 32) + twinkle(50, 20, 2.4),
-  night: () => sky("#3b3f7a") + hill(80, "#2d6a4f", 4) + twinkle(10, 10) + twinkle(30, 22, 2.4) + twinkle(56, 8, 2.4) + twinkle(90, 26) + twinkle(70, 14, 2),
-  meadow: (c = "#b7e4c7") => sky() + hill(66, c, 5) + S("M8 92l1.6 -4.4M12 92v-5.4M90 82l1.6 -4.4M94 82v-5.4", 1.4),
-  village: () => sky() + P("M-2 60L22 34L40 52L62 28L84 46L102 36V70H-2Z", "#a7c4a0", 2.2) + hill(70, "#c7e9b0", 3) + P("M40 102Q48 84 70 70", "none", 2) + P("M36 102Q46 82 66 70H74Q56 84 52 102Z", "#f6e2b3", 1.6),
-  desert: () => sky("#ffe8cc") + P("M-2 66Q30 52 60 64T102 58V102H-2Z", "#f4c27a", 2.4) + P("M-2 80Q40 70 70 82T102 78V102H-2Z", "#e9b949", 2.4) + C(84, 16, 8, "#ffd23f", 2),
+  stairs: () => sky("#2e3166") + twinkle(12, 10) + twinkle(40, 8, 2.4) + twinkle(86, 40, 2) + [0, 1, 2, 3, 4, 5].map((i) => R(-2 + i * 14, 40 + i * 10, 104, 12, i % 2 ? "#f1e3ff" : "#ffffff", 0, 2)).join("") + R(-2, 96, 104, 6, "#ffffff", 0, 2),
+  night: (g = "#2d6a4f") => nightSky() + hill(80, g, 4),
+  meadow: (c = "#b7e4c7") => sky() + hill(66, c, 5) + tuft(8, 96) + tuft(92, 90) + bloom(16, 82) + bloom(86, 76, "#c8a2ff"),
+  forest: (dark = false) => sky(dark ? "#cfe3d4" : "#e3f6e8") + pine(8, 64, 1.2, dark ? "#1b4332" : "#40916c") + pine(26, 58, 1, dark ? "#2d6a4f" : "#52b788") + pine(78, 60, 1.1, dark ? "#2d6a4f" : "#52b788") + pine(94, 66, 1.3, dark ? "#1b4332" : "#40916c") +
+    hill(70, dark ? "#95d5b2" : "#b7e4c7", 4) + tuft(10, 96) + tuft(90, 94) + bloom(70, 92),
+  village: () => sky() + P("M-2 60L22 34L40 52L62 28L84 46L102 36V70H-2Z", "#a7c4a0", 2.2) + hill(70, "#c7e9b0", 3) + P("M36 102Q46 82 66 70H74Q56 84 52 102Z", "#f6e2b3", 1.6) + tuft(10, 94) + tuft(90, 96),
+  desert: () => sky("#ffe8cc") + P("M-2 66Q30 52 60 64T102 58V102H-2Z", "#f4c27a", 2.4) + P("M-2 82Q40 72 70 84T102 80V102H-2Z", "#e9b949", 2.4) + sunC(86, 14, 7),
+  town: () => sky("#ffe8cc") + sunC(88, 12, 6) + [[4, 30, 20, "#ffd6a5"], [26, 36, 18, "#fff3d6"], [74, 32, 22, "#ffe0c2"]].map(([x, y, w, c]) =>
+    R(x as number, y as number, w as number, 70 - (y as number), c as string, 1, 2.2) + P(`M${x} ${y}Q${(x as number) + (w as number) / 2} ${(y as number) - 14} ${(x as number) + (w as number)} ${y}Z`, "#4cc9f0", 2) + R((x as number) + (w as number) / 2 - 3, 56, 6, 14, "#a0673a", 3, 1.6)).join("") +
+    R(-2, 70, 104, 32, "#f4d6a0", 0, 2.4),
   cave: () => sky("#4b3a5a") + P("M-2 100V40Q20 10 50 12Q80 10 102 40V100Z", "#6d597a", 2.4) + P("M10 100V58Q30 34 50 36Q70 34 90 58V100Z", "#2b2240", 2.4) +
-    P("M24 84l4 -8l4 8z", "#4cc9f0", 1.4) + P("M70 88l5 -10l5 10z", "#ff8fab", 1.4) + P("M44 92l3 -6l3 6z", "#ffd23f", 1.4) + C(60, 84, 3, "#ffd23f", 1.4) + C(34, 92, 2.6, "#ffd23f", 1.4),
-  clouds: () => sky("#cfe8ff") + E(20, 86, 30, 14, "#ffffff", 2.4) + E(60, 90, 34, 14, "#ffffff", 2.4) + E(96, 84, 22, 12, "#ffffff", 2.4) + R(-2, 92, 104, 10, "#ffffff", 0, 0),
-  road: () => sky() + hill(56, "#b7e4c7", 4) + P("M-2 74Q50 62 102 70V90Q50 82 -2 94Z", "#f6e2b3", 2.2) + S("M10 84h6M30 80h6M50 77h6M70 76h6M90 77h6", 1.6),
+    P("M24 84l4 -8l4 8z", "#4cc9f0", 1.4) + P("M74 90l5 -10l5 10z", "#ff8fab", 1.4) + C(60, 92, 3, "#ffd23f", 1.4) + C(34, 94, 2.6, "#ffd23f", 1.4),
+  clouds: () => sky("#cfe8ff") + E(20, 88, 30, 14, "#ffffff", 2.4) + E(60, 92, 34, 14, "#ffffff", 2.4) + E(96, 86, 22, 12, "#ffffff", 2.4) + R(-2, 94, 104, 8, "#ffffff", 0, 0) + E(24, 20, 10, 5, "#fff", 2) + E(70, 12, 8, 4, "#fff", 2),
+  hall: () => sky("#e8dcc8") + R(-2, 80, 104, 22, "#a0673a", 0, 2.4) + S("M-2 90h104", 1.4) + R(10, 8, 10, 72, "#c9b79c", 1, 2.2) + R(80, 8, 10, 72, "#c9b79c", 1, 2.2) + win(36, 10, 28, 30, "#cfe8ff"),
+  road: () => sky() + hill(56, "#b7e4c7", 4) + P("M-2 74Q50 62 102 70V90Q50 82 -2 94Z", "#f6e2b3", 2.2) + tuft(8, 100) + tuft(60, 100) + tuft(94, 66) + bloom(30, 64),
   sea: () => BOOKS.sea.bg,
+  seaPalace: () => BOOKS.sea.bg + P("M58 86V50Q58 40 66 40H90Q98 40 98 50V86Z", "#ffc8dd", 2.2) + P("M62 40Q78 18 94 40Z", "#ff8fab", 2.2) + R(72, 62, 12, 24, "#ff9f1c", 6, 2) + C(66, 50, 3, "#bde0fe", 1.6) + C(90, 50, 3, "#bde0fe", 1.6),
   pond: () => BOOKS.pond.bg,
-  shore: () => sky() + P("M-2 54H50Q60 62 58 102H-2Z", "#8ecae6", 2.4) + S("M8 64q4 -3 8 0M24 76q4 -3 8 0M10 88q4 -3 8 0", 1.4) + P("M50 54Q62 50 102 56V102H58Q60 62 50 54Z", "#b7e4c7", 2.4),
-  yard: () => sky("#e8f6ff") + R(-2, 60, 104, 42, "#f6e2b3", 0, 2.4) + R(-2, 48, 104, 14, "#d9a066", 0, 2.2) + S("M8 48v14M24 48v14M40 48v14M56 48v14M72 48v14M88 48v14", 1.2),
-  korea: () => sky("#fff4e0") + P("M-2 62L18 36L34 52L56 24L80 48L102 34V70H-2Z", "#b8c9a3", 2.2) + hill(72, "#d8f3dc", 3) + C(84, 14, 7, "#ff8f6b", 2)
+  lake: () => sky("#e3f6ff") + P("M-2 50L20 30L36 44L60 22L84 40L102 30V60H-2Z", "#b8c9a3", 2.2) + R(-2, 52, 104, 50, "#b7e4c7", 0, 2.4) +
+    E(62, 66, 40, 15, "#8ecae6", 2.4) + S("M40 64q4 -3 8 0M66 70q4 -3 8 0M76 60q4 -3 8 0", 1.4) + E(36, 70, 6, 2.4, "#74c69d", 1.4) +
+    T("M96 72V52", "#a0703f", 1.6) + E(96, 50, 2, 5, "#a0703f", 1.4) + tuft(6, 98) + tuft(52, 98) + tuft(94, 96) + bloom(30, 94),
+  shore: () => sky() + P("M-2 54H50Q60 62 58 102H-2Z", "#8ecae6", 2.4) + S("M8 64q4 -3 8 0M24 76q4 -3 8 0M10 88q4 -3 8 0", 1.4) + P("M50 54Q62 50 102 56V102H58Q60 62 50 54Z", "#b7e4c7", 2.4) + tuft(90, 96),
+  yard: () => sky("#e8f6ff") + R(-2, 62, 104, 40, "#f6e2b3", 0, 2.4) + R(-2, 50, 104, 14, "#d9a066", 0, 2.2) + S("M8 50v14M24 50v14M40 50v14M56 50v14M72 50v14M88 50v14", 1.2),
+  korea: (c = "#fff4e0") => sky(c) + P("M-2 62L18 36L34 52L56 24L80 48L102 34V70H-2Z", "#b8c9a3", 2.2) + hill(72, "#d8f3dc", 3) + tuft(8, 98) + tuft(94, 96),
+  koreaNight: () => nightSky("#2b2f5e") + P("M-2 62L18 36L34 52L56 24L80 48L102 34V72H-2Z", "#3a4a6b", 2.2) + hill(74, "#4f6d5a", 3) + moonC(84, 14, 7),
+  hanok: (night = false) => sky(night ? "#4a4470" : "#fff3d6") + R(-2, 78, 104, 24, "#e9c46a", 0, 2.4) + S("M-2 88h104", 1.2) + R(6, 10, 40, 58, "#a0673a", 2, 2.4) + R(10, 14, 32, 50, night ? "#e8e2c8" : "#fffaf0", 1, 2) +
+    S("M10 30h32M10 47h32M26 14v50M18 14v50M34 14v50", 1.2) + R(58, 26, 36, 4, "#a0673a", 1, 2) + R(64, 14, 10, 12, "#ffd6a5", 2, 1.6) + R(78, 16, 10, 10, "#c8e6c9", 2, 1.6),
+  bukeok: () => sky("#f3e1c7") + R(-2, 78, 104, 24, "#c9a27a", 0, 2.4) + P("M8 78V54H52V78Z", "#b07a45", 2.4) + P("M22 78V66Q30 58 38 66V78Z", "#3d3355", 2) + P("M26 78Q24 70 30 66Q32 72 34 78Z", "#ff7b3a", 1.4) +
+    E(30, 52, 18, 6, "#3d3355", 2.2) + P("M14 50Q30 34 46 50Z", "#4a4e69", 2.2) + R(64, 40, 28, 38, "#d9a066", 2, 2.2) + S("M64 52h28M64 64h28", 1.2),
+  field: () => sky() + hill(54, "#cfe1b9", 3) + R(-2, 60, 104, 42, "#c9a27a", 0, 2.4) + S("M-2 70Q50 64 102 70M-2 82Q50 76 102 82M-2 94Q50 88 102 94", 1.4) +
+    [[12, 74], [40, 66], [70, 78], [86, 92], [24, 90], [58, 96]].map(([x, y]) => E(x, y, 4, 2.6, "#adb5bd", 1.6)).join(""),
+  stream: () => sky() + hill(60, "#c7e9b0", 3) + P("M-2 74Q30 64 60 74T102 70V86Q70 80 40 90T-2 88Z", "#8ecae6", 2.2) + S("M14 78q4 -3 8 0M54 80q4 -3 8 0M80 76q4 -3 8 0", 1.4) + tuft(8, 98) + tuft(70, 98),
+  heaven: () => sky("#bde0fe") + E(20, 92, 30, 12, "#ffffff", 2.4) + E(70, 96, 36, 12, "#ffffff", 2.4) + E(10, 20, 10, 5, "#fff", 2) + E(86, 30, 12, 5, "#fff", 2),
+  sorghum: () => sky("#ffe8cc") + sunC(14, 14, 7) + hill(60, "#d8f3dc", 3) + R(-2, 66, 104, 36, "#e9c46a", 0, 2.4)
 };
-const sp = (k: string, x: number, y: number, s: number, flip = false, v = 0): Spot => ({ k, x, y, s, flip, v });
+/** 장면 꾸밈: 눈물 · 반짝 · 바람 · 쿨쿨 · 음표 · 하트 · 땀 · 놀람 */
+const FX = {
+  tears: (x: number, y: number) => P(`M${x} ${y}q-2 4 0 5q2 -1 0 -5z`, "#8ecae6", 1.2) + P(`M${x + 9} ${y + 2}q-2 4 0 5q2 -1 0 -5z`, "#8ecae6", 1.2),
+  spark: (x: number, y: number, r = 4) => P(star5(x, y, r, r * 0.42), "#ffe066", 1.4),
+  sparks: (pts: number[][]) => pts.map(([x, y, r]) => FX.spark(x, y, r || 3.4)).join(""),
+  wind: (x: number, y: number, dir = 1) => `<g fill="none" stroke="#8ecae6" stroke-width="2.6" stroke-linecap="round"><path d="M${x} ${y}h${16 * dir}q${6 * dir} 0 ${6 * dir} -5"/><path d="M${x - 2 * dir} ${y + 7}h${22 * dir}"/><path d="M${x} ${y + 14}h${14 * dir}q${6 * dir} 0 ${6 * dir} 5"/></g>`,
+  zzz: (x: number, y: number) => `<g fill="none" stroke="#5a6bd6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M${x} ${y}h4l-4 4h4"/><path d="M${x + 6} ${y - 6}h5l-5 5h5"/><path d="M${x + 13} ${y - 13}h6l-6 6h6"/></g>`,
+  notes: (x: number, y: number) => `<g fill="#9b6bff" stroke="#3d3355" stroke-width="1.2"><ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.8"/><ellipse cx="${x + 10}" cy="${y - 6}" rx="2.4" ry="1.8"/></g><path d="M${x + 2.2} ${y}v-9M${x + 12.2} ${y - 6}v-9" stroke="#3d3355" stroke-width="1.4"/>`,
+  hearts: (pts: number[][]) => pts.map(([x, y, r = 3]) => P(`M${x} ${y + r}C${x - r * 2} ${y - r * 0.2} ${x - r * 0.8} ${y - r * 1.6} ${x} ${y - r * 0.4}C${x + r * 0.8} ${y - r * 1.6} ${x + r * 2} ${y - r * 0.2} ${x} ${y + r}Z`, "#ff5c8a", 1.2)).join(""),
+  sweat: (x: number, y: number) => P(`M${x} ${y}q-2 4 0 5q2 -1 0 -5z`, "#bde0fe", 1.2),
+  wow: (x: number, y: number) => `<g stroke="#e63946" stroke-width="2" stroke-linecap="round"><path d="M${x} ${y}v-6M${x - 5} ${y + 1}l-3 -4M${x + 5} ${y + 1}l3 -4"/></g>`,
+  q: (x: number, y: number) => `<text x="${x}" y="${y}" font-size="10" font-weight="700" fill="#9b6bff" stroke="#3d3355" stroke-width=".6" font-family="sans-serif">?</text>`,
+  speed: (x: number, y: number) => `<g stroke="#9aa5b8" stroke-width="2" stroke-linecap="round"><path d="M${x} ${y}h-10M${x - 2} ${y + 6}h-14M${x} ${y + 12}h-10"/></g>`,
+  glow: (x: number, y: number, r: number, c = "#fff3b0") => `<circle class="glow" cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".6"/>`,
+  bub: (x: number, y: number) => C(x, y, 2, "#fff", 1.2) + C(x + 3, y - 6, 1.4, "#fff", 1) + C(x - 1, y - 11, 2.4, "#fff", 1.2)
+};
 
-/** 이야기 → 장면 3장 */
-export const TALE_SCENES: Record<string, Book[]> = {
+type TSpot = Spot & { r?: number; sh?: boolean };
+/** 땅(g)에 서 있게: 발끝이 g에 닿아요(그림자도 함께) */
+const on = (k: string, x: number, g: number, s: number, o: { f?: boolean; v?: number; r?: number } = {}): TSpot =>
+  ({ k, x, y: g - (PEOPLE[k] ? 0.6 : 0.45) * s, s, flip: o.f, v: o.v, r: o.r, sh: true });
+/** 공중·벽에 놓기(그림자 없음) */
+const at = (k: string, x: number, y: number, s: number, o: { f?: boolean; v?: number; r?: number } = {}): TSpot => ({ k, x, y, s, flip: o.f, v: o.v, r: o.r });
+
+function spotSvg(i: TSpot) {
+  let g = anyAt(i);
+  if (i.r) g = `<g transform="rotate(${i.r} ${i.x} ${i.y})">${g}</g>`;
+  if (i.sh && !i.r) g = `<ellipse cx="${i.x}" cy="${(i.y + (PEOPLE[i.k] ? 0.6 : 0.45) * i.s - 0.6).toFixed(1)}" rx="${(i.s * 0.3).toFixed(1)}" ry="${Math.max(1.2, i.s * 0.045).toFixed(1)}" fill="#3d3355" opacity=".14"/>` + g;
+  return g;
+}
+
+/** 장면: n 이름 · bg 배경 · it 그림들 · fg 꾸밈 */
+interface Scene { n: string; bg: string; it: TSpot[]; fg?: string }
+const sc = (n: string, bg: string, it: TSpot[], fg = ""): Scene => ({ n, bg, it, fg });
+
+/** 이야기 → 쪽마다 장면 한 장 */
+export const TALE_SCENES: Record<string, Scene[]> = {
   cinderella: [
-    { n: "청소하는 신데렐라", bg: BG.room("#e9e4f2", "#c9a27a"), items: [sp("cinder", 34, 60, 34), sp("stepmom", 72, 56, 32, true), sp("mouse", 14, 88, 12)] },
-    { n: "요정 할머니의 마법", bg: BG.night(), items: [sp("fairygm", 26, 56, 32), sp("coach", 68, 62, 46), sp("star", 46, 20, 12), sp("cinderball", 46, 74, 24)] },
-    { n: "무도회", bg: BG.palace(), items: [sp("prince", 36, 58, 34), sp("cinderball", 64, 58, 34, true), sp("slipper", 50, 92, 14)] }
+    sc("청소하는 신데렐라", BG.kitchen(), [at("broom", 40, 72, 28), on("cinder", 26, 92, 32), on("stepmom", 66, 92, 32, { f: true }), on("sis1", 88, 94, 22, { f: true })], FX.sweat(18, 52)),
+    sc("생쥐 친구들", BG.kitchen(), [on("cinder", 52, 92, 34), on("mouse", 24, 96, 14), on("mouse", 80, 96, 13, { f: true, v: 1 }), at("broom", 76, 70, 24, { f: true })], FX.notes(64, 40) + FX.notes(30, 46)),
+    sc("성에서 온 초대장", BG.room("#fde2e4", "#e9c46a"), [on("stepmom", 30, 94, 32), on("sis1", 56, 94, 28), on("sis2", 80, 94, 28, { f: true }), at("letter", 30, 30, 22)], FX.sparks([[18, 20], [44, 22, 2.6]])),
+    sc("혼자 남은 신데렐라", BG.night(), [at("castle", 80, 52, 26), on("cinder", 36, 94, 36)], moonC(16, 16, 7) + FX.tears(32, 52)),
+    sc("요정 할머니", BG.night(), [on("fairygm", 64, 94, 36, { f: true }), on("cinder", 30, 94, 32)], FX.glow(64, 64, 26) + FX.sparks([[48, 30], [84, 34, 2.6], [70, 22, 2.4], [52, 50, 2]]) + moonC(16, 14, 6)),
+    sc("요정 할머니의 마법", BG.night(), [on("mouse", 12, 96, 12), on("coach", 50, 92, 46), on("cinderball", 84, 96, 28, { f: true })], FX.sparks([[40, 24], [70, 18, 2.6], [88, 50, 2.4], [14, 40, 2.4]])),
+    sc("열두 시 약속", BG.night(), [at("clock", 74, 30, 30), on("fairygm", 30, 94, 34), on("cinderball", 66, 96, 30, { f: true })], FX.spark(52, 20)),
+    sc("무도회", BG.palace(), [on("prince", 38, 94, 34), on("cinderball", 64, 94, 34, { f: true })], FX.hearts([[50, 24, 3.4], [40, 36, 2.4], [62, 38, 2.4]]) + FX.notes(22, 50) + FX.notes(76, 54)),
+    sc("땡땡땡! 열두 시", BG.stairs(), [at("clock", 20, 22, 26), on("cinderball", 76, 70, 30, { f: true }), on("slipper", 40, 92, 16)], FX.speed(92, 44) + FX.sparks([[34, 80, 2.4], [48, 82, 2]])),
+    sc("유리 구두의 주인", BG.room("#e7f0ff", "#d9a066"), [on("prince", 26, 94, 32), on("sis1", 58, 94, 28, { f: true }), on("sis2", 82, 94, 24, { f: true }), on("slipper", 44, 96, 14)], FX.q(56, 40) + FX.sweat(66, 58)),
+    sc("꼭 맞은 유리 구두", BG.room("#e7f0ff", "#d9a066"), [on("prince", 32, 94, 32), on("cinder", 66, 94, 32, { f: true }), on("slipper", 52, 97, 14)], FX.sparks([[50, 80, 4], [60, 72, 2.6], [42, 70, 2.4]]) + FX.hearts([[50, 40, 3]])),
+    sc("오래오래 행복하게", BG.palace(), [on("prince", 36, 94, 34), on("cinderball", 62, 94, 34, { f: true }), on("mouse", 14, 97, 12), on("mouse", 88, 97, 12, { f: true })], FX.hearts([[50, 22, 4], [24, 36, 2.6], [76, 34, 2.6]]) + FX.sparks([[36, 14, 2.4], [64, 12, 2.4]]))
   ],
   snowwhite: [
-    { n: "요술 거울", bg: BG.palace(), items: [sp("mirror", 30, 50, 40), sp("queen", 68, 56, 36, true)] },
-    { n: "일곱 난쟁이의 집", bg: BG.meadow(), items: [sp("tree", 12, 50, 30), sp("hstick", 80, 54, 36), sp("snow", 44, 60, 30), sp("dwarf", 22, 82, 18), sp("dwarf2", 62, 84, 18, true), sp("dwarf", 84, 86, 16)] },
-    { n: "다시 깨어난 공주", bg: BG.meadow("#c7f0c2"), items: [sp("snow", 40, 58, 32), sp("prince", 70, 58, 32, true), sp("dwarf", 14, 84, 16), sp("dwarf2", 88, 86, 16, true), sp("heart", 56, 22, 12), sp("flower", 26, 92, 12)] }
+    sc("눈처럼 하얀 공주", BG.palace(), [on("snow", 50, 94, 36), at("bird", 22, 40, 14, { v: 1 }), at("bird", 80, 44, 12, { f: true })], FX.sparks([[30, 22, 2.4], [70, 22, 2.4]]) + FX.hearts([[50, 30, 2.6]])),
+    sc("말하는 요술 거울", BG.palace("#efe6ff"), [at("mirror", 30, 50, 40), on("queen", 70, 94, 36, { f: true })], FX.sparks([[30, 16, 2.6], [46, 30, 2]])),
+    sc("화가 난 왕비", BG.palace("#efe6ff"), [on("queen", 34, 94, 36), on("hunter", 72, 94, 32, { f: true }), at("mirror", 12, 40, 18)], FX.wow(34, 30) + FX.sweat(80, 54)),
+    sc("착한 사냥꾼", BG.forest(true), [on("hunter", 26, 94, 32), on("snow", 70, 94, 30, { f: true })], FX.speed(92, 66)),
+    sc("숲속 오두막", BG.forest(), [on("hstick", 66, 86, 46), on("snow", 26, 94, 30)], FX.q(36, 36)),
+    sc("일곱 난쟁이", BG.room("#f6e2b3", "#c98b5a", false), [at("bed", 74, 52, 30), on("snow", 50, 92, 30), on("dwarf", 18, 96, 20), on("dwarf2", 32, 98, 18), on("dwarf", 72, 98, 18, { f: true, v: 1 }), on("dwarf2", 88, 96, 20, { f: true })], win(12, 12, 18, 18)),
+    sc("즐거운 오두막", BG.meadow("#c7f0c2"), [on("hstick", 82, 70, 30), on("snow", 46, 94, 32), on("dwarf", 18, 96, 20), on("dwarf2", 74, 96, 20, { f: true })], FX.notes(28, 44) + FX.notes(62, 40) + FX.hearts([[46, 30, 2.6]])),
+    sc("독사과", BG.night("#3a2a5a"), [on("hag", 38, 94, 34), at("apple", 66, 60, 22), at("mirror", 82, 36, 22)], FX.glow(66, 60, 14, "#d0f4c4") + FX.sparks([[60, 44, 2.4], [74, 48, 2]])),
+    sc("사과 한 입", BG.forest(), [on("hstick", 80, 76, 34), on("hag", 26, 94, 30), on("snow", 58, 94, 30, { f: true }), on("apple", 42, 96, 12)], FX.q(64, 36)),
+    sc("깊은 잠", BG.forest(), [at("snow", 50, 80, 30, { r: -90 }), on("dwarf", 18, 96, 20), on("dwarf2", 84, 96, 20, { f: true }), on("flower", 34, 97, 10), on("flower", 66, 97, 10, { v: 1 })], FX.tears(14, 70) + FX.tears(80, 70) + FX.zzz(60, 60)),
+    sc("지나가던 왕자님", BG.forest(), [on("prince", 32, 94, 34), on("snow", 66, 94, 30, { f: true }), at("apple", 84, 40, 10, { r: 30 })], FX.speed(90, 40) + FX.sparks([[70, 30, 2.4]])),
+    sc("다시 깨어난 공주", BG.palace(), [on("snow", 42, 92, 32), on("prince", 66, 92, 32, { f: true }), on("dwarf", 14, 97, 18), on("dwarf2", 88, 97, 18, { f: true })], FX.hearts([[54, 24, 3.4], [30, 34, 2.4], [80, 32, 2.4]]))
   ],
   aladdin: [
-    { n: "보물 동굴", bg: BG.cave(), items: [sp("aladdin", 36, 64, 30), sp("lamp", 68, 82, 22), sp("magician", 84, 36, 22, true)] },
-    { n: "램프의 요정", bg: BG.desert(), items: [sp("aladdin", 28, 66, 30), sp("lamp", 50, 86, 18), sp("genie", 66, 42, 44)] },
-    { n: "궁전", bg: BG.palace(), items: [sp("aladdin", 36, 58, 32), sp("princessA", 64, 58, 32, true), sp("lamp", 50, 90, 14)] }
+    sc("가난한 알라딘", BG.town(), [on("aladdin", 36, 94, 32), on("aladmom", 66, 94, 32, { f: true })], ""),
+    sc("낯선 마법사", BG.town(), [on("aladdin", 30, 94, 30), on("magician", 68, 94, 34, { f: true })], FX.q(36, 40)),
+    sc("보물 동굴", BG.cave(), [on("coins", 22, 96, 26), on("jewels", 82, 96, 20), on("aladdin", 50, 92, 30), on("lamp", 72, 96, 16)], FX.sparks([[16, 70, 2.6], [88, 74, 2.4], [74, 82, 2.4]])),
+    sc("닫혀 버린 동굴", BG.cave(), [on("aladdin", 50, 94, 30), at("magician", 84, 22, 22, { f: true }), at("rock", 50, 16, 30)], FX.wow(50, 50) + FX.sweat(40, 60)),
+    sc("램프의 요정", BG.cave(), [on("aladdin", 26, 94, 28), on("lamp", 46, 96, 14), at("genie", 66, 44, 46)], FX.glow(66, 46, 30, "#e7dcff") + FX.sparks([[44, 70, 2.6], [88, 20, 2.4], [50, 24, 2]])),
+    sc("집으로!", BG.town(), [on("aladdin", 40, 94, 30), on("aladmom", 66, 94, 30, { f: true }), at("genie", 84, 28, 26, { f: true })], FX.hearts([[54, 36, 2.6]]) + FX.sparks([[20, 30, 2.4]])),
+    sc("시장의 공주님", BG.town(), [on("aladdin", 30, 94, 30), on("princessA", 68, 94, 32, { f: true }), on("basket", 50, 96, 12)], FX.hearts([[50, 40, 2.8], [42, 50, 2]])),
+    sc("멋진 궁전", BG.desert(), [on("palace2", 52, 74, 56), on("aladdin", 22, 96, 24), on("princessA", 82, 96, 24, { f: true }), at("genie", 14, 26, 18)], FX.sparks([[50, 10, 3], [80, 30, 2.4]]) + FX.hearts([[52, 84, 2.6]])),
+    sc("헌 램프 삽니다", BG.town(), [on("magician", 38, 94, 34), on("lamp", 66, 96, 14), on("lamp", 80, 96, 12, { f: true }), on("lamp", 58, 80, 10)], FX.notes(16, 50)),
+    sc("사라진 궁전", BG.desert(), [on("magician", 28, 94, 32), at("genie", 64, 50, 34, { f: true }), at("palace2", 78, 20, 26)], FX.wind(40, 22, 1) + FX.wow(28, 34)),
+    sc("램프를 되찾아요", BG.palace("#e9e4f2"), [at("magician", 66, 84, 28, { r: 90 }), on("aladdin", 22, 94, 28), on("princessA", 44, 94, 28), at("lamp", 34, 52, 14)], FX.zzz(70, 62) + FX.sparks([[34, 40, 2.6]])),
+    sc("오래오래 행복하게", BG.palace(), [on("aladdin", 34, 94, 32), on("princessA", 60, 94, 32, { f: true }), at("genie", 84, 40, 26, { f: true })], FX.hearts([[48, 24, 3.4]]) + FX.sparks([[20, 26, 3], [70, 16, 2.4], [30, 14, 2]]))
   ],
   pigs: [
-    { n: "집 짓기", bg: BG.meadow(), items: [sp("hstraw", 22, 56, 30), sp("hstick", 50, 52, 30), sp("pig", 24, 84, 18), sp("pig", 50, 84, 18, false, 1), sp("pig", 76, 84, 18)] },
-    { n: "후우!", bg: BG.meadow("#c7e9b0"), items: [sp("wolf", 26, 66, 36), sp("hbrick", 74, 52, 40), sp("cloud", 50, 40, 18), sp("hstraw", 52, 22, 16)] },
-    { n: "튼튼한 벽돌집", bg: BG.meadow(), items: [sp("hbrick", 50, 50, 50), sp("pig", 24, 84, 18), sp("pig", 50, 86, 18, false, 1), sp("pig", 76, 84, 18), sp("wolf", 90, 30, 16, true)] }
+    sc("엄마 돼지의 말", BG.meadow(), [on("house", 76, 70, 34), on("pig", 40, 92, 34), on("pig", 16, 96, 16, { v: 1 }), on("pig", 62, 96, 16), on("pig", 86, 97, 14, { f: true })], FX.hearts([[40, 40, 2.6]])),
+    sc("지푸라기 집", BG.meadow(), [on("hstraw", 34, 84, 40), on("pig", 72, 94, 24, { f: true }), on("ball", 88, 96, 10)], FX.notes(70, 50)),
+    sc("나뭇가지 집", BG.meadow("#c7e9b0"), [on("hstick", 36, 84, 40), on("pig", 72, 94, 24, { f: true, v: 1 }), on("hstraw", 90, 66, 14)], FX.notes(70, 50)),
+    sc("튼튼한 벽돌집", BG.meadow(), [on("hbrick", 40, 84, 44), on("pig", 78, 94, 24, { f: true })], R(64, 88, 8, 5, "#e76f51", 1, 1.4) + R(66, 83, 8, 5, "#e76f51", 1, 1.4) + FX.sweat(70, 56)),
+    sc("후우! 지푸라기 집", BG.meadow(), [on("wolf", 24, 94, 36), at("hstraw", 72, 46, 30, { r: 30 }), on("pig", 86, 96, 18, { f: true })], FX.wind(44, 56, 1) + `<path d="M58 70l6 -4M66 78l8 -2M60 84l6 2" stroke="#e9b949" stroke-width="2.4" stroke-linecap="round"/>`),
+    sc("와르르 나무 집", BG.meadow("#c7e9b0"), [on("wolf", 22, 94, 34), at("hstick", 68, 70, 34, { r: 18 }), on("pig", 84, 97, 16, { f: true }), on("pig", 94, 97, 14, { f: true, v: 1 })], FX.wind(40, 54, 1) + FX.sweat(88, 82)),
+    sc("끄떡없는 벽돌집", BG.meadow(), [on("wolf", 22, 94, 34), on("hbrick", 68, 84, 46)], FX.wind(40, 50, 1) + FX.sweat(14, 58) + `<circle cx="58" cy="65" r="3" fill="#ffc2d1" stroke="#3d3355" stroke-width="1"/><circle cx="77" cy="65" r="3" fill="#ffc2d1" stroke="#3d3355" stroke-width="1"/>`),
+    sc("펄펄 끓는 물", BG.kitchen(), [on("pot", 26, 82, 24), on("pig", 60, 96, 22), on("pig", 78, 97, 18, { v: 1 }), on("pig", 92, 97, 14), at("wolf", 24, 12, 18, { r: 180 })], FX.wow(60, 78)),
+    sc("앗, 뜨거!", BG.meadow(), [on("hbrick", 30, 84, 40), at("wolf", 78, 66, 30, { f: true }), on("pig", 20, 97, 14)], FX.speed(62, 62) + FX.sweat(70, 48) + FX.sweat(88, 50) + `<path d="M66 82l-4 3M70 86l-2 4" stroke="#ff7b3a" stroke-width="2" stroke-linecap="round"/>`),
+    sc("사이좋은 삼형제", BG.meadow(), [on("hbrick", 50, 76, 44), on("pig", 22, 96, 22), on("pig", 50, 98, 22, { v: 1 }), on("pig", 78, 96, 22, { f: true })], sunC(14, 14, 7) + FX.hearts([[36, 80, 2.4], [64, 80, 2.4]]))
   ],
   redhood: [
-    { n: "할머니 댁에 가는 길", bg: BG.village(), items: [sp("redhood", 40, 62, 32), sp("bread", 64, 80, 14), sp("milk", 76, 82, 12), sp("tree", 86, 44, 24)] },
-    { n: "숲속의 늑대", bg: BG.meadow(), items: [sp("tree", 12, 46, 30), sp("tree", 88, 42, 28), sp("redhood", 36, 62, 30), sp("wolf", 70, 70, 30, true), sp("flower", 20, 90, 12), sp("flower", 52, 92, 12)] },
-    { n: "사냥꾼", bg: BG.room("#fff3c4", "#d9a066"), items: [sp("grandma", 24, 58, 28), sp("redhood", 48, 62, 28), sp("hunter", 76, 58, 30, true), sp("wolf", 90, 88, 14, true)] }
+    sc("빨간 모자", BG.village(), [on("redhood", 44, 94, 36), on("tree", 84, 70, 30)], bloom(20, 90) + bloom(28, 94, "#c8a2ff") + FX.hearts([[60, 36, 2.4]])),
+    sc("할머니 심부름", BG.room("#fff3e0", "#e9c46a"), [on("redmom", 30, 94, 34), on("redhood", 66, 94, 30, { f: true }), on("basket", 48, 96, 16)], ""),
+    sc("숲길에서 만난 늑대", BG.forest(), [on("redhood", 30, 94, 30), on("wolf", 70, 94, 32, { f: true }), on("basket", 46, 96, 12)], FX.q(80, 44)),
+    sc("예쁜 꽃 좀 봐", BG.meadow("#c7f0c2"), [on("redhood", 28, 94, 30), on("flower", 50, 96, 14), on("tulip", 62, 96, 12), at("wolf", 84, 60, 20, { f: true })], FX.speed(98, 58) + bloom(40, 98) + bloom(72, 98, "#ffd23f")),
+    sc("할머니로 변장한 늑대", BG.room("#fff3c4", "#d9a066"), [on("bed", 46, 96, 64), at("wolf", 30, 64, 26), at("nightcap", 28, 51, 16)], FX.q(64, 40)),
+    sc("귀가 왜 이렇게 커요?", BG.room("#fff3c4", "#d9a066"), [on("bed", 44, 96, 56), at("wolf", 30, 62, 24), at("nightcap", 28, 50, 14), on("redhood", 82, 94, 28, { f: true })], FX.q(70, 50) + FX.q(76, 44)),
+    sc("너를 잡아먹으려고!", BG.room("#ffe5d9", "#d9a066"), [on("bed", 30, 96, 44), at("wolf", 56, 64, 34), on("redhood", 86, 94, 26, { f: true })], FX.wow(86, 52) + FX.sweat(80, 66)),
+    sc("드르렁 쿨쿨", BG.room("#fff3c4", "#d9a066"), [on("bed", 36, 96, 52), at("wolf", 34, 72, 28, { r: -80 }), on("hunter", 80, 94, 32, { f: true })], FX.zzz(48, 52)),
+    sc("모두 무사해요", BG.room("#fff3c4", "#d9a066"), [on("grandma", 22, 94, 28), on("redhood", 46, 94, 28), on("hunter", 76, 94, 32, { f: true })], FX.hearts([[34, 50, 2.4]]) + FX.sparks([[60, 30, 2.4]])),
+    sc("약속할게요", BG.village(), [on("redmom", 22, 94, 28), on("redhood", 46, 94, 28), on("grandma", 70, 94, 26, { f: true }), at("wolf", 92, 46, 12, { f: true })], FX.hearts([[34, 50, 2.4], [58, 50, 2.4]]) + FX.speed(98, 44))
   ],
   jack: [
-    { n: "소와 요술 콩", bg: BG.village(), items: [sp("jack", 30, 62, 30), sp("cow", 70, 70, 34, true), sp("beans", 48, 88, 14)] },
-    { n: "하늘까지 자란 콩나무", bg: BG.meadow(), items: [sp("choga", 20, 62, 26), sp("beanstalk", 60, 50, 100), sp("jack", 78, 76, 20)] },
-    { n: "거인의 성", bg: BG.clouds(), items: [sp("castle", 70, 46, 46), sp("giant", 28, 52, 44), sp("hen", 66, 82, 16), sp("goldegg", 82, 88, 10), sp("jack", 50, 80, 20, true)] }
+    sc("잭과 늙은 소", BG.village(), [on("jackmom", 24, 94, 30), on("jack", 48, 94, 28), on("cow", 78, 94, 30, { f: true, v: 1 })], ""),
+    sc("시장 가는 길", BG.road(), [on("jack", 22, 90, 26), on("cow", 46, 88, 26, { v: 1 }), on("oldman", 78, 92, 30, { f: true })], FX.q(86, 42)),
+    sc("요술 콩 다섯 알", BG.road(), [on("jack", 28, 92, 30), on("oldman", 74, 92, 30, { f: true }), at("beans", 51, 54, 16)], FX.sparks([[44, 44, 2.4], [60, 42, 2]])),
+    sc("창밖으로 휙!", BG.room("#fde2e4", "#e9c46a"), [on("jackmom", 46, 94, 34), on("jack", 20, 94, 24), at("beans", 78, 30, 12)], FX.wow(46, 40) + FX.speed(70, 34)),
+    sc("하늘까지 자란 콩나무", BG.village(), [on("house", 22, 82, 28), at("beanstalk", 62, 50, 100), on("jack", 84, 94, 22, { f: true })], FX.wow(84, 66)),
+    sc("구름 위의 성", BG.clouds(), [at("beanstalk", 18, 70, 70), on("castle", 70, 92, 44), at("jack", 24, 50, 16)], FX.sparks([[50, 30, 2.4]])),
+    sc("킁킁, 사람 냄새!", BG.hall(), [on("giant", 34, 96, 58), at("basket", 78, 90, 14), on("jack", 88, 96, 14, { f: true })], FX.q(56, 26) + FX.sweat(92, 76)),
+    sc("황금 알을 낳는 암탉", BG.hall(), [on("giant", 30, 96, 56), on("hen", 66, 96, 20), on("goldegg", 82, 97, 10)], FX.sparks([[82, 82, 3], [74, 74, 2]])),
+    sc("살금살금 도망!", BG.clouds(), [on("giant", 22, 96, 50), on("jack", 72, 94, 24, { f: true }), at("hen", 82, 70, 12, { f: true })], FX.speed(96, 70) + FX.wow(22, 36)),
+    sc("콩나무를 베어요", BG.village(), [at("beanstalk", 58, 50, 100), on("jack", 34, 94, 28), at("axeiron", 46, 74, 16), on("jackmom", 84, 94, 26, { f: true })], FX.wow(66, 80)),
+    sc("황금 알 부자", BG.village(), [at("beanstalk", 70, 90, 60, { r: 80 }), on("jack", 26, 92, 28), on("jackmom", 50, 92, 28, { f: true }), on("hen", 76, 72, 16), on("goldegg", 86, 72, 8)], FX.hearts([[38, 50, 2.6]]) + sunC(14, 14, 7))
   ],
   race: [
-    { n: "달리기 시합", bg: BG.road(), items: [sp("bunny", 30, 70, 26), sp("turtle", 64, 76, 22), sp("flag", 88, 44, 18)] },
-    { n: "토끼의 낮잠", bg: BG.road(), items: [sp("tree", 26, 52, 36), sp("bunny", 30, 76, 20), sp("turtle", 74, 80, 18), sp("cloud", 66, 16, 16)] },
-    { n: "결승선", bg: BG.meadow("#c7f0c2"), items: [sp("flag", 64, 42, 30), sp("turtle", 62, 70, 24), sp("star", 84, 20, 12), sp("bunny", 18, 86, 16)] }
+    sc("깡충깡충 토끼", BG.meadow(), [on("bunny", 30, 90, 26), on("turtle", 72, 94, 22, { f: true })], FX.speed(16, 70)),
+    sc("달리기 시합 할래?", BG.road(), [on("bunny", 30, 90, 26), on("turtle", 66, 92, 24, { f: true })], FX.q(44, 50)),
+    sc("준비, 출발!", BG.road(), [on("bear", 50, 70, 22), on("fox", 76, 70, 18, { f: true }), on("bunny", 24, 92, 20), on("turtle", 46, 94, 18), at("flag", 90, 34, 18)], FX.notes(64, 44)),
+    sc("저만치 앞서간 토끼", BG.road(), [on("bunny", 78, 82, 22), on("turtle", 18, 94, 18)], FX.speed(66, 66) + FX.sweat(28, 78)),
+    sc("나무 그늘 낮잠", BG.road(), [on("tree", 36, 78, 38), at("bunny", 36, 86, 20, { r: -80 }), on("turtle", 86, 94, 14, { f: true })], FX.zzz(46, 72)),
+    sc("한 걸음, 또 한 걸음", BG.road(), [on("tree", 22, 78, 34), at("bunny", 22, 86, 18, { r: -80 }), on("turtle", 64, 90, 22)], FX.zzz(30, 72) + FX.sweat(72, 74)),
+    sc("깜짝 놀란 토끼", BG.meadow("#c7f0c2"), [on("bunny", 22, 94, 24), on("turtle", 64, 92, 20), at("flag", 84, 60, 26)], FX.wow(22, 64) + FX.q(32, 60)),
+    sc("거북이가 이겼다!", BG.meadow("#c7f0c2"), [at("flag", 60, 56, 30), on("turtle", 56, 92, 24), on("bunny", 18, 96, 18), on("bear", 86, 94, 20, { f: true })], FX.sparks([[40, 30, 3], [80, 26, 2.6], [70, 46, 2.4]]) + FX.speed(8, 84)),
+    sc("놀려서 미안해", BG.meadow(), [on("bunny", 36, 94, 26), on("turtle", 66, 94, 24, { f: true })], FX.hearts([[50, 50, 3], [44, 40, 2]]))
   ],
   sunmoon: [
-    { n: "고갯길의 호랑이", bg: BG.night(), items: [sp("hmom", 30, 62, 30), sp("tiger", 70, 70, 34, true), sp("ricecake", 30, 90, 12)] },
-    { n: "오누이의 집", bg: BG.korea(), items: [sp("choga", 34, 56, 46), sp("brother", 70, 70, 24), sp("sister", 86, 74, 20), sp("tree", 90, 34, 22)] },
-    { n: "해님과 달님", bg: sky("#bde0fe"), items: [sp("rope", 50, 50, 100), sp("sun", 20, 22, 26), sp("moon", 80, 22, 22), sp("brother", 34, 74, 22), sp("sister", 66, 74, 20, true)] }
+    sc("엄마와 오누이", BG.korea(), [on("choga", 74, 80, 40), on("hmom", 30, 94, 32), on("brother", 52, 96, 22), on("sister", 66, 97, 18, { f: true })], sunC(14, 14, 7)),
+    sc("떡 하나 주면", BG.koreaNight(), [on("hmom", 26, 94, 30), on("tiger", 70, 94, 36, { f: true }), on("basket", 42, 96, 12)], FX.sweat(20, 54)),
+    sc("고개를 넘을 때마다", BG.koreaNight(), [on("tiger", 52, 94, 40), on("basket", 20, 96, 14), at("ricecake", 76, 50, 12)], FX.wow(50, 40)),
+    sc("엄마 왔다, 문 열어라", BG.koreaNight(), [on("choga", 36, 84, 50), on("tiger", 78, 94, 30, { f: true })], `<path d="M70 77Q78 66 86 77Z" fill="#fff" stroke="#3d3355" stroke-width="1.4"/>` + FX.notes(56, 50)),
+    sc("털이 숭숭 난 손", BG.hanok(true), [at("tigerdoor", 26, 44, 66), on("brother", 66, 94, 24, { f: true }), on("sister", 84, 96, 20, { f: true })], FX.wow(74, 58) + FX.sweat(64, 66)),
+    sc("몰래 빠져나온 오누이", BG.koreaNight(), [on("well", 24, 94, 22), on("tree", 64, 86, 56), on("brother", 30, 92, 18), on("sister", 42, 94, 15)], FX.sweat(22, 72)),
+    sc("나무 위의 오누이", BG.koreaNight(), [on("tree", 50, 88, 80), at("brother", 40, 30, 16), at("sister", 58, 30, 14, { f: true }), on("tiger", 80, 96, 24, { f: true })], FX.sweat(74, 74)),
+    sc("튼튼한 동아줄", BG.koreaNight(), [at("rope", 30, 10, 40), on("tree", 50, 88, 80), at("brother", 38, 30, 14), at("sister", 56, 30, 12, { f: true }), at("tiger", 70, 66, 22, { f: true }), at("axeiron", 84, 56, 12)], FX.sparks([[24, 8, 3], [42, 12, 2.4]])),
+    sc("하늘로 올라가요", BG.heaven(), [at("rope", 30, 40, 100), at("brother", 30, 38, 16), at("sister", 30, 62, 14), at("rope2", 72, 46, 70), at("tiger", 72, 76, 22)], FX.sparks([[18, 20, 3], [44, 14, 2.4]])),
+    sc("수수밭에 쿵!", BG.sorghum(), [on("sorghum", 22, 100, 34), on("sorghum", 78, 100, 34), at("tiger", 50, 72, 30, { r: 160 }), at("rope2", 50, 20, 30)], FX.wow(50, 50)),
+    sc("해님과 달님", BG.heaven(), [at("sun", 26, 32, 34), at("moon", 74, 32, 30), on("sister", 30, 88, 22), on("brother", 70, 88, 24, { f: true })], FX.sparks([[50, 14, 3], [86, 60, 2.4], [12, 60, 2.4]]))
   ],
   heungbu: [
-    { n: "흥부와 제비", bg: BG.korea(), items: [sp("heungbu", 34, 62, 32), sp("swallow", 64, 70, 22), sp("nolbu", 84, 40, 20, true)] },
-    { n: "주렁주렁 박", bg: BG.korea(), items: [sp("choga", 50, 58, 60), sp("gourd", 34, 30, 16), sp("gourd", 62, 28, 14), sp("swallow", 84, 16, 14)] },
-    { n: "박 타기", bg: BG.yard(), items: [sp("heungbu", 22, 62, 26), sp("gourdgold", 54, 74, 30), sp("nolbu", 80, 60, 26, true), sp("goblin", 86, 26, 16)] }
+    sc("착한 흥부, 욕심쟁이 놀부", BG.korea(), [on("giwa", 76, 80, 40), on("nolbu", 60, 96, 30, { f: true }), on("heungbu", 22, 94, 30), on("coins", 84, 96, 14)], FX.sweat(16, 54)),
+    sc("작은 초가집", BG.korea(), [on("choga", 72, 80, 42), on("heungbu", 22, 94, 30), on("hwife", 42, 94, 28), on("sister", 58, 97, 16), on("brother", 88, 97, 16, { f: true })], FX.hearts([[32, 48, 2.4]])),
+    sc("다리 다친 아기 제비", BG.korea(), [on("heungbu", 30, 94, 34), at("swallow", 64, 70, 22)], `<rect x="59" y="76" width="7" height="3.4" rx="1" fill="#fff" stroke="#3d3355" stroke-width="1"/>` + FX.hearts([[54, 50, 2.6]])),
+    sc("주렁주렁 박", BG.korea(), [on("choga", 50, 84, 60), at("gourd", 30, 30, 16), at("gourd", 56, 26, 18), at("gourd", 74, 32, 14), at("swallow", 86, 14, 14, { f: true }), on("heungbu", 14, 97, 20)], FX.sparks([[42, 18, 2.4]])),
+    sc("슬근슬근 톱질하세", BG.yard(), [on("heungbu", 18, 94, 28), on("hwife", 82, 94, 28, { f: true }), on("gourdgold", 50, 94, 34)], FX.sparks([[36, 54, 3], [64, 52, 3], [50, 44, 2.6]]) + `<path d="M28 70L72 70" stroke="#9aa5b8" stroke-width="2.6" stroke-dasharray="3 2"/>`),
+    sc("나누는 흥부", BG.yard(), [on("heungbu", 26, 94, 30), on("sack", 46, 94, 18), on("villager", 70, 94, 28, { f: true }), on("rice", 88, 96, 12)], FX.hearts([[48, 50, 2.6], [58, 44, 2]])),
+    sc("심술궂은 놀부", BG.yard(), [on("nolbu", 32, 94, 32), at("swallow", 68, 72, 20, { f: true })], `<rect x="62" y="82" width="8" height="4" rx="1" fill="#fff" stroke="#3d3355" stroke-width="1"/>` + FX.tears(66, 62)),
+    sc("놀부네 박", BG.korea(), [on("giwa", 52, 84, 62), at("gourd", 32, 30, 16), at("gourd", 58, 26, 18), at("gourd", 76, 32, 14), on("nolbu", 12, 97, 20)], FX.notes(18, 60)),
+    sc("도깨비가 우르르!", BG.yard(), [on("nolbu", 20, 94, 28), at("goblin", 60, 60, 30), at("goblin", 84, 70, 22, { f: true }), on("gourd", 72, 96, 16)], FX.wow(20, 48) + FX.sweat(30, 58)),
+    sc("따뜻하게 맞아 준 흥부", BG.korea(), [on("nolbu", 28, 94, 30), on("heungbu", 64, 94, 32, { f: true }), on("choga", 88, 80, 26)], FX.tears(24, 62) + FX.hearts([[46, 46, 2.6]])),
+    sc("사이좋은 형제", BG.korea(), [on("nolbu", 24, 94, 28), on("heungbu", 48, 94, 28), on("hwife", 72, 94, 26, { f: true }), on("sister", 90, 97, 14, { f: true })], FX.hearts([[36, 46, 2.6], [60, 44, 2.6]]) + sunC(86, 14, 7))
   ],
   axe: [
-    { n: "퐁당!", bg: BG.pond(), items: [sp("tree", 82, 34, 34), sp("woodcutter", 22, 62, 30), sp("axeiron", 50, 66, 14)] },
-    { n: "산신령님", bg: BG.pond(), items: [sp("spirit", 52, 46, 32), sp("axegold", 28, 34, 18), sp("axesilver", 76, 34, 18), sp("woodcutter", 16, 76, 22)] },
-    { n: "정직한 나무꾼", bg: BG.korea(), items: [sp("woodcutter", 30, 62, 30), sp("axegold", 58, 80, 14), sp("axesilver", 70, 82, 14), sp("axeiron", 82, 80, 14), sp("greedy", 84, 40, 18, true)] }
+    sc("정직한 나무꾼", BG.korea(), [on("tree", 70, 82, 44), on("woodcutter", 32, 94, 34), at("axeiron", 50, 66, 14)], ""),
+    sc("퐁당!", BG.lake(), [on("tree", 14, 64, 30), on("woodcutter", 26, 96, 30), at("axeiron", 58, 54, 14, { r: 40 })], `<path d="M50 70q6 -8 12 0q6 -8 12 0" stroke="#fff" stroke-width="2.6" fill="none"/>` + FX.wow(26, 52)),
+    sc("엉엉 우는 나무꾼", BG.lake(), [on("woodcutter", 24, 96, 34)], FX.tears(20, 58) + `<circle cx="62" cy="66" r="4" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="62" cy="66" r="8" fill="none" stroke="#fff" stroke-width="1.2"/>`),
+    sc("이 금도끼가 네 도끼냐?", BG.lake(), [at("spirit", 62, 46, 32), at("axegold", 86, 26, 20), on("woodcutter", 18, 97, 28)], FX.glow(62, 48, 24) + FX.sparks([[90, 12, 2.6]])),
+    sc("이 은도끼가 네 도끼냐?", BG.lake(), [at("spirit", 62, 46, 32), at("axesilver", 86, 26, 20), on("woodcutter", 18, 97, 28)], FX.glow(62, 48, 24) + FX.sparks([[90, 12, 2.6]])),
+    sc("네, 제 도끼예요!", BG.lake(), [at("spirit", 62, 46, 32), at("axeiron", 86, 26, 20), on("woodcutter", 18, 97, 28)], FX.glow(62, 48, 24) + FX.hearts([[28, 50, 2.6]])),
+    sc("정직한 상", BG.korea(), [on("woodcutter", 30, 94, 34), on("axegold", 56, 96, 18), on("axesilver", 72, 96, 18), on("axeiron", 88, 96, 16)], FX.sparks([[56, 70, 3], [72, 72, 2.6], [42, 30, 2.4]])),
+    sc("욕심쟁이 이웃", BG.lake(), [at("spirit", 62, 46, 30), at("axegold", 86, 26, 18), on("greedy", 20, 97, 28), at("axeiron", 44, 60, 12, { r: 60 })], FX.glow(62, 48, 22) + FX.notes(30, 50)),
+    sc("거짓말쟁이 같으니!", BG.lake(), [on("greedy", 24, 96, 32)], FX.sparks([[60, 48, 3], [70, 40, 2.4], [54, 36, 2]]) + FX.tears(20, 58) + FX.q(40, 50))
   ],
   kongjwi: [
-    { n: "밑 빠진 독", bg: BG.yard(), items: [sp("kongjwi", 30, 62, 30), sp("jarhole", 66, 72, 30), sp("smom", 86, 40, 18, true)] },
-    { n: "도와준 친구들", bg: BG.yard(), items: [sp("jar", 30, 72, 28), sp("toad", 30, 92, 12), sp("bird", 60, 72, 14, false, 1), sp("bird", 76, 78, 14, true, 1), sp("kongjwi", 80, 50, 22)] },
-    { n: "꽃신", bg: BG.village(), items: [sp("kongjwi", 34, 62, 30), sp("magistrate", 70, 60, 30, true), sp("kshoe", 52, 90, 14)] }
+    sc("마음씨 고운 콩쥐", BG.yard(), [on("kongjwi", 26, 94, 32), at("broom", 42, 74, 22), on("smom", 64, 94, 30, { f: true }), on("patjwi", 86, 94, 24, { f: true })], FX.sweat(18, 52)),
+    sc("검은 소가 도와줘요", BG.field(), [on("kongjwi", 22, 94, 30), on("hoe", 40, 96, 14), on("blackcow", 70, 90, 36, { f: true })], FX.hearts([[48, 52, 2.4]])),
+    sc("밑 빠진 독", BG.yard(), [on("jarhole", 40, 94, 32), on("kongjwi", 18, 94, 26), on("smom", 70, 94, 26, { f: true }), on("patjwi", 88, 94, 22, { f: true })], FX.wow(18, 46)),
+    sc("두꺼비가 막아 줄게", BG.yard(), [on("kongjwi", 24, 94, 30), on("jarhole", 58, 92, 30), on("toad", 82, 96, 16, { f: true })], FX.tears(20, 56) + FX.q(86, 74)),
+    sc("가득 찬 독", BG.yard(), [on("jar", 34, 92, 30), on("toad", 52, 96, 12), on("kongjwi", 76, 94, 28, { f: true }), on("sack", 14, 96, 16)], FX.sparks([[34, 60, 2.6]]) + FX.sweat(68, 56)),
+    sc("콕콕 참새들", BG.yard(), [on("sack", 40, 94, 26), at("bird", 22, 62, 14), at("bird", 58, 58, 14, { f: true }), at("bird", 40, 50, 12, { v: 1 }), on("kongjwi", 80, 94, 28, { f: true })], FX.notes(64, 40)),
+    sc("하늘에서 온 선녀님", BG.heaven(), [at("seonnyeo", 62, 48, 34), on("kongjwi", 24, 92, 28), at("kshoe", 44, 62, 12)], FX.sparks([[80, 20, 3], [46, 20, 2.4], [86, 60, 2.4]]) + FX.glow(62, 48, 24)),
+    sc("냇가에 떨어진 꽃신", BG.stream(), [on("kongjwi2", 24, 94, 28), at("kshoe", 50, 78, 12), on("palanquin", 82, 64, 30)], FX.wow(24, 48) + FX.speed(14, 72)),
+    sc("꽃신의 주인을 찾아라", BG.village(), [on("magistrate", 30, 94, 32), on("patjwi", 66, 94, 28, { f: true }), on("kshoe", 50, 96, 12)], FX.sweat(70, 54) + FX.q(78, 40)),
+    sc("꼭 맞은 꽃신", BG.village(), [on("magistrate", 30, 94, 32), on("kongjwi2", 66, 94, 30, { f: true }), on("kshoe", 50, 96, 12)], FX.hearts([[48, 44, 3], [40, 54, 2]]) + FX.sparks([[50, 84, 2.6]]))
   ],
   jara: [
-    { n: "바닷속 용궁", bg: BG.sea(), items: [sp("dragonking", 34, 54, 34), sp("turtle", 70, 74, 24), sp("fish", 80, 24, 14), sp("octopus", 14, 84, 14)] },
-    { n: "자라 등에 업혀", bg: BG.shore(), items: [sp("turtle", 30, 70, 30), sp("bunny", 30, 50, 22), sp("tree", 84, 40, 22)] },
-    { n: "깡충깡충 도망", bg: BG.meadow(), items: [sp("bunny", 66, 62, 30), sp("turtle", 24, 80, 20), sp("tree", 86, 40, 24), sp("flower", 46, 90, 12)] }
+    sc("병이 난 용왕님", BG.seaPalace(), [on("dragonking", 32, 92, 34), on("turtle", 72, 94, 22, { f: true }), at("fish", 70, 28, 14, { f: true })], FX.sweat(22, 54) + FX.sweat(42, 50)),
+    sc("자라가 길을 떠나요", BG.sea(), [at("turtle", 50, 50, 30, { r: -20 })], FX.bub(30, 70) + FX.bub(70, 60) + FX.speed(30, 50)),
+    sc("산속에서 만난 토끼", BG.korea(), [on("turtle", 30, 94, 26), on("bunny", 68, 94, 26, { f: true })], FX.notes(46, 44) + FX.q(80, 50)),
+    sc("자라 등에 업혀", BG.sea(), [at("turtle", 50, 62, 34), at("bunny", 52, 42, 22)], FX.bub(20, 70) + FX.bub(80, 56) + FX.wow(52, 26)),
+    sc("네 간이 필요하구나", BG.seaPalace(), [on("dragonking", 70, 92, 34, { f: true }), on("bunny", 28, 94, 24), on("turtle", 46, 96, 16)], FX.wow(28, 64) + FX.sweat(38, 72)),
+    sc("토끼의 꾀", BG.seaPalace(), [on("bunny", 30, 94, 26), on("dragonking", 70, 92, 32, { f: true })], `<ellipse cx="34" cy="30" rx="18" ry="12" fill="#fff" stroke="#3d3355" stroke-width="1.4"/><circle cx="26" cy="46" r="2.6" fill="#fff" stroke="#3d3355" stroke-width="1"/>` + `<path d="M22 36q4 -10 12 -8q10 -2 12 8z" fill="#adb5bd" stroke="#3d3355" stroke-width="1.2"/>` + FX.notes(52, 30)),
+    sc("다시 육지로", BG.sea(), [at("turtle", 46, 56, 32, { r: -14 }), at("bunny", 48, 38, 20)], FX.bub(80, 70) + FX.speed(26, 56) + FX.sweat(60, 30)),
+    sc("나 잡아 봐라!", BG.shore(), [on("turtle", 34, 80, 24), at("bunny", 72, 58, 24, { r: 12 })], FX.speed(60, 66) + FX.notes(82, 36)),
+    sc("꾀 많은 토끼", BG.forest(), [on("bunny", 72, 92, 26), on("turtle", 22, 96, 20)], FX.q(28, 66) + FX.speed(58, 70) + FX.hearts([[82, 54, 2.4]]))
   ]
 };
 
@@ -271,6 +488,9 @@ export const TALE_SCENES: Record<string, Book[]> = {
 export function taleArt(k: string, i = 0, size = 300, cls = "book") {
   const list = TALE_SCENES[k]; if (!list) return "";
   const b = list[Math.max(0, Math.min(list.length - 1, i))];
-  const id = `tk-${k}-${i}`;
-  return `<svg class="${cls}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${b.n}"><clipPath id="${id}"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#${id})">${b.bg}${b.items.filter((x) => x.s > 0).map(anyAt).join("")}${b.fg || ""}</g></svg>`;
+  const id = `tk-${k}-${i}-${size}`;
+  // 빛(glow)은 사람 뒤에 깔아요
+  const glows = (b.fg || "").match(/<circle class="glow"[^>]*\/>/g)?.join("") || "";
+  const fg = (b.fg || "").replace(/<circle class="glow"[^>]*\/>/g, "");
+  return `<svg class="${cls}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${b.n}"><clipPath id="${id}"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#${id})">${b.bg}${glows}${b.it.filter((x) => x.s > 0).map(spotSvg).join("")}${fg}</g></svg>`;
 }

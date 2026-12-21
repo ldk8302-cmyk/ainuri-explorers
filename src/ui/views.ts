@@ -289,8 +289,8 @@ function nuriCard(p: Player) {
   return `<div class="nurirow">
     <button class="nuric" data-act="nuriTalk" aria-label="누리와 이야기하기"><span class="nuriav s${sg}">${nuriArt(sg, 84)}</span>
       <span class="nurix"><b>${S.name}</b>${nx ? `<span class="nbar"><i style="width:${Math.round((nx[0] / nx[1]) * 100)}%"></i></span>` : `<small>👑</small>`}</span></button>
-    <div class="weekc"><b>📅 이번 주 상자</b>
-      <span class="wbar"><i style="width:${Math.min(100, Math.round((wx / max) * 100))}%"></i>${WEEK_GOALS.map((g, i) => `<button class="wchest ${i < got ? "got" : i === rd ? "ready" : ""}" style="left:${Math.round((g.xp / max) * 100)}%" data-act="weekClaim" data-arg="${i}" aria-label="${g.xp} 경험치 상자: ${g.name}">${i < got ? "✅" : i === rd ? "🎁" : "📦"}</button>`).join("")}</span></div>
+    <div class="weekc"><button class="wtitle" data-act="weekInfo" aria-label="이번 주 상자 알아보기"><b>📅 이번 주 상자</b> <i>🔊</i></button>
+      <span class="wbar"><i style="width:${Math.min(100, Math.round((wx / max) * 100))}%"></i>${WEEK_GOALS.map((g, i) => `<button class="wchest ${i < got ? "got" : i === rd ? "ready" : ""}" style="left:${Math.round((g.xp / max) * 100)}%" data-act="weekClaim" data-arg="${i}" aria-label="${g.xp} 경험치 상자: ${g.name}"><span>${i < got ? "✅" : i === rd ? "🎁" : "📦"}</span></button>`).join("")}</span></div>
   </div>`;
 }
 export const STORY_N = 24;
@@ -841,13 +841,15 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "26";
+export const NEWS_VER = "27";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
-    ["🏰", "그림책방에 <b>세계 명작</b>(신데렐라·백설공주·알라딘 …)과 <b>우리 옛이야기</b>(해님 달님·흥부와 놀부 …) 12권이 생겼어요!"],
-    ["🔊", "읽어 주는 소리와 <b>반짝이는 낱말</b>이 더 잘 맞아요"]
+    ["📖", "명작·옛이야기 12권을 <b>처음부터 끝까지</b> 다시 썼어요. 쪽마다 <b>새 그림</b>이 나와요"],
+    ["🎙️", "한국어도 <b>또렷한 녹음 목소리</b>로 끊기지 않고 읽어 줘요"],
+    ["🥚", "<b>누리</b>와 <b>📅 이번 주 상자</b>를 눌러 보세요. 말을 걸어요!"]
   ];
+  if (Number(prev || 0) < 26) L.push(["🏰", "지난 소식: 그림책방에 세계 명작·우리 옛이야기 12권"]);
   if (Number(prev || 0) < 25) L.push(
     ["🧸", "글은 줄이고 <b>그림</b>은 크게! 선생님 얼굴을 누르면 미션을 <b>🔊 읽어 줘요</b>"],
     ["🚀", "<b>출발하기</b>를 누르면 탐험 지도로 가요 · 학습방은 <b>📚 과목 / 🌈 주제</b>로 나눴어요"],
