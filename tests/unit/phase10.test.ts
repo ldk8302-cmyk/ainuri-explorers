@@ -72,8 +72,8 @@ describe("10단계: 출석 도장판 · 선생님 미션", () => {
     const ids = new Set(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"].map((d) => todayMission(1, d).id));
     expect(ids.size).toBeGreaterThan(1);
   });
-  test("미션 보상은 성과에 따라: 100점 티켓+스티커, 90점 티켓, 그 외 힌트 2개", () => {
-    const a = blank("pa"); missionReward(a, 100); expect(a.tk).toBe(1); expect(a.stk.length).toBe(1);
+  test("미션 보상은 성과에 따라: 100점 티켓+20P(28단계: 스티커는 드물게), 90점 티켓, 그 외 힌트 2개", () => {
+    const a = blank("pa"); const pt0 = a.pt; missionReward(a, 100); expect(a.tk).toBe(1); expect(a.stk.length).toBe(0); expect(a.pt).toBe(pt0 + 20);
     const b = blank("pb"); missionReward(b, 92); expect(b.tk).toBe(1); expect(b.stk.length).toBe(0);
     const c = blank("pc"); missionReward(c, 75); expect(c.tk).toBe(0); expect(c.bh).toBe(2);
   });

@@ -118,26 +118,36 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*24/);
   });
 
-  test("🥚 누리는 경험치로 자라고(축하 창), 📅 주간 도전 상자를 열어요", async ({ page: p }) => {
+  test("🥚 누리 키우기: 설명 · 자라면 선물 · 간식 상자(출석 카드 바로 위, 주간 상자 없음)", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "누리");
-    await expect(p.locator(".nuric")).toContainText("신비한 알");
-    await p.evaluate(() => { (window as any).__kkFx = 1; const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { xp: 700, wx: 520 }); k.render(); });
+    await expect(p.locator(".nuricard")).toContainText("신비한 알");
+    await expect(p.locator(".nuricard .nhow")).toContainText(/경험치가 쌓여서 누리가 자라요/);
+    await expect(p.locator(".wchest, .weekc")).toHaveCount(0);
+    // 출석 카드 바로 위
+    expect(await p.evaluate(() => document.querySelector(".nuricard")!.nextElementSibling?.className || "")).toMatch(/today|stamp|att/);
+    await p.evaluate(() => { (window as any).__kkFx = 1; const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { xp: 700 }); k.render(); });
     await expect(p.locator("#growm")).toBeVisible();
     await expect(p.locator("#growm")).toContainText("아기 누리");
+    await expect(p.locator("#growm .growgift")).toContainText(/티켓 1장/);
     await shot(p, "6-누리자람");
     await p.locator("[data-act=growX]").click();
-    await expect(p.locator(".nuric")).toContainText("아기 누리");
+    await expect(p.locator(".nuricard")).toContainText("아기 누리");
+    await expect(p.locator(".ntreat")).toHaveCount(3);
+    await expect(p.locator(".ntreat.ready")).toHaveCount(0); // 100 / 1400
+    await p.locator('.ntreat[data-arg="0"]').click({ force: true });
+    await expect(p.locator(".hbub")).toContainText(/더 모으면/);
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].xp = 1400; k.render(); });
     const bh0 = await K(p, `window.__kk.st.P[window.__kk.st.me].bh`) as number;
-    await expect(p.locator(".wchest.ready")).toHaveCount(1);
-    await p.locator(".wchest.ready").click({ force: true });
+    await expect(p.locator(".ntreat.ready")).toHaveCount(1);
+    await p.locator(".ntreat.ready").click({ force: true });
     expect(await K(p, `window.__kk.st.P[window.__kk.st.me].bh`)).toBe(bh0 + 1);
     const tk0 = await K(p, `window.__kk.st.P[window.__kk.st.me].tk`) as number;
-    await p.locator(".wchest.ready").click({ force: true });
+    await p.locator(".ntreat.ready").click({ force: true });
     expect(await K(p, `window.__kk.st.P[window.__kk.st.me].tk`)).toBe(Math.min(tk0 + 1, 99));
-    await expect(p.locator(".wchest.got")).toHaveCount(2);
-    await expect(p.locator(".wchest.ready")).toHaveCount(0); // 900은 아직
-    await shot(p, "7-주간도전");
+    await expect(p.locator(".ntreat.got")).toHaveCount(2);
+    await expect(p.locator(".ntreat.ready")).toHaveCount(0); // 75%는 아직
+    await shot(p, "7-누리간식");
   });
 
   test("🏝️ 섬 지역을 처음 누르면 섬 이야기 → 탐험 시작 → 지역 안내", async ({ page: p }) => {
@@ -261,8 +271,7 @@ test.describe("27단계: 명작 한국어 낭독 녹음", () => {
     await p.goto(LOCAL);
     await enter(p, "낭독");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:sunmoon"]').click();
-    await p.locator('[data-s="lang:ko"]').click();
+    await p.locator('[data-s="o:sunmoon"]').click(); // 한국어+English(처음 설정)
     await expect.poll(() => p.evaluate(() => (window as any).__played as string[]), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/ko\/[0-9a-f]{8}\.mp3$/));
     const seen = new Set<number>();
     for (let i = 0; i < 60 && seen.size < 5; i++) {
@@ -272,5 +281,11 @@ test.describe("27단계: 명작 한국어 낭독 녹음", () => {
     expect([...seen].filter((i) => i >= 0).length).toBeGreaterThanOrEqual(4);
     // 끝까지 읽으면 모든 낱말이 '읽음'이 돼요(중간에 끊기지 않아요)
     await expect.poll(() => p.evaluate(() => [...document.querySelectorAll("#stext .rw")].every((x) => x.classList.contains("rd"))), { timeout: 20000 }).toBe(true);
+    // 28단계: 한국어가 끝나면 멈추지 않고 영어 녹음으로 이어서 읽어요(오디오 하나를 다시 써요)
+    await expect.poll(() => p.evaluate(() => (window as any).__played as string[]), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/[0-9a-f]{8}\.mp3$/));
+    await expect.poll(() => p.evaluate(() => [...document.querySelectorAll("#stextEn .rw")].every((x) => x.classList.contains("rd"))), { timeout: 20000 }).toBe(true);
+    // 다음 쪽도 처음부터 이어서
+    await p.locator('[data-s="next"]').click();
+    await expect.poll(() => p.evaluate(() => (window as any).__played.filter((u: string) => /voice\/ko\//.test(u)).length), { timeout: 8000 }).toBeGreaterThanOrEqual(2);
   });
 });

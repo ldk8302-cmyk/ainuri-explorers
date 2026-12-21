@@ -11,7 +11,7 @@ import { REG, GROUP_BY, TEACHERS, CHAPTERS, type StageSub } from "../data/region
 import { chDone, chOpen, isHard, nextReg, passOf, setSteps, steps } from "./map";
 import { rp } from "../core/util";
 import { rollDay, type Player } from "./player";
-import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, masterSticker, surpriseBox, takeStkNews } from "./extras";
+import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, masterSticker, surpriseBox, takeStkNews, stkLabel } from "./extras";
 import { STK_BY } from "../data/stickers";
 import { missionReward, todayMission, type MissionCtx } from "./missions";
 import { PRAC_RATE, pracStamp, powersOf } from "./hub";
@@ -160,7 +160,7 @@ export function nextQuestion(S: Stage, p: Player): Q {
     // 첫 문제는 익숙한 고르기(순서 맞추기·숫자 패드 같은 새 형식이 나오면 다시 골라요)
     for (let t = 0; S.i === 0 && q.f && q.f !== "mc" && t < 20; t++) q = pickQuestion(subjectAt(S), S.d, { used: S.used, seenAt, fun: t < 10 ? fun : 0 });
   }
-  S.used.add(q.key);
+  S.used.add(q.key); S.used.add("t:" + q.t + "#" + S.i);
   if (q.f && q.f !== "mc") S.fmts.push(q.f);
   S.q = q; S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.ix = newIx(); S.hq = false; S.hl = 0; S.hid = new Set();
   return q;
@@ -224,8 +224,8 @@ export function finishStage(S: Stage, p: Player): Result {
           // 도전 섬 보스 특별 보상: 티켓 + 스티커(하루 제한 없음)
           tickets.push("👑 도전 보스 특별 티켓");
           if (giveSticker(p, "xb")) lines.push("🔥 도전 보스 스티커!");
-          const st = giveRandomSticker(p);
-          lines.push(`🏅 도전 보스 선물 🎟️ + ${STK_BY[st]?.[1] ?? "🧸"}`);
+          const st = giveRandomSticker(p, 2);
+          lines.push(`🏅 도전 보스 선물 🎟️ + ${stkLabel(st)}`);
         }
       } else {
         if (hard) { bonus += 15; lines.push("🔥 도전 섬 +15P"); }

@@ -76,8 +76,7 @@ function showPage() {
     <div class="sdots">${B.pages.map((_, i) => `<i class="${i === page ? "on" : i < page ? "d" : ""}"></i>`).join("")}</div>
     <div class="snav">
       <button class="sprev" data-s="prev" ${page ? "" : "disabled"} aria-label="앞 쪽">◀</button>
-      ${L !== "en" ? `<button class="sread" data-s="read:ko" aria-label="한국어로 읽어 주기">🔊 한국어</button>` : ""}
-      ${L !== "ko" ? `<button class="sread en" data-s="read:en" aria-label="영어로 읽어 주기">🔊 English</button>` : ""}
+      <button class="sread" data-s="read:${L}" aria-label="다시 듣기">🔊 다시 듣기</button>
       <button class="pri" data-s="next">${last ? "질문 ▶" : "다음 ▶"}</button>
     </div>
   </div>`);
@@ -173,14 +172,17 @@ function read(which: Lang) {
     }
     if (!tk.length) return allDone();
     const u = tk.reduce((s, t) => s + units(t.w, lang), 0);
-    let started = false, bnd = false, t0 = 0, fin = false, quiet = 0;
+    let started = false, bnd = false, t0 = 0, fin = false, quiet = 0, busySeen = false;
     let poll: ReturnType<typeof setInterval> | undefined;
     const watch = () => {
       if (poll) return;
       poll = setInterval(() => {
         if (!alive()) { clearInterval(poll); return; }
-        if (ttsBusy()) { quiet = 0; return; }
-        if (++quiet >= 3) finish(false); // 1.2초 동안 조용하면 끝난 거예요(끊지 않고 기다려요)
+        const el = performance.now() - t0, want = (u * rateOf(lang)) / f;
+        if (ttsBusy()) { busySeen = true; quiet = 0; return; }
+        // 읽는 중인지 알려 주는 기기: 1.2초 넘게 조용하고 절반 넘게 읽었을 때만 끝
+        // 알려 주지 않는 기기: 어림한 시간보다 넉넉히 지난 뒤에만 끝(읽기를 끊지는 않아요)
+        if (busySeen ? ++quiet >= 3 && el > want * 0.5 : el > want * 1.3 + 1500) finish(false);
       }, 400);
     };
     const begin = () => { if (started || !alive()) return; started = true; t0 = performance.now(); if (!bnd) estimate(0, tk.length, t0); watch(); };
@@ -281,7 +283,7 @@ function onClick(e: Event) {
   if (a.startsWith("o:")) { B = STORIES.find((s) => s.k === a.slice(2)) || null; page = 0; qi = 0; okN = 0; return showPage(); }
   if (a === "prev") { if (page > 0) { page--; showPage(); } return; }
   if (a === "next") { if (!B) return; if (page < B.pages.length - 1) { page++; showPage(); } else { qi = 0; okN = 0; showQ(); } return; }
-  if (a.startsWith("read:")) return read(a.slice(5) === "en" ? "en" : "ko");
+  if (a.startsWith("read:")) { const v = a.slice(5); return read(v === "en" ? "en" : v === "ko" ? "ko" : "both"); }
   if (a.startsWith("lang:")) { const v = a.slice(5); LS.set("kk-slang", v === "ko" || v === "en" ? v : "both"); hush(); return showPage(); }
   if (a === "qread") { if (B) say(B.quiz[qi].q); return; }
   if (a.startsWith("a:")) return answer(Number(a.slice(2)));

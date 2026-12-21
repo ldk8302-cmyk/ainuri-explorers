@@ -128,8 +128,30 @@ export function warmVoice(t: string, l: VL) {
     fetch(u).catch(() => warmed.delete(u));
   } catch { /* */ }
 }
+/* 녹음은 오디오 하나를 계속 다시 써요.
+ * 아이폰·아이패드(사파리)는 손가락으로 누른 순간에 만든 오디오만 소리를 내게 해서,
+ * 쪽마다 새 오디오를 만들면 이어 읽기(한국어 → 영어, 다음 문장)가 막혀 “한 문장 읽고 멈춤”이 생겼어요.
+ * 처음 누를 때 이 오디오를 한 번 열어 두면(unlockVoice) 그 뒤로는 언제든 이어서 소리를 낼 수 있어요. */
+let VA: HTMLAudioElement | null = null, vaOpen = false, playTok = 0;
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+function va(): HTMLAudioElement | null {
+  try { if (!VA && typeof Audio !== "undefined") { VA = new Audio(); VA.preload = "auto"; } } catch { /* */ }
+  return VA;
+}
+/** 손가락으로 처음 누를 때 녹음 오디오를 열어 둬요(소리는 안 나요) */
+export function unlockVoice() {
+  const a = va(); if (!a || vaOpen) return;
+  vaOpen = true;
+  try {
+    if (!a.src || a.paused) { a.src = SILENT; const r = a.play(); if (r && r.catch) r.catch(() => { vaOpen = false; }); }
+  } catch { vaOpen = false; }
+}
 let curAudio: HTMLAudioElement | null = null;
-function stopAudio() { try { if (curAudio) { curAudio.onended = curAudio.onerror = null; curAudio.pause(); } } catch { /* */ } curAudio = null; }
+function stopAudio() {
+  playTok++;
+  try { const a = curAudio || VA; if (a) { a.onended = a.onerror = a.onplaying = null; a.pause(); } } catch { /* */ }
+  curAudio = null;
+}
 
 type TalkFn = (talking: boolean) => void;
 let onTalk: TalkFn = () => {};
@@ -149,17 +171,22 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
       const set = voicePack(l), h = voiceHash(text);
       if (set && set.has(h)) {
         try { ss?.cancel(); } catch { /* */ }
-        const a = new Audio(vDir(l) + h + ".mp3");
+        const a = va()!;
+        const tok = ++playTok, mine = () => tok === playTok;
+        a.onended = a.onerror = a.onplaying = null;
+        a.src = vDir(l) + h + ".mp3";
+        try { (a as any).preservesPitch = true; } catch { /* */ }
         a.playbackRate = SPEEDS[speed].f;
         curAudio = a;
         onTalk(true);
         clearTimeout(talkTimer);
-        const end = () => { clearTimeout(talkTimer); onTalk(false); if (curAudio === a) curAudio = null; };
-        a.onended = () => { end(); if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
-        a.onerror = () => { end(); if (curAudio === null) sayTts(text, lang, then, hooks); };
-        if (hooks?.start) { const h0 = hooks.start; a.onplaying = () => { a.onplaying = null; if (curAudio === a) h0(a); }; }
+        const end = () => { clearTimeout(talkTimer); onTalk(false); };
+        a.onended = () => { if (!mine()) return; end(); curAudio = null; if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
+        a.onerror = () => { if (!mine()) return; end(); curAudio = null; sayTts(text, lang, then, hooks); };
+        if (hooks?.start) { const h0 = hooks.start; a.onplaying = () => { a.onplaying = null; if (mine()) h0(a); }; }
+        // 음악 줄이기만 되돌려요(재생은 건드리지 않아요)
         talkTimer = setTimeout(end, 1500 + text.length * (l === "ko" ? 220 : 120));
-        a.play().catch(() => { if (curAudio === a) { end(); sayTts(text, lang, then, hooks); } });
+        a.play().then(() => { vaOpen = true; }).catch(() => { if (mine()) { end(); curAudio = null; sayTts(text, lang, then, hooks); } });
         return;
       }
     }
@@ -168,6 +195,8 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
 }
 let liveU: SpeechSynthesisUtterance | null = null;
 /** 기기 목소리가 아직 읽고 있나요?(끝 알림이 안 오는 기기에서 끝을 알아내요) */
+/** 지금 무언가 읽고 있나요?(녹음 · 기기 목소리 모두) */
+export function talking(): boolean { try { if (curAudio && !curAudio.paused && !curAudio.ended) return true; } catch { /* */ } return ttsBusy(); }
 export function ttsBusy(): boolean { try { const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined; return !!ss && (ss.speaking || ss.pending); } catch { return false; } }
 function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks) {
   try {

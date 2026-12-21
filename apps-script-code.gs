@@ -127,7 +127,7 @@ function clean_(d) {
     seen: strArr_(d.seen, 40, SEEN_LIMIT),
     day: String(d.day || '').slice(0, 10), th: d.th ? 1 : 0, tm: d.tm ? 1 : 0, tj: d.tj ? 1 : 0,
     ts: num_(d.ts, 0, 1e13), wk: String(d.wk || '').slice(0, 10), wx: num_(d.wx, 0, 1e9),
-    fq: fq, tk: num_(d.tk, 0, 99), stk: strArr_(d.stk, 4, 100).filter(function (x) { return /^[a-z][a-z0-9]{1,3}$/.test(x); }), att: att,
+    fq: fq, tk: num_(d.tk, 0, 99), stk: strArr_(d.stk, 4, 140).filter(function (x) { return /^[a-z][a-z0-9]{1,3}$/.test(x); }), att: att,
     dg: num_(d.dg, 0, 99), gk: d.gk ? 1 : 0, rz: num_(d.rz, 0, 1e13), gs: num_(d.gs, 0, 1e13),
     bh: num_(d.bh, 0, 20), ac: num_(d.ac, 0, 100000),
     // 지역별 통과 단계(지역마다 0~4 숫자 한 글자)

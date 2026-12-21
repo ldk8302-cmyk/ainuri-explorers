@@ -218,7 +218,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     if (ti.project.name === "w390") await shot(p, "4-풍선");
     await p.locator(".bal").first().click({ force: true });
     await finish();
-    expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].stk.length; })).toBeGreaterThanOrEqual(4);
+    expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].stk.filter((x: string) => !x.startsWith("x")).length; })).toBe(3); // 배지(이벤트) 빼고 · 28단계: 처음엔 하루 3개까지(그 뒤 놀이는 포인트만)
 
     await open("draw");
     await expect(p.locator(".sk")).toHaveCount(12); // 그림책 장면 12가지
@@ -233,7 +233,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await expect(p.locator(".gwin")).toBeVisible();
     await p.locator(".gwin [data-act=book]").click();
     await expect(p.locator(".gal figure")).toHaveCount(1);
-    expect(await p.locator(".gal figure > img").getAttribute("src")).toMatch(/^data:image\/jpeg/);
+    expect(await p.locator(".gal .galz img").getAttribute("src")).toMatch(/^data:image\/jpeg/);
     // 그림은 서버로 가는 기록에 들어가지 않아요
     expect(await p.evaluate(() => { const k = (window as any).__kk; return JSON.stringify(k.st.P[k.st.me]).includes("data:image"); })).toBe(false);
   });

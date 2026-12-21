@@ -130,18 +130,18 @@ describe("12단계: 📅 시간·달력 · 🛒 돈·가게 놀이 · 👩‍�
 });
 
 describe("12단계: 스티커 · 깜짝 상자", () => {
-  test("스티커 종류가 늘었고 id는 서버 규칙(소문자+숫자, 100개 이하)에 맞아요", () => {
-    expect(STK.length).toBeGreaterThanOrEqual(80); expect(STK.length).toBeLessThanOrEqual(100);
+  test("스티커 종류가 늘었고 id는 서버 규칙(소문자+숫자, 140개 이하)에 맞아요", () => {
+    expect(STK.length).toBeGreaterThanOrEqual(100); expect(STK.length).toBeLessThanOrEqual(140);
     for (const s of STK) expect(s[0]).toMatch(/^[a-z][a-z0-9]{1,3}$/);
     expect(new Set(STK.map((s) => s[0])).size).toBe(STK.length);
     for (const g of ["dino", "car", "sea", "fairy", "gold"]) expect(STK.filter((s) => s[3] === g).length, g).toBe(8);
-    expect(STK_GROUP.length).toBe(10);
+    expect(STK_GROUP.length).toBe(13);
   });
-  test("✨ 반짝 스티커는 가끔만 나와요", () => {
+  test("💎 희귀(반짝) 스티커는 가끔만 나와요", () => {
     let gold = 0; const N = 4000;
     for (let i = 0; i < N; i++) if (STK_BY[randomSticker([])][3] === "gold") gold++;
     expect(gold / N).toBeGreaterThan(GOLD_RATE * 0.6); expect(gold / N).toBeLessThan(GOLD_RATE * 1.5);
-    expect(STK_BY[randomSticker([], () => 0.05)][3]).toBe("gold");
+    expect(STK_BY[randomSticker([], () => 0.1)][3]).toBe("gold");
     expect(STK_BY[randomSticker([], () => 0.5)][3]).not.toBe("gold");
   });
   test("한 묶음을 다 모으면 꾸미기 선물 + 놀이 기회 +1(한 번만)", () => {

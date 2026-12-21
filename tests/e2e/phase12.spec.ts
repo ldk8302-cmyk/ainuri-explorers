@@ -69,8 +69,8 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await p.locator("[data-act=home]").click();
     await p.locator(".tabs [data-arg=book]").click();
     await expect(p.locator(".book")).toContainText("공룡");
-    await expect(p.locator(".book")).toContainText("반짝");
-    expect(await p.locator(".stk.gold").count()).toBeGreaterThanOrEqual(2); // 깜짝 상자에서 반짝 스티커가 더 나올 수 있어요
+    await expect(p.locator(".book")).toContainText("희귀");
+    expect(await p.locator(".stk.on.t2").count()).toBeGreaterThanOrEqual(2); // 깜짝 상자에서 희귀 스티커가 더 나올 수 있어요
     await expect(p.locator(".sdone")).toHaveCount(1);
     await noHorizontalOverflow(p);
     if (ti.project.name === "w390") { await shot(p, "5-스티커북"); await p.locator(".sgroup").nth(8).scrollIntoViewIfNeeded(); await shot(p, "5-스티커북-반짝"); }

@@ -90,9 +90,9 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
       const r = await p.evaluate(() => (window as any).__kk.play.lastResult());
       const after = await me(p);
       expect(after.xp - before.xp).toBe(r.got);
-      // 깜짝 상자(100점·레벨 업 때)는 30P가 더 나올 수 있어요
+      // 깜짝 상자(100점·레벨 업 때)는 20P(스티커 대신)·30P가 더 나올 수 있어요
       const base = Math.round(r.sc * 0.6) + r.bonus;
-      expect(r.ev.length ? [base, base + 30] : [base]).toContain(after.pt - before.pt);
+      expect(r.ev.length ? [base, base + 20, base + 30] : [base]).toContain(after.pt - before.pt);
       await expect(p.locator(".result .rwd.pt")).toContainText(`+${r.pt}P`);
       await expect(p.locator(".result .rwd.xp")).toContainText(`+${r.got} XP`);
       if (k === 1) { expect(after.tk).toBeGreaterThanOrEqual(1); await expect(p.locator(".result .bonus")).toContainText("응원 티켓"); }
@@ -151,7 +151,8 @@ test.describe("순위: 경험치·별 숫자 없이 순위와 과목별 우수�
     });
     await p.locator(".tabs [data-act=tab][data-arg=board]").click();
     const board = p.locator(".card").first();
-    await expect(board).toContainText("친구들 순위");
+    await expect(board).toContainText("함께하는 친구들");
+    await expect(board.locator(".fcard")).toHaveCount(await p.evaluate(() => Object.keys((window as any).__kk.st.P).length));
     await expect(board).not.toContainText("XP");
     await expect(board).not.toContainText("경험치");
     await expect(board.locator(".sc")).toHaveCount(0);
@@ -165,7 +166,7 @@ test.describe("순위: 경험치·별 숫자 없이 순위와 과목별 우수�
     await expect(aw.locator(".aw", { hasText: "영어 우수상" })).toContainText("잘생각");
     await expect(aw.locator(".aw", { hasText: "예체능 우수상" })).toContainText("많이해");
     // 친구 캐릭터 창에도 별 숫자는 안 보여요
-    await p.locator('.row[data-arg="pmany"]').click();
+    await p.locator('.fcard[data-arg="pmany"]').click();
     await expect(p.locator("#friendm")).not.toContainText("별 300");
     await p.locator("[data-act=friendX]").first().click();
     if (ti.project.name === "w390") await shot(p, "9-순위-우수상");

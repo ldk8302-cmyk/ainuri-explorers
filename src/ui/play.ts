@@ -4,7 +4,7 @@ import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
 import { playLeft } from "../game/extras";
 import { boxOpen } from "../game/unlock";
 import type { Player } from "../game/player";
-import { say, hush, letterSay, ttsNotice } from "../core/speech";
+import { say, hush, letterSay, ttsNotice, talking } from "../core/speech";
 import { listen, stopListen } from "../core/listen";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
@@ -123,10 +123,14 @@ export function readQuestion() {
   clearTimeout(instT);
   const inst = S.q.x?.inst;
   if (inst) {
-    // 악기 문제: 질문을 읽고 나서 악기 소리
-    say(v.text, v.lang);
-    const k = S.q.key;
-    instT = setTimeout(() => { if (S?.q?.key === k) instrument(inst); }, 1700);
+    // 악기·리듬 문제: 질문을 다 읽은 "뒤에" 소리를 한 번만 들려줘요(겹치면 리듬을 들을 수 없어요)
+    const k = S.q.key, t0 = Date.now(), seq = readSeq;
+    let done = false;
+    const go = () => { if (done || S?.q?.key !== k || seq !== readSeq) return; done = true; clearTimeout(instT); instrument(inst); };
+    // 끝 알림이 안 오는 기기: 아직 읽는 중이면 조금 더 기다려요(최대 9초)
+    const wait = () => { if (done) return; if (talking() && Date.now() - t0 < 9000) { instT = setTimeout(wait, 300); return; } go(); };
+    say(v.text, v.lang, () => setTimeout(go, 350));
+    instT = setTimeout(wait, 1200 + v.text.length * 150);
     return;
   }
   // 글을 아직 못 읽는 친구를 위해: 질문을 읽고 나서 보기도 차례로 읽어 줘요(읽는 중에도 고를 수 있어요)
@@ -138,7 +142,7 @@ export function koHelp() { if (S?.q?.ko) { hush(); say(S.q.ko, "ko-KR"); } }
 /** 악기 소리만 다시 */
 export function replaySound() {
   if (!S?.q) return;
-  if (S.q.x?.inst) { hush(); instrument(S.q.x.inst); } else readQuestion();
+  if (S.q.x?.inst) { clearTimeout(instT); readSeq++; hush(); instrument(S.q.x.inst); } else readQuestion();
 }
 
 /** 정답(고르기·학습지형 공통) */

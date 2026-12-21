@@ -96,7 +96,7 @@ test.describe("23단계", () => {
     await p.locator('[data-s="o:picnic"]').click();
     await expect(p.locator("#stext")).toContainText("해님이");
     await expect(p.locator("#stextEn")).toContainText("The sun is smiling");
-    await expect(p.locator('[data-s="read:en"]')).toBeVisible();
+    await expect(p.locator('[data-s="read:both"]')).toHaveText(/다시 듣기/); // 28단계: 읽기 버튼은 하나
     // 한국어 다 읽고 영어 낱말도 빛나요(읽어 주기 시간 어림)
     await expect(p.locator("#stextEn .rw.on, #stextEn .rw.rd").first()).toBeVisible({ timeout: 15000 });
     if (ti.project.name === "w360") await shot(p, "4-그림책-한영");

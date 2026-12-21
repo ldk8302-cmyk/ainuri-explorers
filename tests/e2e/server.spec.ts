@@ -63,7 +63,7 @@ test("서버 모드: 학급 코드 → 여러 기기에서 기록 공유·이어
   await C.p.locator("[data-act=setCode]").click();
   await enter(C.p, "서윤", "f");
   await C.p.locator("[data-act=tab][data-arg=board]").click();
-  await expect(C.p.locator(".row")).toHaveCount(2);
+  await expect(C.p.locator(".fcard")).toHaveCount(2);
   await expect(C.p.locator(".card").first()).toContainText("하준");
   expect(gas.rows.length).toBe(3);
 

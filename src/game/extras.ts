@@ -5,7 +5,7 @@
 import { today, N } from "../core/util";
 import { josa } from "../core/hangul";
 import type { Q } from "../quiz/types";
-import { groupDone, isGold, randomSticker, STK_BY, STK_GROUP } from "../data/stickers";
+import { groupDone, randomSticker, STK_BY, STK_GROUP, tierOf, TIER_NAME } from "../data/stickers";
 import { seasonOf, IT, ITEMS } from "../data/items";
 import { itemOpen } from "./unlock";
 import type { Player } from "./player";
@@ -45,7 +45,7 @@ let stkNews: string[] = [];
 /** 쌓인 스티커 소식을 꺼내요(결과 화면에 보여 줘요) */
 export function takeStkNews(): string[] { const a = stkNews; stkNews = []; return a; }
 /** 스티커 이름(반짝 스티커는 ✨) */
-export const stkLabel = (id: string) => `${isGold(id) ? "✨ 반짝 " : ""}${STK_BY[id]?.[1] ?? ""} ${STK_BY[id]?.[2] ?? ""}`;
+export const stkLabel = (id: string) => { const t = tierOf(id); return `${t >= 1 ? `[${TIER_NAME[t]}] ` : ""}${STK_BY[id]?.[1] ?? ""} ${STK_BY[id]?.[2] ?? ""}`; };
 /** 주제 연습 80점 이상 → 그 주제 박사 스티커(처음 한 번) */
 export const MASTER: Record<string, string> = { code: "xc", cal: "xt", shop: "xs", job: "xj" };
 export function masterSticker(p: Player, grp: string | undefined, sc: number): string | null {
@@ -64,16 +64,33 @@ export function surpriseBox(p: Player, t = today(), rnd = Math.random): string |
   if (left <= 0) return null;
   try { localStorage.setItem(BXK(p.id), JSON.stringify({ d: t, n: BOX_MAX - left + 1 })); } catch { /* */ }
   const r = rnd();
-  if (r < 0.45) { const id = randomSticker(p.stk, rnd); giveSticker(p, id); return `${stkLabel(id)} 스티커`; }
+  if (r < 0.25) { const id = luckySticker(p, 0, rnd); if (id) return `${stkLabel(id)} 스티커`; p.pt += 20; return "💰 20P"; }
   if (r < 0.65) { addHints(p, 1); return "💡 힌트 +1"; }
   if (r < 0.85) { p.pt += 30; return "💰 30P"; }
   if (r < 0.95) { addBonusPlay(p.id); return "⚡ 놀이 기회 +1"; }
   return giftItem(p);
 }
-/** 보통 스티커 하나 뽑아 주기 → 스티커 id */
-export function giveRandomSticker(p: Player): string {
-  const id = randomSticker(p.stk);
-  giveSticker(p, id);
+/** 스티커 하나 꼭 주기(큰 성취: 레벨 습득 · 도전 보스 · 도장판 완성) → 스티커 id */
+export function giveRandomSticker(p: Player, minTier = 0): string {
+  const id = randomSticker(p.stk, Math.random, minTier);
+  giveSticker(p, id); countSticker(p.id);
+  return id;
+}
+// ── 28단계: 스티커는 처음엔 자주, 모을수록 드물게(하루 개수도 정해져요) ──
+const SDK = (id: string) => "kk-sd-" + id;
+function stkToday(id: string, t: string) { try { const o = JSON.parse(localStorage.getItem(SDK(id)) || "{}"); return o && o.d === t ? Number(o.n) || 0 : 0; } catch { return 0; } }
+function countSticker(id: string, t = today()) { try { localStorage.setItem(SDK(id), JSON.stringify({ d: t, n: stkToday(id, t) + 1 })); } catch { /* */ } }
+/** 하루에 뽑기로 받을 수 있는 스티커 수: 처음(15개 전) 3개 → 40개 전 2개 → 그 뒤 1개 */
+export const stkDayCap = (n: number) => (n < 15 ? 3 : n < 40 ? 2 : 1);
+/** 뽑기 확률: 8개까지는 꼭, 그 뒤로 조금씩 줄어 최소 20% */
+export const stkChance = (n: number) => (n < 8 ? 1 : Math.max(0.2, 1 - (n - 8) / 45));
+/** 운이 좋으면 스티커(작은 보상: 놀이 완성 · 오늘의 목표 · 깜짝 상자 · 도장판 중간) → id 또는 null */
+export function luckySticker(p: Player, minTier = 0, rnd = Math.random, t = today()): string | null {
+  const n = p.stk.length;
+  if (stkToday(p.id, t) >= stkDayCap(n) || rnd() >= stkChance(n)) return null;
+  const id = randomSticker(p.stk, rnd, minTier);
+  if (!giveSticker(p, id)) return null;
+  countSticker(p.id, t);
   return id;
 }
 
@@ -95,12 +112,13 @@ export function stampToday(p: Player, t = today()): Stamp {
   // 도장판 칸 선물
   const slot = stampSlots(p.ac);
   const gi = STAMP_GIFTS[slot - 1][0];
-  if (slot === 1 || slot === 4) { const s = giveRandomSticker(p); stk.push(s); lines.push(`${gi} → ${STK_BY[s][1]} 스티커`); }
+  if (slot === 1) { p.pt += 10; lines.push(`${gi} → +10P`); }
+  else if (slot === 4) { const s = luckySticker(p); if (s) { stk.push(s); lines.push(`${gi} → ${STK_BY[s][1]} 스티커`); } else { p.pt += 20; lines.push(`${gi} → +20P`); } }
   else if (slot === 2) { addHints(p, 1); lines.push(`${gi} → 💡 힌트 +1`); }
   else if (slot === 3) { p.pt += 20; lines.push(`${gi} → +20P`); }
   else if (slot === 5) { addTicket(p); lines.push(`${gi} → 🎟️ 티켓 +1`); }
   else if (slot === 6) { addHints(p, 2); lines.push(`${gi} → 💡 힌트 +2`); }
-  else { const g = giftItem(p); const s = giveRandomSticker(p); stk.push(s); lines.push(`🎉 사탕 7개 완성! ${g} + 스티커`); }
+  else { const g = giftItem(p); const s = giveRandomSticker(p, 1); stk.push(s); lines.push(`🎉 사탕 7개 완성! ${g} + ${stkLabel(s)} 스티커`); }
   // 연속 출석: 꾸준함 배지 스티커 + 작은 선물
   if (streak === 3) { if (giveSticker(p, "x3")) stk.push("x3"); addHints(p, 1); lines.push("🏅 3일 연속! 배지 + 💡 +1"); }
   if (streak > 0 && streak % 7 === 0) { if (giveSticker(p, "x7")) stk.push("x7"); addTicket(p); lines.push(`🏆 ${streak}일 연속! 배지 + 🎟️ +1`); }
@@ -121,8 +139,8 @@ export function goalStep(p: Player, t = today(), noTk = false): string[] {
   if (p.dg === WARM && !p.gk && warmTicket(p, t)) return ["🎟️ 2단계 완료! 응원 티켓 +1 (한 단계 더 하면 오늘의 목표 달성!)"];
   if (p.dg >= GOAL && !p.gk) {
     p.gk = 1; p.pt += 20; p.xp += 20; addTicket(p);
-    const got = giveSticker(p, "xg") ? "xg" : giveRandomSticker(p);
-    return [`🎯 오늘 목표 달성! +20P · 🎟️ +1 · ${STK_BY[got][1]}`];
+    const got = giveSticker(p, "xg") ? "xg" : luckySticker(p);
+    return [`🎯 오늘 목표 달성! +20P · 🎟️ +1${got ? ` · ${STK_BY[got][1]}` : ""}`];
   }
   return [];
 }

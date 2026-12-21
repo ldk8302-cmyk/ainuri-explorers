@@ -71,7 +71,7 @@ import { XH, XM } from "./lv20";
 import { XE } from "./lv20e";
 import { S_LV, A_LV, C_LV } from "./lv20sac";
 import { enInst } from "./eninst";
-import { XE2 } from "./lv23e";
+import { XE2, XE3 } from "./lv23e";
 
 // ═════════════ 한글 ═════════════
 const JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
@@ -570,7 +570,7 @@ const E: LRow[][] = [
 ];
 
 const join = (a: LRow[][], b: LRow[][]) => a.map((rows, i) => [...rows, ...(b[i] || [])]);
-export const LV: Record<LvSubj, LRow[][]> = { h: join(H, XH), m: join(M, XM), e: join(join(E, XE), XE2), s: S_LV, a: A_LV, c: C_LV };
+export const LV: Record<LvSubj, LRow[][]> = { h: join(H, XH), m: join(M, XM), e: join(join(join(E, XE), XE2), XE3), s: S_LV, a: A_LV, c: C_LV };
 
 /**
  * 단계 문제 하나(형식이 고루 섞이게 가중치로 골라요)

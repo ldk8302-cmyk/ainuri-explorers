@@ -1,8 +1,7 @@
 /** 본게임(탐험 지도) · 연습장 · 보물(놀이 상자·꾸미기) 사이를 이어 주는 것들 */
 import { ITEMS, SETS, inShop } from "../data/items";
 import { GAME_NEED, gameOpen, itemOpen, boxOpen } from "./unlock";
-import { addHints, giveRandomSticker } from "./extras";
-import { STK_BY } from "../data/stickers";
+import { addHints } from "./extras";
 import { N } from "../core/util";
 import type { Player } from "./player";
 
@@ -22,9 +21,8 @@ export function pracStamp(p: Player, sc: number): string[] {
   const n = pracStamps(p.id) + 1;
   if (n >= PRAC_GOAL) {
     try { localStorage.setItem(PRK(p.id), "0"); } catch { /* */ }
-    addHints(p, 2);
-    const s = giveRandomSticker(p);
-    return [`✏️ 연습 도장 ${PRAC_GOAL}개 완성! 💡 +2 · ${STK_BY[s]?.[1] ?? "🧸"}`];
+    addHints(p, 2); p.pt = N(p.pt) + 20;
+    return [`✏️ 연습 도장 ${PRAC_GOAL}개 완성! 💡 +2 · 💰 +20P`];
   }
   try { localStorage.setItem(PRK(p.id), String(n)); } catch { /* */ }
   return [`✏️ 연습 도장 ${n}/${PRAC_GOAL}`];

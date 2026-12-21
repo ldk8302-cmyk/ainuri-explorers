@@ -8,7 +8,7 @@
 import { N } from "../core/util";
 import { LP0, LP_RE, LQ0, LQ_RE, type Player } from "./player";
 import { LV_MAX, LV_SUBJ, type LvSubj } from "../quiz/levels";
-import { giveRandomSticker, giveSticker } from "./extras";
+import { giveRandomSticker, giveSticker, stkLabel } from "./extras";
 import { STK_BY } from "../data/stickers";
 
 export const LV_PASS = 80;
@@ -82,9 +82,9 @@ export function recordLv(p: Player, s: LvSubj, lv: number, sc: number): LvGain {
   if (g >= 2 && old < 2) {
     out.first = true;
     out.pt += LV_REWARD;
-    const st = giveRandomSticker(p);
+    const st = giveRandomSticker(p, l >= 4 ? 1 : 0);
     p.bh = Math.min(20, N(p.bh) + 1);
-    out.lines.push(`🏅 ${l}단계 습득! +${LV_REWARD}P · ${STK_BY[st]?.[1] ?? "🧸"} · 💡 +1`);
+    out.lines.push(`🏅 ${l}단계 습득! +${LV_REWARD}P · ${stkLabel(st)} · 💡 +1`);
     if (masteredCount(p, s) === LV_MAX) {
       out.all = true;
       out.pt += LV_ALL;

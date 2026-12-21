@@ -14,13 +14,13 @@ import { GAMES } from "./gameList";
 import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED, boxOpen } from "../game/unlock";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
 import { st, get, players, serverMode, isBaseClass, LS } from "../store";
-import { nuriArt, nuriNext, nuriStage, NURI_STEPS, weekClaimed, weekReady, WEEK_GOALS } from "../game/nuri";
+import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treatReady } from "../game/nuri";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { soundPref, songPref, HOME_SONGS, SONG_NAME } from "../core/sound";
 import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList, inAppBrowser, ttsNotice } from "../core/speech";
 import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, stampSlots, STAMP_GIFTS, type Stamp } from "../game/extras";
-import { STK, STK_BY, STK_GROUP } from "../data/stickers";
+import { STK, STK_BY, STK_GROUP, tierOf as sTier, TIER_NAME as S_TN, TIER_RATE } from "../data/stickers";
 import { FMTS } from "../game/player";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { today, weekId } from "../core/util";
@@ -88,7 +88,7 @@ export function codeView() {
     ${msg}
     <div class="cvor"><span>반이 없어요</span></div>
     <button class="wide" data-act="cvNew">➕ 새 반 만들기 <small>(선생님·부모님)</small></button>
-    <p class="tiny cvnote">모두의반은 여러 친구가 함께 쓰는 반이라 순위에 이름이 보여요. 진짜 이름 대신 별명을 써 주세요.</p>
+    <p class="tiny cvnote">모두의반은 여러 친구가 함께 쓰는 반이라 친구 목록에 이름이 보여요. 진짜 이름 대신 별명을 써 주세요.</p>
   </div>`;
 }
 
@@ -99,7 +99,7 @@ export function privacyBox(foot: string) {
     <ul class="privl">
       <li><b>모으는 정보</b> 아이가 입력한 <b>별명</b>, 고른 성별(캐릭터 모양), 학습 기록(정답률·점수·진행 단계), 꾸미기·스티커·그림, 🔑 그림 비밀번호의 확인 값. 실명·생년월일·연락처·사진·위치는 묻지 않아요.</li>
       <li><b>저장 위치</b> 기본은 <b>이 기기(브라우저)</b>에만 저장돼요. 학급 코드로 들어오면 같은 반 기록을 모아 보도록 <b>반 선생님이 운영하는 구글 시트</b>에도 저장돼요.</li>
-      <li><b>쓰는 곳</b> 이어서 공부하기, 부모님·선생님 성장 리포트, 같은 반 순위·우수상에만 써요. 광고·외부 판매·추적 도구는 쓰지 않아요.</li>
+      <li><b>쓰는 곳</b> 이어서 공부하기, 부모님·선생님 성장 리포트, 같은 반 친구 목록·우수상에만 써요. 광고·외부 판매·추적 도구는 쓰지 않아요.</li>
       <li><b>음성</b> 🎤 말하기 문제는 브라우저의 음성 인식을 써요(브라우저에 따라 음성 인식 회사의 서버를 거칠 수 있어요). 이 앱은 녹음 파일을 저장하지 않아요. 원하지 않으면 ⚙️ 설정에서 끌 수 있어요.</li>
       <li><b>지우기</b> 👨‍👩‍👧 부모님 메뉴 → 🗑️ 캐릭터 지우기로 언제든 지울 수 있어요(학급 기록 포함). 브라우저 데이터를 지워도 이 기기 기록은 사라져요.</li>
       <li><b>보관 기간</b> 직접 지울 때까지예요. 학급 기록은 선생님이 학기가 끝나면 정리할 수 있어요.</li>
@@ -204,9 +204,9 @@ export function homeView() {
     ${goCard(p, a, nx, all, boss)}
     ${rooms(p)}
     <div class="mybag">${chips(p)}</div>
+    ${nuriCard(p)}
     ${todayCard(p)}
-    <div class="card tmiss"><h2>📝 선생님 미션 <small>${"⭐".repeat(done)}${"☆".repeat(TEACHERS.length - done)}</small></h2>${mission}<p class="mgift">🎁 성공하면 <span>🎟️</span><span>💡</span>${ms.tj ? "<span>🎉</span>" : "<span>👗</span>"}</p></div>
-    ${nuriCard(p)}`;
+    <div class="card tmiss"><h2>📝 선생님 미션 <small>${"⭐".repeat(done)}${"☆".repeat(TEACHERS.length - done)}</small></h2>${mission}<p class="mgift">🎁 성공하면 <span>🎟️</span><span>💡</span>${ms.tj ? "<span>🎉</span>" : "<span>👗</span>"}</p></div>`;
 }
 
 /** 🚀 오늘의 모험(탐험 이어하기): 홈에서 가장 크게 보여요 */
@@ -282,15 +282,24 @@ export function learnView() {
     </div>`;
 }
 
-/** 🥚 키우는 누리 + 📅 주간 도전 */
+/** 🥚 누리 키우기: 처음 봐도 알 수 있게 한 줄 설명 + 자라는 길 + 간식 상자 */
 function nuriCard(p: Player) {
-  const xp = N(p.xp), sg = nuriStage(xp), nx = nuriNext(xp), S = NURI_STEPS[sg];
-  const wx = p.wk === weekId() ? N(p.wx) : 0, got = weekClaimed(p), rd = weekReady(p), max = WEEK_GOALS[WEEK_GOALS.length - 1].xp;
-  return `<div class="nurirow">
-    <button class="nuric" data-act="nuriTalk" aria-label="누리와 이야기하기"><span class="nuriav s${sg}">${nuriArt(sg, 84)}</span>
-      <span class="nurix"><b>${S.name}</b>${nx ? `<span class="nbar"><i style="width:${Math.round((nx[0] / nx[1]) * 100)}%"></i></span>` : `<small>👑</small>`}</span></button>
-    <div class="weekc"><button class="wtitle" data-act="weekInfo" aria-label="이번 주 상자 알아보기"><b>📅 이번 주 상자</b> <i>🔊</i></button>
-      <span class="wbar"><i style="width:${Math.min(100, Math.round((wx / max) * 100))}%"></i>${WEEK_GOALS.map((g, i) => `<button class="wchest ${i < got ? "got" : i === rd ? "ready" : ""}" style="left:${Math.round((g.xp / max) * 100)}%" data-act="weekClaim" data-arg="${i}" aria-label="${g.xp} 경험치 상자: ${g.name}"><span>${i < got ? "✅" : i === rd ? "🎁" : "📦"}</span></button>`).join("")}</span></div>
+  const xp = N(p.xp), sg = nuriStage(xp), nx = nuriNext(xp), S = NURI_STEPS[sg], got = treatsGot(p), rd = treatReady(p);
+  const pct = nx ? Math.round((nx[0] / nx[1]) * 100) : 100;
+  const treats = nx ? NURI_TREATS.map((t, i) => `<button class="ntreat ${i < got ? "got" : i === rd ? "ready" : ""}" style="left:${t.at * 100}%" data-act="nuriTreat" data-arg="${i}" aria-label="간식 상자: ${t.name}"><span>${i < got ? "✅" : i === rd ? "🎁" : "📦"}</span></button>`).join("") : "";
+  const path = NURI_STEPS.map((x, i) => `<span class="nstep ${i < sg ? "past" : i === sg ? "now" : "next"}" title="${i <= sg ? x.name : "?"}">${i <= sg + 1 ? nuriArt(i, 30) : "<i>?</i>"}</span>`).join('<b class="narr">›</b>');
+  return `<div class="card nuricard">
+    <h2>🥚 누리 키우기 <small>${S.name}</small></h2>
+    <p class="nhow">문제를 맞히면 ⭐ 경험치가 쌓여서 누리가 자라요!</p>
+    <div class="nrow">
+      <button class="nuric" data-act="nuriTalk" aria-label="누리와 이야기하기"><span class="nuriav s${sg}">${nuriArt(sg, 88)}</span><small class="ntap">👆 톡!</small></button>
+      <div class="ngrow">
+        <b class="nnext">${nx ? `다음: ${NURI_STEPS[sg + 1].name}` : "👑 다 자랐어요!"}</b>
+        <span class="nbar2"><i style="width:${pct}%"></i>${treats}</span>
+        <small class="nnum">${nx ? `⭐ ${nx[0]} / ${nx[1]}` : "최고의 탐험대!"}</small>
+      </div>
+    </div>
+    <div class="npath" aria-label="누리가 자라는 길">${path}</div>
   </div>`;
 }
 export const STORY_N = 24;
@@ -392,7 +401,7 @@ export function stampModal(s: Stamp) {
     <div class="stampart"><span>출석</span><b>${s.streak}일째</b></div>
     <h2>오늘도 와 줘서 고마워요!</h2>
     ${s.lines.map((l) => `<p>${l}</p>`).join("")}
-    ${s.stk.length ? `<div class="stkrow">${s.stk.map((k) => `<span class="stkbig${STK_BY[k][3] === "gold" ? " gold" : ""}">${STK_BY[k][1]}</span>`).join("")}</div>` : ""}
+    ${s.stk.length ? `<div class="stkrow">${s.stk.map((k) => `<span class="stkbig t${Math.max(0, sTier(k))}">${STK_BY[k][1]}</span>`).join("")}</div>` : ""}
     <button class="pri big wide" data-act="stampOk">좋아요! 👍</button>
   </div>`;
 }
@@ -400,18 +409,26 @@ export function stampModal(s: Stamp) {
 /** 스티커북 + 내 그림 갤러리 */
 export function bookView() {
   const p = get(st.me!), own = new Set(p.stk);
-  const groups = STK_GROUP.map(([g, nm]) => {
-    const L = STK.filter((s) => s[3] === g);
+  const sec = (g: string, nm: string) => {
+    const L = STK.filter((s) => s[3] === g), t = Math.max(0, sTier(L[0]?.[0] ?? ""));
     const done = g !== "special" && L.every((s) => own.has(s[0]));
-    return `<div class="sgroup"><h3>${nm} <small>${L.filter((s) => own.has(s[0])).length}/${L.length}</small>${done ? '<span class="sdone">🎁 완성!</span>' : ""}</h3><div class="sgrid">${L.map((s) => own.has(s[0])
-      ? `<button class="stk on${g === "gold" ? " gold" : ""}" data-act="stkZoom" data-arg="${s[0]}" aria-label="${s[2]} 크게 보기">${s[1]}<small>${s[2]}</small></button>`
-      : `<span class="stk" title="아직 못 모았어요">${s[1]}<small>?</small></span>`).join("")}</div></div>`;
-  }).join("");
+    return `<div class="sgroup tg${t}"><h3>${nm} <small>${L.filter((s) => own.has(s[0])).length}/${L.length}</small>${done ? '<span class="sdone">🎁 완성!</span>' : ""}</h3><div class="sgrid">${L.map((s) => own.has(s[0])
+      ? `<button class="stk on t${t}" data-act="stkZoom" data-arg="${s[0]}" aria-label="${s[2]} 크게 보기">${s[1]}<small>${s[2]}</small></button>`
+      : t >= 3 ? `<span class="stk t${t} mys" title="아직 못 모았어요"><i>?</i><small>???</small></span>` : `<span class="stk" title="아직 못 모았어요">${s[1]}<small>?</small></span>`).join("")}</div></div>`;
+  };
+  const common = STK_GROUP.filter(([g]) => !["uq", "gold", "ep", "lg", "special"].includes(g));
+  const rare = STK_GROUP.filter(([g]) => ["uq", "gold", "ep", "lg"].includes(g));
+  const pc = (r: number) => (r >= 0.1 ? Math.round(r * 100) : r * 100) + "%";
+  const groups = `<h3 class="stier">⭐ 일반 스티커 <small>동물·간식·자연… 묶음을 다 모으면 🎁</small></h3>${common.map(([g, nm]) => sec(g, nm)).join("")}
+    <h3 class="stier">🌈 등급 스티커 <small>위로 갈수록 반짝반짝 · 잘 안 나와요!</small></h3>
+    <div class="tierkey">${[1, 2, 3, 4].map((t) => `<span class="tierchip t${t}">${S_TN[t]} ${pc(TIER_RATE[t])}</span>`).join("")}</div>
+    ${rare.map(([g, nm]) => sec(g, nm)).join("")}
+    <h3 class="stier">🏅 배지 <small>출석·목표·박사 — 해내면 꼭 받아요</small></h3>${sec("special", "🏅 배지")}`;
   const gal = gallery(p.id);
   return `<div class="card book"><h2>📒 스티커북 <small>${p.stk.length}/${STK.length}</small></h2>
       <p class="sub">👆 누르면 크게 🔍</p>${groups}</div>
-    <div class="card"><h2>🖼️ 내 그림 갤러리 <small>${gal.length}/12</small></h2>
-      ${gal.length ? `<div class="gal">${gal.map((u, i) => `<figure><img src="${u}" alt="내 그림 ${i + 1}"><button class="ghost" data-act="delArt" data-arg="${i}" aria-label="지우기">🗑️</button></figure>`).join("")}</div>` : '<p class="sub">🎨 아직 없어요</p>'}
+    <div class="card"><h2>🖼️ 내 그림 갤러리 <small>${gal.length}/12</small></h2>${gal.length ? '<p class="sub">👆 그림을 누르면 크게 🔍</p>' : ""}
+      ${gal.length ? `<div class="gal">${gal.map((u, i) => `<figure><button class="galz" data-act="artZoom" data-arg="${i}" aria-label="내 그림 ${i + 1} 크게 보기"><img src="${u}" alt="내 그림 ${i + 1}"></button><button class="ghost" data-act="delArt" data-arg="${i}" aria-label="지우기">🗑️</button></figure>`).join("")}</div>` : '<p class="sub">🎨 아직 없어요</p>'}
       
       <button class="pri wide" data-act="gstart" data-arg="draw">🎨 그림 그리러 가기</button></div>
     <p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 홈으로</button></p>`;
@@ -508,7 +525,7 @@ export function shopView() {
     ${grid}`;
 }
 
-/** 아이마다 가장 잘하는 과목을 찾아 칭찬 배지를 줘요(순위가 낮아도 모두 받아요) */
+/** 아이마다 가장 잘하는 과목을 찾아 칭찬 배지를 줘요(모두 받아요) */
 function praise(p: Player, L: Player[]) {
   const max = (f: (x: Player) => number) => Math.max(1, ...L.map(f));
   const cand: [number, string][] = [
@@ -535,13 +552,26 @@ export function subjectAwards(L: Player[]) {
   });
 }
 
+/** 👫 함께하는 친구들: 순위 없이 누가 함께하는지 · 어떻게 꾸몄는지 구경해요 */
 export function boardView() {
-  const L = players().sort((a, b) => rankScore(b) - rankScore(a));
-  const medal = (i: number) => (i < 3 ? `<span class="medal m${i}">${i + 1}</span>` : `<span class="rk">${i + 1}</span>`);
+  const t = today();
+  const L = players().sort((a, b) => (a.id === st.me ? -1 : b.id === st.me ? 1 : 0) || N(b.ts) - N(a.ts) || a.n.localeCompare(b.n, "ko"));
   const aw = subjectAwards(L);
-  return `<div class="card"><h2>🏆 친구들 순위</h2>
-    <p class="tiny fhint">👆 친구를 누르면 👀</p>
-    ${L.map((r, i) => `<div class="row ${r.id === st.me ? "me" : ""}" data-act="friend" data-arg="${esc(r.id)}" role="button" tabindex="0" aria-label="${esc(r.n)} 캐릭터 보기">${medal(i)}<span class="rav">${av(lookOf(r), { size: 46, vb: "12 -4 76 76" })}</span><span class="nm">${esc(r.n)}${r.id === st.me ? " <em>나</em>" : ""}<small>${praise(r, L)}</small></span></div>`).join("") || '<p class="sub">아직 친구가 없어요</p>'}
+  const on = L.filter((x) => x.att.includes(t)).length;
+  const card = (r: Player) => {
+    const sets = wornSets(r.eq), worn = Object.values(r.eq).filter((id) => IT[id]).length, look = lookOf(r);
+    const here = r.att.includes(t);
+    return `<button class="fcard${r.id === st.me ? " me" : ""}" data-act="friend" data-arg="${esc(r.id)}" aria-label="${esc(r.n)} 캐릭터 구경하기">
+      ${here ? '<span class="fon" title="오늘 왔어요">오늘</span>' : ""}
+      <span class="fav">${av(look, { size: 92, vb: "6 -6 88 88" })}${look.pe ? `<span class="fpet">${pet(look.pe, 30)}</span>` : ""}</span>
+      <b class="fnm">${esc(r.n)}${r.id === st.me ? " <em>나</em>" : ""}</b>
+      <small class="fbadge">${praise(r, L)}</small>
+      <small class="flook">${sets.length ? `✨ ${esc(sets[0].name)}` : worn ? `👗 꾸미기 ${worn}개` : "🌱 기본 모습"}</small>
+    </button>`;
+  };
+  return `<div class="card friends"><h2>👫 함께하는 친구들 <small>${L.length}명${on ? ` · 오늘 ${on}명` : ""}</small></h2>
+    <p class="tiny fhint">👆 친구를 누르면 꾸민 모습을 크게 볼 수 있어요</p>
+    ${L.length ? `<div class="fgrid">${L.map(card).join("")}</div>` : '<p class="sub">아직 친구가 없어요</p>'}
     </div>
     <div class="card awards"><h2>🎖️ 과목별 우수상</h2>
       ${aw.map((a) => `<div class="aw"><span>${a.ic}</span><b>${a.name}</b><em>${a.who.length ? a.who.map(esc).join(" · ") : "—"}</em></div>`).join("")}
@@ -622,7 +652,7 @@ export function adminModal(step: "gift" | "ren" | "del" | "pwr", id: string, msg
     <button class="ghost wide" data-act="admX">닫기</button></div>`;
   return `<div class="mbox adm">
     <h2>🗑️ ${nm} 지우기</h2>
-    <ul class="acctl"><li>❌ 캐릭터·점수·아이템·스티커·출석이 모두 지워져요. 되돌릴 수 없어요.</li><li>다른 기기에서도 지워지고 순위에서도 사라져요.</li></ul>
+    <ul class="acctl"><li>❌ 캐릭터·점수·아이템·스티커·출석이 모두 지워져요. 되돌릴 수 없어요.</li><li>다른 기기에서도 지워지고 친구 목록에서도 사라져요.</li></ul>
     <label class="acctlab" for="acctName">확인을 위해 이름 <b>${nm}</b>${josa(p!.n, "을/를").slice(p!.n.length)} 똑같이 써 주세요</label>
     <input id="acctName" class="acctin" autocomplete="off" placeholder="${nm}" data-need="${nm}">
     ${err}
@@ -677,7 +707,7 @@ function voicePick(lang: "ko" | "en", label: string) {
   return `<div class="setrow vrow"><b>${label}</b><select class="vsel" data-vlang="${lang}" aria-label="${label}">${opts}</select></div>`;
 }
 
-/** 순위에서 친구를 누르면: 친구가 꾸민 캐릭터(보기만 해요) */
+/** 친구 목록에서 친구를 누르면: 친구가 꾸민 캐릭터(보기만 해요) */
 export function friendModal(f: Player) {
   const look = lookOf(f), sets = wornSets(f.eq);
   const catOf = (slot: string) => (CATS.find((c) => (c[1] as string[]).includes(slot)) || ["꾸미기"])[0];
@@ -724,7 +754,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <div class="songs">${["auto", ...HOME_SONGS].map((k) => `<button class="${sg === k ? "on" : ""}" data-act="song" data-arg="${k}" aria-pressed="${sg === k}">${SONG_NAME[k]}</button>`).join("")}</div>
     <button class="wide acctb" data-act="notMe"><b>🙋 내가 아니에요</b><small>${nm}${josa(p.n, "이/가").slice(p.n.length)} 아니면 눌러서 내 이름으로 들어가요</small></button>
     <button class="wide acctb par" data-act="acctStep" data-arg="menu"><b>👨‍👩‍👧 부모님 메뉴 🔒</b><small>성장 리포트 · 공부/쉬는 시간 · 놀이 횟수 · 지인 공유 · 기록 관리</small></button>
-    <button class="ghost wide" data-act="acctX">닫기</button></div>`;
+    </div>`;
   }
   if (step === "gate") return `<div class="mbox acct">
     <h2>👨‍👩‍👧 어른 확인</h2>
@@ -757,7 +787,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <button class="wide acctb danger" data-act="acctStep" data-arg="del"><b>🗑️ 캐릭터 지우기</b><small>${nm} 캐릭터와 모든 기록을 지워요</small></button>
     ${serverMode() ? `<button class="wide acctb" data-act="chgClass"><b>🏫 다른 반 코드로 들어가기</b><small>${st.cls ? esc(st.cls) + " 기록은 이 기기에 그대로 남아요" : "지금 반 기록은 이 기기에 그대로 남아요"}</small></button>` : ""}
     <button class="ghost wide" data-act="acctStep" data-arg="set">← 설정으로</button>
-    <button class="ghost wide" data-act="acctX">닫기</button></div>`;
+    </div>`;
   }
   if (step === "guide") return `<div class="mbox acct kguide">
     <h2>📖 아이 화면 안내</h2>
@@ -768,12 +798,14 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <li>⚡ <b>놀이 기회</b>: 한 번에 놀 수 있는 횟수예요. 정해 둔 시간마다 1번씩 다시 채워져요.</li>
       <li>⏱️ <b>공부·쉬는 시간</b>: 공부 시간을 다 쓰면 쉬는 시간 동안 문제·놀이를 못 해요.</li>
       <li>🚫 <b>찍기 경고</b>: 문제를 너무 빨리 고르면 그 판은 🎟️를 주지 않아요.</li>
-      <li>✏️ <b>연습 도장</b>: 학습방에서 🎯 70점 이상이면 도장 1개. 5개를 모으면 💡 힌트 +2와 스티커.</li>
-      <li>🏅 <b>레벨 메달</b>: 과목 레벨에서 🎯 통과 점수를 넘으면 메달. 5개 모으면 스티커.</li>
+      <li>✏️ <b>연습 도장</b>: 학습방에서 🎯 70점 이상이면 도장 1개. 5개를 모으면 💡 힌트 +2와 💰 20P.</li>
+      <li>🏅 <b>레벨 메달</b>: 과목 레벨에서 🎯 통과 점수를 넘으면 메달과 스티커(4·5단계는 특별 이상). 5개 모으면 박사 배지.</li>
       <li>🍭 <b>출석 사탕</b>: 매일 들어오면 1개, 7개를 모으면 꾸미기 선물. 🎯 오늘 ⭐ 목표를 채우면 🎟️.</li>
       <li>📝 <b>선생님 미션</b>: 🔊 캐릭터를 누르면 미션을 읽어 줘요. 성공하면 🎟️ · 💡 · 꾸미기 선물.</li>
       <li>🛍️ <b>꾸미기</b>: 아이템을 누르면 먼저 입어 볼 수 있어요. 🔒는 지도의 해당 지역을 통과하면 열려요. 세트를 모두 입으면 특별한 힘이 켜져요.</li>
-      <li>📒 <b>스티커북</b>: 한 묶음을 다 모으면 꾸미기 선물 + ⚡. 100점·레벨 업·지역 클리어 때는 🎁 깜짝 상자(하루 3개). 그림은 이 기기에만 저장돼요.</li>
+      <li>📒 <b>스티커북</b>: 일반(동물·간식…) · 🍀특별 20% · 💎희귀 9% · 🔮레어 4% · 👑전설 1%. 처음엔 자주 나오고, 모을수록 드물어져요(하루 3개 → 2개 → 1개). 놀이 완성·오늘의 목표·깜짝 상자·출석 4번째 사탕에서 운이 좋으면 받고, 레벨 습득·도전 보스·출석 7개 완성은 꼭 받아요. 한 묶음을 다 모으면 꾸미기 선물 + ⚡.</li>
+      <li>🥚 <b>누리 키우기</b>: 문제를 맞혀 ⭐ 경험치가 쌓이면 누리가 알 → 아기 → 왕 누리로 자라요. 다음 단계까지 25·50·75%에 간식 상자(💡·🎟️·💰), 자랄 때마다 🎟️ + 포인트 선물.</li>
+      <li>👫 <b>친구</b>: 순위 없이 함께하는 친구들과 꾸민 모습을 구경해요. 과목별 우수상은 그대로예요.</li>
     </ul>
     <button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button></div>`;
   if (step === "share") return `<div class="mbox acct">
@@ -802,7 +834,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <h2>${reset ? "🔄 정말 처음부터 할까요?" : "🗑️ 정말 지울까요?"}</h2>
     ${reset
       ? `<ul class="acctl"><li>❌ 지워져요: XP ${N(p.xp)} · 별 ${N(p.stars)} · 포인트 ${N(p.pt)}P · 레벨 · 탐험 지도 · 정답률 · 티켓 · 복습 문제</li><li>✅ 남아요: 이름 · 꾸민 모습(산 아이템) · 출석 도장 · 스티커 · 그림</li></ul>`
-      : `<ul class="acctl"><li>❌ ${nm} 캐릭터, 점수, 아이템, 스티커, 출석, 그림이 모두 지워져요.</li><li>친구들 순위에서도 사라져요. 다른 기기에서도 지워져요.</li><li>같은 이름으로 들어오면 새 캐릭터로 처음부터 시작해요.</li></ul>`}
+      : `<ul class="acctl"><li>❌ ${nm} 캐릭터, 점수, 아이템, 스티커, 출석, 그림이 모두 지워져요.</li><li>친구 목록에서도 사라져요. 다른 기기에서도 지워져요.</li><li>같은 이름으로 들어오면 새 캐릭터로 처음부터 시작해요.</li></ul>`}
     <label class="acctlab" for="acctName">확인을 위해 이름 <b>${nm}</b>${josa(p.n, "을/를").slice(p.n.length)} 똑같이 써 주세요</label>
     <input id="acctName" class="acctin" autocomplete="off" placeholder="${nm}" data-need="${nm}">
     <button class="pri wide ${reset ? "" : "dangerb"}" id="acctGo" data-act="acctGo" data-arg="${step}" disabled>${reset ? "처음부터 하기" : "영원히 지우기"}</button>
@@ -841,14 +873,16 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "27";
+export const NEWS_VER = "28";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
-    ["📖", "명작·옛이야기 12권을 <b>처음부터 끝까지</b> 다시 썼어요. 쪽마다 <b>새 그림</b>이 나와요"],
-    ["🎙️", "한국어도 <b>또렷한 녹음 목소리</b>로 끊기지 않고 읽어 줘요"],
-    ["🥚", "<b>누리</b>와 <b>📅 이번 주 상자</b>를 눌러 보세요. 말을 걸어요!"]
+    ["🥚", "<b>누리 키우기</b>: 문제를 맞히면 누리가 자라요. 가는 길에 <b>🎁 간식 상자</b>!"],
+    ["🌈", "스티커에 <b>특별·희귀·레어·전설</b> 등급이 생겼어요. 반짝반짝, 잘 안 나와요!"],
+    ["👫", "<b>친구</b> 탭에서 함께하는 친구들이 <b>어떻게 꾸몄는지</b> 구경해요"],
+    ["🎤", "<b>영어 말하기</b> 문제가 많아졌어요 · 그린 그림을 누르면 <b>크게 🔍</b>"]
   ];
+  if (Number(prev || 0) < 27) L.push(["📖", "지난 소식: 명작·옛이야기를 끝까지 다시 쓰고, 한국어도 녹음 목소리로 읽어 줘요"]);
   if (Number(prev || 0) < 26) L.push(["🏰", "지난 소식: 그림책방에 세계 명작·우리 옛이야기 12권"]);
   if (Number(prev || 0) < 25) L.push(
     ["🧸", "글은 줄이고 <b>그림</b>은 크게! 선생님 얼굴을 누르면 미션을 <b>🔊 읽어 줘요</b>"],
@@ -903,11 +937,11 @@ export function stickerModal(id: string) {
   const s = STK_BY[id];
   if (!s) return "";
   const gn = STK_GROUP.find(([g]) => g === s[3])?.[1] ?? "";
-  const gold = s[3] === "gold";
-  return `<div class="mbox stkzoom${gold ? " gold" : ""}" data-act="stkX">
+  const t = sTier(id);
+  return `<div class="mbox stkzoom t${Math.max(0, t)}" data-act="stkX">
     <div class="stkart">${s[1]}</div>
     <h2>${s[2]}</h2>
-    <p class="tiny">${gn}${gold ? " · ✨ 반짝 스티커" : ""}</p>
+    <p class="tiny">${t >= 1 ? `<span class="tierchip t${t}">${S_TN[t]}</span> ` : ""}${gn}</p>
     <button class="pri wide" data-act="stkX">닫기</button>
   </div>`;
 }

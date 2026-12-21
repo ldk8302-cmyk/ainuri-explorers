@@ -148,7 +148,7 @@ test.describe("5단계: 순위에서 친구 캐릭터 보기", () => {
     });
     await p.locator(".tabs [data-act=tab][data-arg=board]").click();
     await expect(p.locator(".fhint")).toBeVisible();
-    await p.locator('.row[data-arg="pfriend1"]').click();
+    await p.locator('.fcard[data-arg="pfriend1"]').click();
     const m = p.locator("#friendm");
     await expect(m).toBeVisible();
     await expect(m).toContainText("지아의 캐릭터");
@@ -161,7 +161,7 @@ test.describe("5단계: 순위에서 친구 캐릭터 보기", () => {
     const mine = await p.evaluate(() => { const k = (window as any).__kk; return Object.keys(k.st.P[k.st.me].eq).length; });
     await m.locator("[data-act=friendX]").click();
     await expect(m).toHaveCount(0);
-    await p.locator('.row[data-arg="pfriend2"]').click();
+    await p.locator('.fcard[data-arg="pfriend2"]').click();
     await expect(p.locator("#friendm")).toContainText("아직 아이템을 입지 않았어요");
     await p.locator("#friendm [data-act=friendX]").click();
     expect(await p.evaluate(() => { const k = (window as any).__kk; return Object.keys(k.st.P[k.st.me].eq).length; })).toBe(mine);

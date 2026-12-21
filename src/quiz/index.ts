@@ -33,7 +33,8 @@ export function finish(s: Subj, raw: QOut): Q {
     else bk = [...big].length <= 2 ? "one" : "pic";
   }
   const q: Q = { ...raw, s, t: raw.t, bk, big, key: "" };
-  q.key = hs(s + "|" + (q.f || "") + "|" + q.sub + "|" + q.ans + "|" + big);
+  // 과학·예체능: 그림(big)만 조금 다른 "같은 문제"가 새 문제로 보이지 않게 질문+정답으로만 구분해요
+  q.key = hs(s + "|" + (q.f || "") + "|" + q.sub + "|" + q.ans + (s === "s" || s === "a" ? "" : "|" + big));
   return q;
 }
 
@@ -61,6 +62,12 @@ export interface PickCtx {
   theme?: boolean;                   // false면 테마 문제를 섞지 않아요
   weak?: (s: Subj, t: string) => boolean; // 약한 기술 문제면 true(자동 복습)
 }
+/** 한 단계(10문제)에서 같은 유형은 최대 몇 번? */
+export const TYPE_CAP = 2;
+/** 이번 단계에 이 유형이 몇 번 나왔나요(used에 "t:유형#순서"로 적어 둬요) */
+export function typeN(used: Set<string>, t: string) { let n = 0; const pre = "t:" + t + "#"; used.forEach((k) => { if (k.startsWith(pre)) n++; }); return n; }
+/** 고르기 순서: ① 같은 유형이 아직 적은 것 ② 처음 보는 것 ③ 가장 오래전에 본 것 — 작을수록 좋아요 */
+function rank(q: Q, ctx: PickCtx) { const at = ctx.seenAt.get(q.key); return (typeN(ctx.used, q.t) >= TYPE_CAP ? 2e9 : 0) + (at === undefined ? 0 : 1e9 + at); }
 /** 약한 기술 문제를 고를 확률 */
 export const WEAK_RATE = 0.35;
 /** 이 기기에서 풀 수 없는 문제: 마이크가 없는데 말하기 · 읽어 주기가 없는데 듣기 */
@@ -102,9 +109,10 @@ export function pickQuestion(s: Subj, level: number, ctx: PickCtx, tries = 400):
     } catch { continue; }
     if (validate(q) || cantHere(q)) continue;
     if (ctx.used.has(q.key)) continue;
-    const at = ctx.seenAt.get(q.key);
-    if (at === undefined) return q;
-    if (at < oldestAt) { oldestAt = at; oldest = q; }
+    // 같은 유형만 계속 나오지 않게: 새 문제여도 유형이 꽉 찼으면 다른 유형(예전에 본 것이라도)을 먼저
+    const r = rank(q, ctx);
+    if (r === 0) return q;
+    if (r < oldestAt) { oldestAt = r; oldest = q; }
   }
   return oldest || fallbackQ(ctx.used.size);
 }
@@ -117,7 +125,7 @@ export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200, prog
     for (let t = 0; t < 80; t++) {
       let q: Q;
       try { q = finish(s, genLevel(s, lv)); } catch { continue; }
-      if (!ctx.weak(s, q.t) || validate(q) || ctx.used.has(q.key) || cantHere(q)) continue;
+      if (!ctx.weak(s, q.t) || validate(q) || ctx.used.has(q.key) || cantHere(q) || typeN(ctx.used, q.t) >= TYPE_CAP) continue;
       if (!ctx.seenAt.has(q.key) || t > 40) return q;
     }
   }
@@ -127,9 +135,10 @@ export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200, prog
     try { q = finish(s, genLevel(s, lv, t < tries / 2 ? prog : -1)); } catch { continue; }
     if (validate(q) || ctx.used.has(q.key)) continue;
     if (cantHere(q)) continue; // 마이크·읽어 주기를 쓸 수 없는 기기에서는 말하기·듣기 문제를 빼요
-    const at = ctx.seenAt.get(q.key);
-    if (at === undefined) return q;
-    if (at < oldestAt) { oldestAt = at; oldest = q; }
+    // 같은 유형만 계속 나오지 않게(한 단계에 유형마다 최대 2번) → 그다음 처음 보는 문제 → 가장 오래된 문제
+    const r = rank(q, ctx);
+    if (r === 0) return q;
+    if (r < oldestAt) { oldestAt = r; oldest = q; }
   }
   return oldest || fallbackQ(ctx.used.size);
 }

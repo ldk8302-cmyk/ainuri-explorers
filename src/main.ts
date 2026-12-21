@@ -26,7 +26,7 @@ import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } fro
 import { breakTalk, warnTalk } from "./game/teacher";
 import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
-import { NURI_STEPS, nuriNext, nuriStage, nuriGrew, nuriBase, nuriArt, weekReady, weekClaimed, markWeek, WEEK_GOALS, CH_STORY, chSeen, markCh } from "./game/nuri";
+import { NURI_STEPS, nuriNext, nuriStage, nuriGrew, nuriBase, nuriArt, NURI_TREATS, treatReady, treatsGot, markTreat, growGift, CH_STORY, chSeen, markCh } from "./game/nuri";
 import { confetti as confettiHtml } from "./ui/fx";
 import { makeBackup, toCode, fromText, fromFileText, applyBackup, downloadBackup, qrSvg, type Backup } from "./core/backup";
 import { clearDevice, nameOk, resetScores } from "./game/account";
@@ -49,10 +49,10 @@ function gamesWait() {
 }
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
-import { growPlay, addTicket, delDrawing, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
+import { growPlay, addTicket, delDrawing, gallery, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
-import { getTone, hush, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName } from "./core/speech";
+import { getTone, hush, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, unlockVoice } from "./core/speech";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
 import { backdrop } from "./ui/backdrop";
@@ -228,7 +228,7 @@ async function teaSave() {
 /** 카드 위에 말풍선(조금 뒤 사라져요). party: 꽃가루도 */
 function hbubble(sel: string, text: string, party = false) {
   const el = document.querySelector<HTMLElement>(sel);
-  const host = el?.closest<HTMLElement>(".nurirow") || el?.parentElement;
+  const host = el?.closest<HTMLElement>(".nuricard, .nurirow") || el?.parentElement;
   if (!el || !host) return;
   // 줄 전체 폭으로 띄우고 꼬리는 누른 쪽(왼쪽 누리 · 오른쪽 상자)을 가리켜요
   const left = el.getBoundingClientRect().left + el.offsetWidth / 2 < host.getBoundingClientRect().left + host.offsetWidth / 2;
@@ -283,7 +283,7 @@ function showAcct(step: AcctStep) {
   m.id = "acctm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", step === "set" ? "설정" : "부모님 메뉴");
   m.innerHTML = emojify(acctModal(step, get(st.me), gateQ));
   // 어떤 화면에서든 바로 닫을 수 있게 오른쪽 위에 ✕ 버튼
-  m.querySelector(".mbox")?.insertAdjacentHTML("afterbegin", `<button class="mx" data-act="acctClose" aria-label="닫기">✕</button>`);
+  m.querySelector(".mbox")?.insertAdjacentHTML("afterbegin", `<button class="mx" data-act="acctX" aria-label="닫기">✕</button>`);
   document.body.appendChild(m);
   if (step === "reset" || step === "del") (document.getElementById("acctName") as HTMLInputElement | null)?.focus();
   if (step === "gate") (document.getElementById("aqIn") as HTMLInputElement | null)?.focus();
@@ -336,7 +336,7 @@ async function acctGo(k: "reset" | "del") {
   saveLocal();
   document.getElementById("acctm")?.remove();
   st.msg = r === "old"
-    ? "이 기기에서는 지웠어요. 친구들 순위에서도 지우려면 선생님이 Apps Script를 새 버전으로 바꿔야 해요."
+    ? "이 기기에서는 지웠어요. 친구 목록에서도 지우려면 선생님이 Apps Script를 새 버전으로 바꿔야 해요."
     : "🗑️ 캐릭터를 지웠어요. 이름을 쓰고 새로 시작할 수 있어요.";
   ui.view = "home"; render();
 }
@@ -445,11 +445,14 @@ function showGrow() {
   if (st.me && st.P[st.me]) nuriBase(get(st.me));
   if (!st.me || !st.P[st.me] || ui.view !== "home" || ui.stamp || st.playing || !fxOk()) return;
   if (document.querySelector("#newsm, #consm, #growm, #csm, .modal")) return;
-  const g = nuriGrew(get(st.me));
+  const p = get(st.me), g = nuriGrew(p);
   if (g === null) return;
+  // 자랄 때마다 선물: 티켓 1장 + 포인트(단계 × 50)
+  const gift = growGift(g);
+  if (g > 0) { for (let i = 0; i < gift.tk; i++) addTicket(p); p.pt = N(p.pt) + gift.pt; p.ts = Date.now(); saveLocal(); saveMe(); }
   const m = document.createElement("div");
   m.id = "growm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "누리가 자랐어요");
-  m.innerHTML = emojify(`<div class="mbox growbox">${confettiHtml(30)}<h2>🎉 누리가 자랐어요!</h2><div class="growart">${nuriArt(g, 160)}</div><p class="lead">${NURI_STEPS[g].name}</p><p>${NURI_STEPS[g].say}</p><button class="pri big wide" data-act="growX">좋아요!</button></div>`);
+  m.innerHTML = emojify(`<div class="mbox growbox">${confettiHtml(30)}<h2>🎉 누리가 자랐어요!</h2><div class="growart">${nuriArt(g, 160)}</div><p class="lead">${NURI_STEPS[g].name}</p><p>${NURI_STEPS[g].say}</p>${g > 0 ? `<p class="growgift">🎁 선물: 🎟️ 티켓 ${gift.tk}장 · 💰 ${gift.pt}포인트</p>` : ""}<button class="pri big wide" data-act="growX">좋아요!</button></div>`);
   document.body.appendChild(m);
   sfx("fanfare"); say(`누리가 자랐어요! ${NURI_STEPS[g].say}`);
 }
@@ -738,6 +741,21 @@ const ACT: Record<string, (arg: string) => void> = {
     document.body.appendChild(m); sfx("sparkle");
   },
   stkX: () => { document.getElementById("stkm")?.remove(); },
+  /** 🖼️ 내 그림 크게 보기(◀ ▶로 넘겨 보기) */
+  artZoom: (i) => {
+    if (!st.me) return;
+    const g = gallery(st.me); if (!g.length) return;
+    const n = (Number(i) + g.length) % g.length;
+    document.getElementById("artm")?.remove();
+    const m = document.createElement("div");
+    m.id = "artm"; m.className = "modal artm"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "내 그림 크게 보기");
+    m.innerHTML = emojify(`<div class="mbox"><div class="artbig"><img src="${g[n]}" alt="내 그림 ${n + 1}"></div>
+      <div class="artnav">${g.length > 1 ? `<button class="ghost" data-act="artZoom" data-arg="${n - 1}" aria-label="앞 그림">◀</button>` : ""}<b>${n + 1} / ${g.length}</b>${g.length > 1 ? `<button class="ghost" data-act="artZoom" data-arg="${n + 1}" aria-label="다음 그림">▶</button>` : ""}</div>
+      <button class="pri wide" data-act="artX">닫기</button></div>`);
+    m.addEventListener("click", (e) => { if (e.target === m) m.remove(); });
+    document.body.appendChild(m); sfx("pop");
+  },
+  artX: () => { document.getElementById("artm")?.remove(); },
   report: (id) => showReport(id || st.me || ""),
   repX: () => { document.getElementById("repm")?.remove(); },
   repShare: (id) => { shareReport(id).catch(() => {}); },
@@ -778,29 +796,22 @@ const ACT: Record<string, (arg: string) => void> = {
     const t = lines[Math.floor(Math.random() * lines.length)];
     sfx("pop"); say(t); hbubble(".nuric", t); wiggle(".nuriav");
   },
-  weekInfo: () => {
+  nuriTreat: (a) => {
     if (!st.me) return;
-    const p = get(st.me), wx = p.wk === weekId() ? N(p.wx) : 0, c = weekClaimed(p);
-    const t = c >= WEEK_GOALS.length ? "이번 주 상자를 모두 열었어요! 다음 주에 또 만나요 🎉" : `이번 주에 ⭐ 경험치 ${wx}개 모았어요! ${WEEK_GOALS[c].xp}개가 되면 ${WEEK_GOALS[c].icon} 상자가 열려요`;
-    sfx("pop"); say(t); hbubble(".weekc", t);
-  },
-  weekClaim: (a) => {
-    if (!st.me) return;
-    const p = get(st.me), i = weekReady(p), k = Number(a), c = weekClaimed(p), wx = p.wk === weekId() ? N(p.wx) : 0;
-    const chest = `.wchest[data-arg="${a}"]`;
-    if (i < 0 || i !== k) {
-      const g = WEEK_GOALS[k];
-      const t = k < c ? `벌써 열었어요! 안에 ${g.icon} ${g.name}가 들어 있었어요` : !g ? "" : `${g.icon} ${g.name} 상자! ⭐ 경험치 ${Math.max(0, g.xp - wx)}개 더 모으면 열려요`;
-      if (!t) return;
-      sfx(k < c ? "pop" : "no"); say(t); hbubble(".weekc", t); wiggle(chest, "shake");
+    const p = get(st.me), k = Number(a), got = treatsGot(p), rd = treatReady(p), nx = nuriNext(N(p.xp)), g = NURI_TREATS[k];
+    if (!g || !nx) return;
+    const box = `.ntreat[data-arg="${k}"]`;
+    if (k !== rd) {
+      const need = Math.max(0, Math.ceil(g.at * nx[1]) - nx[0]);
+      const t = k < got ? `벌써 열었어요! 안에 ${g.icon} ${g.name}가 들어 있었어요` : `간식 상자예요! ⭐ ${need}개 더 모으면 ${g.icon} ${g.name}가 나와요`;
+      sfx(k < got ? "pop" : "no"); say(t); hbubble(box, t); wiggle(box, "shake");
       return;
     }
-    const g = WEEK_GOALS[i];
-    if (i === 0) p.bh = Math.min(20, N(p.bh) + 1); else if (i === 1) addTicket(p); else p.pt = N(p.pt) + 100;
-    markWeek(p, i + 1); p.ts = Date.now(); saveLocal(); saveMe(); sfx("fanfare");
+    if (k === 0) p.bh = Math.min(20, N(p.bh) + 1); else if (k === 1) addTicket(p); else p.pt = N(p.pt) + 50;
+    markTreat(p, k + 1); p.ts = Date.now(); saveLocal(); saveMe(); sfx("fanfare");
     render();
-    const t = `짜잔! 상자를 열었어요! ${g.icon} ${g.name}를 받았어요!`;
-    say(t); hbubble(".weekc", t, true); wiggle(chest, "open");
+    const t = `냠냠! 누리가 간식 상자를 열었어요! ${g.icon} ${g.name}를 받았어요!`;
+    say(t); hbubble(box, t, true); wiggle(box, "open");
   },
   copyUrl: () => { const u = location.origin + location.pathname; navigator.clipboard?.writeText(u).then(() => { st.msg = "📋 주소를 복사했어요! 크롬·사파리 주소창에 붙여 넣어 주세요"; render(); }, () => { st.msg = "주소: " + u; render(); }); },
   privX: () => document.getElementById("privm")?.remove(),
@@ -998,6 +1009,8 @@ for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEv
 // 시작
 initSound();
 setOnTalk(duck);
+// 아이폰·아이패드: 처음 누를 때 녹음 오디오를 열어 둬야 이어 읽기가 막히지 않아요
+for (const ev of ["pointerdown", "touchend", "click"]) window.addEventListener(ev, unlockVoice, { capture: true, passive: true });
 setSpeed(Number(LS.get("kk-vs") ?? 1));
 setTone(Number(LS.get("kk-vt") ?? 0));
 setVoiceName("ko", LS.get("kk-vko") || ""); setVoiceName("en", LS.get("kk-ven") || "");

@@ -181,9 +181,9 @@ test.describe("입장·꾸미기", () => {
     await playStage(p, { wrong: 0.5 });
     await goHome(p);
     await p.locator("[data-act=tab][data-arg=board]").click();
-    await expect(p.locator(".row.me")).toContainText("순위왕");
+    await expect(p.locator(".fcard.me")).toContainText("순위왕");
     await expect(p.locator(".awards")).toContainText("과학 우수상");
-    await expect(p.locator(".row .sc")).toHaveCount(0); // 경험치·별 숫자는 순위에 안 보여요
+    await expect(p.locator(".medal, .rk")).toHaveCount(0); // 28단계: 순위 번호 없이 친구 구경
     await noHorizontalOverflow(p);
     await openTeacher(p);
     await expect(p.locator("table").first()).toContainText("순위왕");

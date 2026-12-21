@@ -1,10 +1,10 @@
 /**
  * 🥚 키우는 탐험 친구 "누리": 경험치(xp)가 쌓이면 알 → 아기 → 꼬마 → 어른 → 왕 누리로 자라요
- * 📅 주간 도전: 이번 주 경험치(wx)로 보물 상자 3개를 열어요(이 기기에서 받은 상자를 기억해요)
+ * 🎁 간식 상자: 다음 단계까지 가는 길에 상자 3개(이 기기에서 연 상자를 기억해요) · 자랄 때마다 선물
  * 서버 기록(xp·wx)만 쓰니까 Apps Script를 바꾸지 않아도 돼요
  */
 import { LS } from "../store";
-import { N, weekId as weekOf } from "../core/util";
+import { N } from "../core/util";
 import type { Player } from "./player";
 
 export const NURI_STEPS = [
@@ -64,24 +64,28 @@ export function nuriArt(stage: number, size = 90) {
   </svg>`;
 }
 
-// ── 📅 주간 도전 ──
-export const WEEK_GOALS = [
-  { xp: 200, icon: "💡", name: "힌트 1개" },
-  { xp: 500, icon: "🎟️", name: "티켓 1장" },
-  { xp: 900, icon: "💰", name: "100포인트" }
+// ── 🎁 누리 간식 상자: 누리가 다음 단계로 자라는 길(경험치 막대)에 상자 3개 ──
+// (28단계: 📅 이번 주 상자를 없애고 누리 키우기 하나로 합쳤어요. 처음 단계는 짧아서 자주, 뒤로 갈수록 천천히 열려요)
+export const NURI_TREATS = [
+  { at: 0.25, icon: "💡", name: "힌트 1개" },
+  { at: 0.5, icon: "🎟️", name: "티켓 1장" },
+  { at: 0.75, icon: "💰", name: "50포인트" }
 ];
-const wkKey = (id: string) => "kk-wc-" + id;
-/** 이번 주에 받은 상자 수 */
-export function weekClaimed(p: Player): number {
-  const v = LS.get(wkKey(p.id)) || "", [w, n] = v.split("|");
-  return w === (p.wk || weekOf()) ? Math.max(0, Math.min(3, Number(n) || 0)) : 0;
+/** 누리가 자랄 때 받는 선물: 🎟️ 티켓 1장 + 💰 (단계 × 50)포인트 */
+export const growGift = (stage: number) => ({ tk: 1, pt: stage * 50 });
+const ntKey = (id: string) => "kk-nt-" + id;
+/** 지금 단계에서 연 간식 상자 수 */
+export function treatsGot(p: Player): number {
+  const [s, n] = (LS.get(ntKey(p.id)) || "").split("|");
+  return Number(s) === nuriStage(N(p.xp)) && s !== undefined && s !== "" ? Math.max(0, Math.min(NURI_TREATS.length, Number(n) || 0)) : 0;
 }
-/** 받을 수 있는 다음 상자(없으면 -1) */
-export function weekReady(p: Player): number {
-  const c = weekClaimed(p);
-  return c < WEEK_GOALS.length && (p.wk === weekOf() ? N(p.wx) : 0) >= WEEK_GOALS[c].xp ? c : -1;
+/** 열 수 있는 다음 간식 상자(없으면 -1) */
+export function treatReady(p: Player): number {
+  const nx = nuriNext(N(p.xp)), c = treatsGot(p);
+  if (!nx || c >= NURI_TREATS.length) return -1;
+  return nx[0] >= NURI_TREATS[c].at * nx[1] ? c : -1;
 }
-export function markWeek(p: Player, n: number) { LS.set(wkKey(p.id), `${p.wk || weekOf()}|${n}`); }
+export function markTreat(p: Player, n: number) { LS.set(ntKey(p.id), `${nuriStage(N(p.xp))}|${n}`); }
 
 // ── 🏝️ 섬 이야기 컷: 그 섬의 지역을 처음 누를 때 한 번 ──
 export const CH_STORY: { art: string; lines: string[] }[] = [

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { SKILLS, skillOf, levelOf } from "../../src/game/skills";
-import { nuriStage, nuriNext, NURI_STEPS, WEEK_GOALS, CH_STORY } from "../../src/game/nuri";
+import { nuriStage, nuriNext, NURI_STEPS, NURI_TREATS, growGift, CH_STORY } from "../../src/game/nuri";
 import { STORIES } from "../../src/data/stories";
 import { TOYS } from "../../src/art/toy";
 import { BOOKS } from "../../src/art/storybook";
@@ -36,7 +36,8 @@ describe("22단계", () => {
     expect(nuriStage(99999)).toBe(NURI_STEPS.length - 1);
     expect(nuriNext(100)).toEqual([100, 150]);
     expect(nuriNext(99999)).toBeNull();
-    expect(WEEK_GOALS.map((g) => g.xp)).toEqual([...WEEK_GOALS.map((g) => g.xp)].sort((a, b) => a - b));
+    expect(NURI_TREATS.map((g) => g.at)).toEqual([...NURI_TREATS.map((g) => g.at)].sort((a, b) => a - b));
+    expect(growGift(2)).toEqual({ tk: 1, pt: 100 });
     expect(CH_STORY.length).toBe(CHAPTERS.length);
     for (const c of CH_STORY) expect(BOOKS[c.art]).toBeTruthy();
   });

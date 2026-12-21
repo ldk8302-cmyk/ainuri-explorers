@@ -1,6 +1,5 @@
 /** 선생님 미션: 날마다 바뀌는 “성과” 미션 + 성과에 따라 달라지는 보상 */
-import { addTicket, addHints, giveRandomSticker } from "./extras";
-import { STK_BY } from "../data/stickers";
+import { addTicket, addHints } from "./extras";
 import type { StageSub } from "../data/regions";
 import type { Player } from "./player";
 import { today } from "../core/util";
@@ -41,12 +40,12 @@ const hash = (s: string) => { let h = 7; for (const ch of s) h = (h * 31 + ch.ch
 export const todayMission = (t: number, day = today()): Mission => { const L = MISSIONS[t]; return L[hash(day + ":" + t) % L.length]; };
 
 /** 성과에 따른 보상 안내 */
-export const REWARD_GUIDE = "100점 🎟️티켓+스티커 · 90점↑ 🎟️티켓 · 성공 💡힌트 2개";
+export const REWARD_GUIDE = "100점 🎟️티켓+20P · 90점↑ 🎟️티켓 · 성공 💡힌트 2개";
 
 /** 미션 보상: 점수가 높을수록 좋은 선물 → 안내 문구 */
 export function missionReward(p: Player, sc: number, noTk = false): string {
   if (noTk) { addHints(p, 1); return "💡 힌트 +1 (찍어서 푼 단계라 티켓 대신)"; }
-  if (sc >= 100) { addTicket(p); const s = giveRandomSticker(p); return `🎟️ 티켓 +1 · ${STK_BY[s][1]} 스티커`; }
+  if (sc >= 100) { addTicket(p); p.pt += 20; return "🎟️ 티켓 +1 · 💰 +20P"; }
   if (sc >= 90) { addTicket(p); return "🎟️ 티켓 +1"; }
   addHints(p, 2); return "💡 힌트 +2";
 }

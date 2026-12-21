@@ -11,8 +11,8 @@ import { music, sfx } from "../core/sound";
 import { say, hush } from "../core/speech";
 import { emojify } from "./emoji";
 import { confetti, clearFx } from "./fx";
-import { giveRandomSticker, saveDrawing, GOAL, takeStkNews } from "../game/extras";
-import { isGold } from "../data/stickers";
+import { luckySticker, saveDrawing, GOAL, takeStkNews } from "../game/extras";
+import { tierOf, TIER_NAME } from "../data/stickers";
 import { playMax, refillMin } from "../game/parent";
 import { STK_BY } from "../data/stickers";
 import { DINO, FRIENDS, VEH, drawn } from "../quiz/fun";
@@ -137,22 +137,22 @@ function win(extra = "") {
   clearTimers();
   const p = get(st.me!);
   p.pt += REWARD; p.xp += REWARD; p.ts = Date.now();
-  const sid = giveRandomSticker(p), news = takeStkNews(), gold = isGold(sid);
+  const sid = luckySticker(p), news = takeStkNews(), tr = sid ? tierOf(sid) : 0;
   saveLocal(); saveMe().catch(() => {});
   sfx("fanfare");
-  const s = STK_BY[sid];
+  const s = sid ? STK_BY[sid] : null, tn = tr >= 1 ? TIER_NAME[tr] + " " : "";
   later(() => {
     app().innerHTML = emojify(`${confetti(40)}<div class="result gwin">
       <div class="cong">🎉 놀이 완성! 🎉</div>
       ${extra ? `<p class="msg">${extra}</p>` : ""}
-      <div class="stkwin"><span class="stkbig${gold ? " gold" : ""}">${s[1]}</span><b>${gold ? "✨ 반짝 " : ""}${esc(s[2])} 스티커를 받았어요!</b></div>
+      ${s ? `<div class="stkwin"><span class="stkbig t${tr}">${s[1]}</span><b>${tr >= 1 ? `<span class="tierchip t${tr}">${TIER_NAME[tr]}</span> ` : ""}${esc(s[2])} 스티커를 받았어요!</b></div>` : ""}
       ${news.map((l) => `<p class="msg">${l}</p>`).join("")}
       <div class="pts">💰 +${REWARD}P</div>
-      <button class="pri big wide" data-act="book">📒 스티커북 보기</button>
+      <button class="${s ? "pri big " : ""}wide" data-act="book">📒 스티커북 보기</button>
       <button class="wide" data-act="games">🎮 다른 놀이 하기</button>
       <button class="ghost wide" data-act="gquit">🏠 홈으로</button>
     </div>`);
-    say(`우와! ${gold ? "반짝 " : ""}${s[2]} 스티커를 받았어요!`);
+    say(s ? `우와! ${tn}${s[2]} 스티커를 받았어요!` : `놀이 완성! ${REWARD}포인트를 받았어요!`);
   }, 700);
 }
 

@@ -1,5 +1,5 @@
 /** 스티커북: [id, 그림, 이름, 묶음] — id 는 서버에 저장돼요(짧게) */
-export type StkGroup = "animal" | "food" | "nature" | "space" | "dino" | "car" | "sea" | "fairy" | "gold" | "special";
+export type StkGroup = "animal" | "food" | "nature" | "space" | "dino" | "car" | "sea" | "fairy" | "uq" | "gold" | "ep" | "lg" | "special";
 export const STK: [string, string, string, StkGroup][] = [
   ["k1", "🐶", "강아지", "animal"], ["k2", "🐱", "고양이", "animal"], ["k3", "🐰", "토끼", "animal"], ["k4", "🐼", "판다", "animal"],
   ["k5", "🦁", "사자", "animal"], ["k6", "🐧", "펭귄", "animal"], ["k7", "🦄", "유니콘", "animal"], ["k8", "🐳", "고래", "animal"],
@@ -22,7 +22,12 @@ export const STK: [string, string, string, StkGroup][] = [
   // ✨ 반짝 스티커(희귀): 스티커를 받을 때 가끔 나와요
   ["g1", "🌟", "황금 별", "gold"], ["g2", "💎", "다이아몬드", "gold"], ["g3", "🦚", "공작새", "gold"], ["g4", "🌠", "별똥별", "gold"],
   ["g5", "🦩", "홍학", "gold"], ["g6", "🎆", "불꽃놀이", "gold"], ["g7", "🐲", "황금 용", "gold"], ["g8", "🏆", "황금 트로피", "gold"],
-  // 특별 스티커: 출석·목표·이벤트
+  // 28단계 등급 스티커: 🍀 특별 · 💎 희귀(위의 반짝 g) · 🔮 레어 · 👑 전설 — 위로 갈수록 잘 안 나와요
+  ["u1", "🦊", "꼬마 여우", "uq"], ["u2", "🦉", "똑똑 부엉이", "uq"], ["u3", "🐞", "무당벌레", "uq"], ["u4", "🦔", "고슴도치", "uq"],
+  ["u5", "🍒", "쌍둥이 체리", "uq"], ["u6", "🍰", "딸기 케이크", "uq"], ["u7", "🌺", "하와이 꽃", "uq"], ["u8", "🎠", "회전목마", "uq"],
+  ["e1", "🌌", "은하수", "ep"], ["e2", "🎢", "롤러코스터", "ep"], ["e3", "🧞", "램프 요정", "ep"], ["e4", "💝", "선물 하트", "ep"], ["e5", "🌅", "해돋이", "ep"], ["e6", "🗼", "반짝 탑", "ep"],
+  ["l1", "🐋", "전설의 대왕고래", "lg"], ["l2", "🌏", "푸른 지구별", "lg"], ["l3", "🥇", "전설의 금메달", "lg"], ["l4", "🎄", "소원 나무", "lg"],
+  // 🏅 배지: 출석·목표·이벤트(뽑기로는 안 나와요)
   ["x3", "🏅", "3일 출석", "special"], ["x7", "🏆", "7일 출석", "special"], ["xg", "🎯", "오늘의 목표", "special"],
   ["xm", "🎅", "크리스마스", "special"], ["xn", "🧧", "설날", "special"], ["xk", "🎈", "어린이날", "special"], ["xl", "🎓", "레벨 업", "special"],
   ["xc", "🤖", "코딩 박사", "special"], ["xt", "⏰", "시계 박사", "special"], ["xs", "🛒", "꼬마 사장님", "special"], ["xj", "👩‍🚒", "꿈 탐험가", "special"],
@@ -34,19 +39,33 @@ export const STK: [string, string, string, StkGroup][] = [
 ];
 export const STK_IDS = new Set(STK.map((s) => s[0]));
 export const STK_BY: Record<string, (typeof STK)[number]> = Object.fromEntries(STK.map((s) => [s[0], s]));
-export const STK_GROUP: [StkGroup, string][] = [["animal", "🐾 동물"], ["food", "🍰 간식"], ["nature", "🌿 자연"], ["space", "🌌 우주"], ["dino", "🦖 공룡"], ["car", "🚗 탈것"], ["sea", "🐠 바다"], ["fairy", "👑 공주와 요정"], ["gold", "✨ 반짝(희귀)"], ["special", "🏅 특별"]];
-/** 반짝 스티커가 나올 확률 */
-export const GOLD_RATE = 0.1;
+export const STK_GROUP: [StkGroup, string][] = [["animal", "🐾 동물"], ["food", "🍰 간식"], ["nature", "🌿 자연"], ["space", "🌌 우주"], ["dino", "🦖 공룡"], ["car", "🚗 탈것"], ["sea", "🐠 바다"], ["fairy", "👑 공주와 요정"], ["uq", "🍀 특별"], ["gold", "💎 희귀"], ["ep", "🔮 레어"], ["lg", "👑 전설"], ["special", "🏅 배지"]];
+/** 등급: 0 일반 · 1 특별 · 2 희귀 · 3 레어 · 4 전설 (배지는 -1) */
+export const TIER_NAME = ["일반", "특별", "희귀", "레어", "전설"] as const;
+export const TIER_OF: Partial<Record<StkGroup, number>> = { uq: 1, gold: 2, ep: 3, lg: 4, special: -1 };
+export const tierOf = (id: string) => { const g = STK_BY[id]?.[3]; return g ? TIER_OF[g] ?? 0 : 0; };
+const TIER_GROUP: StkGroup[] = ["animal", "uq", "gold", "ep", "lg"];
+/** 등급별로 나올 확률(높은 등급부터): 전설 1% · 레어 4% · 희귀 9% · 특별 20% · 나머지 일반 */
+export const TIER_RATE = [0, 0.2, 0.09, 0.04, 0.01];
+/** 예전 이름(테스트·화면): 희귀(반짝) 확률 */
+export const GOLD_RATE = TIER_RATE[2];
+const inTier = (s: (typeof STK)[number], t: number) => (t === 0 ? TIER_OF[s[3]] === undefined : s[3] === TIER_GROUP[t]);
 
-/** 아직 없는 보통 스티커 하나(모두 모았으면 아무거나) · 가끔 ✨ 반짝 스티커 */
-export function randomSticker(own: string[], rnd = Math.random): string {
-  const gold = STK.filter((s) => s[3] === "gold" && !own.includes(s[0]));
-  if (gold.length && rnd() < GOLD_RATE) return gold[Math.floor(rnd() * gold.length)][0];
-  const pool = STK.filter((s) => s[3] !== "special" && s[3] !== "gold");
-  const fresh = pool.filter((s) => !own.includes(s[0]));
-  const a = fresh.length ? fresh : pool;
-  return a[Math.floor(rnd() * a.length)][0];
+/** 스티커 하나 뽑기: 등급을 먼저 뽑고(minTier 이상), 그 등급에서 아직 없는 것 → 없으면 한 등급 아래로 */
+export function randomSticker(own: string[], rnd = Math.random, minTier = 0): string {
+  const r = rnd();
+  let t = 0, acc = 0;
+  for (let k = 4; k >= 1; k--) { acc += TIER_RATE[k]; if (r < acc) { t = k; break; } }
+  t = Math.max(t, minTier);
+  for (let k = t; k >= 0; k--) {
+    const fresh = STK.filter((s) => inTier(s, k) && !own.includes(s[0]));
+    if (fresh.length) return fresh[Math.floor(rnd() * fresh.length)][0];
+  }
+  for (let k = t + 1; k <= 4; k++) { const fresh = STK.filter((s) => inTier(s, k) && !own.includes(s[0])); if (fresh.length) return fresh[Math.floor(rnd() * fresh.length)][0]; }
+  const pool = STK.filter((s) => inTier(s, 0));
+  return pool[Math.floor(rnd() * pool.length)][0];
 }
 /** 묶음(그룹) 하나를 모두 모았나요? */
 export const groupDone = (own: string[], g: StkGroup) => STK.filter((s) => s[3] === g).every((s) => own.includes(s[0]));
-export const isGold = (id: string) => STK_BY[id]?.[3] === "gold";
+/** 반짝이는 스티커(희귀 이상) */
+export const isGold = (id: string) => tierOf(id) >= 2;
