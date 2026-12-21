@@ -1243,7 +1243,7 @@ button.seasonbar { display: block; width: 100%; min-height: 0; border: none; fon
 .tpad .tsep { stroke: #ffb3d1; stroke-width: 1; fill: none; }
 
 /* ── 18단계: 🎤 말하기 문제 ── */
-.setm .setgrid .setb:nth-child(3) { grid-column: span 2; }
+.setm .setgrid .setb:nth-child(3):last-child { grid-column: span 2; }
 .spkq { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 2px; }
 .spheard { margin: 0; min-height: 30px; font-size: 18px; text-align: center; color: #5a4a6a; }
 .spheard.tip { font-size: 16px; color: #8a7a9a; }
@@ -1759,3 +1759,16 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .title.slim .ttag { font-size: 11.5px; right: 30px; }
 @media (max-width: 400px) { .title.slim { padding-left: 22px; } .title.slim .t1, .title.slim .t2 { font-size: 25px; } }
 .title.slim .s1 { left: 6px; top: 3px; }
+
+/* 24단계-5: 긴 창도 화면 안에서 스크롤 · 오른쪽 위 ✕ 닫기 */
+.modal { align-items: flex-start; overflow-y: auto; overscroll-behavior: contain; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+.modal > .mbox, .modal > div { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+.mbox { position: relative; }
+.mbox .mx { position: sticky; top: 0; float: right; z-index: 3; width: 44px; height: 44px; min-height: 0; margin: -10px -6px 0 0; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; color: #c0628f; background: #fff; box-shadow: 0 0 0 3px #ffd3e6, 0 3px 0 3px #f5b6d2; }
+.setm .setgrid { gap: 8px; }
+.setm .setb { padding: 8px 6px; min-height: 0; }
+.setm .setb > span { font-size: 24px; }
+.setm .setb img.emo { width: 26px; height: 26px; }
+.setm .setb b { font-size: 16px; }
+.setm .setb small { font-size: 12.5px; }
+.setm .songs button { min-height: 40px; }

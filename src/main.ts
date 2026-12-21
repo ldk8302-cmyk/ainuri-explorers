@@ -261,6 +261,8 @@ function showAcct(step: AcctStep) {
   const m = document.createElement("div");
   m.id = "acctm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", step === "set" ? "설정" : "부모님 메뉴");
   m.innerHTML = emojify(acctModal(step, get(st.me), gateQ));
+  // 어떤 화면에서든 바로 닫을 수 있게 오른쪽 위에 ✕ 버튼
+  m.querySelector(".mbox")?.insertAdjacentHTML("afterbegin", `<button class="mx" data-act="acctClose" aria-label="닫기">✕</button>`);
   document.body.appendChild(m);
   if (step === "reset" || step === "del") (document.getElementById("acctName") as HTMLInputElement | null)?.focus();
   if (step === "gate") (document.getElementById("aqIn") as HTMLInputElement | null)?.focus();
@@ -605,6 +607,7 @@ const ACT: Record<string, (arg: string) => void> = {
   chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
   acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
+  acctClose: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
   pwPick: (a) => { pwPick(Number(a)).catch((e) => { if (ui.pw) { ui.pw.busy = false; ui.pw.picks = []; ui.pw.msg = "문제가 생겼어요: " + errText(e); } render(); }); },
   pwUndo: () => { if (ui.pw && !ui.pw.busy) { ui.pw.picks.pop(); render(); } },
