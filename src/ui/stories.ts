@@ -179,6 +179,8 @@ function read(which: Lang) {
       poll = setInterval(() => {
         if (!alive()) { clearInterval(poll); return; }
         const el = performance.now() - t0, want = (u * rateOf(lang)) / f;
+        // 기기 목소리가 “읽는 중”에서 멈춰 버린 경우(안드로이드): 어림한 시간의 2.5배가 지나면 다음으로
+        if (el > want * 2.5 + 4000) return finish(false);
         if (ttsBusy()) { busySeen = true; quiet = 0; return; }
         // 읽는 중인지 알려 주는 기기: 1.2초 넘게 조용하고 절반 넘게 읽었을 때만 끝
         // 알려 주지 않는 기기: 어림한 시간보다 넉넉히 지난 뒤에만 끝(읽기를 끊지는 않아요)

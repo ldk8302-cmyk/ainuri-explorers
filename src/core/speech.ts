@@ -147,9 +147,10 @@ export function unlockVoice() {
   } catch { vaOpen = false; }
 }
 let curAudio: HTMLAudioElement | null = null;
+let wdT: ReturnType<typeof setInterval> | undefined, ttsTok = 0;
 function stopAudio() {
-  playTok++;
-  try { const a = curAudio || VA; if (a) { a.onended = a.onerror = a.onplaying = null; a.pause(); } } catch { /* */ }
+  playTok++; clearInterval(wdT);
+  try { const a = curAudio || VA; if (a) { a.onended = a.onerror = a.onplaying = a.onpause = null; a.pause(); } } catch { /* */ }
   curAudio = null;
 }
 
@@ -181,12 +182,36 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
         onTalk(true);
         clearTimeout(talkTimer);
         const end = () => { clearTimeout(talkTimer); onTalk(false); };
-        a.onended = () => { if (!mine()) return; end(); curAudio = null; if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
-        a.onerror = () => { if (!mine()) return; end(); curAudio = null; sayTts(text, lang, then, hooks); };
-        if (hooks?.start) { const h0 = hooks.start; a.onplaying = () => { a.onplaying = null; if (mine()) h0(a); }; }
+        let played = false, done = false, tries = 0, lastT = -1, still = 0, t0 = Date.now();
+        const src = a.src;
+        const finish = () => { if (done || !mine()) return; done = true; clearInterval(wdT); a.onpause = null; end(); curAudio = null; if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
+        const toTts = () => { if (done || !mine()) return; done = true; clearInterval(wdT); a.onpause = null; end(); curAudio = null; sayTts(text, lang, then, hooks); };
+        a.onended = finish;
+        a.onerror = () => { if (!mine()) return; if (played) finish(); else toTts(); };
+        a.onplaying = () => { if (!mine()) return; if (!played) { played = true; hooks?.start?.(a); } };
+        // 기기가 저절로 멈춘 경우(안드로이드: 알림음·전화·화면 전환 등 오디오 포커스를 잠깐 뺏김) → 다시 이어서
+        a.onpause = () => { if (!mine() || done || a.ended) return; setTimeout(() => { if (mine() && !done && a.paused && !a.ended && !document.hidden) a.play().catch(() => {}); }, 400); };
+        // 감시: 시작이 안 되거나(6초) 중간에 멈춰 있으면(3초) 다시 받아 그 자리부터 · 그래도 안 되면 다음으로 넘어가요(멈춰 서 있지 않게)
+        clearInterval(wdT);
+        wdT = setInterval(() => {
+          if (!mine() || done) { clearInterval(wdT); return; }
+          if (document.hidden) { still = 0; return; } // 앱을 잠깐 내려 두었을 때는 기다려요
+          const ct = a.currentTime || 0, du = a.duration;
+          if (!played) {
+            if (Date.now() - t0 < 6000) return;
+            if (tries++ < 1) { t0 = Date.now(); try { a.src = src; a.load(); a.play().catch(() => {}); } catch { /* */ } return; }
+            return toTts();
+          }
+          if (isFinite(du) && du > 0 && ct >= du - 0.2) { if (++still >= 2) finish(); return; } // 끝까지 왔는데 끝 알림이 없어요
+          if (ct > lastT + 0.01) { lastT = ct; still = 0; return; }
+          if (++still < 6) { if (a.paused && still === 2) a.play().catch(() => {}); return; }
+          still = 0;
+          if (tries++ < 2) { const at = lastT; try { a.src = src; a.addEventListener("loadedmetadata", () => { try { a.currentTime = Math.max(0, at); } catch { /* */ } }, { once: true }); a.load(); a.play().catch(() => {}); } catch { /* */ } return; }
+          finish();
+        }, 500);
         // 음악 줄이기만 되돌려요(재생은 건드리지 않아요)
         talkTimer = setTimeout(end, 1500 + text.length * (l === "ko" ? 220 : 120));
-        a.play().then(() => { vaOpen = true; }).catch(() => { if (mine()) { end(); curAudio = null; sayTts(text, lang, then, hooks); } });
+        a.play().then(() => { vaOpen = true; }).catch(() => { if (mine() && !played) { if (tries++ < 1) { setTimeout(() => { if (mine() && !played && !done) a.play().catch(() => toTts()); }, 300); } else toTts(); } });
         return;
       }
     }
@@ -202,7 +227,9 @@ function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks)
   try {
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
     if (!ss || typeof SpeechSynthesisUtterance === "undefined" || !text) return;
+    const busy = ss.speaking || ss.pending;
     ss.cancel();
+    const tok = ++ttsTok;
     const u = new SpeechSynthesisUtterance(text);
     const en = lang.toLowerCase().startsWith("en");
     const t = en ? TONES[tone].en : TONES[tone].ko;
@@ -219,14 +246,18 @@ function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks)
     const end = () => { clearTimeout(talkTimer); onTalk(false); };
     if (hooks?.start) { const h0 = hooks.start; u.onstart = () => h0(null); }
     if (hooks?.word) { const hw = hooks.word; u.onboundary = (e) => { if (!e.name || e.name === "word") hw(e.charIndex); }; }
-    u.onend = () => { end(); if (then) { const f = then; then = undefined; setTimeout(f, 250); } }; u.onerror = end;
+    const next = () => { if (then && tok === ttsTok) { const f = then; then = undefined; setTimeout(f, 250); } };
+    u.onend = () => { end(); next(); };
+    // 우리가 끊은 것(interrupted · canceled)이 아니면 다음으로 이어 가요(안드로이드 기기 목소리 오류로 멈춰 서지 않게)
+    u.onerror = (e) => { end(); if (e && (e.error === "interrupted" || e.error === "canceled")) return; next(); };
     talkTimer = setTimeout(end, 1200 + text.length * (en ? 90 : 160));
     liveU = u; // 붙잡아 두지 않으면 일부 브라우저가 읽는 중에 지워 버려 끝 알림이 안 와요
-    ss.speak(u);
+    // 안드로이드 크롬: 읽는 중에 cancel 하고 바로 speak 하면 새 문장까지 지워지는 일이 있어 조금 쉬었다가 읽어요
+    if (busy) setTimeout(() => { if (tok === ttsTok) ss.speak(u); }, 120); else ss.speak(u);
   } catch { /* 음성은 없어도 게임은 계속돼요 */ }
 }
 export function hush() {
-  stopAudio();
+  stopAudio(); ttsTok++;
   try { (window as any).speechSynthesis?.cancel(); } catch { /* */ }
   clearTimeout(talkTimer);
   try { onTalk(false); } catch { /* */ }
