@@ -5,7 +5,7 @@
 import json, os, sys, wave, subprocess, re
 from piper import PiperVoice, SynthesisConfig
 CORPUS, MODEL, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-voice = PiperVoice.load(MODEL); cfg = SynthesisConfig(length_scale=1.12)
+voice = PiperVoice.load(MODEL); cfg = SynthesisConfig(length_scale=float(os.environ.get("LS", "1.45")))
 M = json.load(open(CORPUS)); tmp = os.path.join(OUT, "tm.json")
 TM = json.load(open(tmp)) if os.path.exists(tmp) else {}
 bad = 0
@@ -39,21 +39,50 @@ def align(groups, words):
             idx = min(len(real) - 1, round(acc / tot * len(real))) if real else 0
             out.append(real[idx][1] if real else g[0][1]); acc += n[w]
     return out
+import numpy as np
+# 아이들이 듣고 따라 말할 수 있게 천천히: 말 빠르기(LS) · 낱말 사이 쉼(WGAP초) · 문장 사이 쉼(SGAP초)
+WGAP = float(os.environ.get("WGAP", "0.22")); SGAP = float(os.environ.get("SGAP", "0.7"))
+CUT = os.environ.get("CUT", "start")
+def quiet(au, a, n, rate):
+    """낱말 사이(앞 낱말 끝 ~ 다음 낱말 시작)에서 가장 조용한 곳을 찾아 쉼을 넣어요(소리가 잘리지 않게)"""
+    w = max(1, int(rate * 0.01)); lo = max(0, a - w * 3); hi = min(len(au) - w, a + n + w * 3)
+    if hi <= lo: return a + n // 2
+    best, at = None, a + n // 2
+    for i in range(lo, hi, max(1, w // 4)):
+        e = float(np.mean(au[i:i + w] ** 2))
+        if best is None or e < best: best, at = e, i + w // 2
+    return at
+def fade(x, n):
+    """잘린 자리가 톡 튀지 않게 살짝 줄여요"""
+    if len(x) == 0: return x
+    n = min(n, len(x)); x = x.astype(np.float32); x[-n:] *= np.linspace(1, 0, n); return x
 for h, t in M.items():
     words = t.split()
-    rate = None; pcm = bytearray(); groups = []; pos = 0
+    rate = None; out = []; groups = []; pos = 0; first = True
     for ch in voice.synthesize(t.replace("“", '"').replace("”", '"'), cfg, include_alignments=True):
-        rate = ch.sample_rate
-        cur = pos; g = []
+        rate = ch.sample_rate; au = np.frombuffer(ch.audio_int16_bytes, np.int16).astype(np.float32)
+        if not first: out.append(np.zeros(int(rate * SGAP), np.float32)); pos += int(rate * SGAP)
+        first = False
+        g = []; src = 0; seg0 = 0
+        fl = int(rate * 0.008)
         for a in ch.phoneme_alignments or []:
-            ph = a.phoneme
+            ph = a.phoneme; ns = int(a.num_samples)
             if ph in ("^", "$", "_") or ph == " ":
-                if ph == " " and g: groups.append(g); g = []
-                cur += a.num_samples; continue
-            if re.match(r"^[.,!?;:\"'—…-]+$", ph): cur += a.num_samples; continue
-            g.append((ph, cur)); cur += a.num_samples
+                if ph == " " and g:
+                    groups.append(g); g = []
+                    # 낱말 사이에 쉼을 넣어요(앞부분을 살짝 줄이고, 뒤는 살짝 키워요)
+                    mid = quiet(au, src, ns, rate) if CUT == "quiet" else src + {"start": 0, "end": ns}.get(CUT, ns // 2)
+                    piece = fade(au[seg0:mid], fl); out.append(piece); pos += len(piece)
+                    out.append(np.zeros(int(rate * WGAP), np.float32)); pos += int(rate * WGAP)
+                    seg0 = mid; rest = au[mid:src + ns]
+                    if len(rest): au = au.copy(); m = min(fl, len(rest)); au[mid:mid + m] *= np.linspace(0, 1, m)
+                src += ns; continue
+            cur = pos + (src - seg0)
+            if re.match(r"^[.,!?;:\"'—…-]+$", ph): src += ns; continue
+            g.append((ph, cur)); src += ns
         if g: groups.append(g)
-        pcm += ch.audio_int16_bytes; pos += len(ch.audio_int16_bytes) // 2
+        tail = au[seg0:]; out.append(tail); pos += len(tail)
+    pcm = np.clip(np.concatenate(out), -32768, 32767).astype(np.int16).tobytes() if out else b""
     st = align(groups, words)
     if not st:
         bad += 1; print("어긋남", len(groups), len(words), t); TM.pop(h, None)

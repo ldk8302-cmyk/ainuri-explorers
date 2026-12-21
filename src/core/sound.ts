@@ -205,6 +205,12 @@ function unlock() {
   startLoop();
 }
 
+/** 녹음 읽기용 소리 길(안드로이드는 녹음을 웹 오디오로 틀어요 — speech.ts playWA) */
+export function voiceOut(): { ctx: AudioContext; out: AudioNode } | null {
+  const c = ensure();
+  return c ? { ctx: c, out: c.destination } : null;
+}
+
 export function initSound() {
   pref.bgm = LS.get("kk-bgm") !== "0";
   pref.sfx = LS.get("kk-sfx") !== "0";

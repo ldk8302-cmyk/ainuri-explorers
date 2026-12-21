@@ -1,4 +1,5 @@
 import { fault } from "./util";
+import { voiceOut } from "./sound";
 
 /**
  * 읽어 주는 목소리
@@ -125,7 +126,9 @@ export function warmVoice(t: string, l: VL) {
     const u = vDir(l) + voiceHash(t) + ".mp3";
     if (warmed.has(u) || warmed.size > 60) return;
     warmed.add(u);
-    fetch(u).catch(() => warmed.delete(u));
+    const vo = useWA() ? voiceOut() : null;
+    if (vo) loadBuf(vo.ctx, u).catch(() => warmed.delete(u));
+    else fetch(u).catch(() => warmed.delete(u));
   } catch { /* */ }
 }
 /* 녹음은 오디오 하나를 계속 다시 써요.
@@ -170,53 +173,137 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
     stopAudio();
     if (text && recOn(l)) {
       const set = voicePack(l), h = voiceHash(text);
+      // 녹음 목록을 아직 받는 중이면 잠깐 기다려요(바로 기기 목소리로 가면 안드로이드에서 멈출 수 있어요)
+      if (!set && vLoading[l] && !(hooks as { _w?: number } | undefined)?._w) {
+        const tok = playTok, t0 = Date.now();
+        const wait = () => {
+          if (tok !== playTok) return;
+          if (vSet[l] || !vLoading[l] || Date.now() - t0 > 3000) return say(text, lang, then, { ...hooks, _w: 1 } as SayHooks);
+          setTimeout(wait, 120);
+        };
+        setTimeout(wait, 120);
+        return;
+      }
       if (set && set.has(h)) {
         try { ss?.cancel(); } catch { /* */ }
-        const a = va()!;
-        const tok = ++playTok, mine = () => tok === playTok;
-        a.onended = a.onerror = a.onplaying = null;
-        a.src = vDir(l) + h + ".mp3";
-        try { (a as any).preservesPitch = true; } catch { /* */ }
-        a.playbackRate = SPEEDS[speed].f;
-        curAudio = a;
-        onTalk(true);
-        clearTimeout(talkTimer);
-        const end = () => { clearTimeout(talkTimer); onTalk(false); };
-        let played = false, done = false, tries = 0, lastT = -1, still = 0, t0 = Date.now();
-        const src = a.src;
-        const finish = () => { if (done || !mine()) return; done = true; clearInterval(wdT); a.onpause = null; end(); curAudio = null; if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
-        const toTts = () => { if (done || !mine()) return; done = true; clearInterval(wdT); a.onpause = null; end(); curAudio = null; sayTts(text, lang, then, hooks); };
-        a.onended = finish;
-        a.onerror = () => { if (!mine()) return; if (played) finish(); else toTts(); };
-        a.onplaying = () => { if (!mine()) return; if (!played) { played = true; hooks?.start?.(a); } };
-        // 기기가 저절로 멈춘 경우(안드로이드: 알림음·전화·화면 전환 등 오디오 포커스를 잠깐 뺏김) → 다시 이어서
-        a.onpause = () => { if (!mine() || done || a.ended) return; setTimeout(() => { if (mine() && !done && a.paused && !a.ended && !document.hidden) a.play().catch(() => {}); }, 400); };
-        // 감시: 시작이 안 되거나(6초) 중간에 멈춰 있으면(3초) 다시 받아 그 자리부터 · 그래도 안 되면 다음으로 넘어가요(멈춰 서 있지 않게)
-        clearInterval(wdT);
-        wdT = setInterval(() => {
-          if (!mine() || done) { clearInterval(wdT); return; }
-          if (document.hidden) { still = 0; return; } // 앱을 잠깐 내려 두었을 때는 기다려요
-          const ct = a.currentTime || 0, du = a.duration;
-          if (!played) {
-            if (Date.now() - t0 < 6000) return;
-            if (tries++ < 1) { t0 = Date.now(); try { a.src = src; a.load(); a.play().catch(() => {}); } catch { /* */ } return; }
-            return toTts();
-          }
-          if (isFinite(du) && du > 0 && ct >= du - 0.2) { if (++still >= 2) finish(); return; } // 끝까지 왔는데 끝 알림이 없어요
-          if (ct > lastT + 0.01) { lastT = ct; still = 0; return; }
-          if (++still < 6) { if (a.paused && still === 2) a.play().catch(() => {}); return; }
-          still = 0;
-          if (tries++ < 2) { const at = lastT; try { a.src = src; a.addEventListener("loadedmetadata", () => { try { a.currentTime = Math.max(0, at); } catch { /* */ } }, { once: true }); a.load(); a.play().catch(() => {}); } catch { /* */ } return; }
-          finish();
-        }, 500);
-        // 음악 줄이기만 되돌려요(재생은 건드리지 않아요)
-        talkTimer = setTimeout(end, 1500 + text.length * (l === "ko" ? 220 : 120));
-        a.play().then(() => { vaOpen = true; }).catch(() => { if (mine() && !played) { if (tries++ < 1) { setTimeout(() => { if (mine() && !played && !done) a.play().catch(() => toTts()); }, 300); } else toTts(); } });
+        if (useWA() && playWA(text, lang, l, h, then, hooks)) return;
+        playEl(text, lang, l, h, then, hooks);
         return;
       }
     }
     sayTts(text, lang, then, hooks);
   } catch { /* 음성은 없어도 게임은 계속돼요 */ }
+}
+/* 안드로이드: 녹음을 웹 오디오로 틀어요(배경음악과 같은 길).
+ * 안드로이드의 오디오 요소는 끝 알림이 안 오거나, 중간에 멈추거나, 시스템(오디오 포커스)이 멈춰 세우는 일이 있어서
+ * 쪽마다 “읽다가 멈춤”이 생겼어요. 웹 오디오는 소리 시계로 직접 틀고 끝을 알아내요.
+ * 안 되면(받기 실패·소리 시계가 멈춤) 오디오 요소(playEl)로 이어 읽어요. 시험용: localStorage kk-wa = 1(켜기)·0(끄기) */
+const isAndroid = () => { try { return /Android/i.test(navigator.userAgent); } catch { return false; } };
+function useWA(): boolean {
+  try { const o = localStorage.getItem("kk-wa"); if (o === "0") return false; if (o === "1") return true; } catch { /* */ }
+  return isAndroid();
+}
+const bufs = new Map<string, Promise<AudioBuffer>>();
+function loadBuf(c: AudioContext, url: string): Promise<AudioBuffer> {
+  let p = bufs.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+      .then((b) => new Promise<AudioBuffer>((ok, no) => { const r = c.decodeAudioData(b, ok, no) as unknown; if (r && typeof (r as Promise<AudioBuffer>).then === "function") (r as Promise<AudioBuffer>).then(ok, no); }));
+    bufs.set(url, p);
+    p.catch(() => { if (bufs.get(url) === p) bufs.delete(url); });
+    if (bufs.size > 24) { const k = bufs.keys().next().value; if (k !== undefined) bufs.delete(k); }
+  }
+  return p;
+}
+function playWA(text: string, lang: string, l: VL, h: string, then?: () => void, hooks?: SayHooks): boolean {
+  const vo = voiceOut(); if (!vo) return false;
+  const c = vo.ctx, out = vo.out, url = vDir(l) + h + ".mp3";
+  const tok = ++playTok, mine = () => tok === playTok;
+  const f = SPEEDS[speed].f;
+  let src: AudioBufferSourceNode | null = null, t0 = 0, du = 0, done = false, started = false, lastCt = -1, still = 0;
+  const tStart = Date.now();
+  const stopSrc = () => { try { if (src) { src.onended = null; src.stop(); src.disconnect(); } } catch { /* */ } src = null; };
+  // 읽기 화면(낱말 반짝임)이 오디오 요소처럼 쓸 수 있게: currentTime · paused · ended
+  const fa = {
+    paused: false, ended: false, duration: NaN, onended: null, onerror: null, onplaying: null, onpause: null,
+    get currentTime() { return started ? Math.max(0, Math.min(du, (c.currentTime - t0) * f)) : 0; },
+    pause() { stopSrc(); fa.paused = true; },
+    play() { return Promise.resolve(); }
+  };
+  curAudio = fa as unknown as HTMLAudioElement;
+  onTalk(true); clearTimeout(talkTimer);
+  const close = () => { done = true; clearInterval(wdT); if (curAudio === (fa as unknown)) curAudio = null; clearTimeout(talkTimer); onTalk(false); };
+  const finish = () => { if (done || !mine()) return; fa.ended = true; stopSrc(); close(); if (then) { const g = then; then = undefined; setTimeout(g, 250); } };
+  const toEl = () => { if (done || !mine()) return; stopSrc(); fa.paused = fa.ended = true; close(); playEl(text, lang, l, h, then, hooks); };
+  try { if (c.state !== "running") c.resume().catch(() => {}); } catch { /* */ }
+  loadBuf(c, url).then((buf) => {
+    if (done || !mine()) return;
+    const s = c.createBufferSource(); s.buffer = buf;
+    try { s.playbackRate.value = f; } catch { /* */ }
+    s.connect(out);
+    du = buf.duration; fa.duration = du;
+    s.onended = () => { if (src === s) finish(); };
+    t0 = c.currentTime; s.start(0); src = s;
+    started = true; hooks?.start?.(fa as unknown as HTMLAudioElement);
+  }).catch(() => toEl());
+  clearInterval(wdT);
+  wdT = setInterval(() => {
+    if (!mine() || done) { clearInterval(wdT); return; }
+    if (document.hidden) { still = 0; return; } // 앱을 내려 두면 소리 시계도 쉬어요 → 돌아오면 그 자리부터
+    try { if (c.state !== "running") c.resume().catch(() => {}); } catch { /* */ }
+    if (!started) { if (Date.now() - tStart > 6000) toEl(); return; }
+    const ct = c.currentTime;
+    if ((ct - t0) * f >= du + 0.5) return finish(); // 끝 알림이 안 와도 다음으로
+    if (ct > lastCt + 0.001) { lastCt = ct; still = 0; return; }
+    if (++still >= 5) toEl(); // 소리 시계가 2.5초째 멈췄어요 → 오디오 요소로 다시 읽어요
+  }, 500);
+  return true;
+}
+/** 녹음 틀기(오디오 요소) — 아이폰·컴퓨터. 안드로이드는 playWA가 먼저예요 */
+function playEl(text: string, lang: string, l: VL, h: string, then?: () => void, hooks?: SayHooks) {
+    const a = va()!;
+    const tok = ++playTok, mine = () => tok === playTok;
+    a.onended = a.onerror = a.onplaying = null;
+    a.src = vDir(l) + h + ".mp3";
+    try { (a as any).preservesPitch = true; } catch { /* */ }
+    a.playbackRate = SPEEDS[speed].f;
+    curAudio = a;
+    onTalk(true);
+    clearTimeout(talkTimer);
+    const end = () => { clearTimeout(talkTimer); onTalk(false); };
+    let played = false, done = false, tries = 0, lastT = -1, still = 0, t0 = Date.now();
+    const src = a.src;
+    const finish = () => { if (done || !mine()) return; done = true; clearInterval(wdT); a.onpause = null; end(); curAudio = null; if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
+    const toTts = () => { if (done || !mine()) return; done = true; clearInterval(wdT); a.onpause = null; end(); curAudio = null; sayTts(text, lang, then, hooks); };
+    a.onended = finish;
+    a.onerror = () => { if (!mine()) return; if (played) finish(); else toTts(); };
+    a.onplaying = () => { if (!mine()) return; if (!played) { played = true; hooks?.start?.(a); } };
+    // 기기가 저절로 멈춘 경우(안드로이드: 알림음·전화·화면 전환 등 오디오 포커스를 잠깐 뺏김) → 다시 이어서
+    a.onpause = () => { if (!mine() || done || a.ended) return; setTimeout(() => { if (mine() && !done && a.paused && !a.ended && !document.hidden) a.play().catch(() => {}); }, 400); };
+    // 감시: 시작이 안 되거나(6초) 중간에 멈춰 있으면(2초) 다시 받아 그 자리부터 · 그래도 안 되면 다음으로 넘어가요(멈춰 서 있지 않게)
+    clearInterval(wdT);
+    wdT = setInterval(() => {
+      if (!mine() || done) { clearInterval(wdT); return; }
+      if (document.hidden) { still = 0; return; } // 앱을 잠깐 내려 두었을 때는 기다려요
+      const ct = a.currentTime || 0, du = a.duration;
+      if (!played) {
+        if (Date.now() - t0 < 6000) return;
+        if (tries++ < 1) { t0 = Date.now(); try { a.src = src; a.load(); a.play().catch(() => {}); } catch { /* */ } return; }
+        return toTts();
+      }
+      if (a.ended) return finish();
+      if (isFinite(du) && du > 0 && ct >= du - 0.2) { if (++still >= 2) finish(); return; } // 끝까지 왔는데 끝 알림이 없어요
+      if (ct > lastT + 0.01) { lastT = ct; still = 0; return; }
+      ++still;
+      if (isFinite(du) && du > 0 && ct >= du - 1.2 && still >= 2) return finish(); // 거의 끝에서 멈춰 섰어요(안드로이드: 속도를 바꾼 녹음)
+      if (still < 4) { if (a.paused && still === 2) a.play().catch(() => {}); return; }
+      still = 0;
+      if (tries++ < 2) { const at = lastT; try { a.src = src; a.addEventListener("loadedmetadata", () => { try { a.currentTime = Math.max(0, at); } catch { /* */ } }, { once: true }); a.load(); a.play().catch(() => {}); } catch { /* */ } return; }
+      finish();
+    }, 500);
+    // 음악 줄이기만 되돌려요(재생은 건드리지 않아요)
+    talkTimer = setTimeout(end, 1500 + text.length * 260);
+    a.play().then(() => { vaOpen = true; }).catch(() => { if (mine() && !played) { if (tries++ < 1) { setTimeout(() => { if (mine() && !played && !done) a.play().catch(() => toTts()); }, 300); } else toTts(); } });
 }
 let liveU: SpeechSynthesisUtterance | null = null;
 /** 기기 목소리가 아직 읽고 있나요?(끝 알림이 안 오는 기기에서 끝을 알아내요) */

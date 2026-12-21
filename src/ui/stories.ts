@@ -146,11 +146,14 @@ function read(which: Lang) {
       say(text, vl, allDone, { start: (a) => {
         if (!alive()) return;
         if (!a) { estimate(0, ws.length, performance.now()); return; } // 녹음이 안 돼서 기기 목소리로 바뀌었어요
+        // 잠깐 멈췄다 다시 이어 읽어도(안드로이드) 낱말 반짝임이 따라가요
         const loop = () => {
-          if (!alive() || a.paused) return;
-          const t = a.currentTime * 1000 + 40;
-          let i = 0; while (i + 1 < tm.length && tm[i + 1] <= t) i++;
-          hi(i);
+          if (!alive()) return;
+          if (!a.paused) {
+            const t = a.currentTime * 1000 + 40;
+            let i = 0; while (i + 1 < tm.length && tm[i + 1] <= t) i++;
+            hi(i);
+          }
           if (!a.ended) rafId = requestAnimationFrame(loop);
         };
         loop();
