@@ -1,4 +1,4 @@
-# 그림책 영어 녹음 + 낱말 시간표(piper 정렬) — 소리와 반짝이는 낱말을 딱 맞춰요
+# (예전) 그림책 영어 녹음 + 낱말 시간표(piper 정렬) — 지금은 story_en.py(Supertonic, 천천히)를 써요. 낱말 사이 쉼(WGAP)은 뚝뚝 끊겨 들려서 0이 기본이에요
 # 1) 모델에 정렬 출력 붙이기(한 번만): python3 -m piper.patch_voice_with_alignment 모델.onnx
 # 2) STORY_OUT=story.json npx vitest run voice  →  python3 scripts/voice/story_tm.py story.json 모델.onnx public/voice
 # 결과: public/voice/<해시>.mp3(덮어써요) · public/voice/tm.json {해시: [낱말마다 시작 ms]}
@@ -41,7 +41,7 @@ def align(groups, words):
     return out
 import numpy as np
 # 아이들이 듣고 따라 말할 수 있게 천천히: 말 빠르기(LS) · 낱말 사이 쉼(WGAP초) · 문장 사이 쉼(SGAP초)
-WGAP = float(os.environ.get("WGAP", "0.22")); SGAP = float(os.environ.get("SGAP", "0.7"))
+WGAP = float(os.environ.get("WGAP", "0")); SGAP = float(os.environ.get("SGAP", "0.7"))
 CUT = os.environ.get("CUT", "start")
 def quiet(au, a, n, rate):
     """낱말 사이(앞 낱말 끝 ~ 다음 낱말 시작)에서 가장 조용한 곳을 찾아 쉼을 넣어요(소리가 잘리지 않게)"""

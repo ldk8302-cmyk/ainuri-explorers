@@ -62,7 +62,7 @@ test("28단계: 모든 그림책(처음 그림책 포함) 한국어도 낭독 �
   }
 });
 
-test("29단계: 그림책 영어는 아이가 따라 말할 수 있게 천천히 읽어요(낱말 사이 0.4초 넘게 · 1분에 120낱말 아래)", () => {
+test("29단계: 그림책 영어는 아이가 따라 말할 수 있게 천천히 읽어요(첫 낱말~끝 낱말 기준 1분에 135낱말 아래 · 예전 녹음은 170 넘음)", () => {
   const tm: Record<string, number[]> = JSON.parse(readFileSync("public/voice/tm.json", "utf8"));
   let words = 0, ms = 0;
   for (const b of STORIES) for (const pg of b.pages) {
@@ -70,5 +70,5 @@ test("29단계: 그림책 영어는 아이가 따라 말할 수 있게 천천히
     words += t.length - 1; ms += t[t.length - 1] - t[0];
   }
   expect(ms / words).toBeGreaterThan(400);
-  expect((words / ms) * 60000).toBeLessThan(120);
+  expect((words / ms) * 60000).toBeLessThan(135);
 });
