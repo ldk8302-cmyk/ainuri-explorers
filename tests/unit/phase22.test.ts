@@ -4,6 +4,9 @@ import { nuriStage, nuriNext, NURI_STEPS, WEEK_GOALS, CH_STORY } from "../../src
 import { STORIES } from "../../src/data/stories";
 import { TOYS } from "../../src/art/toy";
 import { BOOKS } from "../../src/art/storybook";
+import { PROPS, PEOPLE, TALE_SCENES } from "../../src/art/tales";
+import { readFileSync } from "fs";
+const STORY_N = Number(/STORY_N = (\d+)/.exec(readFileSync("src/ui/views.ts", "utf8"))![1]);
 import { TOY_EMOJI } from "../../src/art/toyEmoji";
 import { CHAPTERS } from "../../src/data/regions";
 import { letterSay, inAppBrowser } from "../../src/core/speech";
@@ -37,19 +40,24 @@ describe("22단계", () => {
     expect(CH_STORY.length).toBe(CHAPTERS.length);
     for (const c of CH_STORY) expect(BOOKS[c.art]).toBeTruthy();
   });
-  it("그림책 12권: 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
-    expect(STORIES.length).toBe(12);
+  it("그림책 24권(세계 명작 7 · 옛이야기 5 · 그림책 12): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
+    expect(STORIES.length).toBe(24);
+    expect(STORIES.length).toBe(STORY_N);
+    expect(STORIES.slice(0, 7).every((s) => s.cat === "world")).toBe(true); // 새 이야기가 맨 앞
+    expect(STORIES.slice(7, 12).every((s) => s.cat === "korea")).toBe(true);
+    const has = (k: string) => !!(TOYS[k] || PROPS[k] || PEOPLE[k]);
     for (const s of STORIES) {
-      expect(BOOKS[s.k], s.k).toBeTruthy();
+      if (s.cat) { expect(TALE_SCENES[s.k]?.length, s.k).toBe(3); for (const sc of TALE_SCENES[s.k]) for (const i of sc.items) expect(has(i.k), i.k).toBe(true); }
+      else expect(BOOKS[s.k], s.k).toBeTruthy();
       expect(s.pages.length).toBeGreaterThanOrEqual(4);
-      for (const [t, k] of s.pages) { expect(t.length).toBeGreaterThan(5); expect(TOYS[k], k).toBeTruthy(); }
+      for (const [t, k, , sc] of s.pages) { expect(t.length).toBeGreaterThan(5); expect(has(k), k).toBe(true); if (s.cat) expect([0, 1, 2]).toContain(sc); }
       for (const pg of s.pages) { expect(pg[2], s.k).toMatch(/^[A-Z"“][^가-힣]+[.!?"”]$/); }
       expect(s.en).toMatch(/^[A-Z]/);
       expect(s.quiz.length).toBe(3);
       for (const q of s.quiz) {
         expect(q.opts).toContain(q.a);
         expect(new Set(q.opts).size).toBe(q.opts.length);
-        if (q.pic) for (const o of q.opts) expect(TOYS[o], o).toBeTruthy();
+        if (q.pic) for (const o of q.opts) expect(has(o), o).toBe(true);
       }
     }
   });

@@ -120,8 +120,10 @@ let onTalk: TalkFn = () => {};
 export const setOnTalk = (f: TalkFn) => { onTalk = f; };
 let talkTimer: ReturnType<typeof setTimeout> | undefined;
 
+/** 읽는 동안 알려 주기(그림책 낱말 맞추기): start — 소리가 실제로 나기 시작(녹음이면 audio), word — 기기 목소리가 낱말을 읽기 시작(글자 위치) */
+export interface SayHooks { start?: (audio: HTMLAudioElement | null) => void; word?: (charIndex: number) => void }
 /** 읽어 주기. then: 다 읽은 뒤에 할 일(보기 읽어 주기 등) */
-export function say(text: string, lang = "ko-KR", then?: () => void) {
+export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: SayHooks) {
   try {
     fault("say");
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
@@ -138,16 +140,17 @@ export function say(text: string, lang = "ko-KR", then?: () => void) {
         clearTimeout(talkTimer);
         const end = () => { clearTimeout(talkTimer); onTalk(false); if (curAudio === a) curAudio = null; };
         a.onended = () => { end(); if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
-        a.onerror = () => { end(); if (curAudio === null) sayTts(text, lang, then); };
+        a.onerror = () => { end(); if (curAudio === null) sayTts(text, lang, then, hooks); };
+        if (hooks?.start) { const h0 = hooks.start; a.onplaying = () => { a.onplaying = null; if (curAudio === a) h0(a); }; }
         talkTimer = setTimeout(end, 1500 + text.length * 120);
-        a.play().catch(() => { if (curAudio === a) { end(); sayTts(text, lang, then); } });
+        a.play().catch(() => { if (curAudio === a) { end(); sayTts(text, lang, then, hooks); } });
         return;
       }
     }
-    sayTts(text, lang, then);
+    sayTts(text, lang, then, hooks);
   } catch { /* 음성은 없어도 게임은 계속돼요 */ }
 }
-function sayTts(text: string, lang: string, then?: () => void) {
+function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks) {
   try {
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
     if (!ss || typeof SpeechSynthesisUtterance === "undefined" || !text) return;
@@ -166,6 +169,8 @@ function sayTts(text: string, lang: string, then?: () => void) {
     onTalk(true);
     clearTimeout(talkTimer);
     const end = () => { clearTimeout(talkTimer); onTalk(false); };
+    if (hooks?.start) { const h0 = hooks.start; u.onstart = () => h0(null); }
+    if (hooks?.word) { const hw = hooks.word; u.onboundary = (e) => { if (!e.name || e.name === "word") hw(e.charIndex); }; }
     u.onend = () => { end(); if (then) { const f = then; then = undefined; setTimeout(f, 250); } }; u.onerror = end;
     talkTimer = setTimeout(end, 1200 + text.length * (en ? 90 : 160));
     ss.speak(u);

@@ -1811,3 +1811,8 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .roomhead > div { flex: 1; min-width: 0; }
 .roomhead .pstamps { gap: 3px; }
 .roomhead .pstamps i { width: 26px; height: 26px; }
+
+/* ── 26단계: 그림책 책장 칸(세계 명작 · 우리 옛이야기 · 그림책) ── */
+.shelfh { margin: 14px 2px 8px; font-size: 18px; color: #5b4a86; }
+.shelfh:first-of-type { margin-top: 4px; }
+.sbook small { min-height: 18px; }

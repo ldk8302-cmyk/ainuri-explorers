@@ -5,7 +5,8 @@
 import { STORIES, type Story } from "../data/stories";
 import { bookArt } from "../art/storybook";
 import { toyArt, TOYS } from "../art/toy";
-import { say, hush, getSpeed, SPEEDS } from "../core/speech";
+import { taleArt, picArt, picName } from "../art/tales";
+import { say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice } from "../core/speech";
 import { sfx } from "../core/sound";
 import { emojify } from "./emoji";
 import { LS } from "../store";
@@ -42,26 +43,33 @@ function mount(html: string) {
 }
 
 export function openShelf(ctx: StoryCtx) {
-  C = ctx; B = null; stopHl();
+  C = ctx; B = null; stopHl(); loadTm(); preloadVoice();
   const done = readBooks(ctx.id);
   mount(`<div class="sbox shelf">
     <div class="shead"><h2>📚 그림책 읽기</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
-    <p class="tiny">그림책을 골라요. 한국어와 영어로 읽어 주면 낱말이 반짝여요. 다 읽고 질문에 답하면 포인트를 받아요!</p>
-    <div class="shelfg">${STORIES.map((s) => `<button class="sbook ${done[s.k] !== undefined ? "done" : ""}" data-s="o:${s.k}">${bookArt(s.k, 120, "book")}<b>${s.title}</b><i class="sbe">${s.en}</i><small>${done[s.k] !== undefined ? "⭐".repeat(done[s.k]) + "☆".repeat(3 - done[s.k]) : "새 책"}</small></button>`).join("")}</div>
+    ${SHELVES.map(([c, h]) => `<h3 class="shelfh">${h}</h3><div class="shelfg">${STORIES.filter((s) => (s.cat || "") === c).map((s) => `<button class="sbook ${done[s.k] !== undefined ? "done" : ""}" data-s="o:${s.k}">${cover(s, 120)}<b>${s.title}</b><i class="sbe">${s.en}</i><small>${done[s.k] !== undefined ? "⭐".repeat(done[s.k]) + "☆".repeat(3 - done[s.k]) : "🆕"}</small></button>`).join("")}</div>`).join("")}
   </div>`);
 }
+
+/** 책장 칸: 세계 명작 → 우리 옛이야기 → 그림책 */
+const SHELVES: [string, string][] = [["world", "🏰 세계 명작"], ["korea", "🏯 우리 옛이야기"], ["", "🌈 그림책"]];
+/** 표지·장면 그림 */
+const cover = (s: Story, size: number) => (s.cat ? taleArt(s.k, 1, size, "book") : bookArt(s.k, size, "book"));
+/** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
+const pic = (k: string, size: number) => (TOYS[k] ? toyArt(k, size) : picArt(k, size));
+const picN = (k: string) => TOYS[k]?.n || picName(k) || k;
 
 function words(t: string) { return t.split(/(\s+)/).map((w) => (/\s+/.test(w) ? w : `<span class="rw">${w}</span>`)).join(""); }
 
 function showPage() {
   if (!B) return;
   stopHl();
-  const [txt, k, en] = B.pages[page];
+  const [txt, k, en, sc] = B.pages[page];
   const last = page === B.pages.length - 1, L = langOf();
   const chip = (v: Lang, t: string) => `<button class="slc ${L === v ? "on" : ""}" data-s="lang:${v}" aria-pressed="${L === v}">${t}</button>`;
   mount(`<div class="sbox reader">
     <div class="shead"><h2>${B.title}<small class="sen">${B.en}</small></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
-    <div class="sart">${bookArt(B.k, 300, "book big")}<span class="spop">${TOYS[k] ? toyArt(k, 96) : ""}</span></div>
+    <div class="sart">${B.cat ? taleArt(B.k, sc ?? 0, 300, "book big") : bookArt(B.k, 300, "book big")}<span class="spop">${pic(k, 96)}</span></div>
     <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한국어+English")}${chip("ko", "한국어")}${chip("en", "English")}</div>
     ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
     ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}
@@ -76,38 +84,128 @@ function showPage() {
   read(L);
 }
 
-function stopHl() { if (hlT) clearInterval(hlT); hlT = undefined; }
-let readSeq = 0;
-/** 읽어 주면서 낱말을 하나씩 빛내요(기기마다 읽는 속도가 달라서 글자 수로 어림해요). 둘 다면 한국어 → 영어 */
+function stopHl() { if (hlT) clearTimeout(hlT as unknown as number); hlT = undefined; if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+let readSeq = 0, rafId = 0;
+
+/* ── 읽는 소리와 낱말 맞추기 ──
+ * 1) 영어 녹음: 녹음을 만들 때 함께 뽑은 낱말 시간표(voice/tm.json)로, 실제 재생 위치(currentTime)를 따라가요 → 거의 딱 맞아요
+ * 2) 기기 목소리: 기기가 “지금 이 낱말”을 알려 주면(boundary) 그대로 따라가요
+ * 3) 알려 주지 않는 기기: 문장마다 따로 읽혀서(소리가 실제로 시작될 때 맞춰 출발) 어긋나도 한 문장 안에서만,
+ *    그리고 이 기기의 실제 읽는 빠르기를 재서(kk-rt-ko/en) 다음부터는 더 잘 맞춰요 */
+let TM: Record<string, number[]> | null = null;
+function loadTm() {
+  if (TM || typeof fetch === "undefined") return;
+  TM = {};
+  fetch("voice/tm.json").then((r) => (r.ok ? r.json() : {})).then((o) => { if (o && typeof o === "object") TM = o as Record<string, number[]>; }).catch(() => { /* */ });
+}
+interface Tok { w: string; at: number }
+/** words()와 똑같이 나눠요: 낱말과 그 글자 위치 */
+export function tokens(t: string): Tok[] {
+  const out: Tok[] = []; const re = /\S+/g; let m: RegExpExecArray | null;
+  while ((m = re.exec(t))) out.push({ w: m[0], at: m.index });
+  return out;
+}
+/** 읽는 길이 어림(음절 수 + 쉼표·마침표 쉼) */
+export function units(w: string, lang: "ko" | "en") {
+  const ko = (w.match(/[가-힣]/g) || []).length;
+  const en = (w.toLowerCase().match(/[aeiouy]+/g) || []).length;
+  const num = (w.match(/[0-9]/g) || []).length * 1.5;
+  let u = 0.5 + (lang === "ko" ? ko + en : en || (w.match(/[a-z]/gi) ? 1 : 0)) + num;
+  if (/[,，]["”’']?$/.test(w)) u += 1.2;
+  else if (/[.!?…]["”’']?$/.test(w)) u += 1.6;
+  return u;
+}
+/** 문장마다 나누기: [시작 낱말, 끝 낱말 다음] */
+export function chunksOf(tk: Tok[]): [number, number][] {
+  const out: [number, number][] = []; let a = 0;
+  tk.forEach((t, i) => { if (/[.!?…]["”’')]*$/.test(t.w) || i === tk.length - 1) { out.push([a, i + 1]); a = i + 1; } });
+  return out;
+}
+const RATE0 = { ko: 190, en: 210 }; // 음절 하나(빠르기 보통)의 어림 ms
+function rateOf(lang: "ko" | "en") { const v = Number(LS.get("kk-rt-" + lang)); return v >= 80 && v <= 500 ? v : RATE0[lang]; }
+function learnRate(lang: "ko" | "en", ms: number, u: number) {
+  if (u < 3 || ms < 400) return;
+  const r = Math.max(80, Math.min(500, ms / u)), old = rateOf(lang);
+  LS.set("kk-rt-" + lang, String(Math.round(old * 0.5 + r * 0.5)));
+}
+
+/** 읽어 주면서 낱말을 하나씩 빛내요. 둘 다면 한국어 → 영어 */
 function read(which: Lang) {
   if (!B) return;
   const [ko, , en] = B.pages[page];
   const seq = ++readSeq;
   stopHl();
   document.querySelectorAll<HTMLElement>(".stext .rw").forEach((w) => w.classList.remove("on", "rd"));
+  const alive = () => seq === readSeq;
   const run = (lang: "ko" | "en", then?: () => void) => {
+    const text = lang === "en" ? en : ko, vl = lang === "en" ? "en-US" : "ko-KR";
     const ws = [...document.querySelectorAll<HTMLElement>(lang === "en" ? "#stextEn .rw" : "#stext .rw")];
-    let i = 0;
-    const per = Math.round((lang === "en" ? 75 : 170) / (SPEEDS[getSpeed()]?.f || 1));
-    const step = () => {
-      if (seq !== readSeq) return;
-      if (i > 0) { ws[i - 1]?.classList.remove("on"); ws[i - 1]?.classList.add("rd"); }
-      if (i >= ws.length) { stopHl(); return; }
-      ws[i].classList.add("on");
-      const n = ws[i].textContent!.replace(/[^가-힣a-zA-Z0-9]/g, "").length || 1;
-      i++;
-      stopHl(); hlT = setTimeout(step, (lang === "en" ? 200 : 260) + n * per) as unknown as ReturnType<typeof setInterval>;
+    const tk = tokens(text);
+    const hi = (i: number) => ws.forEach((w, j) => { w.classList.toggle("on", j === i); w.classList.toggle("rd", j < i); });
+    const allDone = () => { if (!alive()) return; stopHl(); ws.forEach((w) => { w.classList.remove("on"); w.classList.add("rd"); }); then?.(); };
+    const f = SPEEDS[getSpeed()]?.f || 1;
+    // 1) 영어 녹음 + 낱말 시간표
+    const tm = lang === "en" && hasVoice(text) ? TM?.[voiceHash(text)] : undefined;
+    if (tm && tm.length === ws.length) {
+      say(text, vl, allDone, { start: (a) => {
+        if (!alive()) return;
+        if (!a) { estimate(0, ws.length, performance.now()); return; } // 녹음이 안 돼서 기기 목소리로 바뀌었어요
+        const loop = () => {
+          if (!alive() || a.paused) return;
+          const t = a.currentTime * 1000 + 40;
+          let i = 0; while (i + 1 < tm.length && tm[i + 1] <= t) i++;
+          hi(i);
+          if (!a.ended) rafId = requestAnimationFrame(loop);
+        };
+        loop();
+      } });
+      return;
+    }
+    // 2)·3) 기기 목소리: 문장마다
+    function estimate(a: number, b: number, t0: number) {
+      const r = rateOf(lang) / f;
+      let acc = 0; const at = tk.slice(a, b).map((t) => { const v = acc; acc += units(t.w, lang) * r; return v; });
+      const tick = () => {
+        if (!alive()) return;
+        const el = performance.now() - t0;
+        let i = 0; while (i + 1 < at.length && at[i + 1] <= el) i++;
+        hi(a + i);
+        if (i + 1 < at.length) hlT = setTimeout(tick, Math.max(30, at[i + 1] - el)) as unknown as ReturnType<typeof setInterval>;
+      };
+      tick();
+    }
+    const ch = chunksOf(tk);
+    let ci = 0;
+    const next = () => {
+      if (!alive()) return;
+      if (ci >= ch.length) return allDone();
+      const [a, b] = ch[ci++];
+      const part = text.slice(tk[a].at, tk[b - 1].at + tk[b - 1].w.length);
+      const u = tk.slice(a, b).reduce((s, t) => s + units(t.w, lang), 0);
+      let started = false, bnd = false, t0 = 0, fin = false;
+      const begin = () => { if (started || !alive()) return; started = true; t0 = performance.now(); if (!bnd) estimate(a, b, t0); };
+      const fb = setTimeout(begin, 900); // 시작 알림이 안 오는 기기
+      const guard = setTimeout(() => finish(false), 2500 + (u * rateOf(lang) * 1.8) / f); // 끝 알림이 안 오는 기기
+      function finish(real: boolean) {
+        if (fin) return; fin = true; clearTimeout(fb); clearTimeout(guard);
+        if (!alive()) return;
+        if (real && started && !bnd) learnRate(lang, (performance.now() - t0 - 250) * f, u);
+        stopHl(); hi(b - 1); next();
+      }
+      say(part, vl, () => finish(true), {
+        start: () => { clearTimeout(fb); begin(); },
+        word: (c) => {
+          if (!alive()) return;
+          bnd = true; if (!started) { started = true; t0 = performance.now(); }
+          stopHl();
+          const abs = tk[a].at + c; let i = a; while (i + 1 < b && tk[i + 1].at <= abs) i++;
+          hi(i);
+        }
+      });
     };
-    step();
-    say(lang === "en" ? en : ko, lang === "en" ? "en-US" : "ko-KR", then ? () => { if (seq === readSeq) then(); } : undefined);
+    next();
   };
-  if (which === "both") {
-    // 다 읽었다는 알림(onend)이 안 오는 기기도 있어서, 예상 시간이 지나면 영어로 넘어가요
-    let went = false;
-    const goEn = () => { if (went || seq !== readSeq) return; went = true; clearTimeout(fb); run("en"); };
-    const fb = setTimeout(goEn, (1800 + ko.length * 230) / (SPEEDS[getSpeed()]?.f || 1));
-    run("ko", () => setTimeout(goEn, 350));
-  }
+  if (which === "both") run("ko", () => setTimeout(() => { if (alive()) run("en"); }, 350));
   else run(which);
 }
 
@@ -120,7 +218,7 @@ function showQ() {
   mount(`<div class="sbox squiz">
     <div class="shead"><h2>${B.title} · 질문 ${qi + 1}/${B.quiz.length}</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
     <p class="sq">${q.q} <button class="sread mini" data-s="qread" aria-label="질문 듣기">🔊</button></p>
-    <div class="sopts ${q.pic ? "pic" : ""}">${opts.map((o, i) => `<button class="sopt" data-s="a:${i}">${q.pic ? `${toyArt(o, 84)}<small>${TOYS[o]?.n || o}</small>` : o}</button>`).join("")}</div>
+    <div class="sopts ${q.pic ? "pic" : ""}">${opts.map((o, i) => `<button class="sopt" data-s="a:${i}">${q.pic ? `${pic(o, 84)}<small>${picN(o)}</small>` : o}</button>`).join("")}</div>
     <p class="sfb" id="sfb" role="status"></p>
   </div>`);
   say(q.q);
@@ -156,7 +254,7 @@ function finish() {
   const n = Object.keys(all).length;
   mount(`<div class="sbox sdone">${confetti(24)}
     <h2>📖 『${B.title}』 다 읽었어요!</h2>
-    ${bookArt(B.k, 200, "book")}
+    ${cover(B, 200)}
     <p class="sstars">${"⭐".repeat(okN)}${"☆".repeat(3 - okN)}</p>
     <p>질문 ${B.quiz.length}개 중 <b>${okN}개</b>를 한 번에 맞혔어요 · <b>+${pt}P</b></p>
     <p class="tiny">읽은 책 ${n}/${STORIES.length}권${n >= STORIES.length ? " · 모든 그림책을 읽었어요! 📚👑" : ""}</p>

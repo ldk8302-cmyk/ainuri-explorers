@@ -293,7 +293,7 @@ function nuriCard(p: Player) {
       <span class="wbar"><i style="width:${Math.min(100, Math.round((wx / max) * 100))}%"></i>${WEEK_GOALS.map((g, i) => `<button class="wchest ${i < got ? "got" : i === rd ? "ready" : ""}" style="left:${Math.round((g.xp / max) * 100)}%" data-act="weekClaim" data-arg="${i}" aria-label="${g.xp} 경험치 상자: ${g.name}">${i < got ? "✅" : i === rd ? "🎁" : "📦"}</button>`).join("")}</span></div>
   </div>`;
 }
-const STORY_N = 12;
+export const STORY_N = 24;
 const readCount = (id: string) => { try { return Object.keys(JSON.parse(LS.get("kk-bk-" + id) || "{}") || {}).length; } catch { return 0; } };
 /** 연습 도장판: 연습장 보상은 포인트 절반 + 도장 */
 function pracCard(p: Player) {
@@ -841,14 +841,18 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "25";
+export const NEWS_VER = "26";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
+    ["🏰", "그림책방에 <b>세계 명작</b>(신데렐라·백설공주·알라딘 …)과 <b>우리 옛이야기</b>(해님 달님·흥부와 놀부 …) 12권이 생겼어요!"],
+    ["🔊", "읽어 주는 소리와 <b>반짝이는 낱말</b>이 더 잘 맞아요"]
+  ];
+  if (Number(prev || 0) < 25) L.push(
     ["🧸", "글은 줄이고 <b>그림</b>은 크게! 선생님 얼굴을 누르면 미션을 <b>🔊 읽어 줘요</b>"],
     ["🚀", "<b>출발하기</b>를 누르면 탐험 지도로 가요 · 학습방은 <b>📚 과목 / 🌈 주제</b>로 나눴어요"],
     ["📖", "줄인 설명은 <b>⚙️ 설정 → 부모님 메뉴 → 📖 아이 화면 안내</b>에 모았어요"]
-  ];
+  );
   if (Number(prev || 0) < 24) L.push(["🏠", "지난 소식: 새 홈 · 학습방·놀이방·그림책방 · 아래 탭"]);
   if (Number(prev || 0) < 23) L.push(["📖", "지난 소식: 한·영 그림책 · 영어 듣기·읽기·쓰기·말하기 새 문제 · 결과 화면 정리"]);
   if (Number(prev || 0) < 22) L.push(["📚", "지난 소식: 그림책 읽기 · 🥚 누리 · 📅 주간 도전 · 그림책 그림 · 🎙️ 영어 녹음 목소리 · 💾 기록 백업"]);

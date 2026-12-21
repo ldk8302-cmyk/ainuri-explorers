@@ -268,7 +268,7 @@ export function av(c: Look, o: AvOpt = {}): string {
       sparkle(30, 104, 1.8) + sparkle(68, 102, 2) + sparkle(50, 90, 1.6);
   }
   if (ot === "hanbok") {
-    body += `<path d="M31 70Q50 62 69 70L70 85Q50 89 30 85Z" fill="#ffd23f" ${OL}/><path d="M31 70Q50 62 69 70L70 85Q50 89 30 85Z" ${S}/>` +
+    body += `<path d="M31 70Q50 62 69 70L70 85Q50 89 30 85Z" fill="${c.jg || "#ffd23f"}" ${OL}/><path d="M31 70Q50 62 69 70L70 85Q50 89 30 85Z" ${S}/>` +
       `<path d="M43 66L55 82" stroke="#fff" stroke-width="3"/><path d="M43 66L55 82" stroke="#0002" stroke-width=".8"/>` +
       `<path d="M54 80Q60 86 58 98M54 80Q52 88 51 99" stroke="#e63946" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="54" cy="80" r="2.4" fill="#e63946"/>` +
       `<path d="M22 108Q50 113 78 108" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/>`;
@@ -279,7 +279,7 @@ export function av(c: Look, o: AvOpt = {}): string {
 
   // ── 팔(왼팔·오른팔은 따로: 오른팔은 손 흔들기 애니메이션) ──
   const bt = o.slim ? 'transform="translate(50 0) scale(.8 1) translate(-50 0)"' : "";
-  const sleeveC = c.cd || (ot === "hanbok" ? "#ffd23f" : oc);
+  const sleeveC = c.cd || (ot === "hanbok" ? c.jg || "#ffd23f" : oc);
   const puff = ot === "dress" || ot === "gown" || ot === "fairy";
   const sl = c.cd ? 24 : LONG.has(ot) ? 26 : ot === "tee" ? 11 : 6, sxx = sl * 0.1;
   const arm = (side: 1 | -1) => {
@@ -289,7 +289,7 @@ export function av(c: Look, o: AvOpt = {}): string {
       `<path d="M${x0} 75L${ex} ${ey}" stroke="${sleeveC}" stroke-width="9" stroke-linecap="round" fill="none"/>` +
       `<path d="M${x0} 75L${ex} ${ey}" stroke="url(#${u}s)" stroke-width="9" stroke-linecap="round" fill="none"/>`;
     if (LONG.has(ot) && !c.cd) a += `<circle cx="${ex}" cy="${ey}" r="4.4" fill="${ot === "astro" ? "#9aa5bd" : ot === "fire" ? "#ffe066" : od}"/>`;
-    if (ot === "hanbok" && !c.cd) a += ["#e63946", "#52b788", "#3a86ff"].map((k, i) => `<path d="M${50 + (17 + sxx * (0.5 + i * 0.13)) * side} ${75 + sl * (0.5 + i * 0.13)}l${-3 * side} ${1}l${6 * side} ${-2}" stroke="${k}" stroke-width="3.4" stroke-linecap="round"/>`).join("");
+    if (ot === "hanbok" && !c.cd && !c.jg) a += ["#e63946", "#52b788", "#3a86ff"].map((k, i) => `<path d="M${50 + (17 + sxx * (0.5 + i * 0.13)) * side} ${75 + sl * (0.5 + i * 0.13)}l${-3 * side} ${1}l${6 * side} ${-2}" stroke="${k}" stroke-width="3.4" stroke-linecap="round"/>`).join("");
     if (ot === "fire") a += `<path d="M${50 + 17.4 * side} 86L${50 + 18.4 * side} 92" stroke="#ffe066" stroke-width="9" stroke-opacity=".9"/>`;
     if (puff && !c.cd) a += `<circle cx="${50 + 16 * side}" cy="74" r="6.2" fill="${oc}" ${OL}/><circle cx="${50 + 16 * side}" cy="74" r="6.2" ${S}/>`;
     return a + `<circle cx="${hx}" cy="101" r="4.2" fill="${sk}" ${OL}/>`;

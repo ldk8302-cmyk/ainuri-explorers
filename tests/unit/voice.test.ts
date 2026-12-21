@@ -23,6 +23,7 @@ test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () =
   const M: Record<string, string> = {};
   for (const t of [...S].sort()) { const h = voiceHash(t); if (M[h] && M[h].toLowerCase() !== t.toLowerCase()) throw new Error("collide " + t); M[h] = t; }
   if (process.env.VOICE_OUT) writeFileSync(process.env.VOICE_OUT, JSON.stringify(M));
+  if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const pg of b.pages) { const p = plain(pg[2]); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
   const have = new Set<string>(JSON.parse(readFileSync("public/voice/index.json", "utf8")));
   const keys = Object.keys(M), hit = keys.filter((h) => have.has(h)).length;
   expect(keys.length).toBeGreaterThan(1000);
@@ -34,4 +35,15 @@ test("녹음 열쇠: 대소문자·그림 글자·따옴표는 같은 문장으�
   expect(voiceHash("What is “fish”?")).toBe(voiceHash('what is "fish"?'));
   expect(voiceHash("cat")).not.toBe(voiceHash("cats"));
   expect(voiceHash("x")).toMatch(/^[0-9a-f]{8}$/);
+});
+
+test("그림책 영어는 모두 녹음과 낱말 시간표가 있어요(소리와 반짝이는 낱말이 맞게)", () => {
+  const have = new Set<string>(JSON.parse(readFileSync("public/voice/index.json", "utf8")));
+  const tm: Record<string, number[]> = JSON.parse(readFileSync("public/voice/tm.json", "utf8"));
+  for (const b of STORIES) for (const pg of b.pages) {
+    const h = voiceHash(plain(pg[2]));
+    expect(have.has(h), pg[2]).toBe(true);
+    expect(tm[h]?.length, pg[2]).toBe(plain(pg[2]).split(/\s+/).length);
+    expect([...tm[h]].sort((a, b) => a - b)).toEqual(tm[h]);
+  }
 });

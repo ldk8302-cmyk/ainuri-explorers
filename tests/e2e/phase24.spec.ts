@@ -92,7 +92,7 @@ test.describe("23단계", () => {
     await p.goto(LOCAL);
     await enter(p, "두말책");
     await p.locator("[data-act=stories]").click();
-    await expect(p.locator("#storym .sbook .sbe").first()).toContainText("Picnic");
+    await expect(p.locator("#storym .sbook .sbe").first()).toContainText("Cinderella");
     await p.locator('[data-s="o:picnic"]').click();
     await expect(p.locator("#stext")).toContainText("해님이");
     await expect(p.locator("#stextEn")).toContainText("The sun is smiling");

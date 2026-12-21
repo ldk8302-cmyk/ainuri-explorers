@@ -17,6 +17,7 @@ export interface Look {
   ht?: string; pn?: string; ac?: string; cr?: number; bg?: string; cp?: string; dl?: string;
   ls?: number; // 속눈썹
   cd?: string; // 카디건 색
+  jg?: string; // 한복 저고리 색(그림책 사람들 · 없으면 노랑 색동)
   pe?: string; // 동물 친구
   sc?: string; // 배경
   fs?: string; // 얼굴형(없으면 동그란 얼굴)
