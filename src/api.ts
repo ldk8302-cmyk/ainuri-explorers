@@ -205,3 +205,14 @@ export async function pwCall(id: string, kind: "pwc" | "pws", h: string): Promis
     return "neterr";
   }
 }
+
+/** ➕ 새 반 만들기(GET ?mk=1&n=&pin=) — 예전 Apps Script면 { error: "code" } 가 와요 */
+export async function makeClass(name: string, pin: string): Promise<{ code: string; name: string } | { err: string }> {
+  if (!API_URL) return { err: "off" };
+  try {
+    const r = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + "mk=1&n=" + encodeURIComponent(name) + "&pin=" + encodeURIComponent(pin) + "&t=" + Date.now(), { cache: "no-store" });
+    const j = await r.json();
+    if (j && j.ok && typeof j.code === "string") return { code: j.code.slice(0, 30), name: String(j.name || name).slice(0, 20) };
+    return { err: String(j?.error || "net") };
+  } catch { return { err: "net" }; }
+}

@@ -35,7 +35,7 @@ import { LV_INFO, type LvSubj } from "../quiz/levels";
 import { gradeOf, lvOf, masteredCount, LV_PASS, LV_STK } from "../game/levels";
 
 export type PwState = { id: string; n: string; g: "" | "m" | "f"; mode: "set" | "again" | "check"; picks: number[]; first: number[]; tries: number; msg: string; busy: boolean; late: boolean };
-export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastReg: -1, view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null };
+export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastReg: -1, view: "home", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null, cv: "" as "" | "make" | "made", cvMsg: "", made: null as { code: string; name: string } | null };
 
 /** 선생님 NPC: 소미 선생님(민트·단발), 향경 선생님(라벤더·웨이브) */
 export const TEA_LOOK: Look[] = [
@@ -55,13 +55,37 @@ export function header(gear = false) {
   return `<header class="title" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span><span class="spark s1">✦</span><span class="spark s2">✦</span></header>${cls}${notes.join("")}`;
 }
 
+export const OPEN_CODE = "together";
 export function codeView() {
-  return `${header()}<div class="card center">
-    <div class="keyart">🔑</div>
-    <p class="lead">우리 반 코드를 입력해요</p>
+  const msg = ui.cvMsg ? `<p class="cvmsg" role="status">${esc(ui.cvMsg)}</p>` : "";
+  if (ui.cv === "made" && ui.made) return `${header()}<div class="card center cvcard">
+    <div class="keyart">🎉</div>
+    <p class="lead">${esc(ui.made.name)}을 만들었어요!</p>
+    <p class="tiny">아래 학급 코드를 친구들(부모님)에게 알려 주세요. 선생님 화면은 방금 정한 비밀번호로 열어요.</p>
+    <div class="cvcode" id="cvCode">${esc(ui.made.code)}</div>
+    <button class="ghost wide" data-act="cvCopy">📋 코드 복사하기</button>
+    <button class="pri big wide" data-act="cvJoin">우리 반으로 들어가기 ▶</button>
+  </div>`;
+  if (ui.cv === "make") return `${header()}<div class="card center cvcard">
+    <div class="keyart">🏫</div>
+    <p class="lead">새 반 만들기</p>
+    <p class="tiny">선생님이나 부모님이 해 주세요. 반 이름과 선생님 화면 비밀번호를 정하면 학급 코드가 생겨요.</p>
+    <label class="cvl">반 이름 <small>(2~12글자, 예: 햇살반)</small><input id="cvName" class="inp" maxlength="12" autocomplete="off" placeholder="반 이름"></label>
+    <label class="cvl">선생님 비밀번호 <small>(숫자 4~8자리)</small><input id="cvPin" class="inp" maxlength="8" inputmode="numeric" type="password" autocomplete="new-password" placeholder="숫자 4~8자리"></label>
+    ${msg}
+    <button class="pri big wide" data-act="cvMake">반 만들기 ✨</button>
+    <button class="ghost wide" data-act="cvBack">◀ 처음으로</button>
+  </div>`;
+  return `${header()}<div class="card center cvcard">
+    <p class="lead">어느 반에서 놀까요?</p>
+    <button class="cvopen" data-act="cvOpen"><span class="cvi">🌈</span><span><b>모두의반</b><small>코드 없이 바로! 누구나 함께</small></span><span class="cvgo">▶</span></button>
+    <div class="cvor"><span>우리 반이 있어요</span></div>
+    <div class="cvrow"><input id="cc" class="inp" autocomplete="off" autocapitalize="off" inputmode="text" maxlength="30" placeholder="학급 코드"><button class="pri" data-act="setCode">들어가기</button></div>
     <p class="tiny">반마다 코드가 달라요. 선생님께 우리 반 코드를 여쭤봐요</p>
-    <input id="cc" class="inp" autocomplete="off" autocapitalize="off" inputmode="text" maxlength="30" placeholder="학급 코드">
-    <button class="pri big wide" data-act="setCode">들어가기 ▶</button>
+    ${msg}
+    <div class="cvor"><span>반이 없어요</span></div>
+    <button class="wide" data-act="cvNew">➕ 새 반 만들기 <small>(선생님·부모님)</small></button>
+    <p class="tiny cvnote">모두의반은 여러 친구가 함께 쓰는 반이라 순위에 이름이 보여요. 진짜 이름 대신 별명을 써 주세요.</p>
   </div>`;
 }
 
@@ -776,13 +800,13 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "22";
+export const NEWS_VER = "23";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
-    ["📚", "새로 생겼어요! <b>그림책 읽기</b> 12권 · 🥚 알에서 자라는 <b>누리</b> · 📅 <b>주간 도전</b> 보물 상자 · 🏝️ 섬 이야기"],
-    ["🎨", "퀴즈 그림이 놀이 상자와 같은 <b>그림책 그림</b>으로 바뀌었어요(110가지) · 🎙️ 또렷한 <b>영어 녹음 목소리</b> · 🧠 부모님 리포트에 <b>기술별 숙달</b> · 💾 기록 백업"]
+    ["📖", "그림책을 <b>한국어와 English</b>로 함께 읽어요 · 🔤 영어 <b>듣기·읽기·쓰기·말하기</b> 새 문제 20가지 · 🏁 결과 화면 정리"]
   ];
+  if (Number(prev || 0) < 22) L.push(["📚", "지난 소식: 그림책 읽기 · 🥚 누리 · 📅 주간 도전 · 그림책 그림 · 🎙️ 영어 녹음 목소리 · 💾 기록 백업"]);
   if (Number(prev || 0) < 21) L.push(["🧩", "지난 소식: 그림책 놀이 상자 · 밑그림 72가지 · 그림 퍼즐"]);
   if (Number(prev || 0) < 20) L.push(["🔬", "지난 소식: 과학·예체능·코딩 1~5단계 · ⭕❌ 문제 · 첫 오답 힌트 · 영어로 묻고 🇰🇷 한국어 도움"]);
   if (Number(prev || 0) < 18) L.push(["✏️", "지난 소식: 끝까지 쓰는 따라 쓰기 · 말하기 문제 🎤 · 그림 비밀번호 🔑 · 학습지처럼 차근차근 문제"]);

@@ -20,7 +20,7 @@ test.describe("17단계: 과목별 연습 1~5단계", () => {
     await playStage(p, { keys });
     await expect(p.locator(".result .lvwin")).toBeVisible();
     await expect(p.locator(".result .lvwin")).toContainText("습득");
-    await expect(p.locator(".lvnext [data-arg='e:4']")).toBeVisible();
+    await expect(p.locator(".racts [data-arg='e:4']")).toBeVisible();
     if (ti.project.name === "w390") await shot(p, "3-습득");
     expect(new Set(keys).size).toBe(10);
     await goHome(p);

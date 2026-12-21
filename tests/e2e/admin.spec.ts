@@ -78,7 +78,7 @@ test("선생님 친구 관리(구글 시트): 선물·모두에게 선물·이�
   await A.p.goto(SERVER); await closeStamp(A.p);
   await expect(A.p.locator(".note")).toContainText("선생님 선물");
   await expect(A.p.locator(".chips")).toContainText(`${ptA + 60}P`);
-  await expect(A.p.locator(".treasure [data-act=games] small")).toContainText(String(tkA + 1));
+  expect(await A.p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].tk; })).toBe(tkA + 1);
   expect(await A.p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].bh; })).toBe(bhA + 3);
   await shot(A.p, "4-아이-선물알림");
   await B.p.reload(); await closeStamp(B.p);

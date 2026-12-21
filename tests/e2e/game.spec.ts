@@ -14,7 +14,7 @@ test.describe("과목별 10단계 연속 플레이", () => {
         await subj(p, s);
         await playStage(p, { wrong: 0.3, keys });
         await expect(p.locator(".stars")).toBeVisible();
-        await expect(p.locator(".pts")).toContainText("P 획득");
+        await expect(p.locator(".rwd.pt")).toContainText("P");
         await goHome(p);
       }
       expect(keys.length).toBe(100);
@@ -48,7 +48,7 @@ test.describe("과목별 10단계 연속 플레이", () => {
     await expect(p.locator(".cong")).toContainText("만점이에요");
     await expect(p.locator(".score.red")).toContainText("100", { timeout: 4000 });
     await expect(p.locator(".stars .on")).toHaveCount(3);
-    await expect(p.locator(".pts")).toContainText("+");
+    await expect(p.locator(".rwd.pt")).toContainText("+");
   });
 });
 

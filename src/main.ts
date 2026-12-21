@@ -17,14 +17,14 @@ import { genLevel, LV_ALL, type LvSubj } from "./quiz/levels";
 import { nextReg, regOpen, steps } from "./game/map";
 import { buildReport, reportText } from "./game/report";
 import { st, get, loadLocal, LS, players, isBaseClass, saveLocal, serverMode, useClass, leaveClass } from "./store";
-import { adminCall, checkPin, deleteRemote, loadAll, loadOrphans, pwCall, saveMe, saveOrphans, type AdminOp } from "./api";
+import { adminCall, checkPin, deleteRemote, loadAll, makeClass, loadOrphans, pwCall, saveMe, saveOrphans, type AdminOp } from "./api";
 import { hasPw, pwActive, pwHash, setLocalPw, trust, trusted, untrust, localPw, PW_LEN } from "./game/pw";
 import { blank, rollDay } from "./game/player";
 import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, type AcctStep } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
 import { NURI_STEPS, nuriStage, nuriGrew, nuriBase, nuriArt, weekReady, weekClaimed, markWeek, WEEK_GOALS, CH_STORY, chSeen, markCh } from "./game/nuri";
 import { confetti as confettiHtml } from "./ui/fx";
@@ -551,13 +551,40 @@ function adventure(reg = -1) {
   play.start("x", true, undefined, i);
 }
 
+/** 반에 들어가기(코드 확인은 서버가 해요) */
+function joinClass(code: string) {
+  useClass(code); st.msg = ""; ui.cvMsg = "";
+  render();
+  loadAll().then((r) => {
+    if (r === "badcode") { ui.cvMsg = code === OPEN_CODE ? "모두의반이 아직 열리지 않았어요(관리자가 Apps Script를 새로 배포해야 해요)" : "학급 코드가 달라요. 선생님께 여쭤보고 다시 써 주세요"; st.msg = ""; }
+    else { ui.cv = ""; ui.made = null; }
+    render();
+  });
+}
+
 const ACT: Record<string, (arg: string) => void> = {
   setCode: () => {
     const v = (document.getElementById("cc") as HTMLInputElement | null)?.value.trim() || "";
-    if (!v) return;
-    useClass(v.slice(0, 30)); st.msg = "";
-    render(); loadAll().then(() => render());
+    if (!v) { ui.cvMsg = "학급 코드를 써 주세요"; render(); return; }
+    joinClass(v.slice(0, 30));
   },
+  cvOpen: () => joinClass(OPEN_CODE),
+  cvNew: () => { ui.cv = "make"; ui.cvMsg = ""; render(); },
+  cvBack: () => { ui.cv = ""; ui.cvMsg = ""; render(); },
+  cvMake: () => {
+    const name = ((document.getElementById("cvName") as HTMLInputElement | null)?.value || "").replace(/[^가-힣a-zA-Z0-9]/g, "").slice(0, 12);
+    const pin = ((document.getElementById("cvPin") as HTMLInputElement | null)?.value || "").trim();
+    const fail = (m: string) => { ui.cvMsg = m; render(); const n = document.getElementById("cvName") as HTMLInputElement | null; if (n) n.value = name; };
+    if (name.length < 2) return fail("반 이름을 2글자 이상 써 주세요(한글·영어·숫자)");
+    if (!/^[0-9]{4,8}$/.test(pin)) return fail("비밀번호는 숫자 4~8자리로 정해 주세요");
+    const b = document.querySelector<HTMLButtonElement>('[data-act="cvMake"]'); if (b) { b.disabled = true; b.textContent = "만드는 중…"; }
+    makeClass(name, pin).then((r) => {
+      if ("code" in r) { ui.made = r; ui.cv = "made"; ui.cvMsg = ""; sfx("fanfare"); render(); return; }
+      fail(({ dup: "같은 이름의 반이 벌써 있어요. 다른 이름을 써 주세요", name: "반 이름을 다시 써 주세요", pin: "비밀번호는 숫자 4~8자리예요", many: "오늘은 반을 더 만들 수 없어요. 내일 다시 해 주세요", off: "이 서버에서는 반 만들기를 쓸 수 없어요", code: "서버가 아직 반 만들기를 몰라요(관리자가 Apps Script를 새로 배포해야 해요)", busy: "잠깐 바빠요. 다시 눌러 주세요" } as Record<string, string>)[r.err] || "📡 인터넷을 확인하고 다시 눌러 주세요");
+    });
+  },
+  cvCopy: () => { const c = ui.made?.code || ""; try { navigator.clipboard?.writeText(c).then(() => { const b = document.querySelector('[data-act="cvCopy"]'); if (b) b.textContent = "✅ 복사했어요"; }).catch(() => {}); } catch { /* */ } },
+  cvJoin: () => { if (ui.made) joinClass(ui.made.code); },
   gender: (g) => { ui.lg = g === "f" ? "f" : "m"; ui.ln = cleanName((document.getElementById("nm") as HTMLInputElement | null)?.value ?? ui.ln); st.msg = ""; render(); },
   enter: () => { enter().catch((e) => { st.msg = "입장 중 문제가 생겼어요: " + errText(e); render(); }); },
   acct: () => showAcct("menu"),
@@ -574,7 +601,7 @@ const ACT: Record<string, (arg: string) => void> = {
   },
   admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del" | "pwr", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
-  chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; render(); },
+  chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
   acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
@@ -813,6 +840,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.isComposing) return;
   const id = (e.target as HTMLElement)?.id;
   if (id === "cc") ACT.setCode("");
+  if (id === "cvPin" || id === "cvName") ACT.cvMake("");
   if (id === "nm") ACT.enter("");
   if (id === "tpin" || id === "tpin2") ACT.tpin("");
 });

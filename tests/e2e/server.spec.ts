@@ -30,7 +30,7 @@ test("서버 모드: 학급 코드 → 여러 기기에서 기록 공유·이어
   await A.p.goto(SERVER);
   await A.p.locator("#cc").fill("틀림");
   await A.p.locator("[data-act=setCode]").click();
-  await expect(A.p.locator(".note")).toContainText("학급 코드가 달라요");
+  await expect(A.p.locator(".cvmsg")).toContainText("학급 코드가 달라요");
   await A.p.locator("#cc").fill("우리반");
   await A.p.locator("[data-act=setCode]").click();
   await enter(A.p, "하준");

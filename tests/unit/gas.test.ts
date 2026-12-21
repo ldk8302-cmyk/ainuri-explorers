@@ -171,3 +171,42 @@ describe("apps-script-code.gs 반마다 선생님 이름", () => {
     expect(g.get("blue").tea).toEqual(["소미", "향경"]);
   });
 });
+
+describe("apps-script-code.gs 23단계: 모두의반 · 반 만들기", () => {
+  it("together 코드로 누구나 들어와요(따로 시트) · OPEN_CLASS=off 면 막혀요", () => {
+    const g = makeGas("우리반");
+    expect(g.post(JSON.stringify({ c: "together", id: "pt1", d: { n: "하늘", ts: 1 } })).ok).toBe(true);
+    const all = g.get("together");
+    expect(all.cls).toBe("모두의반");
+    expect(all.players.pt1.n).toBe("하늘");
+    expect(g.sheets["players_모두의반"].rows.length).toBe(2);
+    expect(g.rows.length).toBe(0); // 기존 반 시트와 섞이지 않아요
+    g.props.OPEN_CLASS = "off";
+    expect(g.get("together")).toEqual({ error: "code" });
+  });
+  it("반 이름·비밀번호로 새 반을 만들고, 그 코드로 들어가고, 선생님 화면은 그 비밀번호로 열려요", () => {
+    const g = makeGas("우리반");
+    const mk = (n: string, pin: string) => g.get("", { mk: "1", n, pin });
+    expect(mk("가", "1234")).toEqual({ error: "name" });
+    expect(mk("햇살반", "12")).toEqual({ error: "pin" });
+    expect(mk("모두의반", "1234")).toEqual({ error: "dup" });
+    const r = mk("<b>햇살반</b>", "4321");
+    expect(r.ok).toBe(true);
+    expect(r.name).toBe("b햇살반b");
+    const r2 = mk("햇살반", "4321");
+    expect(r2.ok).toBe(true);
+    expect(r2.code).toMatch(/^[a-z]+\d{3}$/);
+    expect(mk("햇살반", "1111")).toEqual({ error: "dup" });
+    expect(g.get(r2.code).cls).toBe("햇살반");
+    expect(g.get(r2.code, { pin: "4321" })).toEqual({ pin: true });
+    expect(g.get(r2.code, { pin: "0000" }).pin).toBe(false);
+    expect(g.props.MADE_CLASSES).toContain("햇살반=" + r2.code);
+    g.props.MAKE_CLASS = "off";
+    expect(mk("달빛반", "1234")).toEqual({ error: "off" });
+  });
+  it("하루에 너무 많이 만들 수 없어요", () => {
+    const g = makeGas("우리반");
+    for (let i = 0; i < 30; i++) expect(g.get("", { mk: "1", n: "반" + i + "번", pin: "1234" }).ok).toBe(true);
+    expect(g.get("", { mk: "1", n: "넘치는반", pin: "1234" })).toEqual({ error: "many" });
+  });
+});

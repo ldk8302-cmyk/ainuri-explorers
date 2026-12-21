@@ -43,6 +43,8 @@ describe("22단계", () => {
       expect(BOOKS[s.k], s.k).toBeTruthy();
       expect(s.pages.length).toBeGreaterThanOrEqual(4);
       for (const [t, k] of s.pages) { expect(t.length).toBeGreaterThan(5); expect(TOYS[k], k).toBeTruthy(); }
+      for (const pg of s.pages) { expect(pg[2], s.k).toMatch(/^[A-Z"“][^가-힣]+[.!?"”]$/); }
+      expect(s.en).toMatch(/^[A-Z]/);
       expect(s.quiz.length).toBe(3);
       for (const q of s.quiz) {
         expect(q.opts).toContain(q.a);

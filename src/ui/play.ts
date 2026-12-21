@@ -454,7 +454,7 @@ function playHtml(S: Stage) {
     ${S.gs >= GUESS_MAX ? '<span class="chip notk" title="찍어서 푼 단계">🚫🎟️</span>' : ""}
   </div>
   <div class="card play">
-    <div class="qhead${[q.rv, fmtChip, sa, koBtn].filter(Boolean).length >= 3 ? " crowd" : ""}"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${sa ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기<span class="lg"> 듣기</span></button>' : ""}${koBtn}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
+    <div class="qhead${[q.rv, fmtChip, sa, koBtn].filter(Boolean).length >= 2 ? " crowd" : ""}"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${sa ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기<span class="lg"> 듣기</span></button>' : ""}${koBtn}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
     ${bigHtml(q, rev)}
     <p class="qtext${q.ko ? " en" : ""}">${q.sub}${q.ko ? `<small class="kosub">${q.ko}</small>` : ""}</p>
     ${q.f === "listen" && typeof q.x?.say === "string" && ttsNotice() !== "ok" ? `<details class="ttscap"><summary>🔤 소리가 안 들리면 글자로 보기</summary><b lang="${q.x.lang || "ko-KR"}">${q.x.say.replace(/[<>&]/g, "")}</b></details>` : ""}
@@ -511,10 +511,6 @@ function endStage() {
       <b>${SUBJ_INFO[LS].name} ${LL}단계 ${lg.all ? "· 모든 단계 습득!" : lg.first ? (lg.perfect ? "습득! 만점 왕관까지!" : "습득! 메달 획득!") : lg.perfect ? "만점 왕관!" : lg.grade >= 2 ? "복습 완료!" : "연습 완료!"}</b>
       <div class="lvdots">${[1, 2, 3, 4, 5].map((l) => { const g = gradeOf(p, LS, l); return `<i class="g${g}${l === LL ? " cur" : ""}">${g >= 3 ? "👑" : g >= 2 ? "🏅" : l}</i>`; }).join("")}</div>
     </div>` : "";
-  const lvBtns = LS ? `<div class="lvnext">
-      <button class="${r.sc >= 80 ? "" : "pri "}lvb" data-act="lvGo" data-arg="${LS}:${LL}">🔁 ${LL}단계 다시</button>
-      ${LL < 5 ? `<button class="${r.sc >= 80 ? "pri " : ""}lvb" data-act="lvGo" data-arg="${LS}:${LL + 1}">▶ ${LL + 1}단계 도전</button>` : `<button class="lvb" data-act="lvpick" data-arg="${LS}">📚 단계 고르기</button>`}
-    </div>` : "";
   const head = r.sc === 100 ? "🏆 만점이에요! 🏆" : r.win ? "🎉 축하해요! 🎉" : r.sc >= 50 ? "👏 잘했어요! 👏" : "💪 멋지게 해냈어요! 💪";
   app().innerHTML = emojify(`${r.sc >= 50 || lg?.first ? confetti(lg?.first || lg?.perfect ? 90 : r.sc === 100 ? 60 : 36) : ""}
   <div class="result">
@@ -522,20 +518,15 @@ function endStage() {
     ${lvWin}
     <div class="score ${r.sc === 100 ? "red" : ""}" id="sc">0<small>점</small></div>
     <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < r.stars ? "on" : "off"}" style="animation-delay:${(0.5 + i * 0.4).toFixed(2)}s">${starSvg(i < r.stars)}</span>`).join("")}</div>
-    <div class="pts">${ico("coin", 30)} +${r.pt ?? r.got}P 획득!</div><div class="xpg">${ico("xp", 20)} 경험치 +${r.got} XP</div>
-    ${r.prac ? `<p class="pracnote">✏️ 연습장 보상이에요 (포인트·경험치 절반)<br><small>⭐ 큰 보상과 티켓은 탐험 모험에서 받아요!</small></p>` : ""}
-    <p class="msg">${r.msg}</p>
-    <div class="tres t${rt}"><span class="tav">${teaAv(rt, 56)}</span><div class="tbub"><span class="tmsg">${rtalk}</span></div></div>
-    ${r.lines.length ? `<div class="bonus">${r.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}
+    <div class="rwds"><span class="rwd pt">${ico("coin", 26)} +${r.pt ?? r.got}P</span><span class="rwd xp">${ico("xp", 22)} +${r.got} XP</span></div>
+    ${r.prac ? `<p class="pracnote">✏️ 연습 보상(절반) · ⭐ 큰 보상은 탐험 모험에서!</p>` : ""}
+    <div class="tres t${rt}"><span class="tav">${teaAv(rt, 56)}</span><div class="tbub"><b class="tmsg0">${r.msg}</b><span class="tmsg">${rtalk}</span></div></div>
+    ${r.lines.length ? `<ul class="bonus">${r.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
     ${er ? `<div class="err">⚠ ${er}</div>` : ""}
     ${r.noTk ? `<div class="guessbox">🚫 <b>찍기 경고</b><br>문제를 풀지 않고 빠르게 찍은 것 같아요. 이번 단계는 놀이 카드(티켓)를 받을 수 없어요.<br><small>끝까지 듣고 생각해서 고르면 다음 단계에서 다시 받을 수 있어요!</small></div>` : ""}
-    ${r.ev && r.ev.length && !r.noTk ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>${r.tk ? "미니게임 티켓 🎟️ +1" : "이벤트 티켓은 하루 1장이에요. 오늘은 이미 받았어요!"}${r.box ? `<div class="boxopen"><span class="gbox">🎁</span> 깜짝 상자: <b>${r.box}</b></div>` : ""}</div>${r.tk ? '<button class="pri big wide evgo" data-act="games">🎮 미니게임 하러 가기</button>' : ""}` : ""}
-    ${r.mapPass === false && (r.ri ?? -1) >= 0 ? `<button class="pri big wide retry" data-act="regGo" data-arg="${r.ri}">🔁 다시 도전하기 <small>(${r.need}점 넘기)</small></button>` : ""}
-    ${r.levelUp ? `<button class="wide cert" data-act="cert">📜 탐험가 인증서 받기</button>` : ""}
-    ${nd ? `<div class="nudge t${rt}"><span class="tav">${teaAv(rt, 50)}</span><p>${nd.text}</p></div>${nd.k === "g" && r.tk ? "" : `<button class="tgo ${nd.k === "g" ? "tg" : "ts"} wide nudgo" data-act="${nd.k === "g" ? "games" : "tab"}" ${nd.k === "s" ? 'data-arg="shop"' : ""}>${nd.btn}</button>`}` : goRow(p, !!r.tk)}
-    ${lvBtns}
-    ${r.prac ? `<button class="wide advgo" data-act="adventure">🗺️ 탐험 모험 하러 가기</button>` : ""}
-    <button class="${r.tk || r.mapPass === false ? "" : "pri big "}wide" data-act="home">🏠 놀이터로 돌아가기</button>
+    ${r.ev && r.ev.length && !r.noTk ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>${r.tk ? "미니게임 티켓 🎟️ +1" : "이벤트 티켓은 하루 1장이에요. 오늘은 이미 받았어요!"}${r.box ? `<div class="boxopen"><span class="gbox">🎁</span> 깜짝 상자: <b>${r.box}</b></div>` : ""}</div>` : ""}
+    ${nd ? `<div class="nudge t${rt}"><span class="tav">${teaAv(rt, 50)}</span><p>${nd.text}</p></div>` : ""}
+    ${resActs(p, r, nd, LS, LL)}
   </div>`);
   try { window.scrollTo(0, 0); } catch { /* */ }
   const el = () => document.getElementById("sc");
@@ -552,13 +543,40 @@ function endStage() {
 }
 
 /** 결과 화면: 모은 것을 쓰러 가는 버튼(꾸미기·놀이 상자) */
-function goRow(p: Player, evgo: boolean) {
+/** 결과 화면 아래 버튼: 가장 할 만한 것 하나는 크게, 나머지는 같은 크기 두 줄 칸, 놀이터는 맨 아래 */
+interface RAct { act: string; arg?: string; ic: string; t: string; sub?: string; cls?: string }
+function resActs(p: Player, r: Result, nd: Nudge | null, LS: LvSubj | undefined, LL: number) {
   const nb = buyable(p), boxOn = boxOpen(N(p.pg));
-  const b: string[] = [];
-  if (nb) b.push(`<button class="tgo ts" data-act="tab" data-arg="shop">👗 꾸미기<small>${nb}개 살 수 있어요!</small></button>`);
-  if (boxOn && !evgo && (N(p.tk) > 0 || newGames(p) > 0)) b.push(`<button class="tgo tg" data-act="games">🎮 놀이 상자<small>${newGames(p) ? `새 놀이 ${newGames(p)}개!` : `🎟️ 티켓 ${N(p.tk)}장`}</small></button>`);
-  return b.length ? `<div class="goRow">${b.join("")}</div>` : "";
+  let main: RAct | null = null;
+  const more: RAct[] = [];
+  const add = (a: RAct, first = false) => { if (first && !main) main = a; else more.push(a); };
+  const evGames = !!(r.ev && r.ev.length && !r.noTk && r.tk);
+  if (r.mapPass === false && (r.ri ?? -1) >= 0) add({ act: "regGo", arg: String(r.ri), ic: "🔁", t: "다시 도전하기", sub: `${r.need}점 넘기` }, true);
+  if (evGames) add({ act: "games", ic: "🎮", t: "미니게임 하러 가기", sub: "🎟️ 티켓 +1" }, true);
+  if (LS) {
+    const next: RAct | null = LL < 5 ? { act: "lvGo", arg: `${LS}:${LL + 1}`, ic: "▶️", t: `${LL + 1}단계 도전` } : null;
+    const again: RAct = { act: "lvGo", arg: `${LS}:${LL}`, ic: "🔁", t: `${LL}단계 다시` };
+    if (r.sc >= 80 && next) { add(next, true); add(again); }
+    else { add(again, true); if (next) add(next); else add({ act: "lvpick", arg: LS, ic: "📚", t: "단계 고르기" }); }
+  }
+  if (r.levelUp) add({ act: "cert", ic: "📜", t: "인증서 받기", sub: "탐험가 인증서" });
+  if (nd && !(nd.k === "g" && evGames)) add({ act: nd.k === "g" ? "games" : "tab", arg: nd.k === "s" ? "shop" : undefined, ic: nd.k === "g" ? "🎮" : "👗", t: plainBtn(nd.btn) });
+  else {
+    if (nb) add({ act: "tab", arg: "shop", ic: "👗", t: "꾸미기", sub: `${nb}개 살 수 있어요` });
+    if (boxOn && !evGames && (N(p.tk) > 0 || newGames(p) > 0)) add({ act: "games", ic: "🎮", t: "놀이 상자", sub: newGames(p) ? `새 놀이 ${newGames(p)}개!` : `🎟️ 티켓 ${N(p.tk)}장` });
+  }
+  if (r.prac) add({ act: "adventure", ic: "🗺️", t: "탐험 모험", sub: "큰 보상·티켓" });
+  const home: RAct = { act: "home", ic: "🏠", t: "놀이터로 돌아가기" };
+  if (!main) main = home;
+  const btn = (a: RAct, cls: string) => `<button class="${cls}" data-act="${a.act}"${a.arg !== undefined ? ` data-arg="${a.arg}"` : ""}><span class="ri">${a.ic}</span><span class="rt"><b>${a.t}</b>${a.sub ? `<small>${a.sub}</small>` : ""}</span></button>`;
+  const m = main as RAct;
+  return `<div class="racts">
+    ${btn(m, "rmain")}
+    ${more.length ? `<div class="rgrid${more.length % 2 ? " odd" : ""}">${more.map((a) => btn(a, "rsub")).join("")}</div>` : ""}
+    ${m !== home ? btn(home, "rhome") : ""}
+  </div>`;
 }
+const plainBtn = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/^[\p{Extended_Pictographic}\u{FE0F}\s]+/u, "").replace(/\s+/g, " ").trim();
 
 function starSvg(on: boolean) {
   return `<svg viewBox="0 0 40 40" width="64" height="64" aria-hidden="true"><polygon points="20,3 25.5,14.5 38,16 29,24.5 31.5,37 20,31 8.5,37 11,24.5 2,16 14.5,14.5" fill="${on ? "#ffd23f" : "#e6e2f0"}" stroke="${on ? "#f0a800" : "#cfc8e2"}" stroke-width="2" stroke-linejoin="round"/>${on ? '<polygon points="20,8 23,15 20,19 17,15" fill="#fff" fill-opacity=".55"/>' : ""}</svg>`;

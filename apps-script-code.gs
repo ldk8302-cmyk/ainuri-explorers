@@ -16,7 +16,15 @@
  *   - 선생님 비밀번호: 반마다 TEACHER_PIN_반이름(예: TEACHER_PIN_해님반)을 만들 수 있어요. 없으면 TEACHER_PIN 을 같이 써요.
  *   - 반을 추가할 때는 다시 배포하지 않아도 돼요(이 코드로 한 번만 배포해 두면 돼요).
  *
+ * ▶ 🌈 모두의반(공동 학습반): 학급 코드 없이 누구나 들어오는 반이에요. 코드는 'together'(시트 players_모두의반).
+ *   선생님 비밀번호는 TEACHER_PIN 을 같이 써요. 끄려면 스크립트 속성 OPEN_CLASS 를 off 로 해요.
+ *
+ * ▶ ➕ 앱에서 반 만들기: 처음 화면에서 반 이름과 선생님 비밀번호(숫자 4~8자리)를 정하면 새 학급 코드를 만들어 줘요.
+ *   만든 반은 스크립트 속성 MADE_CLASSES("반이름=코드, …")에, 비밀번호는 TEACHER_PIN_반이름 에 저장돼요.
+ *   하루 30개 · 모두 200개까지. 끄려면 스크립트 속성 MAKE_CLASS 를 off 로 해요.
+ *
  * API
+ *   GET  ?mk=1&n=반이름&pin=숫자4~8자리 → { ok, code, name } 새 반 만들기
  *   GET  ?k=학급코드             → { players: { id: 플레이어문서, ... } }  (코드가 틀리면 { error: "code" })
  *   POST {"c":학급코드,"id":..,"d":{...}}  (text/plain) → 내 기록 저장
  *   GET  ?k=학급코드&pin=비밀번호  → { pin: true/false }  선생님 화면 열기(스크립트 속성 TEACHER_PIN)
@@ -34,6 +42,8 @@ var DEFAULT_CODE = 'ainuri';
 var SHEET_NAME = 'players';
 var HEAD = ['id', '이름', '경험치', '별', '포인트', '한글레벨', '수학레벨', '정답 수', '완료 단계', '지도 진행', '마지막 저장', 'data'];
 var SEEN_LIMIT = 1500;
+var OPEN_CODE = 'together', OPEN_NAME = '모두의반';
+var MAKE_DAY = 30, MAKE_MAX = 200;
 
 function classCode_() {
   var p = PropertiesService.getScriptProperties().getProperty('CLASS_CODE');
@@ -44,7 +54,8 @@ function classCode_() {
 function classes_() {
   var props = PropertiesService.getScriptProperties();
   var L = [{ code: classCode_(), name: String(props.getProperty('CLASS_NAME') || '').trim().slice(0, 20), sheet: SHEET_NAME, sfx: '' }];
-  var parts = String(props.getProperty('CLASSES') || '').split(/[,\n]/);
+  if (String(props.getProperty('OPEN_CLASS') || '').trim() !== 'off' && L[0].code !== OPEN_CODE) L.push({ code: OPEN_CODE, name: OPEN_NAME, sheet: SHEET_NAME + '_' + OPEN_NAME, sfx: '_' + OPEN_NAME, open: true });
+  var parts = (String(props.getProperty('CLASSES') || '') + ',' + String(props.getProperty('MADE_CLASSES') || '')).split(/[,\n]/);
   for (var i = 0; i < parts.length; i++) {
     var kv = parts[i].split('=');
     if (kv.length !== 2) continue;
@@ -190,6 +201,7 @@ function pwCall_(cls, e) {
 
 function doGet(e) {
   // 학급 코드는 ?k= 로 받아요(c 는 Apps Script 예약 이름). 예전 앱(?c=)도 받아요.
+  if (e && e.parameter && e.parameter.mk !== undefined) return json_(makeClass_(e.parameter));
   var c = String((e && e.parameter && (e.parameter.k || e.parameter.c)) || '').trim();
   var cls = classOf_(c);
   if (!cls) return json_({ error: 'code' });
@@ -416,6 +428,41 @@ function admin_(cls, p) {
 }
 
 /** 편집기에서 한 번 실행해 권한을 허락하고 시트를 만들어요 */
+/* ══════════ ➕ 앱에서 반 만들기 ══════════ */
+var CODE_WORDS = ['sun', 'star', 'moon', 'tree', 'leaf', 'bear', 'frog', 'bee', 'cat', 'duck', 'fish', 'kite', 'ship', 'cake', 'bird', 'rain'];
+function makeClass_(p) {
+  var props = PropertiesService.getScriptProperties();
+  if (String(props.getProperty('MAKE_CLASS') || '').trim() === 'off') return { error: 'off' };
+  var name = String(p.n || '').replace(/[^가-힣a-zA-Z0-9]/g, '').slice(0, 12);
+  if (name.length < 2) return { error: 'name' };
+  var pin = String(p.pin || '').trim();
+  if (!/^[0-9]{4,8}$/.test(pin)) return { error: 'pin' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: 'busy' };
+  try {
+    var L = classes_();
+    if (name === OPEN_NAME || name === 'players') return { error: 'dup' };
+    for (var i = 0; i < L.length; i++) if (L[i].name === name) return { error: 'dup' };
+    var made = String(props.getProperty('MADE_CLASSES') || '').split(',').filter(function (x) { return x.indexOf('=') > 0; });
+    if (made.length >= MAKE_MAX) return { error: 'many' };
+    var cache = CacheService.getScriptCache(), day = Number(cache.get('mkday') || 0);
+    if (day >= MAKE_DAY) return { error: 'many' };
+    var code = '';
+    for (var t = 0; t < 50 && !code; t++) {
+      var c = CODE_WORDS[Math.floor(Math.random() * CODE_WORDS.length)] + (100 + Math.floor(Math.random() * 900));
+      if (!classOf_(c)) code = c;
+    }
+    if (!code) return { error: 'busy' };
+    made.push(name + '=' + code);
+    props.setProperty('MADE_CLASSES', made.join(','));
+    props.setProperty('TEACHER_PIN_' + name, pin);
+    cache.put('mkday', String(day + 1), 21600);
+    return { ok: true, code: code, name: name };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function setup() {
   sheet_(null);
   if (!PropertiesService.getScriptProperties().getProperty('CLASS_CODE')) {
