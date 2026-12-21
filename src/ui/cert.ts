@@ -65,6 +65,6 @@ export function certView(url: string, name: string) {
     ${url ? `<img class="certimg" src="${url}" alt="${name} 탐험가 인증서">
     <a class="pri big wide btnlink" href="${url}" download="탐험가인증서-${name}.png">💾 그림으로 저장하기</a>
     <p class="tiny">휴대폰에서는 인증서 그림을 길게 눌러 저장할 수도 있어요</p>` : `<p class="msg">인증서를 만들지 못했어요. 다시 해 볼까요?</p>`}
-    <button class="wide" data-act="home">🏠 놀이터로 돌아가기</button>
+    <button class="wide" data-act="home">🏠 홈으로 돌아가기</button>
   </div>`;
 }

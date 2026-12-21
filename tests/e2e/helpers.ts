@@ -207,6 +207,7 @@ export async function notMe(p: Page) {
 /** 과목별 연습 시작: 모든 과목은 단계 고르기 창에서 “골고루 섞어서 연습”(lv 를 주면 그 단계) */
 export async function subj(p: Page, s: string, lv = 0) {
   if (["h", "m", "e", "s", "a", "c"].includes(s)) {
+    if (!(await p.locator(`[data-act=lvpick][data-arg=${s}]`).count())) await toLearn(p);
     await p.locator(`[data-act=lvpick][data-arg=${s}]`).first().click();
     if (lv) { await p.locator(`[data-act=lvGo][data-arg="${s}:${lv}"]`).click(); return; }
     if (s === "c") { await p.locator(`#lvm [data-act=topic][data-arg=code]`).click(); return; }
@@ -214,4 +215,19 @@ export async function subj(p: Page, s: string, lv = 0) {
     return;
   }
   await p.locator(`[data-act=start][data-arg=${s}]`).first().click();
+}
+/** 🗺️ 탐험지도 탭 / ✏️ 학습방으로 가기(이미 있으면 그대로) */
+export async function toMap(p: Page) {
+  if (!(await p.locator(".v-map").count())) {
+    if (!(await p.locator(".gmap").count())) await p.locator(".tabs [data-act=tab][data-arg=home]").click();
+    await p.locator(".gmap").click();
+  }
+  await expect(p.locator(".mapcard")).toBeVisible();
+}
+export async function toLearn(p: Page) {
+  if (!(await p.locator(".v-learn").count())) {
+    if (!(await p.locator(".rooms").count())) await p.locator(".tabs [data-act=tab][data-arg=home]").click();
+    await p.locator(".rooms [data-act=tab][data-arg=learn]").click();
+  }
+  await expect(p.locator(".subjs")).toBeVisible();
 }

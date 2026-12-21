@@ -11,7 +11,7 @@ const G = (p: Page) => p.evaluate(() => (window as any).__kk.games.gameState());
 async function open(p: Page, g: string) {
   await p.evaluate(() => { const k = (window as any).__kk; localStorage.removeItem("kk-play-" + k.st.me); k.st.P[k.st.me].tk = 9; });
   await p.locator(".tabs [data-act=tab][data-arg=home]").click().catch(() => {});
-  await p.locator(".treasure [data-act=games], [data-act=games]").first().click();
+  await p.locator(".rooms [data-act=games]").first().click();
   await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
   await expect(p.locator(`.g-${g}`)).toBeVisible();
 }
@@ -24,7 +24,7 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
     await p.goto(LOCAL);
     await enter(p, "그림책");
     await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 9, pg: 60 }); k.render(); });
-    await p.locator(".treasure [data-act=games]").click();
+    await p.locator(".rooms [data-act=games]").click();
     await expect(p.locator(".gbtn .gi.art svg")).toHaveCount(12);
     await shot(p, "0-놀이상자");
     for (const g of ["spot", "hidden", "memory", "shadow", "simon", "num", "dots", "balloon", "puzzle"]) {

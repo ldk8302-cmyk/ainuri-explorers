@@ -95,14 +95,14 @@ test.describe("18단계: 쓰기 판정 · 쓰기 문제 · 말하기 문제 · �
     expect(off).toBe(false);
   });
 
-  test("⚙️ 설정은 첫 화면에만 · 꾸미기 배경은 무대 가운데에 꽉 차요", async ({ page: p }, ti) => {
+  test("⚙️ 설정은 아래 탭 맨 오른쪽 · 꾸미기 배경은 무대 가운데에 꽉 차요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "꾸미기");
-    await expect(p.locator(".sndbar [data-act=settings]")).toBeVisible();
+    await expect(p.locator(".tabs [data-act=settings]")).toBeVisible();
     for (const tab of ["shop", "board"]) {
       await p.locator(`[data-act=tab][data-arg=${tab}]`).click();
       await expect(p.locator(`.v-${tab}`)).toBeVisible();
-      await expect(p.locator("[data-act=settings]")).toHaveCount(0);
+      await expect(p.locator("[data-act=settings]")).toHaveCount(1);
     }
     await p.locator("[data-act=tab][data-arg=shop]").click();
     await p.locator("[data-act=cat]", { hasText: "배경" }).click();

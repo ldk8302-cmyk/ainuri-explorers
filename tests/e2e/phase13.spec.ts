@@ -9,7 +9,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await enter(p, "설정이");
     // 놀이터에는 음악·소리·리포트·기록 관리 버튼이 따로 없어요
     await expect(p.locator(".hero [data-act=bgm], .hero [data-act=sfxT], main [data-act=report], main [data-act=acct], main [data-act=notMe]")).toHaveCount(0);
-    await expect(p.locator(".sndbar [data-act=settings]")).toBeVisible(); // 캐릭터 왼쪽(예전 음악·소리 자리)
+    await expect(p.locator(".tabs [data-act=settings]")).toBeVisible(); // 아래 탭 맨 오른쪽
     await openSettings(p);
     if (ti.project.name === "w390") await shot(p, "1-설정");
     await p.locator("#acctm [data-act=bgm]").click();
@@ -65,7 +65,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await openParent(p);
     await p.locator("[data-act=parSet][data-arg='play:0']").click();
     await p.locator("[data-act=acctX]").click();
-    await p.locator("[data-act=games]").first().click(); // ⚙️ 설정은 첫 화면에만 있어서 다시 놀이 상자로 가요
+    await expect(p.locator(".v-games")).toBeVisible(); // ⚙️ 설정은 아래 탭에 있어서 놀이 상자 화면 그대로예요
     await expect(p.locator(".gmenu .restnote")).toContainText("부모님이 놀이 상자를 쉬게 했어요");
     expect(await p.evaluate(() => JSON.parse(localStorage.getItem("kk-par") || "{}"))).toEqual({ study: 30, brk: 10, play: 0, refill: 10 });
   });
@@ -146,7 +146,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
       await expect.poll(async () => (await S()).kind).toBe("play");
       seen.add((await S()).want);
       await p.locator("[data-act=quit]").click();
-      await expect(p.locator(".hero")).toBeVisible();
+      await expect(p.locator(".v-learn")).toBeVisible(); // 학습방에서 시작했으니 학습방으로 돌아와요
       await expect.poll(async () => (await S()).kind).toBe("home");
       seen.add((await S()).want);
     }

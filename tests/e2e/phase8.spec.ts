@@ -13,7 +13,7 @@ test.describe("선생님 화면 잠금", () => {
   test("아이 화면에는 선생님 탭이 없고, 비밀번호를 정해야 열려요(이 기기 모드)", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "잠금확인");
-    await expect(p.locator(".tabs button")).toHaveCount(3);
+    await expect(p.locator(".tabs button")).toHaveCount(5);
     await expect(p.locator("[data-act=tab][data-arg=admin]")).toHaveCount(0);
     await expect(p.locator(".tabs")).not.toContainText("선생님");
     // 제목을 몇 번만 누르면 아무 일도 없어요

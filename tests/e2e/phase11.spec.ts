@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage, openParent, subj } from "./helpers";
+import { LOCAL, enter, closeStamp, playStage, openParent, subj, toMap } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase11/${name}.png`, fullPage: false }); };
 const setMe = (p: Page, o: Record<string, unknown>) => p.evaluate((o) => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], o); k.render(); }, o);
@@ -27,7 +27,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await enter(p, "소식이");
     await expect(p.locator("#newsm")).toBeVisible();
     await expect(p.locator("#newsm")).toContainText("새로운 소식");
-    await expect(p.locator("#newsm .newsl li")).toHaveCount(15); // 23단계 소식 1 + 22단계 1 + 21단계 1 + 20단계 1 + 18단계 1 + 17단계 1 + 16단계 1 + 15단계 1 + 14단계 1 + 13단계 5 + 지난 소식 1
+    await expect(p.locator("#newsm .newsl li")).toHaveCount(16); // 24단계 소식 1 + 23단계 1 + 22단계 1 + 21단계 1 + 20단계 1 + 18단계 1 + 17단계 1 + 16단계 1 + 15단계 1 + 14단계 1 + 13단계 5 + 지난 소식 1
     if (ti.project.name === "w390") await shot(p, "1-업데이트-소식");
     await p.locator("[data-act=newsOk]").click();
     await expect(p.locator("#newsm")).toHaveCount(0);
@@ -41,27 +41,27 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
   test("열린 섬 3개는 아무 지역이나 고르고, 도전 섬 3개는 잠겨 있어요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "섬고르기");
-    await expect(p.locator(".chp")).toHaveCount(6);
-    await expect(p.locator(".chp.lock")).toHaveCount(3);
-    await expect(p.locator(".map .reg.lock")).toHaveCount(0);
+    await toMap(p); await expect(p.locator(".chp")).toHaveCount(6);
+    await toMap(p); await expect(p.locator(".chp.lock")).toHaveCount(3);
+    await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(0);
     await expect(p.locator(".chname .chfree")).toContainText("75점");
     await expect(p.locator(".card", { hasText: "탐험 지도" }).locator("h2 small")).toHaveText("0/144");
-    if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "2-열린섬"); }
-    await p.locator(".chp", { hasText: "지혜 섬" }).click();
-    await expect(p.locator(".map .reg.lock")).toHaveCount(0);
-    await p.locator(".chp", { hasText: "용암 도전 섬" }).click();
-    await expect(p.locator(".map .reg.lock")).toHaveCount(6);
+    await toMap(p); if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "2-열린섬"); }
+    await toMap(p); await p.locator(".chp", { hasText: "지혜 섬" }).click();
+    await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(0);
+    await toMap(p); await p.locator(".chp", { hasText: "용암 도전 섬" }).click();
+    await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(6);
     await expect(p.locator(".chname .chlock")).toContainText("학교 섬");
-    expect(await p.locator(".map .reg b").allTextContents()).toEqual(["이야기 숲", "추리 탐정 사무소", "큰 수 광산", "꼬마 실험실", "영어 대화 마을", "용암 성"]);
-    if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "3-도전섬-잠김"); }
-    await p.locator(".map .reg", { hasText: "추리 탐정 사무소" }).click();
+    await toMap(p); expect(await p.locator(".map .reg b").allTextContents()).toEqual(["이야기 숲", "추리 탐정 사무소", "큰 수 광산", "꼬마 실험실", "영어 대화 마을", "용암 성"]);
+    await toMap(p); if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "3-도전섬-잠김"); }
+    await toMap(p); await p.locator(".map .reg", { hasText: "추리 탐정 사무소" }).click();
     await expect(p.locator("#regm .regstate")).toContainText("깨면 열려요");
     await expect(p.locator("#regm [data-act=regGo]")).toHaveCount(0);
     await expect(p.locator("#regm")).toContainText("85점");
     await p.locator("[data-act=regX]").click();
     // 열린 섬 지역 바로 가기
-    await p.locator(".chp", { hasText: "모험 섬" }).click();
-    await p.locator(".map .reg", { hasText: "꼬마 박물관" }).click();
+    await toMap(p); await p.locator(".chp", { hasText: "모험 섬" }).click();
+    await toMap(p); await p.locator(".map .reg", { hasText: "꼬마 박물관" }).click();
     await expect(p.locator("#regm [data-act=regGo]")).toContainText("1단계 모험하기");
     if (ti.project.name === "w390") await shot(p, "4-지역안내-바로가기");
     await p.locator("#regm [data-act=regGo]").click();
@@ -86,7 +86,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await p.locator("[data-act=quit]").click();
     // 다 깬 지역: 다시 하기
     await setMe(p, { rg: "4", pg: 4 });
-    await p.locator(".map .reg", { hasText: "무지개 마을" }).click();
+    await toMap(p); await p.locator(".map .reg", { hasText: "무지개 마을" }).click();
     await expect(p.locator("#regm .regstate")).toContainText("클리어");
     await expect(p.locator("#regm [data-act=regGo]")).toContainText("다시 하기");
     await p.locator("#regm [data-act=regGo]").click();
@@ -98,13 +98,13 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await p.goto(LOCAL);
     await enter(p, "도전왕");
     await setMe(p, { rg: "4".repeat(18), pg: 72 });
-    await expect(p.locator(".chp.ok")).toHaveCount(3);
+    await toMap(p); await expect(p.locator(".chp.ok")).toHaveCount(3);
     await expect(p.locator(".chname")).toContainText("학교 섬");
     await expect(p.locator(".chname .chhard")).toContainText("85점");
-    await expect(p.locator(".map .reg.lock")).toHaveCount(5); // 섬 안에서는 앞 지역부터
+    await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(5); // 섬 안에서는 앞 지역부터
     await expect(p.locator("[data-act=adventure]")).toContainText("학교 가는 길 1단계");
-    if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "6-도전섬-열림"); }
-    await p.locator(".map .reg", { hasText: "학교 가는 길" }).click();
+    await toMap(p); if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "6-도전섬-열림"); }
+    await toMap(p); await p.locator(".map .reg", { hasText: "학교 가는 길" }).click();
     await expect(p.locator("#regm .regopen")).toContainText("1.5배");
     await p.locator("#regm [data-act=regGo]").click();
     const s = await stage(p);
@@ -231,6 +231,6 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await setMe(p, { pg: 8, tk: 2 });
     const id = await p.evaluate(() => (window as any).__kk.st.me);
     await p.evaluate((id) => { localStorage.setItem("kk-pb-" + id, "1"); (window as any).__kk.render(); }, id);
-    await expect(p.locator(".treasure [data-act=games] small")).toHaveText(/기회\s*3\//);
+    await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/기회\s*3\//);
   });
 });

@@ -1,18 +1,20 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage, goHome, subj } from "./helpers";
+import { LOCAL, enter, closeStamp, playStage, goHome, subj, toMap, toLearn } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase10/${name}.png`, fullPage: false }); };
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
 const setMe = (p: Page, o: Record<string, unknown>) => p.evaluate((o) => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], o); k.render(); }, o);
 
 test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주제 연습 · 보상 · 잠금 · 새 놀이", () => {
-  test("홈 화면 순서(18단계): 캐릭터 → 출석 → 놀이 상자·스티커 → 탐험 지도 → 연습장 → 선생님 미션, 앱 설치 버튼은 설정 아래", async ({ page: p }, ti) => {
+  test("홈 화면 순서(24단계): 캐릭터 → 오늘의 모험 → 세 방 → 출석 → 선생님 미션 · 아래 탭 5개, 앱 설치 버튼은 설정 아래", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "배치왕");
-    const order = await p.evaluate(() => [...document.querySelectorAll(".hero, .card.today, .treasure, .mapcard, .adv, .zprac, .npc")].map((e) => ["hero", "today", "treasure", "mapcard", "adv", "zprac", "npc"].find((c) => e.classList.contains(c))));
-    expect([...new Set(order)]).toEqual(["hero", "today", "treasure", "mapcard", "adv", "zprac", "npc"]);
+    const order = await p.evaluate(() => [...document.querySelectorAll(".hero, .gocard, .rooms, .card.today, .tmiss")].map((e) => ["hero", "gocard", "rooms", "today", "tmiss"].find((c) => e.classList.contains(c))));
+    expect(order).toEqual(["hero", "gocard", "rooms", "today", "tmiss"]);
+    await expect(p.locator(".tabs.btabs button")).toHaveText(["홈", "상점", "스티커북", "친구", "설정"]);
     const btns = await p.locator(".sndbar button").evaluateAll((L) => L.map((b) => [b.getAttribute("data-act"), b.getBoundingClientRect().top]));
-    expect(btns.map((b) => b[0])).toEqual(["settings", "install"]); // 음악·소리 자리에 ⚙️ 설정, 그 아래 앱 설치
+    expect(btns.map((b) => b[0])).toEqual(["install"]); // ⚙️ 설정은 아래 탭 맨 오른쪽, 캐릭터 옆에는 앱 설치
+    await expect(p.locator(".btabs button").last()).toHaveAttribute("data-act", "settings");
     await expect(p.locator(".sndbar [data-act=install]")).toContainText("앱 설치");
     if (ti.project.name === "w390") await shot(p, "1-홈-지도위로");
   });
@@ -20,14 +22,14 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
   test("잠긴 섬도 미리 보고, 지역을 누르면 어떤 퀴즈인지 안내해요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "섬구경");
-    await expect(p.locator(".chp")).toHaveCount(6);
-    await p.locator(".chp", { hasText: "학교 섬" }).click();
+    await toMap(p); await expect(p.locator(".chp")).toHaveCount(6);
+    await toMap(p); await p.locator(".chp", { hasText: "학교 섬" }).click();
     await expect(p.locator(".chname")).toContainText("학교 섬");
     await expect(p.locator(".chname .chlock")).toBeVisible();
-    await expect(p.locator(".map .reg.lock")).toHaveCount(6);
-    expect(await p.locator(".map .reg b").allTextContents()).toEqual(["학교 가는 길", "꼬마 시장", "스마트 마을", "튼튼 몸 지킴이", "코딩 로봇 공장", "졸업의 성"]);
-    if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "2-학교섬-미리보기"); }
-    await p.locator(".map .reg", { hasText: "꼬마 시장" }).click();
+    await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(6);
+    await toMap(p); expect(await p.locator(".map .reg b").allTextContents()).toEqual(["학교 가는 길", "꼬마 시장", "스마트 마을", "튼튼 몸 지킴이", "코딩 로봇 공장", "졸업의 성"]);
+    await toMap(p); if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "2-학교섬-미리보기"); }
+    await toMap(p); await p.locator(".map .reg", { hasText: "꼬마 시장" }).click();
     await expect(p.locator("#regm h2")).toHaveText("꼬마 시장");
     await expect(p.locator("#regm .regdesc")).toContainText("동전");
     await expect(p.locator("#regm .regstate")).toContainText("깨면 열려요");
@@ -35,8 +37,8 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await p.locator("[data-act=regX]").click();
     await expect(p.locator("#regm")).toHaveCount(0);
     // 지금 지역 안내: 열리는 것(놀이 상자)
-    await p.locator(".chp", { hasText: "새싹 섬" }).click();
-    await p.locator(".map .reg.cur").click();
+    await toMap(p); await p.locator(".chp", { hasText: "새싹 섬" }).click();
+    await toMap(p); await p.locator(".map .reg.cur").click();
     await expect(p.locator("#regm .regstate")).toContainText("안 가 본 곳");
     await expect(p.locator("#regm .regopen")).toContainText("놀이 상자");
     if (ti.project.name === "w390") await shot(p, "4-지역안내-지금");
@@ -46,6 +48,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
   test("학교 섬 문제 화면: 동전 세기 · 로봇 길 찾기 · 내 몸 지키기", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "학교준비");
+    await toLearn(p);
     await p.locator("[data-act=topic][data-arg=school]").click();
     await expect(p.locator(".psubj")).toContainText("학교 준비");
     for (const [k, t, n] of [["money", "t:coin", "5-동전세기"], ["coding", "t:robot", "6-로봇길찾기"], ["mybody", "t:mybody", "7-내몸지키기"], ["digital", "t:digital", "8-디지털안전"]] as const) {
@@ -62,7 +65,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
   test("주제별 연습: 10개 묶음(+ 코딩 버튼), 문제는 모두 그 주제에서 나와요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "주제왕");
-    await expect(p.locator(".topics [data-act=topic]")).toHaveCount(10);
+    await toLearn(p); await expect(p.locator(".topics [data-act=topic]")).toHaveCount(10);
     await p.locator("[data-act=topic][data-arg=safe]").click();
     await expect(p.locator(".psubj")).toContainText("안전·건강");
     const keys: string[] = [];
@@ -126,7 +129,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
   test("잠금: 놀이 상자·놀이·꾸미기는 탐험 지도를 깨야 열려요 + 새 놀이 3가지", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "잠금왕");
-    await p.locator(".treasure [data-act=games]").click();
+    await p.locator(".rooms [data-act=games]").click();
     await expect(p.locator(".gmenu h2")).toContainText("잠겨");
     if (ti.project.name === "w390") await shot(p, "11-놀이상자-잠김");
     await setMe(p, { pg: 4, tk: 3, pt: 200 });
@@ -149,7 +152,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     for (const g of ["num", "simon", "shadow"]) {
       await p.evaluate(() => { const k = (window as any).__kk; localStorage.removeItem("kk-play-" + k.st.me); }); // 놀이 기회 다시 채우기
       await p.locator("[data-act=tab][data-arg=home]").click();
-      await p.locator(".treasure [data-act=games]").click();
+      await p.locator(".rooms [data-act=games]").click();
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
       await expect(p.locator(`.g-${g}`)).toBeVisible();
       if (g === "num") {

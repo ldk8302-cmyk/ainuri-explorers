@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, goHome, noHorizontalOverflow, playStage, subj } from "./helpers";
+import { LOCAL, enter, goHome, noHorizontalOverflow, playStage, subj, toLearn } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(500); return p.screenshot({ path: `shots/phase17/${name}.png`, fullPage: false }); };
 
@@ -7,8 +7,8 @@ test.describe("17단계: 과목별 연습 1~5단계", () => {
   test("한글·수학·영어 카드에 Lv · 단계 고르기 창 · 고른 단계 문제만", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "단계이");
-    for (const s of ["h", "m", "e"]) await expect(p.locator(`[data-act=lvpick][data-arg=${s}] .lvtag`)).toHaveText("Lv.1");
-    await p.locator("[data-act=lvpick][data-arg=e]").click();
+    await toLearn(p); for (const s of ["h", "m", "e"]) await expect(p.locator(`[data-act=lvpick][data-arg=${s}] .lvtag`)).toHaveText("Lv.1");
+    await toLearn(p); await p.locator("[data-act=lvpick][data-arg=e]").click();
     await expect(p.locator("#lvm .lvc")).toHaveCount(5);
     await expect(p.locator("#lvm .lvc.cur")).toHaveAttribute("data-arg", "e:1");
     await noHorizontalOverflow(p);
@@ -24,8 +24,8 @@ test.describe("17단계: 과목별 연습 1~5단계", () => {
     if (ti.project.name === "w390") await shot(p, "3-습득");
     expect(new Set(keys).size).toBe(10);
     await goHome(p);
-    await expect(p.locator("[data-act=lvpick][data-arg=e] .lvtag")).toHaveText("Lv.3");
-    await expect(p.locator("[data-act=lvpick][data-arg=e] .lvmed")).toContainText("1/5");
+    await toLearn(p); await expect(p.locator("[data-act=lvpick][data-arg=e] .lvtag")).toHaveText("Lv.3");
+    await toLearn(p); await expect(p.locator("[data-act=lvpick][data-arg=e] .lvmed")).toContainText("1/5");
   });
 
   test("한글 1단계·영어 1단계: 글자·소문자 따라 쓰기까지 끝까지 풀어요", async ({ page: p }) => {

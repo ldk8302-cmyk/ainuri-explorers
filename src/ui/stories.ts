@@ -160,7 +160,7 @@ function finish() {
     <p class="sstars">${"⭐".repeat(okN)}${"☆".repeat(3 - okN)}</p>
     <p>질문 ${B.quiz.length}개 중 <b>${okN}개</b>를 한 번에 맞혔어요 · <b>+${pt}P</b></p>
     <p class="tiny">읽은 책 ${n}/${STORIES.length}권${n >= STORIES.length ? " · 모든 그림책을 읽었어요! 📚👑" : ""}</p>
-    <div class="snav"><button class="ghost" data-s="shelf">📚 다른 책</button><button class="pri" data-s="x">🏠 놀이터로</button></div>
+    <div class="snav"><button class="ghost" data-s="shelf">📚 다른 책</button><button class="pri" data-s="x">🏠 홈으로</button></div>
   </div>`);
   say(`${B.title}를 다 읽었어요! 정말 잘했어요`);
 }

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher, notMe, subj, passPw } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher, notMe, subj, passPw, toMap } from "./helpers";
 
 test.describe("과목별 10단계 연속 플레이", () => {
   for (const s of ["h", "m", "e", "s", "a"]) {
@@ -37,7 +37,7 @@ test.describe("과목별 10단계 연속 플레이", () => {
     }
     const pg = await p.evaluate(() => (window as any).__kk.st.P[(window as any).__kk.st.me].pg);
     expect(pg).toBe(10); // 100점이면 모든 단계 통과
-    await expect(p.locator(".reg.cur")).toContainText("동물 농장");
+    await toMap(p); await expect(p.locator(".reg.cur")).toContainText("동물 농장");
   });
 
   test("만점 결과 화면: 빨간 100점·만점 문구·별 3개·포인트 배지", async ({ page: p }) => {

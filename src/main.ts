@@ -24,7 +24,7 @@ import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
 import { NURI_STEPS, nuriStage, nuriGrew, nuriBase, nuriArt, weekReady, weekClaimed, markWeek, WEEK_GOALS, CH_STORY, chSeen, markCh } from "./game/nuri";
 import { confetti as confettiHtml } from "./ui/fx";
@@ -81,7 +81,7 @@ function render() {
     if (serverMode() && !st.code) html = codeView();
     else if (ui.view === "tlock" || (ui.view === "admin" && !meOk)) {
       const back = meOk ? "" : `<p class="center"><button class="ghost" data-act="tcancel">← 처음 화면으로</button></p>`;
-      html = header(meOk) + (meOk ? tabs() : "") + `<main class="view v-${ui.view}">${ui.view === "tlock" ? tlockView(tlockMsg) : adminView() + back}</main>`;
+      html = header(meOk) + `<main class="view v-${ui.view}">${ui.view === "tlock" ? tlockView(tlockMsg) : adminView() + back}</main>` + (meOk ? tabs() : "");
     }
     else if (ui.view === "pw" && ui.pw) html = pwView(ui.pw);
     else if (!meOk) html = entryView();
@@ -100,8 +100,9 @@ function render() {
         if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
       }
       const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView()
-        : ui.view === "book" ? bookView() : ui.view === "games" ? (!gm ? gamesWait() : gm.gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id), N(me.pg), N(me.pt))) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 놀이터로</button></p>` : homeView();
-      html = header(true) + tabs() + `<main class="view v-${ui.view}">${body}</main>`;
+        : ui.view === "map" ? mapView() : ui.view === "learn" ? learnView()
+        : ui.view === "book" ? bookView() : ui.view === "games" ? (!gm ? gamesWait() : gm.gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id), N(me.pg), N(me.pt))) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 홈으로</button></p>` : homeView();
+      html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
     showStamp();
@@ -845,7 +846,8 @@ document.addEventListener("keydown", (e) => {
   if (id === "tpin" || id === "tpin2") ACT.tpin("");
 });
 
-play.setHome(() => { st.hold = false; ui.view = "home"; render(); });
+// 학습방·탐험지도에서 시작한 퀴즈는 끝나면 그 방으로 돌아가요
+play.setHome(() => { st.hold = false; if (ui.view !== "learn" && ui.view !== "map") ui.view = "home"; render(); });
 // 첫 화면이 뜬 뒤 쉬는 틈에 놀이 상자를 미리 받아 둬요(오프라인 대비)
 setTimeout(() => { loadGames().catch(() => {}); }, 4000);
 setTimeout(() => { try { preloadVoice(); } catch { /* */ } }, 1500);

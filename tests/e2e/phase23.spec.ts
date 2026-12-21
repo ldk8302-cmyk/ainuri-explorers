@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, subj } from "./helpers";
+import { LOCAL, enter, subj, toMap } from "./helpers";
 
 /**
  * 22단계: 처음 확인 · 백업 · 개인정보 · 효과 줄이기 · 그림책 읽기 · 누리 · 주간 도전 · 섬 이야기 · 숙달 지도 · 그림 통일
@@ -113,7 +113,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     expect(pt1 - pt0).toBe(30);
     await p.locator('.sdone [data-s="x"]').click();
     await expect(p.locator("#storym")).toHaveCount(0);
-    await expect(p.locator("[data-act=stories]")).toContainText("1/12");
+    await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*12/);
   });
 
   test("🥚 누리는 경험치로 자라고(축하 창), 📅 주간 도전 상자를 열어요", async ({ page: p }) => {
@@ -142,7 +142,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await p.goto(LOCAL);
     await enter(p, "섬이야기");
     await p.evaluate(() => { (window as any).__kkFx = 1; });
-    await p.locator(".reg[data-act=reg]").first().click();
+    await toMap(p); await p.locator(".reg[data-act=reg]").first().click();
     await expect(p.locator("#csm")).toBeVisible();
     await expect(p.locator("#csm .cslines p")).toHaveCount(3);
     await expect(p.locator("#csm svg").first()).toBeVisible();
@@ -151,7 +151,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await p.locator("[data-act=csGo]").click();
     await expect(p.locator("#regm")).toBeVisible();
     await p.locator("[data-act=regX]").first().click().catch(() => {});
-    await p.locator(".reg[data-act=reg]").first().click();
+    await toMap(p); await p.locator(".reg[data-act=reg]").first().click();
     await expect(p.locator("#csm")).toHaveCount(0);
   });
 

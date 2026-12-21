@@ -566,7 +566,7 @@ function resActs(p: Player, r: Result, nd: Nudge | null, LS: LvSubj | undefined,
     if (boxOn && !evGames && (N(p.tk) > 0 || newGames(p) > 0)) add({ act: "games", ic: "🎮", t: "놀이 상자", sub: newGames(p) ? `새 놀이 ${newGames(p)}개!` : `🎟️ 티켓 ${N(p.tk)}장` });
   }
   if (r.prac) add({ act: "adventure", ic: "🗺️", t: "탐험 모험", sub: "큰 보상·티켓" });
-  const home: RAct = { act: "home", ic: "🏠", t: "놀이터로 돌아가기" };
+  const home: RAct = { act: "home", ic: "🏠", t: "홈으로 돌아가기" };
   if (!main) main = home;
   const btn = (a: RAct, cls: string) => `<button class="${cls}" data-act="${a.act}"${a.arg !== undefined ? ` data-arg="${a.arg}"` : ""}><span class="ri">${a.ic}</span><span class="rt"><b>${a.t}</b>${a.sub ? `<small>${a.sub}</small>` : ""}</span></button>`;
   const m = main as RAct;

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, subj, noHorizontalOverflow, info, solveIx, playStage, goHome } from "./helpers";
+import { LOCAL, enter, subj, noHorizontalOverflow, info, solveIx, playStage, goHome, toLearn } from "./helpers";
 
 /**
  * 20단계: 학습지 수준 개편 — 새 형식(⭕❌·장면·리듬·코딩·영어 지시문)을 실제 화면에서 풀어 봐요.
@@ -115,7 +115,7 @@ test.describe("20단계: 학습지 수준 개편", () => {
     await p.goto(LOCAL);
     await enter(p, "새과목");
     for (const s of ["s", "a", "c"]) {
-      await p.locator(`.subjs [data-act=lvpick][data-arg=${s}]`).click();
+      await toLearn(p); await p.locator(`.subjs [data-act=lvpick][data-arg=${s}]`).click();
       await expect(p.locator("#lvm .lvc")).toHaveCount(5);
       await p.locator("[data-act=lvX]").click();
     }
@@ -123,7 +123,7 @@ test.describe("20단계: 학습지 수준 개편", () => {
     await expect(p.locator(".lvchip")).toContainText("2단계");
     await playStage(p);
     await goHome(p);
-    await expect(p.locator(".subjs [data-arg=c] .lvtag")).toContainText("Lv.2");
+    await toLearn(p); await expect(p.locator(".subjs [data-arg=c] .lvtag")).toContainText("Lv.2");
     const lq = await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("kk-lq-")); return k ? localStorage.getItem(k) : ""; });
     expect(lq).toMatch(/^[1-5]{3}[0-3]{15}$/);
     expect(lq![2]).toBe("2");

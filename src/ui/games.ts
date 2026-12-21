@@ -150,7 +150,7 @@ function win(extra = "") {
       <div class="pts">💰 +${REWARD}P</div>
       <button class="pri big wide" data-act="book">📒 스티커북 보기</button>
       <button class="wide" data-act="games">🎮 다른 놀이 하기</button>
-      <button class="ghost wide" data-act="gquit">🏠 놀이터로</button>
+      <button class="ghost wide" data-act="gquit">🏠 홈으로</button>
     </div>`);
     say(`우와! ${gold ? "반짝 " : ""}${s[2]} 스티커를 받았어요!`);
   }, 700);
