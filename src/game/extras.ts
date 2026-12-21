@@ -36,7 +36,7 @@ export function giveSticker(p: Player, id: string): boolean {
   if (g !== "special" && groupDone(p.stk, g)) {
     const gift = giftItem(p, 300);
     addBonusPlay(p.id);
-    stkNews.push(`📒 ${STK_GROUP.find((x) => x[0] === g)?.[1] ?? ""} 스티커를 모두 모았어요! ${gift} + ⚡ 놀이 기회 +1`);
+    stkNews.push(`📒 ${STK_GROUP.find((x) => x[0] === g)?.[1] ?? ""} 스티커 다 모았어요! ${gift} + ⚡ +1`);
   }
   return true;
 }
@@ -51,7 +51,7 @@ export const MASTER: Record<string, string> = { code: "xc", cal: "xt", shop: "xs
 export function masterSticker(p: Player, grp: string | undefined, sc: number): string | null {
   const id = grp ? MASTER[grp] : undefined;
   if (!id || sc < 80 || !giveSticker(p, id)) return null;
-  return `🏅 ‘${STK_BY[id][2]}’ 특별 스티커 ${josa(STK_BY[id][1], "을/를")} 받았어요!`;
+  return `🏅 ${STK_BY[id][1]} ${STK_BY[id][2]} 스티커!`;
 }
 /** 깜짝 상자: 이벤트(100점·레벨 업·지역 클리어)가 있으면 하나 열어요. 하루 BOX_MAX개까지 */
 export const BOX_MAX = 3;
@@ -95,19 +95,19 @@ export function stampToday(p: Player, t = today()): Stamp {
   // 도장판 칸 선물
   const slot = stampSlots(p.ac);
   const gi = STAMP_GIFTS[slot - 1][0];
-  if (slot === 1 || slot === 4) { const s = giveRandomSticker(p); stk.push(s); lines.push(`${gi} ${slot}번째 칸 선물: ${STK_BY[s][1]} 스티커`); }
-  else if (slot === 2) { addHints(p, 1); lines.push(`${gi} ${slot}번째 칸 선물: 힌트 +1 (선생님 힌트를 다 쓰면 쓸 수 있어요)`); }
-  else if (slot === 3) { p.pt += 20; lines.push(`${gi} ${slot}번째 칸 선물: +20P`); }
-  else if (slot === 5) { addTicket(p); lines.push(`${gi} ${slot}번째 칸 선물: 놀이 티켓 +1`); }
-  else if (slot === 6) { addHints(p, 2); lines.push(`${gi} ${slot}번째 칸 선물: 힌트 +2`); }
-  else { const g = giftItem(p); const s = giveRandomSticker(p); stk.push(s); lines.push(`🎉 도장판 완성! ${g} + 스티커`); }
+  if (slot === 1 || slot === 4) { const s = giveRandomSticker(p); stk.push(s); lines.push(`${gi} → ${STK_BY[s][1]} 스티커`); }
+  else if (slot === 2) { addHints(p, 1); lines.push(`${gi} → 💡 힌트 +1`); }
+  else if (slot === 3) { p.pt += 20; lines.push(`${gi} → +20P`); }
+  else if (slot === 5) { addTicket(p); lines.push(`${gi} → 🎟️ 티켓 +1`); }
+  else if (slot === 6) { addHints(p, 2); lines.push(`${gi} → 💡 힌트 +2`); }
+  else { const g = giftItem(p); const s = giveRandomSticker(p); stk.push(s); lines.push(`🎉 사탕 7개 완성! ${g} + 스티커`); }
   // 연속 출석: 꾸준함 배지 스티커 + 작은 선물
-  if (streak === 3) { if (giveSticker(p, "x3")) stk.push("x3"); addHints(p, 1); lines.push("🏅 3일 연속 출석! 배지 스티커 + 힌트 +1"); }
-  if (streak > 0 && streak % 7 === 0) { if (giveSticker(p, "x7")) stk.push("x7"); addTicket(p); lines.push(`🏆 ${streak}일 연속 출석! 배지 스티커 + 티켓 +1`); }
-  lines.push(`📚 오늘도 공부 탐험 출발! 목표 ${GOAL}단계를 하면 놀이 티켓을 받아요`);
+  if (streak === 3) { if (giveSticker(p, "x3")) stk.push("x3"); addHints(p, 1); lines.push("🏅 3일 연속! 배지 + 💡 +1"); }
+  if (streak > 0 && streak % 7 === 0) { if (giveSticker(p, "x7")) stk.push("x7"); addTicket(p); lines.push(`🏆 ${streak}일 연속! 배지 + 🎟️ +1`); }
+  lines.push(`🎯 오늘 ${"⭐".repeat(GOAL)} 모으면 🎟️!`);
   const ss = seasonOf(new Date(t + "T12:00:00"));
   const sid = ss === "xmas" ? "xm" : ss === "newyear" ? "xn" : ss === "kids" ? "xk" : "";
-  if (sid && giveSticker(p, sid)) { stk.push(sid); lines.push(`${STK_BY[sid][1]} ${STK_BY[sid][2]} 이벤트 스티커 선물!`); }
+  if (sid && giveSticker(p, sid)) { stk.push(sid); lines.push(`${STK_BY[sid][1]} 이벤트 스티커!`); }
   lines.push(...takeStkNews());
   p.ts = Date.now();
   return { first: true, streak, lines, stk, slot };
@@ -122,7 +122,7 @@ export function goalStep(p: Player, t = today(), noTk = false): string[] {
   if (p.dg >= GOAL && !p.gk) {
     p.gk = 1; p.pt += 20; p.xp += 20; addTicket(p);
     const got = giveSticker(p, "xg") ? "xg" : giveRandomSticker(p);
-    return [`🎯 오늘의 목표 달성! +20P · 티켓 +1 · ${STK_BY[got][1]} 스티커`];
+    return [`🎯 오늘 목표 달성! +20P · 🎟️ +1 · ${STK_BY[got][1]}`];
   }
   return [];
 }

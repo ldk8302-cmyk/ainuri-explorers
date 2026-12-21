@@ -1772,3 +1772,42 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .setm .setb b { font-size: 16px; }
 .setm .setb small { font-size: 12.5px; }
 .setm .songs button { min-height: 40px; }
+
+/* ══ 25단계: 6~7세 눈높이(글 줄이고 그림 위주) ══ */
+.mybag { flex-direction: row; justify-content: center; padding: 6px 8px; }
+.tmiss .npcav { position: relative; padding: 0; min-height: 0; border: 0; cursor: pointer; overflow: visible; }
+.tmiss .npcav svg { border-radius: 50%; }
+.tmiss .mspk { position: absolute; right: -6px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 13px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); }
+.tmiss .mspk .emo { width: 15px; height: 15px; }
+.tmiss .bubble .mtext { font-size: 19px; }
+.tmiss h2 small .emo { width: 18px; height: 18px; }
+.mgift { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: 15px; color: #c0628f; }
+.mgift span .emo { width: 24px; height: 24px; vertical-align: -6px; }
+.today .goal { margin-top: 8px; }
+.today .goal b { font-size: 16px; white-space: nowrap; }
+.gstars { flex: 1; display: flex; gap: 4px; }
+.gstars i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
+.gstars i.on { filter: none; opacity: 1; }
+.gstars .emo { width: 24px; height: 24px; }
+.rvnote { display: inline-block; margin: 6px 0 0; padding: 2px 10px; border-radius: 99px; background: #eef7ff; font-size: 14px; }
+.weekc > b { margin-bottom: 4px; }
+/* 학습방 */
+.roomhead { flex-wrap: wrap; justify-content: space-between; }
+.roomhead .pracbar { margin: 0; padding: 6px 8px; background: rgba(255, 255, 255, 0.9); }
+.roomhead .pstamps i { width: 28px; height: 28px; }
+.lseg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 4px 10px; }
+.lseg button { min-height: 52px; font-size: 20px; border-radius: 18px; background: #fff; color: #8a7fa6; box-shadow: 0 4px 0 #ddd3f2; }
+.lseg button.on { background: linear-gradient(180deg, #a98bff, #7b5ce0); color: #fff; box-shadow: 0 4px 0 #5a3fb8; }
+.lseg .emo { width: 26px; height: 26px; }
+.subj .lvmed { display: flex; gap: 3px; }
+.subj .lvmed i { width: 9px; height: 9px; border-radius: 50%; background: rgba(0, 0, 0, 0.12); }
+.subj .lvmed i.on { background: #ffb700; box-shadow: 0 0 0 1px #fff; }
+/* 지역 안내 창 */
+.regchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 10px; }
+.regchips span { padding: 5px 12px; border-radius: 99px; background: #f3effa; font-size: 16px; }
+.regopen { align-items: center; justify-content: center; }
+.regopen > b { font-size: 20px; }
+.roomhead { flex-wrap: nowrap; padding: 8px 10px; }
+.roomhead > div { flex: 1; min-width: 0; }
+.roomhead .pstamps { gap: 3px; }
+.roomhead .pstamps i { width: 26px; height: 26px; }

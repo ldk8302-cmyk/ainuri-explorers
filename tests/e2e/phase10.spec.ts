@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage, goHome, subj, toMap, toLearn } from "./helpers";
+import { LOCAL, enter, closeStamp, playStage, goHome, subj, toMap, toLearn, toTopics } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase10/${name}.png`, fullPage: false }); };
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
@@ -49,7 +49,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await p.goto(LOCAL);
     await enter(p, "학교준비");
     await toLearn(p);
-    await p.locator("[data-act=topic][data-arg=school]").click();
+    await toTopics(p); await p.locator("[data-act=topic][data-arg=school]").click();
     await expect(p.locator(".psubj")).toContainText("학교 준비");
     for (const [k, t, n] of [["money", "t:coin", "5-동전세기"], ["coding", "t:robot", "6-로봇길찾기"], ["mybody", "t:mybody", "7-내몸지키기"], ["digital", "t:digital", "8-디지털안전"]] as const) {
       expect(await p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t])).toBe(true);
@@ -65,7 +65,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
   test("주제별 연습: 10개 묶음(+ 코딩 버튼), 문제는 모두 그 주제에서 나와요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "주제왕");
-    await toLearn(p); await expect(p.locator(".topics [data-act=topic]")).toHaveCount(10);
+    await toTopics(p); await expect(p.locator(".topics [data-act=topic]")).toHaveCount(10);
     await p.locator("[data-act=topic][data-arg=safe]").click();
     await expect(p.locator(".psubj")).toContainText("안전·건강");
     const keys: string[] = [];
@@ -80,7 +80,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     // 첫 출석 → 1번째 칸(왼쪽)
     const on = await p.locator(".attrow .aday").evaluateAll((L) => L.map((e) => e.classList.contains("on")));
     expect(on).toEqual([true, false, false, false, false, false, false]);
-    await expect(p.locator(".attrow .aday").nth(6)).toContainText("꾸미기 선물");
+    await expect(p.locator(".attrow .aday").nth(6)).toHaveAttribute("title", /꾸미기 선물/);
     // 4일째 출석했다고 치면 왼쪽 4칸
     await setMe(p, { ac: 4 });
     const on4 = await p.locator(".attrow .aday").evaluateAll((L) => L.map((e) => e.classList.contains("on")));
@@ -92,7 +92,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await p.goto(LOCAL);
     await enter(p, "미션왕");
     await expect(p.locator("[data-act=mgo]")).toHaveCount(2);
-    await expect(p.locator(".mrew")).toContainText("티켓");
+    await expect(p.locator(".mgift")).toBeVisible();
     if (ti.project.name === "w390") { await p.locator(".npc").first().scrollIntoViewIfNeeded(); await shot(p, "10-선생님미션"); }
     const before = await me(p);
     for (const t of [0, 1]) {

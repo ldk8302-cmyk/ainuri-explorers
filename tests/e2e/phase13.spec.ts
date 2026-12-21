@@ -47,7 +47,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("[data-act=parSet][data-arg='brk:10']").click();
     await expect(p.locator("[data-act=parSet][data-arg='study:30']")).toHaveClass(/on/);
     await p.locator("[data-act=acctX]").click();
-    await expect(p.locator(".stnote")).toContainText("30분 공부하면 선생님이랑 10분 쉬어요");
+    await expect(p.locator(".goal.study em")).toContainText("/30분");
     await p.evaluate(() => (window as any).__kk.study.set(30));
     expect(await p.evaluate(() => (window as any).__kk.study.state().mode)).toBe("due");
     await p.evaluate(() => (window as any).__kk.study.clear());
@@ -152,4 +152,16 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     }
     expect(seen.size).toBeGreaterThanOrEqual(4);
   });
+});
+
+test("25단계: 부모님 메뉴 → 📖 아이 화면 안내(아이 화면에서 줄인 설명)", async ({ page: p }) => {
+  await p.goto(LOCAL);
+  await enter(p, "안내야");
+  await openParent(p);
+  await p.locator("#acctm [data-act=acctStep][data-arg=guide]").click();
+  await expect(p.locator("#acctm .kguide")).toContainText("놀이표");
+  await expect(p.locator("#acctm .kguide")).toContainText("연습 도장");
+  await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
+  await expect(p.locator("#acctm .parm")).toBeVisible();
+  await noHorizontalOverflow(p);
 });

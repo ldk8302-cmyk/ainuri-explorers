@@ -31,7 +31,7 @@ test.describe("과목별 10단계 연속 플레이", () => {
     await p.goto(LOCAL);
     await enter(p, "모험왕");
     for (let k = 0; k < 10; k++) {
-      await p.locator("[data-act=adventure]").click();
+      await toMap(p); await p.locator("[data-act=adventure]").click();
       await playStage(p, { wrong: 0 });
       await goHome(p);
     }

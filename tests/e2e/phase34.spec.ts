@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph, openTeacher, subj, passPw } from "./helpers";
+import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph, openTeacher, subj, passPw, toMap } from "./helpers";
 
 const DIR = "shots/phase34";
 mkdirSync(DIR, { recursive: true });
@@ -138,7 +138,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await p.locator("[data-act=enter]").click();
     await passPw(p);
     await expect(p.locator(".stampart")).toBeVisible();
-    await expect(p.locator(".mbox")).toContainText("놀이 티켓을 받아요"); // 출석만으로는 티켓을 주지 않아요
+    await expect(p.locator(".mbox")).toContainText("모으면"); // 출석만으로는 티켓을 주지 않아요
     if (ti.project.name === "w390") await shot(p, "4-출석도장");
     await p.locator("[data-act=stampOk]").click();
     await expect(p.locator(".aday.today.on")).toHaveCount(1);
@@ -243,7 +243,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await enter(p, "인증서");
     // 날짜마다 바뀌는 ‘오늘의 미션’ 티켓은 빼고 확인해요
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].th = 1; k.st.P[k.st.me].tm = 1; });
-    await p.locator("[data-act=adventure]").click(); // 이벤트는 본게임(탐험 모험)에서
+    await toMap(p); await p.locator("[data-act=adventure]").click(); // 이벤트는 본게임(탐험 모험)에서
     await playStage(p, { wrong: 0 });
     await expect(p.locator(".evbox")).toContainText("100점");
     await expect(p.locator(".evbox")).toContainText("레벨 업");

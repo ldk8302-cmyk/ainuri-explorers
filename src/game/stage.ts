@@ -212,35 +212,35 @@ export function finishStage(S: Stage, p: Player): Result {
     const need = S.need || 75, g = REG[S.ri], hard = S.hard;
     mapPass = sc >= need;
     if (S.re) {
-      lines.push(mapPass ? `🔁 ‘${g.name}’ 다시 하기 성공! (다시 하기는 포인트·경험치가 절반이에요)` : `🔁 다시 하기 · ${need}점을 넘으면 성공이에요. 포인트·경험치는 절반이에요`);
+      lines.push(mapPass ? `🔁 ${g.name} 다시 하기 성공!` : `🔁 다시 하기 · 🎯 ${need}점`);
     } else if (mapPass) {
       const a = steps(p), wasCh = chDone(a, g.ch);
       a[S.ri] = Math.min(4, a[S.ri] + 1);
       setSteps(p, a);
       if (S.boss) {
         bonus += hard ? 80 : 40;
-        lines.push(`👑 ${g.name} 보스를 물리쳤어요! +${hard ? 80 : 40}P`);
+        lines.push(`👑 ${g.name} 보스 격파! +${hard ? 80 : 40}P`);
         if (hard) {
           // 도전 섬 보스 특별 보상: 티켓 + 스티커(하루 제한 없음)
           tickets.push("👑 도전 보스 특별 티켓");
-          if (giveSticker(p, "xb")) lines.push("🔥 ‘도전 섬 보스’ 특별 스티커를 받았어요!");
+          if (giveSticker(p, "xb")) lines.push("🔥 도전 보스 스티커!");
           const st = giveRandomSticker(p);
-          lines.push(`🏅 도전 보스 특별 보상: 🎟️ 티켓 + ${STK_BY[st]?.[1] ?? "🧸"} 스티커`);
+          lines.push(`🏅 도전 보스 선물 🎟️ + ${STK_BY[st]?.[1] ?? "🧸"}`);
         }
       } else {
-        if (hard) { bonus += 15; lines.push("🔥 도전 섬 단계 통과! 보너스 +15P"); }
-        lines.push(`🗺️ ${g.name} ${a[S.ri]}단계 통과! 다음 단계가 열렸어요`);
+        if (hard) { bonus += 15; lines.push("🔥 도전 섬 +15P"); }
+        lines.push(`🗺️ ${g.name} ${a[S.ri]}단계 통과!`);
       }
       if (!wasCh && chDone(a, g.ch)) {
         const c = CHAPTERS[g.ch];
-        lines.push(`🎉 ${c.icon} ${josa(c.name, "을/를")} 모두 깼어요! ${giftItem(p, hard ? 400 : 150)}`);
+        lines.push(`🎉 ${c.icon} ${c.name} 클리어! ${giftItem(p, hard ? 400 : 150)}`);
         addBonusPlay(p.id); play = true;
-        lines.push("⚡ 섬 클리어 선물: 놀이 기회 +1");
-        if (giveSticker(p, "xi")) lines.push("🏝️ ‘섬 정복’ 특별 스티커를 받았어요!");
+        lines.push("⚡ 놀이 기회 +1");
+        if (giveSticker(p, "xi")) lines.push("🏝️ 섬 정복 스티커!");
         const nx = CHAPTERS[g.ch + 1];
-        if (nx && nx.hard && chOpen(a, g.ch + 1)) lines.push(`🔓 새로운 도전 섬 ‘${nx.icon} ${nx.name}’이 열렸어요!`);
+        if (nx && nx.hard && chOpen(a, g.ch + 1)) lines.push(`🔓 새 섬 ${nx.icon} ${nx.name}!`);
       }
-    } else lines.push(S.boss ? `보스 통과까지 ${need - sc}점 더! ${need}점을 넘어야 깰 수 있어요. 다시 도전해 볼까?` : `${need - sc}점만 더! ${need}점을 넘어야 다음 단계가 열려요. 다시 도전해 봐요!`);
+    } else lines.push(`💪 ${need - sc}점만 더! 🎯 ${need}점 ${S.boss ? "👑 보스" : "통과"}`);
   }
   // 오늘의 선생님 미션: 성과(점수)에 따라 티켓·스티커·힌트, 둘 다 하면 꾸미기 선물
   const mc: MissionCtx = { sub: S.sub, grp: S.grp, map: S.map, mapPass, sc, hu: S.hu, first: S.first };
@@ -249,11 +249,11 @@ export function finishStage(S: Stage, p: Player): Result {
     p[k] = 1;
     lines.push(`👩‍🏫 ${TEACHERS[t].n} 미션 성공! ${missionReward(p, sc, noTk)}`);
   });
-  if (p.th && p.tm && !p.tj) { p.tj = 1; lines.push(`💞 두 선생님 공동 미션 성공! ${giftItem(p)}`); }
+  if (p.th && p.tm && !p.tj) { p.tj = 1; lines.push(`💞 두 미션 성공! ${giftItem(p)}`); }
   // 꼼꼼 보상: 찍지 않고 잘 생각해서 한 번에 맞힌 문제가 많으면
-  if (S.first >= 8) { bonus += 10; lines.push(`🧐 꼼꼼 탐험가! 한 번에 ${S.first}문제나 맞혔어요 +10P`); }
+  if (S.first >= 8) { bonus += 10; lines.push(`🧐 한 번에 ${S.first}개! +10P`); }
   // 노력 보상: 점수가 낮아도 끝까지 한 친구에게
-  if (sc < 70) { bonus += 5; lines.push("💪 끝까지 해낸 노력 보너스 +5P"); }
+  if (sc < 70) { bonus += 5; lines.push("💪 끝까지 해냈어요 +5P"); }
   let levelUp = false;
   if (sc >= 80) {
     const ks: ("hL" | "mL")[] = S.grp || S.lv ? [] : S.sub === "h" ? ["hL"] : S.sub === "m" ? ["mL"] : S.sub === "x" ? ["hL", "mL"] : [];
@@ -288,10 +288,10 @@ export function finishStage(S: Stage, p: Player): Result {
     if (mapPass && S.boss && !S.re) ev.push("🗺️ 지역 클리어");
   }
   // 높은 점수 연속(본게임 90점 이상 2번 연속) → 놀이 기회 +1
-  if (!prac && highStreak(p.id, sc) && !noTk) { addBonusPlay(p.id); play = true; lines.push("⚡ 90점 이상 2번 연속! 놀이 기회 +1"); }
+  if (!prac && highStreak(p.id, sc) && !noTk) { addBonusPlay(p.id); play = true; lines.push("⚡ 90점 2번 연속! 놀이 기회 +1"); }
   let tkGot = false, box: string | undefined;
   if (noTk) {
-    lines.push(`🚫 문제를 풀지 않고 찍은 것 같아요(${S.gs}번). 이번 단계는 놀이 티켓을 받을 수 없어요`);
+    lines.push(`🚫 찍은 것 같아요 · 🎟️ 없어요`);
     goalStep(p, undefined, true);
   } else {
     tkGot = ev.length > 0 && eventTicket(p);

@@ -15,7 +15,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     const names = await p.locator(".map .reg b").allTextContents();
     expect(names).toEqual(["무지개 마을", "냠냠 숲", "동물 농장", "반짝 바닷가", "안전 마을", "새싹 성"]);
     await expect(p.locator(".map")).not.toContainText("한글 숲");
-    await expect(p.locator("[data-act=adventure]")).toContainText("무지개 마을 1단계 모험 가기");
+    await toMap(p); await expect(p.locator("[data-act=adventure]")).toContainText("무지개 마을 1단계 출발");
     await expect(p.locator(".advsub")).toContainText("색과 모양");
     await expect(p.locator(".card", { hasText: "탐험 지도" }).locator("h2 small")).toHaveText("0/144");
     if (ti.project.name === "w390") { await p.locator(".card", { hasText: "탐험 지도" }).scrollIntoViewIfNeeded(); await shot(p, "1-지도-새싹섬"); }
@@ -24,13 +24,13 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await expect(p.locator(".chname")).toContainText("모험 섬");
     await toMap(p); await expect(p.locator(".chp.ok")).toHaveCount(1);
     await toMap(p); await expect(p.locator(".map .reg.cur b")).toHaveText("마음 정원");
-    await expect(p.locator("[data-act=adventure]")).toContainText("마음 정원 1단계 모험 가기");
+    await toMap(p); await expect(p.locator("[data-act=adventure]")).toContainText("마음 정원 1단계 출발");
     if (ti.project.name === "w390") { await p.locator(".card", { hasText: "탐험 지도" }).scrollIntoViewIfNeeded(); await shot(p, "2-지도-모험섬"); }
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 71; k.render(); });
-    await expect(p.locator("[data-act=adventure]")).toContainText("지혜왕의 성 보스 도전");
+    await toMap(p); await expect(p.locator("[data-act=adventure]")).toContainText("지혜왕의 성 보스 도전");
     // 지도 단계를 하면 지역 테마 문제가 나와요
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 16; k.render(); });
-    await p.locator("[data-act=adventure]").click();
+    await toMap(p); await p.locator("[data-act=adventure]").click();
     const keys: string[] = [];
     await playStage(p, { auto: false, keys });
     const ts = await p.evaluate(() => (window as any).__kk.play.lastResult()?.sc);
@@ -85,7 +85,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await enter(p, "포인트왕");
     for (let k = 0; k < 2; k++) {
       const before = await me(p);
-      await p.locator("[data-act=adventure]").click(); // 본게임(연습장은 절반)
+      await toMap(p); await p.locator("[data-act=adventure]").click(); // 본게임(연습장은 절반)
       await playStage(p, {});
       const r = await p.evaluate(() => (window as any).__kk.play.lastResult());
       const after = await me(p);

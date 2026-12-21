@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, playStage, noHorizontalOverflow, openTeacher, subj, toLearn } from "./helpers";
+import { LOCAL, enter, playStage, noHorizontalOverflow, openTeacher, subj, toLearn, toMap, toTopics } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(600); return p.screenshot({ path: `shots/phase12/${name}.png`, fullPage: false }); };
 const demo = (p: Page, k: string, t: string) => p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t]);
@@ -11,8 +11,8 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await enter(p, "코딩이");
     await toLearn(p); await expect(p.locator(".subjs .subj")).toHaveCount(6);
     await toLearn(p); await expect(p.locator(".subjs [data-arg=c]")).toContainText("코딩");
-    await toLearn(p); for (const n of ["시간·달력", "돈·가게 놀이", "직업 탐험"]) await expect(p.locator(".topics")).toContainText(n);
-    await toLearn(p); await expect(p.locator(".topics [data-arg=code]")).toHaveCount(0);
+    await toTopics(p); for (const n of ["시간·달력", "돈·가게 놀이", "직업 탐험"]) await expect(p.locator(".topics")).toContainText(n);
+    await toTopics(p); await expect(p.locator(".topics [data-arg=code]")).toHaveCount(0);
     await noHorizontalOverflow(p);
     await toLearn(p); if (ti.project.name === "w390") { await p.locator(".subjs").scrollIntoViewIfNeeded(); await shot(p, "1-과목별-코딩-주제"); }
   });
@@ -42,7 +42,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await enter(p, "주제야");
     const list: [string, string, string[]][] = [["cal", "cal", ["t:cday", "t:cclock", "t:cseasonc", "t:cdays", "t:clater"]], ["shop", "shop", ["t:scoin2", "t:schange", "t:scan", "t:ssum", "t:sswap", "t:ssave"]], ["job", "job2", ["t:jfr", "t:jwant", "t:jtool", "t:jsay", "t:jmatch"]]];
     for (const [g, k, ts] of list) {
-      await toLearn(p); await p.locator(`.topics [data-arg=${g}]`).click();
+      await toTopics(p); await p.locator(`.topics [data-arg=${g}]`).click();
       await expect(p.locator(".psubj")).toBeVisible();
       for (const t of ts) {
         expect(await demo(p, k, t), t).toBe(true);
@@ -59,7 +59,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await p.goto(LOCAL);
     await enter(p, "상자야");
     await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { th: 1, tm: 1 }); });
-    await p.locator("[data-act=adventure]").click(); // 깜짝 상자는 본게임(탐험 모험)에서만
+    await toMap(p); await p.locator("[data-act=adventure]").click(); // 깜짝 상자는 본게임(탐험 모험)에서만
     await playStage(p, { wrong: 0 });
     await expect(p.locator(".evbox .boxopen")).toBeVisible();
     await expect(p.locator(".evbox .boxopen")).toContainText("깜짝 상자");

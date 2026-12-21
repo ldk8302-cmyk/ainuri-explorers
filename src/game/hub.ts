@@ -18,16 +18,16 @@ export function pracStamps(id: string): number {
 }
 /** 연습 도장 찍기 → 결과에 보여 줄 줄 */
 export function pracStamp(p: Player, sc: number): string[] {
-  if (sc < PRAC_PASS) return [`✏️ 연습 도장은 ${PRAC_PASS}점을 넘으면 찍어 줘요`];
+  if (sc < PRAC_PASS) return [`✏️ 도장은 🎯 ${PRAC_PASS}점부터`];
   const n = pracStamps(p.id) + 1;
   if (n >= PRAC_GOAL) {
     try { localStorage.setItem(PRK(p.id), "0"); } catch { /* */ }
     addHints(p, 2);
     const s = giveRandomSticker(p);
-    return [`✏️ 연습 도장 ${PRAC_GOAL}개 완성! 🎁 💡 힌트 +2 · ${STK_BY[s]?.[1] ?? "🧸"} 스티커 (힌트는 탐험 모험에서 써요)`];
+    return [`✏️ 연습 도장 ${PRAC_GOAL}개 완성! 💡 +2 · ${STK_BY[s]?.[1] ?? "🧸"}`];
   }
   try { localStorage.setItem(PRK(p.id), String(n)); } catch { /* */ }
-  return [`✏️ 연습 도장 ${n}/${PRAC_GOAL} · ${PRAC_GOAL - n}개 더 모으면 💡힌트+스티커 선물`];
+  return [`✏️ 연습 도장 ${n}/${PRAC_GOAL}`];
 }
 
 /** 지금 포인트로 바로 살 수 있는 꾸미기 아이템 수 */

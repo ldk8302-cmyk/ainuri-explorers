@@ -153,7 +153,7 @@ describe("12단계: 스티커 · 깜짝 상자", () => {
     giveSticker(p, dino[7]);
     expect(groupDone(p.stk, "dino")).toBe(true);
     const news = takeStkNews();
-    expect(news.join(" ")).toMatch(/공룡 스티커를 모두 모았어요/);
+    expect(news.join(" ")).toMatch(/공룡 스티커 다 모았어요/);
     expect(p.own.length > own || p.pt > pt).toBe(true); expect(bonusPlay(p.id)).toBe(1);
     expect(giveSticker(p, dino[7])).toBe(false); expect(takeStkNews()).toEqual([]);
   });

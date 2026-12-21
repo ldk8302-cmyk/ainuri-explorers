@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, goHome, noHorizontalOverflow, playStage, subj, toLearn } from "./helpers";
+import { LOCAL, enter, goHome, noHorizontalOverflow, playStage, subj, toLearn, toMap } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(500); return p.screenshot({ path: `shots/phase17/${name}.png`, fullPage: false }); };
 
@@ -25,7 +25,7 @@ test.describe("17단계: 과목별 연습 1~5단계", () => {
     expect(new Set(keys).size).toBe(10);
     await goHome(p);
     await toLearn(p); await expect(p.locator("[data-act=lvpick][data-arg=e] .lvtag")).toHaveText("Lv.3");
-    await toLearn(p); await expect(p.locator("[data-act=lvpick][data-arg=e] .lvmed")).toContainText("1/5");
+    await toLearn(p); await expect(p.locator("[data-act=lvpick][data-arg=e] .lvmed")).toHaveAttribute("aria-label", /1\/5/);
   });
 
   test("한글 1단계·영어 1단계: 글자·소문자 따라 쓰기까지 끝까지 풀어요", async ({ page: p }) => {
@@ -43,7 +43,7 @@ test.describe("17단계: 과목별 연습 1~5단계", () => {
   test("탐험 지도 새싹 섬은 1단계 수준", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "지도야");
-    await p.locator("[data-act=adventure]").first().click();
+    await toMap(p); await p.locator("[data-act=adventure]").first().click();
     const S = await p.evaluate(() => { const S = (window as any).__kk.play.currentStage(); return { d: S.d, plan: S.plan }; });
     expect(S.d).toBe(1);
     expect(S.plan.filter((x: string) => !x.startsWith("o")).length).toBe(5);

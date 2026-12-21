@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { closeStamp, enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, subj } from "./helpers";
+import { closeStamp, enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, subj, toMap } from "./helpers";
 
 /** 단계 중간에 홈으로(새로 열기) */
 async function leave(p: Page) {
@@ -71,10 +71,10 @@ test.describe("5단계: 종합 퀴즈 · 친구·캐릭터 문제", () => {
     test.setTimeout(600_000);
     await p.goto(LOCAL);
     await enter(p, "종합왕");
-    await expect(p.locator(".gocard .gwhere")).toHaveAttribute("title", /점 넘으면 통과/);
+    await toMap(p); await expect(p.locator(".adv .advsub")).toContainText("점");
     const subj = new Set<string>(), types: string[] = [];
     for (let k = 0; k < 2; k++) {
-      await p.locator("[data-act=adventure]").click();
+      await toMap(p); await p.locator("[data-act=adventure]").click();
       await expect(p.locator(".qtext")).toBeVisible();
       if (k === 0 && ti.project.name === "w360") await shot(p, "5-종합퀴즈");
       const watch = setInterval(() => {
@@ -174,7 +174,7 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
     await p.goto(LOCAL);
     await enter(p, "조절왕");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 5; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
-    await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/기회\s*2\//);
+    await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/2\//);
     for (const g of ["dino", "draw"]) {
       await p.locator("[data-act=games]").first().click();
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
@@ -184,7 +184,7 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
     }
     // 티켓은 공룡 박사에만 1장 썼어요(그림 그리기는 티켓 없이, 기회만 1번)
     expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].tk; })).toBe(4);
-    await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/기회\s*0\//);
+    await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/0\//);
     await p.locator("[data-act=games]").first().click();
     await expect(p.locator(".restnote")).toContainText("분 뒤");
     await expect(p.locator(".gbtn.off")).toHaveCount(12);
@@ -201,7 +201,7 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
       localStorage.setItem(key, JSON.stringify([a[0] - 21 * 60_000, a[1]]));
     });
     await p.locator(".tabs [data-act=tab][data-arg=home]").click();
-    await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/기회\s*1\//);
+    await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/1\//);
     await p.locator("[data-act=games]").first().click();
     await expect(p.locator(".pips i.on")).toHaveCount(1);
     await expect(p.locator(".gbtn.off")).toHaveCount(0);

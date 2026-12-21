@@ -219,8 +219,11 @@ export async function subj(p: Page, s: string, lv = 0) {
 /** 🗺️ 탐험지도 탭 / ✏️ 학습방으로 가기(이미 있으면 그대로) */
 export async function toMap(p: Page) {
   if (!(await p.locator(".v-map").count())) {
-    if (!(await p.locator(".gmap").count())) await p.locator(".tabs [data-act=tab][data-arg=home]").click();
-    await p.locator(".gmap").click();
+    if (!(await p.locator(".gcta").count())) {
+      if (await p.locator(".tabs").count()) await p.locator(".tabs [data-act=tab][data-arg=home]").click();
+      else await p.locator("[data-act=home]").last().click();
+    }
+    await p.locator(".gcta").click();
   }
   await expect(p.locator(".mapcard")).toBeVisible();
 }
@@ -229,5 +232,10 @@ export async function toLearn(p: Page) {
     if (!(await p.locator(".rooms").count())) await p.locator(".tabs [data-act=tab][data-arg=home]").click();
     await p.locator(".rooms [data-act=tab][data-arg=learn]").click();
   }
+  if (!(await p.locator(".subjs").count())) await p.locator("[data-act=ltab][data-arg=s]").click();
   await expect(p.locator(".subjs")).toBeVisible();
+}
+export async function toTopics(p: Page) {
+  if (!(await p.locator(".v-learn .topics").count())) { await toLearn(p); await p.locator("[data-act=ltab][data-arg=t]").click(); }
+  await expect(p.locator(".topics")).toBeVisible();
 }

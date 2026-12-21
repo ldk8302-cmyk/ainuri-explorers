@@ -84,17 +84,17 @@ export function recordLv(p: Player, s: LvSubj, lv: number, sc: number): LvGain {
     out.pt += LV_REWARD;
     const st = giveRandomSticker(p);
     p.bh = Math.min(20, N(p.bh) + 1);
-    out.lines.push(`🏅 ${l}단계 습득! 메달을 받았어요 +${LV_REWARD}P · ${STK_BY[st]?.[1] ?? "🧸"} 스티커 · 💡 힌트 +1`);
+    out.lines.push(`🏅 ${l}단계 습득! +${LV_REWARD}P · ${STK_BY[st]?.[1] ?? "🧸"} · 💡 +1`);
     if (masteredCount(p, s) === LV_MAX) {
       out.all = true;
       out.pt += LV_ALL;
-      if (giveSticker(p, LV_STK[s])) out.lines.push(`🎓 1~5단계를 모두 습득했어요! ‘${STK_BY[LV_STK[s]][2]}’ 특별 스티커 +${LV_ALL}P`);
-      else out.lines.push(`🎓 1~5단계를 모두 습득했어요! +${LV_ALL}P`);
+      if (giveSticker(p, LV_STK[s])) out.lines.push(`🎓 5단계 모두 습득! ${STK_BY[LV_STK[s]][1]} +${LV_ALL}P`);
+      else out.lines.push(`🎓 5단계 모두 습득! +${LV_ALL}P`);
     }
   }
   if (g === 3 && old < 3) { out.perfect = true; out.pt += LV_PERFECT; out.lines.push(`👑 ${l}단계 만점 왕관! +${LV_PERFECT}P`); }
   if (!out.first && !out.perfect) {
-    if (g >= 2) out.lines.push(`⭐ ${l}단계 복습 완료! 실력이 단단해지고 있어요`);
+    if (g >= 2) out.lines.push(`⭐ ${l}단계 복습 완료!`);
     else out.lines.push(old >= 2 ? `🌱 ${l}단계는 이미 습득했어요. 천천히 다시 해 봐도 좋아요` : `🌱 ${LV_PASS}점을 넘으면 ${l}단계 메달을 받아요. 조금만 더 힘내요!`);
   }
   p.pt += out.pt;

@@ -605,7 +605,7 @@ const ACT: Record<string, (arg: string) => void> = {
   admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del" | "pwr", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
   chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
-  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv"].includes(k) ? k : "set") as AcctStep),
+  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv", "guide"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctClose: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
@@ -631,6 +631,7 @@ const ACT: Record<string, (arg: string) => void> = {
     if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv);
   },
   topic: (k) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start("x", false, k); },
+  mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(`오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`); },
   mgo: (t) => {
     const g = todayMission(Number(t) === 1 ? 1 : 0).go;
     if (!studyGate()) return;
@@ -701,6 +702,7 @@ const ACT: Record<string, (arg: string) => void> = {
   friendX: () => { document.getElementById("friendm")?.remove(); },
   install: () => { promptInstall().then((shown) => { if (shown) return render(); showInstall(); }); },
   instX: () => { document.getElementById("instm")?.remove(); },
+  ltab: (k) => { ui.lt = k === "t" ? "t" : "s"; render(); },
   mapch: (k) => { ui.mapCh = Number(k); render(); },
   reg: (i) => showRegion(Number(i)),
   growX: () => { document.getElementById("growm")?.remove(); hush(); },

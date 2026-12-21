@@ -35,7 +35,7 @@ describe("15단계: 본게임과 연습장 보상", () => {
   it(`연습 도장: 70점을 넘으면 1개, ${PRAC_GOAL}개 모으면 힌트+스티커 선물 후 다시 0개`, () => {
     const p = quiet("p3");
     let S = startStage(p, "e", false); S.pts = 60;
-    expect(finishStage(S, p).lines.join(" ")).toMatch(/70점을 넘으면/); expect(pracStamps(p.id)).toBe(0);
+    expect(finishStage(S, p).lines.join(" ")).toMatch(/70점부터/); expect(pracStamps(p.id)).toBe(0);
     const bh = p.bh, stk = p.stk.length;
     for (let i = 1; i <= PRAC_GOAL; i++) {
       S = startStage(p, "e", false); S.pts = 80; const r = finishStage(S, p);
