@@ -8,7 +8,7 @@ test("끝까지 듣기 전에는 ▶가 잠겨 있고, 다 들으면 열려요(�
   await p.goto(LOCAL); await enter(p, "끝까지");
   await p.locator("[data-act=stories]").click();
   await p.locator('[data-s="o:cinderella"]').click();
-  const next = () => p.locator('.snav [data-s="next"]');
+  const next = () => p.locator('#storym [data-s="next"]');
   await expect(next()).toHaveClass(/locked/);
   await expect(next()).toHaveAttribute("aria-disabled", "true");
   await next().click({ force: true }); // 아이가 눌러도 아직 못 넘겨요(흔들리기만)
@@ -21,6 +21,6 @@ test("끝까지 듣기 전에는 ▶가 잠겨 있고, 다 들으면 열려요(�
   await expect(p.locator("#stext")).toContainText("새엄마, 두 언니");
   await expect(next()).toHaveClass(/locked/);
   // 앞으로 돌아가면 이미 들은 화면이라 바로 넘길 수 있어요
-  await p.locator('.snav [data-s="prev"]').click();
+  await p.locator('#storym [data-s="prev"]').click();
   await expect(next()).not.toHaveClass(/locked/);
 });

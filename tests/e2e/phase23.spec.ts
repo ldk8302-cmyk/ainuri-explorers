@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { LOCAL, enter, subj, toMap, noHorizontalOverflow, nextPic, toQuiz } from "./helpers";
 
+// 40단계: 그림책은 열면 바로 전체 화면이에요. 이 파일은 작은 읽기 화면을 시험해서 예전 화면으로 열어요
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("kk-bk", "s")); });
+
 /**
  * 22단계: 처음 확인 · 백업 · 개인정보 · 효과 줄이기 · 그림책 읽기 · 누리 · 주간 도전 · 섬 이야기 · 숙달 지도 · 그림 통일
  * 화면 사진: shots/phase23/

@@ -57,6 +57,7 @@ function mount(html: string) {
     document.body.appendChild(m);
   }
   m.classList.toggle("big", big && !!B);
+  m.classList.toggle("rot", big && !!B && portrait());
   m.innerHTML = emojify(html);
   m.scrollTop = 0;
 }
@@ -389,20 +390,32 @@ function setBig(on: boolean, fs = true) {
   const r = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
   try {
     if (on && fs && !(d.fullscreenElement || d.webkitFullscreenElement)) {
-      if (r.requestFullscreen) r.requestFullscreen({ navigationUI: "hide" }).catch(() => { /* 안 되면 덮기만 */ });
+      if (r.requestFullscreen) r.requestFullscreen({ navigationUI: "hide" }).then(landscape, () => { /* 안 되면 덮기만(가로는 화면을 돌려 보여 줘요) */ });
       else r.webkitRequestFullscreen?.();
-    } else if (!on && (d.fullscreenElement || d.webkitFullscreenElement)) {
-      if (d.exitFullscreen) d.exitFullscreen().catch(() => { /* */ }); else d.webkitExitFullscreen?.();
+    } else if (on) landscape();
+    else {
+      try { (screen.orientation as ScreenOrientation & { unlock?: () => void })?.unlock?.(); } catch { /* */ }
+      if (d.fullscreenElement || d.webkitFullscreenElement) { if (d.exitFullscreen) d.exitFullscreen().catch(() => { /* */ }); else d.webkitExitFullscreen?.(); }
     }
   } catch { /* 전체 화면이 안 되는 기기 */ }
 }
+/** 📱 가로로 고정(안드로이드 크롬 등 전체 화면일 때만 돼요). 안 되는 기기(아이폰)는 rot 클래스로 화면을 돌려 보여 줘요 */
+function landscape() {
+  try { const o = screen.orientation as ScreenOrientation & { lock?: (x: string) => Promise<void> }; o?.lock?.("landscape").catch(() => { /* */ }); } catch { /* */ }
+}
+const portrait = () => window.innerHeight > window.innerWidth;
+/** 세로로 들고 있으면 책을 90° 돌려 가로로 보여 줘요 */
+function fitRot() { const m = el(); if (m) m.classList.toggle("rot", big && !!B && portrait()); }
+window.addEventListener("resize", () => setTimeout(fitRot, 60));
 /** 좌우로 밀어서 쪽 넘기기(크게 보기) */
 function swipe(m: HTMLElement) {
   let x0 = 0, y0 = 0, t0 = 0;
   m.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
   m.addEventListener("touchend", (e) => {
     if (!big || !B || (e.target as HTMLElement).closest("button")) return;
-    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    const t = e.changedTouches[0], rot = m.classList.contains("rot");
+    // 화면을 돌려 보여 줄 때는 화면의 아래·위가 책의 오른쪽·왼쪽이에요
+    const dx = rot ? t.clientY - y0 : t.clientX - x0, dy = rot ? -(t.clientX - x0) : t.clientY - y0;
     if (Date.now() - t0 > 800 || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (dx < 0 && locked()) { lockedHint(); return; }
     if (dx < 0 && page < B.pages.length - 1) { page++; showPage(); }
@@ -416,7 +429,7 @@ function onClick(e: Event) {
   const a = t.dataset.s!;
   if (a === "x") return close();
   if (a === "shelf") return C && openShelf(C);
-  if (a.startsWith("o:")) { big = false; heard.clear(); B = STORIES.find((s) => s.k === a.slice(2)) || null; page = 0; qi = 0; okN = 0; return showPage(); }
+  if (a.startsWith("o:")) { heard.clear(); B = STORIES.find((s) => s.k === a.slice(2)) || null; page = 0; qi = 0; okN = 0; if (B && LS.get("kk-bk") !== "s") setBig(true); else big = false; return showPage(); } // 40단계: 책을 열면 바로 전체 화면 · 가로(kk-bk=s면 예전처럼 작은 화면: 자동 시험용)
   if (a === "prev") { if (page > 0) { page--; showPage(); } return; }
   if (a === "next") { if (!B) return; if (locked()) return lockedHint(); if (page < B.pages.length - 1) { page++; showPage(); } else { if (big) setBig(false, false); qi = 0; okN = 0; showQ(); } return; }
   if (a === "big") { setBig(true); return showPage(); }

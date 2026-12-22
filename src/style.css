@@ -2087,3 +2087,22 @@ img.tpic { width: 100%; height: 100%; object-fit: contain; padding: 6%; box-sizi
 img.stkp { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 2px 2px rgba(122, 74, 44, .25)); }
 .stkart img.stkp { width: 1.15em; height: 1.15em; }
 .stk:not(.on) img.stkp { filter: grayscale(1) brightness(1.1) opacity(.5); }
+
+/* 📖 40단계: 그림책은 늘 가로로 — 세로로 들고 있으면(가로 고정이 안 되는 기기) 책을 90° 돌려요 */
+.storym.big.rot .bigv { inset: auto; top: 0; left: 100vw; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg);
+  grid-template-columns: min(calc(100vw - 8px), 54dvh) minmax(0, 1fr); grid-template-rows: 100%;
+  padding: env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom); }
+.storym.big.rot .bv-art { padding: 10px 4px 10px 10px; }
+.storym.big.rot .bv-text { padding: 16px 20px 8px; display: flex; flex-direction: column; }
+.storym.big.rot .bv-text > .stext:first-child { margin-top: auto; }
+.storym.big.rot .bv-text > .stext:last-child { margin-bottom: auto; }
+.storym.big.rot .bigv .stext { font-size: clamp(18px, calc(1.6vh + 1.7vw), 30px); }
+.storym.big.rot .bigv .stext.en { font-size: clamp(15px, calc(1.3vh + 1.4vw), 24px); }
+svg.av { overflow: visible; } /* 40단계: 모자 그림이 머리 위로 조금 나와도 잘리지 않게 */
+/* 🧩 40단계: 놀이방 장면 그림(숨은 그림 · 다른 그림 · 퍼즐) */
+.pzimg { background-repeat: no-repeat; }
+.pzsizes { display: flex; gap: 6px; justify-content: center; margin: 2px 0 6px; }
+.pzsize { min-height: 40px; padding: 0 12px; border-radius: 14px; font-size: 15px; background: #fff; color: #6b5a8e; border: 2px solid #eadff7; box-shadow: none; }
+.pzsize.on { background: #ff6fa5; color: #fff; border-color: #ff6fa5; }
+.pzthumb { border-radius: 12px; box-shadow: var(--shadow); object-fit: cover; }
+svg.scn { border-radius: 16px; }

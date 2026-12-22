@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { LOCAL, enter, nextPic } from "./helpers";
 
+// 40단계: 그림책은 열면 바로 전체 화면이에요. 이 파일은 작은 읽기 화면을 시험해서 예전 화면으로 열어요
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("kk-bk", "s")); });
+
 /** 30단계: 세계 명작·옛이야기 그림책을 새로 그린 그림(과슈+색연필)으로 보여 줘요 */
 const quiet = (p: Page) => p.addInitScript(() => { localStorage.setItem("kk-vo", "0"); });
 /** 그림 주소가 실제로 받아지는지(깨진 그림 없음) */
@@ -18,7 +21,7 @@ test.describe("30단계: 세계 명작 새 그림", () => {
     // 세계 명작 7권 + 옛이야기 5권 표지는 새 그림
     await expect(p.locator('[data-s="o:redhood"]')).toBeVisible();
     const covers = await loads(p, '.sbook svg.painted image');
-    expect(covers.n).toBe(12); expect(covers.ok).toBe(true);
+    expect(covers.n).toBeGreaterThanOrEqual(12); expect(covers.ok).toBe(true); // 36단계부터 다른 책 표지도 그린 그림
     await p.locator('[data-s="o:redhood"]').click();
     await expect(p.locator(".sart > svg.painted image")).toHaveAttribute("href", /art\/tales\/redhood\/redhood-p01\.webp$/);
     await expect(p.locator(".spop svg.painted image")).toHaveAttribute("href", /art\/chars\/ch-redhood\.webp$/);

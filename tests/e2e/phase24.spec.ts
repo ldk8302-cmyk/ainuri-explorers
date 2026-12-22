@@ -3,6 +3,9 @@ import { LOCAL, SERVER, enter, subj, playStage } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
+// 40단계: 그림책은 열면 바로 전체 화면이에요. 이 파일은 작은 읽기 화면을 시험해서 예전 화면으로 열어요
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("kk-bk", "s")); });
+
 /**
  * 23단계: 반 만들기 · 🌈 모두의반 · 그림책 한·영 함께 읽기 · 영어 보강 · 결과 화면 정리
  * 화면 사진: shots/phase24/

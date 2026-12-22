@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { dollUrl, outfitUrl, OUTFIT_BB } from "./shopPics";
+import { capeWear, crownWear, dollUrl, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -197,9 +197,15 @@ function hatSvg(k: string, u: string) {
   return "";
 }
 
+/** 40단계: 정면 신발 그림 — 다리 위, 옷 뒤에(바지·치마 밑으로 신발이 보여요) */
+function paintedShoes(c: Look) {
+  const sw = c.sh ? shoeWear(c.st, c.sh) : "";
+  return sw ? wearImg(sw, 50, 121.5, c.st === "boot" ? 33 : 34) : "";
+}
 function shoes(c: Look) {
   const col = c.sh;
   if (!col) return "";
+  if (shoeWear(c.st, col)) return ""; // 40단계: 정면 신발 그림은 몸 뒤에 그려요(paintedShoes)
   if (c.st === "boot")
     return [38, 62].map((x) => `<path d="M${x - 5} 104H${x + 5}V114Q${x + 11} 114 ${x + 10} 119H${x - 6}Q${x - 7} 113 ${x - 5} 112Z" fill="${col}" ${OL}/><rect x="${x - 5}" y="104" width="10" height="3" rx="1.5" fill="#fff" fill-opacity=".45"/><path d="M${x - 6} 117.5H${x + 10}" stroke="${shade(col, -0.3)}" stroke-width="1.5"/>`).join("");
   if (c.st === "shoe")
@@ -330,8 +336,9 @@ export function av(c: Look, o: AvOpt = {}): string {
   const wings = ot === "fairy"
     ? `<g fill="#bfe9ff" fill-opacity=".75" stroke="#8fd3ff" stroke-width="1"><ellipse cx="27" cy="74" rx="15" ry="10" transform="rotate(-25 27 74)"/><ellipse cx="73" cy="74" rx="15" ry="10" transform="rotate(25 73 74)"/><ellipse cx="30" cy="90" rx="10" ry="7" transform="rotate(20 30 90)"/><ellipse cx="70" cy="90" rx="10" ry="7" transform="rotate(-20 70 90)"/></g>${sparkle(17, 70, 2)}${sparkle(83, 70, 2)}`
     : "";
-  const cape = c.cp ? `<path d="M31 68L10 114Q50 122 90 114L69 68Z" fill="${c.cp}" ${OL}/><path d="M31 68L10 114Q50 122 90 114L69 68Z" ${S}/><path d="M14 108Q50 117 86 108" stroke="#ffd23f" stroke-width="2" fill="none" stroke-opacity=".8"/>` : "";
-  const capeClasp = c.cp ? `<path d="M41 67.5L50 72L59 67.5" stroke="${shade(c.cp, -0.2)}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="72" r="3" fill="#ffd23f" ${OL}/>` : "";
+  const kw = c.cp ? capeWear(c.cp) : "";
+  const cape = kw ? wearImg(kw, 50, 118, 88) : c.cp ? `<path d="M31 68L10 114Q50 122 90 114L69 68Z" fill="${c.cp}" ${OL}/><path d="M31 68L10 114Q50 122 90 114L69 68Z" ${S}/><path d="M14 108Q50 117 86 108" stroke="#ffd23f" stroke-width="2" fill="none" stroke-opacity=".8"/>` : "";
+  const capeClasp = c.cp && !kw ? `<path d="M41 67.5L50 72L59 67.5" stroke="${shade(c.cp, -0.2)}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="72" r="3" fill="#ffd23f" ${OL}/>` : "";
   const hood = ot === "hoodie" && !ou ? `<path d="M33 67Q31 55 50 55Q69 55 67 67Q58 62 50 62Q42 62 33 67Z" fill="${od}" ${OL}/>` : "";
 
   // ── 얼굴 ──
@@ -356,11 +363,16 @@ export function av(c: Look, o: AvOpt = {}): string {
   const legs = `<rect x="38" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/><rect x="54" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/>`;
   const neck = `<rect x="44.5" y="58" width="11" height="14" rx="4" fill="${sk}"/><path d="M44.5 68Q50 72 55.5 68V64H44.5Z" fill="#000" fill-opacity=".1"/>`;
   const head = `<circle cx="26.5" cy="47" r="4.2" fill="${sk}" ${OL}/><circle cx="73.5" cy="47" r="4.2" fill="${sk}" ${OL}/>${faceShape(c.fs, `fill="${sk}" ${OL}`)}${faceShape(c.fs, `fill="url(#${u}f)"`)}`;
-  const hat = c.ht ? hatSvg(c.ht, u) : "";
+  // 40단계: 정면 착용 그림이 있으면 그것으로(가운데 x, 아래 y, 너비) — 머리 그룹 안이라 머리 크기를 따라가요
+  // [아래 y, 너비, 높이 비율(1=그림 그대로, 작을수록 납작)]
+  const HAT_FIT: Record<string, [number, number, number]> = { cap: [34, 56, .62], tophat: [28, 54, .8], straw: [31, 76, .85], grad: [27, 60, .75], beanie: [34, 56, .62], bunny: [28, 38, .8], cat: [31, 58, .8], dino: [35, 64, .75], fire: [35, 62, .65], helmet: [84, 80, 1], santa: [34, 62, .7], deer: [27, 56, .8], party: [17, 26, 1] };
+  const hw = c.ht ? hatWear(c.ht) : "", hf = HAT_FIT[c.ht || ""];
+  const hat = hw && hf ? wearImg(hw, 50, hf[0], hf[1], "", hf[2]) : c.ht ? hatSvg(c.ht, u) : "";
   const band = !!c.ht && BAND.has(c.ht);
   const pin = c.pn && c.ht !== "helmet" ? (pressed ? I(c.pn, 68, 30, 0.42) : I(c.pn, band ? 64 : 60, band ? 22 : 7, 0.46)) : "";
   // 왕관: 머리 위에 작게 얹어요(이마를 가리지 않게, 살짝 기울여서)
-  const crown = c.cr && !pressed && c.ht !== "helmet" ? `<g transform="rotate(-6 50 12)">${I("crown", 39.5, band ? 6 : 1.5, 0.53)}</g>` : "";
+  const cw = crownWear();
+  const crown = c.cr && !pressed && c.ht !== "helmet" ? (cw ? wearImg(cw, 50, band ? 13 : 10, 22) : `<g transform="rotate(-6 50 12)">${I("crown", 39.5, band ? 6 : 1.5, 0.53)}</g>`) : "";
   const aura = o.aura
     ? `<g class="aura">${sparkle(10, 30, 4, "#ffd23f")}${sparkle(90, 22, 3.5, "#ff8fc8")}${sparkle(8, 78, 3, "#8fd3ff")}${sparkle(92, 70, 4, "#ffd23f")}${sparkle(20, 8, 2.5, "#c9a0ff")}${sparkle(84, 100, 2.6, "#ff8fc8")}</g>`
     : "";
@@ -377,7 +389,7 @@ export function av(c: Look, o: AvOpt = {}): string {
     (o.bg ? `<circle cx="50" cy="64" r="52" fill="url(#${u}b)"/>` : "") +
     aura + wings + cape +
     (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
-    bagBack + (ou && FULL.has(ot) && c.oi !== "o_ball" ? "" : legs) +
+    bagBack + (ou && FULL.has(ot) && c.oi !== "o_ball" ? "" : legs) + paintedShoes(c) +
     `<g ${bt}>${pants}${body}${ou ? "" : bagStrap}${ou ? "" : doll}${arms}${c.dc && !ou ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}</g>` +
     shoes(c) + hood + neck + paintedOt + (ou ? `<g ${bt}>${bagStrap}${doll}${handbag}</g>` : "") + `<g ${HEAD}>` + head + f +
     `<g fill="${hc}">${frontHair(c, pressed)}</g>${strands}${shine}${hat}${pin}${crown}</g>${capeClasp}` +
