@@ -50,6 +50,7 @@ export const teaAv = (t: number, size = 52) => av(TEA_LOOK[t === 1 ? 1 : 0], { s
 
 export function header(gear = false, slim = false) {
   const notes: string[] = [];
+  if (st.me === "__op") notes.push(`<div class="note opbar">🛠️ 운영자 모드 · 기록 안 남아요 <button class="ghost" data-act="opExit">나가기</button></div>`);
   if (st.msg) notes.push(`<div class="note">${esc(st.msg)}</div>`);
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   // 홈(slim)에서는 캐릭터·모험 카드가 한 화면에 들어오게 반 이름·기기 안내를 제목 줄 안에 작게 넣어요
@@ -596,6 +597,8 @@ export function adminView() {
   const pc = (v: number) => (v < 0 ? "–" : `<span class="pct ${v >= 80 ? "hi" : v < 50 ? "lo" : ""}">${v}%</span>`);
   const L = players().sort((a, b) => a.n.localeCompare(b.n, "ko"));
   return `<h2 class="adminh admtop">📋 선생님 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
+    <div class="card opcard"><h2>🛠️ 운영자 모드</h2><p class="sub">모든 지역·놀이·아이템·스티커가 열리고 티켓이 넉넉해요. <b>기록은 이 기기에도, 서버에도 남지 않고</b> 친구 목록에도 안 보여요.</p>
+      <div class="row2"><button class="pri" data-act="opEnter" data-arg="f">👧 여자 캐릭터로</button><button class="pri" data-act="opEnter" data-arg="m">👦 남자 캐릭터로</button></div></div>
     ${manageCard(L)}
     ${teaCard()}
     <div class="card"><h2>📊 과목별 정답률</h2>

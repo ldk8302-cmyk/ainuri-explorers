@@ -89,6 +89,7 @@ export async function loadAll(): Promise<LoadResult> {
     const orph = loadOrphans();
     const mec = LS.get("kk-mec");
     for (const id of Object.keys(st.P)) {
+      if (id === "__op") continue; // 🛠️ 운영자는 서버 목록과 상관없이 그대로
       const p = st.P[id];
       if (id in list) { delete orph[id]; continue; }
       if (id === st.me && p.n && !(id in gone) && (mec === st.code || mec === "" || (mec == null && progress(p) === 0))) { push.push(id); continue; }
@@ -150,7 +151,7 @@ export async function adminCall(pin: string, a: AdminOp): Promise<{ ok?: boolean
 
 /** 내 기록 저장 (POST text/plain, no-cors) */
 export async function saveMe(id = st.me) {
-  if (!id) return;
+  if (!id || id === "__op") return; // 🛠️ 운영자는 기록을 남기지 않아요
   const p = get(id);
   if (!p.ts) p.ts = Date.now();
   saveLocal();

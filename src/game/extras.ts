@@ -234,7 +234,7 @@ export function highStreak(id: string, sc: number): boolean {
   return hit;
 }
 /** 지금 남은 놀이 기회(보너스 포함) */
-export const playLeft = (id: string, now = Date.now()) => playMax() <= 0 ? 0 : Math.max(0, playMax() - playLog(id, now).length) + bonusPlay(id);
+export const playLeft = (id: string, now = Date.now()) => id === "__op" ? Math.max(1, playMax()) : playMax() <= 0 ? 0 : Math.max(0, playMax() - playLog(id, now).length) + bonusPlay(id);
 /** 다음 기회가 채워질 때까지 남은 밀리초(기회가 있으면 0) */
 export function playWait(id: string, now = Date.now()) {
   const a = playLog(id, now);
@@ -255,6 +255,7 @@ export function growPlay(id: string, from: number, to: number, now = Date.now())
 }
 /** 놀이 기회 1번 쓰기(없으면 false). 20분 충전 기회를 먼저 쓰고, 다 쓰면 보너스 기회를 써요 */
 export function usePlay(id: string, now = Date.now()): boolean {
+  if (id === "__op") return true; // 🛠️ 운영자는 놀이 횟수 제한 없이
   const a = playLog(id, now);
   if (playMax() <= 0) return false; // 부모님이 놀이 상자를 쉬게 했어요
   if (a.length >= playMax()) { const b = bonusPlay(id); if (b <= 0) return false; setBonus(id, b - 1); return true; }

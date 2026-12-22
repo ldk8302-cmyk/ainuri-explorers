@@ -78,8 +78,9 @@ export function useClass(code: string) {
 /** 다른 반 코드로 들어가기(코드 입력 화면으로) */
 export function leaveClass() { st.code = ""; LS.del("kk-code"); st.pwv = false; st.pwk = []; }
 
-export function saveLocal() { LS.set("kk-p", JSON.stringify(st.P)); }
+/** 🛠️ 운영자(__op)는 저장하지 않아요 */
+export function saveLocal() { const { __op: _, ...rest } = st.P; LS.set("kk-p", JSON.stringify(rest)); }
 
-export const players = () => Object.values(st.P).filter((p) => p.n);
+export const players = () => Object.values(st.P).filter((p) => p.n && p.id !== "__op");
 /** 기존 반(파랑새반)인가요? 다른 반은 서버가 반 이름을 알려 줘요. 이 기기에만 저장하는 모드도 기존 반으로 봐요 */
 export const isBaseClass = () => !st.cls || /파랑새/.test(st.cls);

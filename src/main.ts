@@ -27,6 +27,7 @@ import { breakTalk, warnTalk } from "./game/teacher";
 import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
 import { loadCare, saveCare, feed as careFeed, play as carePlay, clean as careClean, tickle, wish, FOODS, PLAYS } from "./game/care";
+import { isOp, OP_ID, opPlayer, opWipe } from "./game/op";
 import { NURI_STEPS, nuriNext, nuriStage, nuriGrew, nuriBase, nuriArt, NURI_TREATS, treatReady, treatsGot, markTreat, growGift, CH_STORY, chSeen, markCh } from "./game/nuri";
 import { confetti as confettiHtml } from "./ui/fx";
 import { makeBackup, toCode, fromText, fromFileText, applyBackup, downloadBackup, qrSvg, type Backup } from "./core/backup";
@@ -91,12 +92,12 @@ function render() {
       setClassFriends(players().map((p) => p.n), isBaseClass());
       const me = get(st.me!);
       // 🔑 그림 비밀번호를 아직 안 정한 친구(예전에 들어온 친구)는 첫 화면에서 정하게 해요
-      if (ui.view === "home" && pwActive() && !hasPw(me.id) && !ui.pwSkip) {
+      if (ui.view === "home" && !isOp(me.id) && pwActive() && !hasPw(me.id) && !ui.pwSkip) {
         ui.pw = { id: me.id, n: me.n, g: me.g, mode: "set", picks: [], first: [], tries: 0, msg: "", busy: false, late: true };
         ui.view = "pw";
         return render();
       }
-      if (ui.view === "home") {
+      if (ui.view === "home" && !isOp(me.id)) {
         const sp = stampToday(me);
         if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
       }
@@ -638,6 +639,9 @@ const ACT: Record<string, (arg: string) => void> = {
   pwUndo: () => { if (ui.pw && !ui.pw.busy) { ui.pw.picks.pop(); render(); } },
   pwBack: () => { ui.pw = null; ui.view = "home"; render(); },
   pwSkip: () => { ui.pw = null; ui.pwSkip = true; ui.view = "home"; render(); },
+  // 🛠️ 운영자 모드: 선생님 화면에서만 · 기록을 남기지 않아요
+  opEnter: (g) => { if (!teacherOpen()) return; st.P[OP_ID] = opPlayer(g === "m" ? "m" : "f"); st.me = OP_ID; ui.view = "home"; st.msg = "🛠️ 운영자 모드예요. 모든 것이 열려 있고, 기록은 남지 않아요."; render(); window.scrollTo(0, 0); },
+  opExit: () => { delete st.P[OP_ID]; opWipe(); st.me = LS.get("kk-me"); if (st.me && !st.P[st.me]) st.me = null; ui.view = "home"; st.msg = ""; render(); window.scrollTo(0, 0); },
   notMe: () => { if (st.me) untrust(st.me); document.getElementById("acctm")?.remove(); acctNow = null; st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
   titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
@@ -700,7 +704,7 @@ const ACT: Record<string, (arg: string) => void> = {
     }
     // 놀이 기회(한 번에 2번, 20분마다 1번씩 다시 채워져요)
     if (!usePlay(p.id)) { st.msg = !playMax() ? "👨‍👩‍👧 지금은 부모님이 놀이 상자를 쉬게 했어요" : `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
-    if (k !== "draw") { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
+    if (k !== "draw" && !isOp(p.id)) { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
     st.msg = "";
     gm!.startGame(k as GameKind);
     window.scrollTo(0, 0);
