@@ -77,7 +77,7 @@ describe("39단계: P언니 인형", () => {
 });
 
 describe("39단계: 그린 스티커", () => {
-  test("스티커 126장 모두 그림이 있고, P언니 13장은 일반 등급", async () => {
+  test("스티커 126장 모두 그림이 있고, P언니 기본 4장 + 등급 9장", async () => {
     const { STK, stkPic, tierOf: st } = await import("../../src/data/stickers");
     const fs = await import("node:fs");
     for (const s of STK) {
@@ -85,8 +85,12 @@ describe("39단계: 그린 스티커", () => {
       expect(m, s[0]).toBeTruthy();
       expect(fs.existsSync("public/" + m![1]), m![1]).toBe(true);
     }
+    // 40단계: P언니 기본 4장(일반) + 등급 9장(특별 4 · 희귀 3 · 레어 1 · 전설 1)
     const pu = STK.filter((s) => s[3] === "pu");
-    expect(pu.length).toBe(13);
+    expect(pu.length).toBe(4);
     for (const s of pu) expect(st(s[0])).toBe(0);
+    const tiers = STK.filter((s) => s[2].includes("P언니")).map((s) => st(s[0]));
+    expect(tiers.length).toBe(13);
+    expect([1, 2, 3, 4].map((t) => tiers.filter((x) => x === t).length)).toEqual([4, 3, 1, 1]);
   });
 });
