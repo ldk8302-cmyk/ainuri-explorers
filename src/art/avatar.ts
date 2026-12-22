@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { ARM_AT, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
+import { ARM_AT, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -385,11 +385,14 @@ export function av(c: Look, o: AvOpt = {}): string {
   const head = `<circle cx="26.5" cy="47" r="4.2" fill="${sk}" ${OL}/><circle cx="73.5" cy="47" r="4.2" fill="${sk}" ${OL}/>${faceShape(c.fs, `fill="${sk}" ${OL}`)}${faceShape(c.fs, `fill="url(#${u}f)"`)}`;
   // 40단계: 정면 착용 그림이 있으면 그것으로(가운데 x, 아래 y, 너비) — 머리 그룹 안이라 머리 크기를 따라가요
   // [아래 y, 너비, 높이 비율(1=그림 그대로, 작을수록 납작)]
-  const HAT_FIT: Record<string, [number, number, number]> = { cap: [34, 56, .62], tophat: [28, 54, .8], straw: [31, 76, .85], grad: [27, 60, .75], beanie: [34, 56, .62], bunny: [28, 38, .8], cat: [31, 58, .8], dino: [35, 64, .75], fire: [35, 62, .65], helmet: [84, 80, 1], santa: [34, 62, .7], deer: [27, 56, .8], party: [17, 26, 1] };
+  const HAT_FIT: Record<string, [number, number, number]> = { cap: [34, 56, .62], tophat: [28, 54, .8], strawhat: [31, 76, .85], gradcap: [27, 60, .75], beanie: [34, 56, .62], bunnyband: [28, 38, .8], catband: [31, 58, .8], dinohat: [35, 64, .75], fire: [35, 62, .65], helmet: [84, 80, 1], santa: [34, 62, .7], deerband: [27, 56, .8], party: [17, 26, 1] };
   const hw = c.ht ? hatWear(c.ht) : "", hf = HAT_FIT[c.ht || ""];
   const hat = hw && hf ? wearImg(hw, 50, hf[0], hf[1], "", hf[2]) : c.ht ? hatSvg(c.ht, u) : "";
   const band = !!c.ht && BAND.has(c.ht);
-  const pin = c.pn && c.ht !== "helmet" ? (pressed ? I(c.pn, 68, 30, 0.42) : I(c.pn, band ? 64 : 60, band ? 22 : 7, 0.46)) : "";
+  // 40단계: 핀은 상점 그림 그대로(머리 옆에 꽂아요)
+  const pinU = c.pn ? pinUrl(c.pn) : "";
+  const pinAt = (x: number, y: number, z: number) => `<image href="${pinU}" x="${(x - z / 2).toFixed(1)}" y="${(y - z / 2).toFixed(1)}" width="${z}" height="${z}" transform="rotate(-12 ${x} ${y})"/>`;
+  const pin = c.pn && c.ht !== "helmet" ? (pinU ? (pressed ? pinAt(68, 30, 14) : pinAt(band ? 64 : 62, band ? 22 : 12, 17)) : pressed ? I(c.pn, 68, 30, 0.42) : I(c.pn, band ? 64 : 60, band ? 22 : 7, 0.46)) : "";
   // 왕관: 머리 위에 작게 얹어요(이마를 가리지 않게, 살짝 기울여서)
   const cw = crownWear();
   const crown = c.cr && !pressed && c.ht !== "helmet" ? (cw ? wearImg(cw, 50, band ? 13 : 10, 22) : `<g transform="rotate(-6 50 12)">${I("crown", 39.5, band ? 6 : 1.5, 0.53)}</g>`) : "";
