@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { dollUrl } from "./shopPics";
+import { dollUrl, outfitUrl, OUTFIT_BB } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -233,6 +233,9 @@ export function av(c: Look, o: AvOpt = {}): string {
   if (c.ht === "helmet" && ["bun", "spike", "curly"].includes(c.hs)) c = { ...c, hs: c.hs === "curly" ? "bob" : "short" };
   const ot = BODY[c.ot] ? c.ot : "tee";
   const bd = BODY[ot];
+  // 39단계: 산 옷 그림(상점 그림과 똑같이) — 아이템 기본 색이면 그린 옷을 몸에 맞춰 입혀요
+  const ou = c.oi ? outfitUrl(c.oi, c.oc) : "";
+  const FULL = new Set(["sport", "astro", "fire"]);
   const oc = c.oc, od = shade(oc, -0.22), ol = shade(oc, 0.35);
   const S = `fill="url(#${u}s)"`;
 
@@ -278,7 +281,7 @@ export function av(c: Look, o: AvOpt = {}): string {
   }
   const pantsD = "M31 101H69L68.5 112H52.5L50 106.5L47.5 112H31.5Z";
   const pantsC = ot === "sport" || ot === "astro" || ot === "fire" ? (ot === "fire" ? od : oc) : "#3d4f86";
-  const pants = PANTS.has(ot) ? `<path d="${pantsD}" fill="${pantsC}" ${OL}/><path d="${pantsD}" ${S}/>${ot === "fire" ? '<path d="M31.5 108H47M53 108H68.5" stroke="#ffe066" stroke-width="2.2"/>' : ""}` : "";
+  const pants = PANTS.has(ot) && !(ou && FULL.has(ot)) ? `<path d="${pantsD}" fill="${pantsC}" ${OL}/><path d="${pantsD}" ${S}/>${ot === "fire" ? '<path d="M31.5 108H47M53 108H68.5" stroke="#ffe066" stroke-width="2.2"/>' : ""}` : "";
 
   // ── 팔(왼팔·오른팔은 따로: 오른팔은 손 흔들기 애니메이션) ──
   const bt = o.slim ? 'transform="translate(50 0) scale(.8 1) translate(-50 0)"' : "";
@@ -297,7 +300,21 @@ export function av(c: Look, o: AvOpt = {}): string {
     if (puff && !c.cd) a += `<circle cx="${50 + 16 * side}" cy="74" r="6.2" fill="${oc}" ${OL}/><circle cx="${50 + 16 * side}" cy="74" r="6.2" ${S}/>`;
     return a + `<circle cx="${hx}" cy="101" r="4.3" fill="${sk}" ${OL}/>`;
   };
-  const arms = `<g class="armL">${arm(-1)}</g><g class="armR">${arm(1)}</g>`;
+  let arms = `<g class="armL">${arm(-1)}</g><g class="armR">${arm(1)}</g>`;
+  let paintedOt = "";
+  if (ou) {
+    const [x0, y0, x1, y1] = OUTFIT_BB[c.oi!] || [20, 20, 364, 364];
+    const [T, B] = ot === "hoodie" ? [57.5, 104] : ot === "tee" ? [63, 103.5] : ot === "dress" ? [62, 113] : ot === "gown" ? [62, 117] : ot === "fairy" ? [62, 115] : ot === "hanbok" ? [62, 116] : [62.5, 114];
+    const k = (B - T) / (y1 - y0), W = 384 * k;
+    const ix = 50 - ((x0 + x1) / 2) * k, iy = T - y0 * k;
+    const skin = (side: 1 | -1) => `<path d="M${50 + 16 * side} 75Q${50 + 21 * side} 88 ${50 + 19 * side} 100" stroke="${sk}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+    // 긴소매(후드·체육복·우주복·소방관·한복): 팔은 옷 안에, 손은 소매 끝에
+    const longS = LONG.has(ot), bb = OUTFIT_BB[c.oi!] || [];
+    const cuffDx = bb[4] !== undefined ? 50 - (ix + bb[4] * k) : 19, cuffY = bb[5] !== undefined ? iy + bb[5] * k + 2.2 : 101;
+    const hand = (side: 1 | -1) => longS ? `<circle cx="${(50 + cuffDx * side).toFixed(2)}" cy="${cuffY.toFixed(2)}" r="4" fill="${sk}" ${OL}/>` : `<circle cx="${50 + 19 * side}" cy="101" r="4.3" fill="${sk}" ${OL}/>`;
+    body = ""; arms = longS ? "" : `<g class="armL">${skin(-1)}</g><g class="armR">${skin(1)}</g>`;
+    paintedOt = `<g ${bt}><image href="${ou}" x="${ix.toFixed(2)}" y="${iy.toFixed(2)}" width="${W.toFixed(2)}" height="${W.toFixed(2)}"/><g class="armL">${hand(-1)}</g><g class="armR">${hand(1)}</g></g>`;
+  }
   if (c.cd) body += `<path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93Z" fill="${c.cd}" ${OL}/><path d="M67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" fill="${c.cd}" ${OL}/><path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93ZM67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" ${S}/><g fill="#fff" fill-opacity=".9"><circle cx="43" cy="78" r="1.4"/><circle cx="42.6" cy="85" r="1.4"/><circle cx="57" cy="78" r="1.4"/><circle cx="57.4" cy="85" r="1.4"/></g>`;
 
   // ── 가방 ──
@@ -315,7 +332,7 @@ export function av(c: Look, o: AvOpt = {}): string {
     : "";
   const cape = c.cp ? `<path d="M31 68L10 114Q50 122 90 114L69 68Z" fill="${c.cp}" ${OL}/><path d="M31 68L10 114Q50 122 90 114L69 68Z" ${S}/><path d="M14 108Q50 117 86 108" stroke="#ffd23f" stroke-width="2" fill="none" stroke-opacity=".8"/>` : "";
   const capeClasp = c.cp ? `<path d="M41 67.5L50 72L59 67.5" stroke="${shade(c.cp, -0.2)}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="72" r="3" fill="#ffd23f" ${OL}/>` : "";
-  const hood = ot === "hoodie" ? `<path d="M33 67Q31 55 50 55Q69 55 67 67Q58 62 50 62Q42 62 33 67Z" fill="${od}" ${OL}/>` : "";
+  const hood = ot === "hoodie" && !ou ? `<path d="M33 67Q31 55 50 55Q69 55 67 67Q58 62 50 62Q42 62 33 67Z" fill="${od}" ${OL}/>` : "";
 
   // ── 얼굴 ──
   let f = `<g class="eyes">${eyesSvg(c.ey)}${c.ls ? '<path d="M37.8 43.6L35.2 41.6M38.6 42.3L37.2 39.8M62.2 43.6L64.8 41.6M61.4 42.3L62.8 39.8" stroke="#2b2d42" stroke-width="1.2" stroke-linecap="round"/>' : ""}</g>`;
@@ -360,9 +377,9 @@ export function av(c: Look, o: AvOpt = {}): string {
     (o.bg ? `<circle cx="50" cy="64" r="52" fill="url(#${u}b)"/>` : "") +
     aura + wings + cape +
     (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
-    bagBack + legs +
-    `<g ${bt}>${pants}${body}${bagStrap}${doll}${arms}${c.dc ? I(c.dc, 38, 78, 0.6) : ""}${handbag}</g>` +
-    shoes(c) + hood + neck + `<g ${HEAD}>` + head + f +
+    bagBack + (ou && FULL.has(ot) && c.oi !== "o_ball" ? "" : legs) +
+    `<g ${bt}>${pants}${body}${ou ? "" : bagStrap}${ou ? "" : doll}${arms}${c.dc && !ou ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}</g>` +
+    shoes(c) + hood + neck + paintedOt + (ou ? `<g ${bt}>${bagStrap}${doll}${handbag}</g>` : "") + `<g ${HEAD}>` + head + f +
     `<g fill="${hc}">${frontHair(c, pressed)}</g>${strands}${shine}${hat}${pin}${crown}</g>${capeClasp}` +
     `</g></svg>`
   );

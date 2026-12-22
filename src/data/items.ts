@@ -11,6 +11,7 @@ export interface Look {
   ot: string; // 옷 종류 tee|sport|hoodie|dress|gown
   oc: string; // 옷 색
   dc: string; // 옷 무늬(아이콘 이름)
+  oi?: string; // 입은 옷 아이템 id(그린 옷 그림을 찾을 때)
   st: string; // 신발 종류 sneaker|shoe|boot
   sh: string; // 신발 색
   bl?: number; lp?: number; sd?: string; sp?: number | string;
@@ -204,7 +205,7 @@ export const BASE: Record<"m" | "f", Look> = {
 export function applyItem(c: Look, item: Item) {
   const v = item.v;
   switch (item.slot) {
-    case "ot": c.ot = v.t; c.oc = v.c; c.dc = v.d; break;
+    case "ot": c.ot = v.t; c.oc = v.c; c.dc = v.d; c.oi = item.id; break;
     case "sh": c.st = v.t; c.sh = v.c; break;
     default: (c as any)[item.slot] = v;
   }
