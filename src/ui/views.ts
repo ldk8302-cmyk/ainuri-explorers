@@ -496,7 +496,7 @@ export function shopView() {
   // 무대에 보여 줄 모습
   const look = pset ? lookWith(p, pset.items) : lookOf(p, pv && !wearing ? pv.id : null);
   const aura = !!pset || wornSets(p.eq).length > 0;
-  const sw = ui.cat === 1 ? `<div class="card"><h2>🎨 옷 색깔 바꾸기</h2><div class="swatches">${PAL.map((c) => `<button class="sw ${p.ocol === c ? "on" : ""}" style="--c:${c}" data-act="color" data-arg="${c}" aria-label="옷 색깔"></button>`).join("")}<button class="swr ${p.ocol ? "" : "on"}" data-act="color" data-arg="">원래 색</button></div></div>` : "";
+  const sw = ""; // 40단계: 옷이 그린 그림이 되면서 옷 색깔 바꾸기는 없앴어요
   const tile = (i: typeof ITEMS[number]) => {
     const own = p.own.includes(i.id), on = p.eq[i.slot] === i.id, t = tierOf(i);
     const lk = !own && !itemOpen(i, N(p.pg));
@@ -520,10 +520,20 @@ export function shopView() {
     const slots = ssTab ? [] : (CATS[ui.cat] ?? CATS[0])[1];
     const list = ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, p.own));
     // 39단계: 인형 칸은 💗 P언니 묶음을 먼저 보여 줘요
+    // 40단계: 지금 살 수 있는 것 먼저(값 순), 그다음 🔒 열리는 단계 순으로 묶어 보여 줘요
+    const pg = N(p.pg);
+    const byOpen = (xs: typeof list) => {
+      const srt = [...xs].sort((a, b) => itemNeed(a) - itemNeed(b) || a.price - b.price);
+      const open = srt.filter((i) => p.own.includes(i.id) || itemOpen(i, pg));
+      const lock = srt.filter((i) => !open.includes(i));
+      const groups = [...new Set(lock.map((i) => itemNeed(i)))];
+      return (open.length ? `<div class="g3">${open.map(tile).join("")}</div>` : "") +
+        groups.map((n) => `<h4 class="lockh">🔒 🗺️ ${needPlace(n)} 통과하면 열려요 <small>(지금 ${Math.min(pg, n)}/${n})</small></h4><div class="g3">${lock.filter((i) => itemNeed(i) === n).map(tile).join("")}</div>`).join("");
+    };
     const pu = list.filter((i) => isPu(i.id));
     grid = pu.length
-      ? `<h3 class="subcat pu">💗 P언니</h3><div class="g3">${pu.map(tile).join("")}</div><h3 class="subcat">🧸 인형·장난감</h3><div class="g3">${list.filter((i) => !isPu(i.id)).map(tile).join("")}</div>`
-      : `<div class="g3">${list.map(tile).join("")}</div>`;
+      ? `<h3 class="subcat pu">💗 P언니</h3>${byOpen(pu)}<h3 class="subcat">🧸 인형·장난감</h3>${byOpen(list.filter((i) => !isPu(i.id)))}`
+      : byOpen(list);
   }
   const ss = seasonOf();
   const banner = ss ? `<div class="seasonbar">${SEASON_INFO[ss].icon} <b>${SEASON_INFO[ss].name}</b> 한정! ⏰</div>` : "";

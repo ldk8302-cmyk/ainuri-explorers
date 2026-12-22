@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { capeWear, crownWear, dollUrl, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
+import { ARM_AT, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -198,9 +198,10 @@ function hatSvg(k: string, u: string) {
 }
 
 /** 40단계: 정면 신발 그림 — 다리 위, 옷 뒤에(바지·치마 밑으로 신발이 보여요) */
-function paintedShoes(c: Look) {
+function paintedShoes(c: Look, narrow = false) {
   const sw = c.sh ? shoeWear(c.st, c.sh) : "";
-  return sw ? wearImg(sw, 50, 121.5, c.st === "boot" ? 33 : 34) : "";
+  // 한 벌 옷(체육복·소방관)은 바지 통이 좁아 신발도 좁게
+  return sw ? wearImg(sw, 50, 121.5, narrow ? 26 : c.st === "boot" ? 29 : 30, "", c.st === "boot" ? 0.8 : 0.7) : "";
 }
 function shoes(c: Look) {
   const col = c.sh;
@@ -287,6 +288,8 @@ export function av(c: Look, o: AvOpt = {}): string {
   }
   const pantsD = "M31 101H69L68.5 112H52.5L50 106.5L47.5 112H31.5Z";
   const pantsC = ot === "sport" || ot === "astro" || ot === "fire" ? (ot === "fire" ? od : oc) : "#3d4f86";
+  let pantsOut = "";
+  const suit = !!ou && FULL.has(ot) && c.oi !== "o_ball"; // 우주복은 장화까지 그려져 있어 신발을 안 그려요
   const pants = PANTS.has(ot) && !(ou && FULL.has(ot)) ? `<path d="${pantsD}" fill="${pantsC}" ${OL}/><path d="${pantsD}" ${S}/>${ot === "fire" ? '<path d="M31.5 108H47M53 108H68.5" stroke="#ffe066" stroke-width="2.2"/>' : ""}` : "";
 
   // ── 팔(왼팔·오른팔은 따로: 오른팔은 손 흔들기 애니메이션) ──
@@ -313,13 +316,28 @@ export function av(c: Look, o: AvOpt = {}): string {
     const [T, B] = ot === "hoodie" ? [57.5, 104] : ot === "tee" ? [63, 103.5] : ot === "dress" ? [62, 113] : ot === "gown" ? [62, 117] : ot === "fairy" ? [62, 115] : ot === "hanbok" ? [62, 116] : [62.5, 114];
     const k = (B - T) / (y1 - y0), W = 384 * k;
     const ix = 50 - ((x0 + x1) / 2) * k, iy = T - y0 * k;
-    const skin = (side: 1 | -1) => `<path d="M${50 + 16 * side} 75Q${50 + 21 * side} 88 ${50 + 19 * side} 100" stroke="${sk}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
-    // 긴소매(후드·체육복·우주복·소방관·한복): 팔은 옷 안에, 손은 소매 끝에
-    const longS = LONG.has(ot), bb = OUTFIT_BB[c.oi!] || [];
-    const cuffDx = bb[4] !== undefined ? 50 - (ix + bb[4] * k) : 19, cuffY = bb[5] !== undefined ? iy + bb[5] * k + 2.2 : 101;
-    const hand = (side: 1 | -1) => longS ? `<circle cx="${(50 + cuffDx * side).toFixed(2)}" cy="${cuffY.toFixed(2)}" r="4" fill="${sk}" ${OL}/>` : `<circle cx="${50 + 19 * side}" cy="101" r="4.3" fill="${sk}" ${OL}/>`;
-    body = ""; arms = longS ? "" : `<g class="armL">${skin(-1)}</g><g class="armR">${skin(1)}</g>`;
-    paintedOt = `<g ${bt}><image href="${ou}" x="${ix.toFixed(2)}" y="${iy.toFixed(2)}" width="${W.toFixed(2)}" height="${W.toFixed(2)}"/><g class="armL">${hand(-1)}</g><g class="armR">${hand(1)}</g></g>`;
+    // 40단계: 소매 끝(ARM_AT)에 팔·손을 맞춰요 — 긴소매는 손만, 반소매는 팔이 소매 밑에서 나오고, 치마 옷은 팔을 옷 위에
+    const at = ARM_AT[c.oi!], longS = LONG.has(ot), skirt = ot === "dress" || ot === "gown" || ot === "fairy";
+    const ax = at ? ix + at[0] * k : 31, ay = at ? iy + at[1] * k : 78;
+    const X = (x: number, side: 1 | -1) => (side < 0 ? x : 100 - x).toFixed(2);
+    const hx = longS ? ax - 0.6 : skirt ? ax - 3.2 : ax - 1.2, hy = longS ? ay + 2.6 : skirt ? Math.min(ay + 19, 98) : Math.max(ay + 17, 96);
+    const hand = (side: 1 | -1) => `<circle cx="${X(hx, side)}" cy="${hy.toFixed(2)}" r="${longS ? 4 : 4.2}" fill="${sk}" ${OL}/>`;
+    const limb = (side: 1 | -1, top: boolean) => {
+      const sx = top ? ax : ax + 2.5, sy = top ? ay + 0.5 : ay - 3, mx = (sx + hx) / 2 - 1.2;
+      const d = `M${X(sx, side)} ${sy.toFixed(2)}Q${X(mx, side)} ${((sy + hy) / 2).toFixed(2)} ${X(hx, side)} ${hy.toFixed(2)}`;
+      return (top ? `<path d="${d}" stroke="#6b4a3a" stroke-opacity=".55" stroke-width="8.2" stroke-linecap="round" fill="none"/>` : "") + `<path d="${d}" stroke="${sk}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+    };
+    body = "";
+    arms = longS || skirt ? "" : `<g class="armL">${limb(-1, false)}${hand(-1)}</g><g class="armR">${limb(1, false)}${hand(1)}</g>`;
+    const front = longS ? `<g class="armL">${hand(-1)}</g><g class="armR">${hand(1)}</g>` : skirt ? `<g class="armL">${limb(-1, true)}${hand(-1)}</g><g class="armR">${limb(1, true)}${hand(1)}</g>` : "";
+    paintedOt = `<g ${bt}><image href="${ou}" x="${ix.toFixed(2)}" y="${iy.toFixed(2)}" width="${W.toFixed(2)}" height="${W.toFixed(2)}"/>${front}</g>`;
+    // 윗옷이면 반바지를 윗옷 밑단 폭에 맞춰요(옆으로 삐져나오지 않게)
+    const hm = HEM_AT[c.oi!];
+    if (hm && pants) {
+      const hw = Math.min(19, ((hm[1] - hm[0]) / 2) * k - 1.2);
+      const pd = `M${50 - hw} 101H${50 + hw}L${50 + hw - 0.6} 112H52.5L50 106.5L47.5 112H${50 - hw + 0.6}Z`;
+      pantsOut = `<path d="${pd}" fill="${pantsC}" ${OL}/><path d="${pd}" ${S}/>`;
+    }
   }
   if (c.cd) body += `<path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93Z" fill="${c.cd}" ${OL}/><path d="M67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" fill="${c.cd}" ${OL}/><path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93ZM67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" ${S}/><g fill="#fff" fill-opacity=".9"><circle cx="43" cy="78" r="1.4"/><circle cx="42.6" cy="85" r="1.4"/><circle cx="57" cy="78" r="1.4"/><circle cx="57.4" cy="85" r="1.4"/></g>`;
 
@@ -389,9 +407,9 @@ export function av(c: Look, o: AvOpt = {}): string {
     (o.bg ? `<circle cx="50" cy="64" r="52" fill="url(#${u}b)"/>` : "") +
     aura + wings + cape +
     (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
-    bagBack + (ou && FULL.has(ot) && c.oi !== "o_ball" ? "" : legs) + paintedShoes(c) +
-    `<g ${bt}>${pants}${body}${ou ? "" : bagStrap}${ou ? "" : doll}${arms}${c.dc && !ou ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}</g>` +
-    shoes(c) + hood + neck + paintedOt + (ou ? `<g ${bt}>${bagStrap}${doll}${handbag}</g>` : "") + `<g ${HEAD}>` + head + f +
+    bagBack + (suit ? "" : legs) + (suit ? (c.oi === "o_astro" ? "" : paintedShoes(c, true)) : paintedShoes(c)) +
+    `<g ${bt}>${pantsOut || pants}${body}${ou ? "" : bagStrap}${ou ? "" : doll}${arms}${c.dc && !ou ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}</g>` +
+    (suit && c.oi === "o_astro" ? "" : shoes(c)) + hood + neck + paintedOt + (ou ? `<g ${bt}>${bagStrap}${doll}${handbag}</g>` : "") + `<g ${HEAD}>` + head + f +
     `<g fill="${hc}">${frontHair(c, pressed)}</g>${strands}${shine}${hat}${pin}${crown}</g>${capeClasp}` +
     `</g></svg>`
   );

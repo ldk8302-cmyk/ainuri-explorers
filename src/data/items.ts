@@ -65,7 +65,7 @@ export const ITEMS: Item[] = [
   it("o_hood", "ot", "후드티", 120, { t: "hoodie", c: "#52b788", d: "" }),
   it("o_rain", "ot", "무지개 후드", 150, { t: "hoodie", c: "#ffffff", d: "rainbow" }),
   it("o_bear", "ot", "곰돌이 후드", 150, { t: "hoodie", c: "#c8864b", d: "bear" }),
-  it("o_dress", "ot", "분홍 원피스", 150, { t: "dress", c: "#ff8fb8", d: "" }),
+  it("o_dress", "ot", "분홍 원피스", 100, { t: "dress", c: "#ff8fb8", d: "" }),
   it("o_heart", "ot", "하트 원피스", 170, { t: "dress", c: "#ff6fa5", d: "heart" }),
   it("o_flower", "ot", "꽃 원피스", 170, { t: "dress", c: "#ffd23f", d: "flower" }),
   it("o_gown", "ot", "핑크 공주 드레스", 300, { t: "gown", c: "#ff8fc8", d: "crown" }),
@@ -94,7 +94,7 @@ export const ITEMS: Item[] = [
   it("t_straw", "ht", "밀짚모자", 100, "strawhat"), it("t_grad", "ht", "졸업 모자", 120, "gradcap"),
   it("t_beanie", "ht", "털모자", 90, "beanie"), it("t_bunny", "ht", "토끼 머리띠", 80, "bunnyband"),
   it("t_cat", "ht", "고양이 머리띠", 80, "catband"), it("t_dino", "ht", "공룡 모자", 150, "dinohat"),
-  it("t_fire", "ht", "소방관 헬멧", 150, "fire"), it("t_helmet", "ht", "우주 헬멧", 220, "helmet"),
+  it("t_fire", "ht", "소방관 헬멧", 200, "fire"), it("t_helmet", "ht", "우주 헬멧", 220, "helmet"),
   // 머리핀 7
   it("p_ribbon", "pn", "리본 핀", 60, "bow"), it("p_flower", "pn", "꽃 핀", 60, "flower"),
   it("p_star", "pn", "별 핀", 60, "star"), it("p_heart", "pn", "하트 핀", 60, "heart"),
@@ -112,7 +112,7 @@ export const ITEMS: Item[] = [
   it("s_blue", "sh", "파랑 운동화", 70, { t: "sneaker", c: "#3a86ff" }),
   it("s_pink", "sh", "분홍 구두", 80, { t: "shoe", c: "#ff8fb8" }),
   it("s_boot", "sh", "노랑 장화", 80, { t: "boot", c: "#ffd23f" }),
-  it("s_astro", "sh", "우주 부츠", 120, { t: "boot", c: "#e8eef8" }),
+  it("s_astro", "sh", "우주 부츠", 220, { t: "boot", c: "#e8eef8" }),
   // 망토 3
   it("k_red", "cp", "빨강 망토", 150, "#e63946"), it("k_blue", "cp", "파랑 망토", 150, "#3a86ff"),
   it("k_purple", "cp", "보라 망토", 150, "#9b6bff"),

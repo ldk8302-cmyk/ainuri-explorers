@@ -30,6 +30,18 @@ export const outfitUrl = (id: string | undefined, oc: string) => {
 /** 옷 그림에서 옷이 있는 곳(384px 기준 x0,y0,x1,y1) + 왼쪽 소매 끝(x,y) — 몸에 맞출 때 써요 */
 export const OUTFIT_BB: Record<string, number[]> = {"o_astro": [46, 20, 338, 364, 70, 191], "o_ball": [66, 20, 317, 364, 99, 130], "o_bear": [20, 24, 364, 359, 63, 230], "o_car": [20, 38, 364, 346, 66, 181], "o_dino": [20, 34, 364, 350, 67, 180], "o_dress": [20, 21, 364, 363, 67, 232], "o_fairy": [20, 36, 364, 348, 60, 228], "o_fire": [84, 20, 300, 364, 108, 171], "o_flower": [20, 32, 364, 352, 66, 229], "o_gown": [20, 37, 364, 347, 57, 228], "o_hanbok": [38, 20, 346, 364, 83, 232], "o_heart": [20, 32, 364, 351, 65, 228], "o_hood": [22, 20, 361, 364, 57, 232], "o_ice": [20, 46, 364, 338, 57, 226], "o_rain": [20, 33, 364, 351, 55, 229], "o_robot": [20, 37, 364, 347, 65, 180], "o_santa": [20, 34, 364, 350, 55, 228], "o_sport": [79, 20, 304, 364, 93, 164], "o_star": [20, 56, 364, 328, 56, 223], "o_tee": [20, 42, 364, 342, 67, 190]};
 
+/** 👕 40단계: 옷 그림의 왼쪽 소매 끝(384px 기준 x,y) — 팔·손을 여기에 맞춰요(그림을 하나하나 보고 정했어요) */
+export const ARM_AT: Record<string, [number, number]> = {
+  o_tee: [39, 161], o_car: [39, 153], o_dino: [39, 151], o_robot: [39, 151], o_ball: [86, 104],
+  o_dress: [122, 100], o_fairy: [100, 72], o_flower: [80, 90], o_gown: [100, 76], o_heart: [70, 108], o_ice: [118, 100], o_star: [110, 100],
+  o_astro: [55, 180], o_fire: [96, 168], o_sport: [88, 160], o_hanbok: [48, 176],
+  o_bear: [26, 314], o_hood: [28, 328], o_rain: [26, 318], o_santa: [26, 314],
+};
+/** 윗옷 밑단 너비(384px 기준 x0,x1) — 아래 반바지를 윗옷 폭에 맞춰요 */
+export const HEM_AT: Record<string, [number, number]> = {
+  o_tee: [84, 297], o_car: [80, 300], o_dino: [82, 300], o_robot: [81, 299],
+  o_bear: [104, 279], o_hood: [98, 285], o_rain: [97, 284], o_santa: [98, 284],
+};
 /** 🎩 40단계: 캐릭터에 입히는 그림(정면) — art/wear/<id>.webp, 값은 가로÷세로 */
 export const WEAR_ASP: Record<string, number> = {"a_crown": 1.28, "k_blue": 1.335, "k_purple": 1.239, "k_red": 1.482, "s_astro": 1.071, "s_blue": 1.191, "s_boot": 1.057, "s_pink": 1.234, "s_red": 1.187, "s_white": 1.288, "t_beanie": 0.85, "t_bunny": 0.644, "t_cap": 1.066, "t_cat": 1.231, "t_deer": 1.004, "t_dino": 1.4, "t_fire": 1.075, "t_grad": 1.261, "t_helmet": 0.995, "t_magic": 1.339, "t_party": 0.832, "t_santa": 1.244, "t_straw": 1.604};
 const wearOf = (slot: string, ok: (v: any) => boolean) => { const it = ITEMS.find((i) => i.slot === slot && ok(i.v)); return it && WEAR_ASP[it.id] ? it.id : ""; };

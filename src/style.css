@@ -2106,3 +2106,5 @@ svg.av { overflow: visible; } /* 40단계: 모자 그림이 머리 위로 조금
 .pzsize.on { background: #ff6fa5; color: #fff; border-color: #ff6fa5; }
 .pzthumb { border-radius: 12px; box-shadow: var(--shadow); object-fit: cover; }
 svg.scn { border-radius: 16px; }
+.lockh { margin: 14px 4px 6px; font-size: 15px; color: #8a7aa8; font-weight: 700; }
+.lockh small { font-weight: 500; color: #a99cc0; }

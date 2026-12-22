@@ -103,7 +103,8 @@ export function lookWith(p: Player, extra: string[]): Look {
   for (const s in eq) applyItem(c, IT[eq[s]]);
   // 내가 고른 옷 색은 내 옷에만(미리 보는 옷은 원래 색)
   const pvOt = extra.some((id) => IT[id]?.slot === "ot");
-  if (p.ocol && !pvOt) c.oc = p.ocol;
+  // 40단계: 옷 색깔 바꾸기는 없앴어요(예전에 고른 색은 쓰지 않아요)
+  void pvOt;
   return c;
 }
 
