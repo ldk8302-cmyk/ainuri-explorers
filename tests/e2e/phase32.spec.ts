@@ -16,15 +16,15 @@ test.describe("32단계: 누리 돌보기", () => {
     const card = p.locator(".nuricard");
     await card.scrollIntoViewIfNeeded();
     await expect(card.locator(".npoo")).toHaveCount(1); // 밥 먹고 3분 지나서 똥 1개
-    await expect(card.locator(".cwish")).toContainText("똥");
+    await expect(card.locator(".nuric")).toHaveAttribute("aria-label", /똥/);
     await p.screenshot({ path: "shots/phase32/care-before.png", fullPage: false, clip: (await card.boundingBox())! });
     await card.locator('.cbtn[data-arg="rice"]').click();
-    await expect(card.locator(".clove")).toContainText("80P");
+    await expect.poll((() => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].pt; }))).toBe(80);
     await expect(p.locator(".hbub")).toContainText("티켓"); // 하트 9 → 10: 🎟️
     await card.locator(".npoo").first().click();
     await expect(card.locator(".npoo")).toHaveCount(0);
     await card.locator('.cbtn[data-arg="ball"]').click();
-    await expect(card.locator(".clove")).toContainText("65P");
+    await expect.poll((() => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].pt; }))).toBe(65);
     await setMe(p, (pl) => { pl.pt = 5; });
     await card.locator('.cbtn[data-arg="cake"]').click();
     await expect(p.locator(".hbub")).toContainText("모자라요");
@@ -35,7 +35,7 @@ test.describe("32단계: 누리 돌보기", () => {
     await p.addInitScript(() => localStorage.setItem("kk-vo", "0"));
     await p.goto(LOCAL); await enter(p, "알돌보기");
     const card = p.locator(".nuricard");
-    await expect(card.locator(".cbtn")).toContainText(["햇볕", "담요", "모닥불", "노래"]);
+    for (const [i, nm] of ["햇볕", "담요", "모닥불", "노래"].entries()) await expect(card.locator(".cbtn").nth(i)).toHaveAttribute("aria-label", new RegExp(nm));
     await card.scrollIntoViewIfNeeded();
     await p.screenshot({ path: "shots/phase32/care-egg.png", clip: (await card.boundingBox())! });
   });

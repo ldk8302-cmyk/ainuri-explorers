@@ -2034,3 +2034,25 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .reader .stextw { display: flex; flex-direction: column; justify-content: center; }
 .reader .stext { font-size: 26px; }
 .reader .stext.en { font-size: 20px; }
+
+/* 34단계: 누리 키우기 작게 · 단순하게 */
+.nuricard.mini { padding: 10px 12px; }
+.nuricard.mini .nrow { gap: 10px; align-items: center; }
+.nuricard.mini .nuric { padding: 4px; border-radius: 16px; box-shadow: 0 3px 0 #9fdccc; min-height: 0; min-width: 0; }
+.nuricard.mini .ngrow { gap: 2px; }
+.nuricard.mini .ntop { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.nuricard.mini .ntop b { font-size: 15px; color: #1d6b5a; white-space: nowrap; }
+.nuricard.mini .nnum { font-size: 12px; text-align: right; white-space: nowrap; }
+.nuricard.mini .clove { display: inline; padding: 0; font-size: 12px; color: #c0446b; }
+.nuricard.mini .nbar2 { height: 10px; margin: 10px 14px 10px 4px; }
+.nuricard.mini .ntreat { width: 26px; height: 26px; font-size: 13px; }
+.nuricard.mini .cms { gap: 6px; }
+.nuricard.mini .cm span { font-size: 14px; }
+.nuricard.mini .cm b { height: 8px; }
+.nuricard.mini .cbtns { margin-top: 8px; gap: 6px; }
+.nuricard.mini .cbtn { min-height: 44px; flex-direction: row; gap: 4px; border-radius: 12px; padding: 2px 4px; }
+.nuricard.mini .cbtn span { font-size: 20px; }
+.nuricard.mini .cbtn em { font-size: 12px; }
+.nuricard.mini .npoo { width: 28px; height: 28px; font-size: 16px; line-height: 28px; }
+.nuricard.mini .npoo.p0 { right: -14px; } .nuricard.mini .npoo.p1 { left: -12px; } .nuricard.mini .npoo.p2 { right: -14px; bottom: 24px; }
+.nuricard.mini .cfly { font-size: 22px; }

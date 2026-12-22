@@ -290,33 +290,21 @@ function nuriCard(p: Player) {
   const cs = loadCare(p.id), md = mood(cs);
   const poos = Array.from({ length: cs.poo }, (_, i) => `<button class="npoo p${i}" data-act="careClean" aria-label="똥 치우기">💩</button>`).join("");
   const treats = nx ? NURI_TREATS.map((t, i) => `<button class="ntreat ${i < got ? "got" : i === rd ? "ready" : ""}" style="left:${t.at * 100}%" data-act="nuriTreat" data-arg="${i}" aria-label="간식 상자: ${t.name}"><span>${i < got ? "✅" : i === rd ? "🎁" : "📦"}</span></button>`).join("") : "";
-  const path = NURI_STEPS.map((x, i) => `<span class="nstep ${i < sg ? "past" : i === sg ? "now" : "next"}" title="${i <= sg ? x.name : "?"}">${i <= sg + 1 ? nuriArt(i, 30) : "<i>?</i>"}</span>`).join('<b class="narr">›</b>');
-  return `<div class="card nuricard">
-    <h2>🥚 누리 키우기 <small>${S.name}</small></h2>
-    <p class="nhow">문제를 맞히면 ⭐ 경험치로 누리가 자라고, 💰 포인트로 밥을 줘요!</p>
+  const egg = sg <= 1, pt = N(p.pt);
+  const bar = (ic: string, nm: string, v: number, k: string) => `<div class="cm ${k} ${v < 30 ? "low" : ""}" aria-label="${nm} ${v}"><span>${ic}</span><b><i style="width:${v}%"></i></b></div>`;
+  const btn = (act: string, k: string, ic: string, nm: string, price: number) =>
+    `<button class="cbtn ${pt < price ? "poor" : ""}" data-act="${act}" data-arg="${k}" aria-label="${nm} ${price}포인트" title="${nm}"><span>${ic}</span><em>${price}P</em></button>`;
+  // 34단계: 작고 단순하게(누리 · 자라는 막대 · 세 칸 · 돌보기 버튼 한 줄)
+  return `<div class="card nuricard mini">
     <div class="nrow">
-      <div class="nav"><button class="nuric" data-act="nuriTalk" aria-label="누리와 이야기하기"><span class="nuriav s${sg}">${nuriArt(sg, 88, md)}</span><small class="ntap">👆 톡!</small></button>${poos}</div>
+      <div class="nav"><button class="nuric" data-act="nuriTalk" aria-label="누리와 이야기하기 (${wish(cs, egg)})"><span class="nuriav s${sg}">${nuriArt(sg, 56, md)}</span></button>${poos}</div>
       <div class="ngrow">
-        <b class="nnext">${nx ? `다음: ${NURI_STEPS[sg + 1].name}` : "👑 다 자랐어요!"}</b>
+        <div class="ntop"><b>${egg ? "🥚" : "🐲"} ${S.name}</b><small class="nnum">${nx ? `⭐ ${nx[0]}/${nx[1]}` : "👑 다 자랐어요"} · <span class="clove" aria-label="사랑 하트">❤️ ${cs.love}/${LOVE_GOAL}</span></small></div>
         <span class="nbar2"><i style="width:${pct}%"></i>${treats}</span>
-        <small class="nnum">${nx ? `⭐ ${nx[0]} / ${nx[1]}` : "최고의 탐험대!"}</small>
+        <div class="cms">${bar(egg ? "🌡️" : "🍚", egg ? "따뜻함" : "배부름", cs.f, "f")}${bar("🛁", "깨끗함", cleanVal(cs), "c")}${bar("🎈", "신나요", cs.j, "j")}</div>
       </div>
     </div>
-    ${careHtml(p, sg <= 1, cs)}
-    <div class="npath" aria-label="누리가 자라는 길">${path}</div>
-  </div>`;
-}
-/** 🍚 누리 돌보기: 세 칸(배부름·깨끗함·신나요) + 밥·놀이 버튼(포인트) */
-function careHtml(p: Player, egg: boolean, cs: ReturnType<typeof loadCare>) {
-  const bar = (ic: string, nm: string, v: number, k: string) => `<div class="cm ${k} ${v < 30 ? "low" : ""}" aria-label="${nm} ${v}"><span>${ic}</span><b><i style="width:${v}%"></i></b></div>`;
-  const pt = N(p.pt);
-  const btn = (act: string, k: string, ic: string, nm: string, price: number) =>
-    `<button class="cbtn ${pt < price ? "poor" : ""}" data-act="${act}" data-arg="${k}" aria-label="${nm} ${price}포인트"><span>${ic}</span><small>${nm}</small><em>${price}P</em></button>`;
-  return `<div class="ncare">
-    <div class="cwish" id="cwish">💬 ${wish(cs, egg)}</div>
-    <div class="cms">${bar(egg ? "🌡️" : "🍚", egg ? "따뜻함" : "배부름", cs.f, "f")}${bar("🛁", "깨끗함", cleanVal(cs), "c")}${bar("🎈", "신나요", cs.j, "j")}</div>
     <div class="cbtns">${FOODS.map((f) => btn("careFeed", f.k, egg ? f.egg : f.icon, egg ? f.eggName : f.name, f.price)).join("")}${PLAYS.map((g) => btn("carePlay", g.k, egg ? g.egg : g.icon, egg ? g.eggName : g.name, g.price)).join("")}</div>
-    <div class="clove"><span>💰 ${pt}P</span><span aria-label="사랑 하트">❤️ ${cs.love} / ${LOVE_GOAL} <small>모으면 🎟️</small></span></div>
   </div>`;
 }
 export const STORY_N = 24;
