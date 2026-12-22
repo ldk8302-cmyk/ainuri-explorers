@@ -1,3 +1,4 @@
+import { vlog } from "./vlog";
 /**
  * 배경음악·효과음 (WebAudio로 직접 합성 → 음원 파일·저작권 걱정 없음)
  * - 브라우저 자동재생 정책 때문에 아이가 화면을 처음 터치한 뒤부터 소리가 나요.
@@ -139,6 +140,7 @@ function ensure(): AudioContext | null {
     const AC = (window as any).AudioContext || (window as any).webkitAudioContext;
     if (!AC) return null;
     ctx = new AC() as AudioContext;
+    try { const c0 = ctx; c0.addEventListener("statechange", () => vlog("소리 상태 " + c0.state)); } catch { /* */ }
     master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
     bgmG = ctx.createGain(); bgmG.gain.value = BGM_LEVEL; bgmG.connect(master);
     sfxG = ctx.createGain(); sfxG.gain.value = 0.8; sfxG.connect(master);
@@ -221,6 +223,7 @@ export function initSound() {
     window.addEventListener("keydown", unlock, opt);
     document.addEventListener("visibilitychange", () => {
       if (!ctx) return;
+      vlog(document.hidden ? "앱 내려감(소리 쉼)" : "앱 돌아옴(소리 다시)");
       try { if (document.hidden) ctx.suspend(); else ctx.resume(); } catch { /* */ }
     });
   } catch { /* */ }

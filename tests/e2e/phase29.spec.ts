@@ -67,3 +67,54 @@ test.describe("29단계: 안드로이드에서는 녹음을 웹 오디오로 읽
     await expect.poll(() => p.evaluate(() => (window as any).__wa), { timeout: 8000 }).toBe(2);
   });
 });
+
+test.describe("29-3단계: 읽다가 멈추면 스스로 이어 읽고, 안 되면 ‘이어 듣기’ 버튼", () => {
+  test("소리 시계가 멈춰도(기기가 소리를 멈춤) 멈춘 자리부터 이어 끝까지 읽어요", async ({ page: p }) => {
+    await rec(p);
+    await p.addInitScript(() => {
+      const w = window as any;
+      const st = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...a: any[]) { w.__ctx = this.context; return (st as any).apply(this, a); };
+    });
+    await p.goto(LOCAL); await enter(p, "시계멈춤");
+    await p.locator("[data-act=stories]").click();
+    await p.locator('[data-s="o:picnic"]').click();
+    await expect.poll(() => p.locator("#stext .rw.rd").count(), { timeout: 10000 }).toBeGreaterThan(1);
+    // 기기가 소리를 멈추고 다시 켜 주지 않아요
+    await p.evaluate(() => { const c = (window as any).__ctx as AudioContext; c.resume = () => Promise.resolve(); return c.suspend(); });
+    await expect.poll(() => voiceEls(p), { timeout: 8000 }).toBeGreaterThan(0); // 오디오 요소로 이어 읽어요
+    await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 30000 }).toBe(true);
+    await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 40000 }).toBe(true);
+  });
+
+  test("계속 멈추면 ‘이어 듣기’ 버튼이 반짝이고, 누르면 멈춘 자리부터 이어 읽어요", async ({ page: p }) => {
+    await rec(p, "0");
+    await p.goto(LOCAL); await enter(p, "이어듣기");
+    await p.locator("[data-act=stories]").click();
+    await p.locator('[data-s="o:picnic"]').click();
+    await expect.poll(() => p.evaluate(() => { const a = (window as any).__au as HTMLAudioElement; return !!a && /voice\/ko\//.test(a.src) && a.currentTime > 1; }), { timeout: 10000 }).toBe(true);
+    // 기기가 소리를 멈추고 다시 틀어도 소리가 안 나요
+    await p.evaluate(() => { const w = window as any; w.__block = true; const pl = HTMLMediaElement.prototype.play; w.__pl = pl; HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { if (w.__block) { w.__played.push(this.src); return Promise.resolve(); } return pl.call(this); }; w.__au.pause(); });
+    await expect(p.locator(".reader .sread.nudge")).toBeVisible({ timeout: 20000 });
+    await expect(p.locator(".reader .sread")).toContainText("이어 듣기");
+    const before = await p.locator("#stext .rw.rd").count();
+    expect(before).toBeGreaterThan(0);
+    await p.evaluate(() => { (window as any).__block = false; });
+    await p.locator(".reader .sread").click();
+    await expect(p.locator(".reader .sread.nudge")).toHaveCount(0);
+    await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 30000 }).toBe(true);
+    await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 40000 }).toBe(true);
+  });
+
+  test("그림책 제목을 5번 누르면 읽기 기록이 보여요", async ({ page: p }) => {
+    await rec(p);
+    await p.goto(LOCAL); await enter(p, "기록");
+    await p.locator("[data-act=stories]").click();
+    await p.locator('[data-s="o:picnic"]').click();
+    await expect.poll(() => p.evaluate(() => (window as any).__wa), { timeout: 8000 }).toBeGreaterThan(0);
+    for (let i = 0; i < 5; i++) await p.locator('.reader h2[data-s="dbg"]').click();
+    await expect(p.locator(".vlogbox pre")).toContainText("웹오디오 시작");
+    await p.locator(".vlogbox .sx").click();
+    await expect(p.locator(".vlogbox")).toHaveCount(0);
+  });
+});

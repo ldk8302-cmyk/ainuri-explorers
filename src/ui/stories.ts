@@ -6,7 +6,7 @@ import { STORIES, type Story } from "../data/stories";
 import { bookArt } from "../art/storybook";
 import { toyArt, TOYS } from "../art/toy";
 import { taleArt, picArt, picName } from "../art/tales";
-import { say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy } from "../core/speech";
+import { say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
 import { sfx } from "../core/sound";
 import { emojify } from "./emoji";
 import { LS } from "../store";
@@ -68,7 +68,7 @@ function showPage() {
   const last = page === B.pages.length - 1, L = langOf();
   const chip = (v: Lang, t: string) => `<button class="slc ${L === v ? "on" : ""}" data-s="lang:${v}" aria-pressed="${L === v}">${t}</button>`;
   mount(`<div class="sbox reader">
-    <div class="shead"><h2>${B.title}<small class="sen">${B.en}</small></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
+    <div class="shead"><h2 data-s="dbg">${B.title}<small class="sen">${B.en}</small></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
     <div class="sart${B.cat ? " tale" : ""}">${B.cat ? taleArt(B.k, sc ?? 0, 300, "book big") : bookArt(B.k, 300, "book big")}<span class="spop">${pic(k, 96)}</span></div>
     <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한국어+English")}${chip("ko", "한국어")}${chip("en", "English")}</div>
     ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
@@ -86,7 +86,18 @@ function showPage() {
   if (nx) { if (L !== "en") warmVoice(nx[0], "ko"); if (L !== "ko") warmVoice(nx[2], "en"); }
 }
 
-function stopHl() { if (hlT) clearTimeout(hlT as unknown as number); hlT = undefined; if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+function stopHl() { if (hlT) clearTimeout(hlT as unknown as number); hlT = undefined; if (rafId) cancelAnimationFrame(rafId); rafId = 0; clearInterval(supT); supT = undefined; nudge(null); }
+/* 읽기 지킴이: 녹음이 3초 넘게 제자리면(기기가 소리를 멈춤) 멈춘 낱말부터 다시 읽어요(언어 버튼을 누른 것처럼).
+ * 두 번 해도 안 되면 “이어 듣기” 버튼을 반짝여서, 누르면 멈춘 자리부터 이어 읽어요. */
+let supT: ReturnType<typeof setInterval> | undefined;
+let resumeFn: (() => void) | null = null;
+function nudge(f: (() => void) | null) {
+  resumeFn = f;
+  const b = document.querySelector<HTMLElement>(".reader .sread");
+  if (!b) return;
+  b.classList.toggle("nudge", !!f);
+  b.innerHTML = f ? "▶ 이어 듣기" : "🔊 다시 듣기";
+}
 let readSeq = 0, rafId = 0;
 
 /* ── 읽는 소리와 낱말 맞추기 ──
@@ -143,8 +154,35 @@ function read(which: Lang) {
     // 1) 녹음 + 낱말 시간표
     const tm = hasVoice(text, lang) ? TM?.[voiceHash(text)] : undefined;
     if (tm && tm.length === ws.length) {
-      say(text, vl, allDone, { start: (a) => {
+      let au: HTMLAudioElement | null = null, lastP = -1, stuck = 0, tries = 0, fin = false, had = false, waitAt = 0;
+      const t0 = performance.now(), want = (tm[tm.length - 1] + 2500) / f;
+      const done = () => { if (fin) return; fin = true; clearInterval(supT); supT = undefined; nudge(null); allDone(); };
+      const go = (from?: number) => { au = null; say(text, vl, done, { start, from }); };
+      const again = (why: string) => { waitAt = performance.now(); const at = Math.max(0, lastP - 0.4); vlog(`읽기 지킴이: ${why} → ${at.toFixed(1)}초부터`); hush(); nudge(null); go(at); };
+      clearInterval(supT);
+      supT = setInterval(() => {
+        if (!alive() || fin) { clearInterval(supT); return; }
+        if (document.hidden || resumeFn) { stuck = 0; return; }
+        const stall = () => {
+          stuck = 0;
+          if (tries++ < 2) again("멈춤");
+          else { vlog("읽기 지킴이: 눌러서 이어 듣기"); hush(); nudge(() => { tries = 0; again("이어 듣기 버튼"); }); }
+        };
+        if (!au) {
+          if (had) { if (performance.now() - waitAt > 4500) stall(); } // 다시 틀었는데 소리가 안 나요
+          else if (performance.now() - t0 > want + 9000) { vlog("읽기 지킴이: 소리가 안 나요 → 다음으로"); done(); }
+          return;
+        }
+        had = true;
+        if (au.ended) return;
+        const p = au.currentTime || 0;
+        if (p > lastP + 0.02) { lastP = p; stuck = 0; return; }
+        if (++stuck < 3) return;
+        stall();
+      }, 1000);
+      const start = (a: HTMLAudioElement | null) => {
         if (!alive()) return;
+        au = a;
         if (!a) { estimate(0, ws.length, performance.now()); return; } // 녹음이 안 돼서 기기 목소리로 바뀌었어요
         // 잠깐 멈췄다 다시 이어 읽어도(안드로이드) 낱말 반짝임이 따라가요
         const loop = () => {
@@ -154,10 +192,11 @@ function read(which: Lang) {
             let i = 0; while (i + 1 < tm.length && tm[i + 1] <= t) i++;
             hi(i);
           }
-          if (!a.ended) rafId = requestAnimationFrame(loop);
+          if (!a.ended && au === a) rafId = requestAnimationFrame(loop);
         };
         loop();
-      } });
+      };
+      go();
       return;
     }
     // 2) 기기 목소리: 한 쪽을 한 번에
@@ -288,10 +327,28 @@ function onClick(e: Event) {
   if (a.startsWith("o:")) { B = STORIES.find((s) => s.k === a.slice(2)) || null; page = 0; qi = 0; okN = 0; return showPage(); }
   if (a === "prev") { if (page > 0) { page--; showPage(); } return; }
   if (a === "next") { if (!B) return; if (page < B.pages.length - 1) { page++; showPage(); } else { qi = 0; okN = 0; showQ(); } return; }
+  if (a === "dbg") return dbg();
+  if (a.startsWith("read:") && resumeFn) { const f = resumeFn; resumeFn = null; return f(); }
   if (a.startsWith("read:")) { const v = a.slice(5); return read(v === "en" ? "en" : v === "ko" ? "ko" : "both"); }
   if (a.startsWith("lang:")) { const v = a.slice(5); LS.set("kk-slang", v === "ko" || v === "en" ? v : "both"); hush(); return showPage(); }
   if (a === "qread") { if (B) say(B.quiz[qi].q); return; }
   if (a.startsWith("a:")) return answer(Number(a.slice(2)));
+}
+
+/** 읽기 기록 보기(제목을 5번 누르면): 멈춤이 생기면 이 화면을 찍어 보내 주세요 */
+let dbgN = 0, dbgT = 0;
+function dbg() {
+  const now = Date.now(); dbgN = now - dbgT < 1500 ? dbgN + 1 : 1; dbgT = now;
+  if (dbgN < 5) return;
+  dbgN = 0;
+  const box = el(); if (!box) return;
+  box.querySelector(".vlogbox")?.remove();
+  const d = document.createElement("div"); d.className = "vlogbox";
+  const ua = navigator.userAgent.replace(/^Mozilla\/5\.0 /, "").slice(0, 120);
+  d.innerHTML = `<button class="sx" aria-label="닫기">✕</button><b>읽기 기록</b><pre></pre>`;
+  d.querySelector("pre")!.textContent = [ua, ...voiceLog()].join("\n");
+  d.querySelector("button")!.addEventListener("click", () => d.remove());
+  box.appendChild(d);
 }
 
 /** 테스트용 */

@@ -1946,3 +1946,9 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .fcard .fbadge { font-size: 12px; color: #6a4fb0; font-weight: 700; }
 .fcard .flook { font-size: 12px; color: var(--sub); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fcard .fon { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 800; color: #1f8a5c; background: #d9f7e3; border-radius: 99px; padding: 1px 7px; }
+/* 29-3단계: 읽기가 멈추면 “이어 듣기” 버튼 반짝 · 읽기 기록(제목 5번 누르기) */
+.reader .sread.nudge { background: #ffe28a; animation: nudgeP 1s ease-in-out infinite; }
+@keyframes nudgeP { 50% { background: #ffd04d; box-shadow: 0 0 0 7px rgba(255, 200, 60, 0.4); } }
+.vlogbox { position: fixed; inset: 8px; z-index: 30; background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); overflow: auto; text-align: left; }
+.vlogbox pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; line-height: 1.45; margin: 8px 0 0; }
+.vlogbox .sx { position: absolute; top: 8px; right: 8px; }
