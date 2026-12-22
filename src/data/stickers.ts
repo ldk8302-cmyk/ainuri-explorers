@@ -1,5 +1,5 @@
 /** 스티커북: [id, 그림, 이름, 묶음] — id 는 서버에 저장돼요(짧게) */
-export type StkGroup = "animal" | "food" | "nature" | "space" | "dino" | "car" | "sea" | "fairy" | "uq" | "gold" | "ep" | "lg" | "special";
+export type StkGroup = "animal" | "food" | "nature" | "space" | "dino" | "car" | "sea" | "fairy" | "uq" | "gold" | "ep" | "lg" | "special" | "pu";
 export const STK: [string, string, string, StkGroup][] = [
   ["k1", "🐶", "강아지", "animal"], ["k2", "🐱", "고양이", "animal"], ["k3", "🐰", "토끼", "animal"], ["k4", "🐼", "판다", "animal"],
   ["k5", "🦁", "사자", "animal"], ["k6", "🐧", "펭귄", "animal"], ["k7", "🦄", "유니콘", "animal"], ["k8", "🐳", "고래", "animal"],
@@ -35,11 +35,17 @@ export const STK: [string, string, string, StkGroup][] = [
   // 17단계: 과목별 연습 1~5단계를 모두 습득하면
   ["xh", "📖", "한글 박사", "special"], ["xq", "🧮", "수학 박사", "special"], ["xe", "🔠", "영어 박사", "special"],
   // 20단계: 과학·예체능·코딩 1~5단계를 모두 습득하면
-  ["xz", "🔬", "과학 박사", "special"], ["xa", "🎨", "예체능 박사", "special"], ["xr", "🦾", "코딩 마스터", "special"]
+  ["xz", "🔬", "과학 박사", "special"], ["xa", "🎨", "예체능 박사", "special"], ["xr", "🦾", "코딩 마스터", "special"],
+  // 39단계 💗 P언니(딸의 애착인형): 일반 등급이라 자주 나와요
+  ["y1", "💗", "P언니", "pu"], ["y2", "💗", "안녕 P언니", "pu"], ["y3", "💗", "깔깔 P언니", "pu"], ["y4", "💗", "깜짝 P언니", "pu"], ["y5", "💗", "하트 P언니", "pu"], ["y6", "💗", "비 오는 날 P언니", "pu"], ["y7", "💗", "꽃밭 P언니", "pu"], ["y8", "💗", "물놀이 P언니", "pu"], ["y9", "💗", "요리사 P언니", "pu"], ["y10", "💗", "잠꾸러기 P언니", "pu"], ["y11", "💗", "생일 P언니", "pu"], ["y12", "💗", "발레리나 P언니", "pu"], ["y13", "💗", "댄서 P언니", "pu"]
 ];
 export const STK_IDS = new Set(STK.map((s) => s[0]));
 export const STK_BY: Record<string, (typeof STK)[number]> = Object.fromEntries(STK.map((s) => [s[0], s]));
-export const STK_GROUP: [StkGroup, string][] = [["animal", "🐾 동물"], ["food", "🍰 간식"], ["nature", "🌿 자연"], ["space", "🌌 우주"], ["dino", "🦖 공룡"], ["car", "🚗 탈것"], ["sea", "🐠 바다"], ["fairy", "👑 공주와 요정"], ["uq", "🍀 특별"], ["gold", "💎 희귀"], ["ep", "🔮 레어"], ["lg", "👑 전설"], ["special", "🏅 배지"]];
+/** 39단계: 그린 스티커 그림(art/stickers/<id>.webp) */
+const STK_PIC = new Set(["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "e1", "e2", "e3", "e4", "e5", "e6", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "k1", "k10", "k11", "k12", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "l1", "l2", "l3", "l4", "n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "u1", "u2", "u3", "u4", "u5", "u6", "u7", "u8", "x3", "x7", "xa", "xb", "xc", "xe", "xg", "xh", "xi", "xj", "xk", "xl", "xm", "xn", "xq", "xr", "xs", "xt", "xz", "y1", "y10", "y11", "y12", "y13", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9"]);
+/** 스티커 그림: 그린 그림이 있으면 그림, 없으면 이모지 */
+export const stkPic = (id: string) => (STK_PIC.has(id) ? `<img class="stkp" src="art/stickers/${id}.webp" alt="" draggable="false" loading="lazy" decoding="async">` : STK_BY[id]?.[1] ?? "");
+export const STK_GROUP: [StkGroup, string][] = [["pu", "💗 P언니"], ["animal", "🐾 동물"], ["food", "🍰 간식"], ["nature", "🌿 자연"], ["space", "🌌 우주"], ["dino", "🦖 공룡"], ["car", "🚗 탈것"], ["sea", "🐠 바다"], ["fairy", "👑 공주와 요정"], ["uq", "🍀 특별"], ["gold", "💎 희귀"], ["ep", "🔮 레어"], ["lg", "👑 전설"], ["special", "🏅 배지"]];
 /** 등급: 0 일반 · 1 특별 · 2 희귀 · 3 레어 · 4 전설 (배지는 -1) */
 export const TIER_NAME = ["일반", "특별", "희귀", "레어", "전설"] as const;
 export const TIER_OF: Partial<Record<StkGroup, number>> = { uq: 1, gold: 2, ep: 3, lg: 4, special: -1 };

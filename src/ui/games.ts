@@ -14,7 +14,7 @@ import { confetti, clearFx } from "./fx";
 import { luckySticker, saveDrawing, GOAL, takeStkNews } from "../game/extras";
 import { tierOf, TIER_NAME } from "../data/stickers";
 import { playMax, refillMin } from "../game/parent";
-import { STK_BY } from "../data/stickers";
+import { STK_BY, stkPic } from "../data/stickers";
 import { DINO, FRIENDS, VEH, drawn } from "../quiz/fun";
 import { TOYS, TOY_KEYS, ANIMALS, INK, pen, lineArt } from "../art/toy";
 import { BOOKS, BOOK_KEYS, bookInner, type Spot } from "../art/storybook";
@@ -146,7 +146,7 @@ function win(extra = "") {
     app().innerHTML = emojify(`${confetti(40)}<div class="result gwin">
       <div class="cong">🎉 놀이 완성! 🎉</div>
       ${extra ? `<p class="msg">${extra}</p>` : ""}
-      ${s ? `<div class="stkwin"><span class="stkbig t${tr}">${s[1]}</span><b>${tr >= 1 ? `<span class="tierchip t${tr}">${TIER_NAME[tr]}</span> ` : ""}${esc(s[2])} 스티커를 받았어요!</b></div>` : ""}
+      ${s ? `<div class="stkwin"><span class="stkbig t${tr}">${stkPic(s[0])}</span><b>${tr >= 1 ? `<span class="tierchip t${tr}">${TIER_NAME[tr]}</span> ` : ""}${esc(s[2])} 스티커를 받았어요!</b></div>` : ""}
       ${news.map((l) => `<p class="msg">${l}</p>`).join("")}
       <div class="pts">💰 +${REWARD}P</div>
       <button class="${s ? "pri big " : ""}wide" data-act="book">📒 스티커북 보기</button>

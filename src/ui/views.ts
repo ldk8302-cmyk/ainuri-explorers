@@ -22,7 +22,7 @@ import { isPu, shopPicUrl } from "../art/shopPics";
 import { soundPref, songPref, HOME_SONGS, SONG_NAME } from "../core/sound";
 import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList, inAppBrowser, ttsNotice } from "../core/speech";
 import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, stampSlots, STAMP_GIFTS, type Stamp } from "../game/extras";
-import { STK, STK_BY, STK_GROUP, tierOf as sTier, TIER_NAME as S_TN, TIER_RATE } from "../data/stickers";
+import { STK, STK_BY, STK_GROUP, stkPic, tierOf as sTier, TIER_NAME as S_TN, TIER_RATE } from "../data/stickers";
 import { FMTS } from "../game/player";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { today, weekId } from "../core/util";
@@ -408,7 +408,7 @@ export function stampModal(s: Stamp) {
     <div class="stampart"><span>출석</span><b>${s.streak}일째</b></div>
     <h2>오늘도 와 줘서 고마워요!</h2>
     ${s.lines.map((l) => `<p>${l}</p>`).join("")}
-    ${s.stk.length ? `<div class="stkrow">${s.stk.map((k) => `<span class="stkbig t${Math.max(0, sTier(k))}">${STK_BY[k][1]}</span>`).join("")}</div>` : ""}
+    ${s.stk.length ? `<div class="stkrow">${s.stk.map((k) => `<span class="stkbig t${Math.max(0, sTier(k))}">${stkPic(k)}</span>`).join("")}</div>` : ""}
     <button class="pri big wide" data-act="stampOk">좋아요! 👍</button>
   </div>`;
 }
@@ -420,8 +420,8 @@ export function bookView() {
     const L = STK.filter((s) => s[3] === g), t = Math.max(0, sTier(L[0]?.[0] ?? ""));
     const done = g !== "special" && L.every((s) => own.has(s[0]));
     return `<div class="sgroup tg${t}"><h3>${nm} <small>${L.filter((s) => own.has(s[0])).length}/${L.length}</small>${done ? '<span class="sdone">🎁 완성!</span>' : ""}</h3><div class="sgrid">${L.map((s) => own.has(s[0])
-      ? `<button class="stk on t${t}" data-act="stkZoom" data-arg="${s[0]}" aria-label="${s[2]} 크게 보기">${s[1]}<small>${s[2]}</small></button>`
-      : t >= 3 ? `<span class="stk t${t} mys" title="아직 못 모았어요"><i>?</i><small>???</small></span>` : `<span class="stk" title="아직 못 모았어요">${s[1]}<small>?</small></span>`).join("")}</div></div>`;
+      ? `<button class="stk on t${t}" data-act="stkZoom" data-arg="${s[0]}" aria-label="${s[2]} 크게 보기">${stkPic(s[0])}<small>${s[2]}</small></button>`
+      : t >= 3 ? `<span class="stk t${t} mys" title="아직 못 모았어요"><i>?</i><small>???</small></span>` : `<span class="stk" title="아직 못 모았어요">${stkPic(s[0])}<small>?</small></span>`).join("")}</div></div>`;
   };
   const common = STK_GROUP.filter(([g]) => !["uq", "gold", "ep", "lg", "special"].includes(g));
   const rare = STK_GROUP.filter(([g]) => ["uq", "gold", "ep", "lg"].includes(g));
@@ -957,7 +957,7 @@ export function stickerModal(id: string) {
   const gn = STK_GROUP.find(([g]) => g === s[3])?.[1] ?? "";
   const t = sTier(id);
   return `<div class="mbox stkzoom t${Math.max(0, t)}" data-act="stkX">
-    <div class="stkart">${s[1]}</div>
+    <div class="stkart">${stkPic(id)}</div>
     <h2>${s[2]}</h2>
     <p class="tiny">${t >= 1 ? `<span class="tierchip t${t}">${S_TN[t]}</span> ` : ""}${gn}</p>
     <button class="pri wide" data-act="stkX">닫기</button>

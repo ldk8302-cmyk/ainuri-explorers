@@ -75,3 +75,18 @@ describe("39단계: P언니 인형", () => {
     }
   });
 });
+
+describe("39단계: 그린 스티커", () => {
+  test("스티커 126장 모두 그림이 있고, P언니 13장은 일반 등급", async () => {
+    const { STK, stkPic, tierOf: st } = await import("../../src/data/stickers");
+    const fs = await import("node:fs");
+    for (const s of STK) {
+      const m = stkPic(s[0]).match(/src="([^"]+)"/);
+      expect(m, s[0]).toBeTruthy();
+      expect(fs.existsSync("public/" + m![1]), m![1]).toBe(true);
+    }
+    const pu = STK.filter((s) => s[3] === "pu");
+    expect(pu.length).toBe(13);
+    for (const s of pu) expect(st(s[0])).toBe(0);
+  });
+});
