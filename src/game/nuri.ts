@@ -34,7 +34,8 @@ export function nuriGrew(p: Player): number | null {
 
 const INK = "#3d3355";
 /** 누리 그림(단계별) */
-export function nuriArt(stage: number, size = 90) {
+/** mood: 돌보기 기분(happy 활짝 · sad 시무룩) */
+export function nuriArt(stage: number, size = 90, mood: "happy" | "ok" | "sad" = "ok") {
   const st = `stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
   const egg = (crack: boolean) => `<ellipse cx="50" cy="92" rx="26" ry="5" fill="#000" opacity=".1"/>
     <path d="M50 18C30 18 22 48 22 62c0 17 13 28 28 28s28-11 28-28C78 48 70 18 50 18Z" fill="#fff6e0" ${st}/>
@@ -58,7 +59,7 @@ export function nuriArt(stage: number, size = 90) {
     <ellipse cx="41" cy="52" rx="4.6" ry="5.6" fill="${INK}"/><ellipse cx="59" cy="52" rx="4.6" ry="5.6" fill="${INK}"/>
     <circle cx="42.6" cy="50" r="1.7" fill="#fff"/><circle cx="60.6" cy="50" r="1.7" fill="#fff"/>
     <ellipse cx="33" cy="61" rx="4.4" ry="2.8" fill="#ff8fab" opacity=".55"/><ellipse cx="67" cy="61" rx="4.4" ry="2.8" fill="#ff8fab" opacity=".55"/>
-    <path d="M45 61q5 5 10 0" fill="none" ${st}/>
+    ${mood === "sad" ? `<path d="M45 64q5-5 10 0" fill="none" ${st}/><path d="M36 58q2 4 0 6" fill="#7ec8ff" opacity=".8"/>` : mood === "happy" ? `<path d="M44 60q6 9 12 0Z" fill="#ff8fab" ${st}/>` : `<path d="M45 61q5 5 10 0" fill="none" ${st}/>`}
     <path d="M30 84q-2 6 6 6M70 84q2 6-6 6" fill="none" ${st}/>
     <path d="M36 36q5-6 12-6" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
   </svg>`;

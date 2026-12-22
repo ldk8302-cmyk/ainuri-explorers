@@ -122,7 +122,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await p.goto(LOCAL);
     await enter(p, "누리");
     await expect(p.locator(".nuricard")).toContainText("신비한 알");
-    await expect(p.locator(".nuricard .nhow")).toContainText(/경험치가 쌓여서 누리가 자라요/);
+    await expect(p.locator(".nuricard .nhow")).toContainText(/경험치로 누리가 자라/);
     await expect(p.locator(".wchest, .weekc")).toHaveCount(0);
     // 출석 카드 바로 위
     expect(await p.evaluate(() => document.querySelector(".nuricard")!.nextElementSibling?.className || "")).toMatch(/today|stamp|att/);

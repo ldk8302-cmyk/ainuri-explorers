@@ -26,6 +26,7 @@ import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } fro
 import { breakTalk, warnTalk } from "./game/teacher";
 import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
+import { loadCare, saveCare, feed as careFeed, play as carePlay, clean as careClean, tickle, wish, FOODS, PLAYS } from "./game/care";
 import { NURI_STEPS, nuriNext, nuriStage, nuriGrew, nuriBase, nuriArt, NURI_TREATS, treatReady, treatsGot, markTreat, growGift, CH_STORY, chSeen, markCh } from "./game/nuri";
 import { confetti as confettiHtml } from "./ui/fx";
 import { makeBackup, toCode, fromText, fromFileText, applyBackup, downloadBackup, qrSvg, type Backup } from "./core/backup";
@@ -793,7 +794,10 @@ const ACT: Record<string, (arg: string) => void> = {
       ? [S.say, "톡톡! 따뜻해요. 문제를 풀면 알이 더 따뜻해져요!", "알이 살짝 흔들렸어요! 누가 나올까요?"]
       : [S.say, "간지러워! 히히 😆", "오늘도 같이 공부하자!", "문제를 맞히면 나도 쑥쑥 자라!", "우리 탐험 지도로 출발할까? 🚀"];
     if (nx) lines.push(`⭐ 경험치를 ${nx[1] - nx[0]} 더 모으면 ${NURI_STEPS[sg + 1].name}가 돼요!`);
-    const t = lines[Math.floor(Math.random() * lines.length)];
+    const cs = loadCare(p.id); tickle(cs); saveCare(p.id, cs);
+    // 돌보기가 필요하면 그것부터 말해요(배고파·똥·심심해)
+    const need = cs.poo > 0 || cs.f < 30 || cs.j < 30;
+    const t = need ? wish(cs, sg <= 1) : lines[Math.floor(Math.random() * lines.length)];
     sfx("pop"); say(t); hbubble(".nuric", t); wiggle(".nuriav");
   },
   nuriTreat: (a) => {
@@ -813,6 +817,9 @@ const ACT: Record<string, (arg: string) => void> = {
     const t = `냠냠! 누리가 간식 상자를 열었어요! ${g.icon} ${g.name}를 받았어요!`;
     say(t); hbubble(box, t, true); wiggle(box, "open");
   },
+  careFeed: (a) => careDo("feed", a),
+  carePlay: (a) => careDo("play", a),
+  careClean: () => careDo("clean", ""),
   copyUrl: () => { const u = location.origin + location.pathname; navigator.clipboard?.writeText(u).then(() => { st.msg = "📋 주소를 복사했어요! 크롬·사파리 주소창에 붙여 넣어 주세요"; render(); }, () => { st.msg = "주소: " + u; render(); }); },
   privX: () => document.getElementById("privm")?.remove(),
   consentOk: () => { LS.set("kk-ok", "1"); document.getElementById("consm")?.remove(); },
@@ -821,8 +828,46 @@ const ACT: Record<string, (arg: string) => void> = {
   vtone: (i) => { setTone(Number(i)); LS.set("kk-vt", String(getTone())); render(); say("이 목소리로 읽어 줄게요!"); },
   vtest: () => { say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!"); setTimeout(() => say("Hello! How are you today?", "en-US"), 4200); }
 };
+/** 🍚 누리 돌보기: 밥(포인트) · 놀이(포인트) · 똥 치우기(공짜). 하트 10개마다 🎟️ */
+function careDo(kind: "feed" | "play" | "clean", k: string) {
+  if (!st.me) return;
+  const p = get(st.me), egg = nuriStage(N(p.xp)) <= 1, cs = loadCare(p.id);
+  const item = kind === "feed" ? FOODS.find((x) => x.k === k) : kind === "play" ? PLAYS.find((x) => x.k === k) : null;
+  const r = kind === "feed" ? careFeed(cs, k, N(p.pt), Date.now(), egg) : kind === "play" ? carePlay(cs, k, N(p.pt)) : careClean(cs);
+  const sel = kind === "clean" ? ".npoo" : `.cbtn[data-arg="${k}"]`;
+  const nm = item ? (egg ? item.eggName : item.name) : "";
+  if (!r.ok) {
+    const t = r.why === "money" ? `💰 포인트가 ${item!.price - N(p.pt)}P 모자라요. 문제를 풀고 모아 와요!`
+      : r.why === "full" ? (kind === "feed" ? (egg ? "알이 벌써 따뜻해요!" : "배불러! 이제 그만 먹을래 😋") : "벌써 아주 신나! 이따 또 놀자!")
+      : "깨끗해요! 치울 게 없어요 ✨";
+    sfx("no"); say(t); hbubble(".nuric", t); wiggle(sel, "shake");
+    return;
+  }
+  if (item) p.pt = N(p.pt) - item.price;
+  for (let i = 0; i < r.gift; i++) addTicket(p);
+  saveCare(p.id, cs);
+  if (item || r.gift) { p.ts = Date.now(); saveLocal(); saveMe(); }
+  const ic = item ? (egg ? item.egg : item.icon) : "🧹";
+  const t = kind === "feed" ? (egg ? `${ic} ${nm}! 알이 따끈따끈해졌어요` : `${ic} 냠냠! ${nm} 맛있다! 고마워!`)
+    : kind === "play" ? (egg ? `${ic} 랄랄라~ 알이 들썩들썩 춤을 춰요!` : `${ic} 뻥! 데굴데굴~ 공놀이 너무 재밌다!`)
+    : `🧹 쓱싹쓱싹! ${cs.poo ? `아직 💩 ${cs.poo}개 남았어요` : "깨끗해졌어요! 개운해~"}`;
+  sfx(kind === "clean" ? "pop" : "coin");
+  render();
+  say(t + (r.gift ? " ❤️ 하트를 10개 모아서 🎟️ 티켓을 받았어요!" : ""));
+  hbubble(".nuric", t + (r.gift ? " 🎟️ 티켓 선물!" : ""), !!r.gift);
+  wiggle(".nuriav", kind === "play" ? "open" : "poke");
+  const av = document.querySelector<HTMLElement>(".nav");
+  if (av) { const f = document.createElement("span"); f.className = "cfly " + kind; f.textContent = ic; av.appendChild(f); setTimeout(() => f.remove(), 1200); }
+}
+/** 밥 먹고 3분 뒤 똥이 나오면 홈 화면을 다시 그려요(그 사이 바뀐 게 있을 때만) */
+setInterval(() => {
+  if (!st.me || ui.view !== "home" || st.playing || document.querySelector(".modal, .storym")) return;
+  const el = document.querySelector(".nuricard"); if (!el) return;
+  const now = loadCare(get(st.me).id).poo;
+  if (now !== el.querySelectorAll(".npoo").length) render();
+}, 20000);
 /** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
-const QUIET = new Set(["pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
+const QUIET = new Set(["careFeed", "carePlay", "careClean", "pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
 /** 💾 백업 도우미 */
 let pendingBak: Backup | null = null;
 const bakMsg = (t: string) => { const e = document.getElementById("bakMsg"); if (e) e.textContent = t; };
