@@ -5,8 +5,8 @@ import { existsSync } from "node:fs";
 
 /** 30단계: 퀴즈에 자주 나오는 그림 200개는 그림책 화풍 새 그림(webp)으로 보여요 */
 describe("퀴즈 새 그림", () => {
-  it("200개가 있고 파일도 모두 있어요", () => {
-    expect(PAINTED_EMOJI.length).toBe(200);
+  it("200개 이상(36단계 +14)이 있고 파일도 모두 있어요", () => {
+    expect(PAINTED_EMOJI.length).toBeGreaterThanOrEqual(214);
     for (const k of PAINTED_EMOJI) expect(existsSync(`public/art/emoji/${k}.webp`), k).toBe(true);
   });
   it("퀴즈 화면(painted)에서만 새 그림, 다른 곳은 예전 그림", () => {
