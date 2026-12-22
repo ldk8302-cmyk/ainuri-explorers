@@ -262,6 +262,7 @@ test.describe("26단계: 명작·옛이야기 · 소리와 낱말 맞추기", ()
 
 test.describe("27단계: 명작 한국어 낭독 녹음", () => {
   test("🔊 한국어도 녹음으로 끝까지 이어서 읽고, 낱말이 차례로 빛나요", async ({ page: p }) => {
+    test.setTimeout(150_000); // 31단계: 쪽 글이 길어졌어요
     await p.addInitScript(() => {
       localStorage.setItem("kk-vo", "1");
       const w = window as any; w.__played = [];
@@ -280,10 +281,10 @@ test.describe("27단계: 명작 한국어 낭독 녹음", () => {
     }
     expect([...seen].filter((i) => i >= 0).length).toBeGreaterThanOrEqual(4);
     // 끝까지 읽으면 모든 낱말이 '읽음'이 돼요(중간에 끊기지 않아요)
-    await expect.poll(() => p.evaluate(() => [...document.querySelectorAll("#stext .rw")].every((x) => x.classList.contains("rd"))), { timeout: 20000 }).toBe(true);
+    await expect.poll(() => p.evaluate(() => [...document.querySelectorAll("#stext .rw")].every((x) => x.classList.contains("rd"))), { timeout: 60000 }).toBe(true);
     // 28단계: 한국어가 끝나면 멈추지 않고 영어 녹음으로 이어서 읽어요(오디오 하나를 다시 써요)
     await expect.poll(() => p.evaluate(() => (window as any).__played as string[]), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/[0-9a-f]{8}\.mp3$/));
-    await expect.poll(() => p.evaluate(() => [...document.querySelectorAll("#stextEn .rw")].every((x) => x.classList.contains("rd"))), { timeout: 20000 }).toBe(true);
+    await expect.poll(() => p.evaluate(() => [...document.querySelectorAll("#stextEn .rw")].every((x) => x.classList.contains("rd"))), { timeout: 60000 }).toBe(true);
     // 다음 쪽도 처음부터 이어서
     await p.locator('[data-s="next"]').click();
     await expect.poll(() => p.evaluate(() => (window as any).__played.filter((u: string) => /voice\/ko\//.test(u)).length), { timeout: 8000 }).toBeGreaterThanOrEqual(2);

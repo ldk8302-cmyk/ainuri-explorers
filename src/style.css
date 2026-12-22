@@ -1952,3 +1952,39 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .vlogbox { position: fixed; inset: 8px; z-index: 30; background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); overflow: auto; text-align: left; }
 .vlogbox pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; line-height: 1.45; margin: 8px 0 0; }
 .vlogbox .sx { position: absolute; top: 8px; right: 8px; }
+
+/* ── 31단계: 읽기 화면 — 글이 길어도 그림·버튼은 그대로, 글 칸만 스크롤 ── */
+.reader { height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); gap: 8px; }
+.reader > * { flex: none; }
+.reader .stextw { flex: 1 1 auto; min-height: 72px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 2px; }
+.reader .stextw .stext:first-child { margin-top: 4px; }
+.reader .sart > svg { max-height: 36vh; }
+.shead .sbig { border: 0; border-radius: 14px; background: #fff3d6; color: #8a5a00; font: inherit; font-size: 15px; font-weight: 700; padding: 0 12px; min-height: 44px; white-space: nowrap; margin-left: auto; margin-right: 6px; box-shadow: 0 2px 0 #f0d9a6; }
+
+/* ── 31단계: 📖 크게 보기 — 진짜 그림책을 펼친 것처럼 ── */
+.storym.big { padding: 0; overflow: hidden; background: #f5ead6; }
+.bigv { position: fixed; inset: 0; display: grid; grid-template-columns: 100%; grid-template-rows: min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)), 46dvh) minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: radial-gradient(circle at 20% 15%, rgba(255,255,255,.55), transparent 55%), radial-gradient(circle at 85% 90%, rgba(214,186,140,.25), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(150,110,60,.025) 0 2px, transparent 2px 5px), #f5ead6; }
+.bv-art { min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px 10px 4px; }
+.bv-art > svg { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1 / 1; display: block; box-shadow: none; border-radius: 0; background: transparent; filter: drop-shadow(0 4px 10px rgba(90, 60, 20, .18)); }
+.bv-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.bv-text { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 6px 18px 8px; text-align: left; }
+.bigv .stext { margin: 0 0 10px; font-size: clamp(20px, calc(1.6vw + 1.7vh), 34px); line-height: 1.5; font-weight: 800; color: #33264f; word-break: keep-all; text-align: left; }
+.bigv .stext.en { font-size: clamp(17px, calc(1.3vw + 1.4vh), 28px); line-height: 1.45; font-weight: 600; color: #2a6aa6; }
+.bv-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 12px 10px; }
+.bv-bar button { min-width: 62px; min-height: 62px; border: 0; border-radius: 20px; font: inherit; font-size: 24px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+.bv-bar .sprev { background: #fff; color: #7b5cd6; }
+.bv-bar .sprev:disabled { visibility: hidden; }
+.bv-bar .sread { background: #e3f4ff; }
+.bv-bar .pri { flex: 1; }
+.bv-bar .bv-x { background: #fff; color: #6b5a8e; }
+.bv-pg { min-width: 54px; font-weight: 800; color: #8a7aa8; font-size: 16px; text-align: center; }
+@media (orientation: landscape) {
+  .bigv { grid-template-columns: min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 54vw) minmax(0, 1fr); grid-template-rows: 100%; }
+  .bv-art { padding: 10px 4px 10px 10px; }
+  .bv-text { padding: 16px 20px 8px; display: flex; flex-direction: column; }
+  .bv-text > .stext:first-child { margin-top: auto; }
+  .bv-text > .stext:last-child { margin-bottom: auto; }
+}

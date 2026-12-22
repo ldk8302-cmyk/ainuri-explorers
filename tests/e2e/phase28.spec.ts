@@ -15,14 +15,15 @@ const played = (p: Page) => p.evaluate(() => (window as any).__played as string[
 const allRd = (p: Page, sel: string) => p.evaluate((s) => { const L = [...document.querySelectorAll(s)]; return L.length > 0 && L.every((x) => x.classList.contains("rd")); }, sel);
 
 test.describe("28단계: 안드로이드에서 그림책 읽기가 멈추지 않아요", () => {
+  test.setTimeout(150_000); // 31단계: 쪽 글이 길어졌어요
   test("처음 그림책도 한국어를 녹음으로 끝까지 읽고 영어로 이어요(기기 목소리 안 씀)", async ({ page: p }) => {
     await rec(p);
     await p.goto(LOCAL); await enter(p, "갤럭시");
     await p.locator("[data-act=stories]").click();
     await p.locator('[data-s="o:picnic"]').click();
     await expect.poll(() => played(p), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/ko\/[0-9a-f]{8}\.mp3$/));
-    await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 20000 }).toBe(true);
-    await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 20000 }).toBe(true);
+    await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 45000 }).toBe(true);
+    await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 45000 }).toBe(true);
     expect(await p.evaluate(() => (window as any).__tts)).toBe(0);
   });
 
@@ -35,8 +36,8 @@ test.describe("28단계: 안드로이드에서 그림책 읽기가 멈추지 않
     // 시스템이 멈춘 것처럼(우리 코드가 아닌 곳에서 pause)
     await p.evaluate(() => (window as any).__au.pause());
     await expect.poll(() => p.evaluate(() => (window as any).__au.paused), { timeout: 3000 }).toBe(false);
-    await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 25000 }).toBe(true);
-    await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 25000 }).toBe(true);
+    await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 60000 }).toBe(true);
+    await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 60000 }).toBe(true);
   });
 
   test("끝 알림(ended)이 안 와도 멈춰 서지 않고 영어로 넘어가요", async ({ page: p }) => {
@@ -50,8 +51,8 @@ test.describe("28단계: 안드로이드에서 그림책 읽기가 멈추지 않
     await p.locator("[data-act=stories]").click();
     await p.locator('[data-s="o:sunmoon"]').click();
     await expect.poll(() => played(p), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/ko\//));
-    await expect.poll(() => played(p), { timeout: 30000 }).toContainEqual(expect.stringMatching(/voice\/[0-9a-f]{8}\.mp3$/));
-    await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 30000 }).toBe(true);
+    await expect.poll(() => played(p), { timeout: 60000 }).toContainEqual(expect.stringMatching(/voice\/[0-9a-f]{8}\.mp3$/));
+    await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 60000 }).toBe(true);
   });
 
   test("서비스 워커는 녹음(mp3)을 건드리지 않아요", async ({ page: p }) => {

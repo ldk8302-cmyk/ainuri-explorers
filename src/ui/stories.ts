@@ -20,6 +20,8 @@ let C: StoryCtx | null = null;
 let B: Story | null = null;
 let page = 0, qi = 0, okN = 0, tried = false, hlT: ReturnType<typeof setInterval> | undefined;
 let opts: string[] = [];
+/** 📖 크게 보기(진짜 그림책을 펼친 것처럼 화면 가득) */
+let big = false;
 /** 읽기 말: 한국어+영어(기본) · 한국어만 · 영어만 */
 type Lang = "both" | "ko" | "en";
 const langOf = (): Lang => { const v = LS.get("kk-slang"); return v === "ko" || v === "en" ? v : "both"; };
@@ -37,8 +39,10 @@ function mount(html: string) {
     m = document.createElement("div");
     m.id = "storym"; m.className = "storym"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "그림책 읽기");
     m.addEventListener("click", onClick);
+    swipe(m);
     document.body.appendChild(m);
   }
+  m.classList.toggle("big", big && !!B);
   m.innerHTML = emojify(html);
   m.scrollTop = 0;
 }
@@ -76,17 +80,39 @@ function showPage() {
   const nxp = B.pages[page + 1];
   if (nxp && B.cat) { const u = paintedScene(B.k, nxp[3] ?? 0); if (u) new Image().src = u; }
   const chip = (v: Lang, t: string) => `<button class="slc ${L === v ? "on" : ""}" data-s="lang:${v}" aria-pressed="${L === v}">${t}</button>`;
-  mount(`<div class="sbox reader">
-    <div class="shead"><h2 data-s="dbg">${B.title}<small class="sen">${B.en}</small></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
-    <div class="sart${B.cat ? " tale" : ""}">${B.cat ? taleArt(B.k, sc ?? 0, 300, "book big") : bookArt(B.k, 300, "book big")}<span class="spop">${pic(k, 96)}</span></div>
+  const art = B.cat ? taleArt(B.k, sc ?? 0, 300, "book big") : bookArt(B.k, 300, "book big");
+  const nextT = last ? "질문 ▶" : "다음 ▶";
+  if (big) {
+    // 📖 크게 보기: 그림 + 한글 + 영어를 늘 한 화면에(세로: 위 그림·아래 글 / 가로: 왼쪽 그림·오른쪽 글)
+    mount(`<div class="bigv" id="bigv">
+      <div class="bv-art">${art}</div>
+      <div class="bv-side">
+        <div class="bv-text" id="bvtext">
+          <p class="stext" id="stext">${words(txt)}</p>
+          <p class="stext en" id="stextEn" lang="en">${words(en)}</p>
+        </div>
+        <div class="bv-bar">
+          <button class="sprev" data-s="prev" ${page ? "" : "disabled"} aria-label="앞 쪽">◀</button>
+          <button class="sread" data-s="read:${L}" aria-label="다시 듣기">🔊</button>
+          <span class="bv-pg" aria-label="${page + 1}쪽 / ${B.pages.length}쪽">${page + 1} / ${B.pages.length}</span>
+          <button class="pri" data-s="next" aria-label="${last ? "질문" : "다음 쪽"}">${last ? "질문 ▶" : "▶"}</button>
+          <button class="bv-x" data-s="small" aria-label="크게 보기 닫기">✕</button>
+        </div>
+      </div>
+    </div>`);
+  } else mount(`<div class="sbox reader">
+    <div class="shead"><h2 data-s="dbg">${B.title}<small class="sen">${B.en}</small></h2><button class="sbig" data-s="big" aria-label="크게 보기">⛶ 크게 보기</button><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
+    <div class="sart${B.cat ? " tale" : ""}">${art}<span class="spop">${pic(k, 96)}</span></div>
     <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한국어+English")}${chip("ko", "한국어")}${chip("en", "English")}</div>
+    <div class="stextw" id="stextw">
     ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
     ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}
+    </div>
     <div class="sdots">${B.pages.map((_, i) => `<i class="${i === page ? "on" : i < page ? "d" : ""}"></i>`).join("")}</div>
     <div class="snav">
       <button class="sprev" data-s="prev" ${page ? "" : "disabled"} aria-label="앞 쪽">◀</button>
       <button class="sread" data-s="read:${L}" aria-label="다시 듣기">🔊 다시 듣기</button>
-      <button class="pri" data-s="next">${last ? "질문 ▶" : "다음 ▶"}</button>
+      <button class="pri" data-s="next">${nextT}</button>
     </div>
   </div>`);
   read(L);
@@ -157,7 +183,12 @@ function read(which: Lang) {
     const text = lang === "en" ? en : ko, vl = lang === "en" ? "en-US" : "ko-KR";
     const ws = [...document.querySelectorAll<HTMLElement>(lang === "en" ? "#stextEn .rw" : "#stext .rw")];
     const tk = tokens(text);
-    const hi = (i: number) => ws.forEach((w, j) => { w.classList.toggle("on", j === i); w.classList.toggle("rd", j < i); });
+    let hiAt = -1;
+    const hi = (i: number) => {
+      ws.forEach((w, j) => { w.classList.toggle("on", j === i); w.classList.toggle("rd", j < i); });
+      // 글이 길어 글 칸이 스크롤되면, 읽는 낱말이 보이게 따라가요
+      if (i !== hiAt && ws[i]) { hiAt = i; const box = ws[i].closest<HTMLElement>(".bv-text, .stextw"); if (box && box.scrollHeight > box.clientHeight + 4) { const r = ws[i].getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - b.height / 3; } }
+    };
     const allDone = () => { if (!alive()) return; stopHl(); ws.forEach((w) => { w.classList.remove("on"); w.classList.add("rd"); }); then?.(); };
     const f = SPEEDS[getSpeed()]?.f || 1;
     // 1) 녹음 + 낱말 시간표
@@ -321,10 +352,38 @@ function finish() {
 }
 
 function close() {
+  if (big) setBig(false);
   stopHl(); hush();
   el()?.remove();
   const f = C?.onClose; C = null; B = null;
   f?.();
+}
+
+/** 크게 보기 켜고 끄기: 브라우저 전체 화면을 쓸 수 있으면 쓰고, 아이폰처럼 안 되면 화면 전체를 덮어요(읽던 쪽은 그대로) */
+function setBig(on: boolean, fs = true) {
+  big = on;
+  const d = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
+  const r = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+  try {
+    if (on && fs && !(d.fullscreenElement || d.webkitFullscreenElement)) {
+      if (r.requestFullscreen) r.requestFullscreen({ navigationUI: "hide" }).catch(() => { /* 안 되면 덮기만 */ });
+      else r.webkitRequestFullscreen?.();
+    } else if (!on && (d.fullscreenElement || d.webkitFullscreenElement)) {
+      if (d.exitFullscreen) d.exitFullscreen().catch(() => { /* */ }); else d.webkitExitFullscreen?.();
+    }
+  } catch { /* 전체 화면이 안 되는 기기 */ }
+}
+/** 좌우로 밀어서 쪽 넘기기(크게 보기) */
+function swipe(m: HTMLElement) {
+  let x0 = 0, y0 = 0, t0 = 0;
+  m.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
+  m.addEventListener("touchend", (e) => {
+    if (!big || !B || (e.target as HTMLElement).closest("button")) return;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Date.now() - t0 > 800 || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0 && page < B.pages.length - 1) { page++; showPage(); }
+    else if (dx > 0 && page > 0) { page--; showPage(); }
+  }, { passive: true });
 }
 
 function onClick(e: Event) {
@@ -333,9 +392,11 @@ function onClick(e: Event) {
   const a = t.dataset.s!;
   if (a === "x") return close();
   if (a === "shelf") return C && openShelf(C);
-  if (a.startsWith("o:")) { B = STORIES.find((s) => s.k === a.slice(2)) || null; page = 0; qi = 0; okN = 0; return showPage(); }
+  if (a.startsWith("o:")) { big = false; B = STORIES.find((s) => s.k === a.slice(2)) || null; page = 0; qi = 0; okN = 0; return showPage(); }
   if (a === "prev") { if (page > 0) { page--; showPage(); } return; }
-  if (a === "next") { if (!B) return; if (page < B.pages.length - 1) { page++; showPage(); } else { qi = 0; okN = 0; showQ(); } return; }
+  if (a === "next") { if (!B) return; if (page < B.pages.length - 1) { page++; showPage(); } else { if (big) setBig(false, false); qi = 0; okN = 0; showQ(); } return; }
+  if (a === "big") { setBig(true); return showPage(); }
+  if (a === "small") { setBig(false); return showPage(); }
   if (a === "dbg") return dbg();
   if (a.startsWith("read:") && resumeFn) { const f = resumeFn; resumeFn = null; return f(); }
   if (a.startsWith("read:")) { const v = a.slice(5); return read(v === "en" ? "en" : v === "ko" ? "ko" : "both"); }
