@@ -460,6 +460,22 @@ function thumb(id: string, p: Player) {
 }
 
 /** 아이템 종류에 맞는 말: 옷은 입어, 얼굴·메이크업은 적용해, 모자는 써 … */
+/** 40단계: 칸마다 알맞은 버튼 말 [하기, 그만하기] */
+export function wearWords(slot: string): [string, string] {
+  if (["fs", "ey", "mo"].includes(slot)) return ["바꾸기", "원래대로"];
+  if (["bl", "lp", "sd"].includes(slot)) return ["바르기", "지우기"];
+  if (slot === "sp") return ["붙이기", "떼기"];
+  if (slot === "ac") return ["쓰기", "벗기"];
+  if (["hs", "hc"].includes(slot)) return ["바꾸기", "원래대로"];
+  if (slot === "sc") return ["배경 바꾸기", "원래 배경"];
+  if (["ht", "cr"].includes(slot)) return ["쓰기", "벗기"];
+  if (slot === "pn") return ["꽂기", "빼기"];
+  if (["pe", "dl"].includes(slot)) return ["데려오기", "보내기"];
+  if (slot === "bg") return ["들기", "내려놓기"];
+  if (slot === "cp") return ["두르기", "벗기"];
+  if (slot === "sh") return ["신기", "벗기"];
+  return ["입기", "벗기"];
+}
 export function tryVerb(slot: string): string {
   if (["fs", "ey", "mo", "bl", "lp", "sd", "sp", "ac"].includes(slot)) return "적용해";
   if (["hs", "hc", "sc"].includes(slot)) return "바꿔";
@@ -485,7 +501,7 @@ export function shopView() {
     const t = tierOf(pv);
     const badge = t > 1 ? ` <span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
     action = owned
-      ? `<div class="pvbar"><b>${pv.name}${badge}</b><button class="${wearing ? "" : "pri"}" data-act="wear" data-arg="${pv.id}">${wearing ? "벗기" : "입기 ✨"}</button></div>`
+      ? `<div class="pvbar"><b>${pv.name}${badge}</b><button class="${wearing ? "" : "pri"}" data-act="wear" data-arg="${pv.id}">${wearing ? wearWords(pv.slot)[1] : wearWords(pv.slot)[0] + " ✨"}</button></div>`
       : !itemOpen(pv, N(p.pg))
         ? `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="buy" disabled aria-disabled="true">🔒 ${pv.price}P</button></div><p class="tiny lockmsg">🔒 🗺️ <b>${needPlace(itemNeed(pv))}</b> 통과하면 살 수 있어요!</p>`
         : `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="pri buy" data-act="buy" data-arg="${pv.id}" ${p.pt < pv.price ? "disabled" : ""}>${ico("coin", 22)} ${pv.price}P 사기</button></div>${p.pt < pv.price ? `<p class="tiny">💪 ${pv.price - p.pt}P 더 모아요!</p>` : ""}`;

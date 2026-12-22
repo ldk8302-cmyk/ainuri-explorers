@@ -171,7 +171,9 @@ export const SETS: ItemSet[] = [
   { id: "newyear", name: "설날 세트", items: ["o_hanbok", "b_bok"], line: "새해 복 많이 받으세요!" }
 ];
 /** 상점에 보이는 아이템: 계절 한정은 그 기간에만(이미 산 것은 언제나) */
-export const inShop = (i: Item, own: string[], d = new Date()) => !i.ss || i.ss === seasonOf(d) || own.includes(i.id);
+/** 40단계: 없앤 아이템(상점에 안 나오고, 갖고 있어도 그리지 않아요) */
+export const RETIRED = new Set(["b_pack"]);
+export const inShop = (i: Item, own: string[], d = new Date()) => !RETIRED.has(i.id) && (!i.ss || i.ss === seasonOf(d) || own.includes(i.id));
 /** 지금 입고 있는 세트 */
 export function wornSets(eq: Record<string, string>): ItemSet[] {
   const on = new Set(Object.values(eq));
@@ -203,6 +205,7 @@ export const BASE: Record<"m" | "f", Look> = {
 };
 
 export function applyItem(c: Look, item: Item) {
+  if (RETIRED.has(item.id)) return; // 책가방은 없앴어요
   const v = item.v;
   switch (item.slot) {
     case "ot": c.ot = v.t; c.oc = v.c; c.dc = v.d; c.oi = item.id; break;
