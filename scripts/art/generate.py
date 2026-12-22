@@ -6,9 +6,10 @@ import os
 DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs")
 import json,urllib.request,time,base64,re,sys,concurrent.futures as cf
 def prompt(fn):
-    for f in ["characters","items","cinderella","snowwhite","aladdin","pigs","redhood","jack","race"]:
-        md=open(os.path.join(DOCS, "art", "prompts", f + ".md")).read()
-        i=md.find("`"+fn+"`")
+    d=os.path.join(DOCS, "art", "prompts")
+    for f in sorted(os.listdir(d)):
+        md=open(os.path.join(d, f)).read()
+        i=md.find("## "); i=md.find("— `"+fn+"`")
         if i>=0: return re.search(r"```text\n(.*?)\n```",md[i:],re.S).group(1)
 def gen(model,fn,out,tries=6):
   for t_ in range(tries):

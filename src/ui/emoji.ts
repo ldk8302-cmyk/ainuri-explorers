@@ -1,4 +1,5 @@
 import { EMOJI_KEYS } from "../art/emojiSet";
+import { PAINTED_EMOJI } from "../art/painted-list";
 
 /**
  * 이모지를 Fluent Emoji 그림(<img>)으로 바꿔요.
@@ -7,6 +8,9 @@ import { EMOJI_KEYS } from "../art/emojiSet";
  * - 그림이 없거나 불러오지 못하면 원래 이모지가 그대로 보여요(alt).
  */
 const KEYS = new Set(EMOJI_KEYS.split(" ").filter(Boolean));
+/** 그림책 화풍으로 새로 그린 퀴즈 그림(public/art/emoji/<코드>.webp) — 퀴즈 화면에서만 써요 */
+const PAINTED = new Set(PAINTED_EMOJI);
+export const paintedEmoji = (k: string) => (PAINTED.has(k) ? `art/emoji/${k}.webp` : "");
 const RE = /\p{Extended_Pictographic}(?:️|[\u{1F3FB}-\u{1F3FF}]|‍\p{Extended_Pictographic}️?)*/gu;
 export const emojiKey = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(16)).filter((h) => h !== "fe0f").join("-");
 export const hasEmojiArt = (s: string) => KEYS.has(emojiKey(s));
@@ -15,7 +19,8 @@ let on = true;
 /** 테스트·비교용으로 끌 수 있어요 */
 export const setEmojiArt = (v: boolean) => { on = v; };
 
-export function emojify(html: string): string {
+/** painted: 퀴즈 화면처럼 새 그림을 쓸 곳(버튼·메뉴의 이모지는 그대로 둬요) */
+export function emojify(html: string, painted = false): string {
   if (!on || !html) return html;
   let svg = 0;
   return html.split(/(<[^>]*>)/).map((part) => {
@@ -27,6 +32,8 @@ export function emojify(html: string): string {
     if (svg > 0 || !part) return part;
     return part.replace(RE, (m) => {
       const k = emojiKey(m);
+      const pe = painted ? paintedEmoji(k) : "";
+      if (pe) return `<img class="emo pe" src="${pe}" alt="${m}" draggable="false">`;
       return KEYS.has(k) ? `<img class="emo" src="emoji/${k}.svg" alt="${m}" draggable="false">` : m;
     });
   }).join("");

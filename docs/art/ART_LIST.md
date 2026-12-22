@@ -1,4 +1,4 @@
-# 세계 명작 그림 목록 (중요한 순서) — 모두 154장
+# 세계 명작·옛이야기 그림 목록 (중요한 순서) — 모두 250장
 
 지금 앱의 세계 명작 7권(`src/data/stories.ts`의 `cat: "world"`)에서 쓰는 그림을 모두 모았어요.
 
@@ -11,7 +11,7 @@
 | 순서 | 무엇 | 장수 | 파일 이름 | 넣을 곳 | 프롬프트 |
 |---|---|---|---|---|---|
 | 1 | ⭐ 주인공 캐릭터 설정화(장면을 그릴 때 첨부해 얼굴을 맞춰요) | 13 | `ch-cinder.png`, `ch-cinderball.png`, `ch-prince.png`, `ch-snow.png`, `ch-aladdin.png`, `ch-pig1.png`, `ch-pig2.png`, `ch-pig3.png`, `ch-wolf.png`, `ch-redhood.png`, `ch-jack.png`, `ch-bunny.png`, `ch-turtle.png` | `public/art/chars/` | [characters.md](prompts/characters.md) |
-| 2 | 📕 표지 겸용 장면(각 책 2쪽) | 7 | `cinderella-p02.png`, `snowwhite-p02.png`, `aladdin-p02.png`, `pigs-p02.png`, `redhood-p02.png`, `jack-p02.png`, `race-p02.png` | `public/art/tales/<책>/` | 각 책 파일의 2쪽 |
+| 2 | 📕 표지 겸용 장면(각 책 2쪽) | 12 | `cinderella-p02.png`, `snowwhite-p02.png`, `aladdin-p02.png`, `pigs-p02.png`, `redhood-p02.png`, `jack-p02.png`, `race-p02.png`, `sunmoon-p02.png`, `heungbu-p02.png`, `axe-p02.png`, `kongjwi-p02.png`, `jara-p02.png` | `public/art/tales/<책>/` | 각 책 파일의 2쪽 |
 | 3 | 「신데렐라」 나머지 장면 | 11 | `cinderella-p01.png` ~ `cinderella-p12.png` (2쪽 빼고) | `public/art/tales/cinderella/` | [cinderella.md](prompts/cinderella.md) |
 | 4 | 「백설공주」 나머지 장면 | 11 | `snowwhite-p01.png` ~ `snowwhite-p12.png` (2쪽 빼고) | `public/art/tales/snowwhite/` | [snowwhite.md](prompts/snowwhite.md) |
 | 5 | 「알라딘과 요술 램프」 나머지 장면 | 11 | `aladdin-p01.png` ~ `aladdin-p12.png` (2쪽 빼고) | `public/art/tales/aladdin/` | [aladdin.md](prompts/aladdin.md) |
@@ -19,9 +19,14 @@
 | 7 | 「빨간 모자」 나머지 장면 | 9 | `redhood-p01.png` ~ `redhood-p10.png` (2쪽 빼고) | `public/art/tales/redhood/` | [redhood.md](prompts/redhood.md) |
 | 8 | 「잭과 콩나무」 나머지 장면 | 10 | `jack-p01.png` ~ `jack-p11.png` (2쪽 빼고) | `public/art/tales/jack/` | [jack.md](prompts/jack.md) |
 | 9 | 「토끼와 거북이」 나머지 장면 | 8 | `race-p01.png` ~ `race-p09.png` (2쪽 빼고) | `public/art/tales/race/` | [race.md](prompts/race.md) |
-| 10 | 조연 캐릭터 설정화 | 24 | `ch-stepmom.png`, `ch-sis1.png`, `ch-mouse.png`, `ch-sis2.png`, `ch-fairygm.png`, `ch-bird.png`, `ch-queen.png`, `ch-hunter.png`, `ch-dwarf.png`, `ch-hag.png`, `ch-aladmom.png`, `ch-magician.png`, `ch-genie.png`, `ch-princessA.png`, `ch-pigmom.png`, `ch-redmom.png`, `ch-grandma.png`, `ch-jackmom.png`, `ch-cow.png`, `ch-oldman.png`, `ch-giant.png`, `ch-hen.png`, `ch-bear.png`, `ch-fox.png` | `public/art/chars/` | [characters.md](prompts/characters.md) |
-| 11 | 이야기 속 물건(동그라미 그림·퀴즈 정답) | 29 | `it-slipper.png`, `it-coach.png`, `it-clock.png`, `it-letter.png`, `it-broom.png`, `it-castle.png`, `it-mirror.png`, `it-apple.png`, `it-bed.png`, `it-flower.png`, `it-lamp.png`, `it-coins.png`, `it-jewels.png`, `it-rock.png`, `it-palace2.png`, `it-basket.png`, `it-hstraw.png`, `it-hstick.png`, `it-hbrick.png`, `it-house.png`, `it-pot.png`, `it-nightcap.png`, `it-bread.png`, `it-tree.png`, `it-beans.png`, `it-beanstalk.png`, `it-goldegg.png`, `it-axeiron.png`, `it-flag.png` | `public/art/items/` | [items.md](prompts/items.md) |
-| 12 | 퀴즈 보기에만 나오는 물건(그림책 퀴즈 전용 — 다른 놀이 그림은 그대로) | 12 | `it-crown.png`, `it-umbrella.png`, `it-ball.png`, `it-cake.png`, `it-banana.png`, `it-goblin.png`, `it-sheep.png`, `it-duck.png`, `it-pizza.png`, `it-candy.png`, `it-carrot.png`, `it-cookie.png` | `public/art/items/` | [items.md](prompts/items.md) |
+| 10 | 「해님 달님」 나머지 장면 | 10 | `sunmoon-p01.png` ~ `sunmoon-p11.png` (2쪽 빼고) | `public/art/tales/sunmoon/` | [sunmoon.md](prompts/sunmoon.md) |
+| 11 | 「흥부와 놀부」 나머지 장면 | 10 | `heungbu-p01.png` ~ `heungbu-p11.png` (2쪽 빼고) | `public/art/tales/heungbu/` | [heungbu.md](prompts/heungbu.md) |
+| 12 | 「금도끼 은도끼」 나머지 장면 | 8 | `axe-p01.png` ~ `axe-p09.png` (2쪽 빼고) | `public/art/tales/axe/` | [axe.md](prompts/axe.md) |
+| 13 | 「콩쥐 팥쥐」 나머지 장면 | 9 | `kongjwi-p01.png` ~ `kongjwi-p10.png` (2쪽 빼고) | `public/art/tales/kongjwi/` | [kongjwi.md](prompts/kongjwi.md) |
+| 14 | 「토끼와 자라」 나머지 장면 | 8 | `jara-p01.png` ~ `jara-p09.png` (2쪽 빼고) | `public/art/tales/jara/` | [jara.md](prompts/jara.md) |
+| 15 | 조연 캐릭터 설정화 | 43 | `ch-stepmom.png`, `ch-sis1.png`, `ch-mouse.png`, `ch-sis2.png`, `ch-fairygm.png`, `ch-bird.png`, `ch-queen.png`, `ch-hunter.png`, `ch-dwarf.png`, `ch-hag.png`, `ch-aladmom.png`, `ch-magician.png`, `ch-genie.png`, `ch-princessA.png`, `ch-pigmom.png`, `ch-redmom.png`, `ch-grandma.png`, `ch-jackmom.png`, `ch-cow.png`, `ch-oldman.png`, `ch-giant.png`, `ch-hen.png`, `ch-bear.png`, `ch-fox.png`, `ch-hmom.png`, `ch-brother.png`, `ch-sister.png`, `ch-tiger.png`, `ch-nolbu.png`, `ch-heungbu.png`, `ch-hwife.png`, `ch-swallow.png`, `ch-villager.png`, `ch-woodcutter.png`, `ch-spirit.png`, `ch-greedy.png`, `ch-kongjwi.png`, `ch-smom.png`, `ch-patjwi.png`, `ch-seonnyeo.png`, `ch-kongjwi2.png`, `ch-magistrate.png`, `ch-dragonking.png` | `public/art/chars/` | [characters.md](prompts/characters.md) |
+| 16 | 이야기 속 물건(동그라미 그림·퀴즈 정답) | 56 | `it-slipper.png`, `it-coach.png`, `it-clock.png`, `it-letter.png`, `it-broom.png`, `it-castle.png`, `it-mirror.png`, `it-apple.png`, `it-bed.png`, `it-flower.png`, `it-lamp.png`, `it-coins.png`, `it-jewels.png`, `it-rock.png`, `it-palace2.png`, `it-basket.png`, `it-hstraw.png`, `it-hstick.png`, `it-hbrick.png`, `it-house.png`, `it-pot.png`, `it-nightcap.png`, `it-bread.png`, `it-tree.png`, `it-beans.png`, `it-beanstalk.png`, `it-goldegg.png`, `it-axeiron.png`, `it-flag.png`, `it-ricecake.png`, `it-choga.png`, `it-giwa.png`, `it-tigerdoor.png`, `it-well.png`, `it-rope.png`, `it-rope2.png`, `it-sorghum.png`, `it-sun.png`, `it-moon.png`, `it-star.png`, `it-gourd.png`, `it-gourdgold.png`, `it-sack.png`, `it-axegold.png`, `it-axesilver.png`, `it-hoe.png`, `it-jar.png`, `it-jarhole.png`, `it-kshoe.png`, `it-palanquin.png`, `it-blackcow.png`, `it-toad.png`, `it-fish.png`, `it-cat.png`, `it-crab.png`, `it-sock.png` | `public/art/items/` | [items.md](prompts/items.md) |
+| 17 | 퀴즈 보기에만 나오는 물건(그림책 퀴즈 전용 — 다른 놀이 그림은 그대로) | 12 | `it-crown.png`, `it-umbrella.png`, `it-ball.png`, `it-cake.png`, `it-banana.png`, `it-goblin.png`, `it-sheep.png`, `it-duck.png`, `it-pizza.png`, `it-candy.png`, `it-carrot.png`, `it-cookie.png` | `public/art/items/` | [items.md](prompts/items.md) |
 
 ## 쪽마다 쓰는 그림
 
@@ -103,6 +108,56 @@
 | 토끼와 거북이 | 7 | `race-p07.png` | 토끼, 거북이 |
 | 토끼와 거북이 | 8 | `race-p08.png` | 토끼, 거북이, 곰(구경꾼) |
 | 토끼와 거북이 | 9 | `race-p09.png` | 토끼, 거북이 |
+| 해님 달님 | 1 | `sunmoon-p01.png` | 오누이 엄마, 오빠, 동생 |
+| 해님 달님 | 2 (표지) | `sunmoon-p02.png` | 오누이 엄마, 호랑이 |
+| 해님 달님 | 3 | `sunmoon-p03.png` | 호랑이 |
+| 해님 달님 | 4 | `sunmoon-p04.png` | 호랑이 |
+| 해님 달님 | 5 | `sunmoon-p05.png` | 오빠, 동생 |
+| 해님 달님 | 6 | `sunmoon-p06.png` | 오빠, 동생 |
+| 해님 달님 | 7 | `sunmoon-p07.png` | 오빠, 동생, 호랑이 |
+| 해님 달님 | 8 | `sunmoon-p08.png` | 오빠, 동생, 호랑이 |
+| 해님 달님 | 9 | `sunmoon-p09.png` | 오빠, 동생, 호랑이 |
+| 해님 달님 | 10 | `sunmoon-p10.png` | 호랑이 |
+| 해님 달님 | 11 | `sunmoon-p11.png` | 오빠, 동생 |
+| 흥부와 놀부 | 1 | `heungbu-p01.png` | 놀부, 흥부 |
+| 흥부와 놀부 | 2 (표지) | `heungbu-p02.png` | 흥부, 흥부 아내, 오빠, 동생 |
+| 흥부와 놀부 | 3 | `heungbu-p03.png` | 흥부, 제비 |
+| 흥부와 놀부 | 4 | `heungbu-p04.png` | 흥부, 제비 |
+| 흥부와 놀부 | 5 | `heungbu-p05.png` | 흥부, 흥부 아내 |
+| 흥부와 놀부 | 6 | `heungbu-p06.png` | 흥부, 마을 이웃 |
+| 흥부와 놀부 | 7 | `heungbu-p07.png` | 놀부, 제비 |
+| 흥부와 놀부 | 8 | `heungbu-p08.png` | 놀부 |
+| 흥부와 놀부 | 9 | `heungbu-p09.png` | 놀부 |
+| 흥부와 놀부 | 10 | `heungbu-p10.png` | 놀부, 흥부 |
+| 흥부와 놀부 | 11 | `heungbu-p11.png` | 놀부, 흥부, 흥부 아내, 동생 |
+| 금도끼 은도끼 | 1 | `axe-p01.png` | 나무꾼 |
+| 금도끼 은도끼 | 2 (표지) | `axe-p02.png` | 나무꾼 |
+| 금도끼 은도끼 | 3 | `axe-p03.png` | 나무꾼 |
+| 금도끼 은도끼 | 4 | `axe-p04.png` | 산신령님, 나무꾼 |
+| 금도끼 은도끼 | 5 | `axe-p05.png` | 산신령님, 나무꾼 |
+| 금도끼 은도끼 | 6 | `axe-p06.png` | 산신령님, 나무꾼 |
+| 금도끼 은도끼 | 7 | `axe-p07.png` | 나무꾼 |
+| 금도끼 은도끼 | 8 | `axe-p08.png` | 산신령님, 욕심쟁이 이웃 |
+| 금도끼 은도끼 | 9 | `axe-p09.png` | 욕심쟁이 이웃 |
+| 콩쥐 팥쥐 | 1 | `kongjwi-p01.png` | 콩쥐, 새어머니, 팥쥐 |
+| 콩쥐 팥쥐 | 2 (표지) | `kongjwi-p02.png` | 콩쥐 |
+| 콩쥐 팥쥐 | 3 | `kongjwi-p03.png` | 콩쥐, 새어머니, 팥쥐 |
+| 콩쥐 팥쥐 | 4 | `kongjwi-p04.png` | 콩쥐 |
+| 콩쥐 팥쥐 | 5 | `kongjwi-p05.png` | 콩쥐 |
+| 콩쥐 팥쥐 | 6 | `kongjwi-p06.png` | 콩쥐 |
+| 콩쥐 팥쥐 | 7 | `kongjwi-p07.png` | 콩쥐, 선녀님 |
+| 콩쥐 팥쥐 | 8 | `kongjwi-p08.png` | 고운 옷 콩쥐 |
+| 콩쥐 팥쥐 | 9 | `kongjwi-p09.png` | 원님, 팥쥐 |
+| 콩쥐 팥쥐 | 10 | `kongjwi-p10.png` | 원님, 고운 옷 콩쥐 |
+| 토끼와 자라 | 1 | `jara-p01.png` | 용왕님, 거북이 |
+| 토끼와 자라 | 2 (표지) | `jara-p02.png` | 거북이 |
+| 토끼와 자라 | 3 | `jara-p03.png` | 거북이, 토끼 |
+| 토끼와 자라 | 4 | `jara-p04.png` | 거북이, 토끼 |
+| 토끼와 자라 | 5 | `jara-p05.png` | 용왕님, 토끼, 거북이 |
+| 토끼와 자라 | 6 | `jara-p06.png` | 토끼, 용왕님 |
+| 토끼와 자라 | 7 | `jara-p07.png` | 거북이, 토끼 |
+| 토끼와 자라 | 8 | `jara-p08.png` | 거북이, 토끼 |
+| 토끼와 자라 | 9 | `jara-p09.png` | 토끼, 거북이 |
 
 ## 그림을 다 만든 뒤
 

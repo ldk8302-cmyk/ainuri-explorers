@@ -2,6 +2,8 @@
 #   python3 scripts/art/process.py <원본 폴더>
 # - 장면(<책>-pNN.png): 둘레의 크림색 여백·액자선을 잘라 내고 768px webp → public/art/tales/<책>/
 # - 캐릭터(ch-*.png)·물건(it-*.png): 초록 배경을 지우고(rembg) 대상만 남겨 384px 투명 webp → public/art/chars/, public/art/items/
+# - 퀴즈 그림(em-<이모지 코드>.png): 같은 방법으로 256px 투명 webp → public/art/emoji/<코드>.webp
+# - 이미 만든 webp가 원본보다 새것이면 건너뛰어요(새로 그린 것만 다시 다듬어요)
 # - 어떤 그림이 있는지 src/art/painted-list.ts 에 적어요(앱은 이 목록에 있는 그림만 써요)
 # 준비: pip install "rembg[cpu]" pillow numpy
 import os, re, sys, json
@@ -74,13 +76,20 @@ def cutout(im):
     return c
 
 def main(src, only=None):
-    files = sorted(f for f in os.listdir(src) if re.match(r"^(ch-|it-|[a-z]+-p\d\d)", f) and f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
+    files = sorted(f for f in os.listdir(src) if re.match(r"^(ch-|it-|em-|[a-z]+-p\d\d)", f) and f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
     scenes, chars, items, report = {}, [], [], []
     for f in files:
         k = os.path.splitext(f)[0]
-        if only == "scenes" and k.startswith(("ch-", "it-")): continue
+        if only == "scenes" and k.startswith(("ch-", "it-", "em-")): continue
+        if k.startswith("em-"): dst = os.path.join(PUB, "emoji", k[3:] + ".webp")
+        elif k.startswith(("ch-", "it-")): dst = os.path.join(PUB, "chars" if k.startswith("ch-") else "items", k + ".webp")
+        else: dst = os.path.join(PUB, "tales", k.rsplit("-p", 1)[0], k + ".webp")
+        if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(os.path.join(src, f)): continue
         im = Image.open(os.path.join(src, f))
-        if k.startswith(("ch-", "it-")):
+        if k.startswith("em-"):
+            d = os.path.join(PUB, "emoji"); os.makedirs(d, exist_ok=True)
+            cutout(im).resize((256, 256), Image.LANCZOS).save(os.path.join(d, k[3:] + ".webp"), "WEBP", quality=85, method=6)
+        elif k.startswith(("ch-", "it-")):
             d = os.path.join(PUB, "chars" if k.startswith("ch-") else "items"); os.makedirs(d, exist_ok=True)
             cutout(im).resize((384, 384), Image.LANCZOS).save(os.path.join(d, k + ".webp"), "WEBP", quality=85, method=6)
             (chars if k.startswith("ch-") else items).append(k[3:])
@@ -93,16 +102,18 @@ def main(src, only=None):
             if any(cut): report.append(f"{k}: 여백 자름 위{cut[0]} 아래{cut[1]} 왼{cut[2]} 오른{cut[3]}")
     # 목록은 public/art 에 실제로 있는 파일로 만들어요(일부만 다시 다듬어도 목록이 맞게)
     ls = lambda d: sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(PUB, d)) if f.endswith(".webp")) if os.path.isdir(os.path.join(PUB, d)) else []
-    chars = [k[3:] for k in ls("chars")]; items = [k[3:] for k in ls("items")]
+    chars = [k[3:] for k in ls("chars")]; items = [k[3:] for k in ls("items")]; emo = ls("emoji")
     scenes = {b: [int(k.rsplit("-p", 1)[1]) for k in ls(os.path.join("tales", b))] for b in sorted(os.listdir(os.path.join(PUB, "tales")))}
     ts = ["// scripts/art/process.py 가 만들어요. 손으로 고치지 마세요",
           "/** 새 그림이 있는 장면(책 → 쪽 번호, 1부터) */",
           f"export const PAINTED_SCENES: Record<string, number[]> = {json.dumps({k: sorted(v) for k, v in scenes.items()})};",
           "/** 새 그림이 있는 캐릭터(ch-) · 물건(it-) */",
           f"export const PAINTED_CHARS: string[] = {json.dumps(sorted(chars))};",
-          f"export const PAINTED_ITEMS: string[] = {json.dumps(sorted(items))};", ""]
+          f"export const PAINTED_ITEMS: string[] = {json.dumps(sorted(items))};",
+          "/** 새 그림이 있는 퀴즈 이모지(코드, src/ui/emoji.ts 의 emojiKey 와 같은 모양) */",
+          f"export const PAINTED_EMOJI: string[] = {json.dumps(sorted(emo))};", ""]
     open(os.path.join(ROOT, "src", "art", "painted-list.ts"), "w").write("\n".join(ts))
-    print(f"장면 {sum(len(v) for v in scenes.values())} 캐릭터 {len(chars)} 물건 {len(items)}")
+    print(f"장면 {sum(len(v) for v in scenes.values())} 캐릭터 {len(chars)} 물건 {len(items)} 퀴즈 {len(emo)}")
     print("\n".join(report))
 
 if __name__ == "__main__":

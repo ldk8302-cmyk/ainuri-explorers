@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { LOCAL, enter } from "./helpers";
 
-/** 30단계: 세계 명작 그림책을 새로 그린 그림(과슈+색연필)으로 보여 줘요 */
+/** 30단계: 세계 명작·옛이야기 그림책을 새로 그린 그림(과슈+색연필)으로 보여 줘요 */
 const quiet = (p: Page) => p.addInitScript(() => { localStorage.setItem("kk-vo", "0"); });
 /** 그림 주소가 실제로 받아지는지(깨진 그림 없음) */
 const loads = (p: Page, sel: string) => p.evaluate(async (s) => {
@@ -15,10 +15,10 @@ test.describe("30단계: 세계 명작 새 그림", () => {
     await quiet(p);
     await p.goto(LOCAL); await enter(p, "새그림");
     await p.locator("[data-act=stories]").click();
-    // 세계 명작 표지 7권은 새 그림
+    // 세계 명작 7권 + 옛이야기 5권 표지는 새 그림
     await expect(p.locator('[data-s="o:redhood"]')).toBeVisible();
     const covers = await loads(p, '.sbook svg.painted image');
-    expect(covers.n).toBe(7); expect(covers.ok).toBe(true);
+    expect(covers.n).toBe(12); expect(covers.ok).toBe(true);
     await p.locator('[data-s="o:redhood"]').click();
     await expect(p.locator(".sart > svg.painted image")).toHaveAttribute("href", /art\/tales\/redhood\/redhood-p01\.webp$/);
     await expect(p.locator(".spop svg.painted image")).toHaveAttribute("href", /art\/chars\/ch-redhood\.webp$/);
@@ -30,11 +30,11 @@ test.describe("30단계: 세계 명작 새 그림", () => {
     await expect(p.locator(".sart > svg.painted image")).toHaveAttribute("href", /redhood-p10\.webp$/);
   });
 
-  test("모든 세계 명작 쪽에 새 장면 그림이 있어요", async ({ page: p }) => {
+  test("모든 세계 명작·옛이야기 쪽에 새 장면 그림이 있어요", async ({ page: p }) => {
     await quiet(p);
     await p.goto(LOCAL); await enter(p, "전체쪽");
     await p.locator("[data-act=stories]").click();
-    for (const k of ["cinderella", "snowwhite", "aladdin", "pigs", "jack", "race"]) {
+    for (const k of ["cinderella", "snowwhite", "aladdin", "pigs", "jack", "race", "sunmoon", "heungbu", "axe", "kongjwi", "jara"]) {
       await p.locator(`[data-s="o:${k}"]`).click();
       for (let i = 0; i < 12; i++) {
         await expect(p.locator(".sart > svg.painted image")).toHaveCount(1);
@@ -47,12 +47,13 @@ test.describe("30단계: 세계 명작 새 그림", () => {
     }
   });
 
-  test("옛이야기는 예전 그림 그대로예요(그림이 섞이지 않게)", async ({ page: p }) => {
+  test("옛이야기도 새 그림: 해님 달님 첫 쪽과 호랑이 동그라미 그림", async ({ page: p }) => {
     await quiet(p);
     await p.goto(LOCAL); await enter(p, "옛이야기");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:jara"]').click();
-    await expect(p.locator(".sart > svg")).toHaveCount(1);
-    await expect(p.locator(".sart svg.painted, .spop svg.painted")).toHaveCount(0);
+    await p.locator('[data-s="o:sunmoon"]').click();
+    await expect(p.locator(".sart > svg.painted image")).toHaveAttribute("href", /art\/tales\/sunmoon\/sunmoon-p01\.webp$/);
+    const r = await loads(p, ".sart image, .spop image");
+    expect(r.ok, r.urls.join(",")).toBe(true);
   });
 });

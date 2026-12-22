@@ -428,7 +428,7 @@ export function draw() {
   if (!S || !S.q) return;
   try {
     fault("draw");
-    app().innerHTML = emojify(playHtml(S));
+    app().innerHTML = emojify(playHtml(S), true);
     if (S.q.f === "match") { requestAnimationFrame(drawLines); }
   } catch (e) {
     note(e);

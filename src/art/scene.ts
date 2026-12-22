@@ -4,7 +4,7 @@
  * - 부품은 이모지 일러스트(SVG 파일)를 <image>로 놓고, 모두 같은 굵은 테두리 필터를 씌워 한 세트처럼 보여요.
  * - 배경·탁자·상자·시소·연필은 직접 그린 SVG예요(저작권 캐릭터·상표 없음).
  */
-import { emojiKey, hasEmojiArt } from "../ui/emoji";
+import { emojiKey, hasEmojiArt, paintedEmoji } from "../ui/emoji";
 import { sh } from "../core/util";
 import { TOY_EMOJI_KEYS } from "./toyEmoji";
 
@@ -32,6 +32,8 @@ export function part(it: Item) {
   const s = it.s ?? 40, x = it.x - s / 2, y = it.y - s / 2;
   const k = emojiKey(it.e);
   const fl = it.flip ? ` transform="translate(${2 * it.x} 0) scale(-1 1)"` : "";
+  const pe = paintedEmoji(k);
+  if (pe) return `<image href="${pe}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s}" height="${s}"${fl}/>`;
   if (hasEmojiArt(it.e)) return `<image href="emoji/${k}.svg" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s}" height="${s}" ${TOY_EMOJI_KEYS.has(k) ? "" : ' filter="url(#kkline)"'}${fl}/>`;
   return `<text x="${it.x}" y="${(it.y + s * 0.35).toFixed(1)}" font-size="${s}" text-anchor="middle">${it.e}</text>`;
 }
