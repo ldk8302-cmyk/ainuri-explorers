@@ -32,6 +32,9 @@ def main(src):
         if k.startswith("sc-"):
             d = os.path.join(PUB, "scenes"); os.makedirs(d, exist_ok=True)
             im.convert("RGB").resize((768, 768), Image.LANCZOS).save(os.path.join(d, k + ".webp"), "WEBP", quality=80, method=6)
+        elif k.startswith("st-"):  # 스티커(39단계)
+            d = os.path.join(PUB, "stickers"); os.makedirs(d, exist_ok=True)
+            tidy(im).resize((256, 256), Image.LANCZOS).save(os.path.join(d, k[3:] + ".webp"), "WEBP", quality=85, method=6)
         elif k.startswith(("it-", "nu-", "em-")):
             d = os.path.join(PUB, {"it": "items", "nu": "nuri", "em": "emoji"}[k[:2]]); os.makedirs(d, exist_ok=True)
             px = 256 if k.startswith("em-") else 384

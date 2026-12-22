@@ -18,6 +18,7 @@ import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treat
 import { loadCare, cleanVal, mood, wish, FOODS, PLAYS, LOVE_GOAL } from "../game/care";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
+import { shopPicUrl } from "../art/shopPics";
 import { soundPref, songPref, HOME_SONGS, SONG_NAME } from "../core/sound";
 import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList, inAppBrowser, ttsNotice } from "../core/speech";
 import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, stampSlots, STAMP_GIFTS, type Stamp } from "../game/extras";
@@ -447,6 +448,8 @@ export function stageHtml(look: Look, aura: boolean, size: number, cls: string, 
 
 function thumb(id: string, p: Player) {
   const it = IT[id];
+  const su = shopPicUrl(id); // 38단계: 그린 상점 그림
+  if (su) return `<img class="tpic pic" src="${su}" alt="" draggable="false" loading="lazy" decoding="async">`;
   if (it.slot === "pe") return pet(it.v, 60, "tpet");
   if (it.slot === "sc") return scene(it.v, "tscene");
   const look = lookOf(p, id);

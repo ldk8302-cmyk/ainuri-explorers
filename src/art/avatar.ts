@@ -1,4 +1,5 @@
 import { ICO } from "./icons";
+import { dollUrl } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -15,9 +16,11 @@ import type { Look, Slot } from "../data/items";
  */
 
 let UID = 0;
-const OL = 'stroke="#0003" stroke-width="1" stroke-linejoin="round"';
+/** 38단계: 그림책 화풍 — 고동색 색연필 선(검정 대신) */
+const INKC = "#7a5a44";
+const OL = `stroke="${INKC}" stroke-opacity=".72" stroke-width="1.1" stroke-linejoin="round"`;
 const I = (k: string | undefined, x: number, y: number, s: number) =>
-  k && ICO[k] ? `<g transform="translate(${x} ${y}) scale(${s})" stroke="#0002" stroke-width="1" stroke-linejoin="round">${ICO[k]}</g>` : "";
+  k && ICO[k] ? `<g transform="translate(${x} ${y}) scale(${s})" stroke="${INKC}" stroke-opacity=".5" stroke-width="1" stroke-linejoin="round">${ICO[k]}</g>` : "";
 
 /** 색을 밝게(+)/어둡게(−) */
 export function shade(hex: string, amt: number) {
@@ -86,7 +89,7 @@ function faceShape(k: string | undefined, attr: string) {
 }
 /** 눈 모양(눈 중심 41,46 · 59,46) */
 export const EYES = ["smile", "big", "star", "wink", "heart", "cat"];
-const EYE_DOT = (x: number, rx = 3.4, ry = 4.3) => `<ellipse cx="${x}" cy="46" rx="${rx}" ry="${ry}" fill="#2b2d42"/><circle cx="${x + 1.4}" cy="44.3" r="${rx * 0.44}" fill="#fff"/><circle cx="${x - 1.2}" cy="47.9" r=".75" fill="#fff" fill-opacity=".75"/>`;
+const EYE_DOT = (x: number, rx = 3.7, ry = 4.6) => `<ellipse cx="${x}" cy="46" rx="${rx}" ry="${ry}" fill="#3a2a2e"/><ellipse cx="${x}" cy="47.6" rx="${rx * 0.72}" ry="${ry * 0.5}" fill="#7a5040" fill-opacity=".85"/><circle cx="${x + 1.3}" cy="44.2" r="${rx * 0.42}" fill="#fff"/><circle cx="${x - 1.3}" cy="48.3" r=".85" fill="#fff" fill-opacity=".8"/>`;
 function eyesSvg(k?: string) {
   const ink = 'stroke="#2b2d42" stroke-width="2.2" fill="none" stroke-linecap="round"';
   switch (k) {
@@ -292,7 +295,7 @@ export function av(c: Look, o: AvOpt = {}): string {
     if (ot === "hanbok" && !c.cd && !c.jg) a += ["#e63946", "#52b788", "#3a86ff"].map((k, i) => `<path d="M${50 + (17 + sxx * (0.5 + i * 0.13)) * side} ${75 + sl * (0.5 + i * 0.13)}l${-3 * side} ${1}l${6 * side} ${-2}" stroke="${k}" stroke-width="3.4" stroke-linecap="round"/>`).join("");
     if (ot === "fire") a += `<path d="M${50 + 17.4 * side} 86L${50 + 18.4 * side} 92" stroke="#ffe066" stroke-width="9" stroke-opacity=".9"/>`;
     if (puff && !c.cd) a += `<circle cx="${50 + 16 * side}" cy="74" r="6.2" fill="${oc}" ${OL}/><circle cx="${50 + 16 * side}" cy="74" r="6.2" ${S}/>`;
-    return a + `<circle cx="${hx}" cy="101" r="4.2" fill="${sk}" ${OL}/>`;
+    return a + `<circle cx="${hx}" cy="101" r="4.3" fill="${sk}" ${OL}/>`;
   };
   const arms = `<g class="armL">${arm(-1)}</g><g class="armR">${arm(1)}</g>`;
   if (c.cd) body += `<path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93Z" fill="${c.cd}" ${OL}/><path d="M67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" fill="${c.cd}" ${OL}/><path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93ZM67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" ${S}/><g fill="#fff" fill-opacity=".9"><circle cx="43" cy="78" r="1.4"/><circle cx="42.6" cy="85" r="1.4"/><circle cx="57" cy="78" r="1.4"/><circle cx="57.4" cy="85" r="1.4"/></g>`;
@@ -316,8 +319,8 @@ export function av(c: Look, o: AvOpt = {}): string {
 
   // ── 얼굴 ──
   let f = `<g class="eyes">${eyesSvg(c.ey)}${c.ls ? '<path d="M37.8 43.6L35.2 41.6M38.6 42.3L37.2 39.8M62.2 43.6L64.8 41.6M61.4 42.3L62.8 39.8" stroke="#2b2d42" stroke-width="1.2" stroke-linecap="round"/>' : ""}</g>`;
-  f += `<path d="M36 38.5Q41 35.5 46 38M54 38Q59 35.5 64 38.5" stroke="${hc}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M49 51Q50 52.5 51 51" stroke="#c98a70" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
-  f += `<ellipse cx="34.5" cy="53" rx="4.4" ry="3.4" fill="#ff8fa3" fill-opacity="${c.bl ? 0.75 : 0.3}"/><ellipse cx="65.5" cy="53" rx="4.4" ry="3.4" fill="#ff8fa3" fill-opacity="${c.bl ? 0.75 : 0.3}"/>`;
+  f += `<path d="M36 38.5Q41 35.5 46 38M54 38Q59 35.5 64 38.5" stroke="${shade(hc, -0.1)}" stroke-width="1.4" stroke-opacity=".85" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="51.4" rx="1.3" ry=".9" fill="#e59a85" fill-opacity=".8"/>`;
+  f += `<ellipse cx="34.5" cy="53" rx="5" ry="3.6" fill="#ff8fa3" fill-opacity="${c.bl ? 0.75 : 0.42}" filter="url(#${u}bl)"/><ellipse cx="65.5" cy="53" rx="5" ry="3.6" fill="#ff8fa3" fill-opacity="${c.bl ? 0.75 : 0.42}" filter="url(#${u}bl)"/>`;
   if (c.sd) f += `<ellipse cx="41" cy="41.5" rx="6.5" ry="3" fill="${c.sd}" fill-opacity=".75"/><ellipse cx="59" cy="41.5" rx="6.5" ry="3" fill="${c.sd}" fill-opacity=".75"/>`;
   if (c.sp === "heart") f += `<g transform="translate(29.5 51.5) scale(.24)">${ICO.heart}</g><g transform="translate(61 51.5) scale(.24)">${ICO.heart}</g>`;
   else if (c.sp === "star") f += `<g transform="translate(29.5 51.5) scale(.24)">${ICO.star}</g><g transform="translate(61 51.5) scale(.24)">${ICO.star}</g>`;
@@ -330,8 +333,8 @@ export function av(c: Look, o: AvOpt = {}): string {
   if (c.ac === "h") f += `<g transform="translate(32 38) scale(.45)">${ICO.heart}</g><g transform="translate(50 38) scale(.45)">${ICO.heart}</g><path d="M47.5 46h5M32 44L27 42M68 44L73 42" stroke="#ff4f87" stroke-width="1.5"/>`;
   if (c.ac === "r") f += '<g fill="#fff" fill-opacity=".15" stroke="#d4a017" stroke-width="1.5"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/></g><path d="M48 45.5Q50 44 52 45.5M34 45L28 43M66 45L72 43" stroke="#d4a017" stroke-width="1.4" fill="none"/>';
 
-  const defs = `<defs><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient><radialGradient id="${u}f" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#b8603f" stop-opacity=".18"/></radialGradient><radialGradient id="${u}b" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe3f0"/></radialGradient><linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient></defs>`;
-  const shine = pressed || c.ht === "helmet" ? "" : `<path d="M33 22Q50 13 67 22" stroke="#fff" stroke-opacity=".32" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  const defs = `<defs><linearGradient id="${u}s" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff8e1" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5a3d5c" stop-opacity=".2"/></linearGradient><filter id="${u}bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".9"/></filter><filter id="${u}p" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".38" result="d0"/><feColorMatrix in="d0" type="matrix" values=".86 .1 .04 0 .03  .06 .86 .08 0 .02  .05 .1 .8 0 .02  0 0 0 1 0" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .25  0 0 0 .07 0" result="g"/><feComposite in="g" in2="d" operator="in" result="gr"/><feMerge><feMergeNode in="d"/><feMergeNode in="gr"/></feMerge></filter><radialGradient id="${u}f" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#b8603f" stop-opacity=".18"/></radialGradient><radialGradient id="${u}b" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe3f0"/></radialGradient><linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e1" stop-opacity=".22"/><stop offset="1" stop-color="#4a2f3f" stop-opacity=".2"/></linearGradient></defs>`;
+  const shine = pressed || c.ht === "helmet" ? "" : `<path d="M33 22Q50 13 67 22" stroke="#fff8e1" stroke-opacity=".12" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   const bh = backHair(c, pressed);
   const legs = `<rect x="38" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/><rect x="54" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/>`;
   const neck = `<rect x="44.5" y="58" width="11" height="14" rx="4" fill="${sk}"/><path d="M44.5 68Q50 72 55.5 68V64H44.5Z" fill="#000" fill-opacity=".1"/>`;
@@ -345,17 +348,23 @@ export function av(c: Look, o: AvOpt = {}): string {
     ? `<g class="aura">${sparkle(10, 30, 4, "#ffd23f")}${sparkle(90, 22, 3.5, "#ff8fc8")}${sparkle(8, 78, 3, "#8fd3ff")}${sparkle(92, 70, 4, "#ffd23f")}${sparkle(20, 8, 2.5, "#c9a0ff")}${sparkle(84, 100, 2.6, "#ff8fc8")}</g>`
     : "";
   const label = o.label ? ` aria-label="${o.label}"` : ' aria-hidden="true"';
-  const doll = c.dl ? I(c.dl, 65, 84, 0.72) : "";
+  const du = c.dl ? dollUrl(c.dl) : "";
+  const doll = du ? `<image href="${du}" x="61" y="80" width="34" height="34" preserveAspectRatio="xMidYMax meet"/>` : c.dl ? I(c.dl, 65, 84, 0.72) : "";
+  /** 머리 쪽(뒷머리·얼굴·앞머리·모자·핀·왕관)은 함께 7% 크게 — 귀엽게, 자리는 그대로 */
+  const HEAD = 'transform="translate(50 46) scale(1.07) translate(-50 -46)"';
+  const pencil = !o.fill && size >= 70;
+  const sc = shade(hc, 0.3);
+  const strands = pressed || c.ht === "helmet" ? "" : `<g stroke="${sc}" stroke-opacity=".45" stroke-width=".9" fill="none" stroke-linecap="round"><path d="M38 17Q35 24 33 33"/><path d="M47 14Q45 20 44 27"/><path d="M60 15Q63 21 66 29"/></g>`;
   return (
-    `<svg class="av" viewBox="${V.join(" ")}" ${wh} preserveAspectRatio="xMidYMid meet" role="img"${label}>${defs}` +
+    `<svg class="av" viewBox="${V.join(" ")}" ${wh} preserveAspectRatio="xMidYMid meet" role="img"${label}>${defs}<g${pencil ? ` filter="url(#${u}p)"` : ""}>` +
     (o.bg ? `<circle cx="50" cy="64" r="52" fill="url(#${u}b)"/>` : "") +
     aura + wings + cape +
-    (bh ? `<g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g>` : "") +
+    (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
     bagBack + legs +
     `<g ${bt}>${pants}${body}${bagStrap}${doll}${arms}${c.dc ? I(c.dc, 38, 78, 0.6) : ""}${handbag}</g>` +
-    shoes(c) + hood + neck + head + f +
-    `<g fill="${hc}">${frontHair(c, pressed)}</g>${shine}${hat}${pin}${crown}${capeClasp}` +
-    `</svg>`
+    shoes(c) + hood + neck + `<g ${HEAD}>` + head + f +
+    `<g fill="${hc}">${frontHair(c, pressed)}</g>${strands}${shine}${hat}${pin}${crown}</g>${capeClasp}` +
+    `</g></svg>`
   );
 }
 

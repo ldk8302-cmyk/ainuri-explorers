@@ -2,6 +2,7 @@
  * 동물 친구(펫)와 배경 그림. 모두 직접 그린 SVG예요.
  * 펫: 60×60 좌표계(바닥 y≈56) · 배경: 캐릭터와 같은 100×120 좌표계
  */
+import { petUrl, sceneUrl } from "./shopPics";
 const OL = 'stroke="#0003" stroke-width="1" stroke-linejoin="round"';
 let UID = 0;
 
@@ -64,6 +65,8 @@ export const PETS: Record<string, string> = {
 };
 
 export function pet(kind: string, size = 64, cls = "") {
+  const u = petUrl(kind);
+  if (u) return `<svg viewBox="0 0 60 60" width="${size}" height="${size}" class="pet pic ${cls}" aria-hidden="true"><image href="${u}" x="1" y="1" width="58" height="58" preserveAspectRatio="xMidYMax meet"/></svg>`;
   const b = PETS[kind];
   if (!b) return "";
   return `<svg viewBox="0 0 60 60" width="${size}" height="${size}" class="pet ${cls}" aria-hidden="true">${b}</svg>`;
@@ -117,6 +120,8 @@ export function sceneBody(kind: string): string {
 }
 
 export function scene(kind: string, cls = "scene") {
+  const u = sceneUrl(kind);
+  if (u) return `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice" class="${cls} pic" aria-hidden="true"><image href="${u}" x="-10" y="0" width="120" height="120" preserveAspectRatio="xMidYMid slice"/></svg>`;
   const b = sceneBody(kind);
   return b ? `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice" class="${cls}" aria-hidden="true">${b}</svg>` : "";
 }

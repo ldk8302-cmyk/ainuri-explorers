@@ -6,6 +6,8 @@
 import { LS } from "../store";
 import { N } from "../core/util";
 import type { Player } from "./player";
+import { PAINTED_NURI } from "../art/painted-list";
+const NU = new Set(PAINTED_NURI);
 
 export const NURI_STEPS = [
   { xp: 0, name: "신비한 알", say: "톡톡… 알 속에서 누가 기다리고 있어요. 문제를 풀면 알이 따뜻해져요!" },
@@ -36,6 +38,9 @@ const INK = "#3d3355";
 /** 누리 그림(단계별) */
 /** mood: 돌보기 기분(happy 활짝 · sad 시무룩) */
 export function nuriArt(stage: number, size = 90, mood: "happy" | "ok" | "sad" = "ok") {
+  // 38단계: 그린 그림(알 2장 + 아기·꼬마·어른·왕 누리 × 보통·활짝·시무룩)이 있으면 그것을 써요
+  const nk = stage <= 1 ? `nu-${stage}` : `nu-${stage}-${mood}`;
+  if (NU.has(nk)) return `<img class="nuri pic" src="art/nuri/${nk}.webp" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   const st = `stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
   const egg = (crack: boolean) => `<ellipse cx="50" cy="92" rx="26" ry="5" fill="#000" opacity=".1"/>
     <path d="M50 18C30 18 22 48 22 62c0 17 13 28 28 28s28-11 28-28C78 48 70 18 50 18Z" fill="#fff6e0" ${st}/>
