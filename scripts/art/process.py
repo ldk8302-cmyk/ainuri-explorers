@@ -100,7 +100,11 @@ def main(src, only=None):
             out.convert("RGB").resize((768, 768), Image.LANCZOS).save(os.path.join(d, k + ".webp"), "WEBP", quality=80, method=6)
             scenes.setdefault(book, []).append(int(p))
             if any(cut): report.append(f"{k}: 여백 자름 위{cut[0]} 아래{cut[1]} 왼{cut[2]} 오른{cut[3]}")
-    # 목록은 public/art 에 실제로 있는 파일로 만들어요(일부만 다시 다듬어도 목록이 맞게)
+    write_list()
+    print("\n".join(report))
+
+def write_list():
+    """목록은 public/art 에 실제로 있는 파일로 만들어요(일부만 다시 다듬어도 목록이 맞게)"""
     ls = lambda d: sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(PUB, d)) if f.endswith(".webp")) if os.path.isdir(os.path.join(PUB, d)) else []
     chars = [k[3:] for k in ls("chars")]; items = [k[3:] for k in ls("items")]; emo = ls("emoji")
     scenes = {b: [int(k.rsplit("-p", 1)[1]) for k in ls(os.path.join("tales", b))] for b in sorted(os.listdir(os.path.join(PUB, "tales")))}
@@ -111,10 +115,12 @@ def main(src, only=None):
           f"export const PAINTED_CHARS: string[] = {json.dumps(sorted(chars))};",
           f"export const PAINTED_ITEMS: string[] = {json.dumps(sorted(items))};",
           "/** 새 그림이 있는 퀴즈 이모지(코드, src/ui/emoji.ts 의 emojiKey 와 같은 모양) */",
-          f"export const PAINTED_EMOJI: string[] = {json.dumps(sorted(emo))};", ""]
+          f"export const PAINTED_EMOJI: string[] = {json.dumps(sorted(emo))};",
+          "/** 37단계: 누리(nu-) · 배경 장면(sc-) */",
+          f"export const PAINTED_NURI: string[] = {json.dumps(ls('nuri'))};",
+          f"export const PAINTED_SCENE_BG: string[] = {json.dumps(ls('scenes'))};", ""]
     open(os.path.join(ROOT, "src", "art", "painted-list.ts"), "w").write("\n".join(ts))
-    print(f"장면 {sum(len(v) for v in scenes.values())} 캐릭터 {len(chars)} 물건 {len(items)} 퀴즈 {len(emo)}")
-    print("\n".join(report))
+    print(f"장면 {sum(len(v) for v in scenes.values())} 캐릭터 {len(chars)} 물건 {len(items)} 퀴즈 {len(emo)} 누리 {len(ls('nuri'))} 배경 {len(ls('scenes'))}")
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
