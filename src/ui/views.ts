@@ -18,7 +18,7 @@ import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treat
 import { loadCare, cleanVal, mood, wish, FOODS, PLAYS, LOVE_GOAL } from "../game/care";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
-import { shopPicUrl } from "../art/shopPics";
+import { isPu, shopPicUrl } from "../art/shopPics";
 import { soundPref, songPref, HOME_SONGS, SONG_NAME } from "../core/sound";
 import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList, inAppBrowser, ttsNotice } from "../core/speech";
 import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, stampSlots, STAMP_GIFTS, type Stamp } from "../game/extras";
@@ -517,7 +517,12 @@ export function shopView() {
   } else {
     const ssTab = ui.cat === SEASON_TAB;
     const slots = ssTab ? [] : (CATS[ui.cat] ?? CATS[0])[1];
-    grid = `<div class="g3">${ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, p.own)).map(tile).join("")}</div>`;
+    const list = ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, p.own));
+    // 39단계: 인형 칸은 💗 P언니 묶음을 먼저 보여 줘요
+    const pu = list.filter((i) => isPu(i.id));
+    grid = pu.length
+      ? `<h3 class="subcat pu">💗 P언니</h3><div class="g3">${pu.map(tile).join("")}</div><h3 class="subcat">🧸 인형·장난감</h3><div class="g3">${list.filter((i) => !isPu(i.id)).map(tile).join("")}</div>`
+      : `<div class="g3">${list.map(tile).join("")}</div>`;
   }
   const ss = seasonOf();
   const banner = ss ? `<div class="seasonbar">${SEASON_INFO[ss].icon} <b>${SEASON_INFO[ss].name}</b> 한정! ⏰</div>` : "";
