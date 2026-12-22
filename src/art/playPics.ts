@@ -17,6 +17,8 @@ const NEAR: Record<string, string> = {
   bear: "ch:bear", bunny: "ch:bunny", pig: "ch:pig1", frog: "it:toad", cupcake: "it:cake", boat: "em:1f6a2",
   key: "em:1f511", palette: "em:1f3a8", pencil: "em:270f", cat: "it:cat", ball: "it:ball", star: "it:star", crown: "it:crown", castle: "it:castle"
 };
+/** 그린 그림이 어색해서(눈사람이 짚 인형처럼 보여요) 원래 그림을 쓰는 것 */
+const SKIP = new Set(["snowman"]);
 const url = (ref: string) => {
   const [t, k] = ref.split(":");
   if (t === "it" && IT.has(k)) return `art/items/it-${k}.webp`;
@@ -28,6 +30,7 @@ const cache: Record<string, string> = {};
 /** 그림 친구(TOYS 키) → 그린 그림 주소, 없으면 "" */
 export function picUrl(k: string): string {
   if (k in cache) return cache[k];
+  if (SKIP.has(k)) return (cache[k] = "");
   let u = url("it:pl-" + k);
   for (const c of BY_TOY[k] || []) if (!u) u = url("em:" + c);
   if (!u && NEAR[k]) u = url(NEAR[k]);
