@@ -323,13 +323,15 @@ export function av(c: Look, o: AvOpt = {}): string {
     const hx = longS ? ax - 0.6 : skirt ? ax - 6 : ax - 1.2, hy = longS ? ay + 2.6 : skirt ? Math.min(ay + 17, 96) : Math.max(ay + 17, 96);
     const hand = (side: 1 | -1) => `<circle cx="${X(hx, side)}" cy="${hy.toFixed(2)}" r="${longS ? 4 : 4.2}" fill="${sk}" ${OL}/>`;
     const limb = (side: 1 | -1, top: boolean) => {
-      const sx = top ? ax - 0.8 : ax + 2.5, sy = top ? ay + 2.2 : ay - 3, mx = top ? (sx + hx) / 2 - 0.6 : (sx + hx) / 2 - 1.2;
+      const sx = top ? ax + 0.6 : ax + 2.5, sy = top ? ay - 3 : ay - 3, mx = top ? (sx + hx) / 2 - 0.6 : (sx + hx) / 2 - 1.2;
       const d = `M${X(sx, side)} ${sy.toFixed(2)}Q${X(mx, side)} ${((sy + hy) / 2).toFixed(2)} ${X(hx, side)} ${hy.toFixed(2)}`;
       return (top ? `<path d="${d}" stroke="#6b4a3a" stroke-opacity=".55" stroke-width="7.6" stroke-linecap="round" fill="none"/>` : "") + `<path d="${d}" stroke="${sk}" stroke-width="${top ? 6.4 : 7}" stroke-linecap="round" fill="none"/>`;
     };
     body = "";
     arms = longS || skirt ? "" : `<g class="armL">${limb(-1, false)}${hand(-1)}</g><g class="armR">${limb(1, false)}${hand(1)}</g>`;
-    const front = longS ? `<g class="armL">${hand(-1)}</g><g class="armR">${hand(1)}</g>` : skirt ? `<g class="armL">${limb(-1, true)}${hand(-1)}</g><g class="armR">${limb(1, true)}${hand(1)}</g>` : "";
+    // 치마 옷: 팔을 옷 위에 그리고, 소매 아래까지 옷 윗부분을 한 번 더 덮어 팔이 소매 속에서 나오게
+    const capTop = skirt ? `<clipPath id="${u}pc"><rect x="0" y="0" width="100" height="${(ay + 0.4).toFixed(2)}"/></clipPath><image href="${ou}" x="${ix.toFixed(2)}" y="${iy.toFixed(2)}" width="${W.toFixed(2)}" height="${W.toFixed(2)}" clip-path="url(#${u}pc)"/>` : "";
+    const front = longS ? `<g class="armL">${hand(-1)}</g><g class="armR">${hand(1)}</g>` : skirt ? `<g class="armL">${limb(-1, true)}</g><g class="armR">${limb(1, true)}</g>${capTop}<g class="armL">${hand(-1)}</g><g class="armR">${hand(1)}</g>` : "";
     paintedOt = `<g ${bt}><image href="${ou}" x="${ix.toFixed(2)}" y="${iy.toFixed(2)}" width="${W.toFixed(2)}" height="${W.toFixed(2)}"/>${front}</g>`;
     // 윗옷이면 반바지를 윗옷 밑단 폭에 맞춰요(옆으로 삐져나오지 않게)
     const hm = HEM_AT[c.oi!];
