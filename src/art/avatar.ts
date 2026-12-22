@@ -317,15 +317,15 @@ export function av(c: Look, o: AvOpt = {}): string {
     const k = (B - T) / (y1 - y0), W = 384 * k;
     const ix = 50 - ((x0 + x1) / 2) * k, iy = T - y0 * k;
     // 40단계: 소매 끝(ARM_AT)에 팔·손을 맞춰요 — 긴소매는 손만, 반소매는 팔이 소매 밑에서 나오고, 치마 옷은 팔을 옷 위에
-    const at = ARM_AT[c.oi!], longS = LONG.has(ot), skirt = ot === "dress" || ot === "gown" || ot === "fairy";
+    const at = ARM_AT[c.oi!], longS = LONG.has(ot) && c.oi !== "o_ball", skirt = ot === "dress" || ot === "gown" || ot === "fairy";
     const ax = at ? ix + at[0] * k : 31, ay = at ? iy + at[1] * k : 78;
     const X = (x: number, side: 1 | -1) => (side < 0 ? x : 100 - x).toFixed(2);
-    const hx = longS ? ax - 0.6 : skirt ? ax - 3.2 : ax - 1.2, hy = longS ? ay + 2.6 : skirt ? Math.min(ay + 19, 98) : Math.max(ay + 17, 96);
+    const hx = longS ? ax - 0.6 : skirt ? ax - 6 : ax - 1.2, hy = longS ? ay + 2.6 : skirt ? Math.min(ay + 17, 96) : Math.max(ay + 17, 96);
     const hand = (side: 1 | -1) => `<circle cx="${X(hx, side)}" cy="${hy.toFixed(2)}" r="${longS ? 4 : 4.2}" fill="${sk}" ${OL}/>`;
     const limb = (side: 1 | -1, top: boolean) => {
-      const sx = top ? ax : ax + 2.5, sy = top ? ay + 0.5 : ay - 3, mx = (sx + hx) / 2 - 1.2;
+      const sx = top ? ax - 0.8 : ax + 2.5, sy = top ? ay + 2.2 : ay - 3, mx = top ? (sx + hx) / 2 - 0.6 : (sx + hx) / 2 - 1.2;
       const d = `M${X(sx, side)} ${sy.toFixed(2)}Q${X(mx, side)} ${((sy + hy) / 2).toFixed(2)} ${X(hx, side)} ${hy.toFixed(2)}`;
-      return (top ? `<path d="${d}" stroke="#6b4a3a" stroke-opacity=".55" stroke-width="8.2" stroke-linecap="round" fill="none"/>` : "") + `<path d="${d}" stroke="${sk}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+      return (top ? `<path d="${d}" stroke="#6b4a3a" stroke-opacity=".55" stroke-width="7.6" stroke-linecap="round" fill="none"/>` : "") + `<path d="${d}" stroke="${sk}" stroke-width="${top ? 6.4 : 7}" stroke-linecap="round" fill="none"/>`;
     };
     body = "";
     arms = longS || skirt ? "" : `<g class="armL">${limb(-1, false)}${hand(-1)}</g><g class="armR">${limb(1, false)}${hand(1)}</g>`;
@@ -355,7 +355,7 @@ export function av(c: Look, o: AvOpt = {}): string {
     ? `<g fill="#bfe9ff" fill-opacity=".75" stroke="#8fd3ff" stroke-width="1"><ellipse cx="27" cy="74" rx="15" ry="10" transform="rotate(-25 27 74)"/><ellipse cx="73" cy="74" rx="15" ry="10" transform="rotate(25 73 74)"/><ellipse cx="30" cy="90" rx="10" ry="7" transform="rotate(20 30 90)"/><ellipse cx="70" cy="90" rx="10" ry="7" transform="rotate(-20 70 90)"/></g>${sparkle(17, 70, 2)}${sparkle(83, 70, 2)}`
     : "";
   const kw = c.cp ? capeWear(c.cp) : "";
-  const cape = kw ? wearImg(kw, 50, 118, 88) : c.cp ? `<path d="M31 68L10 114Q50 122 90 114L69 68Z" fill="${c.cp}" ${OL}/><path d="M31 68L10 114Q50 122 90 114L69 68Z" ${S}/><path d="M14 108Q50 117 86 108" stroke="#ffd23f" stroke-width="2" fill="none" stroke-opacity=".8"/>` : "";
+  const cape = kw ? wearImg(kw, 50, 117, 72) : c.cp ? `<path d="M31 68L10 114Q50 122 90 114L69 68Z" fill="${c.cp}" ${OL}/><path d="M31 68L10 114Q50 122 90 114L69 68Z" ${S}/><path d="M14 108Q50 117 86 108" stroke="#ffd23f" stroke-width="2" fill="none" stroke-opacity=".8"/>` : "";
   const capeClasp = c.cp && !kw ? `<path d="M41 67.5L50 72L59 67.5" stroke="${shade(c.cp, -0.2)}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="72" r="3" fill="#ffd23f" ${OL}/>` : "";
   const hood = ot === "hoodie" && !ou ? `<path d="M33 67Q31 55 50 55Q69 55 67 67Q58 62 50 62Q42 62 33 67Z" fill="${od}" ${OL}/>` : "";
 
@@ -405,8 +405,9 @@ export function av(c: Look, o: AvOpt = {}): string {
   return (
     `<svg class="av" viewBox="${V.join(" ")}" ${wh} preserveAspectRatio="xMidYMid meet" role="img"${label}>${defs}<g${pencil ? ` filter="url(#${u}p)"` : ""}>` +
     (o.bg ? `<circle cx="50" cy="64" r="52" fill="url(#${u}b)"/>` : "") +
-    aura + wings + cape +
+    aura + wings + (kw ? "" : cape) +
     (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
+    (kw ? cape : "") + // 40단계: 그린 망토는 어깨에 걸쳐요(긴 머리 앞, 몸 뒤)
     bagBack + (suit ? "" : legs) + (suit ? (c.oi === "o_astro" ? "" : paintedShoes(c, true)) : paintedShoes(c)) +
     `<g ${bt}>${pantsOut || pants}${body}${ou ? "" : bagStrap}${ou ? "" : doll}${arms}${c.dc && !ou ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}</g>` +
     (suit && c.oi === "o_astro" ? "" : shoes(c)) + hood + neck + paintedOt + (ou ? `<g ${bt}>${bagStrap}${doll}${handbag}</g>` : "") + `<g ${HEAD}>` + head + f +

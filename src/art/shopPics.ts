@@ -33,7 +33,7 @@ export const OUTFIT_BB: Record<string, number[]> = {"o_astro": [46, 20, 338, 364
 /** 👕 40단계: 옷 그림의 왼쪽 소매 끝(384px 기준 x,y) — 팔·손을 여기에 맞춰요(그림을 하나하나 보고 정했어요) */
 export const ARM_AT: Record<string, [number, number]> = {
   o_tee: [39, 161], o_car: [39, 153], o_dino: [39, 151], o_robot: [39, 151], o_ball: [86, 104],
-  o_dress: [122, 100], o_fairy: [100, 72], o_flower: [80, 90], o_gown: [100, 76], o_heart: [70, 108], o_ice: [118, 100], o_star: [110, 100],
+  o_dress: [122, 100], o_fairy: [92, 78], o_flower: [80, 90], o_gown: [92, 82], o_heart: [70, 108], o_ice: [110, 104], o_star: [102, 104],
   o_astro: [55, 180], o_fire: [96, 168], o_sport: [88, 160], o_hanbok: [48, 176],
   o_bear: [26, 314], o_hood: [28, 328], o_rain: [26, 318], o_santa: [26, 314],
 };
