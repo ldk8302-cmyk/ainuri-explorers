@@ -83,7 +83,9 @@ export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 
 }
 
 export function stop() {
-  clearTimeout(timer); clearInterval(watchdog); hush(); clearFx();
+  // 퀴즈를 하던 중일 때만 읽기를 멈춰요(화면을 다시 그릴 때마다 불려서, 그림책 읽기까지 끊기던 원인이었어요)
+  const had = !!S || st.playing;
+  clearTimeout(timer); clearInterval(watchdog); if (had) hush(); clearFx();
   S = null; st.playing = false;
 }
 

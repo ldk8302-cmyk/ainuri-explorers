@@ -224,14 +224,14 @@ function playWA(text: string, lang: string, l: VL, h: string, then?: () => void,
   const c = vo.ctx, out = vo.out, url = vDir(l) + h + ".mp3";
   const tok = ++playTok, mine = () => tok === playTok;
   const f = SPEEDS[speed].f;
-  let src: AudioBufferSourceNode | null = null, t0 = 0, du = 0, done = false, started = false, lastCt = -1, still = 0;
+  let src: AudioBufferSourceNode | null = null, t0 = 0, du = 0, done = false, started = false, lastCt = -1, still = 0, pausedAt = 0;
   const tStart = Date.now();
   const stopSrc = () => { try { if (src) { src.onended = null; src.stop(); src.disconnect(); } } catch { /* */ } src = null; };
   // 읽기 화면(낱말 반짝임)이 오디오 요소처럼 쓸 수 있게: currentTime · paused · ended
   const fa = {
     paused: false, ended: false, duration: NaN, onended: null, onerror: null, onplaying: null, onpause: null,
-    get currentTime() { return started ? Math.max(0, Math.min(du, (c.currentTime - t0) * f)) : 0; },
-    pause() { stopSrc(); fa.paused = true; },
+    get currentTime() { if (fa.paused) return pausedAt; return started ? Math.max(0, Math.min(du, (c.currentTime - t0) * f)) : 0; },
+    pause() { pausedAt = fa.currentTime; stopSrc(); fa.paused = true; },
     play() { return Promise.resolve(); }
   };
   curAudio = fa as unknown as HTMLAudioElement;
@@ -353,6 +353,7 @@ function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks)
   } catch { /* 음성은 없어도 게임은 계속돼요 */ }
 }
 export function hush() {
+  if (curAudio && !curAudio.paused && !curAudio.ended) vlog("읽기 멈춤(hush)");
   stopAudio(); ttsTok++;
   try { (window as any).speechSynthesis?.cancel(); } catch { /* */ }
   clearTimeout(talkTimer);

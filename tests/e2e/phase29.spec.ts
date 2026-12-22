@@ -118,3 +118,19 @@ test.describe("29-3단계: 읽다가 멈추면 스스로 이어 읽고, 안 되�
     await expect(p.locator(".vlogbox")).toHaveCount(0);
   });
 });
+
+test.describe("29-4단계: 화면을 다시 그려도(반 기록 새로 받기, 20초마다) 그림책 읽기가 끊기지 않아요", () => {
+  for (const wa of ["1", "0"]) test(`읽는 중에 홈 화면을 여러 번 다시 그려도 끝까지 읽어요 (${wa === "1" ? "웹 오디오" : "오디오 요소"})`, async ({ page: p }) => {
+    await rec(p, wa);
+    await p.goto(LOCAL); await enter(p, "새로그림");
+    await p.locator("[data-act=stories]").click();
+    await p.locator('[data-s="o:sunmoon"]').click();
+    await expect.poll(() => p.locator("#stext .rw.rd").count(), { timeout: 10000 }).toBeGreaterThan(0);
+    const t = await p.evaluate(() => { const w = window as any; let n = 0; const iv = setInterval(() => { w.__kk.render(); if (++n >= 12) clearInterval(iv); }, 700); return true; });
+    expect(t).toBe(true);
+    await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 30000 }).toBe(true);
+    await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 40000 }).toBe(true);
+    const log = await p.evaluate(() => ((window as any).__vlog as string[]).join("\n"));
+    expect(log).not.toMatch(/hush|지킴이|다시받기|→오디오요소/);
+  });
+});
