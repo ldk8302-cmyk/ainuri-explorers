@@ -2065,3 +2065,10 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 @keyframes nshake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .stext.listen { animation: listenp .8s ease; }
 @keyframes listenp { 30% { background: #fff3b0; border-radius: 10px; } }
+
+/* ───── 36단계: 놀이방 · 그림책 12권을 그린 그림으로 ───── */
+img.pic { object-fit: contain; display: inline-block; vertical-align: middle; -webkit-user-drag: none; user-select: none; }
+img.toy.pic { filter: drop-shadow(0 2px 2px rgba(61, 43, 31, .22)); }
+img.toy.sil.pic { filter: brightness(0) opacity(.82); }
+.shbox.lit img.toy.pic { animation: pop .4s ease; }
+img.dino.pic, img.veh.pic { object-fit: contain; }

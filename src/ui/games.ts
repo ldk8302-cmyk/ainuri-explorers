@@ -9,16 +9,17 @@ import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
 import { music, sfx } from "../core/sound";
 import { say, hush } from "../core/speech";
-import { emojify } from "./emoji";
+import { emojify, paintedEmoji, emojiKey } from "./emoji";
 import { confetti, clearFx } from "./fx";
 import { luckySticker, saveDrawing, GOAL, takeStkNews } from "../game/extras";
 import { tierOf, TIER_NAME } from "../data/stickers";
 import { playMax, refillMin } from "../game/parent";
 import { STK_BY } from "../data/stickers";
 import { DINO, FRIENDS, VEH, drawn } from "../quiz/fun";
-import { dinoArt, vehArt } from "../art/fun";
-import { TOYS, TOY_KEYS, ANIMALS, INK, pen, toyArt, toyAt, lineArt, silhouette } from "../art/toy";
-import { BOOKS, BOOK_KEYS, bookInner, bookArt, type Spot } from "../art/storybook";
+import { TOYS, TOY_KEYS, ANIMALS, INK, pen, lineArt } from "../art/toy";
+import { BOOKS, BOOK_KEYS, bookInner, type Spot } from "../art/storybook";
+import { bookPainted, bookPaintedInner, bookPaintedBg } from "../art/bookPainted";
+import { toyPic, toyPicAt, toySil, dinoPic, vehPic } from "../art/playPics";
 import { josa, callName } from "../core/hangul";
 import { boxOpen, BOX_NEED, GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace } from "../game/unlock";
 import { TK_MAX } from "../config";
@@ -28,9 +29,9 @@ export { GAMES, type GameKind };
 const REWARD = 20;
 /** 놀이 고르기 화면의 그림(그림책 그림) */
 const GICON: Record<GameKind, () => string> = {
-  dino: () => dinoArt("trex", 54, "공룡"), car: () => toyArt("car", 50), spot: () => toyArt("owl", 50), hidden: () => toyArt("fox", 50), memory: () => toyArt("bunny", 50),
-  balloon: () => balloonSvg("#ff5c8a"), dots: () => toyArt("star", 50), num: () => toyArt("frog", 50), simon: () => toyArt("bell", 50), shadow: () => silhouette("penguin", 50),
-  puzzle: () => bookArt("picnic", 48, "book mini"), draw: () => toyArt("palette", 50)
+  dino: () => dinoPic("trex", 54, "공룡"), car: () => toyPic("car", 50), spot: () => toyPic("owl", 50), hidden: () => toyPic("fox", 50), memory: () => toyPic("bunny", 50),
+  balloon: () => balloonSvg("#ff5c8a"), dots: () => toyPic("star", 50), num: () => toyPic("frog", 50), simon: () => toyPic("bell", 50), shadow: () => toySil("penguin", 50),
+  puzzle: () => bookPainted("picnic", 48, "book mini"), draw: () => toyPic("palette", 50)
 };
 
 let G: any = null;
@@ -198,7 +199,7 @@ function initSpot() {
 function spotHtml() {
   const b = BOOKS[G.key];
   const hits = () => (G.aItems as Spot[]).map((it, i) => `<button class="sphit${G.found.includes(i) ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${it.x - it.s * 0.5}%;top:${it.y - it.s * 0.5}%;width:${it.s}%;height:${it.s}%" data-act="g" data-arg="c:${i}" aria-label="그림 ${i + 1}"></button>`).join("");
-  const panel = (items: (Spot | null)[], side: string) => `<div class="spanel ${side}"><svg viewBox="0 0 100 100" class="book" role="img" aria-label="${b.n}">${bookInner(b, items.filter(Boolean) as Spot[])}</svg>${hits()}</div>`;
+  const panel = (items: (Spot | null)[], side: string) => `<div class="spanel ${side}"><svg viewBox="0 0 100 100" class="book" role="img" aria-label="${b.n}">${bookPaintedInner(G.key, items.filter(Boolean) as Spot[])}</svg>${hits()}</div>`;
   return `<p class="gq">위·아래 그림에서 <b>다른 곳 ${G.diff.length}군데</b>를 찾아 눌러요!</p><div class="spots">${panel(G.aItems, "pa")}${panel(G.bItems, "pb")}</div><p class="tiny">📖 ${b.n} · 30초가 지나면 힌트가 반짝여요 ✨</p>`;
 }
 function spotTap(i: number) {
@@ -226,14 +227,14 @@ function initHidden() {
     const t = k < 5 ? k : -1;
     items.push({ k: t >= 0 ? targets[t] : noise[k % noise.length], x: (c % 6) * 16.6 + 8.3 + R(-2, 2), y: Math.floor(c / 6) * 16.6 + 8.3 + R(-2, 2), r: R(-35, 35), s: t >= 0 ? R(11, 13) : R(12, 16), v: R(0, 1), t });
   });
-  Object.assign(G, { bg: BOOKS[rp(HID_BG)].bg, targets, items, found: [] as number[], hint: -1 });
+  Object.assign(G, { bg: bookPaintedBg(rp(HID_BG)), targets, items, found: [] as number[], hint: -1 });
   later(() => { if (G?.kind === "hidden" && !G.done) { G.hint = [0, 1, 2, 3, 4].find((t) => !G.found.includes(t)); paint(); } }, 30000);
 }
 function hiddenHtml() {
-  const art = G.items.map((it: any) => `<g transform="rotate(${it.r} ${it.x} ${it.y})">${toyAt(it.k, it.x, it.y, it.s, it.v)}</g>`).join("");
+  const art = G.items.map((it: any) => `<g transform="rotate(${it.r} ${it.x} ${it.y})">${toyPicAt(it.k, it.x, it.y, it.s, it.v)}</g>`).join("");
   return `<p class="gq">아래 그림 <b>5개</b>가 숨어 있어요. 찾아서 눌러요!</p>
     <div class="hfield"><svg viewBox="0 0 100 100" class="book" aria-hidden="true">${G.bg}${art}</svg>${G.items.map((it: any, i: number) => `<button class="hit${it.t >= 0 && G.found.includes(it.t) ? " found" : ""}${it.t >= 0 && G.hint === it.t ? " hint" : ""}" style="left:${(it.x - 7).toFixed(1)}%;top:${(it.y - 7).toFixed(1)}%" data-act="g" data-arg="i:${i}" aria-label="${TOYS[it.k].n}"></button>`).join("")}</div>
-    <div class="htargets">${G.targets.map((k: string, t: number) => `<span class="ht${G.found.includes(t) ? " ok" : ""}">${toyArt(k, 44)}${G.found.includes(t) ? "<i>✔</i>" : ""}</span>`).join("")}</div>`;
+    <div class="htargets">${G.targets.map((k: string, t: number) => `<span class="ht${G.found.includes(t) ? " ok" : ""}">${toyPic(k, 44)}${G.found.includes(t) ? "<i>✔</i>" : ""}</span>`).join("")}</div>`;
 }
 function hiddenTap(i: number) {
   const it = G.items[i];
@@ -256,7 +257,7 @@ function memoryHtml() {
   return `<p class="gq">카드를 두 장씩 뒤집어 <b>같은 그림</b>을 찾아요!</p>
     <div class="mgrid">${G.cards.map((c: string, i: number) => {
       const up = G.open.includes(i) || G.matched.includes(i);
-      return `<button class="mcard${up ? " up" : ""}${G.matched.includes(i) ? " ok" : ""}" data-act="g" data-arg="m:${i}" aria-label="${up ? TOYS[c].n : "카드"}"><span class="back">${CARD_BACK}</span><span class="front">${toyArt(c, 70)}<small>${TOYS[c].n}</small></span></button>`;
+      return `<button class="mcard${up ? " up" : ""}${G.matched.includes(i) ? " ok" : ""}" data-act="g" data-arg="m:${i}" aria-label="${up ? TOYS[c].n : "카드"}"><span class="back">${CARD_BACK}</span><span class="front">${toyPic(c, 70)}<small>${TOYS[c].n}</small></span></button>`;
     }).join("")}</div>`;
 }
 function memoryTap(i: number) {
@@ -346,7 +347,7 @@ function dotsHtml() {
       ${done ? `<path d="M${pts.map((p) => p.join(" ")).join("L")}Z" class="dfill"/>` : ""}
       ${line ? `<path d="M${line}${done ? "Z" : ""}" class="dline"/>` : ""}
       ${pts.map((p, i) => [p, i] as const).sort((a, b) => (a[1] + 1 === G.next ? 1 : 0) - (b[1] + 1 === G.next ? 1 : 0)).map(([p, i]) => `<g class="dp${i + 1 < G.next ? " on" : ""}${i + 1 === G.next ? " nx" : ""}" data-act="g" data-arg="d:${i + 1}"><circle cx="${p[0]}" cy="${p[1]}" r="7" class="dhit"/><circle cx="${p[0]}" cy="${p[1]}" r="3.2"/><text x="${p[0]}" y="${p[1] - 5.5}">${i + 1}</text></g>`).join("")}
-    </svg>${done ? `<span class="dreveal">${toyArt(G.k, 230)}</span>` : ""}</div>`;
+    </svg>${done ? `<span class="dreveal">${toyPic(G.k, 230)}</span>` : ""}</div>`;
 }
 function dotsTap(n: number) {
   if (n !== G.next) { sfx("tap"); return; }
@@ -506,10 +507,12 @@ function saveArt() {
 // ───────── 공룡 박사 · 탈것 박사 (이름 맞히기 6번) ─────────
 interface Card { pic: string; mini: string; n: string }
 function guessPool(kind: GameKind): Card[] {
-  if (kind === "dino") return DINO.map((d) => ({ pic: dinoArt(d.k, 230, "공룡"), mini: dinoArt(d.k, 44, d.n), n: d.n }));
+  if (kind === "dino") return DINO.map((d) => ({ pic: dinoPic(d.k, 230, "공룡"), mini: dinoPic(d.k, 44, d.n), n: d.n }));
   return VEH.map((v) => drawn(v)
-    ? { pic: vehArt(v.p, 230, "탈것"), mini: vehArt(v.p, 44, v.n), n: v.n }
-    : { pic: `<span class="gbig">${v.p}</span>`, mini: `<span class="gmini">${v.p}</span>`, n: v.n });
+    ? { pic: vehPic(v.p, 230, "탈것"), mini: vehPic(v.p, 44, v.n), n: v.n }
+    : paintedEmoji(emojiKey(v.p))
+      ? { pic: `<img class="veh pic gbigp" src="${paintedEmoji(emojiKey(v.p))}" width="170" height="170" alt="탈것" draggable="false">`, mini: `<img class="pic" src="${paintedEmoji(emojiKey(v.p))}" width="40" height="40" alt="${v.n}" draggable="false">`, n: v.n }
+      : { pic: `<span class="gbig">${v.p}</span>`, mini: `<span class="gmini">${v.p}</span>`, n: v.n });
 }
 function guessOpts() {
   const a = G.rounds[G.r] as Card;
@@ -557,7 +560,7 @@ const PAD = (on: boolean) => `<svg viewBox="0 0 100 86" class="lily" aria-hidden
 function numHtml() {
   const done = G.next > G.n;
   return `<p class="gq">${done ? "<b>건넜어요!</b> 🎉" : `<b>${G.next}번</b> 연잎을 밟아요!`}</p>
-    <div class="nfield"><span class="nbank">${toyArt("flower", 26)} 출발</span><div class="ngrid">${G.order.map((v: number) => `<button class="nstone${v < G.next ? " on" : ""}${v === G.next - 1 ? " frog" : ""}${v === G.miss ? " nope" : ""}" data-act="g" data-arg="n:${v}">${PAD(v < G.next)}${v === G.next - 1 ? `<span class="nfrog">${toyArt("frog", 46)}</span>` : ""}<b>${v}</b></button>`).join("")}</div><span class="nbank">${toyArt("house", 26)} 도착</span></div>`;
+    <div class="nfield"><span class="nbank">${toyPic("flower", 26)} 출발</span><div class="ngrid">${G.order.map((v: number) => `<button class="nstone${v < G.next ? " on" : ""}${v === G.next - 1 ? " frog" : ""}${v === G.miss ? " nope" : ""}" data-act="g" data-arg="n:${v}">${PAD(v < G.next)}${v === G.next - 1 ? `<span class="nfrog">${toyPic("frog", 46)}</span>` : ""}<b>${v}</b></button>`).join("")}</div><span class="nbank">${toyPic("house", 26)} 도착</span></div>`;
 }
 function numTap(v: number) {
   if (v !== G.next) { G.miss = v; sfx("tap"); paint(); later(() => { if (G) { G.miss = -1; paint(); } }, 400); say(`${G.next}번 연잎을 찾아봐!`); return; }
@@ -583,7 +586,7 @@ function showSeq() {
 }
 function simonHtml() {
   return `<p class="gq">${G.msg}</p>
-    <div class="spads${G.showing ? " showing" : ""}">${PADS.map(([k, c], i) => `<button class="spad${G.lit === i ? " lit" : ""}" style="--c:${c}" data-act="g" data-arg="p:${i}" aria-label="${TOYS[k].n}">${toyArt(k, 96)}</button>`).join("")}</div>
+    <div class="spads${G.showing ? " showing" : ""}">${PADS.map(([k, c], i) => `<button class="spad${G.lit === i ? " lit" : ""}" style="--c:${c}" data-act="g" data-arg="p:${i}" aria-label="${TOYS[k].n}">${toyPic(k, 96)}</button>`).join("")}</div>
     <div class="sdots">${[...Array(SIMON_MAX)].map((_, i) => `<i class="${i < G.len - 1 ? "on" : ""}"></i>`).join("")}</div>`;
 }
 function simonTap(k: number) {
@@ -610,8 +613,8 @@ function shadowOpts() {
 function shadowHtml() {
   const a = G.rounds[Math.min(G.r, G.rounds.length - 1)];
   return `<p class="gq">이 <b>그림자</b>의 주인은 누구일까요?</p>
-    <div class="shbox${G.busy ? " lit" : ""}">${G.busy ? toyArt(a, 170) : silhouette(a, 170)}</div>
-    <div class="shopts">${G.opts.map((o: string, i: number) => `<button class="shopt${G.bad.includes(i) ? " no" : ""}${G.busy && o === a ? " yes" : ""}" data-act="g" data-arg="h:${i}" aria-label="${TOYS[o].n}">${toyArt(o, 78)}<small>${TOYS[o].n}</small></button>`).join("")}</div>`;
+    <div class="shbox${G.busy ? " lit" : ""}">${G.busy ? toyPic(a, 170) : toySil(a, 170)}</div>
+    <div class="shopts">${G.opts.map((o: string, i: number) => `<button class="shopt${G.bad.includes(i) ? " no" : ""}${G.busy && o === a ? " yes" : ""}" data-act="g" data-arg="h:${i}" aria-label="${TOYS[o].n}">${toyPic(o, 78)}<small>${TOYS[o].n}</small></button>`).join("")}</div>`;
 }
 function shadowTap(i: number) {
   if (G.busy || G.bad.includes(i)) return;
@@ -637,13 +640,13 @@ function initPuzzle() {
 }
 const puzzleDone = () => (G.order as number[]).every((v, i) => v === i);
 function puzzleHtml() {
-  const b = BOOKS[G.key], n: number = G.n, w = 100 / n, inner = bookInner(b), done = puzzleDone();
+  const b = BOOKS[G.key], n: number = G.n, w = 100 / n, inner = bookPaintedInner(G.key), done = puzzleDone();
   return `<p class="gq">${done ? `<b>${b.n}</b> 완성!` : "조각을 하나 누르고, <b>바꿀 자리</b>를 눌러요!"}</p>
     <div class="pzwrap"><div class="pzgrid${done ? " done" : ""}" style="--n:${n}">${(G.order as number[]).map((t, p) => {
       const tx = (t % n) * w, ty = Math.floor(t / n) * w;
       return `<button class="pz${G.sel === p ? " sel" : ""}${t === p ? " ok" : ""}" data-act="g" data-arg="z:${p}" aria-label="조각 ${p + 1}"><svg viewBox="${tx} ${ty} ${w} ${w}" preserveAspectRatio="none" aria-hidden="true">${inner}</svg></button>`;
     }).join("")}</div>
-    <div class="pzpeek"><small>완성 그림</small>${bookArt(G.key, 96, "book mini")}</div></div>`;
+    <div class="pzpeek"><small>완성 그림</small>${bookPainted(G.key, 96, "book mini")}</div></div>`;
 }
 function puzzleTap(p: number) {
   if (puzzleDone()) return;

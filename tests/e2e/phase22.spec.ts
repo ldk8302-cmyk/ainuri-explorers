@@ -25,14 +25,14 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
     await enter(p, "그림책");
     await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 9, pg: 60 }); k.render(); });
     await p.locator(".rooms [data-act=games]").click();
-    await expect(p.locator(".gbtn .gi.art svg")).toHaveCount(12);
+    await expect(p.locator(".gbtn .gi.art :is(svg, img.pic)")).toHaveCount(12); // 36단계: 그린 그림(img)도 그림책 그림이에요
     await shot(p, "0-놀이상자");
     for (const g of ["spot", "hidden", "memory", "shadow", "simon", "num", "dots", "balloon", "puzzle"]) {
       await open(p, g);
-      await expect(p.locator(`.g-${g} svg`).first()).toBeVisible();
+      await expect(p.locator(`.g-${g} :is(svg, img.pic)`).first()).toBeVisible();
       if (g === "memory") { await p.locator('[data-arg="m:0"]').click(); await p.locator('[data-arg="m:1"]').click(); }
-      if (g === "shadow") await expect(p.locator(".shbox svg.sil")).toBeVisible();
-      if (g === "dots") { const n = (await G(p)).pts.length; for (let i = 1; i <= n; i++) await p.locator(`[data-arg="d:${i}"]`).click({ force: true }); await expect(p.locator(".dreveal svg")).toBeVisible(); }
+      if (g === "shadow") await expect(p.locator(".shbox .sil")).toBeVisible();
+      if (g === "dots") { const n = (await G(p)).pts.length; for (let i = 1; i <= n; i++) await p.locator(`[data-arg="d:${i}"]`).click({ force: true }); await expect(p.locator(".dreveal :is(svg, img.pic)")).toBeVisible(); }
       if (g === "simon" || g === "balloon") await p.waitForTimeout(900);
       if (g === "num") { await p.locator('[data-arg="n:1"]').click(); await p.locator('[data-arg="n:2"]').click(); }
       await p.waitForTimeout(500);
