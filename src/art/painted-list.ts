@@ -1,0 +1,6 @@
+// scripts/art/process.py 가 만들어요. 손으로 고치지 마세요
+/** 새 그림이 있는 장면(책 → 쪽 번호, 1부터) */
+export const PAINTED_SCENES: Record<string, number[]> = {"aladdin": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "cinderella": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "jack": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "pigs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "race": [1, 2, 3, 4, 5, 6, 7, 8, 9], "redhood": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "snowwhite": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]};
+/** 새 그림이 있는 캐릭터(ch-) · 물건(it-) */
+export const PAINTED_CHARS: string[] = ["aladdin", "aladmom", "bear", "bird", "bunny", "cinder", "cinderball", "cow", "dwarf", "fairygm", "fox", "genie", "giant", "grandma", "hag", "hen", "hunter", "jack", "jackmom", "magician", "mouse", "oldman", "pig1", "pig2", "pig3", "pigmom", "prince", "princessA", "queen", "redhood", "redmom", "sis1", "sis2", "snow", "stepmom", "turtle", "wolf"];
+export const PAINTED_ITEMS: string[] = ["apple", "axeiron", "ball", "banana", "basket", "beans", "beanstalk", "bed", "bread", "broom", "cake", "candy", "carrot", "castle", "clock", "coach", "coins", "cookie", "crown", "duck", "flag", "flower", "goblin", "goldegg", "hbrick", "house", "hstick", "hstraw", "jewels", "lamp", "letter", "mirror", "nightcap", "palace2", "pizza", "pot", "rock", "sheep", "slipper", "umbrella"];

@@ -6,6 +6,7 @@ import { STORIES, type Story } from "../data/stories";
 import { bookArt } from "../art/storybook";
 import { toyArt, TOYS } from "../art/toy";
 import { taleArt, picArt, picName } from "../art/tales";
+import { paintedPic, paintedScene, imgSvg } from "../art/painted";
 import { say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
 import { sfx } from "../core/sound";
 import { emojify } from "./emoji";
@@ -56,7 +57,12 @@ const SHELVES: [string, string][] = [["world", "🏰 세계 명작"], ["korea", 
 /** 표지·장면 그림 */
 const cover = (s: Story, size: number) => (s.cat ? taleArt(s.k, 1, size, "book") : bookArt(s.k, size, "book"));
 /** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
-const pic = (k: string, size: number) => (TOYS[k] ? toyArt(k, size) : picArt(k, size));
+const pic = (k: string, size: number) => {
+  // 세계 명작은 새로 그린 그림(그림이 있는 친구·물건만)
+  const u = B?.cat === "world" ? paintedPic(k) : "";
+  if (u) return imgSvg(u, size, "painted", picN(k));
+  return TOYS[k] ? toyArt(k, size) : picArt(k, size);
+};
 const picN = (k: string) => TOYS[k]?.n || picName(k) || k;
 
 function words(t: string) { return t.split(/(\s+)/).map((w) => (/\s+/.test(w) ? w : `<span class="rw">${w}</span>`)).join(""); }
@@ -66,6 +72,9 @@ function showPage() {
   stopHl();
   const [txt, k, en, sc] = B.pages[page];
   const last = page === B.pages.length - 1, L = langOf();
+  // 다음 쪽 그림을 미리 받아 둬요(넘길 때 바로 보이게)
+  const nxp = B.pages[page + 1];
+  if (nxp && B.cat === "world") { const u = paintedScene(B.k, nxp[3] ?? 0); if (u) new Image().src = u; }
   const chip = (v: Lang, t: string) => `<button class="slc ${L === v ? "on" : ""}" data-s="lang:${v}" aria-pressed="${L === v}">${t}</button>`;
   mount(`<div class="sbox reader">
     <div class="shead"><h2 data-s="dbg">${B.title}<small class="sen">${B.en}</small></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>

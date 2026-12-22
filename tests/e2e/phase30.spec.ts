@@ -1,0 +1,58 @@
+import { test, expect, type Page } from "@playwright/test";
+import { LOCAL, enter } from "./helpers";
+
+/** 30단계: 세계 명작 그림책을 새로 그린 그림(과슈+색연필)으로 보여 줘요 */
+const quiet = (p: Page) => p.addInitScript(() => { localStorage.setItem("kk-vo", "0"); });
+/** 그림 주소가 실제로 받아지는지(깨진 그림 없음) */
+const loads = (p: Page, sel: string) => p.evaluate(async (s) => {
+  const urls = [...document.querySelectorAll(s)].map((x) => x.getAttribute("href") || "");
+  const ok = await Promise.all(urls.map((u) => new Promise<boolean>((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 100); i.onerror = () => res(false); i.src = u; })));
+  return { n: urls.length, ok: ok.every(Boolean), urls };
+}, sel);
+
+test.describe("30단계: 세계 명작 새 그림", () => {
+  test("책꽂이 표지·장면·동그라미 그림이 새 그림이고, 모두 받아져요", async ({ page: p }) => {
+    await quiet(p);
+    await p.goto(LOCAL); await enter(p, "새그림");
+    await p.locator("[data-act=stories]").click();
+    // 세계 명작 표지 7권은 새 그림
+    await expect(p.locator('[data-s="o:redhood"]')).toBeVisible();
+    const covers = await loads(p, '.sbook svg.painted image');
+    expect(covers.n).toBe(7); expect(covers.ok).toBe(true);
+    await p.locator('[data-s="o:redhood"]').click();
+    await expect(p.locator(".sart > svg.painted image")).toHaveAttribute("href", /art\/tales\/redhood\/redhood-p01\.webp$/);
+    await expect(p.locator(".spop svg.painted image")).toHaveAttribute("href", /art\/chars\/ch-redhood\.webp$/);
+    for (let i = 0; i < 9; i++) {
+      const r = await loads(p, ".sart image, .spop image");
+      expect(r.ok, r.urls.join(",")).toBe(true);
+      await p.locator('[data-s="next"]').click();
+    }
+    await expect(p.locator(".sart > svg.painted image")).toHaveAttribute("href", /redhood-p10\.webp$/);
+  });
+
+  test("모든 세계 명작 쪽에 새 장면 그림이 있어요", async ({ page: p }) => {
+    await quiet(p);
+    await p.goto(LOCAL); await enter(p, "전체쪽");
+    await p.locator("[data-act=stories]").click();
+    for (const k of ["cinderella", "snowwhite", "aladdin", "pigs", "jack", "race"]) {
+      await p.locator(`[data-s="o:${k}"]`).click();
+      for (let i = 0; i < 12; i++) {
+        await expect(p.locator(".sart > svg.painted image")).toHaveCount(1);
+        const next = p.locator('[data-s="next"]');
+        if (!(await next.count()) || /질문|퀴즈|끝/.test((await next.textContent()) || "")) break;
+        await next.click();
+      }
+      await p.locator('[data-s="x"]').click();
+      await p.locator("[data-act=stories]").click().catch(() => {});
+    }
+  });
+
+  test("옛이야기는 예전 그림 그대로예요(그림이 섞이지 않게)", async ({ page: p }) => {
+    await quiet(p);
+    await p.goto(LOCAL); await enter(p, "옛이야기");
+    await p.locator("[data-act=stories]").click();
+    await p.locator('[data-s="o:jara"]').click();
+    await expect(p.locator(".sart > svg")).toHaveCount(1);
+    await expect(p.locator(".sart svg.painted, .spop svg.painted")).toHaveCount(0);
+  });
+});

@@ -8,6 +8,7 @@ import { av } from "./avatar";
 import { pen, TOYS, toyAt, INK } from "./toy";
 import { BOOKS, type Spot } from "./storybook";
 import { SK, type Look } from "../data/items";
+import { paintedScene, imgSvg } from "./painted";
 const { P, C, E, R, S, T, DZ, BL, SH, GR, EY, EC, SM, star5 } = pen;
 
 // ───────── 소품 ─────────
@@ -489,6 +490,9 @@ export function taleArt(k: string, i = 0, size = 300, cls = "book") {
   const list = TALE_SCENES[k]; if (!list) return "";
   const b = list[Math.max(0, Math.min(list.length - 1, i))];
   const id = `tk-${k}-${i}-${size}`;
+  // 새로 그린 그림이 있으면 그 그림을 써요
+  const url = paintedScene(k, Math.max(0, Math.min(list.length - 1, i)));
+  if (url) return imgSvg(url, size, `${cls} painted`, b.n, 6, id);
   // 빛(glow)은 사람 뒤에 깔아요
   const glows = (b.fg || "").match(/<circle class="glow"[^>]*\/>/g)?.join("") || "";
   const fg = (b.fg || "").replace(/<circle class="glow"[^>]*\/>/g, "");
