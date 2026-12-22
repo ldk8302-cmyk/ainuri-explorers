@@ -2021,3 +2021,16 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 @keyframes cball { 0% { transform: translate(-90px, 10px); } 30% { transform: translate(-40px, -50px) rotate(180deg); } 60% { transform: translate(10px, 0) rotate(360deg); } 100% { transform: translate(60px, -40px) rotate(540deg); opacity: 0; } }
 @keyframes csweep { 0% { transform: translate(30px, 20px) rotate(-30deg); } 50% { transform: translate(-30px, 20px) rotate(30deg); } 100% { transform: translate(30px, 20px) rotate(-30deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cfly, .npoo, .cm.low span { animation: none; } }
+
+/* 33단계: 그림 한 장 안에서 몇 번째 글인지(작은 점) */
+.sdots { flex-wrap: wrap; align-items: center; }
+.ssub { display: inline-flex; gap: 4px; margin-left: 8px; padding: 3px 6px; border-radius: 99px; background: #f3eefe; }
+.ssub b { width: 7px; height: 7px; border-radius: 50%; background: #e0d6f5; }
+.ssub b.d { background: #c7a6ff; } .ssub b.on { background: #ff9f1c; }
+.bv-pg { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+.bv-pg .ssub { margin-left: 0; }
+/* 33단계: 한 화면 글이 한두 문장이라 그림을 더 크게, 글도 더 크게 */
+.reader .sart > svg { max-height: 50vh; }
+.reader .stextw { display: flex; flex-direction: column; justify-content: center; }
+.reader .stext { font-size: 26px; }
+.reader .stext.en { font-size: 20px; }

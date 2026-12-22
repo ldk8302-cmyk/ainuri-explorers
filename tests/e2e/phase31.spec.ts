@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter } from "./helpers";
+import { LOCAL, enter, nextPic } from "./helpers";
 
 /** 31단계: 명작·옛이야기 새 본문 + 📖 크게 보기 */
 const quiet = (p: Page) => p.addInitScript(() => { localStorage.setItem("kk-vo", "0"); });
@@ -23,7 +23,7 @@ test.describe("31단계: 크게 보기", () => {
     const overlap = !(txt.y >= art.y + art.height - 1 || txt.x >= art.x + art.width - 1);
     expect(overlap).toBe(false);
     // 다음 쪽 → 2쪽, 닫으면 같은 쪽의 보통 화면
-    await p.locator('.bv-bar [data-s="next"]').click();
+    await nextPic(p);
     await expect(p.locator(".bv-pg")).toHaveText("2 / 12");
     await p.locator('.bv-bar [data-s="prev"]').click();
     await expect(p.locator(".bv-pg")).toHaveText("1 / 12");
@@ -40,8 +40,7 @@ test.describe("31단계: 크게 보기", () => {
     await p.locator("[data-act=stories]").click();
     await p.locator('[data-s="o:sunmoon"]').click();
     await p.locator('[data-s="big"]').click();
-    await p.locator('.bv-bar [data-s="next"]').click();
-    await p.locator('.bv-bar [data-s="next"]').click();
+    await nextPic(p, 2);
     // 브라우저 전체 화면이 켜져 있으면 테스트 창 크기를 못 바꿔서, 잠깐 풀고 돌려요(화면은 덮은 그대로)
     await p.evaluate(() => document.fullscreenElement ? document.exitFullscreen() : null);
     await p.setViewportSize({ width: 844, height: 390 });

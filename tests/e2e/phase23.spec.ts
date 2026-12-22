@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, subj, toMap, noHorizontalOverflow } from "./helpers";
+import { LOCAL, enter, subj, toMap, noHorizontalOverflow, nextPic, toQuiz } from "./helpers";
 
 /**
  * 22단계: 처음 확인 · 백업 · 개인정보 · 효과 줄이기 · 그림책 읽기 · 누리 · 주간 도전 · 섬 이야기 · 숙달 지도 · 그림 통일
@@ -246,14 +246,14 @@ test.describe("26단계: 명작·옛이야기 · 소리와 낱말 맞추기", ()
       await p.waitForTimeout(150);
     }
     expect([...seen].filter((i) => i >= 0).length).toBeGreaterThanOrEqual(3);
-    for (let i = 0; i < 2; i++) await p.locator('[data-s="next"]').click();
+    await nextPic(p, 2);
     expect(await scene()).toBe("성에서 온 초대장"); // 27단계: 쪽마다 장면이 한 장씩
-    for (let i = 0; i < 3; i++) await p.locator('[data-s="next"]').click();
+    await nextPic(p, 3);
     expect(await scene()).toBe("요정 할머니의 마법");
     await expect(p.locator(".spop svg")).toHaveAttribute("aria-label", "호박 마차");
-    for (let i = 0; i < 6; i++) await p.locator('[data-s="next"]').click();
+    await nextPic(p, 6);
     expect(await scene()).toBe("오래오래 행복하게");
-    await p.locator('[data-s="next"]').click();
+    await toQuiz(p);
     await expect(p.locator(".squiz")).toBeVisible();
     await p.locator('[data-s="qread"]').waitFor();
     await noHorizontalOverflow(p);

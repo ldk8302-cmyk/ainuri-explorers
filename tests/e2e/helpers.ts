@@ -239,3 +239,18 @@ export async function toTopics(p: Page) {
   if (!(await p.locator(".v-learn .topics").count())) { await toLearn(p); await p.locator("[data-act=ltab][data-arg=t]").click(); }
   await expect(p.locator(".topics")).toBeVisible();
 }
+/** 33단계: 명작·옛이야기는 그림 한 장에 화면이 여러 개예요. 다음 그림이 나올 때까지 ▶를 눌러요(n번) */
+export async function nextPic(p: Page, n = 1) {
+  const cur = () => p.evaluate(() => {
+    const b = document.querySelector(".bv-pg"); if (b) return parseInt(b.textContent || "0");
+    return document.querySelectorAll(".sdots > i.d").length + 1;
+  });
+  for (let k = 0; k < n; k++) {
+    const c = await cur();
+    for (let i = 0; i < 12 && (await cur()) === c; i++) await p.locator('[data-s="next"]').first().click();
+  }
+}
+/** 마지막 화면까지 넘기고 질문으로 가요 */
+export async function toQuiz(p: Page) {
+  for (let i = 0; i < 80 && !(await p.locator(".squiz").count()); i++) await p.locator('[data-s="next"]').first().click();
+}

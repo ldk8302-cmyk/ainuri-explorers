@@ -51,15 +51,16 @@ describe("22단계", () => {
       // 27단계: 명작·옛이야기는 9~12쪽으로 끝까지, 쪽마다 장면이 한 장씩
       if (s.cat) {
         expect(s.pages.length, s.k).toBeGreaterThanOrEqual(9);
-        expect(TALE_SCENES[s.k]?.length, s.k).toBe(s.pages.length);
+        // 33단계: 그림 한 장에 화면 여러 개(한글 한 문장 + 영어 한두 문장). 그림은 0번부터 차례대로, 빠짐없이
+        const scs = s.pages.map((pg) => pg[3]);
+        expect(Math.max(...scs) + 1, s.k).toBe(TALE_SCENES[s.k]?.length);
+        scs.forEach((v, i) => { if (i) expect(v - scs[i - 1], s.k).toBeGreaterThanOrEqual(0); if (i) expect(v - scs[i - 1], s.k).toBeLessThanOrEqual(1); });
+        expect(scs[0]).toBe(0);
         for (const sc of TALE_SCENES[s.k]) for (const i of sc.it) expect(has(i.k), i.k).toBe(true);
-        s.pages.forEach((pg, i) => expect(pg[3], s.k).toBe(i));
-        // 31단계: 쪽마다 한글 4~6문장 · 영어 4~6문장(따옴표 속 문장은 하나로 세요), 너무 길지 않게
-        const n = (t: string) => t.replace(/[“"][^”"]*[”"]/g, "Q.").split(/(?<=[.!?])\s+/).filter(Boolean).length;
+        const n = (t: string) => t.replace(/[“"][^”"]*[”"]/g, "Q").split(/(?<=[.!?])\s+/).filter(Boolean).length;
         for (const [t, , en] of s.pages) {
-          expect(t.length, t).toBeLessThanOrEqual(200);
-          expect(n(t), t).toBeGreaterThanOrEqual(3); expect(n(t), t).toBeLessThanOrEqual(8);
-          expect(n(en), en).toBeGreaterThanOrEqual(3); expect(n(en), en).toBeLessThanOrEqual(8);
+          expect(t.length, t).toBeLessThanOrEqual(60);
+          expect(n(t), t).toBeLessThanOrEqual(2); expect(n(en), en).toBeLessThanOrEqual(3);
         }
       }
       else expect(BOOKS[s.k], s.k).toBeTruthy();

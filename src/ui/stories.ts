@@ -82,6 +82,13 @@ function showPage() {
   const chip = (v: Lang, t: string) => `<button class="slc ${L === v ? "on" : ""}" data-s="lang:${v}" aria-pressed="${L === v}">${t}</button>`;
   const art = B.cat ? taleArt(B.k, sc ?? 0, 300, "book big") : bookArt(B.k, 300, "book big");
   const nextT = last ? "질문 ▶" : "다음 ▶";
+  // 33단계: 명작·옛이야기는 그림 한 장에 화면이 여러 개 → 점은 그림마다 하나, 같은 그림 안에서는 작은 점으로 몇 번째인지
+  const scOf = (i: number) => (B!.cat ? B!.pages[i][3] ?? 0 : i);
+  const scNow = scOf(page), scN = scOf(B.pages.length - 1) + 1;
+  const inSc = B.pages.map((_, i) => i).filter((i) => scOf(i) === scNow), sub = inSc.indexOf(page);
+  const dots = Array.from({ length: scN }, (_, i) => `<i class="${i === scNow ? "on" : i < scNow ? "d" : ""}"></i>`).join("")
+    + (inSc.length > 1 ? `<span class="ssub">${inSc.map((_, j) => `<b class="${j === sub ? "on" : j < sub ? "d" : ""}"></b>`).join("")}</span>` : "");
+  const pos = `그림 ${scNow + 1} / ${scN}` + (inSc.length > 1 ? ` · ${sub + 1}번째 글` : "");
   if (big) {
     // 📖 크게 보기: 그림 + 한글 + 영어를 늘 한 화면에(세로: 위 그림·아래 글 / 가로: 왼쪽 그림·오른쪽 글)
     mount(`<div class="bigv" id="bigv">
@@ -94,7 +101,7 @@ function showPage() {
         <div class="bv-bar">
           <button class="sprev" data-s="prev" ${page ? "" : "disabled"} aria-label="앞 쪽">◀</button>
           <button class="sread" data-s="read:${L}" aria-label="다시 듣기">🔊</button>
-          <span class="bv-pg" aria-label="${page + 1}쪽 / ${B.pages.length}쪽">${page + 1} / ${B.pages.length}</span>
+          <span class="bv-pg" aria-label="${pos}">${scNow + 1} / ${scN}${inSc.length > 1 ? `<small class="ssub">${inSc.map((_, j) => `<b class="${j === sub ? "on" : j < sub ? "d" : ""}"></b>`).join("")}</small>` : ""}</span>
           <button class="pri" data-s="next" aria-label="${last ? "질문" : "다음 쪽"}">${last ? "질문 ▶" : "▶"}</button>
           <button class="bv-x" data-s="small" aria-label="크게 보기 닫기">✕</button>
         </div>
@@ -108,7 +115,7 @@ function showPage() {
     ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
     ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}
     </div>
-    <div class="sdots">${B.pages.map((_, i) => `<i class="${i === page ? "on" : i < page ? "d" : ""}"></i>`).join("")}</div>
+    <div class="sdots" aria-label="${pos}">${dots}</div>
     <div class="snav">
       <button class="sprev" data-s="prev" ${page ? "" : "disabled"} aria-label="앞 쪽">◀</button>
       <button class="sread" data-s="read:${L}" aria-label="다시 듣기">🔊 다시 듣기</button>

@@ -70,5 +70,6 @@ test("29단계: 그림책 영어는 아이가 따라 말할 수 있게 천천히
     words += t.length - 1; ms += t[t.length - 1] - t[0];
   }
   expect(ms / words).toBeGreaterThan(400);
-  expect((words / ms) * 60000).toBeLessThan(135);
+  // 33단계: 한 화면에 한두 문장으로 나눠서 문장 사이 쉼이 덜 들어가요(같은 녹음, 말 빠르기는 그대로) → 150 아래
+  expect((words / ms) * 60000).toBeLessThan(150);
 });

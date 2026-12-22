@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter } from "./helpers";
+import { LOCAL, enter, nextPic } from "./helpers";
 
 /** 30단계: 세계 명작·옛이야기 그림책을 새로 그린 그림(과슈+색연필)으로 보여 줘요 */
 const quiet = (p: Page) => p.addInitScript(() => { localStorage.setItem("kk-vo", "0"); });
@@ -25,7 +25,7 @@ test.describe("30단계: 세계 명작 새 그림", () => {
     for (let i = 0; i < 9; i++) {
       const r = await loads(p, ".sart image, .spop image");
       expect(r.ok, r.urls.join(",")).toBe(true);
-      await p.locator('[data-s="next"]').click();
+      await nextPic(p);
     }
     await expect(p.locator(".sart > svg.painted image")).toHaveAttribute("href", /redhood-p10\.webp$/);
   });
@@ -40,7 +40,8 @@ test.describe("30단계: 세계 명작 새 그림", () => {
         await expect(p.locator(".sart > svg.painted image")).toHaveCount(1);
         const next = p.locator('[data-s="next"]');
         if (!(await next.count()) || /질문|퀴즈|끝/.test((await next.textContent()) || "")) break;
-        await next.click();
+        await nextPic(p); // 33단계: 그림마다 한 번씩(같은 그림의 글 화면은 건너뛰어요)
+        if (await p.locator(".squiz").count()) break;
       }
       await p.locator('[data-s="x"]').click();
       await p.locator("[data-act=stories]").click().catch(() => {});
