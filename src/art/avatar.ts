@@ -404,7 +404,8 @@ export function av(c: Look, o: AvOpt = {}): string {
     : "";
   const label = o.label ? ` aria-label="${o.label}"` : ' aria-hidden="true"';
   const du = c.dl ? dollUrl(c.dl) : "";
-  const doll = du ? `<image href="${du}" x="61" y="80" width="34" height="34" preserveAspectRatio="xMidYMax meet"/>` : c.dl ? I(c.dl, 65, 84, 0.72) : "";
+  // 40단계: 인형은 가슴 앞 가운데에 꼭 안고 있어요
+  const doll = du ? `<image href="${du}" x="33" y="76" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>` : c.dl ? I(c.dl, 50, 90, 0.72) : "";
   /** 머리 쪽(뒷머리·얼굴·앞머리·모자·핀·왕관)은 함께 7% 크게 — 귀엽게, 자리는 그대로 */
   const HEAD = 'transform="translate(50 46) scale(1.07) translate(-50 -46)"';
   const pencil = !o.fill && size >= 70;
@@ -417,7 +418,7 @@ export function av(c: Look, o: AvOpt = {}): string {
     (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
     (kw ? cape : "") + // 40단계: 그린 망토는 어깨에 걸쳐요(긴 머리 앞, 몸 뒤)
     bagBack + (suit ? "" : legs) + (suit ? (c.oi === "o_astro" ? "" : paintedShoes(c, true)) : paintedShoes(c)) +
-    `<g ${bt}>${pantsOut || pants}${body}${ou ? "" : bagStrap}${ou ? "" : doll}${arms}${c.dc && !ou ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}</g>` +
+    `<g ${bt}>${pantsOut || pants}${body}${ou ? "" : bagStrap}${arms}${c.dc && !ou && !c.dl ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}${ou ? "" : doll}</g>` +
     (suit && c.oi === "o_astro" ? "" : shoes(c)) + hood + neck + paintedOt + (ou ? `<g ${bt}>${bagStrap}${doll}${handbag}</g>` : "") + `<g ${HEAD}>` + head + f +
     `<g fill="${hc}">${frontHair(c, pressed)}</g>${strands}${shine}${hat}${pin}${crown}</g>${capeClasp}` +
     `</g></svg>`
