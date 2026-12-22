@@ -2056,3 +2056,12 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .nuricard.mini .npoo { width: 28px; height: 28px; font-size: 16px; line-height: 28px; }
 .nuricard.mini .npoo.p0 { right: -14px; } .nuricard.mini .npoo.p1 { left: -12px; } .nuricard.mini .npoo.p2 { right: -14px; bottom: 24px; }
 .nuricard.mini .cfly { font-size: 22px; }
+
+/* 35단계: 끝까지 듣기 전에는 ▶ 잠금 */
+[data-s="next"].locked { filter: grayscale(.7); opacity: .55; }
+[data-s="next"].ready { animation: nready .6s ease; }
+@keyframes nready { 40% { transform: scale(1.12); } }
+[data-s="next"].shake { animation: nshake .45s ease; }
+@keyframes nshake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.stext.listen { animation: listenp .8s ease; }
+@keyframes listenp { 30% { background: #fff3b0; border-radius: 10px; } }

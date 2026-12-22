@@ -22,6 +22,20 @@ let page = 0, qi = 0, okN = 0, tried = false, hlT: ReturnType<typeof setInterval
 let opts: string[] = [];
 /** 📖 크게 보기(진짜 그림책을 펼친 것처럼 화면 가득) */
 let big = false;
+/** 35단계: 끝까지(영어까지) 듣기 전에는 다음으로 못 넘어가요. 한 번 다 들은 화면은 기억해요(앞으로 갔다 와도 바로 넘김) */
+const heard = new Set<number>();
+const lockOn = () => { try { return !((navigator as any).webdriver && !LS.get("kk-lock")); } catch { return true; } };
+const locked = () => lockOn() && !heard.has(page);
+function unlock() {
+  heard.add(page);
+  document.querySelectorAll<HTMLElement>('[data-s="next"].locked').forEach((b) => { b.classList.remove("locked"); b.removeAttribute("aria-disabled"); b.classList.add("ready"); });
+}
+function lockedHint() {
+  const b = document.querySelector<HTMLElement>('[data-s="next"]');
+  if (b) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
+  const box = document.getElementById("stextEn") || document.getElementById("stext");
+  if (box) { box.classList.remove("listen"); void box.offsetWidth; box.classList.add("listen"); }
+}
 /** 읽기 말: 한국어+영어(기본) · 한국어만 · 영어만 */
 type Lang = "both" | "ko" | "en";
 const langOf = (): Lang => { const v = LS.get("kk-slang"); return v === "ko" || v === "en" ? v : "both"; };
@@ -82,6 +96,7 @@ function showPage() {
   const chip = (v: Lang, t: string) => `<button class="slc ${L === v ? "on" : ""}" data-s="lang:${v}" aria-pressed="${L === v}">${t}</button>`;
   const art = B.cat ? taleArt(B.k, sc ?? 0, 300, "book big") : bookArt(B.k, 300, "book big");
   const nextT = last ? "질문 ▶" : "다음 ▶";
+  const lk = locked() ? " locked" : "";
   // 33단계: 명작·옛이야기는 그림 한 장에 화면이 여러 개 → 점은 그림마다 하나, 같은 그림 안에서는 작은 점으로 몇 번째인지
   const scOf = (i: number) => (B!.cat ? B!.pages[i][3] ?? 0 : i);
   const scNow = scOf(page), scN = scOf(B.pages.length - 1) + 1;
@@ -102,7 +117,7 @@ function showPage() {
           <button class="sprev" data-s="prev" ${page ? "" : "disabled"} aria-label="앞 쪽">◀</button>
           <button class="sread" data-s="read:${L}" aria-label="다시 듣기">🔊</button>
           <span class="bv-pg" aria-label="${pos}">${scNow + 1} / ${scN}${inSc.length > 1 ? `<small class="ssub">${inSc.map((_, j) => `<b class="${j === sub ? "on" : j < sub ? "d" : ""}"></b>`).join("")}</small>` : ""}</span>
-          <button class="pri" data-s="next" aria-label="${last ? "질문" : "다음 쪽"}">${last ? "질문 ▶" : "▶"}</button>
+          <button class="pri${lk}" data-s="next" aria-label="${last ? "질문" : "다음 쪽"}"${lk ? ' aria-disabled="true"' : ""}>${last ? "질문 ▶" : "▶"}</button>
           <button class="bv-x" data-s="small" aria-label="크게 보기 닫기">✕</button>
         </div>
       </div>
@@ -119,7 +134,7 @@ function showPage() {
     <div class="snav">
       <button class="sprev" data-s="prev" ${page ? "" : "disabled"} aria-label="앞 쪽">◀</button>
       <button class="sread" data-s="read:${L}" aria-label="다시 듣기">🔊 다시 듣기</button>
-      <button class="pri" data-s="next">${nextT}</button>
+      <button class="pri${lk}" data-s="next"${lk ? ' aria-disabled="true"' : ""}>${nextT}</button>
     </div>
   </div>`);
   read(L);
@@ -300,8 +315,9 @@ function read(which: Lang) {
       }
     });
   };
-  if (which === "both") run("ko", () => setTimeout(() => { if (alive()) run("en"); }, 350));
-  else run(which);
+  const fin = () => { if (alive()) unlock(); };
+  if (which === "both") run("ko", () => setTimeout(() => { if (alive()) run("en", fin); }, 350));
+  else run(which, fin);
 }
 
 function showQ() {
@@ -388,6 +404,7 @@ function swipe(m: HTMLElement) {
     if (!big || !B || (e.target as HTMLElement).closest("button")) return;
     const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
     if (Date.now() - t0 > 800 || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0 && locked()) { lockedHint(); return; }
     if (dx < 0 && page < B.pages.length - 1) { page++; showPage(); }
     else if (dx > 0 && page > 0) { page--; showPage(); }
   }, { passive: true });
@@ -399,9 +416,9 @@ function onClick(e: Event) {
   const a = t.dataset.s!;
   if (a === "x") return close();
   if (a === "shelf") return C && openShelf(C);
-  if (a.startsWith("o:")) { big = false; B = STORIES.find((s) => s.k === a.slice(2)) || null; page = 0; qi = 0; okN = 0; return showPage(); }
+  if (a.startsWith("o:")) { big = false; heard.clear(); B = STORIES.find((s) => s.k === a.slice(2)) || null; page = 0; qi = 0; okN = 0; return showPage(); }
   if (a === "prev") { if (page > 0) { page--; showPage(); } return; }
-  if (a === "next") { if (!B) return; if (page < B.pages.length - 1) { page++; showPage(); } else { if (big) setBig(false, false); qi = 0; okN = 0; showQ(); } return; }
+  if (a === "next") { if (!B) return; if (locked()) return lockedHint(); if (page < B.pages.length - 1) { page++; showPage(); } else { if (big) setBig(false, false); qi = 0; okN = 0; showQ(); } return; }
   if (a === "big") { setBig(true); return showPage(); }
   if (a === "small") { setBig(false); return showPage(); }
   if (a === "dbg") return dbg();
