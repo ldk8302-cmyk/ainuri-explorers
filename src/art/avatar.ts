@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { ARM_AT, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
+import { ARM_AT, glassesUrl, GL_ASP, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -201,7 +201,7 @@ function hatSvg(k: string, u: string) {
 function paintedShoes(c: Look, narrow = false) {
   const sw = c.sh ? shoeWear(c.st, c.sh) : "";
   // 한 벌 옷(체육복·소방관)은 바지 통이 좁아 신발도 좁게
-  return sw ? wearImg(sw, 50, 121.5, narrow ? 26 : c.st === "boot" ? 29 : 30, "", c.st === "boot" ? 0.8 : 0.7) : "";
+  return sw ? wearImg(sw, 50, 120.2, narrow ? 26 : c.st === "boot" ? 29 : 30, "", c.st === "boot" ? 0.8 : 0.7) : "";
 }
 function shoes(c: Look) {
   const col = c.sh;
@@ -372,10 +372,13 @@ export function av(c: Look, o: AvOpt = {}): string {
   f += c.mo ? mouthSvg(c.mo, !!c.lp) : c.lp
     ? `<path d="M44.5 56Q50 61.5 55.5 56Q50 58 44.5 56Z" fill="#e63965" stroke="#e63965" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="48" cy="57.4" rx="1.4" ry=".6" fill="#fff" fill-opacity=".6"/>`
     : `<path d="M44 56Q50 62.5 56 56" stroke="#c0605a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  if (c.ac === "g") f += '<g fill="#bfe9ff" fill-opacity=".25" stroke="#4a4e69" stroke-width="1.8"><circle cx="41" cy="46" r="7.5"/><circle cx="59" cy="46" r="7.5"/></g><path d="M48.5 46h3M33.5 45L28 43M66.5 45L72 43" stroke="#4a4e69" stroke-width="1.6"/>';
-  if (c.ac === "s") f += '<path d="M32 41H49V48Q49 54 41 54Q32 54 32 48ZM51 41H68V48Q68 54 59 54Q51 54 51 48Z" fill="#23243a"/><path d="M49 43H51M32 42L27 41M68 42L73 41" stroke="#23243a" stroke-width="2"/><path d="M35 43L39 43M54 43L58 43" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>';
-  if (c.ac === "h") f += `<g transform="translate(32 38) scale(.45)">${ICO.heart}</g><g transform="translate(50 38) scale(.45)">${ICO.heart}</g><path d="M47.5 46h5M32 44L27 42M68 44L73 42" stroke="#ff4f87" stroke-width="1.5"/>`;
-  if (c.ac === "r") f += '<g fill="#fff" fill-opacity=".15" stroke="#d4a017" stroke-width="1.5"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/></g><path d="M48 45.5Q50 44 52 45.5M34 45L28 43M66 45L72 43" stroke="#d4a017" stroke-width="1.4" fill="none"/>';
+  // 40단계: 안경은 상점 그림 그대로 눈 위에 써요(그림이 없으면 아래 그림)
+  const acU = c.ac ? glassesUrl(c.ac) : "";
+  if (acU) f += `<image href="${acU}" x="27" y="${47.5 - 46 * GL_ASP / 2}" width="46" height="${46 * GL_ASP}" preserveAspectRatio="xMidYMid meet"/>`;
+  else if (c.ac === "g") f += '<g fill="#bfe9ff" fill-opacity=".25" stroke="#4a4e69" stroke-width="1.8"><circle cx="41" cy="46" r="7.5"/><circle cx="59" cy="46" r="7.5"/></g><path d="M48.5 46h3M33.5 45L28 43M66.5 45L72 43" stroke="#4a4e69" stroke-width="1.6"/>';
+  else if (c.ac === "s") f += '<path d="M32 41H49V48Q49 54 41 54Q32 54 32 48ZM51 41H68V48Q68 54 59 54Q51 54 51 48Z" fill="#23243a"/><path d="M49 43H51M32 42L27 41M68 42L73 41" stroke="#23243a" stroke-width="2"/><path d="M35 43L39 43M54 43L58 43" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>';
+  else if (c.ac === "h") f += `<g transform="translate(32 38) scale(.45)">${ICO.heart}</g><g transform="translate(50 38) scale(.45)">${ICO.heart}</g><path d="M47.5 46h5M32 44L27 42M68 44L73 42" stroke="#ff4f87" stroke-width="1.5"/>`;
+  else if (c.ac === "r") f += '<g fill="#fff" fill-opacity=".15" stroke="#d4a017" stroke-width="1.5"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/></g><path d="M48 45.5Q50 44 52 45.5M34 45L28 43M66 45L72 43" stroke="#d4a017" stroke-width="1.4" fill="none"/>';
 
   const defs = `<defs><linearGradient id="${u}s" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff8e1" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5a3d5c" stop-opacity=".2"/></linearGradient><filter id="${u}bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".9"/></filter><filter id="${u}p" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".38" result="d0"/><feColorMatrix in="d0" type="matrix" values=".86 .1 .04 0 .03  .06 .86 .08 0 .02  .05 .1 .8 0 .02  0 0 0 1 0" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .25  0 0 0 .07 0" result="g"/><feComposite in="g" in2="d" operator="in" result="gr"/><feMerge><feMergeNode in="d"/><feMergeNode in="gr"/></feMerge></filter><radialGradient id="${u}f" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#b8603f" stop-opacity=".18"/></radialGradient><radialGradient id="${u}b" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe3f0"/></radialGradient><linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e1" stop-opacity=".22"/><stop offset="1" stop-color="#4a2f3f" stop-opacity=".2"/></linearGradient></defs>`;
   const shine = pressed || c.ht === "helmet" ? "" : `<path d="M33 22Q50 13 67 22" stroke="#fff8e1" stroke-opacity=".12" stroke-width="2" fill="none" stroke-linecap="round"/>`;

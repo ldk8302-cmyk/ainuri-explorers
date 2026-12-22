@@ -50,6 +50,9 @@ export function wearImg(id: string, cx: number, bottom: number, w: number, extra
   const h = (w / (WEAR_ASP[id] || 1)) * hs;
   return `<image href="art/wear/${id}.webp" x="${(cx - w / 2).toFixed(2)}" y="${(bottom - h).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="none"${extra}/>`;
 }
+/** 안경: 상점 그림(정사각형 그림 속 안경 높이 비율) */
+export const GL_ASP = 1;
+export const glassesUrl = (v: string) => { const it = ITEMS.find((i) => i.slot === "ac" && i.v === v); return it ? shopPicUrl(it.id) : ""; };
 /** 핀: 상점 그림을 그대로 꽂아요 */
 export const pinUrl = (v: string) => { const it = ITEMS.find((i) => i.slot === "pn" && i.v === v); return it ? shopPicUrl(it.id) : ""; };
 export const hatWear = (v: string) => wearOf("ht", (x) => x === v);
