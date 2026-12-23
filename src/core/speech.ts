@@ -24,8 +24,8 @@ export function setSpeed(v: number) { speed = Math.max(0, Math.min(2, Math.round
 
 /** 목소리 톤: 0 자연스럽게(기본) · 1 밝게(예전 톤) */
 export const TONES = [
-  { name: "자연스럽게", ko: { rate: 1.0, pitch: 1.05 }, en: { rate: 0.92, pitch: 1.0 } },
-  { name: "밝게", ko: { rate: 1.05, pitch: 1.3 }, en: { rate: 0.95, pitch: 1.2 } }
+  { name: "자연스럽게", ko: { rate: 1.0, pitch: 1.05 }, en: { rate: 0.8, pitch: 1.0 } }, // 53단계: 영어 천천히(녹음도 0.85배로 늘렸어요)
+  { name: "밝게", ko: { rate: 1.05, pitch: 1.3 }, en: { rate: 0.82, pitch: 1.2 } }
 ];
 let tone = 0;
 export const getTone = () => tone;

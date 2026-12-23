@@ -201,21 +201,21 @@ function edges(b: AudioBuffer): [number, number] {
   return [s / b.sampleRate, e / b.sampleRate];
 }
 // 🎵 53단계: 곡 다섯 개 — 크기는 파일마다 잰 소리 크기(LUFS)로 계산해 모두 같은 크기(-24 LUFS)로 들리게 맞췄어요
-//  · main(Princess's Little Dream): 앱을 켜면 바로 — 4개 방을 뺀 모든 곳. 한 번 시작하면 멈추지 않고, 방에 있는 동안은 소리만 0
-//  · 방 곡: 오늘의 모험(The World Awaits, 17.1초부터) · 학습방(Learning Together) · 놀이방(Spot The Difference) · 영어 명작방(Storybook Reading)
+//  · main(55단계: Pastel Lullaby): 앱을 켜면 바로 — 4개 방을 뺀 모든 곳. 한 번 시작하면 멈추지 않고, 방에 있는 동안은 소리만 0
+//  · 방 곡: 오늘의 모험(55단계: Princess's Little Dream) · 학습방(Learning Together) · 놀이방(Spot The Difference) · 영어 명작방(Storybook Reading)
 //    방에 들어갈 때마다 처음부터, 방을 나가면 멈춰요. 한 번에 한 방이라 오디오 요소 하나로 흘려 받으며 틀어요(메모리 절약 · 빨리 시작)
 //  · 퀴즈·책 읽기 중에는 그 방 곡을 작게 한 크기로 쭉(목소리 때 줄였다 키우지 않아요), 놀이방은 게임 중에도 그대로
 type Ch = "main";
 type Room = "adv" | "learn" | "play" | "story";
 const SONG: Record<Ch | Room, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-adventure.mp3", learn: "audio/bgm-learn.mp3", play: "audio/bgm-play.mp3", story: "audio/bgm-story.mp3" };
-/** 파일마다 실제로 트는 부분의 크기(LUFS) — 모험 곡은 17.1초부터 잰 값 */
-const LUFS: Record<Ch | Room, number> = { main: -14.3, adv: -14.9, learn: -16.1, play: -16.4, story: -14.8 };
+/** 파일마다 실제로 트는 부분의 크기(LUFS) */
+const LUFS: Record<Ch | Room, number> = { main: -17.1, adv: -14.3, learn: -16.1, play: -16.4, story: -14.8 }; // 55단계: 홈 Pastel Lullaby(모노라 두 스피커로 나와 +3dB로 계산) · 모험 Princess's Little Dream
 const TARGET = -24;
 const base = (k: Ch | Room) => Math.round(Math.pow(10, (TARGET - LUFS[k]) / 20) * 1000) / 1000;
 /** 퀴즈·책 읽기 중 크기(그 방 기본 크기에 곱해요) */
 const QUIET: Record<string, [Room, number]> = { advq: ["adv", 0.16], studyq: ["learn", 0.4], storyread: ["story", 0.16] };
 const ROOM_OF: Record<string, Room> = { adventure: "adv", study: "learn", playroom: "play", story: "story" };
-const SKIP: Record<Room, number> = { adv: 17.1, learn: 0, play: 0, story: 0 };
+const SKIP: Record<Room, number> = { adv: 0, learn: 0, play: 0, story: 0 }; // 55단계: 모험 곡이 바뀌어 처음부터
 export const LEVELS = () => ({ main: base("main"), adv: base("adv"), learn: base("learn"), play: base("play"), story: base("story") });
 
 const chan: Record<Ch, { n: AudioBufferSourceNode; g: GainNode } | null> = { main: null };
@@ -265,7 +265,7 @@ function roomMake() {
   const g = ctx.createGain(); g.gain.value = 0;
   ctx.createMediaElementSource(a).connect(g); g.connect(master || ctx.destination); // 목소리 때 줄이기(duck)를 받지 않아요
   room = { a, g, key: null, on: false, tok: 0 };
-  // 끝까지 가면 처음(모험 곡은 17.1초)부터 다시
+  // 끝까지 가면 처음부터 다시
   a.addEventListener("ended", () => { const r = room; if (!r || !r.on || !r.key) return; try { r.a.currentTime = SKIP[r.key]; } catch { /* */ } r.a.play().catch(() => {}); });
   try { (window as any).__kkRoom = a; } catch { /* */ }
 }

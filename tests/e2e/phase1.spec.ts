@@ -50,7 +50,7 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     // 기본은 자연스러운 톤(목소리를 억지로 높이지 않아요)
     expect(first.pitch).toBeGreaterThanOrEqual(0.95);
     expect(first.pitch).toBeLessThanOrEqual(1.15);
-    expect(first.rate).toBeGreaterThanOrEqual(0.9);
+    expect(first.rate).toBeGreaterThanOrEqual(0.78);
     expect(["Google 한국의", "Samantha"]).toContain(first.voice);
     await p.locator("[data-act=quit]").click();
     // 선생님 화면에서 빠르기 '빠르게'

@@ -7,7 +7,7 @@ import "@fontsource/jua/400.css";
 import { FUN } from "./quiz/fun";
 import "./style.css";
 import { REFRESH_MS, TK_MAX } from "./config";
-import { studyMax, setParent, adultQ, playMax, setBoxMode } from "./game/parent";
+import { studyMax, breakMin, setParent, adultQ, playMax, setBoxMode } from "./game/parent";
 import { cleanName, errText, esc, N, pid, weekId } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
@@ -22,9 +22,9 @@ import { hasPw, pwActive, pwHash, setLocalPw, trust, trusted, untrust, localPw, 
 import { blank, rollDay } from "./game/player";
 import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
-import { addStudy, breakLeft, clearStudy, setStudy, startBreak, studyState } from "./game/study";
+import { addStudy, breakLeft, clearStudy, reapplyStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
 import { loadCare, saveCare, feed as careFeed, play as carePlay, clean as careClean, tickle, wish, FOODS, PLAYS } from "./game/care";
 import { isOp, OP_ID, opPlayer, opWipe } from "./game/op";
@@ -711,7 +711,7 @@ const ACT: Record<string, (arg: string) => void> = {
   acct: () => showAcct("menu"),
   settings: () => showAcct("set"),
   parGate: () => parGate(),
-  parSet: (a) => { const [k, v] = a.split(":"); if (k === "box") { if (setBoxMode(v)) { sfx("tap"); refreshAcct(); } return; } const before = playMax(); if (setParent(k, Number(v))) { if (k === "play" && st.me) growPlay(st.me, before, playMax()); sfx("tap"); refreshAcct(); if (ui.view === "home" || ui.view === "games") render(); } },
+  parSet: (a) => { const [k, v] = a.split(":"); if (k === "box") { if (setBoxMode(v)) { sfx("tap"); refreshAcct(); } return; } const before = playMax(), was = { study: studyMax(), brk: breakMin() }; if (setParent(k, Number(v))) { if (k === "play" && st.me) growPlay(st.me, before, playMax()); if ((k === "study" || k === "brk") && reapplyStudy(was)) breakOver(); sfx("tap"); refreshAcct(); if (ui.view === "home" || ui.view === "games") render(); } },
   song: (k) => { setSong(k); refreshAcct(); },
   shareApp: () => { shareApp().catch(() => { /* */ }); },
   shCode: () => { const el = document.getElementById("shTxt"); if (el) el.textContent = shareText(!!(document.getElementById("shCode") as HTMLInputElement | null)?.checked); },
@@ -739,7 +739,7 @@ const ACT: Record<string, (arg: string) => void> = {
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
   tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 선생님 화면을 잠갔어요"; render(); },
-  tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
+  tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false); },
   lvpick: (s) => showLevels(s as LvSubj),
   lvX: () => { document.getElementById("lvm")?.remove(); },
@@ -784,7 +784,7 @@ const ACT: Record<string, (arg: string) => void> = {
   ix: (a) => play.ix(a),
   replay: () => play.replaySound(),
   games: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "games"; try { seeGames(get(st.me!)); visited(st.me!, "g"); } catch { /* */ } hush(); render(); window.scrollTo(0, 0); },
-  book: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "book"; hush(); render(); window.scrollTo(0, 0); },
+  book: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "book"; hush(); render(); window.scrollTo(0, 0); firstBook(); },
   gstart: (k) => {
     if (!st.me || !GAMES.some((g) => g[0] === k)) return;
     if (!gm) { loadGames().then(() => ACT.gstart(k)).catch(() => { st.msg = "📡 놀이를 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); }); return; }
@@ -843,6 +843,21 @@ const ACT: Record<string, (arg: string) => void> = {
     document.body.appendChild(m); sfx("sparkle");
   },
   stkX: () => { document.getElementById("stkm")?.remove(); },
+  /** 54단계: 스티커 얻는 법 */
+  stkHelp: () => showStkGuide(),
+  stkGuideX: () => { document.getElementById("stkg")?.remove(); hush(); },
+  stkHow: (id) => {
+    document.getElementById("stkm")?.remove();
+    const m = document.createElement("div");
+    m.id = "stkm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "스티커 얻는 법");
+    m.innerHTML = emojify(stkHowModal(id));
+    document.body.appendChild(m); sfx("tap"); say(stkHow(id)[0]);
+  },
+  stkGo: (v) => {
+    document.getElementById("stkm")?.remove(); hush();
+    const [a, x] = String(v).split(":");
+    if (a === "topic") { ACT.tab("learn"); ACT.topic(x); } else ACT.tab(x);
+  },
   /** 🖼️ 내 그림 크게 보기(◀ ▶로 넘겨 보기) */
   artZoom: (i) => {
     if (!st.me) return;
@@ -997,6 +1012,22 @@ function askRestore(b: Backup) {
     <button class="pri big wide" data-act="bakYes">✅ 불러오기</button><button class="ghost wide" data-act="bakNo">취소</button></div>`);
   document.body.appendChild(m);
 }
+/** 54단계: 스티커 얻는 법 카드(처음 스티커북에 들어올 때 한 번 · ❓) */
+function showStkGuide() {
+  document.getElementById("stkg")?.remove();
+  const m = document.createElement("div");
+  m.id = "stkg"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "스티커 얻는 법");
+  m.innerHTML = emojify(stkGuideModal());
+  document.body.appendChild(m); sfx("sparkle");
+  say("모험하면 깜짝 스티커! 공부 잘하면 박사 스티커! 매일 오면 출석 스티커! 보스를 이기면 특별 스티커!");
+}
+function firstBook() {
+  if (!st.me) return;
+  const k = "kk-stkg-" + st.me;
+  if ((navigator as any).webdriver && !(window as any).__stkg) return; // 자동 시험은 켤 때만(다른 시험 화면을 가리지 않게)
+  try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch { return; }
+  setTimeout(() => { if (ui.view === "book") showStkGuide(); }, 300);
+}
 function exitGameQuiet() { if (!gm) return; gm.setGameExit(() => {}); gm.exitGame(); gm.setGameExit(goHomeFromGame); }
 function goHomeFromGame() { st.hold = false; ui.view = "home"; render(); }
 
@@ -1102,7 +1133,12 @@ function teacherToast(text: string) {
   setTimeout(() => d.remove(), 9000);
 }
 const mmss = (ms: number) => { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60); return `${m}:${String(t % 60).padStart(2, "0")}`; };
-/** 쉬는 시간 화면: 시간이 다 될 때까지 닫을 수 없어요 */
+/** 54단계: 부모님이 시간을 바꿔서 쉬는 시간이 끝났어요 → 쉬는 화면을 닫고 바로 이어서 */
+function breakOver() {
+  document.getElementById("brk")?.remove();
+  if (!st.playing && !gameState()) render();
+}
+/** 쉬는 시간 화면: 시간이 다 될 때까지 닫을 수 없어요(설정·부모님 메뉴는 열 수 있어요) */
 function showBreak() {
   if (document.getElementById("brk")) return;
   document.getElementById("rest")?.remove();
@@ -1116,7 +1152,8 @@ function showBreak() {
     <p>${studyMax()}분 동안 정말 열심히 했어요! 👏<br>쉬는 시간이 끝나면 다시 만나요.</p>
     <div class="brkclock" aria-live="polite">⏳ <b id="brkLeft">${mmss(left)}</b> 남았어요</div>
     <ol class="stretch"><li>💧 물 한 잔 마시기</li><li>🤸 몸 쭉쭉 늘리기</li><li>🌳 창밖 멀리 보기</li><li>📚 책 읽거나 그림 그리기</li></ol>
-    <button class="pri big wide" data-act="brkOk" disabled id="brkBtn">😴 쉬는 중이에요</button></div>`);
+    <button class="pri big wide" data-act="brkOk" disabled id="brkBtn">😴 쉬는 중이에요</button>
+    <button class="ghost brkset" data-act="settings">⚙️ 설정 · 부모님 메뉴</button></div>`);
   document.body.appendChild(d);
   hush();
   say("한 시간 동안 열심히 했어요! 이제 쉬는 시간이에요. 물도 마시고 몸도 움직여 봐요!");

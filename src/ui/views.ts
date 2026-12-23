@@ -416,6 +416,30 @@ export function stampModal(s: Stamp) {
 }
 
 /** 스티커북 + 내 그림 갤러리 */
+/** 54단계: 스티커 얻는 법 — 처음 들어올 때 카드 · ❓ 버튼 */
+export const STK_GUIDE: [string, string][] = [["🗺️", "모험하면 깜짝 스티커!"], ["📚", "공부 잘하면 박사 스티커!"], ["📅", "매일 오면 출석 스티커!"], ["🔥", "보스를 이기면 특별 스티커!"]];
+export function stkGuideModal() {
+  return `<div class="mbox stkg"><h2>🧸 스티커 얻는 법</h2><div class="stkgl">${STK_GUIDE.map(([e, t]) => `<div class="stkgc"><span>${e}</span><b>${t}</b></div>`).join("")}</div>
+    <button class="pri wide" data-act="stkGuideX">좋아!</button></div>`;
+}
+/** 빈 칸: 이 스티커 얻는 법 한 줄 + 바로 가기 [글, 동작, 값] */
+export function stkHow(id: string): [string, string, string] {
+  const M: Record<string, [string, string, string]> = {
+    x3: ["3일 연속 출석!", "", ""], x7: ["7일 연속 출석!", "", ""], xg: ["오늘의 목표 해내기!", "tab", "home"],
+    xm: ["크리스마스에 와요!", "", ""], xn: ["설날에 와요!", "", ""], xk: ["어린이날에 와요!", "", ""],
+    xl: ["레벨 업 하기!", "tab", "map"], xb: ["도전 보스 이기기!", "tab", "map"], xi: ["섬 하나 다 깨기!", "tab", "map"],
+    xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시간·달력 주제 80점!", "topic", "cal"], xs: ["돈·가게 주제 80점!", "topic", "shop"], xj: ["직업 탐험 주제 80점!", "topic", "job"],
+    xh: ["한글 5단계 끝!", "tab", "learn"], xq: ["수학 5단계 끝!", "tab", "learn"], xe: ["영어 5단계 끝!", "tab", "learn"],
+    xz: ["과학 5단계 끝!", "tab", "learn"], xa: ["예체능 5단계 끝!", "tab", "learn"], xr: ["코딩 5단계 끝!", "tab", "learn"]
+  };
+  return M[id] ?? ["모험하면 나와요!", "tab", "map"];
+}
+export function stkHowModal(id: string) {
+  const [t, a, v] = stkHow(id), tier = sTier(id), mys = tier >= 3;
+  return `<div class="mbox stkhow"><div class="stkbig">${mys ? "❓" : stkPic(id)}</div><p class="stkht"><b>${t}</b></p>
+    <div class="row">${a ? `<button class="pri" data-act="stkGo" data-arg="${a}:${v}">가기 ▶</button>` : ""}<button class="ghost" data-act="stkX">닫기</button></div></div>`;
+}
+
 export function bookView() {
   const p = get(st.me!), own = new Set(p.stk);
   const sec = (g: string, nm: string) => {
@@ -423,7 +447,7 @@ export function bookView() {
     const done = g !== "special" && L.every((s) => own.has(s[0]));
     return `<div class="sgroup tg${t}"><h3>${nm} <small>${L.filter((s) => own.has(s[0])).length}/${L.length}</small>${done ? '<span class="sdone">🎁 완성!</span>' : ""}</h3><div class="sgrid">${L.map((s) => own.has(s[0])
       ? `<button class="stk on t${t}" data-act="stkZoom" data-arg="${s[0]}" aria-label="${s[2]} 크게 보기">${stkPic(s[0])}<small>${s[2]}</small></button>`
-      : t >= 3 ? `<span class="stk t${t} mys" title="아직 못 모았어요"><i>?</i><small>???</small></span>` : `<span class="stk" title="아직 못 모았어요">${stkPic(s[0])}<small>?</small></span>`).join("")}</div></div>`;
+      : t >= 3 ? `<button class="stk t${t} mys" data-act="stkHow" data-arg="${s[0]}" aria-label="얻는 법"><i>?</i><small>???</small></button>` : `<button class="stk" data-act="stkHow" data-arg="${s[0]}" aria-label="얻는 법">${stkPic(s[0])}<small>?</small></button>`).join("")}</div></div>`;
   };
   const common = STK_GROUP.filter(([g]) => !["uq", "gold", "ep", "lg", "special"].includes(g));
   const rare = STK_GROUP.filter(([g]) => ["uq", "gold", "ep", "lg"].includes(g));
@@ -434,8 +458,8 @@ export function bookView() {
     ${rare.map(([g, nm]) => sec(g, nm)).join("")}
     <h3 class="stier">🏅 배지 <small>출석·목표·박사 — 해내면 꼭 받아요</small></h3>${sec("special", "🏅 배지")}`;
   const gal = gallery(p.id);
-  return `<div class="card book"><h2>📒 스티커북 <small>${p.stk.length}/${STK.length}</small></h2>
-      <p class="sub">👆 누르면 크게 🔍</p>${groups}</div>
+  return `<div class="card book"><h2>📒 스티커북 <small>${p.stk.length}/${STK.length}</small><button class="stkq" data-act="stkHelp" aria-label="스티커 얻는 법">❓</button></h2>
+      <p class="sub">👆 누르면 크게 🔍 · 빈 칸은 얻는 법</p>${groups}</div>
     <div class="card"><h2>🖼️ 내 그림 갤러리 <small>${gal.length}/12</small></h2>${gal.length ? '<p class="sub">👆 그림을 누르면 크게 🔍</p>' : ""}
       ${gal.length ? `<div class="gal">${gal.map((u, i) => `<figure><button class="galz" data-act="artZoom" data-arg="${i}" aria-label="내 그림 ${i + 1} 크게 보기"><img src="${u}" alt="내 그림 ${i + 1}"></button><button class="ghost" data-act="delArt" data-arg="${i}" aria-label="지우기">🗑️</button></figure>`).join("")}</div>` : '<p class="sub">🎨 아직 없어요</p>'}
       
