@@ -173,8 +173,8 @@ function bbox(g: Glyph): Box {
   const xs = g.flat().map((p) => p[0]), ys = g.flat().map((p) => p[1]);
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
-/** 글자 g 를 칸 b 에 맞춰요: 가로세로 비율을 거의 지키고(k배까지만 늘려요) 칸 가운데에 놓아요. 가는 획(ㅡ·ㅣ)은 칸 길이만큼 */
-function fit(g: Glyph, b: Box, k = 1.35): Glyph {
+/** 글자 g 로 칸 b 를 꽉 채워요(자음은 자리에 따라 납작하거나 홀쭉해져요). k: 가로세로가 이 배보다 더 찌그러지지는 않게. 가는 획(ㅡ·ㅣ)은 칸 길이만큼 */
+function fit(g: Glyph, b: Box, k = 9): Glyph {
   const [x0, y0, x1, y1] = bbox(g);
   const w = x1 - x0, h = y1 - y0, bw = b[2] - b[0], bh = b[3] - b[1];
   let sx = w < 1 ? 0 : bw / w, sy = h < 1 ? 0 : bh / h;
@@ -184,8 +184,8 @@ function fit(g: Glyph, b: Box, k = 1.35): Glyph {
 }
 /** 세로 모음(ㅏ·ㅓ·ㅣ…) 왼쪽에 올 때 손글씨처럼 바뀌는 자음 모양: ㄱ·ㅋ 내리긋는 획은 왼쪽 아래로 비스듬히, ㅅ·ㅈ·ㅊ 오른쪽 다리는 짧게 */
 const SIDE: Record<string, Glyph> = {
-  "ㄱ": [L([16, 20], [76, 20], [70, 48], [34, 88])],
-  "ㅋ": [L([16, 20], [76, 20], [70, 48], [34, 88]), L([20, 52], [66, 52])],
+  "ㄱ": [L([16, 20], [76, 20], [73, 42], [60, 66], [30, 88])],
+  "ㅋ": [L([16, 20], [76, 20], [73, 42], [60, 66], [30, 88]), L([18, 50], [70, 50])],
   "ㅅ": [L([52, 12], [18, 88]), L([42, 50], [78, 78])],
   "ㅈ": [L([22, 20], [76, 20], [22, 86]), L([50, 50], [78, 78])],
   "ㅊ": [L([50, 4], [50, 16]), L([22, 28], [76, 28], [22, 90]), L([50, 58], [78, 82])]
@@ -196,28 +196,20 @@ export function syllableGlyph(ch: string): Glyph | null {
   if (ch.length !== 1 || c < 0 || c > 11171) return null;
   const a = CHO[Math.floor(c / 588)], v = JUNG[Math.floor((c % 588) / 28)], z = JONG[c % 28];
   if (!GLYPH[a] || !GLYPH[v] || (z && !GLYPH[z])) return null;
-  const tall = "ㅏㅑㅓㅕㅣ".includes(v);
-  const left = "ㅓㅕ".includes(v); // 짧은 획이 자음 쪽으로 나오는 모음
-  const round = (j: string) => ("ㅇㅎ".includes(j) ? 1.12 : undefined); // 동그라미는 찌그러지지 않게
+  const round = (j: string) => (j === "ㅇ" ? 1.5 : j === "ㅎ" ? 1.5 : undefined); // 동그라미는 많이 찌그러지지 않게
   const out: Glyph = [];
-  // 자음과 모음 사이는 굵은 획 두 개가 붙어 보이지 않을 만큼(칸의 12~16%) 띄워요
-  const lean = v === "ㅣ";
-  if (tall) {
-    // 자음은 왼쪽, 모음은 오른쪽 세로로 길게
-    // 자음은 세로 가운데보다 조금 위에(손글씨처럼), 모음 세로획과는 칸의 16~20% 띄워요
-    const cb: Box = z ? [8, 6, left ? 32 : 38, 42] : [8, 18, left ? 34 : 40, 74];
-    const vb: Box = z ? (lean ? [50, 2, 66, 54] : left ? [44, 2, 90, 54] : [54, 2, 90, 54]) : lean ? [52, 6, 68, 94] : left ? [48, 6, 92, 94] : [60, 6, 94, 94];
-    out.push(...fit(SIDE[a] || GLYPH[a], cb, round(a)));
-    out.push(...fit(GLYPH[v], vb, 1.2));
+  // 활자 책의 글자 자리를 본떠 정했어요: 자음과 모음 사이는 칸의 10~20%, 받침은 모음 세로획 아래까지 넓게
+  if ("ㅏㅑㅓㅕㅣ".includes(v)) {
+    const left = "ㅓㅕ".includes(v), only = v === "ㅣ"; // 짧은 획이 자음 쪽으로 나오는 모음 · 세로획만
+    const y0 = z ? 8 : 18, y1 = z ? 47 : 78, v1 = z ? 55 : 95;
+    out.push(...fit(SIDE[a] || GLYPH[a], [10, y0, left ? 45 : only ? 58 : 54, y1], round(a)));
+    out.push(...fit(GLYPH[v], only ? [80, 5, 80, v1] : left ? [58, 5, 80, v1] : [74, 5, 93, v1]));
   } else {
-    // 자음은 위, 모음은 아래 가로로 넓게(ㅗ·ㅛ 세로 획은 짧게)
     const up = "ㅗㅛ".includes(v), flat = v === "ㅡ";
-    const cb: Box = z ? [28, 2, 72, 28] : [24, 4, 76, 40];
-    const vb: Box = z ? (up ? [10, 42, 90, 52] : flat ? [10, 46, 90, 46] : [10, 40, 90, 56]) : up ? [8, 58, 92, 80] : flat ? [8, 62, 92, 62] : [8, 56, 92, 92];
-    out.push(...fit(GLYPH[a], cb, round(a)));
-    out.push(...fit(GLYPH[v], vb, 1.6));
+    out.push(...fit(GLYPH[a], z ? [24, 5, 76, 30] : [20, 8, 80, flat ? 54 : up ? 46 : 42], round(a)));
+    out.push(...fit(GLYPH[v], z ? (up ? [8, 39, 92, 52] : flat ? [8, 47, 92, 47] : [8, 43, 92, 57]) : up ? [8, 58, 92, 82] : flat ? [8, 76, 92, 76] : [8, 58, 92, 95]));
   }
-  if (z) out.push(...fit(GLYPH[z], [22, 68, 78, 96], round(z) || 1.5));
+  if (z) out.push(...fit(GLYPH[z], [23, 67, 80, 95], round(z)));
   return out;
 }
 const SYL_CACHE: Record<string, Glyph | null> = {};

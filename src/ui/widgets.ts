@@ -122,7 +122,8 @@ function tracePad(g: string, ink: Pt[][], solved: boolean, w: number) {
   const low = [...g].every((c) => LOW_GLYPH[c]);
   const lines = low ? `<path d="M-3 8H${W + 3}M-3 96H${W + 3}" class="tcross"/><path d="M-3 38H${W + 3}" class="tcross tmid"/><path d="M-3 74H${W + 3}" class="tbase"/>`
     : [...Array(n)].map((_, i) => `<path d="M${i * 100 + 50} -3V103M${i * 100 - 3} 50H${i * 100 + 103}" class="tcross"/>`).join("") + [...Array(n - 1)].map((_, i) => `<path d="M${(i + 1) * 100} -3V103" class="tsep"/>`).join("");
-  return `<div class="trwrap${solved ? " solved" : ""}${n > 1 ? " wide n" + Math.min(n, 4) : ""}">
+  const thin = [...g].some((c) => c >= "가" && c <= "힣"); // 자음·모음이 모인 글자는 안내선을 조금 가늘게(획끼리 붙어 보이지 않게)
+  return `<div class="trwrap${thin ? " syl" : ""}${solved ? " solved" : ""}${n > 1 ? " wide n" + Math.min(n, 4) : ""}">
     <svg id="tpad" class="tpad" viewBox="-4 -4 ${W + 8} 108" data-w="${W + 8}" aria-label="글자 따라 쓰기 칸">
       <rect x="-3" y="-3" width="${W + 6}" height="106" rx="10" class="tbg"/>
       ${lines}
