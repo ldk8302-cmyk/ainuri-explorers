@@ -211,14 +211,14 @@ const SKIP: Record<Ch, number> = { main: 0, adv: 17.1 };
 const SILENT = new Set(["study", "playroom"]);
 // 📖 47단계: 영어 명작방 곡(6분짜리라 통째로 풀지 않고 흘려 받으며 틀어요 — 메모리 절약 · 빨리 시작)
 const STORY_SONG = "audio/bgm-story.mp3";
-const STORY_LEVEL = 0.4, STORY_READ_LEVEL = 0.07;
+const STORY_LEVEL = 0.4, STORY_READ_LEVEL = 0.06;
 let story: { a: HTMLAudioElement; g: GainNode; on: boolean } | null = null;
 let storyLv = 0;
 function storyMake() {
   if (story || !ctx || !bgmG) return;
-  const a = new Audio(STORY_SONG); a.loop = true; a.preload = "auto";
+  const a = new Audio(STORY_SONG); a.loop = true; // 책을 다 읽기 전에 곡이 끝나면 처음부터 다시 a.preload = "auto";
   const g = ctx.createGain(); g.gain.value = 0;
-  ctx.createMediaElementSource(a).connect(g); g.connect(bgmG);
+  ctx.createMediaElementSource(a).connect(g); g.connect(master || bgmG); // 48단계: 목소리 나올 때 줄이기(duck)를 받지 않아요 → 책 읽는 동안 한 크기로 쭉
   story = { a, g, on: false };
 }
 /** 아이폰은 터치한 순간에 한 번 틀어 둔 소리만 나중에 틀 수 있어요 → 첫 터치 때 소리 없이 한 번 틀었다 멈춰 둬요 */

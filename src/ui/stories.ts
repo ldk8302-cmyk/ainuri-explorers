@@ -318,7 +318,8 @@ function read(which: Lang) {
       }
     });
   };
-  const fin = () => { if (alive()) unlock(); };
+  // 48단계: 마지막 쪽을 다 읽으면 명작방 곡을 다시 크게
+  const fin = () => { if (!alive()) return; unlock(); if (B && page >= B.pages.length - 1) music("story"); };
   if (which === "both") run("ko", () => setTimeout(() => { if (alive()) run("en", fin); }, 350));
   else run(which, fin);
 }
