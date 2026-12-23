@@ -1976,7 +1976,6 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .bv-bar button { min-width: 62px; min-height: 62px; border: 0; border-radius: 20px; font: inherit; font-size: 24px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
 .bv-bar .sprev { background: #fff; color: #7b5cd6; }
 .bv-bar .sprev:disabled { visibility: hidden; }
-.bv-bar .sread { background: #e3f4ff; }
 .bv-bar .pri { flex: 1; }
 .bv-bar .bv-x { background: #fff; color: #6b5a8e; }
 .bv-pg { min-width: 54px; font-weight: 800; color: #8a7aa8; font-size: 16px; text-align: center; }
@@ -2226,3 +2225,29 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .illbox .lead { word-break: keep-all; }
 .growart.shaky { animation: shake 0.5s ease 2; }
 @media (prefers-reduced-motion: reduce) { .cbtn.call span, .growart.shaky { animation: none; } }
+
+/* 📖 크게 보기: 읽기 말 고르기 · ⏸ 멈춤/▶ 듣기 */
+.splay { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 0; border-radius: 16px; background: #d9f5e5; color: #1d7a4d; font: inherit; }
+.splay svg { width: 24px; height: 24px; fill: currentColor; display: block; }
+.splay[data-st="on"] { background: #ffe9c7; color: #a35a00; }
+.splay small, .bv-lang small { font-size: 12px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.reader .snav .splay { flex: 0 0 56px; padding: 4px 0; flex-direction: column; gap: 1px; }
+.splay.nudge { animation: nudgeP 1s ease-in-out infinite; }
+.splay.shake { animation: nshake .45s ease; }
+.bv-bar { gap: 7px; padding: 6px 10px 10px; }
+.bv-bar button { flex: none; padding: 0; min-width: 48px; min-height: 58px; }
+.bv-bar .bv-lang { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 66px; background: #e3f4ff; color: #22689c; }
+.bv-lang b { font-size: 20px; line-height: 1.1; white-space: nowrap; }
+.bv-bar .splay { width: 56px; }
+.bv-bar .pri { flex: 1 1 auto; font-size: 19px; white-space: nowrap; }
+.bv-pg { min-width: 42px; font-size: 14px; white-space: nowrap; }
+.bigv .bv-text.one .stext, .storym.big.rot .bigv .bv-text.one .stext { font-size: clamp(22px, calc(1.9vmax + 1.9vmin), 38px); }
+.slpick { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(51, 38, 79, .5); animation: fadein .2s; }
+.slbox { width: 100%; max-width: 480px; background: #fffaf0; border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.slbox .shead h2 { font-size: 21px; }
+.slg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.slo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 104px; padding: 8px 4px; border: 3px solid #e6dcf7; border-radius: 20px; background: #fff; color: #5a4a80; font: inherit; }
+.slo b { font-size: 32px; line-height: 1.1; white-space: nowrap; }
+.slo span { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.slo.on { border-color: #7b5cd6; background: #f1ebff; color: #5b3cc0; }
+@media (prefers-reduced-motion: reduce) { .splay.nudge { animation: none; } }
