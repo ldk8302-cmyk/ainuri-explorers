@@ -22,12 +22,13 @@ let page = 0, qi = 0, okN = 0, tried = false, hlT: ReturnType<typeof setInterval
 let opts: string[] = [];
 /** 📖 크게 보기(진짜 그림책을 펼친 것처럼 화면 가득) */
 let big = false;
-/** 35단계: 끝까지(영어까지) 듣기 전에는 다음으로 못 넘어가요. 한 번 다 들은 화면은 기억해요(앞으로 갔다 와도 바로 넘김) */
-const heard = new Set<number>();
+/** 35단계: 끝까지(영어까지) 듣기 전에는 다음으로 못 넘어가요.
+ * 한 번 다 들은 화면은 저장해 둬요: 책을 나갔다 와도, 다 읽은 책을 다시 봐도 바로 넘길 수 있어요. far = 앞에서부터 다 들은 화면 수 */
+let far = 0;
 const lockOn = () => { try { return !((navigator as any).webdriver && !LS.get("kk-lock")); } catch { return true; } };
-const locked = () => lockOn() && !heard.has(page);
+const locked = () => lockOn() && page >= far;
 function unlock() {
-  heard.add(page);
+  far = Math.max(far, page + 1); savePos();
   document.querySelectorAll<HTMLElement>('[data-s="next"].locked').forEach((b) => { b.classList.remove("locked"); b.removeAttribute("aria-disabled"); b.classList.add("ready"); });
 }
 function lockedHint() {
@@ -44,6 +45,21 @@ const key = () => "kk-bk-" + (C?.id || "");
 /** 다 읽은 책: 키 → 별(맞힌 질문 수 0~3) */
 export function readBooks(id: string): Record<string, number> {
   try { const o = JSON.parse(LS.get("kk-bk-" + id) || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; }
+}
+/** 읽던 자리(아이마다): 책 → [읽던 화면, 다 들은 화면 수] */
+const posKey = () => "kk-bp-" + (C?.id || "");
+function allPos(): Record<string, [number, number]> {
+  try { const o = JSON.parse(LS.get(posKey()) || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; }
+}
+function savePos(at = page) {
+  if (!B || !C) return;
+  const o = allPos(); o[B.k] = [at, far]; LS.set(posKey(), JSON.stringify(o));
+}
+/** 이 책의 읽던 자리. 다 읽은 책은 모든 화면을 바로 넘길 수 있어요 */
+function posOf(s: Story): [number, number] {
+  const n = s.pages.length, v = allPos()[s.k], num = (x: unknown) => Math.max(0, Math.min(n, Math.floor(Number(x)) || 0));
+  const done = readBooks(C?.id || "")[s.k] !== undefined;
+  return [Math.min(n - 1, num(v?.[0])), done ? n : num(v?.[1])];
 }
 const el = () => document.getElementById("storym");
 
@@ -91,6 +107,45 @@ const pic = (k: string, size: number) => {
 const BLUE_N: Record<string, string> = { jall: "일곱 친구", chaebin: "채빈", hayul: "하율", jia: "지아", somin: "소민", roun: "로운", juhwan: "주환", siwoo: "시우", jfrog: "개구리", jelephant: "아기 코끼리", jmonkey: "원숭이", jparrot: "앵무새", jsloth: "나무늘보", jtiger: "호랑이" };
 const picN = (k: string) => BLUE_N[k] || TOYS[k]?.n || picName(k) || k;
 
+/** 몇 번째 그림인지(0부터): 명작은 장면 번호, 그림책은 화면마다 하나 */
+const sceneOf = (s: Story, i: number) => (s.cat ? s.pages[i][3] ?? 0 : i);
+
+/** 📖 책을 누르면: 처음 보는 책은 바로 읽고, 읽은 적이 있으면 어디부터 읽을지 물어봐요 */
+function pickBook(k: string) {
+  const s = shown().find((x) => x.k === k); if (!s || !C) return;
+  const [at, f] = posOf(s);
+  if (!at && f < s.pages.length) return startBook(s, 0);
+  B = s; // 그림 고르기(pic)가 이 책의 그림을 쓰게
+  const reach = Math.max(at, Math.min(f, s.pages.length - 1)); // 여기까지는 골라서 갈 수 있어요
+  const first = s.pages.map((_, i) => i).filter((i) => !i || sceneOf(s, i) !== sceneOf(s, i - 1));
+  const thumb = (i: number) => {
+    const u = s.cat ? paintedScene(s.k, sceneOf(s, i), cutAt(s, i)) : "";
+    return u ? `<img src="${u}" alt="" loading="lazy">` : s.cat ? taleArt(s.k, sceneOf(s, i), 90, "book") : pic(s.pages[i][1], 90);
+  };
+  const cells = first.map((i, n) => {
+    const ok = i <= reach, now = at > 0 && sceneOf(s, i) === sceneOf(s, at);
+    return `<button class="srp${now ? " now" : ""}" data-s="from:${i}" ${ok ? "" : "disabled"} aria-label="${n + 1}번째 그림${ok ? "부터 읽기" : " · 아직 안 읽었어요"}">${ok ? thumb(i) : `<span class="srlock">🔒</span>`}<b>${n + 1}</b></button>`;
+  }).join("");
+  const d = document.createElement("div");
+  d.className = "sresume"; d.id = "sresume"; d.dataset.k = s.k; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "어디부터 읽을까요?");
+  d.innerHTML = emojify(`<div class="srbox">
+    <div class="shead"><h2>${at ? "이전에 읽던 곳부터 읽을까요?" : "어디부터 읽을까요?"}<small class="sen">${s.title}</small></h2><button class="sx" data-s="rx" aria-label="닫기">✕</button></div>
+    ${at ? `<button class="pri srgo" data-s="from:${at}">${thumb(at)}<span>▶ 이어서 읽기<small>${sceneOf(s, at) + 1}번째 그림 · ${s.pages[at][0]}</small></span></button>` : ""}
+    <button class="${at ? "ghost" : "pri"} srfirst" data-s="from:0">⏮ 처음부터 읽기</button>
+    <p class="srh">그림을 눌러서 골라도 돼요</p>
+    <div class="srg">${cells}</div>
+  </div>`);
+  B = null;
+  document.getElementById("sresume")?.remove(); el()?.appendChild(d);
+  say(at ? "이전에 읽던 곳부터 읽을까요?" : "어디부터 읽을까요?");
+}
+function startBook(s: Story, at: number) {
+  hush(); document.getElementById("sresume")?.remove();
+  far = posOf(s)[1]; B = s; page = at; qi = 0; okN = 0;
+  if (LS.get("kk-bk") !== "s") setBig(true); else big = false; // 40단계: 책은 바로 크게(가로로)
+  showPage();
+}
+
 function words(t: string) { return t.split(/(\s+)/).map((w) => (/\s+/.test(w) ? w : `<span class="rw">${w}</span>`)).join(""); }
 
 function showPage() {
@@ -98,6 +153,7 @@ function showPage() {
   music("storyread"); // 책을 펼쳐 읽는 동안은 읽어 주는 목소리에 거슬리지 않게 아주 작게
   stopHl();
   const [txt, k, en, sc] = B.pages[page];
+  savePos();
   const last = page === B.pages.length - 1, L = langOf();
   // 다음 쪽 그림을 미리 받아 둬요(넘길 때 바로 보이게)
   const nxp = B.pages[page + 1];
@@ -107,7 +163,7 @@ function showPage() {
   const nextT = last ? "질문 ▶" : "다음 ▶";
   const lk = locked() ? " locked" : "";
   // 33단계: 명작·옛이야기는 그림 한 장에 화면이 여러 개 → 점은 그림마다 하나, 같은 그림 안에서는 작은 점으로 몇 번째인지
-  const scOf = (i: number) => (B!.cat ? B!.pages[i][3] ?? 0 : i);
+  const scOf = (i: number) => sceneOf(B!, i);
   const scNow = scOf(page), scN = scOf(B.pages.length - 1) + 1;
   const inSc = B.pages.map((_, i) => i).filter((i) => scOf(i) === scNow), sub = inSc.indexOf(page);
   const dots = Array.from({ length: scN }, (_, i) => `<i class="${i === scNow ? "on" : i < scNow ? "d" : ""}"></i>`).join("")
@@ -202,6 +258,8 @@ function learnRate(lang: "ko" | "en", ms: number, u: number) {
   LS.set("kk-rt-" + lang, String(Math.round(old * 0.5 + r * 0.5)));
 }
 
+/** 한국어를 다 읽고 영어를 시작하기까지 쉬는 ms(녹음 앞뒤 빈 소리는 scripts/voice/polish.py 가 줄여 둬요) */
+const KO_EN = 150;
 /** 읽어 주면서 낱말을 하나씩 빛내요. 둘 다면 한국어 → 영어 */
 function read(which: Lang) {
   if (!B) return;
@@ -228,7 +286,7 @@ function read(which: Lang) {
       let au: HTMLAudioElement | null = null, lastP = -1, stuck = 0, tries = 0, fin = false, had = false, waitAt = 0;
       const t0 = performance.now(), want = (tm[tm.length - 1] + 2500) / f;
       const done = () => { if (fin) return; fin = true; clearInterval(supT); supT = undefined; nudge(null); allDone(); };
-      const go = (from?: number) => { au = null; say(text, vl, done, { start, from }); };
+      const go = (from?: number) => { au = null; say(text, vl, done, { start, from, gap: 0 }); };
       const again = (why: string) => { waitAt = performance.now(); const at = Math.max(0, lastP - 0.4); vlog(`읽기 지킴이: ${why} → ${at.toFixed(1)}초부터`); hush(); nudge(null); go(at); };
       clearInterval(supT);
       supT = setInterval(() => {
@@ -310,6 +368,7 @@ function read(which: Lang) {
       allDone();
     }
     say(text, vl, () => finish(true), {
+      gap: 0,
       start: (au) => {
         clearTimeout(fb);
         if (au) { if (!started && alive()) { started = true; t0 = performance.now(); estimate(0, tk.length, t0); } return; }
@@ -326,7 +385,7 @@ function read(which: Lang) {
   };
   // 48단계: 마지막 쪽을 다 읽으면 명작방 곡을 다시 크게
   const fin = () => { if (!alive()) return; unlock(); if (B && page >= B.pages.length - 1) music("story"); };
-  if (which === "both") run("ko", () => setTimeout(() => { if (alive()) run("en", fin); }, 350));
+  if (which === "both") run("ko", () => setTimeout(() => { if (alive()) run("en", fin); }, KO_EN));
   else run(which, fin);
 }
 
@@ -369,6 +428,7 @@ function finish() {
   const all = readBooks(C.id), first = all[B.k] === undefined;
   all[B.k] = Math.max(all[B.k] ?? 0, okN);
   LS.set(key(), JSON.stringify(all));
+  far = B.pages.length; savePos(0); // 다 읽었으니 다음에는 처음부터 · 모든 화면을 바로 넘길 수 있어요
   const pt = (first ? 15 : 3) + okN * (first ? 5 : 1);
   C.reward(pt);
   sfx("fanfare"); music("story");
@@ -439,7 +499,9 @@ function onClick(e: Event) {
   const a = t.dataset.s!;
   if (a === "x") return close();
   if (a === "shelf") return C && openShelf(C);
-  if (a.startsWith("o:")) { heard.clear(); B = shown().find((s) => s.k === a.slice(2)) || null; page = 0; qi = 0; okN = 0; if (B && LS.get("kk-bk") !== "s") setBig(true); else big = false; return showPage(); } // 40단계: 책을 열면 바로 전체 화면 · 가로(kk-bk=s면 예전처럼 작은 화면: 자동 시험용)
+  if (a.startsWith("o:")) return pickBook(a.slice(2));
+  if (a === "rx") { hush(); document.getElementById("sresume")?.remove(); return; }
+  if (a.startsWith("from:")) { const k = document.getElementById("sresume")?.dataset.k, s = shown().find((v) => v.k === k); if (s) startBook(s, Number(a.slice(5)) || 0); return; }
   if (a === "prev") { if (page > 0) { page--; showPage(); } return; }
   if (a === "next") { if (!B) return; if (locked()) return lockedHint(); if (page < B.pages.length - 1) { page++; showPage(); } else { if (big) setBig(false, false); qi = 0; okN = 0; showQ(); } return; }
   if (a === "big") { setBig(true); return showPage(); }

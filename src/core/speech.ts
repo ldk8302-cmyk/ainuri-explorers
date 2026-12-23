@@ -165,7 +165,7 @@ export const setOnTalk = (f: TalkFn) => { onTalk = f; };
 let talkTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** 읽는 동안 알려 주기(그림책 낱말 맞추기): start — 소리가 실제로 나기 시작(녹음이면 audio), word — 기기 목소리가 낱말을 읽기 시작(글자 위치) */
-export interface SayHooks { start?: (audio: HTMLAudioElement | null) => void; word?: (charIndex: number) => void; /** 녹음을 몇 초부터(멈춘 자리부터 이어 읽기) */ from?: number }
+export interface SayHooks { start?: (audio: HTMLAudioElement | null) => void; word?: (charIndex: number) => void; /** 녹음을 몇 초부터(멈춘 자리부터 이어 읽기) */ from?: number; /** 다 읽고 then까지 쉬는 ms(기본 250) */ gap?: number }
 
 
 /** 읽어 주기. then: 다 읽은 뒤에 할 일(보기 읽어 주기 등) */
@@ -237,7 +237,7 @@ function playWA(text: string, lang: string, l: VL, h: string, then?: () => void,
   curAudio = fa as unknown as HTMLAudioElement;
   onTalk(true); clearTimeout(talkTimer);
   const close = () => { done = true; clearInterval(wdT); if (curAudio === (fa as unknown)) curAudio = null; clearTimeout(talkTimer); onTalk(false); };
-  const finish = () => { if (done || !mine()) return; vlog(`웹오디오 끝 ${l}`); fa.ended = true; stopSrc(); close(); if (then) { const g = then; then = undefined; setTimeout(g, 250); } };
+  const finish = () => { if (done || !mine()) return; vlog(`웹오디오 끝 ${l}`); fa.ended = true; stopSrc(); close(); if (then) { const g = then; then = undefined; setTimeout(g, hooks?.gap ?? 250); } };
   const toEl = (why: string) => { if (done || !mine()) return; const at = fa.currentTime; vlog(`웹오디오→오디오요소 ${why} ${at.toFixed(1)}초 (${c.state})`); stopSrc(); fa.paused = fa.ended = true; close(); playEl(text, lang, l, h, then, { ...hooks, from: at > 0.5 ? at - 0.3 : hooks?.from }); };
   try { if (c.state !== "running") c.resume().catch(() => {}); } catch { /* */ }
   loadBuf(c, url).then((buf) => {
@@ -282,7 +282,7 @@ function playEl(text: string, lang: string, l: VL, h: string, then?: () => void,
     const end = () => { clearTimeout(talkTimer); onTalk(false); };
     let played = false, done = false, tries = 0, lastT = -1, still = 0, t0 = Date.now();
     const src = a.src;
-    const finish = () => { if (done || !mine()) return; vlog(`오디오요소 끝 ${l} ${(a.currentTime || 0).toFixed(1)}/${(a.duration || 0).toFixed(1)}`); done = true; clearInterval(wdT); a.onpause = null; end(); curAudio = null; if (then) { const f = then; then = undefined; setTimeout(f, 250); } };
+    const finish = () => { if (done || !mine()) return; vlog(`오디오요소 끝 ${l} ${(a.currentTime || 0).toFixed(1)}/${(a.duration || 0).toFixed(1)}`); done = true; clearInterval(wdT); a.onpause = null; end(); curAudio = null; if (then) { const f = then; then = undefined; setTimeout(f, hooks?.gap ?? 250); } };
     const toTts = () => { if (done || !mine()) return; vlog(`오디오요소→기기목소리 ${l}`); done = true; clearInterval(wdT); a.onpause = null; end(); curAudio = null; sayTts(text, lang, then, hooks); };
     a.onended = finish;
     a.onerror = () => { if (!mine()) return; if (played) finish(); else toTts(); };
@@ -304,7 +304,7 @@ function playEl(text: string, lang: string, l: VL, h: string, then?: () => void,
       if (isFinite(du) && du > 0 && ct >= du - 0.2) { if (++still >= 2) finish(); return; } // 끝까지 왔는데 끝 알림이 없어요
       if (ct > lastT + 0.01) { lastT = ct; still = 0; return; }
       ++still;
-      if (isFinite(du) && du > 0 && ct >= du - 1.2 && still >= 2) return finish(); // 거의 끝에서 멈춰 섰어요(안드로이드: 속도를 바꾼 녹음)
+      if (isFinite(du) && du > 0 && ct >= du - (l === "ko" ? 0.4 : 1.2) && still >= 2) return finish(); // 한국어 녹음은 끝의 빈 소리가 0.1초뿐이라 말소리를 건너뛰지 않게 짧게 · // 거의 끝에서 멈춰 섰어요(안드로이드: 속도를 바꾼 녹음)
       if (still < 4) { if (a.paused && still === 2) a.play().catch(() => {}); return; }
       still = 0;
       if (tries++ < 2) { const at = lastT; vlog(`오디오요소 멈춤→다시받기 ${at.toFixed(1)}`); try { a.src = src; a.addEventListener("loadedmetadata", () => { try { a.currentTime = Math.max(0, at); } catch { /* */ } }, { once: true }); a.load(); a.play().catch(() => {}); } catch { /* */ } return; }
@@ -342,7 +342,7 @@ function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks)
     const end = () => { clearTimeout(talkTimer); onTalk(false); };
     if (hooks?.start) { const h0 = hooks.start; u.onstart = () => h0(null); }
     if (hooks?.word) { const hw = hooks.word; u.onboundary = (e) => { if (!e.name || e.name === "word") hw(e.charIndex); }; }
-    const next = () => { if (then && tok === ttsTok) { const f = then; then = undefined; setTimeout(f, 250); } };
+    const next = () => { if (then && tok === ttsTok) { const f = then; then = undefined; setTimeout(f, hooks?.gap ?? 250); } };
     u.onend = () => { end(); next(); };
     // 우리가 끊은 것(interrupted · canceled)이 아니면 다음으로 이어 가요(안드로이드 기기 목소리 오류로 멈춰 서지 않게)
     u.onerror = (e) => { end(); if (e && (e.error === "interrupted" || e.error === "canceled")) return; next(); };

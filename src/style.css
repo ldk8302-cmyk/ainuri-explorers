@@ -2195,3 +2195,21 @@ button.stk { border: 0; cursor: pointer; font: inherit; }
 .islpic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .islpic.lock img { filter: grayscale(0.7) brightness(0.9); }
 svg.qscene { border-radius: 16px; overflow: hidden; }
+
+/* 📖 읽던 곳부터 · 읽을 그림 고르기 */
+.sresume { position: fixed; inset: 0; z-index: 2; background: rgba(51, 38, 79, .5); display: flex; align-items: center; justify-content: center; padding: 12px; animation: fadein .2s; }
+.srbox { width: 100%; max-width: 520px; max-height: 100%; overflow-y: auto; background: #fffaf0; border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.srgo { display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 12px 8px 8px; font-size: 21px; }
+.srgo > img, .srgo > svg { width: 84px; height: 84px; flex: none; object-fit: cover; border-radius: 14px; }
+.srgo span { min-width: 0; } .srgo small { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; margin-top: 3px; word-break: keep-all; }
+.srfirst { min-height: 52px; font-size: 18px; }
+.srh { margin: 4px 0 0; text-align: center; font-size: 15px; color: #6b5a8e; }
+.srg { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.srp { position: relative; border: 3px solid transparent; border-radius: 16px; padding: 0; aspect-ratio: 1; background: #fff; overflow: hidden; font: inherit; box-shadow: 0 3px 0 #e6dcf7; }
+.srp > img, .srp > svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.srp b { position: absolute; left: 4px; bottom: 4px; min-width: 24px; height: 24px; line-height: 24px; border-radius: 12px; background: #fff; color: #4a3a75; font-size: 14px; text-align: center; }
+.srp.now { border-color: #ff9f1c; }
+.srp:disabled { background: #eee8f7; box-shadow: none; }
+.srlock { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 24px; opacity: .55; }
+.srbox .shead h2 { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 21px; word-break: keep-all; }
+.srfirst.ghost { border-radius: 16px; background: #f3eefe; color: #6a4fc2; text-decoration: none; }

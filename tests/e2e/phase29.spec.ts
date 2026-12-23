@@ -92,8 +92,8 @@ test.describe("29-3단계: 읽다가 멈추면 스스로 이어 읽고, 안 되�
     await rec(p, "0");
     await p.goto(LOCAL); await enter(p, "이어듣기");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:picnic"]').click();
-    await expect.poll(() => p.evaluate(() => { const a = (window as any).__au as HTMLAudioElement; return !!a && /voice\/ko\//.test(a.src) && a.currentTime > 1; }), { timeout: 10000 }).toBe(true);
+    await p.locator('[data-s="o:cinderella"]').click(); // 첫 문장이 긴 책(짧은 녹음은 멈추기 전에 끝나요)
+    await expect.poll(() => p.evaluate(() => { const a = (window as any).__au as HTMLAudioElement; return !!a && /voice\/ko\//.test(a.src) && a.currentTime > 1; }), { timeout: 10000, intervals: [100] }).toBe(true);
     // 기기가 소리를 멈추고 다시 틀어도 소리가 안 나요
     await p.evaluate(() => { const w = window as any; w.__block = true; const pl = HTMLMediaElement.prototype.play; w.__pl = pl; HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { if (w.__block) { w.__played.push(this.src); return Promise.resolve(); } return pl.call(this); }; w.__au.pause(); });
     await expect(p.locator(".reader .sread.nudge")).toBeVisible({ timeout: 20000 });

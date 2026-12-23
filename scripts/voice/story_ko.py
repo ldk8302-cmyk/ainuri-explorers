@@ -8,6 +8,7 @@ import json, os, sys, re, subprocess, difflib
 import numpy as np
 from supertonic import TTS
 from faster_whisper import WhisperModel
+from polish import polish_ko, shift
 CORPUS, OUT = sys.argv[1], sys.argv[2]
 VOICE = sys.argv[3] if len(sys.argv) > 3 else "F1"
 KO = os.path.join(OUT, "ko"); os.makedirs(KO, exist_ok=True)
@@ -67,8 +68,10 @@ for n, (h, t) in enumerate(M.items()):
     tm, ratio, wav = best; tts.save_audio(wav, wp)
     if tm is None or ratio < 0.85: bad.append((round(ratio, 2), t))
     if tm: TM[h] = tm
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wp, "-af", "apad=pad_dur=0.15", "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", os.path.join(KO, h + ".mp3")], check=True)
-    os.remove(wp)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wp, "-af", "apad=pad_dur=0.15", "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", wp + ".raw.mp3"], check=True)
+    ms = polish_ko(wp + ".raw.mp3", os.path.join(KO, h + ".mp3"))  # 톤을 높이고 앞의 빈 소리를 줄여요(polish.py)
+    if tm: TM[h] = shift(tm, ms)
+    os.remove(wp); os.remove(wp + ".raw.mp3")
     print(n + 1, len(M), round(ratio, 2), t[:24], flush=True)
 json.dump(TM, open(tmp, "w"), separators=(",", ":"))
 idx = os.path.join(KO, "index.json")
