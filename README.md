@@ -957,7 +957,7 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 
 ## 4-59. ✏️ 획 번호 또렷하게 · 지역 시작 창 단순하게
 
-- **획 번호**: 방향 선이 숫자 위에 그려져서 숫자가 잘려 보였어요. 이제 방향 선 → 동그라미 → 숫자 순서로 쌓아요. ㅁ·ㄹ·E·5처럼 두 획이 같은 곳에서 시작하면 뒤 번호를 제 획을 따라 조금 옮겨요(`numSpots` in `src/ui/widgets.ts`). 테스트: `tests/unit/strokenum.test.ts`.
+- **획 번호**: 글자 수가 많아 칸이 작아지면 번호를 더 크게 그려요(`numR`). 방향 선이 숫자 위에 그려져서 숫자가 잘려 보였어요. 이제 방향 선 → 동그라미 → 숫자 순서로 쌓아요. ㅁ·ㄹ·E·5처럼 두 획이 같은 곳에서 시작하면 뒤 번호를 제 획을 따라 조금 옮겨요(`numSpots` in `src/ui/widgets.ts`). 테스트: `tests/unit/strokenum.test.ts`.
 - **지역 시작 창**: 풍경 속 그림(`REG_BG` in `src/ui/views.ts`) · 이름 · 단계 점 · 시작 버튼만 남겼어요. 잠긴 곳은 여는 방법 한 줄만 나와요. 통과 점수 · 보상 규칙은 그대로예요.
 - 새 그림 프롬프트: 섬 6장 `docs/art/prompts/islands.md`, 처음 캐릭터 옷·손 `docs/art/prompts/starter-worn.md`.
 

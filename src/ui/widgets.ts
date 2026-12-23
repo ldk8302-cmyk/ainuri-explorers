@@ -96,15 +96,17 @@ export function numSpots(G: Pt[][], r: number): [number, number, number, number]
   }
   return out;
 }
+/** 번호 동그라미 크기: 글자 수가 많으면 칸이 작아지니까 화면에서 비슷한 크기로 보이게 키워요 */
+export const numR = (n: number) => (n <= 1 ? 6 : n === 2 ? 7.4 : n === 3 ? 8 : 9.6);
 /** 획 번호: 방향 선 → 동그라미 → 숫자 순서로 쌓아요(숫자가 늘 맨 위). 번호는 글자마다 1부터 */
 function strokeNums(G: Pt[][], n: number): string {
-  const r = n > 1 ? 6.6 : 5.8, at = numSpots(G, r), cnt: Record<number, number> = {}, f = (v: number) => v.toFixed(1);
+  const r = numR(n), at = numSpots(G, r), cnt: Record<number, number> = {}, f = (v: number) => v.toFixed(1);
   const arr = at.map(([x, y, u, v]) => `<path d="M${f(x)} ${f(y)}L${f(x + u * (r + 3))} ${f(y + v * (r + 3))}" class="tarr"/>`).join("");
   const dot = at.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}"/>`).join("");
   const txt = at.map(([x, y], i) => {
     const cell = Math.min(n - 1, Math.max(0, Math.floor((G[i][0][0] + 2) / 100)));
     const k = (cnt[cell] = (cnt[cell] || 0) + 1);
-    return `<text x="${f(x)}" y="${f(y + r * 0.52)}" font-size="${f(r * 1.5)}">${k}</text>`;
+    return `<text x="${f(x)}" y="${f(y + r * 0.58)}" font-size="${f(r * (k > 9 ? 1.4 : 1.7))}">${k}</text>`;
   }).join("");
   return arr + dot + txt;
 }
