@@ -2190,3 +2190,8 @@ button.stk { border: 0; cursor: pointer; font: inherit; }
 /* 54단계: 쉬는 시간에도 설정·부모님 메뉴는 열 수 있어요(쉬는 화면 위에 떠요) */
 #brk { z-index: 70; } /* 다른 창(설정·부모님 메뉴·리포트)이 쉬는 화면 위에 떠요 */
 .brk .brkset { margin-top: 10px; font-size: 15px; }
+/* 56단계: 탐험지도 섬 대표 그림 · 그린 퀴즈 장면 */
+.islpic { margin: 4px 0 12px; border-radius: 20px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 4px 0 rgba(91, 70, 54, 0.15); aspect-ratio: 2 / 1; background: #e8f4ff; }
+.islpic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.islpic.lock img { filter: grayscale(0.7) brightness(0.9); }
+svg.qscene { border-radius: 16px; overflow: hidden; }

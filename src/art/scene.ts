@@ -77,9 +77,15 @@ const TABLE = `<path d="M96 112h128l6 14h-140z" fill="#f6c88f" ${st}/><path d="M
 const BOX_BACK = `<path d="M116 118l18-16h76l-18 16z" fill="#e7b37a" ${st}/>`;
 const BOX_FRONT = `<path d="M116 118h76v62h-76z" fill="#f3c48c" ${st}/><path d="M192 118l18-16v62l-18 16z" fill="#dca06a" ${st}/><path d="M140 134h28" ${st}/>`;
 const BOX_SHUT = `<path d="M116 118l18-16h76l-18 16z" fill="#f6d2a2" ${st}/>` + BOX_FRONT;
-/** 물건(thing)이 탁자/상자의 어디에 있는지 보여 줘요 */
+/** 56단계: 한 장으로 그린 장면 그림(art/qscene/<이름>.webp, 16:10). width/height는 320×200이라 보기 칸에서는 작게 줄여 써요 */
+export const qpic = (name: string, alt: string, flip = false) =>
+  `<svg class="scene qscene" viewBox="0 0 320 200" width="320" height="200" role="img" aria-label="${alt}"><image href="art/qscene/${name}.webp" width="320" height="200" preserveAspectRatio="xMidYMid slice"${flip ? ' transform="matrix(-1 0 0 1 320 0)"' : ""}/><rect x="1.5" y="1.5" width="317" height="197" rx="16" fill="none" stroke="${INK}" stroke-width="3"/></svg>`;
+const POS_ANI: Record<string, string> = { "🐱": "cat", "🐶": "dog", "🐰": "rabbit", "🦆": "duck" };
+const POS_KEY: Record<Pos, string> = { 위: "on", 아래: "under", 안: "in", 옆: "next" };
+/** 물건(thing)이 탁자/상자의 어디에 있는지 보여 줘요(고양이·강아지·토끼·오리는 그린 그림) */
 export function posScene(e: string, p: Pos, ref: "탁자" | "상자" = p === "안" ? "상자" : p === "아래" ? "탁자" : Math.random() < 0.5 ? "탁자" : "상자") {
   const lbl = `${e}${ref} ${p}`;
+  if (POS_ANI[e]) return qpic(`pos-${POS_ANI[e]}-${ref === "탁자" ? "table" : "box"}-${POS_KEY[p]}`, lbl);
   if (ref === "탁자") {
     const it: Item = p === "위" ? { e, x: 160, y: 82, s: 60 } : p === "아래" ? { e, x: 160, y: 160, s: 46 } : { e, x: 266, y: 152, s: 62 };
     return scene("room", [it], lbl, TABLE);
@@ -91,7 +97,11 @@ export function posScene(e: string, p: Pos, ref: "탁자" | "상자" = p === "�
 
 // ── 비교: 시소(무게) · 연필(길이) ──
 /** 시소: 무거운 쪽(heavy)이 아래로 내려가요. heavyLeft=true면 왼쪽이 무거워요 */
+const SEESAW: Record<string, string> = { "🍉": "watermelon", "📚": "books", "🐘": "elephant", "🎃": "pumpkin", "🧱": "brick", "🐻": "bear" };
 export function seesaw(left: string, right: string, heavyLeft: boolean) {
+  const heavy = heavyLeft ? left : right;
+  // 그린 그림은 왼쪽이 무거운 모습 하나 → 오른쪽이 무거우면 좌우로 뒤집어요
+  if (SEESAW[heavy]) return qpic(`seesaw-${SEESAW[heavy]}`, `${left} ${right} 시소`, !heavyLeft);
   const a = heavyLeft ? -12 : 12, // SVG에서 양수 각도는 오른쪽이 내려가요
     r = (a * Math.PI) / 180;
   const ex = (d: number) => [160 + d * Math.cos(r), 150 + d * Math.sin(r)];

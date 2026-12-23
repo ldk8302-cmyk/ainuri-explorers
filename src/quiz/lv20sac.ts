@@ -7,7 +7,7 @@
 import { R, rp, sh } from "../core/util";
 import { josa, jo, topic } from "../core/hangul";
 import { swatch, mix, countRows, INSTR } from "../art/quizArt";
-import { crowd, scene, SHAPE_PICS, rhythmCard, INK, type Item } from "../art/scene";
+import { crowd, qpic, scene, SHAPE_PICS, rhythmCard, INK, type Item } from "../art/scene";
 import { lab, match, slots, sort, findall, keypad, sortCats } from "./interactive";
 import { HABIT, BIRTH, PLANT, SEASON, FLOAT, MAG, LIGHT, LIVE, GROW, FOOD as SFOOD, HOME, SENSE, WEATHER, TEMPDAY, apartRows } from "./science";
 import { INSTRS, PLAY, KCOL, NOTES, TEMPC, COLCAT, SAFE, SPN } from "./arts";
@@ -70,6 +70,11 @@ const SEASON_SC: Record<string, [string, number][]> = {
   봄: [["🌷", 3], ["🦋", 2], ["🐣", 1]], 여름: [["🍉", 2], ["🌻", 2], ["🍦", 1]], 가을: [["🍁", 3], ["🍂", 2], ["🌰", 1]], 겨울: [["⛄", 1], ["❄️", 4], ["🧤", 1]]
 };
 /** 물통 장면: 뜨는 것은 물 위, 가라앉는 것은 바닥 */
+/** 56단계: 그린 물통 그림 — 가라앉은 것마다 뜬 것 두 개가 정해져 있어요 */
+const TANK: Record<string, [string, string, string]> = { "⚓": ["anchor", "🍃", "⛵"], "🔑": ["key", "🦆", "🏐"], "🔩": ["nail", "🎈", "🍃"], "💍": ["ring", "⛵", "🦆"], "🔨": ["hammer", "🏐", "🎈"] };
+/** 56단계: 그린 '하늘을 나는 동물' 그림 — 나는 동물 하나 + 땅 동물 셋 */
+const FLY_PIC: [string, string, string[]][] = [["bird", "🐦", ["🦁", "🐘", "🐰"]], ["butterfly", "🦋", ["🦒", "🐷", "🐿️"]], ["bee", "🐝", ["🐮", "🦓", "🐯"]], ["eagle", "🦅", ["🐴", "🐰", "🐘"]]];
+const SEASON_PIC: Record<string, string> = { 봄: "spring", 여름: "summer", 가을: "autumn", 겨울: "winter" };
 function tank(fl: [string, string][], sk: [string, string]) {
   const water = `<path d="M26 70q24-8 48 0t48 0t48 0t48 0t48 0t30 0v116h-270z" fill="#a8dcf5" stroke="${INK}" stroke-width="3"/>`;
   const all = sh([...fl.map((x) => ({ x, sink: false })), { x: sk, sink: true }]);
@@ -89,14 +94,14 @@ export const S_LV: LRow[][] = [
     { g: () => sortCats("lv:ssort1", HABIT.slice(0, 2), 6) },
     {
       g: () => {
-        const fly = rp(HABIT[1].items), rest = pick(HABIT[2].items, 3), all = sh([fly, ...rest]);
-        const big = scene("yard", all.map((x, i) => ({ e: x[0], x: 50 + i * 74, y: x === fly ? 52 : 150, s: 54 })), "동물 장면");
+        const fp = rp(FLY_PIC), fly = HABIT[1].items.find((x) => x[0] === fp[1])!, rest = fp[2].map((e) => HABIT[2].items.find((x) => x[0] === e)!), all = sh([fly, ...rest]);
+        const big = qpic(`fly-${fp[0]}`, "동물 장면");
         return { t: "lv:sscene1", big, bk: "svg", sub: "그림에서 <b>하늘을 날 수 있는</b> 동물을 골라요", voice: "그림에서 하늘을 날 수 있는 동물을 골라요", opts: all.map(L), ans: L(fly) };
       }
     }
   ],
   [
-    { g: () => { const s = rp(Object.keys(SEASON_SC)); return { t: "lv:sseason", big: crowd("yard", SEASON_SC[s], `${s} 장면`), bk: "svg", sub: "그림은 어느 계절일까요?", opts: ["봄", "여름", "가을", "겨울"], ans: s }; } },
+    { g: () => { const s = rp(Object.keys(SEASON_SC)); return { t: "lv:sseason", big: qpic(`season-${SEASON_PIC[s]}`, `${s} 장면`), bk: "svg", sub: "그림은 어느 계절일까요?", opts: ["봄", "여름", "가을", "겨울"], ans: s }; } },
     { g: () => { const st = R(0, 3), SS = ["🌸 봄", "☀️ 여름", "🍁 가을", "❄️ 겨울"], s = [...SS.slice(st), ...SS.slice(0, st)].map(growLab); return slots("lv:sseasono", "order", `${SS[st].split(" ")[1]}부터 계절 순서대로 놓아요`, [s[0], null, null, null], s.slice(1), []); } },
     { g: () => sortCats("lv:stemp", TEMPDAY, 6) },
     { g: () => match("lv:swxm", "날씨와 필요한 물건을 이어요", pick([["🌧️ 비", "☂️ 우산"], ["❄️ 눈", "🧤 장갑"], ["☀️ 쨍쨍", "🕶️ 선글라스"], ["🌬️ 바람", "🪁 연날리기"], ["🥶 추워요", "🧣 목도리"], ["🥵 더워요", "🍦 아이스크림"]] as [string, string][], 3)) },
@@ -114,7 +119,7 @@ export const S_LV: LRow[][] = [
   [
     { g: bk("lv:swater", WATER_B) },
     { g: () => sortCats("lv:sfloat", FLOAT, 6) },
-    { g: () => { const fl = pick(FLOATS, 2), sk = rp(SINKS), big = tank(fl, sk); return { t: "lv:stank", big, bk: "svg", sub: "물통 바닥에 <b>가라앉은</b> 것은 무엇일까요?", voice: "물통 바닥에 가라앉은 것은 무엇일까요?", opts: sh([...fl, sk].map(L)), ans: L(sk) }; } },
+    { g: () => { const sk = rp(SINKS), tp = TANK[sk[0]], fl = tp ? tp.slice(1).map((e) => FLOATS.find((x) => x[0] === e)!).filter(Boolean) : pick(FLOATS, 2), big = tp && fl.length === 2 ? qpic(`tank-${tp[0]}`, "물통 속 물건") : tank(fl, sk); return { t: "lv:stank", big, bk: "svg", sub: "물통 바닥에 <b>가라앉은</b> 것은 무엇일까요?", voice: "물통 바닥에 가라앉은 것은 무엇일까요?", opts: sh([...fl, sk].map(L)), ans: L(sk) }; } },
     { g: () => R(0, 1) ? slots("lv:sstate", "order", "얼음을 계속 따뜻하게 하면? 차례대로 놓아요", [null, null, null], [lab("🧊", "얼음"), lab("💧", "물"), lab("♨️", "김")], [], { voice: "얼음을 계속 따뜻하게 하면 어떻게 될까요? 차례대로 놓아요" }) : slots("lv:sstate", "order", "따뜻한 물을 냉동실에 넣으면? 차례대로 놓아요", [null, null, null], [lab("♨️", "따뜻한 물"), lab("💧", "차가운 물"), lab("🧊", "얼음")], [], { voice: "따뜻한 물을 냉동실에 넣으면 어떻게 될까요? 차례대로 놓아요" }) },
     { g: OXB("lv:sox4", S4_OX) },
     { g: () => findall("lv:sfloatf", "물에 둥둥 뜨는 것을 모두 찾아요", FLOATS.map(L), SINKS.map(L), 6, 3) }

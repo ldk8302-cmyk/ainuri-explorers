@@ -17,7 +17,7 @@ type Row = { src: string; s: string; lv: number; total: number; uniq: number; fm
 /** 보고서용 형식 이름(⭕❌·장면은 고르기 안에서 따로 세요) */
 export function formOf(q: Q): string {
   if (q.x?.ox) return "ox";
-  if ((!q.f || q.f === "mc") && /class="scene"/.test(q.big + q.opts.join(""))) return "scene";
+  if ((!q.f || q.f === "mc") && /class="scene[" ]/.test(q.big + q.opts.join(""))) return "scene";
   if (q.f === "listen" && q.x?.inst) return "listen";
   return q.f || "mc";
 }
