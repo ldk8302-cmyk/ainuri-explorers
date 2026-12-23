@@ -3,7 +3,7 @@ import { LOCAL, enter } from "./helpers";
 
 /** 29단계(갤럭시 S25 등 안드로이드): 녹음을 웹 오디오로 틀어 읽다가 멈추지 않아요 · 영어는 천천히 */
 const rec = (p: Page, wa = "1") => p.addInitScript((wa) => {
-  localStorage.setItem("kk-vo", "1"); localStorage.setItem("kk-wa", wa);
+  localStorage.setItem("kk-vo", "1"); localStorage.setItem("kk-bk", "s"); localStorage.setItem("kk-wa", wa);
   const w = window as any; w.__played = []; w.__wa = 0; w.__tts = 0;
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { w.__played.push(this.src); w.__au = this; return play.call(this); };

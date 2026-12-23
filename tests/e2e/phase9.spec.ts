@@ -42,7 +42,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await enter(p, "테마왕");
     await subj(p, "s");
     await expect(p.locator(".qtext")).toBeVisible();
-    for (const [k, t, name] of [["puzzle", "t:pos", "위치"], ["puzzle", "t:pat", "규칙"], ["town", "t:job", "직업"], ["safe", "t:safe", "안전"], ["heart", "t:feel", "마음"], ["eco", "t:recycle", "분리수거"], ["words", "t:chain", "끝말잇기"]] as const) {
+    for (const [k, t, name] of [["puzzle", "t:pos", "위치"], ["puzzle", "t:pat", "규칙"], ["town", "t:place", "장소"], ["safe", "t:safe", "안전"], ["heart", "t:feel", "마음"], ["eco", "t:recycle", "분리수거"], ["words", "t:chain", "끝말잇기"]] as const) {
       expect(await p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t] as const)).toBe(true);
       await expect(p.locator(".opt").first()).toBeVisible();
       const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);

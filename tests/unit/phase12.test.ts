@@ -8,7 +8,8 @@ import { finishStage, startStage, nextQuestion, recordDone } from "../../src/gam
 import { themeQ } from "../../src/quiz/themes";
 import { finish, validate } from "../../src/quiz";
 import { smartHint } from "../../src/quiz/hint";
-import { runPath, DAYS, JOBS } from "../../src/quiz/life";
+import { runPath, JOBS } from "../../src/quiz/life";
+import { DAYS, hw } from "../../src/quiz/timecal";
 import { BOX_MAX, boxesLeft, giveSticker, masterSticker, surpriseBox, takeStkNews, bonusPlay } from "../../src/game/extras";
 import { today } from "../../src/core/util";
 import { FRIENDS } from "../../src/quiz/fun";
@@ -105,7 +106,7 @@ describe("12단계: 📅 시간·달력 · 🛒 돈·가게 놀이 · 👩‍�
         const off = q.sub.includes("내일은") ? 1 : q.sub.includes("어제는") ? -1 : q.sub.includes("모레는") ? 2 : -2;
         expect(q.ans).toBe(DAYS[(today_ + off + 7) % 7]);
       }
-      if (q.t === "t:cclock") expect(q.big).toContain(`aria-label="${q.ans.replace(" 30분", "")}`);
+      if (q.t === "t:ccal2") { const [, n] = /(\d+)일\(동그라미\)/.exec(q.sub)!; const off = q.sub.includes("내일은") ? 1 : q.sub.includes("어제는") ? -1 : q.sub.includes("모레는") ? 2 : 7; expect(q.ans).toBe(Number(n) + off + "일"); }
     }
     for (const q of gen("shop", 200)) {
       if (q.t === "t:schange") { const [, price, pay] = /(\d+)원짜리 .* (\d+)원을 냈어요/.exec(q.sub)!; expect(q.ans).toBe(Number(pay) - Number(price) + "원"); }

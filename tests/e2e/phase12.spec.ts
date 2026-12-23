@@ -40,7 +40,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
   test("시간·달력 · 돈·가게 놀이 · 직업 탐험 화면", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "주제야");
-    const list: [string, string, string[]][] = [["cal", "cal", ["t:cday", "t:cclock", "t:cseasonc", "t:cdays", "t:clater"]], ["shop", "shop", ["t:scoin2", "t:schange", "t:scan", "t:ssum", "t:sswap", "t:ssave"]], ["job", "job2", ["t:jfr", "t:jwant", "t:jtool", "t:jsay", "t:jmatch"]]];
+    const list: [string, string, string[]][] = [["cal", "clock", ["t:ckread", "t:cktile", "t:ckpick", "t:ckmatch", "t:ckdraw"]], ["shop", "shop", ["t:scoin2", "t:schange", "t:scan", "t:ssum", "t:sswap", "t:ssave"]], ["job", "job2", ["t:jfr", "t:jwant", "t:jtool", "t:jsay", "t:jmatch"]]];
     for (const [g, k, ts] of list) {
       await toTopics(p); await p.locator(`.topics [data-arg=${g}]`).click();
       await expect(p.locator(".psubj")).toBeVisible();

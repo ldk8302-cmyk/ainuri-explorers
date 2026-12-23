@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { LOCAL, enter, nextPic } from "./helpers";
 
 /** 31단계: 명작·옛이야기 새 본문 + 📖 크게 보기 */
-const quiet = (p: Page) => p.addInitScript(() => { localStorage.setItem("kk-vo", "0"); });
+const quiet = (p: Page) => p.addInitScript(() => { localStorage.setItem("kk-vo", "0"); localStorage.setItem("kk-bk", "s"); });
 const box = (p: Page, s: string) => p.locator(s).first().boundingBox();
 
 test.describe("31단계: 크게 보기", () => {

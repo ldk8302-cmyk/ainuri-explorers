@@ -5,7 +5,8 @@ const FONT = 'font-family="Jua,sans-serif"';
 export const svg = (vb: string, w: number, h: number, inner: string, label = "") =>
   `<svg viewBox="${vb}" width="${w}" height="${h}" role="img"${label ? ` aria-label="${label}"` : ""}>${inner}</svg>`;
 
-export function clock(h: number, m: number) {
+/** 바늘 시계: size 크기, 보기로 쓸 때는 정답이 새지 않게 이름표를 빼요(bare) */
+export function clock(h: number, m: number, size = 170, bare = false, noMin = false) {
   let t = "";
   for (let i = 1; i <= 12; i++) {
     const a = (i * Math.PI) / 6;
@@ -16,11 +17,32 @@ export function clock(h: number, m: number) {
     t += `<line x1="${(50 + r1 * Math.sin(a)).toFixed(1)}" y1="${(50 - r1 * Math.cos(a)).toFixed(1)}" x2="${(50 + 43.5 * Math.sin(a)).toFixed(1)}" y2="${(50 - 43.5 * Math.cos(a)).toFixed(1)}" stroke="#c9cbd8" stroke-width="${i % 5 ? 0.6 : 1.4}"/>`;
   }
   const a = ((h % 12) + m / 60) * (Math.PI / 6), b = m * (Math.PI / 30);
-  return svg("0 0 100 100", 170, 170,
+  return svg("0 0 100 100", size, size,
     `<circle cx="50" cy="50" r="47" fill="#fff" stroke="#ff7b54" stroke-width="5"/>${t}` +
-    `<line x1="50" y1="50" x2="${(50 + 34 * Math.sin(b)).toFixed(1)}" y2="${(50 - 34 * Math.cos(b)).toFixed(1)}" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>` +
+    (noMin ? `<circle cx="50" cy="50" r="30" fill="none" stroke="#9aa0b5" stroke-width="1.2" stroke-dasharray="3 3"/><text x="50" y="80" font-size="9" text-anchor="middle" fill="#9aa0b5" ${FONT}>긴 바늘?</text>` : `<line x1="50" y1="50" x2="${(50 + 34 * Math.sin(b)).toFixed(1)}" y2="${(50 - 34 * Math.cos(b)).toFixed(1)}" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`) +
     `<line x1="50" y1="50" x2="${(50 + 21 * Math.sin(a)).toFixed(1)}" y2="${(50 - 21 * Math.cos(a)).toFixed(1)}" stroke="#e63946" stroke-width="5.5" stroke-linecap="round"/>` +
-    `<circle cx="50" cy="50" r="3.5" fill="#2b2d42"/>`, `${h}시 ${m ? m + "분" : ""}`);
+    `<circle cx="50" cy="50" r="3.5" fill="#2b2d42"/>`, bare ? "" : "시계").replace("<svg ", '<svg class="clk" ');
+}
+
+/** 디지털 시계 글자판 */
+export const digital = (h: number, m: number) =>
+  `<span class="dclock">${h}<i>:</i>${String(m).padStart(2, "0")}</span>`;
+
+/**
+ * 한 달 달력(일요일부터): mon 월, start 1일의 요일(0=일), days 날 수, mark 동그라미 칠 날
+ */
+export function monthCal(mon: number, start: number, days: number, mark = 0) {
+  const W = 30, top = 44, rows = Math.ceil((start + days) / 7);
+  const DN = ["일", "월", "화", "수", "목", "금", "토"], col = (i: number) => (i === 0 ? "#e63946" : i === 6 ? "#3a6ff7" : "#2b2d42");
+  let t = `<rect x="1" y="1" width="${W * 7 + 8}" height="${top + rows * 26 + 8}" rx="10" fill="#fff" stroke="#ff7b54" stroke-width="2"/>`;
+  t += `<text x="${(W * 7 + 10) / 2}" y="20" font-size="15" text-anchor="middle" fill="#2b2d42" ${FONT}>${mon}월</text>`;
+  DN.forEach((d, i) => { t += `<text x="${5 + W * i + W / 2}" y="38" font-size="11" text-anchor="middle" fill="${col(i)}" ${FONT}>${d}</text>`; });
+  for (let n = 1; n <= days; n++) {
+    const c = (start + n - 1) % 7, r = Math.floor((start + n - 1) / 7), x = 5 + W * c + W / 2, y = top + r * 26 + 17;
+    if (n === mark) t += `<circle cx="${x}" cy="${y - 4}" r="11" fill="#ffe08a" stroke="#ff7b54" stroke-width="2"/>`;
+    t += `<text x="${x}" y="${y}" font-size="12" text-anchor="middle" fill="${col(c)}" ${FONT}>${n}</text>`;
+  }
+  return svg(`0 0 ${W * 7 + 10} ${top + rows * 26 + 10}`, 260, Math.round((260 * (top + rows * 26 + 10)) / (W * 7 + 10)), t, `${mon}월 달력`);
 }
 
 /** n=0 원, 3 삼각형, 4 사각형, 5 오각형, 6 육각형 */

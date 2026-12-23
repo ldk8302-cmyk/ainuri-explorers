@@ -193,13 +193,14 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await open("spot");
     if (ti.project.name === "w390") await shot(p, "4-다른그림");
     await noHorizontalOverflow(p);
-    for (const i of (await G()).diff) await p.locator(`.pb [data-arg="c:${i}"]`).click();
+    const sp = (await G()).items as { m: string }[];
+    for (let i = 0; i < sp.length; i++) if (sp[i].m) await p.locator(`.sphit[data-arg="c:${i}"]`).first().click({ force: true });
     await finish();
 
     await open("hidden");
     if (ti.project.name === "w390") await shot(p, "4-숨은그림");
     const items = (await G()).items as { t: number }[];
-    for (let t = 0; t < 5; t++) await p.locator(`[data-arg="i:${items.findIndex((x) => x.t === t)}"]`).click({ force: true });
+    for (let t = 0; t < items.length; t++) await p.locator(`[data-arg="i:${items.findIndex((x) => x.t === t)}"]`).click({ force: true });
     await finish();
 
     await open("dots");
