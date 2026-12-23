@@ -879,20 +879,18 @@ td.lt { text-align: left; font-size: 14px; }
 .reg .rlock { position: absolute; top: 4px; right: 6px; font-size: 16px; z-index: 1; }
 .reg .rlock .emo { width: 18px; height: 18px; }
 .reg.clr::after { content: "✔"; position: absolute; top: 4px; left: 8px; font-size: 14px; color: #3f8a2a; font-weight: 900; }
-.regbox { text-align: left; }
-.regbox h3 { font-size: 16px; margin: 12px 0 4px; }
-.regtop { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 18px; background: color-mix(in srgb, var(--rc) 40%, #fff); }
-.regtop h2 { margin: 2px 0 0; font-size: 22px; }
-.regtop small { font-size: 12px; color: #6d6488; }
-.regic { font-size: 48px; line-height: 1; }
-.regic .emo { width: 54px; height: 54px; }
-.regstate { font-weight: 800; margin: 10px 0 0; padding: 6px 10px; border-radius: 12px; background: #f3effa; }
-.regstate.ok { background: #e3f7d9; color: #3f8a2a; }
-.regstate.cur { background: #fff3c4; color: #8a6400; }
-.regdesc { font-size: 17px; font-weight: 700; margin: 0 0 4px; }
-.regopen { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.regopen span { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: #fff3c4; font-weight: 700; }
-.regopen .emo { width: 16px; height: 16px; }
+.regbox { position: relative; text-align: center; }
+.mbox.regbox h2 { display: block; text-align: center; margin: 14px 0 10px; font-size: 28px; }
+.regtop { position: relative; overflow: hidden; display: flex; justify-content: center; padding: 26px 10px 22px; border-radius: 22px; background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 55%, #fff), color-mix(in srgb, var(--rc) 18%, #fff)); }
+.regbg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.regtop .regic { position: relative; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 4px 3px rgba(91, 70, 54, 0.25)); }
+.regic { font-size: 108px; line-height: 1; }
+.regic .emo { width: 116px; height: 116px; display: block; }
+.regbox .rdots { gap: 12px; margin: 0 0 18px; }
+.regbox .rdots i { width: 20px; height: 20px; }
+.regbox .rdots i.n { outline: 3px solid #ff6fa5; outline-offset: 2px; }
+.regstate { font-size: 18px; font-weight: 800; margin: 0; padding: 12px; border-radius: 14px; background: #f3effa; word-break: keep-all; }
+.regx { position: absolute; top: 10px; right: 10px; z-index: 1; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: #fff; color: #6d6488; font-size: 22px; box-shadow: 0 3px 0 rgba(91, 70, 54, 0.18); }
 button.snd.inst small { font-size: 10px; letter-spacing: -0.5px; }
 /* 10단계: 출석 도장판(왼쪽부터 채워요) */
 .aday em { font-style: normal; font-size: 10px; line-height: 1.1; color: var(--sub); min-height: 11px; text-align: center; letter-spacing: -0.5px; }
@@ -969,7 +967,6 @@ button.tkbuy[disabled] { opacity: 0.5; }
 .chname .chfree { color: #3f8a2a; }
 .map.hardmap { background: radial-gradient(circle at 50% 0, #fff1ea, transparent 70%); border-radius: 18px; }
 .reg.clr { cursor: pointer; }
-.regbox .pri small { font-size: 12px; opacity: 0.85; }
 .guessbox { background: #fff0f0; border: 3px solid #ff6b6b; border-radius: 18px; padding: 10px 12px; margin: 10px 0; font-size: 16px; color: #b02a2a; line-height: 1.45; }
 .guessbox small { color: #7a4a4a; }
 .chip.notk { background: #ffe3e3; color: #c0392b; }
@@ -1808,10 +1805,6 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .subj .lvmed i { width: 9px; height: 9px; border-radius: 50%; background: rgba(0, 0, 0, 0.12); }
 .subj .lvmed i.on { background: #ffb700; box-shadow: 0 0 0 1px #fff; }
 /* 지역 안내 창 */
-.regchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 10px; }
-.regchips span { padding: 5px 12px; border-radius: 99px; background: #f3effa; font-size: 16px; }
-.regopen { align-items: center; justify-content: center; }
-.regopen > b { font-size: 20px; }
 .roomhead { flex-wrap: nowrap; padding: 8px 10px; }
 .roomhead > div { flex: 1; min-width: 0; }
 .roomhead .pstamps { gap: 3px; }

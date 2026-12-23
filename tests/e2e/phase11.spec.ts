@@ -57,12 +57,11 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await toMap(p); await p.locator(".map .reg", { hasText: "추리 탐정 사무소" }).click();
     await expect(p.locator("#regm .regstate")).toContainText("깨면 열려요");
     await expect(p.locator("#regm [data-act=regGo]")).toHaveCount(0);
-    await expect(p.locator("#regm")).toContainText("85점");
     await p.locator("[data-act=regX]").click();
     // 열린 섬 지역 바로 가기
     await toMap(p); await p.locator(".chp", { hasText: "모험 섬" }).click();
     await toMap(p); await p.locator(".map .reg", { hasText: "꼬마 박물관" }).click();
-    await expect(p.locator("#regm [data-act=regGo]")).toContainText("1단계 출발");
+    await expect(p.locator("#regm [data-act=regGo]")).toContainText("출발");
     if (ti.project.name === "w390") await shot(p, "4-지역안내-바로가기");
     await p.locator("#regm [data-act=regGo]").click();
     await expect(p.locator(".qtext")).toBeVisible();
@@ -87,7 +86,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     // 다 깬 지역: 다시 하기
     await setMe(p, { rg: "4", pg: 4 });
     await toMap(p); await p.locator(".map .reg", { hasText: "무지개 마을" }).click();
-    await expect(p.locator("#regm .regstate")).toContainText("클리어");
+    await expect(p.locator("#regm .rdots i.d")).toHaveCount(4);
     await expect(p.locator("#regm [data-act=regGo]")).toContainText("다시 하기");
     await p.locator("#regm [data-act=regGo]").click();
     await expect(p.locator(".qtext")).toBeVisible();
@@ -105,7 +104,6 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await toMap(p); await expect(p.locator("[data-act=adventure]")).toContainText("학교 가는 길 1단계");
     await toMap(p); if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "6-도전섬-열림"); }
     await toMap(p); await p.locator(".map .reg", { hasText: "학교 가는 길" }).click();
-    await expect(p.locator("#regm .regopen")).toContainText("1.5배");
     await p.locator("#regm [data-act=regGo]").click();
     const s = await stage(p);
     expect(s!.hard).toBe(true); expect(s!.need).toBe(85);

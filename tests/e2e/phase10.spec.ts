@@ -31,16 +31,16 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await toMap(p); if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "2-학교섬-미리보기"); }
     await toMap(p); await p.locator(".map .reg", { hasText: "꼬마 시장" }).click();
     await expect(p.locator("#regm h2")).toHaveText("꼬마 시장");
-    await expect(p.locator("#regm .regdesc")).toContainText("동전");
     await expect(p.locator("#regm .regstate")).toContainText("깨면 열려요");
     if (ti.project.name === "w390") await shot(p, "3-지역안내-잠김");
     await p.locator("[data-act=regX]").click();
     await expect(p.locator("#regm")).toHaveCount(0);
-    // 지금 지역 안내: 열리는 것(놀이 상자)
+    // 지금 지역: 그림 · 이름 · 단계 점 · 출발 버튼만(글을 줄였어요)
     await toMap(p); await p.locator(".chp", { hasText: "새싹 섬" }).click();
     await toMap(p); await p.locator(".map .reg.cur").click();
-    await expect(p.locator("#regm .regstate")).toContainText("안 가 본 곳");
-    await expect(p.locator("#regm .regopen")).toContainText("놀이방");
+    await expect(p.locator("#regm .rdots i")).toHaveCount(4);
+    await expect(p.locator("#regm [data-act=regGo]")).toContainText("출발");
+    expect((await p.locator("#regm .mbox").innerText()).replace(/\s/g, "").length).toBeLessThan(20);
     if (ti.project.name === "w390") await shot(p, "4-지역안내-지금");
     await p.locator("[data-act=regX]").click();
   });

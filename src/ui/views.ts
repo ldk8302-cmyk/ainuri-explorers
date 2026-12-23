@@ -344,35 +344,31 @@ export function lvModal(s: LvSubj) {
   </div>`;
 }
 
-/** 지역 안내 창: 어떤 퀴즈가 나오는지 · 지금 상태 · 여기서 열리는 것 */
+/** 지역 시작 창의 그림 뒤 풍경(하늘 · 해 · 구름 · 언덕 · 나무 · 꽃) — 색은 지역 색(--rc)을 따라가요 */
+const REG_BG = (() => {
+  const cloud = (x: number, y: number, k: number) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" fill-opacity=".9"><circle cx="0" cy="0" r="11"/><circle cx="14" cy="-6" r="14"/><circle cx="30" cy="0" r="11"/><rect x="-6" y="0" width="42" height="11" rx="5.5"/></g>`;
+  const tree = (x: number, y: number, k: number, c: string) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-3" y="-8" width="6" height="16" rx="3" fill="#a9795a"/><circle cx="0" cy="-22" r="17" fill="${c}"/><circle cx="-5" cy="-27" r="6" fill="#fff" fill-opacity=".3"/></g>`;
+  const flower = (x: number, y: number, c: string) => `<g transform="translate(${x} ${y})" fill="${c}">${[0, 72, 144, 216, 288].map((r) => `<circle cx="0" cy="-4" r="3" transform="rotate(${r})"/>`).join("")}<circle r="2.4" fill="#ffd23f"/></g>`;
+  const star = (x: number, y: number, k: number) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z" fill="#fff"/>`;
+  return `<svg class="regbg" viewBox="0 0 320 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="42" cy="34" r="17" fill="#ffe08a"/>${cloud(68, 44, 0.9)}${cloud(212, 30, 0.75)}${star(118, 22, 0.9)}${star(196, 62, 0.7)}${star(28, 80, 0.7)}${star(290, 84, 0.8)}
+    <path d="M0 124Q70 84 150 116T320 104V170H0Z" fill="#b9e8a4"/>${tree(34, 118, 0.95, "#7fcf8e")}${tree(62, 124, 0.7, "#9bdc9a")}${tree(286, 116, 1, "#7fcf8e")}${tree(256, 122, 0.66, "#9bdc9a")}
+    <path d="M0 146Q90 116 170 134T320 132V170H0Z" fill="#98d987"/>${flower(24, 152, "#ff8fbd")}${flower(74, 146, "#fff")}${flower(98, 158, "#c49bff")}${flower(226, 154, "#ff8fbd")}${flower(258, 146, "#fff")}${flower(298, 156, "#ffb35c")}</svg>`;
+})();
+
+/** 지역 시작 창: 아이가 보는 화면이라 그림 · 이름 · 단계 점 · 버튼만 보여 줘요(잠긴 곳은 여는 방법 한 줄) */
 export function regionModal(i: number) {
   const p = get(st.me!), g = REG[i];
   if (!g) return "";
-  const a = steps(p), done = a[i], open = regOpen(a, i), C = CHAPTERS[g.ch];
-  const state = done >= 4 ? "✅ 클리어했어요! 다시 할 수 있어요" : open ? (done ? `🚩 ${done}/4단계 통과 · 다음은 ${done === 3 ? "보스" : `${done + 1}단계`}` : "🧭 아직 안 가 본 곳이에요") : `🔒 ${lockReason(a, i)}`;
-  const topics = g.th.map((k) => THEMES[k]?.name).filter(Boolean);
-  const castle = isCastle(i);
-  // 여기서 열리는 것: 이 지역 4단계를 모두 깼을 때 모은 단계 수로 열리는 것(어림)
-  const lo = N(p.pg), hi = N(p.pg) + Math.max(0, 4 - done);
-  const games = done >= 4 ? [] : GAMES.filter(([k]) => GAME_NEED[k] > lo && GAME_NEED[k] <= hi).map(([, ic, nm]) => `${ic} ${nm}`);
-  const items = done >= 4 ? 0 : ITEMS.filter((it) => { const n = itemNeed(it); return n > lo && n <= hi; }).length;
-  const opens = [
-    ...(BOX_NEED > lo && BOX_NEED <= hi ? ["🎮 놀이방"] : []),
-    ...(TK_BUY_NEED > lo && TK_BUY_NEED <= hi ? ["🎟️ 포인트로 티켓 사기"] : []),
-    ...games, ...(items ? [`👗 새 꾸미기 아이템 ${items}개`] : []),
-    ...(C.hard ? ["🔥 포인트·경험치 1.5배", castle ? "👑 보스 특별 티켓·스티커" : "🔥 단계마다 +15P", "🎁 섬을 다 깨면 특별 꾸미기 선물"] : castle ? ["🎁 섬을 다 깨면 꾸미기 선물 + ⚡ 놀이 기회"] : [])
-  ];
-  const go = !open ? "" : done >= 4
-    ? `<button class="pri wide" data-act="regGo" data-arg="${i}">🔁 다시 하기</button>`
-    : `<button class="pri wide" data-act="regGo" data-arg="${i}">🚀 ${done === 3 ? "보스 도전!" : `${done + 1}단계 출발!`}</button>`;
+  const a = steps(p), done = a[i], open = regOpen(a, i);
+  const dots = [0, 1, 2, 3].map((k) => `<i class="${k < done ? "d" : ""} ${k === 3 ? "b" : ""} ${open && k === done ? "n" : ""}"></i>`).join("");
+  const go = done >= 4 ? "🔁 다시 하기" : done === 3 ? "👑 보스 도전!" : "🚀 출발!";
   return `<div class="mbox regbox" style="--rc:${g.color}">
-    <div class="regtop"><span class="regic">${g.icon.length > 3 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 56) : g.icon}</span><div><small>${C.icon} ${C.name}${C.hard ? " 🔥" : ""}</small><h2>${g.name}</h2></div></div>
-    <p class="regstate ${done >= 4 ? "ok" : open ? "cur" : "lock"}">${state}</p>
-    <p class="regdesc">${g.desc}</p>
-    <div class="regchips"><span>${castle ? "👑 총정리" : C.hard ? "🔥 도전" : "🧩 5과목"}</span><span>🏁 4단계</span><span>🎯 ${C.pass}점</span></div>
-    ${opens.length ? `<div class="regopen"><b>🎁</b>${opens.map((o) => `<span>${o}</span>`).join("")}</div>` : ""}
-    ${go}
-    <button class="${go ? "ghost " : "pri "}wide" data-act="regX">${go ? "닫기" : "알겠어요"}</button>
+    <button class="regx" data-act="regX" aria-label="닫기">✕</button>
+    <div class="regtop">${REG_BG}<span class="regic">${g.icon.length > 3 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 112) : g.icon}</span></div>
+    <h2>${g.name}</h2>
+    ${open ? `<div class="rdots" role="img" aria-label="4단계 중 ${done}단계 통과">${dots}</div><button class="pri big wide" data-act="regGo" data-arg="${i}">${go}</button>`
+      : `<p class="regstate lock">🔒 ${lockReason(a, i)}</p>`}
   </div>`;
 }
 
