@@ -74,6 +74,35 @@ function togglePlay() {
   if (playSt === "on") return pausePlay();
   hold = false; read(langOf(), playSt === "off" ? at0 : null);
 }
+/* ── ▶▶ 자동 재생: 다 읽으면 저절로 다음 화면으로(마지막 화면에서는 멈춰서 질문을 기다려요) ── */
+const autoOn = () => LS.get("kk-bkauto") === "1";
+const TURN = 1200; // 다 읽고 넘기기까지 쉬는 ms(그림 볼 틈)
+const autoBtn = () => `<button class="sauto${autoOn() ? " on" : ""}" data-s="auto" aria-pressed="${autoOn()}" aria-label="자동 재생 ${autoOn() ? "켜짐" : "꺼짐"}"><i></i>자동 재생</button>`;
+function turnSoon(seq: number) {
+  if (!autoOn() || !B || page >= B.pages.length - 1) return;
+  const turn = () => {
+    if (seq !== readSeq || !autoOn() || !B || hold) return;
+    if (document.hidden || document.getElementById("slpick")) { setTimeout(turn, 500); return; } // 창을 고르거나 앱을 내려 둔 동안은 기다려요
+    page++; showPage();
+  };
+  setTimeout(turn, TURN);
+}
+function toggleAuto() {
+  const on = !autoOn(); LS.set("kk-bkauto", on ? "1" : "0"); awake(on);
+  const b = document.querySelector<HTMLElement>('[data-s="auto"]'); if (b) b.outerHTML = autoBtn();
+  if (!on) return;
+  if (playSt === "off") togglePlay(); else if (playSt === "done") turnSoon(readSeq);
+}
+/** 자동 재생 중에는 만지지 않아도 화면이 꺼지지 않게(되는 기기만) */
+let wl: { release: () => Promise<void> } | null = null, wlWant = false;
+function awake(on: boolean) {
+  wlWant = on;
+  if (!on) { wl?.release().catch(() => { /* */ }); wl = null; return; }
+  const w = (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+  if (!wl) w?.request("screen").then((x) => { if (wlWant) wl = x; else x.release().catch(() => { /* */ }); }).catch(() => { /* */ });
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && wlWant) { wl = null; awake(true); } }); // 앱을 내리면 기기가 풀어 버려요
+
 /** 읽기 말 고르기 창(크게 보기). 고르는 동안은 읽기를 잠깐 멈춰요 */
 let pickWas = false;
 function openLang() {
@@ -186,7 +215,7 @@ function pickBook(k: string) {
 }
 function startBook(s: Story, at: number) {
   hush(); document.getElementById("sresume")?.remove();
-  far = posOf(s)[1]; hold = false; B = s; page = at; qi = 0; okN = 0;
+  far = posOf(s)[1]; hold = false; awake(autoOn()); B = s; page = at; qi = 0; okN = 0;
   if (LS.get("kk-bk") !== "s") setBig(true); else big = false; // 40단계: 책은 바로 크게(가로로)
   showPage();
 }
@@ -219,24 +248,27 @@ function showPage() {
     mount(`<div class="bigv" id="bigv">
       <div class="bv-art">${art}</div>
       <div class="bv-side">
+        <div class="bv-top">
+          <button class="bv-lang" data-s="langs" aria-haspopup="dialog" aria-label="읽기 말 바꾸기 · 지금은 ${LANG_N[L][1]}"><b>${LANG_N[L][0]}</b><small>${LANG_N[L][1].replace(/ /g, "")}</small></button>
+          ${autoBtn()}
+          <button class="bv-x" data-s="small" aria-label="크게 보기 닫기">✕</button>
+        </div>
         <div class="bv-text${L === "both" ? "" : " one"}" id="bvtext">
           ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
           ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}
         </div>
         <div class="bv-bar">
           <button class="sprev" data-s="prev" ${page ? "" : "disabled"} aria-label="앞 쪽">◀</button>
-          <button class="bv-lang" data-s="langs" aria-haspopup="dialog" aria-label="읽기 말 바꾸기 · 지금은 ${LANG_N[L][1]}"><b>${LANG_N[L][0]}</b><small>${LANG_N[L][1].replace(/ /g, "")}</small></button>
           <button class="splay" data-s="play"></button>
           <span class="bv-pg" aria-label="${pos}">${scNow + 1} / ${scN}${inSc.length > 1 ? `<small class="ssub">${inSc.map((_, j) => `<b class="${j === sub ? "on" : j < sub ? "d" : ""}"></b>`).join("")}</small>` : ""}</span>
-          <button class="pri${lk}" data-s="next" aria-label="${last ? "질문" : "다음 쪽"}"${lk ? ' aria-disabled="true"' : ""}>${last ? "질문" : "다음"}</button>
-          <button class="bv-x" data-s="small" aria-label="크게 보기 닫기">✕</button>
+          <button class="pri${lk}" data-s="next" aria-label="${last ? "질문" : "다음 쪽"}"${lk ? ' aria-disabled="true"' : ""}>${nextT}</button>
         </div>
       </div>
     </div>`);
   } else mount(`<div class="sbox reader">
     <div class="shead"><h2 data-s="dbg">${B.title}<small class="sen">${B.en}</small></h2><button class="sbig" data-s="big" aria-label="크게 보기">⛶ 크게 보기</button><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
     <div class="sart${B.cat ? " tale" : ""}">${art}<span class="spop">${pic(k, 96)}</span></div>
-    <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한국어+English")}${chip("ko", "한국어")}${chip("en", "English")}</div>
+    <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한국어+English")}${chip("ko", "한국어")}${chip("en", "English")}${autoBtn()}</div>
     <div class="stextw" id="stextw">
     ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
     ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}
@@ -438,7 +470,7 @@ function read(which: Lang, at?: At | null) {
     });
   };
   // 48단계: 마지막 쪽을 다 읽으면 명작방 곡을 다시 크게
-  const fin = () => { if (!alive()) return; paintPlay("done"); unlock(); if (B && page >= B.pages.length - 1) music("story"); };
+  const fin = () => { if (!alive()) return; paintPlay("done"); unlock(); turnSoon(seq); if (B && page >= B.pages.length - 1) music("story"); };
   if (which === "both") {
     if (at?.lang === "en") run("en", fin, at.from);
     else run("ko", () => { where = () => ({ lang: "en", from: 0 }); setTimeout(() => { if (alive()) run("en", fin); }, KO_EN); }, at?.from);
@@ -447,7 +479,7 @@ function read(which: Lang, at?: At | null) {
 
 function showQ() {
   if (!B) return;
-  stopHl(); hush();
+  stopHl(); hush(); readSeq++; awake(false);
   const q = B.quiz[qi];
   tried = false;
   opts = sh([...q.opts]);
@@ -502,7 +534,7 @@ function finish() {
 
 function close() {
   if (big) setBig(false);
-  stopHl(); hush();
+  stopHl(); hush(); readSeq++; awake(false);
   el()?.remove();
   holdStory(false); music("home"); // 명작방을 나가면 홈 곡으로(홈이 아닌 화면이면 다음 그리기 때 맞는 곡으로)
   const f = C?.onClose; C = null; B = null;
@@ -564,6 +596,7 @@ function onClick(e: Event) {
   if (a === "small") { setBig(false); return showPage(); }
   if (a === "dbg") return dbg();
   if (a === "play") return togglePlay();
+  if (a === "auto") return toggleAuto();
   if (a === "langs") return openLang();
   if (a === "lx") return closeLang();
   if (a === "lnone") return;

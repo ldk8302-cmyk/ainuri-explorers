@@ -21,6 +21,9 @@ const barFits = async (p: Page) => {
   const vp = p.viewportSize()!, rot = await p.locator("#storym.rot").count();
   const L = await p.locator(".bv-bar > button:not([disabled]), .bv-pg").evaluateAll((a) => a.map((x) => { const r = x.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
   L.forEach((r) => { expect(r.x).toBeGreaterThanOrEqual(-0.5); expect(r.y).toBeGreaterThanOrEqual(-0.5); expect(r.x + r.w).toBeLessThanOrEqual(vp.width + 0.5); expect(r.y + r.h).toBeLessThanOrEqual(vp.height + 0.5); });
+  const T = await p.locator(".bv-top > button").evaluateAll((a) => a.map((x) => { const r = x.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
+  T.forEach((r) => { expect(r.x).toBeGreaterThanOrEqual(0); expect(r.y).toBeGreaterThanOrEqual(0); expect(r.x + r.w).toBeLessThanOrEqual(vp.width); expect(r.y + r.h).toBeLessThanOrEqual(vp.height); });
+  for (let i = 1; i < T.length; i++) { const a = T[i - 1], b = T[i]; expect(rot ? b.y - (a.y + a.h) : b.x - (a.x + a.w)).toBeGreaterThanOrEqual(0); }
   for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i]; expect(rot ? b.y - (a.y + a.h) : b.x - (a.x + a.w)).toBeGreaterThanOrEqual(0); }
 };
 
@@ -63,4 +66,24 @@ test("읽기 말 고르기: 한글+영어 · 한글만 · 영어만", async ({ p
   await p.locator('[data-s="next"]').click(); await expect(btn).toContainText("한글만");
   await p.locator('[data-s="small"]').click(); await expect(p.locator('.reader [data-s="play"]')).toBeVisible();
   await p.waitForTimeout(300); await p.screenshot({ path: `shots/bookmode/reader-${p.viewportSize()!.width}.png` });
+});
+
+test("자동 재생: 켜면 다 읽고 저절로 다음 화면으로, 멈춤을 누르면 안 넘어가요", async ({ page: p }) => {
+  test.setTimeout(100_000);
+  await open(p, "자동재생");
+  const auto = p.locator('[data-s="auto"]'), w = p.viewportSize()!.width;
+  await expect(auto).toContainText("자동 재생"); await expect(auto).toHaveAttribute("aria-pressed", "false"); // 처음에는 꺼져 있어요
+  await p.locator('[data-s="langs"]').click(); await p.locator('[data-s="lang:ko"]').click(); // 한글만(짧게)
+  const first = (await p.locator("#stext").textContent())!;
+  await expect(play(p)).toHaveAttribute("aria-label", "다시 듣기", { timeout: 25000 });
+  await p.waitForTimeout(2000); await expect(p.locator("#stext")).toHaveText(first); // 꺼져 있으면 그대로
+  await auto.click(); await expect(auto).toHaveAttribute("aria-pressed", "true");
+  await expect(p.locator("#stext")).not.toHaveText(first, { timeout: 4000 }); // 다 읽은 뒤 켜면 바로 다음
+  const second = (await p.locator("#stext").textContent())!; await barFits(p);
+  await p.screenshot({ path: `shots/bookmode/auto-${w}.png` });
+  await expect(p.locator("#stext")).not.toHaveText(second, { timeout: 25000 }); // 만지지 않아도 또 다음
+  await play(p).click(); const third = (await p.locator("#stext").textContent())!;
+  await p.waitForTimeout(6000); await expect(p.locator("#stext")).toHaveText(third); // 멈춤이면 그대로
+  await p.locator('[data-s="small"]').click(); await expect(p.locator(".reader .sauto")).toHaveAttribute("aria-pressed", "true");
+  await p.waitForTimeout(300); await p.screenshot({ path: `shots/bookmode/reader-auto-${w}.png` });
 });
