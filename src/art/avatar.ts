@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { ARM_AT, glassesUrl, GL_ASP, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
+import { ARM_AT, glassesImg, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -373,8 +373,8 @@ export function av(c: Look, o: AvOpt = {}): string {
     ? `<path d="M44.5 56Q50 61.5 55.5 56Q50 58 44.5 56Z" fill="#e63965" stroke="#e63965" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="48" cy="57.4" rx="1.4" ry=".6" fill="#fff" fill-opacity=".6"/>`
     : `<path d="M44 56Q50 62.5 56 56" stroke="#c0605a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   // 40단계: 안경은 상점 그림 그대로 눈 위에 써요(그림이 없으면 아래 그림)
-  const acU = c.ac ? glassesUrl(c.ac) : "";
-  if (acU) f += `<image href="${acU}" x="27" y="${47.5 - 46 * GL_ASP / 2}" width="46" height="${46 * GL_ASP}" preserveAspectRatio="xMidYMid meet"/>`;
+  const acU = c.ac ? glassesImg(c.ac) : "";
+  if (acU) f += acU;
   else if (c.ac === "g") f += '<g fill="#bfe9ff" fill-opacity=".25" stroke="#4a4e69" stroke-width="1.8"><circle cx="41" cy="46" r="7.5"/><circle cx="59" cy="46" r="7.5"/></g><path d="M48.5 46h3M33.5 45L28 43M66.5 45L72 43" stroke="#4a4e69" stroke-width="1.6"/>';
   else if (c.ac === "s") f += '<path d="M32 41H49V48Q49 54 41 54Q32 54 32 48ZM51 41H68V48Q68 54 59 54Q51 54 51 48Z" fill="#23243a"/><path d="M49 43H51M32 42L27 41M68 42L73 41" stroke="#23243a" stroke-width="2"/><path d="M35 43L39 43M54 43L58 43" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>';
   else if (c.ac === "h") f += `<g transform="translate(32 38) scale(.45)">${ICO.heart}</g><g transform="translate(50 38) scale(.45)">${ICO.heart}</g><path d="M47.5 46h5M32 44L27 42M68 44L73 42" stroke="#ff4f87" stroke-width="1.5"/>`;

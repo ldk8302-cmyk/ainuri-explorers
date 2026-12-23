@@ -50,9 +50,18 @@ export function wearImg(id: string, cx: number, bottom: number, w: number, extra
   const h = (w / (WEAR_ASP[id] || 1)) * hs;
   return `<image href="art/wear/${id}.webp" x="${(cx - w / 2).toFixed(2)}" y="${(bottom - h).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="none"${extra}/>`;
 }
-/** 안경: 상점 그림(정사각형 그림 속 안경 높이 비율) */
-export const GL_ASP = 1;
-export const glassesUrl = (v: string) => { const it = ITEMS.find((i) => i.slot === "ac" && i.v === v); return it ? shopPicUrl(it.id) : ""; };
+/** 👓 40단계: 정면 안경 그림(art/wear) — [가로÷세로, 왼 렌즈 가운데 x, 오른 렌즈 가운데 x, 렌즈 구멍 가운데 높이 y] (0~1, 그림 기준 — 렌즈 구멍을 재서 정했어요) */
+export const GLASSES: Record<string, [number, number, number, number]> = {
+  a_glass: [976 / 332, 0.287, 0.702, 0.505], a_heart: [841 / 318, 0.259, 0.743, 0.507],
+  a_round: [761 / 310, 0.244, 0.754, 0.497], a_sun: [897 / 329, 0.26, 0.734, 0.503],
+};
+/** 안경 그림을 두 눈(가운데 41·59, 높이 y)에 맞춰 놓아요 */
+export function glassesImg(v: string, eyeY = 46) {
+  const it = ITEMS.find((i) => i.slot === "ac" && i.v === v), g = it && GLASSES[it.id];
+  if (!g) return "";
+  const [asp, l, r, ly] = g, W = 18 / (r - l), H = W / asp, x = 50 - W * ((l + r) / 2), y = eyeY - H * ly;
+  return `<image href="art/wear/${it!.id}.webp" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${W.toFixed(2)}" height="${H.toFixed(2)}" preserveAspectRatio="none"/>`;
+}
 /** 핀: 상점 그림을 그대로 꽂아요 */
 export const pinUrl = (v: string) => { const it = ITEMS.find((i) => i.slot === "pn" && i.v === v); return it ? shopPicUrl(it.id) : ""; };
 export const hatWear = (v: string) => wearOf("ht", (x) => x === v);
