@@ -49,4 +49,20 @@ test.describe("누리 돌보기", () => {
     await p.locator(".nuricard .cbtn").nth(0).click(); await expect.poll(() => val(p, "nu")).toBe(1);
     await expect(p.locator(".hbub")).toContainText("알이"); await shot(p, "care-egg");
   });
+  test("태어난 누리는 아기 목소리 녹음으로 말하고, 알일 때는 읽어 주는 목소리예요", async ({ page: p }) => {
+    await p.addInitScript(() => {
+      localStorage.setItem("kk-vo", "1"); localStorage.setItem("kk-wa", "0");
+      const w = window as any; w.__played = [];
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { if (/voice\//.test(this.src)) w.__played.push(this.src); return play.call(this); };
+    });
+    const played = () => p.evaluate(() => (window as any).__played.splice(0) as string[]);
+    await p.goto(LOCAL); await enter(p, "아기말"); await care(p, {}); await me(p, { pt: 500 });
+    await p.locator(".nuricard .cbtn").nth(0).click(); await p.waitForTimeout(800); expect(await played()).toEqual([]);
+    await me(p, { nu: 14 }); await care(p, {});
+    await p.locator("[data-act=nuriTalk]").first().click();
+    await expect.poll(played, { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/nuri\/0c737eca\.mp3$/)); // 꼬르륵… 배고파. 밥 줄래?
+    await p.locator(".nuricard .cbtn").nth(0).click();
+    await expect.poll(played, { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/nuri\/0f66d108\.mp3$/)); // 냠냠! 맛있다!
+  });
 });

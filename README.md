@@ -971,3 +971,9 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - **💉 주사**: 맞으면 12시간 쉬고, 그동안 밥을 먹어도 자라지 않아요(`REST_MS`).
 - 자란 양은 서버의 꾸미기 칸(`eq.nu`)에 글자로 얹어 저장해서 Apps Script를 바꾸지 않아도 돼요. 세 칸과 병은 이 기기에만 저장해요.
 - 아픈 그림 프롬프트 8장: `docs/art/prompts/nuri-sick.md`(없으면 시무룩한 그림 + 🤒 · 🩹). 테스트: `tests/unit/care.test.ts`, `tests/e2e/phase32.spec.ts`.
+
+## 4-61. 🐣 누리의 아기 목소리
+
+- 태어난 누리가 하는 말(톡! · 밥 · 간식 · 화장실 · 놀이 · 아플 때 · 자랐을 때)은 아기 목소리 녹음으로 나와요. 알일 때와 설명하는 말은 원래 읽어 주는 목소리예요.
+- 말 목록은 `src/game/nurisay.ts`, 녹음은 `public/voice/nuri/`, 만드는 법은 `scripts/voice/nuri.py`(무료 음성 Supertonic 3 F2를 아기처럼 바꿈). 목소리를 바꾸려면 그 폴더의 mp3를 지우고 `NU_VOICE`(F1~F5) · `NU_SMALL` · `NU_HIGH`를 바꿔 다시 만들어요.
+- 녹음을 못 받으면 기기 목소리를 높여서 읽어요. 말을 더하거나 바꾸고 녹음을 안 만들면 `tests/unit/nurisay.test.ts`가 알려 줘요.

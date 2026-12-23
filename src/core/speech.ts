@@ -96,11 +96,13 @@ export function voiceHash(t: string): string {
   for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(16).padStart(8, "0");
 }
-/* 녹음 묶음: 영어(voice/…) · 한국어 그림책 낭독(voice/ko/…) */
-type VL = "en" | "ko";
-const vDir = (l: VL) => (l === "ko" ? "voice/ko/" : "voice/");
-const vSet: Record<VL, Set<string> | null> = { en: null, ko: null };
-const vLoading: Record<VL, boolean> = { en: false, ko: false };
+/* 녹음 묶음: 영어(voice/…) · 한국어 그림책 낭독(voice/ko/…) · 누리의 아기 목소리(voice/nuri/…) */
+type VL = "en" | "ko" | "nu";
+/** say(글, NURI): 누리가 하는 말. 녹음이 없으면 기기 한국어 목소리를 높여서 읽어요 */
+export const NURI = "nuri";
+const vDir = (l: VL) => (l === "ko" ? "voice/ko/" : l === "nu" ? "voice/nuri/" : "voice/");
+const vSet: Record<VL, Set<string> | null> = { en: null, ko: null, nu: null };
+const vLoading: Record<VL, boolean> = { en: false, ko: false, nu: false };
 function voicePack(l: VL = "en"): Set<string> | null {
   if (vSet[l] || vLoading[l] || typeof fetch === "undefined") return vSet[l];
   vLoading[l] = true;
@@ -108,7 +110,7 @@ function voicePack(l: VL = "en"): Set<string> | null {
     .catch(() => { vSet[l] = new Set(); }).finally(() => { vLoading[l] = false; });
   return null;
 }
-const vlOf = (lang: string): VL => (lang.toLowerCase().startsWith("en") ? "en" : "ko");
+const vlOf = (lang: string): VL => (lang === NURI ? "nu" : lang.toLowerCase().startsWith("en") ? "en" : "ko");
 /** 녹음 목소리를 쓸까? 선생님이 기기 목소리를 골랐으면 그걸 따라요. 자동 시험에서는 kk-vo가 있을 때만. */
 function recOn(l: VL = "en"): boolean {
   try {
@@ -304,7 +306,7 @@ function playEl(text: string, lang: string, l: VL, h: string, then?: () => void,
       if (isFinite(du) && du > 0 && ct >= du - 0.2) { if (++still >= 2) finish(); return; } // 끝까지 왔는데 끝 알림이 없어요
       if (ct > lastT + 0.01) { lastT = ct; still = 0; return; }
       ++still;
-      if (isFinite(du) && du > 0 && ct >= du - (l === "ko" ? 0.4 : 1.2) && still >= 2) return finish(); // 한국어 녹음은 끝의 빈 소리가 0.1초뿐이라 말소리를 건너뛰지 않게 짧게 · // 거의 끝에서 멈춰 섰어요(안드로이드: 속도를 바꾼 녹음)
+      if (isFinite(du) && du > 0 && ct >= du - (l !== "en" ? 0.4 : 1.2) && still >= 2) return finish(); // 한국어 녹음은 끝의 빈 소리가 0.1초뿐이라 말소리를 건너뛰지 않게 짧게 · // 거의 끝에서 멈춰 섰어요(안드로이드: 속도를 바꾼 녹음)
       if (still < 4) { if (a.paused && still === 2) a.play().catch(() => {}); return; }
       still = 0;
       if (tries++ < 2) { const at = lastT; vlog(`오디오요소 멈춤→다시받기 ${at.toFixed(1)}`); try { a.src = src; a.addEventListener("loadedmetadata", () => { try { a.currentTime = Math.max(0, at); } catch { /* */ } }, { once: true }); a.load(); a.play().catch(() => {}); } catch { /* */ } return; }
@@ -321,6 +323,7 @@ export function talking(): boolean { try { if (curAudio && !curAudio.paused && !
 export function ttsBusy(): boolean { try { const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined; return !!ss && (ss.speaking || ss.pending); } catch { return false; } }
 function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks) {
   try {
+    const baby = lang === NURI; if (baby) lang = "ko-KR";
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
     if (!ss || typeof SpeechSynthesisUtterance === "undefined" || !text) return;
     const busy = ss.speaking || ss.pending;
@@ -331,7 +334,7 @@ function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks)
     const t = en ? TONES[tone].en : TONES[tone].ko;
     u.lang = lang;
     u.rate = t.rate * SPEEDS[speed].f;
-    u.pitch = t.pitch;
+    u.pitch = baby ? 1.7 : t.pitch;
     u.volume = 1;
     const all = voices(), want = chosen[en ? "en" : "ko"];
     const v = (want && all.find((x) => x.name === want && x.lang.toLowerCase().startsWith(en ? "en" : "ko"))) || pickVoice(all, lang);
