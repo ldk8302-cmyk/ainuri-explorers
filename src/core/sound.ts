@@ -207,6 +207,7 @@ const SONG: Record<Ch, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-a
 /** 두 곡 크기 맞춤(공주 -13.9 LUFS, 모험 -14.6 LUFS) */
 const LEVEL: Record<Ch, number> = { main: 0.5, adv: 0.4 }; // 45단계: 홈 곡이 작다고 해서 크게
 const QUIZ_LEVEL = 0.05;
+const SKIP: Record<Ch, number> = { main: 0, adv: 17.1 };
 const SILENT = new Set(["study", "playroom", "story"]);
 const chan: Record<Ch, { n: AudioBufferSourceNode; g: GainNode } | null> = { main: null, adv: null };
 const lvNow: Record<Ch, number> = { main: 0, adv: 0 };
@@ -236,7 +237,9 @@ function chStart(c: Ch, v: number) {
   const hit = buf[SONG[c]];
   if (hit === "fail") { fileFail = true; return startLoop(); }
   if (!hit || hit instanceof Promise) { loadBuf(SONG[c]).then(() => startLoop()); return; }
-  const b = hit as AudioBuffer, [s, e] = edges(b);
+  const b = hit as AudioBuffer, [s0, e] = edges(b);
+  // 46단계: 모험 곡은 느린 도입부(0~17초)를 건너뛰고 악기가 꽉 차는 17.1초부터 — 반복할 때도 거기로 돌아가요
+  const s = c === "adv" && e - s0 > SKIP.adv + 20 ? s0 + SKIP.adv : s0;
   const n = ctx.createBufferSource(), g = ctx.createGain();
   n.buffer = b; n.loop = true; n.loopStart = s; n.loopEnd = e;
   g.gain.value = 0; n.connect(g); g.connect(bgmG);
