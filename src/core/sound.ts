@@ -205,7 +205,7 @@ function edges(b: AudioBuffer): [number, number] {
 type Ch = "main" | "adv" | "learn";
 const SONG: Record<Ch, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-adventure.mp3", learn: "audio/bgm-learn.mp3" };
 /** 두 곡 크기 맞춤(공주 -13.9 LUFS, 모험 -14.6 LUFS) */
-const LEVEL: Record<Ch, number> = { main: 0.5, adv: 0.32, learn: 0.45 }; // 51단계: 모험 곡 0.4 → 0.32 // 학습방 곡 -16.1 LUFS라 조금 더
+const LEVEL: Record<Ch, number> = { main: 0.4, adv: 0.32, learn: 0.45 }; // 51단계: 모험 곡 0.4 → 0.32 · 52단계: 홈 곡 0.5 → 0.4 // 학습방 곡 -16.1 LUFS라 조금 더
 /** 📚 50단계: 학습방 곡(Learning Together) — 학습방 화면 0.45, 문제 푸는 동안 잔잔히 0.18(명작방 책 읽기 0.06보다는 크게) */
 const LEARN_Q_LEVEL = 0.18; // 45단계: 홈 곡이 작다고 해서 크게
 const QUIZ_LEVEL = 0.05;
