@@ -77,8 +77,8 @@ describe("😊 얼굴 꾸미기", () => {
 
 describe("🎶 배경음악", () => {
   test("놀이터 6곡 · 문제 3곡 · 놀이 2곡, 모든 곡의 음이 MIDI 범위 안", () => {
-    expect(HOME_SONGS.length).toBe(6);
-    for (const k of [...HOME_SONGS, "play", "play2", "play3", "fun", "fun2"]) {
+    expect(HOME_SONGS.length).toBe(3);
+    for (const k of [...HOME_SONGS, "adventure", "study", "playroom", "story", "shop", "sticker"]) {
       const t = TRACKS[k];
       expect(t, k).toBeTruthy();
       expect(SONG_NAME[k] || k).toBeTruthy();

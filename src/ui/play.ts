@@ -71,7 +71,7 @@ export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 
   clearTimeout(timer);
   hush();
   st.playing = true; st.hold = false;
-  stopIdle(); music("play");
+  stopIdle(); music("study");
   try { S = startStage(get(st.me!), sub, map, grp, reg, lv); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { S.rv = dueReview(st.me!).slice(0, 2); } catch { /* */ }
   run = 0; keep = false; readyAt = 0; coolUntil = 0; lastBad = 0; warned = 0;

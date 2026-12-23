@@ -233,8 +233,8 @@ function sparkle(x: number, y: number, r: number, col = "#fff", op = 0.95) {
  *  [4] 이 있으면 그림 위에서부터 그 비율까지만 보여요(졸업 모자 술이 얼굴을 가리지 않게) */
 const HAT_FIT: Record<string, [number, number, number, number?]> = {
   cap: [34, 56, 0.62], tophat: [36.5, 64, 0.95], strawhat: [33, 78, 0.9], gradcap: [46.2, 60, 1, 0.74], beanie: [35, 54, 0.72],
-  bunnyband: [33, 62, 0.6], catband: [34, 58, 0.85], dinohat: [35, 64, 0.75], fire: [35, 62, 0.65], helmet: [84, 80, 1],
-  santa: [34, 62, 0.7], deerband: [33, 66, 0.72], party: [21, 34, 0.95],
+  bunnyband: [45, 62, 1.02], catband: [34, 58, 0.85], dinohat: [35, 64, 0.75], fire: [35, 62, 0.65], helmet: [84, 80, 1],
+  santa: [33, 90, 0.78], deerband: [46, 60, 0.82], party: [21, 34, 0.95],
 };
 /** 41단계: 입은 옷 그림의 밑단에 맞춰 다리·신발을 아래로 내려요(반바지 밑으로 다리가 보이고, 긴 바지·드레스 밑으로 신발이 보이게)
  *  밑단과 신발 윗부분(≈111.5) 사이 — 반바지 4.5(다리 보임) · 치마 2.5 · 긴 옷 -1.5(신발이 밑단 아래로 살짝) */

@@ -78,7 +78,7 @@ export function gamesMenu(tk: number, left = playMax(), wait = 0, pg = 99, pt = 
 export function startGame(kind: GameKind) {
   clearTimers(); hush(); clearFx();
   st.hold = true;
-  music("fun");
+  music("playroom");
   G = { kind, t0: Date.now(), done: false };
   ({ spot: initSpot, hidden: initHidden, draw: initDraw, memory: initMemory, balloon: initBalloon, dots: initDots, dino: initGuess, car: initGuess, num: initNum, simon: initSimon, shadow: initShadow, puzzle: initPuzzle } as Record<GameKind, () => void>)[kind]();
   paint();

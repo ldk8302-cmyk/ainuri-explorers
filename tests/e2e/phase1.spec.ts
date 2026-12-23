@@ -83,7 +83,7 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     const S = () => p.evaluate(() => (window as any).__kk.sound());
     await expect.poll(async () => (await S()).kind).toBe("home");
     await subj(p, "m");
-    await expect.poll(async () => (await S()).kind).toBe("play");
+    await expect.poll(async () => (await S()).kind).toBe("study");
     await playStage(p);
     await goHome(p);
     await expect.poll(async () => (await S()).kind).toBe("home");

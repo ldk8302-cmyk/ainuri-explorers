@@ -46,7 +46,7 @@ export const HEM_AT: Record<string, [number, number]> = {
   o_bear: [104, 279], o_hood: [98, 285], o_rain: [97, 284], o_santa: [98, 284],
 };
 /** 🎩 40단계: 캐릭터에 입히는 그림(정면) — art/wear/<id>.webp, 값은 가로÷세로 */
-export const WEAR_ASP: Record<string, number> = {"a_crown": 1.28, "k_blue": 1.335, "k_purple": 1.239, "k_red": 1.482, "s_astro": 1.071, "s_blue": 1.191, "s_boot": 1.057, "s_pink": 1.234, "s_red": 1.187, "s_white": 1.288, "t_beanie": 0.85, "t_bunny": 0.644, "t_cap": 1.066, "t_cat": 1.231, "t_deer": 1.004, "t_dino": 1.4, "t_fire": 1.075, "t_grad": 1.261, "t_helmet": 0.995, "t_magic": 1.339, "t_party": 0.832, "t_santa": 1.244, "t_straw": 1.604};
+export const WEAR_ASP: Record<string, number> = {"a_crown": 1.28, "k_blue": 1.335, "k_purple": 1.239, "k_red": 1.482, "s_astro": 1.071, "s_blue": 1.191, "s_boot": 1.057, "s_pink": 1.234, "s_red": 1.187, "s_white": 1.288, "t_beanie": 0.85, "t_bunny": 1.247, "t_cap": 1.066, "t_cat": 1.231, "t_deer": 0.967, "t_dino": 1.4, "t_fire": 1.075, "t_grad": 1.261, "t_helmet": 0.995, "t_magic": 1.339, "t_party": 0.832, "t_santa": 1.633, "t_straw": 1.604};
 const wearOf = (slot: string, ok: (v: any) => boolean) => { const it = ITEMS.find((i) => i.slot === slot && ok(i.v)); return it && WEAR_ASP[it.id] ? it.id : ""; };
 /** 그림 한 장을 (가운데 x, 아래 y, 너비)로 놓아요 */
 export function wearImg(id: string, cx: number, bottom: number, w: number, extra = "", hs = 1) {

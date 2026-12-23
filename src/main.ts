@@ -55,7 +55,7 @@ import { growPlay, addTicket, delDrawing, gallery, playLeft, playWait, stampToda
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
 import { getTone, hush, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, unlockVoice } from "./core/speech";
-import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong } from "./core/sound";
+import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
 import { backdrop } from "./ui/backdrop";
 import { emojify } from "./ui/emoji";
@@ -110,7 +110,9 @@ function render() {
     showStamp();
     showNews();
     showGrow();
-    music("home");
+    // 🎵 41단계: 화면마다 다른 곡(한 곡만 재생)
+    music(meOk ? ({ map: "adventure", learn: "study", shop: "shop", book: "sticker", games: "playroom" } as Record<string, string>)[ui.view] || "home" : "home");
+    sndQuick();
     if (st.me && st.P[st.me] && ui.view === "home" && document.getElementById("sbub")) startIdle(get(st.me)); else stopIdle();
   } catch (e) {
     app().innerHTML = `<div class="card center"><p>앗, 화면을 그리다 문제가 생겼어요.</p><div class="err">⚠ ${errText(e)}</div><button class="pri wide" data-act="tab" data-arg="home">처음으로</button></div>`;
@@ -343,6 +345,16 @@ async function acctGo(k: "reset" | "del") {
   ui.view = "home"; render();
 }
 
+/** 🔊 41단계: 모든 화면 오른쪽 위 작은 배경음악 켜기/끄기 버튼(화면 밖 body 에 한 번 붙여 두고 모양만 바꿔요) */
+function sndQuick() {
+  let b = document.getElementById("sndq");
+  if (!b) { b = document.createElement("button"); b.id = "sndq"; b.dataset.act = "bgm"; document.body.appendChild(b); }
+  const on = soundPref().bgm;
+  b.textContent = on ? "🎵" : "🔇";
+  b.className = on ? "on" : "off";
+  b.setAttribute("aria-label", on ? "배경음악 끄기" : "배경음악 켜기");
+  b.setAttribute("aria-pressed", String(on));
+}
 /** 바탕화면에 추가하는 방법 창 */
 function showInstall() {
   document.getElementById("instm")?.remove();
@@ -851,7 +863,7 @@ const ACT: Record<string, (arg: string) => void> = {
   restOk: () => { document.getElementById("rest")?.remove(); },
   brkOk: () => { if (breakLeft() <= 0) { document.getElementById("brk")?.remove(); render(); } },
   poke: () => { if (st.me) poke(get(st.me)); },
-  bgm: () => { toggleBgm(); render(); refreshAcct(); },
+  bgm: () => { toggleBgm(); sndQuick(); if (!st.playing && !gameState()) render(); refreshAcct(); },
   sfxT: () => { toggleSfx(); render(); refreshAcct(); },
   micT: () => { setMicPref(!micPref()); refreshAcct(); },
   bakFile: () => { const b = makeBackup(); if (!b) return; downloadBackup(b); bakMsg("📁 파일을 저장했어요. ‘다운로드’ 폴더를 확인해 주세요"); },

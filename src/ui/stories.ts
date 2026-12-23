@@ -8,7 +8,7 @@ import { toyArt, TOYS } from "../art/toy";
 import { taleArt, picArt, picName } from "../art/tales";
 import { paintedPic, paintedScene, imgSvg } from "../art/painted";
 import { say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
-import { sfx } from "../core/sound";
+import { sfx, music } from "../core/sound";
 import { emojify } from "./emoji";
 import { LS } from "../store";
 import { confetti } from "./fx";
@@ -64,6 +64,7 @@ function mount(html: string) {
 
 export function openShelf(ctx: StoryCtx) {
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice(); preloadVoice("ko");
+  music("story"); // 🎵 41단계: 영어 명작방은 오르골 동화
   const done = readBooks(ctx.id);
   mount(`<div class="sbox shelf">
     <div class="shead"><h2>📚 영어 명작 읽기</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>

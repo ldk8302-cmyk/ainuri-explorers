@@ -20,9 +20,9 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("#acctm [data-act=bgm]").click();
     await p.locator("#acctm [data-act=sfxT]").click();
     // 놀이터 음악 고르기
-    await p.locator("#acctm [data-act=song][data-arg=space]").click();
-    await expect(p.locator("#acctm [data-act=song][data-arg=space]")).toHaveClass(/on/);
-    expect(await p.evaluate(() => localStorage.getItem("kk-song"))).toBe("space");
+    await p.locator("#acctm [data-act=song][data-arg=home2]").click();
+    await expect(p.locator("#acctm [data-act=song][data-arg=home2]")).toHaveClass(/on/);
+    expect(await p.evaluate(() => localStorage.getItem("kk-song"))).toBe("home2");
     // 내가 아니에요
     await p.locator("#acctm [data-act=notMe]").click();
     await expect(p.locator("#nm")).toBeVisible();
@@ -134,24 +134,31 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await noHorizontalOverflow(p);
   });
 
-  test("🎶 배경음악: 놀이터·문제·놀이 곡이 여러 가지예요", async ({ page: p }) => {
+  test("🎶 배경음악: 화면마다 다른 곡(41단계 새 9곡) + 오른쪽 위 켜기/끄기", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "음악이");
     const S = () => p.evaluate(() => (window as any).__kk.sound());
     await p.mouse.click(5, 300);
     await expect.poll(async () => (await S()).kind).toBe("home");
-    const seen = new Set<string>();
-    for (let i = 0; i < 8; i++) {
-      await subj(p, "m");
-      await expect.poll(async () => (await S()).kind).toBe("play");
-      seen.add((await S()).want);
-      await p.locator("[data-act=quit]").click();
-      await expect(p.locator(".v-learn")).toBeVisible(); // 학습방에서 시작했으니 학습방으로 돌아와요
-      await expect.poll(async () => (await S()).kind).toBe("home");
-      seen.add((await S()).want);
+    expect(["home1", "home2", "home3"]).toContain((await S()).want);
+    await subj(p, "m");
+    await expect.poll(async () => (await S()).want).toBe("study");
+    await p.locator("[data-act=quit]").click();
+    await expect(p.locator(".v-learn")).toBeVisible();
+    await expect.poll(async () => (await S()).want).toBe("study");
+    for (const [t, w] of [["shop", "shop"], ["book", "sticker"], ["home", ""]] as const) {
+      await p.locator(`.tabs [data-act=tab][data-arg=${t}]`).click();
+      if (w) await expect.poll(async () => (await S()).want).toBe(w);
+      else await expect.poll(async () => (await S()).kind).toBe("home");
     }
-    expect(seen.size).toBeGreaterThanOrEqual(4);
+    // 오른쪽 위 버튼으로 끄고 켜요
+    await p.locator("#sndq").click();
+    await expect.poll(async () => (await S()).bgm).toBe(false);
+    await expect(p.locator("#sndq.off")).toBeVisible();
+    await p.locator("#sndq").click();
+    await expect.poll(async () => (await S()).bgm).toBe(true);
   });
+
 });
 
 test("25단계: 부모님 메뉴 → 📖 아이 화면 안내(아이 화면에서 줄인 설명)", async ({ page: p }) => {

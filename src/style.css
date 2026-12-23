@@ -2142,3 +2142,7 @@ svg.scn { border-radius: 16px; }
 .trialq .trbig { font-size: 3.4rem; line-height: 1; }
 #trialc { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 70; padding: 6px 16px; border-radius: 999px; background: linear-gradient(90deg, #ff7eb3, #ffb347); color: #fff; font-weight: 800; font-size: 1.05rem; box-shadow: 0 4px 14px rgba(255, 110, 150, .4); pointer-events: none; font-variant-numeric: tabular-nums; }
 #trialc.soon { animation: hint 0.9s ease-in-out infinite; }
+
+/* 🎵 41단계: 모든 화면 오른쪽 위 배경음악 버튼 */
+#sndq { position: fixed; top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); z-index: 65; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.25rem; line-height: 1; background: rgba(255, 255, 255, 0.92); border: 2px solid #ffc4dc; box-shadow: 0 2px 8px rgba(200, 80, 140, 0.2); }
+#sndq.off { filter: grayscale(0.6); opacity: 0.85; }
