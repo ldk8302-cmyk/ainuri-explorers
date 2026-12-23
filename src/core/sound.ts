@@ -365,8 +365,15 @@ export function initSound() {
 }
 
 /** 곡 바꾸기 (같은 곡이면 그대로 이어서) */
+/** 📖 49단계: 영어 명작방이 열려 있는 동안은 명작방 곡만 — 뒤에서 홈 화면을 다시 그려도(기록 맞추기 등) 홈 곡으로 바뀌지 않게 */
+let storyHold = false;
+export function holdStory(on: boolean) { storyHold = on; }
 export function music(name: string | null) {
   name = name && ALIAS[name] ? ALIAS[name] : name;
+  if (storyHold && name !== "story" && name !== "storyread") {
+    if (document.getElementById("storym")) return; // 명작방이 열려 있으면 다른 곡은 무시
+    storyHold = false; // 명작방 창이 없어졌으면 풀어요
+  }
   kindNow = name; want = name;
   if (!name) return stopLoop();
   // 모험에 들어오면 다음 곡(모험 곡)을 미리 받아 둬요
@@ -433,7 +440,7 @@ export function sfx(name: Sfx) {
 }
 
 /** 테스트·디버그용 상태 */
-export const soundState = () => ({ unlocked, want, playing, file: playing, lv: { ...lvNow, story: storyLv }, main: !!chan.main, adv: !!chan.adv, loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
+export const soundState = () => ({ storyHold, unlocked, want, playing, file: playing, lv: { ...lvNow, story: storyLv }, main: !!chan.main, adv: !!chan.adv, loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
 
 /** 악기 소리 흉내(듣고 고르기 문제용) */
 export type Inst = "piano" | "drum" | "xylo" | "triangle" | "tambourine" | "trumpet";

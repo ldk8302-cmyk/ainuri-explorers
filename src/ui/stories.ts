@@ -8,7 +8,7 @@ import { toyArt, TOYS } from "../art/toy";
 import { taleArt, picArt, picName } from "../art/tales";
 import { paintedPic, paintedScene, imgSvg } from "../art/painted";
 import { say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
-import { sfx, music } from "../core/sound";
+import { sfx, music, holdStory } from "../core/sound";
 import { emojify } from "./emoji";
 import { LS } from "../store";
 import { confetti } from "./fx";
@@ -64,7 +64,7 @@ function mount(html: string) {
 
 export function openShelf(ctx: StoryCtx) {
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice(); preloadVoice("ko");
-  music("story"); // 📖 47단계: 명작방 곡(책장에서는 보통)
+  holdStory(true); music("story"); // 📖 47단계: 명작방 곡(책장에서는 보통) · 49단계: 열려 있는 동안 다른 곡이 끼어들지 않게
   const done = readBooks(ctx.id);
   mount(`<div class="sbox shelf">
     <div class="shead"><h2>📚 영어 명작 읽기</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
@@ -382,6 +382,7 @@ function close() {
   if (big) setBig(false);
   stopHl(); hush();
   el()?.remove();
+  holdStory(false); music("home"); // 명작방을 나가면 홈 곡으로(홈이 아닌 화면이면 다음 그리기 때 맞는 곡으로)
   const f = C?.onClose; C = null; B = null;
   f?.();
 }
