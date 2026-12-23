@@ -51,7 +51,7 @@ function mount(html: string) {
   let m = el();
   if (!m) {
     m = document.createElement("div");
-    m.id = "storym"; m.className = "storym"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "그림책 읽기");
+    m.id = "storym"; m.className = "storym"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "영어 명작 읽기");
     m.addEventListener("click", onClick);
     swipe(m);
     document.body.appendChild(m);
@@ -66,7 +66,7 @@ export function openShelf(ctx: StoryCtx) {
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice(); preloadVoice("ko");
   const done = readBooks(ctx.id);
   mount(`<div class="sbox shelf">
-    <div class="shead"><h2>📚 그림책 읽기</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
+    <div class="shead"><h2>📚 영어 명작 읽기</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
     ${SHELVES.map(([c, h]) => `<h3 class="shelfh">${h}</h3><div class="shelfg">${STORIES.filter((s) => (s.cat || "") === c).map((s) => `<button class="sbook ${done[s.k] !== undefined ? "done" : ""}" data-s="o:${s.k}">${cover(s, 120)}<b>${s.title}</b><i class="sbe">${s.en}</i><small>${done[s.k] !== undefined ? "⭐".repeat(done[s.k]) + "☆".repeat(3 - done[s.k]) : "🆕"}</small></button>`).join("")}</div>`).join("")}
   </div>`);
 }
@@ -369,7 +369,7 @@ function finish() {
     ${cover(B, 200)}
     <p class="sstars">${"⭐".repeat(okN)}${"☆".repeat(3 - okN)}</p>
     <p>질문 ${B.quiz.length}개 중 <b>${okN}개</b>를 한 번에 맞혔어요 · <b>+${pt}P</b></p>
-    <p class="tiny">읽은 책 ${n}/${STORIES.length}권${n >= STORIES.length ? " · 모든 그림책을 읽었어요! 📚👑" : ""}</p>
+    <p class="tiny">읽은 책 ${n}/${STORIES.length}권${n >= STORIES.length ? " · 모든 명작을 읽었어요! 📚👑" : ""}</p>
     <div class="snav"><button class="ghost" data-s="shelf">📚 다른 책</button><button class="pri" data-s="x">🏠 홈으로</button></div>
   </div>`);
   say(`${B.title}를 다 읽었어요! 정말 잘했어요`);

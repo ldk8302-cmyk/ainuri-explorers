@@ -228,7 +228,7 @@ function goCard(p: Player, a: number[], nx: number, all: boolean, boss: boolean)
   </div>`;
 }
 
-/** 학습방 · 놀이방 · 그림책방 */
+/** 학습방 · 놀이방 · 영어 명작방(41단계: 그림책방에서 이름 바꿈) */
 function rooms(p: Player) {
   const pg = N(p.pg), boxOn = boxOpen(pg), ng = boxOn ? newGames(p) : 0, rd = readCount(p.id);
   const gsub = !boxOn ? "🔒" : `🎟️ ${N(p.tk)}</small><small class="rplay">⚡ ${unlimitedPlay() ? "♾️" : `${playLeft(p.id)}/${playMax()}`}`;
@@ -236,7 +236,7 @@ function rooms(p: Player) {
   return `<div class="rooms">
     <button class="room r1" data-act="tab" data-arg="learn"><span class="ric">✏️</span><b>학습방</b><small>가 1 A</small></button>
     <button class="room r2 ${boxOn ? "" : "off"}" data-act="games"><span class="ric">🎮</span><b>놀이방</b><small>${gsub}</small>${gnb}</button>
-    <button class="room r3" data-act="stories"><span class="ric">📖</span><b>그림책방</b><small>📚 ${rd} / ${STORY_N}</small></button>
+    <button class="room r3" data-act="stories"><span class="ric">📖</span><b>영어 명작방</b><small>📚 ${rd} / ${STORY_N}</small></button>
   </div>`;
 }
 
