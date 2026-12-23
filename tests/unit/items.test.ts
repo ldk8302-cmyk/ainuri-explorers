@@ -93,4 +93,13 @@ describe("39단계: 그린 스티커", () => {
     expect(tiers.length).toBe(13);
     expect([1, 2, 3, 4].map((t) => tiers.filter((x) => x === t).length)).toEqual([4, 3, 1, 1]);
   });
+  test("41단계: 코로 스티커 8장 — 기본 4장(일반) + 등급 4장(특별 2 · 희귀 1 · 레어 1), 그림 있음", async () => {
+    const { STK, stkPic, tierOf: st } = await import("../../src/data/stickers");
+    const ko = STK.filter((s) => s[2].includes("코로"));
+    expect(ko.map((s) => s[0])).toEqual(["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"]);
+    expect(ko.filter((s) => s[3] === "ko").length).toBe(4);
+    expect([0, 1, 2, 3, 4].map((t) => ko.filter((s) => st(s[0]) === t).length)).toEqual([4, 2, 1, 1, 0]);
+    for (const s of ko) expect(stkPic(s[0])).toContain(`art/stickers/${s[0]}.webp`);
+    expect(STK.length).toBeLessThanOrEqual(140); // 서버 저장 한도
+  });
 });

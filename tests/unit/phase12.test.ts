@@ -136,8 +136,8 @@ describe("12단계: 스티커 · 깜짝 상자", () => {
     for (const s of STK) expect(s[0]).toMatch(/^[a-z][a-z0-9]{1,3}$/);
     expect(new Set(STK.map((s) => s[0])).size).toBe(STK.length);
     for (const g of ["dino", "car", "sea", "fairy"]) expect(STK.filter((s) => s[3] === g).length, g).toBe(8);
-    expect(STK.filter((s) => s[3] === "gold").length).toBe(11); // 40단계: P언니 희귀 3장 더해요
-    expect(STK_GROUP.length).toBe(14); // 39단계 💗 P언니
+    expect(STK.filter((s) => s[3] === "gold").length).toBe(12); // 40단계: P언니 희귀 3장 · 41단계: 코로 희귀 1장
+    expect(STK_GROUP.length).toBe(15); // 39단계 💗 P언니 · 41단계 🐱 코로
   });
   test("💎 희귀(반짝) 스티커는 가끔만 나와요", () => {
     let gold = 0; const N = 4000;
