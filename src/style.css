@@ -2146,3 +2146,5 @@ svg.scn { border-radius: 16px; }
 /* 🎵 41단계: 모든 화면 오른쪽 위 배경음악 버튼 */
 #sndq { position: fixed; top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); z-index: 65; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.25rem; line-height: 1; background: rgba(255, 255, 255, 0.92); border: 2px solid #ffc4dc; box-shadow: 0 2px 8px rgba(200, 80, 140, 0.2); }
 #sndq.off { filter: grayscale(0.6); opacity: 0.85; }
+/* 오른쪽 위 🎵 버튼 자리만큼 비워 둬요(놀이·문제·명작방의 ✕ 버튼이 가려지지 않게) */
+.gtop, .playtop, .shead { padding-right: 46px; }
