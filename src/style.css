@@ -2119,3 +2119,4 @@ svg.scn { border-radius: 16px; }
 .clk2 figcaption { font-size: 14px; color: #555; }
 .clk2 svg { width: 120px; height: 120px; }
 .lmpic { width: min(62vw, 240px); height: auto; border-radius: 18px; display: block; margin: 0 auto; }
+.lmsm { width: 74px; height: 74px; border-radius: 12px; object-fit: cover; display: block; }

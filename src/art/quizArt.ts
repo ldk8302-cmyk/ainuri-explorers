@@ -19,7 +19,7 @@ export function clock(h: number, m: number, size = 170, bare = false, noMin = fa
   const a = ((h % 12) + m / 60) * (Math.PI / 6), b = m * (Math.PI / 30);
   return svg("0 0 100 100", size, size,
     `<circle cx="50" cy="50" r="47" fill="#fff" stroke="#ff7b54" stroke-width="5"/>${t}` +
-    (noMin ? `<circle cx="50" cy="50" r="30" fill="none" stroke="#9aa0b5" stroke-width="1.2" stroke-dasharray="3 3"/><text x="50" y="80" font-size="9" text-anchor="middle" fill="#9aa0b5" ${FONT}>긴 바늘?</text>` : `<line x1="50" y1="50" x2="${(50 + 34 * Math.sin(b)).toFixed(1)}" y2="${(50 - 34 * Math.cos(b)).toFixed(1)}" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`) +
+    (noMin ? `<circle cx="50" cy="50" r="30" fill="none" stroke="#9aa0b5" stroke-width="1.2" stroke-dasharray="3 3"/>` : `<line x1="50" y1="50" x2="${(50 + 34 * Math.sin(b)).toFixed(1)}" y2="${(50 - 34 * Math.cos(b)).toFixed(1)}" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`) +
     `<line x1="50" y1="50" x2="${(50 + 21 * Math.sin(a)).toFixed(1)}" y2="${(50 - 21 * Math.cos(a)).toFixed(1)}" stroke="#e63946" stroke-width="5.5" stroke-linecap="round"/>` +
     `<circle cx="50" cy="50" r="3.5" fill="#2b2d42"/>`, bare ? "" : "시계").replace("<svg ", '<svg class="clk" ');
 }

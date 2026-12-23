@@ -16,6 +16,7 @@ import type { QIn, QOut, Subj } from "./types";
 import { HARD_THEMES } from "./challenge";
 import { LIFE_THEMES } from "./life";
 import { TIME_THEMES } from "./timecal";
+import { match } from "./interactive";
 
 const C = (name: string, icon: string, q: string, nq: string, items: [string, string][]): Cat => ({ name, icon, q, nq, items });
 
@@ -174,10 +175,16 @@ const LANDMARK: [string, string, string, string][] = [
   ["opera", "오페라 하우스", "호주", "바닷가에 있는 조개껍데기 모양 지붕의 공연장"], ["bigben", "빅벤", "영국", "런던에 있는 커다란 시계탑"],
   ["fuji", "후지산", "일본", "꼭대기에 하얀 눈이 덮인 뾰족한 산"], ["namsan", "남산 서울타워", "우리나라(대한민국)", "서울 남산 위에 서 있는 높은 탑"]
 ];
-const LM_PICS = new Set<string>([]);
+const LM_PICS = new Set<string>(["eiffel", "pyramid", "liberty", "wall", "opera", "bigben", "fuji", "namsan"]);
 const LM_C = [...new Set(LANDMARK.map((x) => x[2]))];
 function landmarkQ() {
   const a = rp(LANDMARK);
+  const withPic = LANDMARK.filter((x) => LM_PICS.has(x[0]));
+  if (withPic.length >= 3 && Math.random() < 0.25) {
+    // 명소 그림과 나라 잇기(줄 긋기)
+    const pick = sh(withPic).slice(0, 3);
+    return { ...match("t:lmmatch", "명소 그림과 나라를 알맞게 이어요", pick.map((x) => [`<img class="lmsm" src="art/world/lm-${x[0]}.webp" alt="세계의 명소">`, x[2]] as [string, string])), t: "t:lmmatch" };
+  }
   if (LM_PICS.has(a[0])) {
     const img = `<img class="lmpic" src="art/world/lm-${a[0]}.webp" alt="세계의 명소">`;
     return Math.random() < 0.5

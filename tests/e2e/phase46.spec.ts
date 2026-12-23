@@ -15,7 +15,7 @@ test.describe("46단계: 학습방 주제 정리 · 시계 보기 · 달력", ()
     await expect(p.locator(".psubj")).toContainText("시간·달력");
     const list: [string, string, string][] = [
       ["clock", "t:ckread", "1-시계읽기"], ["clock", "t:cktile", "2-숫자카드"], ["clock", "t:ckpick", "3-시계고르기"], ["clock", "t:ckmatch", "4-줄긋기"],
-      ["clock", "t:ckdigi", "5-디지털"], ["clock", "t:ckdur", "6-걸린시간"], ["clock", "t:ckdraw", "11-바늘그리기"], ["cal", "t:ccal", "7-달력요일"], ["cal", "t:ccal2", "8-달력날짜"], ["cal", "t:cwsort", "9-주말평일"], ["season", "t:ssort", "10-계절나누기"]
+      ["clock", "t:ckdigi", "5-디지털"], ["clock", "t:ckdur", "6-걸린시간"], ["clock", "t:ckdraw", "11-바늘그리기"], ["cal", "t:ccal", "7-달력요일"], ["cal", "t:ccal2", "8-달력날짜"], ["cal", "t:cwsort", "9-주말평일"], ["season", "t:ssort", "10-계절나누기"], ["world", "t:lmpic", "12-명소나라"], ["world", "t:lmname", "13-명소이름"], ["world", "t:lmmatch", "14-명소잇기"]
     ];
     for (const [k, t, n] of list) {
       expect(await p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t]), t).toBe(true);
