@@ -175,10 +175,15 @@ function synthStop() { clearInterval(tick); tick = undefined; }
 const FILE_SONGS = new Set(["home1", "home2", "home3", "adventure", "study", "playroom", "story", "shop", "sticker"]);
 const buf: Record<string, AudioBuffer | "fail" | Promise<AudioBuffer | "fail">> = {};
 let src: AudioBufferSourceNode | null = null, srcG: GainNode | null = null, srcName: string | null = null;
+/** ⚡ 43단계: 첫 터치 전에 미리 받아 둬요(받기만, 소리를 푸는 건 터치 뒤) */
+const raw: Record<string, Promise<ArrayBuffer>> = {};
+function fetchRaw(path: string) {
+  return (raw[path] ||= fetch(path).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }));
+}
 function loadBuf(path: string): Promise<AudioBuffer | "fail"> {
   const hit = buf[path];
   if (hit) return Promise.resolve(hit);
-  const p = fetch(path).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+  const p = (raw[path] || fetchRaw(path))
     .then((ab) => new Promise<AudioBuffer>((ok, no) => { const r = ctx!.decodeAudioData(ab, ok, no); if (r && (r as any).then) (r as Promise<AudioBuffer>).then(ok, no); }))
     .then((b) => (buf[path] = b))
     .catch(() => { vlog("소리 파일 못 받음 " + path); return (buf[path] = "fail" as const); });
@@ -201,6 +206,8 @@ function fileStop() {
 }
 // 🎵 43단계: 배경음악은 한 곡(The World Awaits)으로 — 모든 화면에서 같은 곡을 끊지 않고 이어서 반복해요
 const MAIN = "audio/bgm-main.mp3";
+const INTRO_SKIP = 6.8;
+let firstPlay = true;
 function fileStart(name: string) {
   if (!ctx || !bgmG) return;
   const hit = buf[MAIN];
@@ -213,9 +220,12 @@ function fileStart(name: string) {
   const n = ctx.createBufferSource(), g = ctx.createGain();
   n.buffer = b; n.loop = true; n.loopStart = s; n.loopEnd = e;
   const t = ctx.currentTime + 0.03;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.6);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.3);
   n.connect(g); g.connect(bgmG);
-  n.start(t, s);
+  // 곡 앞 7초는 아주 조용한 도입부라 처음 틀 때는 건너뛰고 노래가 시작되는 곳부터(반복할 때는 처음부터)
+  const from = firstPlay && e - s > INTRO_SKIP + 10 ? s + INTRO_SKIP : s;
+  firstPlay = false;
+  n.start(t, from);
   src = n; srcG = g; srcName = name;
 }
 function startLoop() {
@@ -255,6 +265,11 @@ export function voiceOut(): { ctx: AudioContext; out: AudioNode } | null {
 export function initSound() {
   pref.bgm = LS.get("kk-bgm") !== "0";
   pref.sfx = LS.get("kk-sfx") !== "0";
+  // 배경음악·효과음 파일을 화면이 뜬 뒤 바로 받아 두기 시작해요(터치하면 곧바로 나오게)
+  try {
+    const pre = () => { if (pref.bgm) fetchRaw(MAIN).catch(() => {}); if (pref.sfx) for (const f of SFX_FILES) fetchRaw(`audio/sfx-${f}.mp3`).catch(() => {}); };
+    if (document.readyState === "complete") setTimeout(pre, 300); else window.addEventListener("load", () => setTimeout(pre, 300), { once: true });
+  } catch { /* */ }
   const opt = { capture: true, passive: true } as AddEventListenerOptions;
   try {
     window.addEventListener("pointerdown", unlock, opt);
@@ -300,7 +315,8 @@ const SFX_FILE: Record<Sfx, [string, number]> = {
   tap: ["tap", 0.3], pop: ["tap", 0.42], select: ["select", 0.22], sparkle: ["select", 0.22], back: ["back", 0.26],
   ok: ["success", 0.45], no: ["wrong", 0.3], coin: ["reward", 0.3], fanfare: ["reward", 0.36]
 };
-function preloadSfx() { for (const f of new Set(Object.values(SFX_FILE).map((v) => v[0]))) loadBuf(`audio/sfx-${f}.mp3`); }
+const SFX_FILES = [...new Set(Object.values(SFX_FILE).map((v) => v[0]))];
+function preloadSfx() { for (const f of SFX_FILES) loadBuf(`audio/sfx-${f}.mp3`); }
 export function sfx(name: Sfx) {
   if (!pref.sfx) return;
   try {
