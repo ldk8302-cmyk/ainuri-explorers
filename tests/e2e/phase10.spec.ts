@@ -40,7 +40,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await toMap(p); await p.locator(".chp", { hasText: "새싹 섬" }).click();
     await toMap(p); await p.locator(".map .reg.cur").click();
     await expect(p.locator("#regm .regstate")).toContainText("안 가 본 곳");
-    await expect(p.locator("#regm .regopen")).toContainText("놀이 상자");
+    await expect(p.locator("#regm .regopen")).toContainText("놀이방");
     if (ti.project.name === "w390") await shot(p, "4-지역안내-지금");
     await p.locator("[data-act=regX]").click();
   });

@@ -34,7 +34,7 @@ import { makeBackup, toCode, fromText, fromFileText, applyBackup, downloadBackup
 import { clearDevice, nameOk, resetScores } from "./game/account";
 import { hasLocalPin, localPinOk, lockTeacher, openTeacher, pinValid, setLocalPin, teacherOpen, teacherPin, titleTap } from "./game/teacherLock";
 import { GAMES, type GameKind } from "./ui/gameList";
-/** 놀이 상자는 처음 열 때 따로 불러와요(첫 화면을 가볍게) */
+/** 놀이방은 처음 열 때 따로 불러와요(첫 화면을 가볍게) */
 type GamesMod = typeof import("./ui/games");
 let gm: GamesMod | null = null;
 let gmP: Promise<GamesMod> | null = null;
@@ -47,7 +47,7 @@ const exitGame = () => gm?.exitGame();
 let gmErr = false;
 function gamesWait() {
   if (!gmErr) loadGames().then(() => { if (ui.view === "games") render(); }).catch(() => { gmErr = true; if (ui.view === "games") render(); });
-  return gmErr ? `<div class="card center"><h2>📡 놀이 상자를 못 불러왔어요</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요</p><button class="pri" data-act="gRetry">🔄 다시 불러오기</button></div>` : `<div class="card center gload"><h2>🎁 놀이 상자를 여는 중…</h2></div>`;
+  return gmErr ? `<div class="card center"><h2>📡 놀이방을 못 불러왔어요</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요</p><button class="pri" data-act="gRetry">🔄 다시 불러오기</button></div>` : `<div class="card center gload"><h2>🎁 놀이방을 여는 중…</h2></div>`;
 }
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
@@ -112,7 +112,6 @@ function render() {
     showGrow();
     // 🎵 41단계: 화면마다 다른 곡(한 곡만 재생)
     music(meOk ? ({ map: "adventure", learn: "study", shop: "shop", book: "sticker", games: "playroom" } as Record<string, string>)[ui.view] || "home" : "home");
-    sndQuick();
     if (st.me && st.P[st.me] && ui.view === "home" && document.getElementById("sbub")) startIdle(get(st.me)); else stopIdle();
   } catch (e) {
     app().innerHTML = `<div class="card center"><p>앗, 화면을 그리다 문제가 생겼어요.</p><div class="err">⚠ ${errText(e)}</div><button class="pri wide" data-act="tab" data-arg="home">처음으로</button></div>`;
@@ -324,7 +323,7 @@ async function acctGo(k: "reset" | "del") {
     resetScores(p); clearSk(p.id);
     saveLocal(); await saveMe(p.id);
     document.getElementById("acctm")?.remove();
-    st.msg = "🔄 점수와 포인트를 처음으로 돌렸어요. 새롭게 출발해요!";
+    st.msg = "🔄 이름만 남기고 모두 처음으로 돌렸어요. 새롭게 출발해요!";
     ui.view = "home"; render();
     return;
   }
@@ -345,16 +344,6 @@ async function acctGo(k: "reset" | "del") {
   ui.view = "home"; render();
 }
 
-/** 🔊 41단계: 모든 화면 오른쪽 위 작은 배경음악 켜기/끄기 버튼(화면 밖 body 에 한 번 붙여 두고 모양만 바꿔요) */
-function sndQuick() {
-  let b = document.getElementById("sndq");
-  if (!b) { b = document.createElement("button"); b.id = "sndq"; b.dataset.act = "bgm"; document.body.appendChild(b); }
-  const on = soundPref().bgm;
-  b.textContent = on ? "🎵" : "🔇";
-  b.className = on ? "on" : "off";
-  b.setAttribute("aria-label", on ? "배경음악 끄기" : "배경음악 켜기");
-  b.setAttribute("aria-pressed", String(on));
-}
 /** 바탕화면에 추가하는 방법 창 */
 function showInstall() {
   document.getElementById("instm")?.remove();
@@ -790,7 +779,7 @@ const ACT: Record<string, (arg: string) => void> = {
       if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 오늘 2단계를 하면 받을 수 있어요"; return render(); }
     }
     // 놀이 기회(한 번에 2번, 20분마다 1번씩 다시 채워져요)
-    if (!usePlay(p.id)) { st.msg = !playMax() ? "👨‍👩‍👧 지금은 부모님이 놀이 상자를 쉬게 했어요" : `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
+    if (!usePlay(p.id)) { st.msg = !playMax() ? "👨‍👩‍👧 지금은 부모님이 놀이방을 쉬게 했어요" : `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
     if (k !== "draw" && !isOp(p.id)) { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
     st.msg = "";
     gm!.startGame(k as GameKind);
@@ -863,7 +852,7 @@ const ACT: Record<string, (arg: string) => void> = {
   restOk: () => { document.getElementById("rest")?.remove(); },
   brkOk: () => { if (breakLeft() <= 0) { document.getElementById("brk")?.remove(); render(); } },
   poke: () => { if (st.me) poke(get(st.me)); },
-  bgm: () => { toggleBgm(); sndQuick(); if (!st.playing && !gameState()) render(); refreshAcct(); },
+  bgm: () => { toggleBgm(); if (!st.playing && !gameState()) render(); refreshAcct(); },
   sfxT: () => { toggleSfx(); render(); refreshAcct(); },
   micT: () => { setMicPref(!micPref()); refreshAcct(); },
   bakFile: () => { const b = makeBackup(); if (!b) return; downloadBackup(b); bakMsg("📁 파일을 저장했어요. ‘다운로드’ 폴더를 확인해 주세요"); },
@@ -1054,7 +1043,7 @@ document.addEventListener("keydown", (e) => {
 
 // 학습방·탐험지도에서 시작한 퀴즈는 끝나면 그 방으로 돌아가요
 play.setHome(() => { st.hold = false; if (ui.view !== "learn" && ui.view !== "map") ui.view = "home"; render(); });
-// 첫 화면이 뜬 뒤 쉬는 틈에 놀이 상자를 미리 받아 둬요(오프라인 대비)
+// 첫 화면이 뜬 뒤 쉬는 틈에 놀이방을 미리 받아 둬요(오프라인 대비)
 setTimeout(() => { loadGames().catch(() => {}); }, 4000);
 setTimeout(() => { try { preloadVoice(); } catch { /* */ } }, 1500);
 installDrag((a, b) => play.ixDrop(a, b));

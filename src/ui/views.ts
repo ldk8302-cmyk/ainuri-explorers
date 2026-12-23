@@ -355,7 +355,7 @@ export function regionModal(i: number) {
   const games = done >= 4 ? [] : GAMES.filter(([k]) => GAME_NEED[k] > lo && GAME_NEED[k] <= hi).map(([, ic, nm]) => `${ic} ${nm}`);
   const items = done >= 4 ? 0 : ITEMS.filter((it) => { const n = itemNeed(it); return n > lo && n <= hi; }).length;
   const opens = [
-    ...(BOX_NEED > lo && BOX_NEED <= hi ? ["🎮 놀이 상자"] : []),
+    ...(BOX_NEED > lo && BOX_NEED <= hi ? ["🎮 놀이방"] : []),
     ...(TK_BUY_NEED > lo && TK_BUY_NEED <= hi ? ["🎟️ 포인트로 티켓 사기"] : []),
     ...games, ...(items ? [`👗 새 꾸미기 아이템 ${items}개`] : []),
     ...(C.hard ? ["🔥 포인트·경험치 1.5배", castle ? "👑 보스 특별 티켓·스티커" : "🔥 단계마다 +15P", "🎁 섬을 다 깨면 특별 꾸미기 선물"] : castle ? ["🎁 섬을 다 깨면 꾸미기 선물 + ⚡ 놀이 기회"] : [])
@@ -382,7 +382,7 @@ function studyLine() {
   return `<div class="goal study ${s.mode}"><b>⏱️</b><span class="gbar"><i style="width:${(used / SM) * 100}%"></i></span><em>${txt}</em></div>`;
 }
 
-/** 오늘: 출석 도장 · 오늘의 목표 · 복습 · 놀이 상자 · 스티커북 */
+/** 오늘: 출석 도장 · 오늘의 목표 · 복습 · 놀이방 · 스티커북 */
 const CANDY = ["#ff8fbd", "#7cd9ff", "#7be0b8", "#c49bff", "#ffb35c", "#ff8f8f", "#ffd23f"];
 function todayCard(p: Player) {
   const t = today(), att = new Set(p.att), streak = streakOf(p.att, t);
@@ -549,9 +549,14 @@ export function shopView() {
         groups.map((n) => `<h4 class="lockh">🔒 🗺️ ${needPlace(n)} 통과하면 열려요 <small>(지금 ${Math.min(pg, n)}/${n})</small></h4><div class="g3">${lock.filter((i) => itemNeed(i) === n).map(tile).join("")}</div>`).join("");
     };
     const pu = list.filter((i) => isPu(i.id));
+    // 42단계: 악세사리는 핀 → 안경 → 머리띠 → 모자 순으로 묶어서
+    const accG = (i: (typeof list)[number]) => (i.slot === "pn" ? 0 : i.slot === "ac" ? 1 : i.slot === "ht" && i.name.includes("머리띠") ? 2 : 3);
+    const ACC_H = ["📌 핀", "👓 안경", "🎀 머리띠", "🎩 모자·왕관"];
     grid = pu.length
       ? `<h3 class="subcat pu">💗 P언니</h3>${byOpen(pu)}<h3 class="subcat">🧸 인형·장난감</h3>${byOpen(list.filter((i) => !isPu(i.id)))}`
-      : byOpen(list);
+      : slots.includes("pn") && slots.includes("ac")
+        ? ACC_H.map((h, g) => { const xs = list.filter((i) => accG(i) === g); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
+        : byOpen(list);
   }
   const ss = seasonOf();
   const banner = ss ? `<div class="seasonbar">${SEASON_INFO[ss].icon} <b>${SEASON_INFO[ss].name}</b> 한정! ⏰</div>` : "";
@@ -816,9 +821,9 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <div class="parset">
       <h3>⏱️ 공부 시간 <small>이만큼 하면 쉬어요</small></h3>${segRow("study", STUDY_OPTS, ps.study, (v) => (v >= UNL ? "♾️ 무제한" : v + "분"))}
       <h3>🌙 쉬는 시간 <small>이 동안은 문제·놀이를 못 해요</small></h3>${segRow("brk", BREAK_OPTS, ps.brk, (v) => (v ? v + "분" : "안 쉬어요"))}
-      <h3>🎮 놀이 상자 횟수 <small>한 번에 할 수 있는 놀이</small></h3>${segRow("play", PLAY_OPTS, ps.play, (v) => (v >= UNL ? "♾️ 무제한" : v ? v + "번" : "안 해요"))}
+      <h3>🎮 놀이방 횟수 <small>한 번에 할 수 있는 놀이</small></h3>${segRow("play", PLAY_OPTS, ps.play, (v) => (v >= UNL ? "♾️ 무제한" : v ? v + "번" : "안 해요"))}
       <h3>🔄 놀이 기회 채우기 <small>쓴 기회 1번이 다시 생기는 시간</small></h3>${segRow("refill", REFILL_OPTS, ps.refill, (v) => (v ? v + "분" : "바로바로"))}
-      <h3>🔓 놀이 상자 열기 <small>놀이를 언제 열어 줄까요?</small></h3><div class="seg parseg">${([["map", "🗺️ 탐험 지도 따라"], ["all", "🎁 처음부터 모두"]] as const).map(([v, t]) => `<button class="${boxMode() === v ? "on" : ""}" data-act="parSet" data-arg="box:${v}" aria-pressed="${boxMode() === v}">${t}</button>`).join("")}</div>
+      <h3>🔓 놀이방 열기 <small>놀이를 언제 열어 줄까요?</small></h3><div class="seg parseg">${([["map", "🗺️ 탐험 지도 따라"], ["all", "🎁 처음부터 모두"]] as const).map(([v, t]) => `<button class="${boxMode() === v ? "on" : ""}" data-act="parSet" data-arg="box:${v}" aria-pressed="${boxMode() === v}">${t}</button>`).join("")}</div>
       <p class="tiny">${boxMode() === "all" ? "모든 놀이를 처음부터 할 수 있어요" : "탐험 지도를 깰수록 놀이가 하나씩 열려요"}</p>
       <p class="tiny">이 기기에 저장되고 바로 적용돼요</p>
     </div>
@@ -827,7 +832,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <button class="wide acctb" data-act="acctStep" data-arg="bak"><b>💾 기록 백업 · 이어하기 코드</b><small>파일·코드·QR로 저장했다가 새 기기에서 그대로 불러와요</small></button>
     <button class="wide acctb" data-act="acctStep" data-arg="priv"><b>🛡️ 개인정보 처리 안내</b><small>어떤 정보를 어디에 저장하는지 알려 드려요</small></button>
     <h3 class="seth">🗂️ 기록 관리 <small>한 번 하면 되돌릴 수 없어요</small></h3>
-    <button class="wide acctb" data-act="acctStep" data-arg="reset"><b>🔄 점수·포인트 처음부터</b><small>XP·별·포인트·레벨·지도·정답률·티켓을 0으로 해요</small></button>
+    <button class="wide acctb" data-act="acctStep" data-arg="reset"><b>🔄 점수·포인트 처음부터</b><small>이름만 남기고 점수·포인트·옷·스티커·출석 기록을 모두 지워요</small></button>
     <button class="wide acctb danger" data-act="acctStep" data-arg="del"><b>🗑️ 캐릭터 지우기</b><small>${nm} 캐릭터와 모든 기록을 지워요</small></button>
     ${serverMode() ? `<button class="wide acctb" data-act="chgClass"><b>🏫 다른 반 코드로 들어가기</b><small>${st.cls ? esc(st.cls) + " 기록은 이 기기에 그대로 남아요" : "지금 반 기록은 이 기기에 그대로 남아요"}</small></button>` : ""}
     <button class="ghost wide" data-act="acctStep" data-arg="set">← 설정으로</button>
@@ -878,7 +883,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
   return `<div class="mbox acct">
     <h2>${reset ? "🔄 정말 처음부터 할까요?" : "🗑️ 정말 지울까요?"}</h2>
     ${reset
-      ? `<ul class="acctl"><li>❌ 지워져요: XP ${N(p.xp)} · 별 ${N(p.stars)} · 포인트 ${N(p.pt)}P · 레벨 · 탐험 지도 · 정답률 · 티켓 · 복습 문제</li><li>✅ 남아요: 이름 · 꾸민 모습(산 아이템) · 출석 도장 · 스티커 · 그림</li></ul>`
+      ? `<ul class="acctl"><li>❌ 지워져요: XP ${N(p.xp)} · 별 ${N(p.stars)} · 포인트 ${N(p.pt)}P · 레벨 · 탐험 지도 · 산 옷·아이템 · 스티커 · 출석 도장 · 동물 친구 · 그림 · 복습 문제</li><li>✅ 남아요: 이름(${nm})</li></ul>`
       : `<ul class="acctl"><li>❌ ${nm} 캐릭터, 점수, 아이템, 스티커, 출석, 그림이 모두 지워져요.</li><li>친구 목록에서도 사라져요. 다른 기기에서도 지워져요.</li><li>같은 이름으로 들어오면 새 캐릭터로 처음부터 시작해요.</li></ul>`}
     <label class="acctlab" for="acctName">확인을 위해 이름 <b>${nm}</b>${josa(p.n, "을/를").slice(p.n.length)} 똑같이 써 주세요</label>
     <input id="acctName" class="acctin" autocomplete="off" placeholder="${nm}" data-need="${nm}">
@@ -938,7 +943,7 @@ export function newsModal(prev = "") {
   if (Number(prev || 0) < 24) L.push(["🏠", "지난 소식: 새 홈 · 학습방·놀이방·그림책방 · 아래 탭"]);
   if (Number(prev || 0) < 23) L.push(["📖", "지난 소식: 한·영 그림책 · 영어 듣기·읽기·쓰기·말하기 새 문제 · 결과 화면 정리"]);
   if (Number(prev || 0) < 22) L.push(["📚", "지난 소식: 그림책 읽기 · 🥚 누리 · 📅 주간 도전 · 그림책 그림 · 🎙️ 영어 녹음 목소리 · 💾 기록 백업"]);
-  if (Number(prev || 0) < 21) L.push(["🧩", "지난 소식: 그림책 놀이 상자 · 밑그림 72가지 · 그림 퍼즐"]);
+  if (Number(prev || 0) < 21) L.push(["🧩", "지난 소식: 그림책 놀이방 · 밑그림 72가지 · 그림 퍼즐"]);
   if (Number(prev || 0) < 20) L.push(["🔬", "지난 소식: 과학·예체능·코딩 1~5단계 · ⭕❌ 문제 · 첫 오답 힌트 · 영어로 묻고 🇰🇷 한국어 도움"]);
   if (Number(prev || 0) < 18) L.push(["✏️", "지난 소식: 끝까지 쓰는 따라 쓰기 · 말하기 문제 🎤 · 그림 비밀번호 🔑 · 학습지처럼 차근차근 문제"]);
   if (Number(prev || 0) < 17) L.push(["📚", "지난 소식: 과목별 연습 <b>1~5단계</b> · 단계 메달·👑 왕관·박사 스티커 · 탐험 지도 섬별 수준"]);
@@ -949,7 +954,7 @@ export function newsModal(prev = "") {
   if (Number(prev || 0) < 14) L.push(["🔍", "퀴즈를 꼼꼼히 다시 살펴봤어요: 영어 문제의 그림·보기·말투를 다듬었어요"]);
   if (Number(prev || 0) < 13) L.push(
     ["⚙️", "캐릭터 왼쪽 <b>⚙️ 설정</b> 버튼에 음악·소리·내가 아니에요·부모님 메뉴가 모였어요"],
-    ["👨‍👩‍👧", "<b>부모님 메뉴</b>: 성장 리포트 · 공부 시간·쉬는 시간 · 놀이 상자 횟수 정하기 · 지인에게 소개하기 · 기록 관리"],
+    ["👨‍👩‍👧", "<b>부모님 메뉴</b>: 성장 리포트 · 공부 시간·쉬는 시간 · 놀이방 횟수 정하기 · 지인에게 소개하기 · 기록 관리"],
     ["🎨", "남자 친구는 파란 하늘에 공룡·자동차, 여자 친구는 분홍 하늘에 공주·궁전 바탕화면!"],
     ["🎶", "배경음악 5곡 추가! 소풍 가는 길 · 꼬마 행진 · 회전목마 · 우주 탐험 · 바닷가 산책"],
     ["😊", "꾸미기에 <b>얼굴</b>이 생겼어요: 얼굴형 · 눈 모양 · 입 모양을 바꿔요 (화장은 <b>메이크업</b>으로)"]

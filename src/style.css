@@ -562,7 +562,7 @@ img.emo { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: 
 .fcell.found { background: linear-gradient(180deg, #d9fbef, #9be9cf); border-color: #2fbf9b; }
 .fmark { position: absolute; top: 4px; right: 6px; font-size: 18px; color: #1f9e7a; }
 
-/* ═════════ 4단계: 오늘 · 놀이 상자 · 스티커북 ═════════ */
+/* ═════════ 4단계: 오늘 · 놀이방 · 스티커북 ═════════ */
 .seasonbar { background: linear-gradient(90deg, #e63946, #2f8f5b); color: #fff; border-radius: 16px; padding: 8px 12px; font-size: 16px; text-align: center; margin-bottom: 10px; }
 .today h2 small { color: #ff6fa5; }
 .attrow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -604,7 +604,7 @@ img.emo { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: 
 .certimg { width: 100%; border-radius: 16px; box-shadow: var(--shadow); margin: 10px 0; }
 .btnlink { display: block; text-align: center; text-decoration: none; color: #fff; padding: 16px; border-radius: 24px; background: linear-gradient(180deg, var(--pri1), var(--pri2)); box-shadow: 0 5px 0 var(--pri-sh); margin: 8px 0; }
 
-/* 놀이 상자 */
+/* 놀이방 */
 .glist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gbtn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 130px; }
 .gbtn .gi { font-size: 44px; }
@@ -905,7 +905,7 @@ button.snd.inst small { font-size: 10px; letter-spacing: -0.5px; }
 .npc .mwhy { display: block; font-size: 12px; color: var(--sub); margin-top: 2px; }
 button.mgo { min-height: 0; padding: 8px 10px; border-radius: 16px; font-size: 13px; line-height: 1.15; background: var(--pri2); color: #fff; border: 0; flex: none; font-weight: 800; }
 .mrew { font-size: 13px; font-weight: 700; background: #fff3c4; color: #8a6400; border-radius: 12px; padding: 6px 10px; margin: 8px 0 4px; }
-/* 10단계: 잠금(꾸미기·놀이 상자) */
+/* 10단계: 잠금(꾸미기·놀이방) */
 .item.lockd .thumb { filter: grayscale(0.7); opacity: 0.6; }
 .tag.lockt { background: #ece8f5; color: #7a7096; }
 .tag.lockt .emo { width: 12px; height: 12px; }
@@ -1324,7 +1324,7 @@ button.seasonbar { display: block; width: 100%; min-height: 0; border: none; fon
 .qhead .sayall, .qhead .kohelp { white-space: nowrap; }
 @media (max-width: 400px) { .qhead:has(.kohelp) .fmtchip, .qhead:has(.sayall) .fmtchip { font-size: 13px; padding: 3px 7px; } }
 
-/* ═════════ 21단계: 놀이 상자 그림책 그림 ═════════ */
+/* ═════════ 21단계: 놀이방 그림책 그림 ═════════ */
 .gbtn .gi.art { display: flex; align-items: center; justify-content: center; width: 60px; height: 58px; }
 .gbtn .gi.art svg { width: 54px; height: 54px; filter: drop-shadow(0 2px 0 rgba(61, 51, 85, 0.12)); }
 .gbtn .gi.art svg.book { border-radius: 10px; }
@@ -2143,8 +2143,21 @@ svg.scn { border-radius: 16px; }
 #trialc { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 70; padding: 6px 16px; border-radius: 999px; background: linear-gradient(90deg, #ff7eb3, #ffb347); color: #fff; font-weight: 800; font-size: 1.05rem; box-shadow: 0 4px 14px rgba(255, 110, 150, .4); pointer-events: none; font-variant-numeric: tabular-nums; }
 #trialc.soon { animation: hint 0.9s ease-in-out infinite; }
 
-/* 🎵 41단계: 모든 화면 오른쪽 위 배경음악 버튼 */
-#sndq { position: fixed; top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); z-index: 65; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.25rem; line-height: 1; background: rgba(255, 255, 255, 0.92); border: 2px solid #ffc4dc; box-shadow: 0 2px 8px rgba(200, 80, 140, 0.2); }
-#sndq.off { filter: grayscale(0.6); opacity: 0.85; }
-/* 오른쪽 위 🎵 버튼 자리만큼 비워 둬요(놀이·문제·명작방의 ✕ 버튼이 가려지지 않게) */
-.gtop, .playtop, .shead { padding-right: 46px; }
+
+/* 🏷️ 42단계: 홈 제목도 다른 화면처럼 가운데 — 반 이름·기기 안내는 제목 아래에 매달린 작은 이름표로 */
+.title.slim { justify-content: center !important; padding-left: 14px !important; padding-right: 14px !important; margin-bottom: 16px; }
+.title.slim .ttag { right: auto; top: auto; left: 50%; bottom: -11px; transform: translateX(-50%); max-width: 70%; font-size: 10.5px; padding: 1px 10px; background: #fff; color: #d94b86; border: 2px solid #ffb3d1; box-shadow: 0 2px 4px rgba(217, 75, 134, 0.2); }
+/* ✏️ 42단계: 학습방 머리 — 연습 도장 줄이 초록 틀 밖으로 삐져나오지 않게 */
+.roomhead { gap: 8px; overflow: hidden; }
+.roomhead .ric { width: 46px; height: 46px; font-size: 26px; }
+.roomhead .ric .emo { width: 30px; height: 30px; }
+.roomhead > div:not(.pracbar) { flex: 1 1 auto; min-width: 0; }
+.roomhead .pracbar { flex: 0 0 auto; padding: 5px 6px; }
+.roomhead .pstamps i { width: 26px; height: 26px; box-sizing: border-box; }
+.roomhead .pstamps .emo { width: 15px; height: 15px; }
+/* 📚 42단계: 학습방 과목 6개 — 한 화면을 넉넉히 쓰도록 위아래 간격·높이를 화면 높이에 맞춰요 */
+.zprac .subjs { gap: clamp(12px, 2.4dvh, 22px) 12px; }
+.zprac .subj.lvsub { min-height: clamp(84px, calc((100dvh - 420px) / 3), 140px); padding: 12px 14px; align-content: center; row-gap: 4px; }
+.zprac .subj .si { font-size: 40px; }
+.zprac .subj .si .emo { width: 46px; height: 46px; }
+.zprac .subj b { font-size: 24px; }

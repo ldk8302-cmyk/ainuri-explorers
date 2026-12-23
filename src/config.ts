@@ -15,7 +15,7 @@ export const REFRESH_MS = 20_000;
 export const SEEN_LIMIT = 1500;
 
 /**
- * 놀이 상자(미니게임) 조절 — 이 앱은 놀이보다 공부가 먼저예요.
+ * 놀이방(미니게임) 조절 — 이 앱은 놀이보다 공부가 먼저예요.
  * PLAY_MAX: 한 번에 연달아 할 수 있는 놀이 횟수
  * PLAY_REFILL_MIN: 쓴 놀이 기회 1개가 다시 채워지는 시간(분)
  * TK_MAX: 모아 둘 수 있는 티켓 최대 장수

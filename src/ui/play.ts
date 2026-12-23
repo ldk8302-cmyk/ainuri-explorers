@@ -546,7 +546,7 @@ function endStage() {
   say(r.sc === 100 ? "축하해요! 백 점이에요!" : r.win ? `축하해요! ${r.sc}점이에요!` : `${r.sc}점이에요. 끝까지 해내서 멋져요!`);
 }
 
-/** 결과 화면: 모은 것을 쓰러 가는 버튼(꾸미기·놀이 상자) */
+/** 결과 화면: 모은 것을 쓰러 가는 버튼(꾸미기·놀이방) */
 /** 결과 화면 아래 버튼: 가장 할 만한 것 하나는 크게, 나머지는 같은 크기 두 줄 칸, 놀이터는 맨 아래 */
 interface RAct { act: string; arg?: string; ic: string; t: string; sub?: string; cls?: string }
 function resActs(p: Player, r: Result, nd: Nudge | null, LS: LvSubj | undefined, LL: number) {

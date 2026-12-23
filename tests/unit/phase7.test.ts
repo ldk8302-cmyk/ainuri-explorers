@@ -7,7 +7,7 @@ import { resetScores, clearDevice, nameOk } from "../../src/game/account";
 import { blank } from "../../src/game/player";
 
 describe("내 기록 관리", () => {
-  test("점수 초기화: 공부 기록만 0, 이름·꾸민 모습·출석·스티커는 그대로", () => {
+  test("점수 초기화: 이름·성별만 남고 옷·출석·스티커·그림까지 모두 처음으로", () => {
     const p = Object.assign(blank("px1"), {
       n: "지아", g: "f" as const, xp: 900, pt: 450, stars: 30, hL: 4, mL: 3, hc: 40, ht: 50, mc: 20, mt: 30,
       q: { e: [5, 6] as [number, number], s: [1, 2] as [number, number], a: [3, 3] as [number, number] }, done: 12, pg: 9,
@@ -21,16 +21,16 @@ describe("내 기록 관리", () => {
     expect(p.fq).toEqual({});
     expect(p.q).toEqual({ e: [0, 0], s: [0, 0], a: [0, 0] });
     expect(p.ts).toBe(5000);
-    expect([p.n, p.g, p.ocol]).toEqual(["지아", "f", "#ff00aa"]);
-    expect(p.own).toEqual(["h_bob", "t_crown"]);
-    expect(p.eq).toEqual({ hs: "h_bob" });
-    expect(p.att.length).toBe(2);
-    expect(p.stk).toEqual(["k1"]);
+    expect([p.n, p.g, p.ocol]).toEqual(["지아", "f", ""]);
+    expect(p.own).toEqual([]);
+    expect(p.eq).toEqual({});
+    expect(p.att.length).toBe(0);
+    expect(p.stk).toEqual([]);
     expect(mem["kk-rv-px1"]).toBeUndefined();
     expect(mem["kk-play-px1"]).toBeUndefined();
-    expect(mem["kk-gal-px1"]).toBeDefined(); // 그림은 남겨요
-    clearDevice("px1", true);
-    expect(mem["kk-gal-px1"]).toBeUndefined();
+    expect(mem["kk-gal-px1"]).toBeUndefined(); // 그림도 지워요
+    mem["kk-gal-px1"] = "x"; clearDevice("px1", false);
+    expect(mem["kk-gal-px1"]).toBe("x");
   });
   test("2차 확인: 이름을 똑같이 써야 해요", () => {
     expect(nameOk("지아", "지아")).toBe(true);

@@ -1,7 +1,7 @@
 import { BREAK_MIN, PLAY_MAX, PLAY_REFILL_MIN, STUDY_MAX_MIN } from "../config";
 
 /**
- * 👨‍👩‍👧 부모님 설정(이 기기에 저장): 공부 시간 · 쉬는 시간 · 놀이 상자 횟수 · 놀이 기회가 다시 채워지는 시간
+ * 👨‍👩‍👧 부모님 설정(이 기기에 저장): 공부 시간 · 쉬는 시간 · 놀이방 횟수 · 놀이 기회가 다시 채워지는 시간
  * 정하지 않으면 config.ts 의 기본값을 써요.
  */
 export interface ParentSet { study: number; brk: number; play: number; refill: number }
@@ -13,7 +13,7 @@ export const BREAK_OPTS = [10, 15, 20, 30, 60, 0];
 export const PLAY_OPTS = [0, 1, 2, 3, 4, 5, UNL];
 /** 0 = 쓰자마자 바로 다시 채워져요 */
 export const REFILL_OPTS = [10, 20, 30, 60, 0];
-/** 놀이 상자 열기: "map" 탐험 지도 진행에 따라 · "all" 처음부터 모두 */
+/** 놀이방 열기: "map" 탐험 지도 진행에 따라 · "all" 처음부터 모두 */
 export const BOX_OPTS = ["map", "all"] as const;
 const BXK = "kk-par-box";
 export const boxMode = (): "map" | "all" => { try { return localStorage.getItem(BXK) === "all" ? "all" : "map"; } catch { return "map"; } };

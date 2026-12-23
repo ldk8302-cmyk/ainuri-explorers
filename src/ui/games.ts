@@ -50,7 +50,7 @@ const every = (f: () => void, ms: number) => { timers.push(setInterval(f, ms) as
 export function gamesMenu(tk: number, left = playMax(), wait = 0, pg = 99, pt = 0) {
   const PM = playMax();
   const mins = Math.max(1, Math.ceil(wait / 60_000));
-  if (!boxOpen(pg)) return `<div class="card gmenu"><h2>🎮 놀이 상자 <small>🔒 잠겨 있어요</small></h2>
+  if (!boxOpen(pg)) return `<div class="card gmenu"><h2>🎮 놀이방 <small>🔒 잠겨 있어요</small></h2>
     <div class="restnote">🔒 🗺️ <b>${needPlace(BOX_NEED)}</b> 통과하면 열려요!</div>
     <button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>
     <div class="glist">${GAMES.map(([k, , nm]) => `<button class="gbtn off lockd" aria-disabled="true"><span class="gi art">${GICON[k]()}</span><b>${nm}</b><small>🔒</small></button>`).join("")}</div></div>`;
@@ -59,9 +59,9 @@ export function gamesMenu(tk: number, left = playMax(), wait = 0, pg = 99, pt = 
     : "";
   const unl = PM >= 999;
   const pips = unl ? "" : [...Array(Math.min(12, Math.max(PM, left)))].map((_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("");
-  return `<div class="card gmenu"><h2>🎮 놀이 상자 <small>🎟️ 티켓 ${tk}장</small></h2>
+  return `<div class="card gmenu"><h2>🎮 놀이방 <small>🎟️ 티켓 ${tk}장</small></h2>
     <div class="pchance"><b>⚡ 놀이 기회</b><span class="pips">${pips}</span><em>${unl ? "♾️ 무제한" : `${left}/${PM}`}</em></div>
-    ${left <= 0 && !PM ? `<div class="restnote">👨‍👩‍👧 부모님이 놀이 상자를 쉬게 했어요</div><button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>`
+    ${left <= 0 && !PM ? `<div class="restnote">👨‍👩‍👧 부모님이 놀이방을 쉬게 했어요</div><button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>`
       : left <= 0
       ? `<div class="restnote">⏰ <b>${mins}분 뒤</b>에 또 놀아요!</div><button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>`
       : tk ? "" : `<p class="sub gnotk">🎟️ 0 · 📚 공부하면 🎟️ 받아요!</p>`}

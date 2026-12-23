@@ -66,7 +66,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("[data-act=parSet][data-arg='play:0']").click();
     await p.locator("[data-act=acctX]").click();
     await expect(p.locator(".v-games")).toBeVisible(); // ⚙️ 설정은 아래 탭에 있어서 놀이 상자 화면 그대로예요
-    await expect(p.locator(".gmenu .restnote")).toContainText("부모님이 놀이 상자를 쉬게 했어요");
+    await expect(p.locator(".gmenu .restnote")).toContainText("부모님이 놀이방을 쉬게 했어요");
     expect(await p.evaluate(() => JSON.parse(localStorage.getItem("kk-par") || "{}"))).toEqual({ study: 30, brk: 10, play: 0, refill: 10 });
   });
 
@@ -151,12 +151,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
       if (w) await expect.poll(async () => (await S()).want).toBe(w);
       else await expect.poll(async () => (await S()).kind).toBe("home");
     }
-    // 오른쪽 위 버튼으로 끄고 켜요
-    await p.locator("#sndq").click();
-    await expect.poll(async () => (await S()).bgm).toBe(false);
-    await expect(p.locator("#sndq.off")).toBeVisible();
-    await p.locator("#sndq").click();
-    await expect.poll(async () => (await S()).bgm).toBe(true);
+    await expect(p.locator("#sndq")).toHaveCount(0); // 42단계: 오른쪽 위 🎵 버튼은 없앴어요(설정에서 켜고 꺼요)
   });
 
 });

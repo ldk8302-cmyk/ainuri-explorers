@@ -1,5 +1,5 @@
 import { boxMode } from "./parent";
-/** 탐험 지도 진행(pg)으로 열리는 것들: 꾸미기 아이템 · 놀이 상자 놀이 · 티켓 사기 */
+/** 탐험 지도 진행(pg)으로 열리는 것들: 꾸미기 아이템 · 놀이방 놀이 · 티켓 사기 */
 import type { Item } from "../data/items";
 
 /** 아이템 값에 따라 필요한 지도 단계 수 */
@@ -10,7 +10,7 @@ export function itemNeed(i: Pick<Item, "price" | "ss">): number {
 }
 export const itemOpen = (i: Pick<Item, "price" | "ss">, pg: number) => pg >= itemNeed(i);
 
-/** 놀이 상자: 지도 1단계를 깨면 열려요 */
+/** 놀이방: 지도 1단계를 깨면 열려요 */
 export const BOX_NEED = 1;
 /** 놀이마다 필요한 지도 단계 수 */
 export const GAME_NEED: Record<string, number> = {

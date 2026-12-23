@@ -257,7 +257,7 @@ export function growPlay(id: string, from: number, to: number, now = Date.now())
 export function usePlay(id: string, now = Date.now()): boolean {
   if (id === "__op") return true; // 🛠️ 운영자는 놀이 횟수 제한 없이
   const a = playLog(id, now);
-  if (playMax() <= 0) return false; // 부모님이 놀이 상자를 쉬게 했어요
+  if (playMax() <= 0) return false; // 부모님이 놀이방을 쉬게 했어요
   if (a.length >= playMax()) { const b = bonusPlay(id); if (b <= 0) return false; setBonus(id, b - 1); return true; }
   a.push(now);
   try { localStorage.setItem(PLK(id), JSON.stringify(a)); } catch { /* */ }

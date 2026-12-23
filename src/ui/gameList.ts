@@ -1,4 +1,4 @@
-/** 놀이 상자 목록(가벼운 부분) — 놀이 화면과 그림은 games.ts 에서 필요할 때 불러와요 */
+/** 놀이방 목록(가벼운 부분) — 놀이 화면과 그림은 games.ts 에서 필요할 때 불러와요 */
 export type GameKind = "spot" | "hidden" | "draw" | "memory" | "balloon" | "dots" | "dino" | "car" | "num" | "simon" | "shadow" | "puzzle";
 export const GAMES: [GameKind, string, string, string][] = [
   ["dino", "🦖", "공룡 박사", "공룡 이름을 맞혀요"],

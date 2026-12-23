@@ -1,25 +1,23 @@
-import { LP0, LQ0, type Player } from "./player";
+import { LP0, LQ0, blank, type Player } from "./player";
 import { today } from "../core/util";
 
 /**
  * 내 기록 관리: 점수·포인트 초기화 / 캐릭터 지우기
- * 초기화는 공부 기록(점수·포인트·레벨·지도·정답률·티켓)만 처음으로 돌리고,
- * 이름·성별·꾸민 모습(산 아이템)·출석 도장·스티커는 그대로 둬요.
+ * 초기화는 이름·성별만 남기고 모두(점수·포인트·옷·스티커·출석·펫·그림) 처음으로 돌려요.
+ * 선생님 선물 번호(gs)만 남겨서 이미 받은 선물을 또 받지는 않아요.
  */
 export function resetScores(p: Player, now = Date.now()) {
-  Object.assign(p, {
-    xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
-    q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, seen: [],
-    day: today(), th: 0, tm: 0, tj: 0, wx: 0, fq: {}, tk: 0, dg: 0, gk: 0,
-    ts: now, rz: now, lp: LP0, lq: LQ0
-  });
-  clearDevice(p.id, false);
+  // 🔄 42단계: 이름(과 남자/여자)만 남기고 모두 처음으로 — 옷·스티커·출석·펫·그림까지
+  const keep = { id: p.id, n: p.n, g: p.g, gs: p.gs };
+  Object.assign(p, blank(keep.id), keep, { day: today(), ts: now, rz: now, lp: LP0, lq: LQ0 });
+  clearDevice(p.id, true);
   return p;
 }
 
-/** 이 기기에 따로 저장된 그 친구의 기록(복습·놀이 기회·이벤트 티켓, 지울 때는 그림까지) */
+/** 이 기기에 따로 저장된 그 친구의 기록(복습·놀이 기회·펫·스티커 기록 등, all이면 그림·인형 방까지 모두) */
+const DEV_KEYS = ["kk-rv-", "kk-play-", "kk-et-", "kk-lp-", "kk-lq-", "kk-bk-", "kk-bx-", "kk-care-", "kk-cs-", "kk-gseen-", "kk-hs-", "kk-nr-", "kk-nt-", "kk-nudge-", "kk-nv-", "kk-pb-", "kk-prac-", "kk-sd-", "kk-wt-"];
 export function clearDevice(id: string, all: boolean) {
-  const keys = ["kk-rv-", "kk-play-", "kk-et-", "kk-lp-", ...(all ? ["kk-gal-"] : [])];
+  const keys = all ? [...DEV_KEYS, "kk-gal-"] : ["kk-rv-", "kk-play-", "kk-et-", "kk-lp-"];
   for (const k of keys) { try { localStorage.removeItem(k + id); } catch { /* */ } }
 }
 

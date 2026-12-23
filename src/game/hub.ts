@@ -1,4 +1,4 @@
-/** 본게임(탐험 지도) · 연습장 · 보물(놀이 상자·꾸미기) 사이를 이어 주는 것들 */
+/** 본게임(탐험 지도) · 연습장 · 보물(놀이방·꾸미기) 사이를 이어 주는 것들 */
 import { ITEMS, SETS, inShop } from "../data/items";
 import { GAME_NEED, gameOpen, itemOpen, boxOpen } from "./unlock";
 import { addHints } from "./extras";
@@ -37,7 +37,7 @@ export function buyable(p: Player): number {
 export const gamesOpenCount = (pg: number) => (!boxOpen(pg) ? 0 : Object.keys(GAME_NEED).filter((k) => gameOpen(k, pg)).length);
 
 const GSK = (id: string) => "kk-gseen-" + id;
-/** 놀이 상자에 아직 안 본 새 놀이 수 */
+/** 놀이방에 아직 안 본 새 놀이 수 */
 export function newGames(p: Player): number {
   let seen = 0;
   try { seen = Number(localStorage.getItem(GSK(p.id))) || 0; } catch { /* */ }
@@ -47,8 +47,8 @@ export function seeGames(p: Player) {
   try { localStorage.setItem(GSK(p.id), String(gamesOpenCount(N(p.pg)))); } catch { /* */ }
 }
 
-// ── 살짝 알려 주기: 탐험만 계속하면 놀이 상자로 쉬어 가기 · 포인트가 쌓이면 꾸미기 ──
-/** 탐험 모험을 이만큼 하는 동안 놀이 상자/꾸미기에 안 갔으면 한 번 알려 줘요 */
+// ── 살짝 알려 주기: 탐험만 계속하면 놀이방으로 쉬어 가기 · 포인트가 쌓이면 꾸미기 ──
+/** 탐험 모험을 이만큼 하는 동안 놀이방/꾸미기에 안 갔으면 한 번 알려 줘요 */
 export const NUDGE_EVERY = 3;
 /** 꾸미기 알림은 포인트가 이만큼 넘고 살 수 있는 것이 있을 때 */
 export const NUDGE_PT = 150;
@@ -58,7 +58,7 @@ function nRead(id: string): NState {
   try { const o = JSON.parse(localStorage.getItem(NDK(id)) || "{}"); return { g: Number(o.g) || 0, s: Number(o.s) || 0 }; } catch { return { g: 0, s: 0 }; }
 }
 const nWrite = (id: string, o: NState) => { try { localStorage.setItem(NDK(id), JSON.stringify(o)); } catch { /* */ } };
-/** 놀이 상자(g)·꾸미기(s)에 다녀오면 세기를 처음부터 */
+/** 놀이방(g)·꾸미기(s)에 다녀오면 세기를 처음부터 */
 export function visited(id: string, k: "g" | "s") { const o = nRead(id); o[k] = 0; nWrite(id, o); }
 export interface Nudge { k: "g" | "s"; text: string; btn: string }
 /** 탐험 모험 한 단계를 끝낼 때 불러요 → 알려 줄 말(없으면 null) */
@@ -71,7 +71,7 @@ export function nudgeAfterMap(p: Player, canPlay: boolean): Nudge | null {
     n = { k: "s", text: `포인트가 ${N(p.pt)}P나 모였어요! 👗 꾸미기에서 새 옷을 입어 볼까요? 지금 ${nb}개를 살 수 있어요`, btn: "👗 꾸미기 하러 가기" };
     o.s = 0;
   } else if (o.g >= NUDGE_EVERY && boxOpen(N(p.pg)) && canPlay) {
-    n = { k: "g", text: `탐험을 ${o.g}번이나 했네요! 열심히 했으니 🎮 놀이 상자에서 잠깐 쉬어 갈까요?`, btn: "🎮 놀이 상자에서 쉬기" };
+    n = { k: "g", text: `탐험을 ${o.g}번이나 했네요! 열심히 했으니 🎮 놀이방에서 잠깐 쉬어 갈까요?`, btn: "🎮 놀이방에서 쉬기" };
     o.g = 0;
   }
   nWrite(p.id, o);

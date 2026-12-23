@@ -93,7 +93,7 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
     await expect.poll(() => myXp(B.p)).toBe(0);
     await expect(B.p.locator(".note").first()).toContainText("처음으로");
     await expect.poll(() => gas.get("우리반").players[id].xp).toBe(0);
-    expect(gas.get("우리반").players[id].att.length).toBe(1); // 출석은 남아요
+    expect(gas.get("우리반").players[id].att.length).toBe(0); // 출석도 처음부터(이름만 남아요)
     await shot(B.p, "3-초기화-완료");
 
     // 기기 A(옛 기록을 들고 있음): 새로 열면 초기화된 기록으로 바뀌어요
@@ -205,6 +205,8 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
     await p.locator("#acctName").fill("채이");
     await p.locator("#acctGo").click();
     await expect.poll(() => myXp(p)).toBe(0);
+    await p.locator("[data-act=stampOk]").waitFor({ timeout: 4000 }).catch(() => {});
+    await closeStamp(p); // 42단계: 출석도 처음부터라 오늘 도장 창이 다시 떠요
     await openAcct(p, "del");
     await p.locator("#acctName").fill("채이");
     await p.locator("#acctGo").click();
