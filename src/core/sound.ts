@@ -205,7 +205,7 @@ function edges(b: AudioBuffer): [number, number] {
 type Ch = "main" | "adv";
 const SONG: Record<Ch, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-adventure.mp3" };
 /** 두 곡 크기 맞춤(공주 -13.9 LUFS, 모험 -14.6 LUFS) */
-const LEVEL: Record<Ch, number> = { main: 0.24, adv: 0.27 };
+const LEVEL: Record<Ch, number> = { main: 0.5, adv: 0.4 }; // 45단계: 홈 곡이 작다고 해서 크게
 const QUIZ_LEVEL = 0.05;
 const SILENT = new Set(["study", "playroom", "story"]);
 const chan: Record<Ch, { n: AudioBufferSourceNode; g: GainNode } | null> = { main: null, adv: null };
@@ -279,6 +279,22 @@ function unlock() {
   preloadSfx();
   startLoop();
 }
+
+/** ⚡ 45단계: 터치 없이 바로 틀어 보기
+ * 브라우저는 사람이 직접 누르기 전에는 소리를 막아요(스크립트로 누른 척은 인정 안 해요).
+ * 다만 안드로이드 크롬에서 '홈 화면에 추가(앱 설치)'한 경우, 자주 소리를 들은 사이트 등은 바로 허락해 줘요 → 그럴 땐 터치 없이 시작.
+ * 결과: true 면 이미 소리가 나요, false 면 첫 터치를 기다려요 */
+export async function tryAutoStart(): Promise<boolean> {
+  if (unlocked) return true;
+  const c = ensure();
+  if (!c) return false;
+  try { await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 400))]); } catch { /* */ }
+  if (c.state !== "running") return false;
+  vlog("터치 없이 소리 허락됨");
+  unlock();
+  return true;
+}
+export const soundReady = () => unlocked && !!ctx && ctx.state === "running";
 
 /** 녹음 읽기용 소리 길(안드로이드는 녹음을 웹 오디오로 틀어요 — speech.ts playWA) */
 export function voiceOut(): { ctx: AudioContext; out: AudioNode } | null {

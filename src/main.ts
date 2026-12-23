@@ -55,7 +55,7 @@ import { growPlay, addTicket, delDrawing, gallery, playLeft, playWait, stampToda
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
 import { getTone, hush, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, unlockVoice } from "./core/speech";
-import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref } from "./core/sound";
+import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref, tryAutoStart, soundReady } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
 import { backdrop } from "./ui/backdrop";
 import { emojify } from "./ui/emoji";
@@ -344,6 +344,22 @@ async function acctGo(k: "reset" | "del") {
   ui.view = "home"; render();
 }
 
+/** 🎵 45단계: 켜자마자 음악 — ① 소리가 바로 허락되면(설치한 앱 등) 그냥 시작 ② 막혀 있으면 첫 화면에 '눌러서 시작' 화면을 한 번 보여 줘요
+ *  (아무 곳이나 누르면 그 터치로 음악이 켜지고 화면이 사라져요. 게임 앱들이 처음에 'TAP TO START'를 두는 것과 같은 방법) */
+function tapStart() {
+  if (!soundPref().bgm) return;
+  try { if ((navigator as any).webdriver && !(window as any).__tapStart) return; } catch { /* */ }
+  tryAutoStart().then((ok) => {
+    if (ok || soundReady() || document.getElementById("tapgo")) return;
+    const d = document.createElement("div");
+    d.id = "tapgo";
+    d.innerHTML = emojify(`<div class="tapbox"><div class="tapt"><span class="t1">아이누리</span> <span class="t2">탐험대</span></div><div class="taphand">👆</div><b>화면을 눌러서 시작해요!</b><small>🎵 음악과 함께 출발</small></div>`);
+    const go = () => { d.classList.add("bye"); setTimeout(() => d.remove(), 350); };
+    d.addEventListener("pointerdown", go, { once: true });
+    d.addEventListener("keydown", go, { once: true });
+    document.body.appendChild(d);
+  });
+}
 /** 바탕화면에 추가하는 방법 창 */
 function showInstall() {
   document.getElementById("instm")?.remove();
@@ -1142,6 +1158,7 @@ for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEv
 
 // 시작
 initSound();
+tapStart();
 setOnTalk(duck);
 // 아이폰·아이패드: 처음 누를 때 녹음 오디오를 열어 둬야 이어 읽기가 막히지 않아요
 for (const ev of ["pointerdown", "touchend", "click"]) window.addEventListener(ev, unlockVoice, { capture: true, passive: true });
