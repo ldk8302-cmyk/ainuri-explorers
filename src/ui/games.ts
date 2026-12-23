@@ -91,7 +91,7 @@ export function startGame(kind: GameKind) {
   say(intro[kind]);
 }
 
-export function exitGame() { clearTimers(); G = null; st.hold = false; music("home"); onExit(); }
+export function exitGame() { clearTimers(); G = null; st.hold = false; onExit(); } // 53단계: 곡은 다음 화면이 정해요(놀이방 목록으로 가면 놀이방 곡이 끊기지 않고 이어져요)
 
 function paint() {
   if (!G) return;
@@ -124,7 +124,7 @@ function mountZoom(zs: number[][]) {
     b.addEventListener("scroll", () => bs.forEach((o) => { if (o !== b && (o.scrollLeft !== b.scrollLeft || o.scrollTop !== b.scrollTop)) { o.scrollLeft = b.scrollLeft; o.scrollTop = b.scrollTop; } }), { passive: true });
   });
 }
-const zoomBtn = () => `<button class="gzx" data-act="g" data-arg="z">✕ 작게 보기</button>`;
+const zoomBtn = () => `<button class="gzx" data-act="g" data-arg="zoom">✕ 작게 보기</button>`;
 /** 그림 바탕을 누르면 크게(누른 곳부터 보여요) */
 export function zoomAt(e: MouseEvent, el: HTMLElement) {
   if (!G || G.done || G.zoom || !(G.kind === "spot" || G.kind === "hidden")) return false;
@@ -182,7 +182,8 @@ export function gAct(arg: string) {
   if (!G || G.done) return;
   const [k, v] = [arg.split(":")[0], arg.split(":").slice(1).join(":")];
   const n = Number(v);
-  if (k === "z") { G.zoom = !G.zoom; G.zf = null; sfx("tap"); return paint(); }
+  // 그림 퍼즐 조각은 "z:번호"라서 크게 보기 끄기는 "zoom"으로 이름을 나눴어요
+  if (k === "zoom") { G.zoom = !G.zoom; G.zf = null; sfx("tap"); return paint(); }
   switch (G.kind as GameKind) {
     case "spot": return spotTap(n);
     case "hidden": return hiddenTap(n);

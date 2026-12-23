@@ -142,6 +142,9 @@ function tone(out: AudioNode, f: number, t: number, dur: number, vol: number, wa
   o.start(t); o.stop(t + dur + 0.05);
 }
 
+/** 파일을 못 받을 때 트는 합성 곡 — 53단계: 파일 곡 크기(-24 LUFS)에 맞춰 0.3배로 */
+let synthG: GainNode | null = null;
+function synthOut(): GainNode { if (!synthG && ctx && bgmG) { synthG = ctx.createGain(); synthG.gain.value = 0.3; synthG.connect(bgmG); } return synthG || bgmG!; }
 function schedule() {
   if (!ctx || !bgmG || !playing) return;
   const tr = TRACKS[playing];
@@ -149,13 +152,13 @@ function schedule() {
   while (nextT < ctx.currentTime + 0.25) {
     const m = tr.mel[step % tr.mel.length];
     if (m != null) {
-      tone(bgmG, hz(m), nextT, e * 2.2, 0.12 * tr.vol, tr.wave);
-      tone(bgmG, hz(m), nextT, e * 2.6, 0.05 * tr.vol, "sine");
-      if (tr.sparkle && Math.random() < tr.sparkle) tone(bgmG, hz(m + 12), nextT, e * 1.5, 0.025, "sine");
+      tone(synthOut(), hz(m), nextT, e * 2.2, 0.12 * tr.vol, tr.wave);
+      tone(synthOut(), hz(m), nextT, e * 2.6, 0.05 * tr.vol, "sine");
+      if (tr.sparkle && Math.random() < tr.sparkle) tone(synthOut(), hz(m + 12), nextT, e * 1.5, 0.025, "sine");
     }
     if (step % 2 === 0) {
       const b = tr.bass[(step / 2) % tr.bass.length];
-      if (b != null) tone(bgmG, hz(b), nextT, e * 1.9, 0.13 * Math.max(0.7, tr.vol), "triangle");
+      if (b != null) tone(synthOut(), hz(b), nextT, e * 1.9, 0.13 * Math.max(0.7, tr.vol), "triangle");
     }
     nextT += e; step++;
   }
@@ -197,65 +200,35 @@ function edges(b: AudioBuffer): [number, number] {
   while (n - e < lim && Math.abs(d[e - 1]) < 1e-3) e--;
   return [s / b.sampleRate, e / b.sampleRate];
 }
-// 🎵 44단계: 곡 두 개
-//  · main(공주의 작은 꿈): 앱을 켜면 바로 — 오늘의 모험·학습방·놀이방·영어 명작방을 뺀 모든 곳. 화면을 옮겨도 멈추거나 처음부터 다시 틀지 않아요
-//    (네 방에 들어가 있는 동안은 소리만 0으로 줄이고 계속 돌아요)
-//  · adv(The World Awaits): 오늘의 모험 '출발하기'부터 — 들어올 때마다 처음부터, 퀴즈 푸는 동안은 들릴 듯 말 듯 작게
-//  · 학습방·놀이방·영어 명작방은 조용히
-type Ch = "main" | "adv" | "learn";
-const SONG: Record<Ch, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-adventure.mp3", learn: "audio/bgm-learn.mp3" };
-/** 두 곡 크기 맞춤(공주 -13.9 LUFS, 모험 -14.6 LUFS) */
-const LEVEL: Record<Ch, number> = { main: 0.4, adv: 0.32, learn: 0.45 }; // 51단계: 모험 곡 0.4 → 0.32 · 52단계: 홈 곡 0.5 → 0.4 // 학습방 곡 -16.1 LUFS라 조금 더
-/** 📚 50단계: 학습방 곡(Learning Together) — 학습방 화면 0.45, 문제 푸는 동안 잔잔히 0.18(명작방 책 읽기 0.06보다는 크게) */
-const LEARN_Q_LEVEL = 0.18; // 45단계: 홈 곡이 작다고 해서 크게
-const QUIZ_LEVEL = 0.05;
-const SKIP: Record<Ch, number> = { main: 0, adv: 17.1, learn: 0 };
-const SILENT = new Set(["playroom"]);
-// 📖 47단계: 영어 명작방 곡(6분짜리라 통째로 풀지 않고 흘려 받으며 틀어요 — 메모리 절약 · 빨리 시작)
-const STORY_SONG = "audio/bgm-story.mp3";
-const STORY_LEVEL = 0.4, STORY_READ_LEVEL = 0.06;
-let story: { a: HTMLAudioElement; g: GainNode; on: boolean } | null = null;
-let storyLv = 0;
-function storyMake() {
-  if (story || !ctx || !bgmG) return;
-  const a = new Audio(STORY_SONG); a.loop = true; // 책을 다 읽기 전에 곡이 끝나면 처음부터 다시 a.preload = "auto";
-  const g = ctx.createGain(); g.gain.value = 0;
-  ctx.createMediaElementSource(a).connect(g); g.connect(master || bgmG); // 48단계: 목소리 나올 때 줄이기(duck)를 받지 않아요 → 책 읽는 동안 한 크기로 쭉
-  story = { a, g, on: false };
-}
-/** 아이폰은 터치한 순간에 한 번 틀어 둔 소리만 나중에 틀 수 있어요 → 첫 터치 때 소리 없이 한 번 틀었다 멈춰 둬요 */
-function storyPrime() {
-  try { storyMake(); const s0 = story; if (!s0) return; s0.a.play().then(() => { if (!s0.on) s0.a.pause(); }).catch(() => {}); } catch { /* */ }
-}
-function storyOn(v: number) {
-  if (!ctx || !bgmG) return;
-  try {
-    storyMake();
-    if (!story) return;
-    const t = ctx.currentTime;
-    if (!story.on) { story.on = true; story.a.currentTime = 0; story.a.play().catch(() => { vlog("명작방 음악 못 틂"); }); story.g.gain.cancelScheduledValues(t); story.g.gain.setValueAtTime(0, t); }
-    story.g.gain.cancelScheduledValues(t); story.g.gain.setTargetAtTime(v, t, 0.35);
-    storyLv = v;
-  } catch { /* */ }
-}
-function storyOff() {
-  if (!story || !story.on || !ctx) return;
-  const s0 = story, t = ctx.currentTime;
-  s0.on = false; storyLv = 0;
-  try { s0.g.gain.cancelScheduledValues(t); s0.g.gain.setTargetAtTime(0, t, 0.15); } catch { /* */ }
-  setTimeout(() => { if (!s0.on) s0.a.pause(); }, 700);
-}
-const chan: Record<Ch, { n: AudioBufferSourceNode; g: GainNode } | null> = { main: null, adv: null, learn: null };
-const lvNow: Record<Ch, number> = { main: 0, adv: 0, learn: 0 };
+// 🎵 53단계: 곡 다섯 개 — 크기는 파일마다 잰 소리 크기(LUFS)로 계산해 모두 같은 크기(-24 LUFS)로 들리게 맞췄어요
+//  · main(Princess's Little Dream): 앱을 켜면 바로 — 4개 방을 뺀 모든 곳. 한 번 시작하면 멈추지 않고, 방에 있는 동안은 소리만 0
+//  · 방 곡: 오늘의 모험(The World Awaits, 17.1초부터) · 학습방(Learning Together) · 놀이방(Spot The Difference) · 영어 명작방(Storybook Reading)
+//    방에 들어갈 때마다 처음부터, 방을 나가면 멈춰요. 한 번에 한 방이라 오디오 요소 하나로 흘려 받으며 틀어요(메모리 절약 · 빨리 시작)
+//  · 퀴즈·책 읽기 중에는 그 방 곡을 작게 한 크기로 쭉(목소리 때 줄였다 키우지 않아요), 놀이방은 게임 중에도 그대로
+type Ch = "main";
+type Room = "adv" | "learn" | "play" | "story";
+const SONG: Record<Ch | Room, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-adventure.mp3", learn: "audio/bgm-learn.mp3", play: "audio/bgm-play.mp3", story: "audio/bgm-story.mp3" };
+/** 파일마다 실제로 트는 부분의 크기(LUFS) — 모험 곡은 17.1초부터 잰 값 */
+const LUFS: Record<Ch | Room, number> = { main: -14.3, adv: -14.9, learn: -16.1, play: -16.4, story: -14.8 };
+const TARGET = -24;
+const base = (k: Ch | Room) => Math.round(Math.pow(10, (TARGET - LUFS[k]) / 20) * 1000) / 1000;
+/** 퀴즈·책 읽기 중 크기(그 방 기본 크기에 곱해요) */
+const QUIET: Record<string, [Room, number]> = { advq: ["adv", 0.16], studyq: ["learn", 0.4], storyread: ["story", 0.16] };
+const ROOM_OF: Record<string, Room> = { adventure: "adv", study: "learn", playroom: "play", story: "story" };
+const SKIP: Record<Room, number> = { adv: 17.1, learn: 0, play: 0, story: 0 };
+export const LEVELS = () => ({ main: base("main"), adv: base("adv"), learn: base("learn"), play: base("play"), story: base("story") });
+
+const chan: Record<Ch, { n: AudioBufferSourceNode; g: GainNode } | null> = { main: null };
+const lvNow: Record<Ch | Room, number> = { main: 0, adv: 0, learn: 0, play: 0, story: 0 };
 let fileFail = false;
 /** 이 화면에서 어떤 곡을 얼마나 크게 */
-function target(kind: string | null): [Ch | null, number] {
-  if (!kind || SILENT.has(kind)) return [null, 0];
-  if (kind === "advq") return ["adv", QUIZ_LEVEL];
-  if (kind === "adventure") return ["adv", LEVEL.adv];
-  if (kind === "study") return ["learn", LEVEL.learn];
-  if (kind === "studyq") return ["learn", LEARN_Q_LEVEL];
-  return ["main", LEVEL.main];
+function target(kind: string | null): [Ch | Room | null, number] {
+  if (!kind) return [null, 0];
+  const q = QUIET[kind];
+  if (q) return [q[0], base(q[0]) * q[1]];
+  const r = ROOM_OF[kind];
+  if (r) return [r, base(r)];
+  return ["main", base("main")];
 }
 function setLv(c: Ch, v: number, tau = 0.25) {
   lvNow[c] = v;
@@ -269,15 +242,13 @@ function chStop(c: Ch) {
   const t = ctx.currentTime;
   try { x.g.gain.cancelScheduledValues(t); x.g.gain.setValueAtTime(x.g.gain.value, t); x.g.gain.linearRampToValueAtTime(0, t + 0.3); x.n.stop(t + 0.35); } catch { /* */ }
 }
-/** 곡을 처음부터 틀어요(받는 중이면 받은 뒤에) */
+/** 홈 곡을 처음부터 틀어요(받는 중이면 받은 뒤에) */
 function chStart(c: Ch, v: number) {
   if (!ctx || !bgmG) return;
   const hit = buf[SONG[c]];
   if (hit === "fail") { fileFail = true; return startLoop(); }
   if (!hit || hit instanceof Promise) { loadBuf(SONG[c]).then(() => startLoop()); return; }
-  const b = hit as AudioBuffer, [s0, e] = edges(b);
-  // 46단계: 모험 곡은 느린 도입부(0~17초)를 건너뛰고 악기가 꽉 차는 17.1초부터 — 반복할 때도 거기로 돌아가요
-  const s = c === "adv" && e - s0 > SKIP.adv + 20 ? s0 + SKIP.adv : s0;
+  const b = hit as AudioBuffer, [s, e] = edges(b);
   const n = ctx.createBufferSource(), g = ctx.createGain();
   n.buffer = b; n.loop = true; n.loopStart = s; n.loopEnd = e;
   g.gain.value = 0; n.connect(g); g.connect(bgmG);
@@ -285,30 +256,67 @@ function chStart(c: Ch, v: number) {
   chan[c] = { n, g };
   setLv(c, v, 0.15);
 }
+
+// ── 방 곡: 오디오 요소 하나(곡만 바꿔 끼워요) ──
+let room: { a: HTMLAudioElement; g: GainNode; key: Room | null; on: boolean; tok: number } | null = null;
+function roomMake() {
+  if (room || !ctx) return;
+  const a = new Audio(); a.preload = "auto";
+  const g = ctx.createGain(); g.gain.value = 0;
+  ctx.createMediaElementSource(a).connect(g); g.connect(master || ctx.destination); // 목소리 때 줄이기(duck)를 받지 않아요
+  room = { a, g, key: null, on: false, tok: 0 };
+  // 끝까지 가면 처음(모험 곡은 17.1초)부터 다시
+  a.addEventListener("ended", () => { const r = room; if (!r || !r.on || !r.key) return; try { r.a.currentTime = SKIP[r.key]; } catch { /* */ } r.a.play().catch(() => {}); });
+  try { (window as any).__kkRoom = a; } catch { /* */ }
+}
+/** 아이폰은 터치한 순간에 한 번 틀어 둔 오디오 요소만 나중에 틀 수 있어요 → 첫 터치 때 짧은 소리로 소리 없이 한 번 틀어 둬요 */
+function roomPrime() {
+  try { roomMake(); const r = room; if (!r || r.on) return; r.a.src = "audio/sfx-tap.mp3"; r.a.play().then(() => { if (!r.on) r.a.pause(); }).catch(() => {}); } catch { /* */ }
+}
+function roomOn(k: Room, v: number) {
+  if (!ctx) return;
+  try {
+    roomMake();
+    const r = room; if (!r) return;
+    const t = ctx.currentTime;
+    if (!r.on || r.key !== k) {
+      r.on = true; r.key = k; r.tok++;
+      const want = new URL(SONG[k], location.href).href;
+      const seek = () => { try { if (SKIP[k]) r.a.currentTime = SKIP[k]; } catch { /* */ } };
+      if (r.a.src !== want) { r.a.src = want; if (SKIP[k]) r.a.addEventListener("loadedmetadata", seek, { once: true }); }
+      else { try { r.a.currentTime = SKIP[k]; } catch { /* */ } }
+      r.a.play().catch(() => vlog("방 음악 못 틂 " + k));
+      r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(0, t);
+    }
+    r.g.gain.cancelScheduledValues(t); r.g.gain.setTargetAtTime(v, t, 0.3);
+    for (const x of ["adv", "learn", "play", "story"] as Room[]) lvNow[x] = x === k ? v : 0;
+  } catch { /* */ }
+}
+function roomOff() {
+  const r = room;
+  if (!r || !r.on || !ctx) return;
+  r.on = false; const tok = ++r.tok, t = ctx.currentTime;
+  for (const x of ["adv", "learn", "play", "story"] as Room[]) lvNow[x] = 0;
+  try { r.g.gain.cancelScheduledValues(t); r.g.gain.setTargetAtTime(0, t, 0.12); } catch { /* */ }
+  setTimeout(() => { if (r.tok === tok && !r.on) r.a.pause(); }, 600);
+}
+
 function startLoop() {
   if (!ctx || !pref.bgm || !unlocked) return;
   const [c, v] = target(kindNow);
-  if (fileFail) { // 파일을 못 받으면 예전 합성 곡으로
-    want = c ? (c === "adv" ? "adventure" : c === "learn" ? "study" : "home1") : null;
+  if (fileFail) { // 홈 곡 파일을 못 받으면 예전 합성 곡으로
+    want = c ? (c === "adv" ? "adventure" : c === "learn" ? "study" : c === "play" ? "playroom" : c === "story" ? "story" : "home1") : null;
     if (!want) return synthStop();
     if (playing !== want) synthStop();
     return synthStart();
   }
-  // 명작방 곡: 책장(보통) · 책 읽는 중(아주 작게) — 명작방 밖으로 나가면 멈추고, 다음에 들어오면 처음부터
-  if (kindNow === "story" || kindNow === "storyread") { storyOn(kindNow === "story" ? STORY_LEVEL : STORY_READ_LEVEL); if (chan.main) setLv("main", 0); if (chan.adv) chStop("adv"); if (chan.learn) chStop("learn"); playing = "story"; return; }
-  storyOff();
-  // 모험 곡: 모험 밖으로 나가면 멈춰요(다음 '출발하기' 때 처음부터)
-  // 학습방 곡도 같아요: 학습방 밖으로 나가면 멈추고, 다음에 들어오면 처음부터
-  for (const k of ["adv", "learn"] as const) {
-    if (c !== k && chan[k]) chStop(k);
-    if (c === k) { if (chan[k]) setLv(k, v); else chStart(k, v); }
-  }
-  // 기본 곡: 한 번 시작하면 멈추지 않고, 여기서는 소리만 줄였다 키웠다
+  if (c && c !== "main") roomOn(c, v); else roomOff();
+  // 홈 곡: 한 번 시작하면 멈추지 않고, 방에 있는 동안은 소리만 0
   if (chan.main) setLv("main", c === "main" ? v : 0);
   else if (c === "main") chStart("main", v);
   playing = c;
 }
-function stopLoop() { chStop("main"); chStop("adv"); chStop("learn"); storyOff(); synthStop(); playing = null; }
+function stopLoop() { chStop("main"); roomOff(); synthStop(); playing = null; }
 
 const NO_DUCK = new Set(["advq", "studyq", "storyread"]);
 function applyLevel() {
@@ -326,7 +334,7 @@ function unlock() {
   unlocked = true;
   try { c.resume?.(); } catch { /* */ }
   preloadSfx();
-  if (pref.bgm) storyPrime();
+  if (pref.bgm) roomPrime();
   startLoop();
 }
 
@@ -387,7 +395,6 @@ export function music(name: string | null) {
   applyLevel();
   if (!name) return stopLoop();
   // 모험에 들어오면 다음 곡(모험 곡)을 미리 받아 둬요
-  if (unlocked && ctx) for (const k of ["adv", "learn"] as const) if (!buf[SONG[k]]) fetchRaw(SONG[k]).catch(() => {});
   startLoop();
 }
 
@@ -405,8 +412,9 @@ export function toggleSfx() { pref.sfx = !pref.sfx; LS.set("kk-sfx", pref.sfx ? 
 export type Sfx = "tap" | "ok" | "no" | "coin" | "fanfare" | "pop" | "sparkle" | "select" | "back";
 /** 🔔 41단계: 효과음 파일과 크기 — 파일마다 음량(LUFS)을 재서, 배경음악보다 조금 크게 · 자주 나는 소리(톡)는 작게 맞췄어요 */
 const SFX_FILE: Record<Sfx, [string, number]> = {
-  tap: ["tap", 0.3], pop: ["tap", 0.42], select: ["select", 0.22], sparkle: ["select", 0.22], back: ["back", 0.26],
-  ok: ["success", 0.45], no: ["wrong", 0.3], coin: ["reward", 0.3], fanfare: ["reward", 0.36]
+  // 53단계: 효과음마다 가장 큰 0.4초 크기를 재서 맞췄어요 — 배경음악(-24)과 같거나 조금 크게: 톡 -24 · 선택·뒤로·오답 -22 · 정답 -19 · 보상 -18
+  tap: ["tap", 0.33], pop: ["tap", 0.42], select: ["select", 0.3], sparkle: ["select", 0.3], back: ["back", 0.33],
+  ok: ["success", 0.5], no: ["wrong", 0.33], coin: ["reward", 0.42], fanfare: ["reward", 0.5]
 };
 const SFX_FILES = [...new Set(Object.values(SFX_FILE).map((v) => v[0]))];
 function preloadSfx() { for (const f of SFX_FILES) loadBuf(`audio/sfx-${f}.mp3`); }
@@ -450,7 +458,7 @@ export function sfx(name: Sfx) {
 }
 
 /** 테스트·디버그용 상태 */
-export const soundState = () => ({ storyHold, unlocked, want, playing, file: playing, lv: { ...lvNow, story: storyLv }, main: !!chan.main, adv: !!chan.adv, learn: !!chan.learn, loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
+export const soundState = () => ({ storyHold, unlocked, want, playing, file: playing, lv: { ...lvNow }, main: !!chan.main, room: room && room.on ? room.key : null, adv: !!room?.on && room.key === "adv", learn: !!room?.on && room.key === "learn", levels: LEVELS(), loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
 
 /** 악기 소리 흉내(듣고 고르기 문제용) */
 export type Inst = "piano" | "drum" | "xylo" | "triangle" | "tambourine" | "trumpet";
