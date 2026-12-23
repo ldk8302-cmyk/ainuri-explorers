@@ -132,15 +132,17 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await noHorizontalOverflow(p);
   });
 
-  test("🎶 배경음악: 화면마다 다른 곡(41단계 새 9곡) + 오른쪽 위 켜기/끄기", async ({ page: p }) => {
+  test("🎶 배경음악: 두 곡(44단계) — 기본 곡은 이어서, 모험 곡은 출발하기부터, 학습방은 조용히", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "음악이");
     const S = () => p.evaluate(() => (window as any).__kk.sound());
     await p.mouse.click(5, 300);
     await expect.poll(async () => (await S()).kind).toBe("home");
-    expect(["home1", "home2", "home3"]).toContain((await S()).want);
+    await expect.poll(async () => (await S()).playing, { timeout: 15000 }).toBe("main");
     await subj(p, "m");
     await expect.poll(async () => (await S()).want).toBe("study");
+    await expect.poll(async () => (await S()).lv.main).toBe(0); // 학습방은 조용히
+    expect((await S()).main).toBe(true); // 기본 곡은 멈추지 않고 소리만 줄여요
     await p.locator("[data-act=quit]").click();
     await expect(p.locator(".v-learn")).toBeVisible();
     await expect.poll(async () => (await S()).want).toBe("study");

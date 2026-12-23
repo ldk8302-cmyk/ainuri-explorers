@@ -64,7 +64,7 @@ function mount(html: string) {
 
 export function openShelf(ctx: StoryCtx) {
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice(); preloadVoice("ko");
-  music("story"); // 🎵 41단계: 영어 명작방은 오르골 동화
+  music("story"); // 🤫 영어 명작방은 조용히
   const done = readBooks(ctx.id);
   mount(`<div class="sbox shelf">
     <div class="shead"><h2>📚 영어 명작 읽기</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
