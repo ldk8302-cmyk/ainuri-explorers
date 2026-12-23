@@ -493,9 +493,10 @@ img.emo { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: 
 @keyframes tdemo { to { stroke-dashoffset: 0; } }
 .tpad .tink path, .tpad .tcur { fill: none; stroke: #3a86ff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .tpad .tink circle { fill: #3a86ff; }
-.tpad .tn circle { fill: #ff6fa5; }
-.tpad .tn text { fill: #fff; font-size: 6.5px; text-anchor: middle; font-family: Jua, sans-serif; }
-.tpad .tarr { stroke: #ff6fa5; stroke-width: 1.4; stroke-linecap: round; }
+.tpad .tnums { pointer-events: none; }
+.tpad .tnums circle { fill: #d6246e; stroke: #fff; stroke-width: 0.9; }
+.tpad .tnums text { fill: #fff; text-anchor: middle; font-family: Jua, sans-serif; }
+.tpad .tarr { stroke: #d6246e; stroke-width: 1.8; stroke-linecap: round; }
 .trwrap.solved .tguide path { stroke: #c4f1e2; }
 .trwrap.solved .tink path { stroke: #2fbf9b; }
 .trbtns { display: flex; gap: 10px; justify-content: center; }

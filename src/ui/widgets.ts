@@ -71,22 +71,51 @@ export function ixHtml(S: Stage): string {
   return "";
 }
 
+/** 획의 시작에서 t만큼 간 자리와 그곳의 방향 */
+function along(s: Pt[], t: number): [number, number, number, number] {
+  for (let i = 1; i < s.length; i++) {
+    const [a, b] = s[i - 1], [c, e] = s[i], L = Math.hypot(c - a, e - b);
+    if (!L) continue;
+    if (t <= L || i === s.length - 1) { const u = Math.min(1, t / L); return [a + (c - a) * u, b + (e - b) * u, (c - a) / L, (e - b) / L]; }
+    t -= L;
+  }
+  return [s[0][0], s[0][1], 0, 0];
+}
+/** 획 번호 자리: 같은 곳에서 시작하는 획(ㅁ·ㄹ·E…)은 뒤 번호를 제 획을 따라 조금 옮겨서 번호끼리 겹치지 않게 해요 */
+export function numSpots(G: Pt[][], r: number): [number, number, number, number][] {
+  const out: [number, number, number, number][] = [];
+  for (const s of G) {
+    const len = s.reduce((v, p, i) => (i ? v + Math.hypot(p[0] - s[i - 1][0], p[1] - s[i - 1][1]) : 0), 0);
+    let best = along(s, 0), bd = -1;
+    for (let t = 0; t <= Math.min(len, r * 6); t += 1) {
+      const q = along(s, t), d = Math.min(99, ...out.map((o) => Math.hypot(o[0] - q[0], o[1] - q[1])));
+      if (d > bd + 0.01) { best = q; bd = d; }
+      if (d >= r * 1.85) break;
+    }
+    out.push(best);
+  }
+  return out;
+}
+/** 획 번호: 방향 선 → 동그라미 → 숫자 순서로 쌓아요(숫자가 늘 맨 위). 번호는 글자마다 1부터 */
+function strokeNums(G: Pt[][], n: number): string {
+  const r = n > 1 ? 6.6 : 5.8, at = numSpots(G, r), cnt: Record<number, number> = {}, f = (v: number) => v.toFixed(1);
+  const arr = at.map(([x, y, u, v]) => `<path d="M${f(x)} ${f(y)}L${f(x + u * (r + 3))} ${f(y + v * (r + 3))}" class="tarr"/>`).join("");
+  const dot = at.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}"/>`).join("");
+  const txt = at.map(([x, y], i) => {
+    const cell = Math.min(n - 1, Math.max(0, Math.floor((G[i][0][0] + 2) / 100)));
+    const k = (cnt[cell] = (cnt[cell] || 0) + 1);
+    return `<text x="${f(x)}" y="${f(y + r * 0.52)}" font-size="${f(r * 1.5)}">${k}</text>`;
+  }).join("");
+  return arr + dot + txt;
+}
+
 function tracePad(g: string, ink: Pt[][], solved: boolean, w: number) {
   const G = glyphOf(g) || [];
   const n = glyphCells(g), W = n * 100;
   const d = (s: Pt[]) => "M" + s.map((p) => p.join(" ")).join("L");
   const guide = G.map((s) => `<path d="${d(s)}"/>`).join("");
   const demo = G.map((s, i) => `<path d="${d(s)}" pathLength="100" style="animation-delay:${(i * (n > 1 ? 0.6 : 0.9)).toFixed(1)}s"/>`).join("");
-  // 획 번호는 글자마다 1부터
-  const cnt: Record<number, number> = {};
-  const nums = G.map((s) => {
-    const [a, b] = s[0], [c, e] = s[1] || s[0];
-    const cell = Math.min(n - 1, Math.max(0, Math.floor((a + 2) / 100)));
-    const k = (cnt[cell] = (cnt[cell] || 0) + 1);
-    const len = Math.hypot(c - a, e - b) || 1;
-    const ax = a + ((c - a) / len) * 7, ay = b + ((e - b) / len) * 7;
-    return `<g class="tn"><circle cx="${a}" cy="${b}" r="5.2"/><text x="${a}" y="${b + 2.3}">${k}</text><path d="M${a} ${b}L${ax.toFixed(1)} ${ay.toFixed(1)}" class="tarr"/></g>`;
-  }).join("");
+  const nums = strokeNums(G, n);
   const inkP = ink.map((s) => (s.length > 1 ? `<path d="${d(s)}"/>` : `<circle cx="${s[0][0]}" cy="${s[0][1]}" r="3"/>`)).join("");
   const low = [...g].every((c) => LOW_GLYPH[c]);
   const lines = low ? `<path d="M-3 8H${W + 3}M-3 96H${W + 3}" class="tcross"/><path d="M-3 38H${W + 3}" class="tcross tmid"/><path d="M-3 74H${W + 3}" class="tbase"/>`
