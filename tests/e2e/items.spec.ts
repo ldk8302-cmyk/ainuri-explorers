@@ -83,7 +83,7 @@ test("아이템 모아 보기 이미지", async ({ page: p }, info) => {
   const n = await p.evaluate(() => {
     const k = (window as any).__kk.art;
     const cell = (html: string, name: string) => `<div style="display:inline-block;width:150px;text-align:center;font:13px sans-serif;margin:4px;vertical-align:top">${html}<div>${name}</div></div>`;
-    const groups: [string, string[]][] = [["머리", ["hs", "hc"]], ["옷", ["ot"]], ["얼굴", ["fs", "ey", "mo"]], ["메이크업", ["bl", "lp", "sd", "sp", "ac"]], ["모자핀", ["ht", "pn", "cr"]], ["신발가방", ["sh", "bg", "cp"]], ["인형", ["dl"]], ["동물배경", ["pe", "sc"]]];
+    const groups: [string, string[]][] = [["머리", ["hs", "hc"]], ["옷", ["ot"]], ["얼굴", ["fs", "ey", "mo"]], ["메이크업", ["bl", "lp", "sd", "sp"]], ["악세사리", ["ht", "pn", "cr", "ac"]], ["신발가방", ["sh", "bg", "cp"]], ["인형", ["dl"]], ["동물배경", ["pe", "sc"]]];
     const sheets: [string, string][] = groups.map(([g, sl]) => [g, k.ITEMS.filter((i: any) => sl.includes(i.slot)).map((i: any) => {
       const look = (gd: string) => { const l = { ...k.BASE[gd] }; k.applyItem(l, i); return l; };
       const h = i.slot === "pe" ? `<div style="display:inline-block">${k.av(look("m"), { size: 70 })}${k.pet(i.v, 40)}</div>` : i.slot === "sc" ? k.stageHtml(look("f"), false, 90, "stage small") : k.av(look("m"), { size: 70 }) + k.av(look("f"), { size: 70 });

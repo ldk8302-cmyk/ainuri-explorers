@@ -66,7 +66,8 @@ function frontHair(c: Look, pressed: boolean) {
     // 모자 챙 아래로 살짝 보이는 앞머리
     if (c.hs === "spike") return `<path d="M26 43L28 30H72L74 43L68 35L62 39L56 34L50 39L44 34L38 39L32 35Z" ${OL}/>`;
     if (c.hs === "curly") return `<g ${OL}><circle cx="30" cy="35" r="6"/><circle cx="40" cy="32" r="6"/><circle cx="50" cy="31" r="6"/><circle cx="60" cy="32" r="6"/><circle cx="70" cy="35" r="6"/></g>`;
-    return `<path d="M26 44Q25 29 50 29Q75 29 74 44Q68 35 60 36Q50 32 40 36Q32 35 26 44Z" ${OL}/>`;
+    // 41단계: 가운데는 모자 테두리 밑으로 숨기고(이마에 검은 띠처럼 보이지 않게) 양옆 머리만 보여요
+    return `<path d="M26 44Q25 30 50 30Q75 30 74 44Q71 35 64 33Q50 30.5 36 33Q29 35 26 44Z" ${OL}/>`;
   }
   if (c.hs === "spike") return `<path d="M25 46L27 14L37 26L43 6L50 24L57 6L63 26L73 14L75 46Q69 28 50 27Q31 28 25 46Z" ${OL}/>`;
   if (c.hs === "wave") return `<path d="M25 49Q19 10 52 10Q81 11 76 47Q73 33 64 27Q53 35 37 33Q30 38 25 49Z" ${OL}/>`;
@@ -442,9 +443,8 @@ export function av(c: Look, o: AvOpt = {}): string {
   const label = o.label ? ` aria-label="${o.label}"` : ' aria-hidden="true"';
   const du = c.dl ? dollUrl(c.dl) : "";
   // 40단계: 인형은 가슴 앞 가운데에 꼭 안고 있어요
-  // 41단계: 팔까지 그린 옷이면 인형은 오른손 옆에(옷 그림 뒤라 손에 든 것처럼)
-  const dollSide = du ? `<image href="${du}" x="62" y="86" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>` : c.dl ? I(c.dl, 76, 100, 0.6) : "";
-  const doll = du ? `<image href="${du}" x="33" y="76" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>` : c.dl ? I(c.dl, 50, 90, 0.72) : "";
+  // 41단계: 인형은 캐릭터 가운데(배 앞)에 크게 안아요
+  const doll = du ? `<image href="${du}" x="29" y="74" width="42" height="42" preserveAspectRatio="xMidYMid meet"/>` : c.dl ? I(c.dl, 50, 94, 0.86) : "";
   /** 머리 쪽(뒷머리·얼굴·앞머리·모자·핀·왕관)은 함께 7% 크게 — 귀엽게, 자리는 그대로 */
   const HEAD = `transform="translate(50 ${HEAD_Y}) scale(${HEAD_S}) translate(-50 -${HEAD_Y})"`;
   const pencil = !o.fill && size >= 70;
@@ -458,7 +458,7 @@ export function av(c: Look, o: AvOpt = {}): string {
     (kw ? cape : "") + // 40단계: 그린 망토는 어깨에 걸쳐요(긴 머리 앞, 몸 뒤)
     bagBack + (suit ? "" : ld ? legs.replace(/height="14"/g, `height="${14 + ld}"`) : legs) + `<g transform="translate(0 ${ld})">` + (suit ? (c.oi === "o_astro" ? "" : paintedShoes(c, true)) : paintedShoes(c)) + "</g>" +
     `<g ${bt}>${pantsOut || pants}${body}${ou ? "" : bagStrap}${arms}${c.dc && !ou && !c.dl ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}${ou ? "" : doll}</g>` +
-    `<g transform="translate(0 ${ld})">` + (suit && c.oi === "o_astro" ? "" : shoes(c)) + "</g>" + hood + neck + (worn ? dollSide : "") + paintedOt + (ou ? `<g ${bt}>${bagStrap}${worn ? "" : doll}${handbag}</g>` : "") + `<g ${HEAD}>` + head + f +
+    `<g transform="translate(0 ${ld})">` + (suit && c.oi === "o_astro" ? "" : shoes(c)) + "</g>" + hood + neck + paintedOt + (ou ? `<g ${bt}>${bagStrap}${doll}${handbag}</g>` : "") + `<g ${HEAD}>` + head + f +
     `<g fill="${hc}">${frontHair(c, pressed)}</g>${strands}${shine}${hat}${pin}${crown}</g>${capeClasp}` +
     `</g></svg>`
   );

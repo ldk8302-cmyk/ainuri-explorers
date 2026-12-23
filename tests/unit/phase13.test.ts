@@ -56,7 +56,7 @@ describe("😊 얼굴 꾸미기", () => {
   test("얼굴 분류(얼굴형·눈·입)와 메이크업 분류", () => {
     expect(CATS.map((c) => c[0]).slice(0, 4)).toEqual(["머리", "옷", "얼굴", "메이크업"]);
     expect(CATS[2][1]).toEqual(["fs", "ey", "mo"]);
-    expect(CATS[3][1]).toEqual(["bl", "lp", "sd", "sp", "ac"]);
+    expect(CATS[3][1]).toEqual(["bl", "lp", "sd", "sp"]);
     expect(ITEMS.filter((i) => i.slot === "fs").map((i) => i.v).sort()).toEqual([...FACES].sort());
     expect(ITEMS.filter((i) => i.slot === "ey").map((i) => i.v).sort()).toEqual([...EYES].sort());
     expect(ITEMS.filter((i) => i.slot === "mo").map((i) => i.v).sort()).toEqual([...MOUTHS].sort());
