@@ -64,7 +64,7 @@ function mount(html: string) {
 
 export function openShelf(ctx: StoryCtx) {
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice(); preloadVoice("ko");
-  music("story"); // 🤫 영어 명작방은 조용히
+  music("story"); // 📖 47단계: 명작방 곡(책장에서는 보통)
   const done = readBooks(ctx.id);
   mount(`<div class="sbox shelf">
     <div class="shead"><h2>📚 영어 명작 읽기</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
@@ -89,6 +89,7 @@ function words(t: string) { return t.split(/(\s+)/).map((w) => (/\s+/.test(w) ? 
 
 function showPage() {
   if (!B) return;
+  music("storyread"); // 책을 펼쳐 읽는 동안은 읽어 주는 목소리에 거슬리지 않게 아주 작게
   stopHl();
   const [txt, k, en, sc] = B.pages[page];
   const last = page === B.pages.length - 1, L = langOf();
@@ -363,7 +364,7 @@ function finish() {
   LS.set(key(), JSON.stringify(all));
   const pt = (first ? 15 : 3) + okN * (first ? 5 : 1);
   C.reward(pt);
-  sfx("fanfare");
+  sfx("fanfare"); music("story");
   const n = Object.keys(all).length;
   mount(`<div class="sbox sdone">${confetti(24)}
     <h2>📖 『${B.title}』 다 읽었어요!</h2>

@@ -208,7 +208,41 @@ const SONG: Record<Ch, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-a
 const LEVEL: Record<Ch, number> = { main: 0.5, adv: 0.4 }; // 45단계: 홈 곡이 작다고 해서 크게
 const QUIZ_LEVEL = 0.05;
 const SKIP: Record<Ch, number> = { main: 0, adv: 17.1 };
-const SILENT = new Set(["study", "playroom", "story"]);
+const SILENT = new Set(["study", "playroom"]);
+// 📖 47단계: 영어 명작방 곡(6분짜리라 통째로 풀지 않고 흘려 받으며 틀어요 — 메모리 절약 · 빨리 시작)
+const STORY_SONG = "audio/bgm-story.mp3";
+const STORY_LEVEL = 0.4, STORY_READ_LEVEL = 0.07;
+let story: { a: HTMLAudioElement; g: GainNode; on: boolean } | null = null;
+let storyLv = 0;
+function storyMake() {
+  if (story || !ctx || !bgmG) return;
+  const a = new Audio(STORY_SONG); a.loop = true; a.preload = "auto";
+  const g = ctx.createGain(); g.gain.value = 0;
+  ctx.createMediaElementSource(a).connect(g); g.connect(bgmG);
+  story = { a, g, on: false };
+}
+/** 아이폰은 터치한 순간에 한 번 틀어 둔 소리만 나중에 틀 수 있어요 → 첫 터치 때 소리 없이 한 번 틀었다 멈춰 둬요 */
+function storyPrime() {
+  try { storyMake(); const s0 = story; if (!s0) return; s0.a.play().then(() => { if (!s0.on) s0.a.pause(); }).catch(() => {}); } catch { /* */ }
+}
+function storyOn(v: number) {
+  if (!ctx || !bgmG) return;
+  try {
+    storyMake();
+    if (!story) return;
+    const t = ctx.currentTime;
+    if (!story.on) { story.on = true; story.a.currentTime = 0; story.a.play().catch(() => { vlog("명작방 음악 못 틂"); }); story.g.gain.cancelScheduledValues(t); story.g.gain.setValueAtTime(0, t); }
+    story.g.gain.cancelScheduledValues(t); story.g.gain.setTargetAtTime(v, t, 0.35);
+    storyLv = v;
+  } catch { /* */ }
+}
+function storyOff() {
+  if (!story || !story.on || !ctx) return;
+  const s0 = story, t = ctx.currentTime;
+  s0.on = false; storyLv = 0;
+  try { s0.g.gain.cancelScheduledValues(t); s0.g.gain.setTargetAtTime(0, t, 0.15); } catch { /* */ }
+  setTimeout(() => { if (!s0.on) s0.a.pause(); }, 700);
+}
 const chan: Record<Ch, { n: AudioBufferSourceNode; g: GainNode } | null> = { main: null, adv: null };
 const lvNow: Record<Ch, number> = { main: 0, adv: 0 };
 let fileFail = false;
@@ -256,6 +290,9 @@ function startLoop() {
     if (playing !== want) synthStop();
     return synthStart();
   }
+  // 명작방 곡: 책장(보통) · 책 읽는 중(아주 작게) — 명작방 밖으로 나가면 멈추고, 다음에 들어오면 처음부터
+  if (kindNow === "story" || kindNow === "storyread") { storyOn(kindNow === "story" ? STORY_LEVEL : STORY_READ_LEVEL); if (chan.main) setLv("main", 0); if (chan.adv) chStop("adv"); playing = "story"; return; }
+  storyOff();
   // 모험 곡: 모험 밖으로 나가면 멈춰요(다음 '출발하기' 때 처음부터)
   if (c !== "adv" && chan.adv) chStop("adv");
   if (c === "adv") { if (chan.adv) setLv("adv", v); else chStart("adv", v); }
@@ -264,7 +301,7 @@ function startLoop() {
   else if (c === "main") chStart("main", v);
   playing = c;
 }
-function stopLoop() { chStop("main"); chStop("adv"); synthStop(); playing = null; }
+function stopLoop() { chStop("main"); chStop("adv"); storyOff(); synthStop(); playing = null; }
 
 function applyLevel() {
   if (!ctx || !bgmG) return;
@@ -280,6 +317,7 @@ function unlock() {
   unlocked = true;
   try { c.resume?.(); } catch { /* */ }
   preloadSfx();
+  if (pref.bgm) storyPrime();
   startLoop();
 }
 
@@ -395,7 +433,7 @@ export function sfx(name: Sfx) {
 }
 
 /** 테스트·디버그용 상태 */
-export const soundState = () => ({ unlocked, want, playing, file: playing, lv: { ...lvNow }, main: !!chan.main, adv: !!chan.adv, loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
+export const soundState = () => ({ unlocked, want, playing, file: playing, lv: { ...lvNow, story: storyLv }, main: !!chan.main, adv: !!chan.adv, loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
 
 /** 악기 소리 흉내(듣고 고르기 문제용) */
 export type Inst = "piano" | "drum" | "xylo" | "triangle" | "tambourine" | "trumpet";
