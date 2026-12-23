@@ -19,7 +19,7 @@ import { loadCare, cleanVal, mood, wish, FOODS, PLAYS, LOVE_GOAL } from "../game
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { isPu, shopPicUrl } from "../art/shopPics";
-import { soundPref, songPref, HOME_SONGS, SONG_NAME } from "../core/sound";
+import { soundPref } from "../core/sound";
 import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList, inAppBrowser, ttsNotice } from "../core/speech";
 import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, stampSlots, STAMP_GIFTS, type Stamp } from "../game/extras";
 import { STK, STK_BY, STK_GROUP, stkPic, tierOf as sTier, TIER_NAME as S_TN, TIER_RATE } from "../data/stickers";
@@ -790,7 +790,7 @@ const segRow = (k: string, opts: number[], cur: number, lab: (v: number) => stri
 export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number }) {
   const nm = esc(p.n);
   if (step === "set") {
-    const sp = soundPref(), sg = songPref();
+    const sp = soundPref();
     return `<div class="mbox acct setm">
     <h2>⚙️ 설정</h2>
     <div class="setgrid">
@@ -799,8 +799,6 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <button class="setb ${litePref() ? "on" : "off"}" data-act="liteT" aria-pressed="${litePref()}"><span>🐢</span><b>효과 줄이기</b><small>${litePref() ? "켜짐" : "꺼짐"}</small></button>
       ${micSupported() ? `<button class="setb ${micPref() ? "on" : "off"}" data-act="micT" aria-pressed="${micPref()}"><span>🎤</span><b>말하기 문제</b><small>${micPref() ? "켜짐" : "꺼짐"}</small></button>` : ""}
     </div>
-    <h3 class="seth">🎶 놀이터 음악</h3>
-    <div class="songs">${["auto", ...HOME_SONGS].map((k) => `<button class="${sg === k ? "on" : ""}" data-act="song" data-arg="${k}" aria-pressed="${sg === k}">${SONG_NAME[k]}</button>`).join("")}</div>
     <button class="wide acctb" data-act="notMe"><b>🙋 내가 아니에요</b><small>${nm}${josa(p.n, "이/가").slice(p.n.length)} 아니면 눌러서 내 이름으로 들어가요</small></button>
     <button class="wide acctb par" data-act="acctStep" data-arg="menu"><b>👨‍👩‍👧 부모님 메뉴 🔒</b><small>성장 리포트 · 공부/쉬는 시간 · 놀이 횟수 · 지인 공유 · 기록 관리</small></button>
     </div>`;

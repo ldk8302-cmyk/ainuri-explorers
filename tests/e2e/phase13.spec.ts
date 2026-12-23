@@ -19,10 +19,8 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await expect(p.locator("#acctm [data-act=sfxT]")).toContainText("꺼짐");
     await p.locator("#acctm [data-act=bgm]").click();
     await p.locator("#acctm [data-act=sfxT]").click();
-    // 놀이터 음악 고르기
-    await p.locator("#acctm [data-act=song][data-arg=home2]").click();
-    await expect(p.locator("#acctm [data-act=song][data-arg=home2]")).toHaveClass(/on/);
-    expect(await p.evaluate(() => localStorage.getItem("kk-song"))).toBe("home2");
+    // 43단계: 배경음악이 한 곡이라 곡 고르기는 없어요
+    await expect(p.locator("#acctm [data-act=song]")).toHaveCount(0);
     // 내가 아니에요
     await p.locator("#acctm [data-act=notMe]").click();
     await expect(p.locator("#nm")).toBeVisible();

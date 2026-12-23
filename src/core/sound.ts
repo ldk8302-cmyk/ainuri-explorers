@@ -105,7 +105,7 @@ let unlocked = false, talking = false;
 const pref = { bgm: true, sfx: true };
 
 // mp3 곡은 -14 LUFS로 만들어져 꽤 커요 → 배경에 깔리게 작게(목소리가 나오면 더 작게)
-const BGM_LEVEL = 0.26, DUCK_LEVEL = 0.07;
+const BGM_LEVEL = 0.28, DUCK_LEVEL = 0.08;
 const LS = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* */ } }
@@ -199,30 +199,30 @@ function fileStop() {
   try { g0.gain.cancelScheduledValues(t); g0.gain.setValueAtTime(g0.gain.value, t); g0.gain.linearRampToValueAtTime(0, t + 0.25); s0.onended = null; s0.stop(t + 0.3); } catch { /* */ }
   src = null; srcG = null; srcName = null;
 }
+// 🎵 43단계: 배경음악은 한 곡(The World Awaits)으로 — 모든 화면에서 같은 곡을 끊지 않고 이어서 반복해요
+const MAIN = "audio/bgm-main.mp3";
 function fileStart(name: string) {
   if (!ctx || !bgmG) return;
-  const hit = buf[`audio/bgm-${name}.mp3`];
+  const hit = buf[MAIN];
   if (hit === "fail") { synthStart(); return; }
   if (!hit || hit instanceof Promise) {
-    loadBuf(`audio/bgm-${name}.mp3`).then(() => { if (want === name && playing === name && !src && pref.bgm) fileStart(name); });
+    loadBuf(MAIN).then(() => { if (want && FILE_SONGS.has(want) && playing === want && !src && pref.bgm) fileStart(want); });
     return;
   }
   const b = hit as AudioBuffer, [s, e] = edges(b);
   const n = ctx.createBufferSource(), g = ctx.createGain();
-  n.buffer = b;
-  // 홈은 한 곡이 끝나면 다음 곡(바꿔 가며), 나머지는 그 곡을 계속
-  const rotate = kindNow === "home" && songPref() === "auto";
-  n.loop = !rotate; n.loopStart = s; n.loopEnd = e;
+  n.buffer = b; n.loop = true; n.loopStart = s; n.loopEnd = e;
   const t = ctx.currentTime + 0.03;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.6);
   n.connect(g); g.connect(bgmG);
-  n.start(t, s, rotate ? e - s : undefined);
-  if (rotate) n.onended = () => { if (src !== n || kindNow !== "home") return; src = null; srcName = null; homeIdx = (homeIdx + 1) % HOME_SONGS.length; pick.home = HOME_SONGS[homeIdx]; want = playing = pick.home; fileStart(pick.home); };
+  n.start(t, s);
   src = n; srcG = g; srcName = name;
 }
 function startLoop() {
   if (!ctx || !want || !pref.bgm || !unlocked) return;
-  if (playing === want && (tick || src || buf[`audio/bgm-${want}.mp3`] instanceof Promise)) return;
+  // 곡 파일이 이미 나오는 중(또는 받는 중)이면 화면이 바뀌어도 그대로 이어요
+  if (FILE_SONGS.has(want) && buf[MAIN] !== "fail" && (src || buf[MAIN] instanceof Promise)) { synthStop(); playing = want; if (src) srcName = want; return; }
+  if (playing === want && tick) return;
   if (playing !== want) { fileStop(); synthStop(); }
   playing = want;
   if (FILE_SONGS.has(want)) fileStart(want); else synthStart();
