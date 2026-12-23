@@ -45,6 +45,7 @@ test.describe("31단계: 크게 보기", () => {
     await p.evaluate(() => document.fullscreenElement ? document.exitFullscreen() : null);
     await p.setViewportSize({ width: 844, height: 390 });
     await expect(p.locator("#storym.big .bigv")).toBeVisible();
+    await expect(p.locator("#storym.rot")).toHaveCount(0); // 돌린 뒤 화면이 자리를 다 잡으면 재요
     await expect(p.locator(".bv-pg")).toHaveText("3 / 11");
     const art = (await box(p, ".bv-art > svg"))!, txt = (await box(p, ".bv-text"))!;
     expect(txt.x).toBeGreaterThanOrEqual(art.x + art.width - 1);

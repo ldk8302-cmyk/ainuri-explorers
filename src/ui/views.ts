@@ -218,7 +218,7 @@ export function homeView() {
 const BURST = `<svg class="burst" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2l7 20 19-11-6 21 21 2-17 13 17 13-21 2 6 21-19-11-7 20-7-20-19 11 6-21-21-2 17-13-17-13 21-2-6-21 19 11z" fill="#fff" opacity=".55"/></svg>`;
 function goCard(p: Player, a: number[], nx: number, all: boolean, boss: boolean) {
   const R0 = all ? null : REG[nx];
-  const icon = (g: { icon: string }) => (g.icon.length > 3 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 18) : g.icon);
+  const icon = (g: { icon: string }) => (g.icon.length > 2 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 18) : g.icon);
   const stars = R0 ? [0, 1, 2, 3].map((k) => `<i class="${k < a[nx] ? "on" : ""}${k === 3 ? " b" : ""}">${k === 3 ? "👑" : "⭐"}</i>`).join("") : "";
   const bub = all ? "다 깼어요! 최고!" : boss ? "보스 등장!" : "출발~!";
   const t = all ? "또 모험 GO! GO!" : boss ? "보스 도전 GO! GO!" : "오늘의 모험 GO! GO!";
@@ -252,7 +252,7 @@ export function mapView() {
   const region = REG.map((g, i) => ({ g, i })).filter(({ g }) => g.ch === ch).map(({ g, i }) => {
     const done = a[i], lock = !regOpen(a, i), cur = i === nx;
     const dots = [0, 1, 2, 3].map((k) => `<i class="${k < done ? "d" : ""} ${k === 3 ? "b" : ""}"></i>`).join("");
-    const icon = g.icon.length > 3 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 44) : `<span class="rie">${g.icon}</span>`;
+    const icon = g.icon.length > 2 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 44) : `<span class="rie">${g.icon}</span>`;
     return `<div class="reg ${cur ? "cur" : ""} ${lock ? "lock" : ""} ${done >= 4 ? "clr" : ""}" style="--rc:${g.color}" data-act="reg" data-arg="${i}" role="button" aria-label="${g.name} 안내">${cur ? '<span class="here">다음 모험!</span>' : ""}${lock ? '<span class="rlock">🔒</span>' : ""}<div class="ri">${icon}</div><b>${g.name}</b><div class="rdots">${dots}</div></div>`;
   }).join("");
   const chpHtml = CHAPTERS.map((c, k) => {
@@ -268,7 +268,7 @@ export function mapView() {
   // 출발 버튼을 맨 위에 크게: “출발하기” 누르고 바로 한 번 더 누르면 시작
   return `<div class="zone zmain">
     ${all ? "" : `<button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">${advSub}</small></button>`}
-    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} ${chNote}</h3><div class="islpic${chLock ? " lock" : ""}"><img src="art/islands/is-${ch + 1}.webp" width="1200" height="675" alt="${C.name}" draggable="false" decoding="async"></div><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
+    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} ${chNote}</h3><div class="islpic${chLock ? " lock" : ""}"><img src="art/islands/is-${ch + 1}.webp?v=2" width="1200" height="675" alt="${C.name}" draggable="false" decoding="async"></div><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
     ${all ? `<p class="center">${adv}</p>` : ""}
     </div>`;
 }
@@ -371,7 +371,7 @@ export function regionModal(i: number) {
   const go = done >= 4 ? "🔁 다시 하기" : done === 3 ? "👑 보스 도전!" : "🚀 출발!";
   return `<div class="mbox regbox" style="--rc:${g.color}">
     <button class="regx" data-act="regX" aria-label="닫기">✕</button>
-    <div class="regtop">${REG_BG}<span class="regic">${g.icon.length > 3 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 112) : g.icon}</span></div>
+    <div class="regtop">${REG_BG}<span class="regic">${g.icon.length > 2 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 112) : g.icon}</span></div>
     <h2>${g.name}</h2>
     ${open ? `<div class="rdots" role="img" aria-label="4단계 중 ${done}단계 통과">${dots}</div><button class="pri big wide" data-act="regGo" data-arg="${i}">${go}</button>`
       : `<p class="regstate lock">🔒 ${lockReason(a, i)}</p>`}
