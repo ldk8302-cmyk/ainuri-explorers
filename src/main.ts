@@ -963,6 +963,9 @@ setInterval(() => {
   if (now !== el.querySelectorAll(".npoo").length) render();
 }, 20000);
 /** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
+/** 🔔 41단계: 닫기·뒤로는 '뒤로' 소리, 방에 들어가기·시작은 '선택' 소리, 나머지 버튼은 '톡' */
+const BACK_ACT = /(X|Close|close|quit|No|Back|cancel|Exit)$/;
+const SELECT_ACT = new Set(["games", "learn", "stories", "start", "gstart", "regGo", "adventure", "mgo", "seasonGo", "trialGo", "enter"]);
 const QUIET = new Set(["careFeed", "carePlay", "careClean", "pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
 /** 💾 백업 도우미 */
 let pendingBak: Backup | null = null;
@@ -998,7 +1001,7 @@ document.addEventListener("click", (e) => {
   if (el.hasAttribute("disabled")) return;
   const f = ACT[el.dataset.act || ""];
   if (!f) return;
-  if (!QUIET.has(el.dataset.act || "")) sfx("tap");
+  { const a = el.dataset.act || ""; if (!QUIET.has(a)) sfx(BACK_ACT.test(a) ? "back" : SELECT_ACT.has(a) ? "select" : "tap"); }
   try { f(el.dataset.arg || ""); } catch (err) { st.msg = "앗! " + errText(err); if (!st.playing) render(); }
 });
 // 어른 확인: 답을 쓰고 엔터

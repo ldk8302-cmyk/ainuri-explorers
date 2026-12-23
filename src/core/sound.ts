@@ -1,6 +1,6 @@
 import { vlog } from "./vlog";
 /**
- * 배경음악·효과음 (WebAudio로 직접 합성 → 음원 파일·저작권 걱정 없음)
+ * 배경음악·효과음 — 41단계부터 편곡한 mp3(public/audio, docs/bgm.md)를 WebAudio로 틀고, 못 받으면 직접 합성한 곡으로
  * - 브라우저 자동재생 정책 때문에 아이가 화면을 처음 터치한 뒤부터 소리가 나요.
  * - 앱이 백그라운드로 가면 멈추고, 돌아오면 다시 나와요.
  * - 읽어 주는 목소리가 나올 때는 음악을 작게 줄여요(duck).
@@ -104,7 +104,8 @@ let step = 0, nextT = 0, tick: ReturnType<typeof setInterval> | undefined;
 let unlocked = false, talking = false;
 const pref = { bgm: true, sfx: true };
 
-const BGM_LEVEL = 0.5, DUCK_LEVEL = 0.12;
+// mp3 곡은 -14 LUFS로 만들어져 꽤 커요 → 배경에 깔리게 작게(목소리가 나오면 더 작게)
+const BGM_LEVEL = 0.26, DUCK_LEVEL = 0.07;
 const LS = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* */ } }
@@ -159,7 +160,7 @@ function schedule() {
   }
 }
 
-function startLoop() {
+function synthStart() {
   if (!ctx || !want || !pref.bgm || !unlocked) return;
   if (playing === want && tick) return;
   playing = want; step = 0; nextT = ctx.currentTime + 0.08;
@@ -167,7 +168,66 @@ function startLoop() {
   tick = setInterval(schedule, 60);
   schedule();
 }
-function stopLoop() { clearInterval(tick); tick = undefined; playing = null; }
+function synthStop() { clearInterval(tick); tick = undefined; }
+
+// ───────── 🎵 41단계: 편곡한 mp3 파일(public/audio)로 틀어요 — 못 받으면 위의 합성 곡으로 ─────────
+// 곡 길이는 박자에 딱 맞게 만들어져 이음매 없이 돌아요. mp3 앞뒤에 붙는 빈 소리(디코더 여백)는 잘라서 반복해요.
+const FILE_SONGS = new Set(["home1", "home2", "home3", "adventure", "study", "playroom", "story", "shop", "sticker"]);
+const buf: Record<string, AudioBuffer | "fail" | Promise<AudioBuffer | "fail">> = {};
+let src: AudioBufferSourceNode | null = null, srcG: GainNode | null = null, srcName: string | null = null;
+function loadBuf(path: string): Promise<AudioBuffer | "fail"> {
+  const hit = buf[path];
+  if (hit) return Promise.resolve(hit);
+  const p = fetch(path).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+    .then((ab) => new Promise<AudioBuffer>((ok, no) => { const r = ctx!.decodeAudioData(ab, ok, no); if (r && (r as any).then) (r as Promise<AudioBuffer>).then(ok, no); }))
+    .then((b) => (buf[path] = b))
+    .catch(() => { vlog("소리 파일 못 받음 " + path); return (buf[path] = "fail" as const); });
+  buf[path] = p;
+  return p;
+}
+/** 소리가 시작·끝나는 곳(앞뒤 디코더 여백 건너뛰기) */
+function edges(b: AudioBuffer): [number, number] {
+  const d = b.getChannelData(0), n = d.length, lim = Math.min(6000, n >> 2);
+  let s = 0, e = n;
+  while (s < lim && Math.abs(d[s]) < 1e-3) s++;
+  while (n - e < lim && Math.abs(d[e - 1]) < 1e-3) e--;
+  return [s / b.sampleRate, e / b.sampleRate];
+}
+function fileStop() {
+  if (!src || !ctx || !srcG) { src = null; srcName = null; return; }
+  const s0 = src, g0 = srcG, t = ctx.currentTime;
+  try { g0.gain.cancelScheduledValues(t); g0.gain.setValueAtTime(g0.gain.value, t); g0.gain.linearRampToValueAtTime(0, t + 0.25); s0.onended = null; s0.stop(t + 0.3); } catch { /* */ }
+  src = null; srcG = null; srcName = null;
+}
+function fileStart(name: string) {
+  if (!ctx || !bgmG) return;
+  const hit = buf[`audio/bgm-${name}.mp3`];
+  if (hit === "fail") { synthStart(); return; }
+  if (!hit || hit instanceof Promise) {
+    loadBuf(`audio/bgm-${name}.mp3`).then(() => { if (want === name && playing === name && !src && pref.bgm) fileStart(name); });
+    return;
+  }
+  const b = hit as AudioBuffer, [s, e] = edges(b);
+  const n = ctx.createBufferSource(), g = ctx.createGain();
+  n.buffer = b;
+  // 홈은 한 곡이 끝나면 다음 곡(바꿔 가며), 나머지는 그 곡을 계속
+  const rotate = kindNow === "home" && songPref() === "auto";
+  n.loop = !rotate; n.loopStart = s; n.loopEnd = e;
+  const t = ctx.currentTime + 0.03;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.6);
+  n.connect(g); g.connect(bgmG);
+  n.start(t, s, rotate ? e - s : undefined);
+  if (rotate) n.onended = () => { if (src !== n || kindNow !== "home") return; src = null; srcName = null; homeIdx = (homeIdx + 1) % HOME_SONGS.length; pick.home = HOME_SONGS[homeIdx]; want = playing = pick.home; fileStart(pick.home); };
+  src = n; srcG = g; srcName = name;
+}
+function startLoop() {
+  if (!ctx || !want || !pref.bgm || !unlocked) return;
+  if (playing === want && (tick || src || buf[`audio/bgm-${want}.mp3`] instanceof Promise)) return;
+  if (playing !== want) { fileStop(); synthStop(); }
+  playing = want;
+  if (FILE_SONGS.has(want)) fileStart(want); else synthStart();
+}
+function stopLoop() { fileStop(); synthStop(); playing = null; }
 
 function applyLevel() {
   if (!ctx || !bgmG) return;
@@ -182,6 +242,7 @@ function unlock() {
   if (!c) return;
   unlocked = true;
   try { c.resume?.(); } catch { /* */ }
+  preloadSfx();
   startLoop();
 }
 
@@ -228,13 +289,27 @@ export function toggleBgm() {
 export function toggleSfx() { pref.sfx = !pref.sfx; LS.set("kk-sfx", pref.sfx ? "1" : "0"); return pref.sfx; }
 
 /** 효과음 */
-export type Sfx = "tap" | "ok" | "no" | "coin" | "fanfare" | "pop" | "sparkle";
+export type Sfx = "tap" | "ok" | "no" | "coin" | "fanfare" | "pop" | "sparkle" | "select" | "back";
+/** 🔔 41단계: 효과음 파일과 크기 — 파일마다 음량(LUFS)을 재서, 배경음악보다 조금 크게 · 자주 나는 소리(톡)는 작게 맞췄어요 */
+const SFX_FILE: Record<Sfx, [string, number]> = {
+  tap: ["tap", 0.3], pop: ["tap", 0.42], select: ["select", 0.22], sparkle: ["select", 0.22], back: ["back", 0.26],
+  ok: ["success", 0.45], no: ["wrong", 0.3], coin: ["reward", 0.3], fanfare: ["reward", 0.36]
+};
+function preloadSfx() { for (const f of new Set(Object.values(SFX_FILE).map((v) => v[0]))) loadBuf(`audio/sfx-${f}.mp3`); }
 export function sfx(name: Sfx) {
   if (!pref.sfx) return;
   try {
     if (!unlocked) unlock();
     if (!ctx || !sfxG) return;
+    const [file, vol] = SFX_FILE[name], b = buf[`audio/sfx-${file}.mp3`];
+    if (b && !(b instanceof Promise) && b !== "fail") {
+      const n = ctx.createBufferSource(), g = ctx.createGain();
+      n.buffer = b; g.gain.value = vol; n.connect(g); g.connect(sfxG); n.start(ctx.currentTime + 0.005);
+      return;
+    }
     const t = ctx.currentTime + 0.01, o = sfxG;
+    if (name === "select") name = "sparkle";
+    if (name === "back") name = "tap";
     switch (name) {
       case "tap": tone(o, 880, t, 0.07, 0.12, "sine", 1250); break;
       case "pop": tone(o, 320, t, 0.14, 0.3, "sine", 760); break;
@@ -261,7 +336,7 @@ export function sfx(name: Sfx) {
 }
 
 /** 테스트·디버그용 상태 */
-export const soundState = () => ({ unlocked, want, playing, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
+export const soundState = () => ({ unlocked, want, playing, file: srcName, loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
 
 /** 악기 소리 흉내(듣고 고르기 문제용) */
 export type Inst = "piano" | "drum" | "xylo" | "triangle" | "tambourine" | "trumpet";
