@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { ARM_AT, glassesImg, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
+import { WEAR_ASP, ARM_AT, glassesImg, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -229,11 +229,27 @@ function sparkle(x: number, y: number, r: number, col = "#fff", op = 0.95) {
   return `<path d="M${x} ${y - r}Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y}Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r}Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y}Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z" fill="${col}" fill-opacity="${op}"/>`;
 }
 
+/** 🎩 41단계: 모자 그림 자리 [아래 y, 너비, 세로 비율(1 = 그림 그대로)] — 머리 쪽 좌표(머리 꼭대기 ≈ 17, 이마 ≈ 31).
+ *  [4] 이 있으면 그림 위에서부터 그 비율까지만 보여요(졸업 모자 술이 얼굴을 가리지 않게) */
+const HAT_FIT: Record<string, [number, number, number, number?]> = {
+  cap: [34, 56, 0.62], tophat: [31, 50, 0.9], strawhat: [33, 78, 0.9], gradcap: [46.2, 60, 1, 0.74], beanie: [35, 54, 0.72],
+  bunnyband: [33, 62, 0.6], catband: [34, 58, 0.85], dinohat: [35, 64, 0.75], fire: [35, 62, 0.65], helmet: [84, 80, 1],
+  santa: [34, 62, 0.7], deerband: [33, 66, 0.72], party: [21, 34, 0.95],
+};
+/** 모자 꼭대기가 캐릭터 그림 위로 얼마나 나가나요(화면 좌표, 머리는 46 기준 1.07배) → 그만큼 위를 넓혀 잘리지 않게 */
+function hatRoom(ht?: string) {
+  const f = ht && HAT_FIT[ht], id = ht && hatWear(ht);
+  if (!f || !id) return 0;
+  const top = f[0] - (f[1] / (WEAR_ASP[id] || 1)) * f[2];
+  return Math.max(0, Math.ceil(-(46 + (top - 46) * 1.07) + 1.5));
+}
+
 /** 캐릭터 SVG */
 export function av(c: Look, o: AvOpt = {}): string {
   const u = "a" + ++UID;
   const hc = c.hc, sk = c.sk;
-  const V = (o.vb || "0 0 100 120").split(" ").map(Number);
+  const room = o.vb ? 0 : hatRoom(c.ht);
+  const V = (o.vb || `0 ${-room} 100 ${120 + room}`).split(" ").map(Number);
   const size = o.size || 120;
   const wh = o.fill ? 'width="100%" height="100%"' : `width="${size}" height="${Math.round((size * V[3]) / V[2])}"`;
   const pressed = !!c.ht && PRESS.has(c.ht);
@@ -388,9 +404,9 @@ export function av(c: Look, o: AvOpt = {}): string {
   const head = `<circle cx="26.5" cy="47" r="4.2" fill="${sk}" ${OL}/><circle cx="73.5" cy="47" r="4.2" fill="${sk}" ${OL}/>${faceShape(c.fs, `fill="${sk}" ${OL}`)}${faceShape(c.fs, `fill="url(#${u}f)"`)}`;
   // 40단계: 정면 착용 그림이 있으면 그것으로(가운데 x, 아래 y, 너비) — 머리 그룹 안이라 머리 크기를 따라가요
   // [아래 y, 너비, 높이 비율(1=그림 그대로, 작을수록 납작)]
-  const HAT_FIT: Record<string, [number, number, number]> = { cap: [34, 56, .62], tophat: [28, 54, .8], strawhat: [31, 76, .85], gradcap: [27, 60, .75], beanie: [34, 56, .62], bunnyband: [28, 38, .8], catband: [31, 58, .8], dinohat: [35, 64, .75], fire: [35, 62, .65], helmet: [84, 80, 1], santa: [34, 62, .7], deerband: [27, 56, .8], party: [17, 26, 1] };
   const hw = c.ht ? hatWear(c.ht) : "", hf = HAT_FIT[c.ht || ""];
-  const hat = hw && hf ? wearImg(hw, 50, hf[0], hf[1], "", hf[2]) : c.ht ? hatSvg(c.ht, u) : "";
+  const hatClip = hw && hf && hf[3] ? (() => { const h = (hf[1] / (WEAR_ASP[hw] || 1)) * hf[2], y0 = hf[0] - h; return `<clipPath id="${u}hc"><rect x="0" y="${(y0 - 1).toFixed(2)}" width="100" height="${(h * hf[3] + 1).toFixed(2)}"/></clipPath>`; })() : "";
+  const hat = hw && hf ? hatClip + wearImg(hw, 50, hf[0], hf[1], hatClip ? ` clip-path="url(#${u}hc)"` : "", hf[2]) : c.ht ? hatSvg(c.ht, u) : "";
   const band = !!c.ht && BAND.has(c.ht);
   // 40단계: 핀은 상점 그림 그대로(머리 옆에 꽂아요)
   const pinU = c.pn ? pinUrl(c.pn) : "";
