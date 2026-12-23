@@ -15,7 +15,7 @@ import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED, boxOpe
 import { todayMission, REWARD_GUIDE } from "../game/missions";
 import { st, get, players, serverMode, isBaseClass, isBlueClass, LS } from "../store";
 import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treatReady } from "../game/nuri";
-import { loadCare, cleanVal, mood, wish, FOODS, PLAYS, LOVE_GOAL } from "../game/care";
+import { loadCare, mood, wish, restHours, ILL_TXT, MEAL, SNACK, LOVE_GOAL, type Ill } from "../game/care";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { isPu, shopPicUrl } from "../art/shopPics";
@@ -287,29 +287,35 @@ export function learnView() {
     </div>`;
 }
 
-/** 🥚 누리 키우기: 처음 봐도 알 수 있게 한 줄 설명 + 자라는 길 + 간식 상자 */
+/** 🥚 누리 키우기: 누리 · 자라는 막대 · 세 칸 · 밥/간식/화장실/놀이 */
 function nuriCard(p: Player) {
-  const xp = N(p.xp), sg = nuriStage(xp), nx = nuriNext(xp), S = NURI_STEPS[sg], got = treatsGot(p), rd = treatReady(p);
+  const nu = N(p.nu), sg = nuriStage(nu), nx = nuriNext(nu), S = NURI_STEPS[sg], got = treatsGot(p), rd = treatReady(p);
   const pct = nx ? Math.round((nx[0] / nx[1]) * 100) : 100;
-  const cs = loadCare(p.id), md = mood(cs);
-  const poos = Array.from({ length: cs.poo }, (_, i) => `<button class="npoo p${i}" data-act="careClean" aria-label="똥 치우기">💩</button>`).join("");
+  const egg = sg <= 1, cs = loadCare(p.id), md = mood(cs), pt = N(p.pt), rh = restHours(cs);
   const treats = nx ? NURI_TREATS.map((t, i) => `<button class="ntreat ${i < got ? "got" : i === rd ? "ready" : ""}" style="left:${t.at * 100}%" data-act="nuriTreat" data-arg="${i}" aria-label="간식 상자: ${t.name}"><span>${i < got ? "✅" : i === rd ? "🎁" : "📦"}</span></button>`).join("") : "";
-  const egg = sg <= 1, pt = N(p.pt);
-  const bar = (ic: string, nm: string, v: number, k: string) => `<div class="cm ${k} ${v < 30 ? "low" : ""}" aria-label="${nm} ${v}"><span>${ic}</span><b><i style="width:${v}%"></i></b></div>`;
-  const btn = (act: string, k: string, ic: string, nm: string, price: number) =>
-    `<button class="cbtn ${pt < price ? "poor" : ""}" data-act="${act}" data-arg="${k}" aria-label="${nm} ${price}포인트" title="${nm}"><span>${ic}</span><em>${price}P</em></button>`;
-  // 34단계: 작고 단순하게(누리 · 자라는 막대 · 세 칸 · 돌보기 버튼 한 줄)
-  return `<div class="card nuricard mini">
+  const bar = (ic: string, nm: string, v: number, k: string) => `<div class="cm ${k} ${v < 30 ? "low" : ""}" aria-label="${nm} ${Math.round(v)}"><span>${ic}</span><b><i style="width:${Math.round(v)}%"></i></b></div>`;
+  const btn = (act: string, ic: string, nm: string, price: number, call: boolean) =>
+    `<button class="cbtn ${pt < price ? "poor" : ""} ${call ? "call" : ""}" data-act="${act}" aria-label="${nm}${price ? ` ${price}포인트` : ""}"><span>${ic}</span><small>${nm}</small>${price ? `<em>${price}P</em>` : ""}</button>`;
+  const num = cs.ill ? "🤒 아파요" : rh ? `😴 ${rh}시간 쉬어요` : nx ? `🍚 ${nx[0]}/${nx[1]}` : "👑 다 자랐어요";
+  return `<div class="card nuricard mini ${md}">
     <div class="nrow">
-      <div class="nav"><button class="nuric" data-act="nuriTalk" aria-label="누리와 이야기하기 (${wish(cs, egg)})"><span class="nuriav s${sg}">${nuriArt(sg, 56, md)}</span></button>${poos}</div>
+      <div class="nav"><button class="nuric" data-act="nuriTalk" aria-label="누리와 이야기하기 (${wish(cs, egg)})"><span class="nuriav s${sg}">${nuriArt(sg, 56, md)}</span></button>${cs.poo && !egg ? `<button class="npoo p0" data-act="careToilet" aria-label="실수했어요. 화장실 데려가기">💩</button>` : ""}</div>
       <div class="ngrow">
-        <div class="ntop"><b>${egg ? "🥚" : "🐲"} ${S.name}</b><small class="nnum">${nx ? `⭐ ${nx[0]}/${nx[1]}` : "👑 다 자랐어요"} · <span class="clove" aria-label="사랑 하트">❤️ ${cs.love}/${LOVE_GOAL}</span></small></div>
-        <span class="nbar2"><i style="width:${pct}%"></i>${treats}</span>
-        <div class="cms">${bar(egg ? "🌡️" : "🍚", egg ? "따뜻함" : "배부름", cs.f, "f")}${bar("🛁", "깨끗함", cleanVal(cs), "c")}${bar("🎈", "신나요", cs.j, "j")}</div>
+        <div class="ntop"><b>${egg ? "🥚" : "🐲"} ${S.name}</b><small class="nnum">${num} · <span class="clove" aria-label="사랑 하트">❤️ ${cs.love}/${LOVE_GOAL}</span></small></div>
+        <span class="nbar2 ${rh || cs.ill ? "stop" : ""}"><i style="width:${pct}%"></i>${treats}</span>
+        <div class="cms">${bar("🍚", "배부름", cs.f, "f")}${bar("🚽", "화장실", cs.c, "c")}${bar("⚽", "신나요", cs.j, "j")}</div>
       </div>
     </div>
-    <div class="cbtns">${FOODS.map((f) => btn("careFeed", f.k, egg ? f.egg : f.icon, egg ? f.eggName : f.name, f.price)).join("")}${PLAYS.map((g) => btn("carePlay", g.k, egg ? g.egg : g.icon, egg ? g.eggName : g.name, g.price)).join("")}</div>
+    ${cs.ill ? `<button class="pri wide cshot" data-act="careIll">💉 주사 맞으러 가요</button>`
+      : `<div class="cbtns">${btn("careMeal", "🍚", "밥", MEAL.price, cs.f < 30)}${btn("careSnack", "🍪", "간식", SNACK.price, false)}${btn("careToilet", "🚽", "화장실", 0, !egg && (cs.poo > 0 || cs.c < 30))}${btn("carePlay", "⚽", "놀이", 0, cs.j < 30)}</div>`}
   </div>`;
+}
+/** 🤒 아플 때 → 💉 주사 → 😴 쉬기 */
+export function illModal(stage: number, ill: Ill, shotDone: boolean): string {
+  const [why, tip] = ill ? ILL_TXT[ill] : ["", ""];
+  return shotDone
+    ? `<div class="mbox illbox"><h2>💉 따끔! 잘 참았어요</h2><div class="growart">${nuriArt(stage, 150, "rest")}</div><p class="lead">푹 쉬면 다 나아요</p><p>쉬는 동안은 자라지 않아요</p><button class="pri big wide" data-act="illX">잘 자, 누리야!</button></div>`
+    : `<div class="mbox illbox"><h2>🤒 누리가 아파요</h2><div class="growart shaky">${nuriArt(stage, 150, "sick")}</div><p class="lead">${why}</p><p class="illtip">💡 ${tip}</p><button class="pri big wide" data-act="careShot">💉 주사 맞기</button></div>`;
 }
 export const STORY_N = 24;
 /** 🐦 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 더해요) */
@@ -873,8 +879,8 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <li>📝 <b>선생님 미션</b>: 🔊 캐릭터를 누르면 미션을 읽어 줘요. 성공하면 🎟️ · 💡 · 꾸미기 선물.</li>
       <li>🛍️ <b>꾸미기</b>: 아이템을 누르면 먼저 입어 볼 수 있어요. 🔒는 지도의 해당 지역을 통과하면 열려요. 세트를 모두 입으면 특별한 힘이 켜져요.</li>
       <li>📒 <b>스티커북</b>: 일반(동물·간식…) · 🍀특별 20% · 💎희귀 9% · 🔮레어 4% · 👑전설 1%. 처음엔 자주 나오고, 모을수록 드물어져요(하루 3개 → 2개 → 1개). 놀이 완성·오늘의 목표·깜짝 상자·출석 4번째 사탕에서 운이 좋으면 받고, 레벨 습득·도전 보스·출석 7개 완성은 꼭 받아요. 한 묶음을 다 모으면 꾸미기 선물 + ⚡.</li>
-      <li>🥚 <b>누리 키우기</b>: 문제를 맞혀 ⭐ 경험치가 쌓이면 누리가 알 → 아기 → 왕 누리로 자라요. 다음 단계까지 25·50·75%에 간식 상자(💡·🎟️·💰), 자랄 때마다 🎟️ + 포인트 선물.</li>
-      <li>🍚 <b>누리 돌보기</b>: 💰 포인트로 밥(🍎10 · 🍙20 · 🍰40P)과 ⚽ 공놀이(15P)를 해 줘요. 밥을 먹으면 3분 뒤 💩 똥을 싸요(눌러서 치우기, 공짜). 배부름·깨끗함·신나요는 하루쯤 지나면 줄어들지만, 오래 안 와도 아프거나 사라지지 않아요. 돌볼 때마다 ❤️, 10개 모으면 🎟️(하루 하트 12개까지). 알일 때는 햇볕·담요·모닥불·노래로 돌봐요.</li>
+      <li>🥚 <b>누리 키우기</b>: 누리는 <b>밥과 간식을 먹은 횟수</b>만큼 알 → 아기 → 왕 누리로 자라요(하루 5~7번쯤 먹으면 왕까지 한 달쯤). 문제를 풀어 모은 💰 포인트로 밥을 사요. 다음 단계까지 25·50·75%에 간식 상자(💡·🎟️·💰), 자랄 때마다 🎟️ + 포인트 선물이 있어요.</li>
+      <li>🍚 <b>누리 돌보기</b>: 밥 20P · 간식 10P · 화장실과 놀이는 공짜예요. 네 시간쯤 지나면 배고파해요. <b>간식을 하루 4개</b> 먹거나 · <b>화장실에 안 가고 5번</b> 먹거나 · <b>놀지 않고 7번</b> 먹으면 🤒 병이 나요(바로 앞에서 미리 알려 줘요). 💉 주사를 맞고 12시간 쉬는 동안은 자라지 않아요. 며칠 안 왔다고 아프지는 않아요. 하트 ❤️ 10개마다 🎟️.</li>
       <li>👫 <b>친구</b>: 순위 없이 함께하는 친구들과 꾸민 모습을 구경해요. 과목별 우수상은 그대로예요.</li>
     </ul>
     <button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button></div>`;
@@ -943,12 +949,12 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "28";
+export const NEWS_VER = "29";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
-    ["🥚", "<b>누리 키우기</b>: 문제를 맞히면 누리가 자라요. 가는 길에 <b>🎁 간식 상자</b>!"],
-    ["🍚", "<b>누리 돌보기</b>: 포인트로 밥 주고, 💩 치우고, 같이 놀아요!"],
+    ["🥚", "<b>누리 키우기</b>: 이제 <b>밥과 간식</b>을 먹으면 자라요. 가는 길에 <b>🎁 간식 상자</b>!"],
+    ["🍚", "<b>누리 돌보기</b>: 밥 · 간식 · 🚽 화장실 · ⚽ 놀이! 안 돌보면 🤒 아파서 💉 주사를 맞아요"],
     ["🌈", "스티커에 <b>특별·희귀·레어·전설</b> 등급이 생겼어요. 반짝반짝, 잘 안 나와요!"],
     ["👫", "<b>친구</b> 탭에서 함께하는 친구들이 <b>어떻게 꾸몄는지</b> 구경해요"],
     ["🎤", "<b>영어 말하기</b> 문제가 많아졌어요 · 그린 그림을 누르면 <b>크게 🔍</b>"]

@@ -31,12 +31,12 @@ describe("22단계", () => {
     expect(levelOf([1, 6, "000100"]).lv).toBe("weak");
     expect(levelOf([7, 10, "1101101011"]).lv).toBe("grow");
   });
-  it("누리: 경험치에 따라 단계가 오르고 다음 단계까지 남은 양을 알려요", () => {
+  it("누리: 먹은 횟수에 따라 단계가 오르고 다음 단계까지 남은 양을 알려요", () => {
     expect(nuriStage(0)).toBe(0);
-    expect(nuriStage(150)).toBe(1);
-    expect(nuriStage(700)).toBe(2);
+    expect(nuriStage(4)).toBe(1);
+    expect(nuriStage(20)).toBe(2);
     expect(nuriStage(99999)).toBe(NURI_STEPS.length - 1);
-    expect(nuriNext(100)).toEqual([100, 150]);
+    expect(nuriNext(3)).toEqual([3, 4]);
     expect(nuriNext(99999)).toBeNull();
     expect(NURI_TREATS.map((g) => g.at)).toEqual([...NURI_TREATS.map((g) => g.at)].sort((a, b) => a - b));
     expect(growGift(2)).toEqual({ tk: 1, pt: 100 });

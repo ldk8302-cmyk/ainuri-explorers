@@ -2,6 +2,7 @@ import { API_URL, REFRESH_MS } from "./config";
 import { st, get, saveLocal, LS } from "./store";
 import { normalize, progress, type Player } from "./game/player";
 import { N } from "./core/util";
+import { encNu, decNu } from "./game/grow";
 import { mergeSteps, setSteps, steps } from "./game/map";
 
 export type LoadResult = "ok" | "badcode" | "neterr" | "off";
@@ -72,6 +73,7 @@ export async function loadAll(): Promise<LoadResult> {
       }
       // 지도 진행은 줄어들지 않게: 지역마다 더 많이 간 쪽(예전 Apps Script는 지역별 진행 rg 를 저장하지 않아요)
       if (mine && N(mine.rz) === N(d.rz)) {
+        d.nu = decNu(list[id]?.eq?.nu) === null ? N(mine.nu) : Math.max(N(mine.nu), d.nu); // 누리도 작아지지 않게
         const srv = list[id]?.rg;
         // 서버에 rg 가 없으면 서버 pg 로 어림한 진행이라, 이 기기 기록이 더 많으면 이 기기 것을 그대로 써요
         if ((typeof srv !== "string" || !/^[0-4]+$/.test(srv)) && N(mine.pg) >= N(d.pg)) setSteps(d, steps(mine));
@@ -158,7 +160,7 @@ export async function saveMe(id = st.me) {
   if (!API_URL || !st.code) return;
   st.lastSave = Date.now();
   try {
-    await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ c: st.code, id, d: p }) });
+    await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ c: st.code, id, d: { ...p, eq: { ...p.eq, nu: encNu(p.nu) } } }) });
     st.net = "";
   } catch {
     st.net = "점수 저장이 잠깐 안 됐어요. 인터넷을 확인해 주세요.";

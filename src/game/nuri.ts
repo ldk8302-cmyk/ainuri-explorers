@@ -1,34 +1,36 @@
 /**
- * 🥚 키우는 탐험 친구 "누리": 경험치(xp)가 쌓이면 알 → 아기 → 꼬마 → 어른 → 왕 누리로 자라요
+ * 🥚 키우는 탐험 친구 "누리": 밥과 간식을 먹은 만큼(nu) 알 → 아기 → 꼬마 → 어른 → 왕 누리로 자라요
  * 🎁 간식 상자: 다음 단계까지 가는 길에 상자 3개(이 기기에서 연 상자를 기억해요) · 자랄 때마다 선물
- * 서버 기록(xp·wx)만 쓰니까 Apps Script를 바꾸지 않아도 돼요
  */
 import { LS } from "../store";
 import { N } from "../core/util";
+import type { Mood } from "./care";
 import type { Player } from "./player";
+import { GROW_AT, stageAt } from "./grow";
 import { PAINTED_NURI } from "../art/painted-list";
 const NU = new Set(PAINTED_NURI);
 
 export const NURI_STEPS = [
-  { xp: 0, name: "신비한 알", say: "톡톡… 알 속에서 누가 기다리고 있어요. 문제를 풀면 알이 따뜻해져요!" },
-  { xp: 150, name: "금이 간 알", say: "알에 금이 갔어요! 조금만 더 공부하면 나올 것 같아요!" },
-  { xp: 600, name: "아기 누리", say: "안녕! 나는 누리야. 같이 탐험하자!" },
-  { xp: 2000, name: "꼬마 누리", say: "날개가 생겼어! 이제 조금 날 수 있어!" },
-  { xp: 5000, name: "어른 누리", say: "훨훨! 하늘 높이 날 수 있어! 고마워!" },
-  { xp: 10000, name: "왕 누리", say: "반짝반짝 왕관! 우리는 최고의 탐험대야! 👑" }
+  { name: "신비한 알", say: "톡톡… 알 속에서 누가 기다리고 있어요. 밥을 주면 알이 자라요!" },
+  { name: "금이 간 알", say: "알에 금이 갔어요! 조금만 더 먹으면 나올 것 같아요!" },
+  { name: "아기 누리", say: "안녕! 나는 누리야. 같이 탐험하자!" },
+  { name: "꼬마 누리", say: "날개가 생겼어! 이제 조금 날 수 있어!" },
+  { name: "어른 누리", say: "훨훨! 하늘 높이 날 수 있어! 고마워!" },
+  { name: "왕 누리", say: "반짝반짝 왕관! 우리는 최고의 탐험대야! 👑" }
 ];
-export function nuriStage(xp: number) { let s = 0; NURI_STEPS.forEach((x, i) => { if (xp >= x.xp) s = i; }); return s; }
+/** nu = 밥·간식을 먹은 횟수(src/game/grow.ts) */
+export const nuriStage = stageAt;
 /** 다음 단계까지 [지금 진행, 필요한 양] (마지막이면 null) */
-export function nuriNext(xp: number): [number, number] | null {
-  const s = nuriStage(xp);
+export function nuriNext(nu: number): [number, number] | null {
+  const s = nuriStage(nu);
   if (s >= NURI_STEPS.length - 1) return null;
-  return [xp - NURI_STEPS[s].xp, NURI_STEPS[s + 1].xp - NURI_STEPS[s].xp];
+  return [nu - GROW_AT[s], GROW_AT[s + 1] - GROW_AT[s]];
 }
 /** 처음 본 단계를 기억해 둬요(축하 창을 못 띄우는 때에도) */
-export function nuriBase(p: Player) { const k = "kk-nr-" + p.id; if (LS.get(k) === null) LS.set(k, String(nuriStage(N(p.xp)))); }
+export function nuriBase(p: Player) { const k = "kk-nr-" + p.id; if (LS.get(k) === null) LS.set(k, String(nuriStage(N(p.nu)))); }
 /** 자란 것을 처음 봤을 때만 축하해요(이 기기에서 본 단계) */
 export function nuriGrew(p: Player): number | null {
-  const k = "kk-nr-" + p.id, now = nuriStage(N(p.xp)), seen = LS.get(k);
+  const k = "kk-nr-" + p.id, now = nuriStage(N(p.nu)), seen = LS.get(k);
   if (seen === null) { LS.set(k, String(now)); return null; } // 처음엔 조용히 기억만
   if (now > Number(seen)) { LS.set(k, String(now)); return now; }
   return null;
@@ -36,11 +38,13 @@ export function nuriGrew(p: Player): number | null {
 
 const INK = "#3d3355";
 /** 누리 그림(단계별) */
-/** mood: 돌보기 기분(happy 활짝 · sad 시무룩) */
-export function nuriArt(stage: number, size = 90, mood: "happy" | "ok" | "sad" = "ok") {
+/** mood: 돌보기 기분(happy 활짝 · sad 시무룩 · sick 아픔 · rest 주사 맞고 쉬는 중) */
+export function nuriArt(stage: number, size = 90, mood: Mood = "ok"): string {
   // 38단계: 그린 그림(알 2장 + 아기·꼬마·어른·왕 누리 × 보통·활짝·시무룩)이 있으면 그것을 써요
   const nk = stage <= 1 ? `nu-${stage}` : `nu-${stage}-${mood}`;
   if (NU.has(nk)) return `<img class="nuri pic" src="art/nuri/${nk}.webp" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+  // 아픈 그림이 아직 없으면 시무룩한 그림에 🤒 · 🩹 을 붙여요
+  if (mood === "sick" || mood === "rest") return stage <= 1 ? nuriArt(stage, size) : `<span class="nsick">${nuriArt(stage, size, "sad")}<em style="font-size:${Math.round(size * 0.34)}px">${mood === "sick" ? "🤒" : "🩹"}</em></span>`;
   const st = `stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
   const egg = (crack: boolean) => `<ellipse cx="50" cy="92" rx="26" ry="5" fill="#000" opacity=".1"/>
     <path d="M50 18C30 18 22 48 22 62c0 17 13 28 28 28s28-11 28-28C78 48 70 18 50 18Z" fill="#fff6e0" ${st}/>
@@ -70,7 +74,7 @@ export function nuriArt(stage: number, size = 90, mood: "happy" | "ok" | "sad" =
   </svg>`;
 }
 
-// ── 🎁 누리 간식 상자: 누리가 다음 단계로 자라는 길(경험치 막대)에 상자 3개 ──
+// ── 🎁 누리 간식 상자: 누리가 다음 단계로 자라는 길(먹은 횟수 막대)에 상자 3개 ──
 // (28단계: 📅 이번 주 상자를 없애고 누리 키우기 하나로 합쳤어요. 처음 단계는 짧아서 자주, 뒤로 갈수록 천천히 열려요)
 export const NURI_TREATS = [
   { at: 0.25, icon: "💡", name: "힌트 1개" },
@@ -83,19 +87,19 @@ const ntKey = (id: string) => "kk-nt-" + id;
 /** 지금 단계에서 연 간식 상자 수 */
 export function treatsGot(p: Player): number {
   const [s, n] = (LS.get(ntKey(p.id)) || "").split("|");
-  return Number(s) === nuriStage(N(p.xp)) && s !== undefined && s !== "" ? Math.max(0, Math.min(NURI_TREATS.length, Number(n) || 0)) : 0;
+  return Number(s) === nuriStage(N(p.nu)) && s !== undefined && s !== "" ? Math.max(0, Math.min(NURI_TREATS.length, Number(n) || 0)) : 0;
 }
 /** 열 수 있는 다음 간식 상자(없으면 -1) */
 export function treatReady(p: Player): number {
-  const nx = nuriNext(N(p.xp)), c = treatsGot(p);
+  const nx = nuriNext(N(p.nu)), c = treatsGot(p);
   if (!nx || c >= NURI_TREATS.length) return -1;
   return nx[0] >= NURI_TREATS[c].at * nx[1] ? c : -1;
 }
-export function markTreat(p: Player, n: number) { LS.set(ntKey(p.id), `${nuriStage(N(p.xp))}|${n}`); }
+export function markTreat(p: Player, n: number) { LS.set(ntKey(p.id), `${nuriStage(N(p.nu))}|${n}`); }
 
 // ── 🏝️ 섬 이야기 컷: 그 섬의 지역을 처음 누를 때 한 번 ──
 export const CH_STORY: { art: string; lines: string[] }[] = [
-  { art: "garden", lines: ["아이누리 탐험대 출발!", "새싹 섬에는 알록달록 마을과 숲, 동물 농장이 있어요.", "문제를 풀 때마다 누리 알이 따뜻해진대요. 함께 가 볼까요?"] },
+  { art: "garden", lines: ["아이누리 탐험대 출발!", "새싹 섬에는 알록달록 마을과 숲, 동물 농장이 있어요.", "누리 알에게 밥을 주면 쑥쑥 자란대요. 함께 가 볼까요?"] },
   { art: "sea", lines: ["배를 타고 모험 섬에 도착했어요!", "바다와 하늘, 숲 깊은 곳에 신기한 친구들이 숨어 있어요.", "용감한 탐험대라면 무엇이든 찾을 수 있어요!"] },
   { art: "space", lines: ["지혜 섬은 반짝이는 보석처럼 빛나요.", "별과 우주, 생각하는 문제가 기다리고 있어요.", "천천히 생각하면 꼭 풀 수 있어요. 힘내요!"] },
   { art: "town", lines: ["딩동댕! 학교 섬에 온 걸 환영해요.", "이제 형님·언니처럼 조금 더 어려운 문제를 풀어요.", "틀려도 괜찮아요. 다시 하면 쑥쑥 자라요!"] },

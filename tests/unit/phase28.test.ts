@@ -71,11 +71,11 @@ describe("28단계 스티커 등급 · 희소성", () => {
 describe("28단계 누리 키우기 간식 상자", () => {
   test("다음 단계까지 25% · 50% · 75%에 간식 상자가 열려요(자라면 다시)", () => {
     const p = blank("nt1");
-    p.xp = 600 + 100; expect(treatReady(p)).toBe(-1);
-    p.xp = 600 + 400; expect(treatReady(p)).toBe(0);
+    p.nu = 12 + 2; expect(treatReady(p)).toBe(-1);
+    p.nu = 12 + 7; expect(treatReady(p)).toBe(0);
     markTreat(p, 1); expect(treatsGot(p)).toBe(1); expect(treatReady(p)).toBe(-1);
-    p.xp = 600 + 1100; expect(treatReady(p)).toBe(1);
-    p.xp = 2000 + 10; expect(treatsGot(p)).toBe(0); // 새 단계: 다시 처음부터
+    p.nu = 12 + 14; expect(treatReady(p)).toBe(1);
+    p.nu = 40 + 1; expect(treatsGot(p)).toBe(0); // 새 단계: 다시 처음부터
     expect(NURI_TREATS.length).toBe(3); expect(growGift(3).pt).toBe(150);
   });
 });

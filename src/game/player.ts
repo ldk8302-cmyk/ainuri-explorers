@@ -3,6 +3,7 @@ import { applyItem, BASE, equip, IT, PAL, type Look } from "../data/items";
 import { SEEN_LIMIT } from "../config";
 import { STK_IDS } from "../data/stickers";
 import { MAP_TOTAL } from "../data/regions";
+import { decNu, fromXp } from "./grow";
 import { encode, fillTo, steps, total } from "./map";
 
 export interface Player {
@@ -29,6 +30,7 @@ export interface Player {
   ac: number;   // 출석 도장 찍은 날 수(도장판 칸)
   gs: number;   // 받은 선생님 선물 번호(이 번호까지 받았어요)
   rg: string;   // 지역별 통과 단계 수(지역마다 0~4 숫자 한 글자). pg 는 이 합이에요
+  nu: number;   // 누리가 밥·간식을 먹은 횟수(누리는 이만큼 자라요)
   lq: string;   // 과학·예체능·코딩 1~5단계: [과학·예체능·코딩 고른 단계 3칸] + 단계별 기록 15칸
   lp: string;   // 과목별 연습 1~5단계: [영어 고른 단계] + 한글·수학·영어 단계별 기록 15칸(0 아직 · 1 연습 중 · 2 습득 · 3 만점)
 }
@@ -41,7 +43,7 @@ export const LQ_RE = /^[1-5]{3}[0-3]{15}$/;
 export const blank = (id = ""): Player => ({
   id, n: "", g: "m", xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
   q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, ocol: "", seen: [],
-  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0", lp: LP0, lq: LQ0
+  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0", lp: LP0, lq: LQ0, nu: 0
 });
 
 /** 진행 비교: 끝낸 단계 → 경험치 순서(초기화한 기록이 더 새것이면 그쪽이 이겨요) */
@@ -58,6 +60,8 @@ export function normalize(id: string, raw: any): Player {
   p.n = cleanName(r.n);
   p.g = r.g === "f" ? "f" : "m";
   for (const k of ["xp", "pt", "stars", "hc", "ht", "mc", "mt", "done", "th", "tm", "tj", "ts", "wx", "dg", "gk", "rz"] as const) p[k] = clampI(r[k], 0, 1e13);
+  // 누리: 이 기기 기록 → 서버 기록(eq.nu) → 예전 기록이면 경험치로 키운 만큼 이어서
+  p.nu = clampI(typeof r.nu === "number" ? r.nu : decNu(r.eq?.nu) ?? fromXp(p.xp), 0, 1e6);
   p.hL = clampI(r.hL || 1, 1, 5); p.mL = clampI(r.mL || 1, 1, 5);
   p.pg = clampI(r.pg, 0, MAP_TOTAL);
   // 지역별 진행(예전 기록은 pg 로 앞에서부터 채워요)

@@ -2048,9 +2048,10 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .nuricard.mini .cm span { font-size: 14px; }
 .nuricard.mini .cm b { height: 8px; }
 .nuricard.mini .cbtns { margin-top: 8px; gap: 6px; }
-.nuricard.mini .cbtn { min-height: 44px; flex-direction: row; gap: 4px; border-radius: 12px; padding: 2px 4px; }
-.nuricard.mini .cbtn span { font-size: 20px; }
-.nuricard.mini .cbtn em { font-size: 12px; }
+.nuricard.mini .cbtn { position: relative; min-height: 62px; border-radius: 14px; padding: 4px 2px; }
+.nuricard.mini .cbtn span { font-size: 26px; }
+.nuricard.mini .cbtn small { font-size: 14px; }
+.nuricard.mini .cbtn em { position: absolute; top: 3px; right: 6px; font-size: 11px; }
 .nuricard.mini .npoo { width: 28px; height: 28px; font-size: 16px; line-height: 28px; }
 .nuricard.mini .npoo.p0 { right: -14px; } .nuricard.mini .npoo.p1 { left: -12px; } .nuricard.mini .npoo.p2 { right: -14px; bottom: 24px; }
 .nuricard.mini .cfly { font-size: 22px; }
@@ -2207,3 +2208,20 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .srlock { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 24px; opacity: .55; }
 .srbox .shead h2 { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 21px; word-break: keep-all; }
 .srfirst.ghost { border-radius: 16px; background: #f3eefe; color: #6a4fc2; text-decoration: none; }
+
+/* 4-60: 누리 병 · 주사 · 부르는 버튼 */
+.nsick { position: relative; display: inline-block; line-height: 0; }
+.nsick em { position: absolute; right: -4%; top: -4%; font-style: normal; line-height: 1; }
+.cbtn.call { background: linear-gradient(180deg, #fff6d6, #ffe08a); box-shadow: 0 3px 0 #e7c76a; }
+.cbtn.call span { animation: callb 1.2s ease-in-out infinite; }
+@keyframes callb { 50% { transform: translateY(-3px); } }
+.nuricard.sick .nuric { background: linear-gradient(180deg, #fff0f0, #ffd4d4); box-shadow: 0 3px 0 #eab0b0; }
+.nuricard.rest .nuric { background: linear-gradient(180deg, #f0f1ff, #d9ddff); box-shadow: 0 3px 0 #b8bee8; }
+.nbar2.stop > i { background: #c3c7d6; }
+.cshot { margin-top: 10px; }
+.illbox { text-align: center; }
+.mbox.illbox h2 { display: block; text-align: center; }
+.illbox .illtip { font-weight: 800; background: #fff6d6; border-radius: 14px; padding: 10px; word-break: keep-all; }
+.illbox .lead { word-break: keep-all; }
+.growart.shaky { animation: shake 0.5s ease 2; }
+@media (prefers-reduced-motion: reduce) { .cbtn.call span, .growart.shaky { animation: none; } }

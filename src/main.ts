@@ -24,9 +24,9 @@ import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, reapplyStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
+import { teaAv, stageHtml, TEA_LOOK, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
-import { loadCare, saveCare, feed as careFeed, play as carePlay, clean as careClean, tickle, wish, FOODS, PLAYS } from "./game/care";
+import { loadCare, saveCare, eat, play as carePlay, toilet, shot, tickle, wish, needs, mood, restHours, ILL_TXT, MEAL, SNACK, type CareResult } from "./game/care";
 import { isOp, OP_ID, opPlayer, opWipe } from "./game/op";
 import { NURI_STEPS, nuriNext, nuriStage, nuriGrew, nuriBase, nuriArt, NURI_TREATS, treatReady, treatsGot, markTreat, growGift, CH_STORY, chSeen, markCh } from "./game/nuri";
 import { confetti as confettiHtml } from "./ui/fx";
@@ -418,7 +418,7 @@ function showChStory(ch: number, then: () => void) {
     const m = document.createElement("div");
     m.id = "csm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "섬 이야기");
     m.innerHTML = emojify(`<div class="mbox csbox"><h2>${CHAPTERS[ch].icon} ${CHAPTERS[ch].name} 이야기</h2>
-      <div class="csart">${bookArt(S.art, 300, "book big")}<span class="csnuri">${nuriArt(nuriStage(N(get(st.me!).xp)), 70)}</span></div>
+      <div class="csart">${bookArt(S.art, 300, "book big")}<span class="csnuri">${nuriArt(nuriStage(N(get(st.me!).nu)), 70)}</span></div>
       <div class="cslines">${S.lines.map((l, i) => `<p style="animation-delay:${i * 0.9}s">${l}</p>`).join("")}</div>
       <button class="pri big wide" data-act="csGo">🧭 탐험 시작!</button></div>`);
     document.body.appendChild(m);
@@ -905,25 +905,25 @@ const ACT: Record<string, (arg: string) => void> = {
   },
   nuriTalk: () => {
     if (!st.me) return;
-    const p = get(st.me), xp = N(p.xp), sg = nuriStage(xp), S = NURI_STEPS[sg], nx = nuriNext(xp);
+    const p = get(st.me), nu = N(p.nu), sg = nuriStage(nu), S = NURI_STEPS[sg], nx = nuriNext(nu);
     const lines = sg <= 1
-      ? [S.say, "톡톡! 따뜻해요. 문제를 풀면 알이 더 따뜻해져요!", "알이 살짝 흔들렸어요! 누가 나올까요?"]
-      : [S.say, "간지러워! 히히 😆", "오늘도 같이 공부하자!", "문제를 맞히면 나도 쑥쑥 자라!", "우리 탐험 지도로 출발할까? 🚀"];
-    if (nx) lines.push(`⭐ 경험치를 ${nx[1] - nx[0]} 더 모으면 ${NURI_STEPS[sg + 1].name}가 돼요!`);
+      ? [S.say, "톡톡! 따뜻해요. 밥을 주면 알이 자라요!", "알이 살짝 흔들렸어요! 누가 나올까요?"]
+      : [S.say, "간지러워! 히히 😆", "오늘도 같이 공부하자!", "밥을 잘 먹으면 나는 쑥쑥 자라!", "우리 탐험 지도로 출발할까? 🚀"];
+    if (nx) lines.push(`🍚 밥이나 간식을 ${nx[1] - nx[0]}번 더 먹으면 ${NURI_STEPS[sg + 1].name}가 돼요!`);
     const cs = loadCare(p.id); tickle(cs); saveCare(p.id, cs);
     // 돌보기가 필요하면 그것부터 말해요(배고파·똥·심심해)
-    const need = cs.poo > 0 || cs.f < 30 || cs.j < 30;
+    const need = needs(cs);
     const t = need ? wish(cs, sg <= 1) : lines[Math.floor(Math.random() * lines.length)];
     sfx("pop"); say(t); hbubble(".nuric", t); wiggle(".nuriav");
   },
   nuriTreat: (a) => {
     if (!st.me) return;
-    const p = get(st.me), k = Number(a), got = treatsGot(p), rd = treatReady(p), nx = nuriNext(N(p.xp)), g = NURI_TREATS[k];
+    const p = get(st.me), k = Number(a), got = treatsGot(p), rd = treatReady(p), nx = nuriNext(N(p.nu)), g = NURI_TREATS[k];
     if (!g || !nx) return;
     const box = `.ntreat[data-arg="${k}"]`;
     if (k !== rd) {
       const need = Math.max(0, Math.ceil(g.at * nx[1]) - nx[0]);
-      const t = k < got ? `벌써 열었어요! 안에 ${g.icon} ${g.name}가 들어 있었어요` : `간식 상자예요! ⭐ ${need}개 더 모으면 ${g.icon} ${g.name}가 나와요`;
+      const t = k < got ? `벌써 열었어요! 안에 ${g.icon} ${g.name}가 들어 있었어요` : `간식 상자예요! 🍚 ${need}번 더 먹으면 ${g.icon} ${g.name}가 나와요`;
       sfx(k < got ? "pop" : "no"); say(t); hbubble(box, t); wiggle(box, "shake");
       return;
     }
@@ -933,9 +933,18 @@ const ACT: Record<string, (arg: string) => void> = {
     const t = `냠냠! 누리가 간식 상자를 열었어요! ${g.icon} ${g.name}를 받았어요!`;
     say(t); hbubble(box, t, true); wiggle(box, "open");
   },
-  careFeed: (a) => careDo("feed", a),
-  carePlay: (a) => careDo("play", a),
-  careClean: () => careDo("clean", ""),
+  careMeal: () => careDo("meal"),
+  careSnack: () => careDo("snack"),
+  careToilet: () => careDo("toilet"),
+  carePlay: () => careDo("play"),
+  careIll: () => showIll(),
+  careShot: () => {
+    if (!st.me) return;
+    const p = get(st.me), cs = loadCare(p.id);
+    if (!shot(cs)) { document.getElementById("illm")?.remove(); return; }
+    saveCare(p.id, cs); render(); showIll(true);
+  },
+  illX: () => { document.getElementById("illm")?.remove(); },
   copyUrl: () => { const u = location.origin + location.pathname; navigator.clipboard?.writeText(u).then(() => { st.msg = "📋 주소를 복사했어요! 크롬·사파리 주소창에 붙여 넣어 주세요"; render(); }, () => { st.msg = "주소: " + u; render(); }); },
   privX: () => document.getElementById("privm")?.remove(),
   consentOk: () => { LS.set("kk-ok", "1"); document.getElementById("consm")?.remove(); },
@@ -944,49 +953,70 @@ const ACT: Record<string, (arg: string) => void> = {
   vtone: (i) => { setTone(Number(i)); LS.set("kk-vt", String(getTone())); render(); say("이 목소리로 읽어 줄게요!"); },
   vtest: () => { say("안녕! 나는 아이누리 탐험대야. 오늘도 같이 신나게 공부하자!"); setTimeout(() => say("Hello! How are you today?", "en-US"), 4200); }
 };
-/** 🍚 누리 돌보기: 밥(포인트) · 놀이(포인트) · 똥 치우기(공짜). 하트 10개마다 🎟️ */
-function careDo(kind: "feed" | "play" | "clean", k: string) {
+/** 🤒 아파요 창 · 💉 주사 맞은 뒤 창 */
+function showIll(shotDone = false) {
   if (!st.me) return;
-  const p = get(st.me), egg = nuriStage(N(p.xp)) <= 1, cs = loadCare(p.id);
-  const item = kind === "feed" ? FOODS.find((x) => x.k === k) : kind === "play" ? PLAYS.find((x) => x.k === k) : null;
-  const r = kind === "feed" ? careFeed(cs, k, N(p.pt), Date.now(), egg) : kind === "play" ? carePlay(cs, k, N(p.pt)) : careClean(cs);
-  const sel = kind === "clean" ? ".npoo" : `.cbtn[data-arg="${k}"]`;
-  const nm = item ? (egg ? item.eggName : item.name) : "";
+  const p = get(st.me), cs = loadCare(p.id);
+  document.getElementById("illm")?.remove();
+  if (!cs.ill && !shotDone) return;
+  const m = document.createElement("div");
+  m.id = "illm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", shotDone ? "주사를 맞았어요" : "누리가 아파요");
+  m.innerHTML = emojify(illModal(nuriStage(N(p.nu)), cs.ill, shotDone));
+  document.body.appendChild(m);
+  sfx(shotDone ? "coin" : "no");
+  say(shotDone ? "따끔! 잘 참았어요. 푹 쉬면 다 나아요. 쉬는 동안은 자라지 않아요." : `누리가 아파요. ${ILL_TXT[cs.ill as "snack"][0]}. ${ILL_TXT[cs.ill as "snack"][1]}`);
+}
+const pick1 = (a: string[]) => a[Math.floor(Math.random() * a.length)];
+/** 🍚 누리 돌보기: 밥 · 간식(포인트) · 화장실 · 놀이(공짜). 하트 10개마다 🎟️ */
+function careDo(kind: "meal" | "snack" | "toilet" | "play") {
+  if (!st.me) return;
+  const p = get(st.me), egg = nuriStage(N(p.nu)) <= 1, cs = loadCare(p.id), pt = N(p.pt);
+  const food = kind === "meal" || kind === "snack", price = kind === "meal" ? MEAL.price : kind === "snack" ? SNACK.price : 0;
+  const r: CareResult = food ? eat(cs, kind, pt, egg) : kind === "play" ? carePlay(cs) : toilet(cs);
+  const sel = `.cbtn[data-act="care${kind[0].toUpperCase()}${kind.slice(1)}"]`;
   if (!r.ok) {
-    const t = r.why === "money" ? `💰 포인트가 ${item!.price - N(p.pt)}P 모자라요. 문제를 풀고 모아 와요!`
-      : r.why === "full" ? (kind === "feed" ? (egg ? "알이 벌써 따뜻해요!" : "배불러! 이제 그만 먹을래 😋") : "벌써 아주 신나! 이따 또 놀자!")
-      : "깨끗해요! 치울 게 없어요 ✨";
+    if (r.why === "ill") return showIll();
+    const t = r.why === "money" ? `💰 포인트가 ${price - pt}P 모자라요. 문제를 풀고 모아 와요!`
+      : r.why === "rest" ? "약을 먹는 중이라 간식은 안 돼요. 밥은 괜찮아요!"
+      : r.why === "full" ? (kind === "play" ? "벌써 아주 신나! 이따 또 놀자!" : kind === "snack" ? "알이 간식을 다 먹었어요. 내일 또 줘요!" : egg ? "알이 배불러요! 이따 또 줘요" : "배불러! 이제 그만 먹을래 😋")
+      : egg ? "알은 화장실에 안 가요!" : "지금은 안 마려워!";
     sfx("no"); say(t); hbubble(".nuric", t); wiggle(sel, "shake");
     return;
   }
-  if (item) p.pt = N(p.pt) - item.price;
+  if (price) p.pt = pt - price;
+  p.nu = N(p.nu) + r.grow;
   for (let i = 0; i < r.gift; i++) addTicket(p);
   saveCare(p.id, cs);
-  if (item || r.gift) { p.ts = Date.now(); saveLocal(); saveMe(); }
-  const ic = item ? (egg ? item.egg : item.icon) : "🧹";
-  const t = kind === "feed" ? (egg ? `${ic} ${nm}! 알이 따끈따끈해졌어요` : `${ic} 냠냠! ${nm} 맛있다! 고마워!`)
-    : kind === "play" ? (egg ? `${ic} 랄랄라~ 알이 들썩들썩 춤을 춰요!` : `${ic} 뻥! 데굴데굴~ 공놀이 너무 재밌다!`)
-    : `🧹 쓱싹쓱싹! ${cs.poo ? `아직 💩 ${cs.poo}개 남았어요` : "깨끗해졌어요! 개운해~"}`;
-  sfx(kind === "clean" ? "pop" : "coin");
+  if (price || r.gift) { p.ts = Date.now(); saveLocal(); saveMe(); }
+  const ic = kind === "meal" ? pick1(["🍚", "🍙", "🍜", "🍛"]) : kind === "snack" ? pick1(["🍪", "🍎", "🍌", "🍰"]) : kind === "play" ? pick1(["⚽", "🎈", "🪁"]) : "🚽";
+  if (r.ill) { render(); showIll(); return; }
+  const warn = r.warn === "snack" ? " 오늘 간식은 그만! 더 먹으면 배 아파요" : r.warn === "toilet" ? " 이제 화장실에 가야 해요!" : r.warn === "play" ? " 이제 같이 놀아야 해요!" : "";
+  const t = (food ? (egg ? `${ic} 냠냠! 알이 들썩들썩해요` : `${ic} 냠냠! 맛있다!`)
+    : kind === "play" ? (egg ? `${ic} 알이 데굴데굴 신났어요!` : `${ic} 와아! 너무 재밌다!`) : "🚽 쏴아~ 아이 시원해!") + warn;
+  sfx(kind === "toilet" ? "pop" : "coin");
   render();
   say(t + (r.gift ? " ❤️ 하트를 10개 모아서 🎟️ 티켓을 받았어요!" : ""));
   hbubble(".nuric", t + (r.gift ? " 🎟️ 티켓 선물!" : ""), !!r.gift);
   wiggle(".nuriav", kind === "play" ? "open" : "poke");
   const av = document.querySelector<HTMLElement>(".nav");
-  if (av) { const f = document.createElement("span"); f.className = "cfly " + kind; f.textContent = ic; av.appendChild(f); setTimeout(() => f.remove(), 1200); }
+  if (av) { const f = document.createElement("span"); f.className = "cfly " + (food ? "feed" : kind === "play" ? "play" : "clean"); f.innerHTML = emojify(ic); av.appendChild(f); setTimeout(() => f.remove(), 1200); }
 }
-/** 밥 먹고 3분 뒤 똥이 나오면 홈 화면을 다시 그려요(그 사이 바뀐 게 있을 때만) */
+/** 홈을 켜 두어도 세 칸이 줄어드는 게 보여요. 얼굴이나 부르는 버튼이 바뀔 때만 화면을 다시 그려요 */
+let careLook = "";
 setInterval(() => {
   if (!st.me || ui.view !== "home" || st.playing || document.querySelector(".modal, .storym")) return;
   const el = document.querySelector(".nuricard"); if (!el) return;
-  const now = loadCare(get(st.me).id).poo;
-  if (now !== el.querySelectorAll(".npoo").length) render();
+  const cs = loadCare(get(st.me).id);
+  const look = [st.me, cs.poo, cs.ill, restHours(cs), mood(cs), cs.f < 30, cs.c < 30, cs.j < 30].join();
+  if (careLook && look !== careLook) { careLook = look; render(); return; }
+  careLook = look;
+  (["f", "c", "j"] as const).forEach((k) => { const i = el.querySelector<HTMLElement>(`.cm.${k} i`); if (i) i.style.width = Math.round(cs[k]) + "%"; });
 }, 20000);
 /** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
 /** 🔔 41단계: 닫기·뒤로는 '뒤로' 소리, 방에 들어가기·시작은 '선택' 소리, 나머지 버튼은 '톡' */
 const BACK_ACT = /(X|Close|close|quit|No|Back|cancel|Exit)$/;
 const SELECT_ACT = new Set(["games", "learn", "stories", "start", "gstart", "regGo", "adventure", "mgo", "seasonGo", "trialGo", "enter"]);
-const QUIET = new Set(["careFeed", "carePlay", "careClean", "pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
+const QUIET = new Set(["careMeal", "careSnack", "carePlay", "careToilet", "careShot", "careIll", "pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
 /** 💾 백업 도우미 */
 let pendingBak: Backup | null = null;
 const bakMsg = (t: string) => { const e = document.getElementById("bakMsg"); if (e) e.textContent = t; };

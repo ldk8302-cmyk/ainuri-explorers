@@ -7,6 +7,7 @@
  */
 import { ITEMS } from "../data/items";
 import { STK } from "../data/stickers";
+import { GROW_AT } from "./grow";
 import { blank, normalize, type Player } from "./player";
 import { REG_N, setSteps } from "./map";
 
@@ -16,7 +17,7 @@ export const isOp = (id: string | null | undefined) => id === OP_ID;
 export function opPlayer(g: "m" | "f" = "f"): Player {
   const p = normalize(OP_ID, Object.assign(blank(OP_ID), { n: "운영자", g }));
   setSteps(p, Array(REG_N).fill(4));
-  p.xp = 99999; p.pt = 999999; p.stars = 999; p.tk = 999;
+  p.xp = 99999; p.pt = 999999; p.stars = 999; p.tk = 999; p.nu = GROW_AT[GROW_AT.length - 1];
   p.own = ITEMS.map((i) => i.id);
   p.stk = STK.map((s) => s[0]);
   p.ts = Date.now();

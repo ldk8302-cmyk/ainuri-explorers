@@ -129,7 +129,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await expect(p.locator(".wchest, .weekc")).toHaveCount(0);
     // 출석 카드 바로 위
     expect(await p.evaluate(() => document.querySelector(".nuricard")!.nextElementSibling?.className || "")).toMatch(/today|stamp|att/);
-    await p.evaluate(() => { (window as any).__kkFx = 1; const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { xp: 700 }); k.render(); });
+    await p.evaluate(() => { (window as any).__kkFx = 1; const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { nu: 14 }); k.render(); });
     await expect(p.locator("#growm")).toBeVisible();
     await expect(p.locator("#growm")).toContainText("아기 누리");
     await expect(p.locator("#growm .growgift")).toContainText(/티켓 1장/);
@@ -137,10 +137,10 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await p.locator("[data-act=growX]").click();
     await expect(p.locator(".nuricard")).toContainText("아기 누리");
     await expect(p.locator(".ntreat")).toHaveCount(3);
-    await expect(p.locator(".ntreat.ready")).toHaveCount(0); // 100 / 1400
+    await expect(p.locator(".ntreat.ready")).toHaveCount(0); // 2 / 28
     await p.locator('.ntreat[data-arg="0"]').click({ force: true });
-    await expect(p.locator(".hbub")).toContainText(/더 모으면/);
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].xp = 1400; k.render(); });
+    await expect(p.locator(".hbub")).toContainText(/더 먹으면/);
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].nu = 28; k.render(); });
     const bh0 = await K(p, `window.__kk.st.P[window.__kk.st.me].bh`) as number;
     await expect(p.locator(".ntreat.ready")).toHaveCount(1);
     await p.locator(".ntreat.ready").click({ force: true });
