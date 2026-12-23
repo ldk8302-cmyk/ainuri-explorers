@@ -205,7 +205,7 @@ function edges(b: AudioBuffer): [number, number] {
 type Ch = "main" | "adv" | "learn";
 const SONG: Record<Ch, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-adventure.mp3", learn: "audio/bgm-learn.mp3" };
 /** 두 곡 크기 맞춤(공주 -13.9 LUFS, 모험 -14.6 LUFS) */
-const LEVEL: Record<Ch, number> = { main: 0.5, adv: 0.4, learn: 0.45 }; // 학습방 곡 -16.1 LUFS라 조금 더
+const LEVEL: Record<Ch, number> = { main: 0.5, adv: 0.32, learn: 0.45 }; // 51단계: 모험 곡 0.4 → 0.32 // 학습방 곡 -16.1 LUFS라 조금 더
 /** 📚 50단계: 학습방 곡(Learning Together) — 학습방 화면 0.45, 문제 푸는 동안 잔잔히 0.18(명작방 책 읽기 0.06보다는 크게) */
 const LEARN_Q_LEVEL = 0.18; // 45단계: 홈 곡이 작다고 해서 크게
 const QUIZ_LEVEL = 0.05;
@@ -310,9 +310,11 @@ function startLoop() {
 }
 function stopLoop() { chStop("main"); chStop("adv"); chStop("learn"); storyOff(); synthStop(); playing = null; }
 
+const NO_DUCK = new Set(["advq", "studyq", "storyread"]);
 function applyLevel() {
   if (!ctx || !bgmG) return;
-  const v = talking ? DUCK_LEVEL : BGM_LEVEL;
+  // 51단계: 퀴즈·책 읽기 중에는 목소리 때 줄였다 키우지 않아요(이미 작게 깔려 있어서 한 크기로 쭉)
+  const v = talking && !NO_DUCK.has(kindNow || "") ? DUCK_LEVEL : BGM_LEVEL;
   try { bgmG.gain.cancelScheduledValues(ctx.currentTime); bgmG.gain.setTargetAtTime(v, ctx.currentTime, 0.12); } catch { bgmG.gain.value = v; }
 }
 
@@ -382,6 +384,7 @@ export function music(name: string | null) {
     storyHold = false; // 명작방 창이 없어졌으면 풀어요
   }
   kindNow = name; want = name;
+  applyLevel();
   if (!name) return stopLoop();
   // 모험에 들어오면 다음 곡(모험 곡)을 미리 받아 둬요
   if (unlocked && ctx) for (const k of ["adv", "learn"] as const) if (!buf[SONG[k]]) fetchRaw(SONG[k]).catch(() => {});
