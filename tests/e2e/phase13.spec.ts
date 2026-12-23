@@ -140,8 +140,9 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await expect.poll(async () => (await S()).kind).toBe("home");
     await expect.poll(async () => (await S()).playing, { timeout: 15000 }).toBe("main");
     await subj(p, "m");
-    await expect.poll(async () => (await S()).want).toBe("study");
-    await expect.poll(async () => (await S()).lv.main).toBe(0); // 학습방은 조용히
+    await expect.poll(async () => (await S()).want).toBe("studyq");
+    await expect.poll(async () => (await S()).lv.main).toBe(0); // 학습방에서는 홈 곡이 안 나와요
+    await expect.poll(async () => (await S()).lv.learn).toBeGreaterThan(0.1); // 50단계: 학습방 곡을 잔잔히
     expect((await S()).main).toBe(true); // 기본 곡은 멈추지 않고 소리만 줄여요
     await p.locator("[data-act=quit]").click();
     await expect(p.locator(".v-learn")).toBeVisible();

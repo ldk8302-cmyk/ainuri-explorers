@@ -71,7 +71,7 @@ export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 
   clearTimeout(timer);
   hush();
   st.playing = true; st.hold = false;
-  stopIdle(); music(map ? "advq" : "study"); // 🎵 44단계: 모험 퀴즈는 모험 곡을 아주 작게, 학습방은 조용히
+  stopIdle(); music(map ? "advq" : "studyq"); // 🎵 모험 퀴즈는 모험 곡을 아주 작게, 학습방 문제는 학습방 곡을 잔잔히
   try { S = startStage(get(st.me!), sub, map, grp, reg, lv); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { S.rv = dueReview(st.me!).slice(0, 2); } catch { /* */ }
   run = 0; keep = false; readyAt = 0; coolUntil = 0; lastBad = 0; warned = 0;
