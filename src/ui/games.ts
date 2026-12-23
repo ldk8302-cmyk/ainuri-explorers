@@ -110,8 +110,28 @@ function paint() {
     case "shadow": body = shadowHtml(); break;
     case "puzzle": body = puzzleHtml(); break;
   }
+  const zs = [...document.querySelectorAll<HTMLElement>(".gzoom .zb")].map((e) => [e.scrollLeft, e.scrollTop]);
   app().innerHTML = emojify(`<div class="game g-${G.kind}"><div class="gtop"><span class="chip">${ic} ${nm}</span><span class="chip gst" id="gst">${status()}</span><button class="ghost gx" data-act="gquit" aria-label="그만하기">✕</button></div>${body}</div>`);
   if (G.kind === "draw") mountCanvas();
+  if (G.zoom) mountZoom(zs);
+}
+/** 🔍 41단계: 다른 그림·숨은 그림 크게 보기 — 손가락으로 밀어 보고, 두 그림은 함께 움직여요 */
+function mountZoom(zs: number[][]) {
+  const bs = [...document.querySelectorAll<HTMLElement>(".gzoom .zb")];
+  bs.forEach((b, i) => {
+    if (zs[i]) [b.scrollLeft, b.scrollTop] = zs[i];
+    else if (G.zf) { b.scrollLeft = (b.scrollWidth - b.clientWidth) * G.zf[0]; b.scrollTop = (b.scrollHeight - b.clientHeight) * G.zf[1]; }
+    b.addEventListener("scroll", () => bs.forEach((o) => { if (o !== b && (o.scrollLeft !== b.scrollLeft || o.scrollTop !== b.scrollTop)) { o.scrollLeft = b.scrollLeft; o.scrollTop = b.scrollTop; } }), { passive: true });
+  });
+}
+const zoomBtn = () => `<button class="gzx" data-act="g" data-arg="z">✕ 작게 보기</button>`;
+/** 그림 바탕을 누르면 크게(누른 곳부터 보여요) */
+export function zoomAt(e: MouseEvent, el: HTMLElement) {
+  if (!G || G.done || G.zoom || !(G.kind === "spot" || G.kind === "hidden")) return false;
+  const r = el.getBoundingClientRect();
+  G.zf = [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+  G.zoom = true; sfx("tap"); paint();
+  return true;
 }
 function status() {
   switch (G.kind as GameKind) {
@@ -162,6 +182,7 @@ export function gAct(arg: string) {
   if (!G || G.done) return;
   const [k, v] = [arg.split(":")[0], arg.split(":").slice(1).join(":")];
   const n = Number(v);
+  if (k === "z") { G.zoom = !G.zoom; G.zf = null; sfx("tap"); return paint(); }
   switch (G.kind as GameKind) {
     case "spot": return spotTap(n);
     case "hidden": return hiddenTap(n);
@@ -222,8 +243,9 @@ const spotDiffN = () => (G.items as SpotX[]).filter((it) => it.m).length;
 function spotHtml() {
   const items = G.items as SpotX[];
   const hits = () => items.map((it, i) => `<button class="sphit${G.found.includes(i) ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${it.x - it.s * 0.75}%;top:${it.y - it.s * 0.75}%;width:${it.s * 1.5}%;height:${it.s * 1.5}%" data-act="g" data-arg="c:${i}" aria-label="그림 ${i + 1}"></button>`).join("");
-  const panel = (side: "a" | "b") => `<div class="spanel p${side}"><svg viewBox="0 0 100 100" class="book scn" role="img" aria-label="${scName(G.key)}"><image href="${SCN(G.key)}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>${items.map((it) => spotItem(it, side)).join("")}</svg>${hits()}</div>`;
-  return `<p class="gq">위·아래 그림에서 <b>다른 곳 ${spotDiffN()}군데</b>를 찾아 눌러요!</p><div class="spots">${panel("a")}${panel("b")}</div><p class="tiny">🖼️ ${scName(G.key)} · 없어진 것 · 색 · 크기 · 방향 · 바뀐 친구를 잘 봐요 (40초가 지나면 힌트 ✨)</p>`;
+  const panel = (side: "a" | "b") => `<div class="spanel p${side}" data-zoom="1"><svg viewBox="0 0 100 100" class="book scn" role="img" aria-label="${scName(G.key)}"><image href="${SCN(G.key)}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>${items.map((it) => spotItem(it, side)).join("")}</svg>${hits()}</div>`;
+  if (G.zoom) return `<div class="gzoom gzs" role="dialog" aria-label="크게 보기"><div class="gzt"><b>다른 곳 ${G.found.length}/${spotDiffN()}</b>${zoomBtn()}</div><div class="zb">${panel("a")}</div><div class="zb">${panel("b")}</div><p class="tiny">👆 손가락으로 밀면 두 그림이 같이 움직여요</p></div>`;
+  return `<p class="gq">위·아래 그림에서 <b>다른 곳 ${spotDiffN()}군데</b>를 찾아 눌러요!</p><div class="spots">${panel("a")}${panel("b")}</div><p class="tiny">🔍 그림을 누르면 크게 볼 수 있어요 · 🖼️ ${scName(G.key)} (40초가 지나면 힌트 ✨)</p>`;
 }
 function spotTap(i: number) {
   if (G.found.includes(i)) return;
@@ -231,7 +253,7 @@ function spotTap(i: number) {
     G.found.push(i); sfx("pop");
     if (G.hint === i) G.hint = -1;
     paint();
-    if (G.found.length === spotDiffN()) win("다른 곳을 모두 찾았어요! 눈이 반짝반짝!");
+    if (G.found.length === spotDiffN()) { G.zoom = false; paint(); } if (G.found.length === spotDiffN()) win("다른 곳을 모두 찾았어요! 눈이 반짝반짝!");
   } else {
     sfx("tap");
     document.querySelectorAll(`.sphit[data-arg="c:${i}"]`).forEach((e) => { e.classList.remove("nope"); void (e as HTMLElement).offsetWidth; e.classList.add("nope"); });
@@ -248,10 +270,13 @@ function initHidden() {
 }
 function hiddenHtml() {
   const art = G.items.map((it: any) => `<g transform="rotate(${it.r} ${it.x} ${it.y})" opacity="${it.o}" style="filter:saturate(.7) contrast(.9)">${toyPicAt(it.k, it.x, it.y, it.s, 0, false, 1.1)}</g>`).join("");
+  const field = `<div class="hfield" data-zoom="1"><svg viewBox="0 0 100 100" class="book scn" aria-hidden="true"><image href="${SCN(G.key)}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>${art}</svg>${G.items.map((it: any, i: number) => `<button class="hit${G.found.includes(it.t) ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${(it.x - 6).toFixed(1)}%;top:${(it.y - 6).toFixed(1)}%;width:12%;height:12%" data-act="g" data-arg="i:${i}" aria-label="숨은 그림"></button>`).join("")}</div>`;
+  const targets = `<div class="htargets">${G.targets.map((k: string, t: number) => `<span class="ht${G.found.includes(t) ? " ok" : ""}">${toyPic(k, 40)}${G.found.includes(t) ? "<i>✔</i>" : ""}</span>`).join("")}</div>`;
+  if (G.zoom) return `<div class="gzoom gzh" role="dialog" aria-label="크게 보기"><div class="gzt"><b>찾은 그림 ${G.found.length}/${G.targets.length}</b>${zoomBtn()}</div><div class="zb">${field}</div>${targets}</div>`;
   return `<p class="gq">아래 그림 <b>${G.targets.length}개</b>가 숨어 있어요. 찾아서 눌러요!</p>
-    <div class="hfield"><svg viewBox="0 0 100 100" class="book scn" aria-hidden="true"><image href="${SCN(G.key)}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>${art}</svg>${G.items.map((it: any, i: number) => `<button class="hit${G.found.includes(it.t) ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${(it.x - 6).toFixed(1)}%;top:${(it.y - 6).toFixed(1)}%;width:12%;height:12%" data-act="g" data-arg="i:${i}" aria-label="숨은 그림"></button>`).join("")}</div>
-    <p class="tiny">🖼️ ${scName(G.key)} · 40초가 지나면 힌트 ✨</p>
-    <div class="htargets">${G.targets.map((k: string, t: number) => `<span class="ht${G.found.includes(t) ? " ok" : ""}">${toyPic(k, 40)}${G.found.includes(t) ? "<i>✔</i>" : ""}</span>`).join("")}</div>`;
+    ${field}
+    <p class="tiny">🔍 그림을 누르면 크게 볼 수 있어요 · 🖼️ ${scName(G.key)} · 40초가 지나면 힌트 ✨</p>
+    ${targets}`;
 }
 function hiddenTap(i: number) {
   const it = G.items[i];
@@ -260,7 +285,7 @@ function hiddenTap(i: number) {
     G.found.push(it.t); sfx("pop"); say(`${TOYS[it.k].n} 찾았다!`);
     if (G.hint === i) G.hint = -1;
     paint();
-    if (G.found.length === G.targets.length) win("숨은 그림을 모두 찾았어요! 명탐정이에요!");
+    if (G.found.length === G.targets.length) { G.zoom = false; paint(); } if (G.found.length === G.targets.length) win("숨은 그림을 모두 찾았어요! 명탐정이에요!");
   } else sfx("tap");
 }
 

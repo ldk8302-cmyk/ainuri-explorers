@@ -59,7 +59,7 @@ import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong 
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
 import { backdrop } from "./ui/backdrop";
 import { emojify } from "./ui/emoji";
-import { initInstall, installModal, platform, promptInstall } from "./ui/install";
+import { initInstall, installModal, platform, promptInstall, showInstall as canInstall } from "./ui/install";
 import { themeQ } from "./quiz/themes";
 import { josa } from "./core/hangul";
 import { GEN, finish } from "./quiz";
@@ -511,6 +511,81 @@ async function finishEnter(id: string, n: string, g: "" | "m" | "f") {
   ui.view = "home"; ui.ln = ""; ui.lg = "";
   saveLocal();
   render();
+  if (!had) offerTrial(); else askInstall();
+}
+/** 📲 41단계: 처음 들어와 홈 화면에 오면 "앱으로 설치할까요?" 창을 한 번 띄워요(이 기기에서 한 번만) */
+function askInstall() {
+  if (LS.get("kk-instask") || !canInstall() || ((navigator as any).webdriver && !(window as any).__instAsk)) return;
+  whenFree(() => {
+    if (LS.get("kk-instask")) return;
+    LS.set("kk-instask", "1");
+    const m = document.createElement("div");
+    m.id = "instq"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "앱 설치");
+    m.innerHTML = emojify(`<div class="mbox inst"><img class="instico" src="icons/icon-192.png" alt="" width="72" height="72"><h2>📲 앱을 설치할까요?</h2><p class="sub">바탕화면에 <b>아이누리 탐험대</b> 아이콘이 생겨요. 다음부터 아이콘만 눌러 바로 들어와요!</p><button class="pri wide" data-act="instYes">네, 설치할래요</button><button class="ghost wide" data-act="instNo">다음에 할게요</button></div>`);
+    document.body.appendChild(m);
+  });
+}
+/** 홈 화면이고 다른 창(출석 도장 등)이 없을 때 한 번 실행해요(최대 3분 기다려요) */
+function whenFree(fn: () => void, tries = 0) {
+  setTimeout(() => {
+    if (ui.view === "home" && !st.hold && !document.querySelector(".modal") && st.me) return fn();
+    if (tries < 180) whenFree(fn, tries + 1);
+  }, tries ? 1000 : 900);
+}
+
+// ───────── 🎁 41단계: 처음 한 번, 5분 동안 모든 콘텐츠 체험 ─────────
+// 운영자 모드처럼 기록을 남기지 않는 임시 캐릭터로 들어가요. 5분이 지나면 원래 캐릭터로 돌아와요(이 기기에서 딱 한 번)
+const TRIAL_MS = 5 * 60 * 1000;
+let trialEnd = 0, trialTimer = 0, trialBack: string | null = null;
+function offerTrial() {
+  if (LS.get("kk-trial") || ((navigator as any).webdriver && !(window as any).__trialAsk)) return askInstall();
+  whenFree(() => {
+    if (LS.get("kk-trial")) return askInstall();
+    LS.set("kk-trial", "1");
+    const m = document.createElement("div");
+    m.id = "trialq"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "5분 체험");
+    m.innerHTML = emojify(`<div class="mbox trialq"><div class="trbig">🎁</div><h2>5분 동안 모두 열어 줄게요!</h2><p class="sub">처음 온 친구 선물이에요. <b>모든 지역 · 놀이 · 꾸미기</b>를 5분 동안 마음껏 해 봐요.<br>5분이 지나면 원래대로 돌아와서 하나씩 열어 가요. (딱 한 번이에요)</p><button class="pri wide" data-act="trialGo">🎉 체험할래요</button><button class="ghost wide" data-act="trialNo">다음에 안 할게요</button></div>`);
+    document.body.appendChild(m);
+  });
+}
+function startTrial() {
+  document.getElementById("trialq")?.remove();
+  const me = st.me ? get(st.me) : null;
+  if (!me || isOp(me.id)) return;
+  trialBack = me.id; (window as any).__kkTrial = 1;
+  const p = opPlayer(me.g === "m" ? "m" : "f");
+  p.n = me.n;
+  st.P[OP_ID] = p; st.me = OP_ID; ui.view = "home";
+  st.msg = "🎁 5분 체험 시작! 모든 게 열려 있어요. 마음껏 둘러봐요!";
+  trialEnd = Date.now() + TRIAL_MS;
+  clearInterval(trialTimer);
+  trialTimer = window.setInterval(trialTick, 1000);
+  render(); trialTick(); window.scrollTo(0, 0);
+}
+function trialTick() {
+  const left = trialEnd - Date.now();
+  if (left <= 0 || st.me !== OP_ID) return endTrial();
+  let c = document.getElementById("trialc");
+  if (!c) { c = document.createElement("div"); c.id = "trialc"; c.setAttribute("role", "timer"); document.body.appendChild(c); }
+  const s = Math.ceil(left / 1000);
+  c.className = s <= 30 ? "soon" : "";
+  c.textContent = `🎁 체험 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+function endTrial() {
+  clearInterval(trialTimer); trialTimer = 0;
+  document.getElementById("trialc")?.remove();
+  if (!trialBack) return;
+  const back = trialBack; trialBack = null; (window as any).__kkTrial = 0;
+  if (st.me !== OP_ID) return;
+  try { if (gm) gm.exitGame(); } catch { /* */ }
+  try { if (st.playing) play.quit(); } catch { /* */ }
+  document.querySelectorAll(".modal").forEach((e) => e.remove());
+  delete st.P[OP_ID]; opWipe();
+  st.me = st.P[back] ? back : LS.get("kk-me");
+  st.hold = false; ui.view = "home";
+  st.msg = "⏰ 5분 체험이 끝났어요! 이제 문제를 풀면서 하나씩 열어 봐요 💪";
+  render(); window.scrollTo(0, 0);
+  askInstall();
 }
 
 /** 🔑 그림 비밀번호: 그림 하나 고르기 */
@@ -731,6 +806,11 @@ const ACT: Record<string, (arg: string) => void> = {
   friendX: () => { document.getElementById("friendm")?.remove(); },
   install: () => { promptInstall().then((shown) => { if (shown) return render(); showInstall(); }); },
   instX: () => { document.getElementById("instm")?.remove(); },
+  trialGo: () => startTrial(),
+  trialNo: () => { document.getElementById("trialq")?.remove(); askInstall(); },
+  trialStop: () => endTrial(),
+  instNo: () => { document.getElementById("instq")?.remove(); },
+  instYes: () => { document.getElementById("instq")?.remove(); promptInstall().then((shown) => { if (shown) return render(); showInstall(); }); },
   ltab: (k) => { ui.lt = k === "t" ? "t" : "s"; render(); },
   mapch: (k) => { ui.mapCh = Number(k); render(); },
   reg: (i) => showRegion(Number(i)),
@@ -902,7 +982,8 @@ function goHomeFromGame() { st.hold = false; ui.view = "home"; render(); }
 
 document.addEventListener("click", (e) => {
   const el = (e.target as HTMLElement)?.closest?.("[data-act]") as HTMLElement | null;
-  if (!el || el.hasAttribute("disabled")) return;
+  if (!el) { const z = (e.target as HTMLElement)?.closest?.("[data-zoom]") as HTMLElement | null; if (z && gm) gm.zoomAt(e as MouseEvent, z); return; }
+  if (el.hasAttribute("disabled")) return;
   const f = ACT[el.dataset.act || ""];
   if (!f) return;
   if (!QUIET.has(el.dataset.act || "")) sfx("tap");

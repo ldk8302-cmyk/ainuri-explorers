@@ -50,7 +50,9 @@ export const teaAv = (t: number, size = 52) => av(TEA_LOOK[t === 1 ? 1 : 0], { s
 
 export function header(gear = false, slim = false) {
   const notes: string[] = [];
-  if (st.me === "__op") notes.push(`<div class="note opbar">🛠️ 운영자 모드 · 기록 안 남아요 <button class="ghost" data-act="opExit">나가기</button></div>`);
+  if (st.me === "__op") notes.push((window as any).__kkTrial
+    ? `<div class="note opbar">🎁 5분 체험 중 · 모든 게 열려 있어요 <button class="ghost" data-act="trialStop">체험 끝내기</button></div>`
+    : `<div class="note opbar">🛠️ 운영자 모드 · 기록 안 남아요 <button class="ghost" data-act="opExit">나가기</button></div>`);
   if (st.msg) notes.push(`<div class="note">${esc(st.msg)}</div>`);
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   // 홈(slim)에서는 캐릭터·모험 카드가 한 화면에 들어오게 반 이름·기기 안내를 제목 줄 안에 작게 넣어요
