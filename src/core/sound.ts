@@ -231,7 +231,7 @@ function stopLoop() { fileStop(); synthStop(); playing = null; }
 
 function applyLevel() {
   if (!ctx || !bgmG) return;
-  const v = talking ? DUCK_LEVEL : BGM_LEVEL;
+  const v = quiet ? 0 : talking ? DUCK_LEVEL : BGM_LEVEL;
   try { bgmG.gain.cancelScheduledValues(ctx.currentTime); bgmG.gain.setTargetAtTime(v, ctx.currentTime, 0.12); } catch { bgmG.gain.value = v; }
 }
 
@@ -269,8 +269,13 @@ export function initSound() {
 }
 
 /** 곡 바꾸기 (같은 곡이면 그대로 이어서) */
+/** 🤫 43단계: 조용해야 하는 곳(영어 명작방 · 학습방·문제 풀기)은 배경음악을 꺼요 — 곡은 소리만 줄여 두고 나오면 이어서 */
+const QUIET_KINDS = new Set(["story", "study"]);
+let quiet = false;
 export function music(name: string | null) {
   name = name && ALIAS[name] ? ALIAS[name] : name;
+  const q = !!name && QUIET_KINDS.has(name);
+  if (q !== quiet) { quiet = q; applyLevel(); }
   want = name ? resolve(name) : null;
   kindNow = name;
   if (!want) return stopLoop();
@@ -336,7 +341,7 @@ export function sfx(name: Sfx) {
 }
 
 /** 테스트·디버그용 상태 */
-export const soundState = () => ({ unlocked, want, playing, file: srcName, loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
+export const soundState = () => ({ quiet, unlocked, want, playing, file: srcName, loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
 
 /** 악기 소리 흉내(듣고 고르기 문제용) */
 export type Inst = "piano" | "drum" | "xylo" | "triangle" | "tambourine" | "trumpet";
