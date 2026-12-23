@@ -442,6 +442,8 @@ Are you ready? · I'm hungry. · What's that sound? · Hold my hand. · My turn 
 
 ## 4. 장면 그림 14장
 
+> ➕ 글이 긴 쪽 사이사이에 넣는 **중간 그림** 프롬프트는 [`jungle-cuts.md`](jungle-cuts.md)에 있어요.
+
 > 첨부: 일곱 명이 나오는 장면은 `ch-all7.png` + 그 장면의 동물 그림. 저장 이름은 제목 옆에 있어요(1쪽은 책 표지로도 써요).
 
 ### 1쪽. 작은 초록 문 — `jungle-p01.png` · 📕 표지 겸용

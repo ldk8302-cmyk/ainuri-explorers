@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { SKILLS, skillOf, levelOf } from "../../src/game/skills";
 import { nuriStage, nuriNext, NURI_STEPS, NURI_TREATS, growGift, CH_STORY } from "../../src/game/nuri";
-import { STORIES } from "../../src/data/stories";
+import { STORIES, cutAt } from "../../src/data/stories";
 import { TOYS } from "../../src/art/toy";
 import { BOOKS } from "../../src/art/storybook";
 import { PROPS, PEOPLE, TALE_SCENES } from "../../src/art/tales";
 import { PAINTED_CHARS } from "../../src/art/painted-list";
+import { paintedScene } from "../../src/art/painted";
 import { readFileSync } from "fs";
 const STORY_N = Number(/STORY_N = (\d+)/.exec(readFileSync("src/ui/views.ts", "utf8"))![1]);
 import { TOY_EMOJI } from "../../src/art/toyEmoji";
@@ -79,6 +80,21 @@ describe("22단계", () => {
         if (q.pic) for (const o of q.opts) expect(has(o), o).toBe(true);
       }
     }
+  });
+  it("중간 그림(cuts): 글자 수가 글 수와 같고, 한 그림에 글이 5화면을 넘지 않아요. 그림이 없으면 원래 그림", () => {
+    for (const s of STORIES.filter((x) => x.cuts)) {
+      expect(s.cuts!.length).toBe(TALE_SCENES[s.k].length);
+      s.cuts!.forEach((c, i) => {
+        expect(c.length, `${s.k} ${i + 1}쪽`).toBe(s.pages.filter((p) => p[3] === i).length);
+        expect(c).toMatch(/^[a-z]+$/); expect(c).toContain("a");
+        for (const r of c.match(/(.)\1*/g)!) expect(r.length, c).toBeLessThanOrEqual(5);
+      });
+      expect(s.pages.map((_, i) => cutAt(s, i) || "a").join("")).toBe(s.cuts!.join(""));
+    }
+    const j = STORIES.find((s) => s.k === "jungle")!;
+    expect(cutAt(j, 0)).toBe("b"); expect(cutAt(j, 2)).toBe("");
+    expect(cutAt(STORIES[0], 3)).toBe("");
+    expect(paintedScene("jungle", 0, "z")).toMatch(/jungle-p01\.webp$/);
   });
   it("그림책 그림 110가지 이상 · 퀴즈 이모지 대응표의 그림이 모두 있어요", () => {
     expect(Object.keys(TOYS).length).toBeGreaterThanOrEqual(110);

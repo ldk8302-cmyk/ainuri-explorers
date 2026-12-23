@@ -945,3 +945,4 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 본문 · 그림 프롬프트: `docs/art/prompts/jungle.md`. 그림: `public/art/tales/jungle/`(장면) · `public/art/chars/ch-{chaebin,hayul,jia,somin,roun,juhwan,siwoo,jall,jfrog,jelephant,jmonkey,jparrot,jsloth,jtiger}.webp`(동그라미 그림).
 - 한국어 · 영어 낭독은 다른 명작과 같은 목소리(Supertonic 3 F1)로 녹음했어요.
 - 테스트: `tests/e2e/blue.spec.ts`(해님반에서는 안 보이고 파랑새반에서는 맨 앞 칸에 보여요). 화면 캡처: `shots/blue/`.
+- **중간 그림**: 그림 한 장에 글이 평균 12화면이라 길어서, 2~4화면마다 그림이 바뀌게 자리를 49곳 만들었어요(`src/data/stories.ts`의 `cuts`). 프롬프트는 `docs/art/prompts/jungle-cuts.md`. 만든 그림을 `jungle-p01b.png` 같은 이름으로 `scripts/art/process.py`에 넣으면 바로 나오고, 아직 없는 자리에는 원래 그림이 나와요.

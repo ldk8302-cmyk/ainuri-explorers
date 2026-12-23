@@ -503,12 +503,12 @@ export const TALE_SCENES: Record<string, Scene[]> = {
 };
 
 /** 장면 그림 한 장 */
-export function taleArt(k: string, i = 0, size = 300, cls = "book") {
+export function taleArt(k: string, i = 0, size = 300, cls = "book", cut = "") {
   const list = TALE_SCENES[k]; if (!list) return "";
   const b = list[Math.max(0, Math.min(list.length - 1, i))];
-  const id = `tk-${k}-${i}-${size}`;
+  const id = `tk-${k}-${i}${cut}-${size}`;
   // 새로 그린 그림이 있으면 그 그림을 써요
-  const url = paintedScene(k, Math.max(0, Math.min(list.length - 1, i)));
+  const url = paintedScene(k, Math.max(0, Math.min(list.length - 1, i)), cut);
   if (url) return imgSvg(url, size, `${cls} painted`, b.n, 6, id);
   // 빛(glow)은 사람 뒤에 깔아요
   const glows = (b.fg || "").match(/<circle class="glow"[^>]*\/>/g)?.join("") || "";

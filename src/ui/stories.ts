@@ -2,7 +2,7 @@
  * 📚 그림책 읽기: 책장 → 장면 그림 + 한 쪽씩 읽어 주기(읽는 낱말이 빛나요) → 질문 3개 → 보상
  * 처음 불러올 때 따로 받아요(첫 화면을 가볍게)
  */
-import { STORIES, type Story } from "../data/stories";
+import { STORIES, cutAt, type Story } from "../data/stories";
 import { bookPainted, bookPaintUrl } from "../art/bookPainted";
 import { toyArt, TOYS } from "../art/toy";
 import { taleArt, picArt, picName } from "../art/tales";
@@ -101,9 +101,9 @@ function showPage() {
   const last = page === B.pages.length - 1, L = langOf();
   // 다음 쪽 그림을 미리 받아 둬요(넘길 때 바로 보이게)
   const nxp = B.pages[page + 1];
-  if (nxp && B.cat) { const u = paintedScene(B.k, nxp[3] ?? 0); if (u) new Image().src = u; }
+  if (nxp && B.cat) { const u = paintedScene(B.k, nxp[3] ?? 0, cutAt(B, page + 1)); if (u) new Image().src = u; }
   const chip = (v: Lang, t: string) => `<button class="slc ${L === v ? "on" : ""}" data-s="lang:${v}" aria-pressed="${L === v}">${t}</button>`;
-  const art = B.cat ? taleArt(B.k, sc ?? 0, 300, "book big") : bookPainted(B.k, 300, "book big");
+  const art = B.cat ? taleArt(B.k, sc ?? 0, 300, "book big", cutAt(B, page)) : bookPainted(B.k, 300, "book big");
   const nextT = last ? "질문 ▶" : "다음 ▶";
   const lk = locked() ? " locked" : "";
   // 33단계: 명작·옛이야기는 그림 한 장에 화면이 여러 개 → 점은 그림마다 하나, 같은 그림 안에서는 작은 점으로 몇 번째인지

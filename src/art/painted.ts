@@ -3,15 +3,16 @@
  * - 파일은 public/art/ 에 있고, 있는 파일 목록은 painted-list.ts(scripts/art/process.py 가 만들어요)
  * - 그림이 없는 장면·친구는 예전 SVG 그림이 그대로 나와요
  */
-import { PAINTED_SCENES, PAINTED_CHARS, PAINTED_ITEMS } from "./painted-list";
+import { PAINTED_SCENES, PAINTED_CUTS, PAINTED_CHARS, PAINTED_ITEMS } from "./painted-list";
 
 const BASE = `${import.meta.env.BASE_URL}art/`;
 /** 그림책 키 → 그림 파일 이름이 다른 것(아기 돼지는 첫째, 난쟁이는 한 장) */
 const ALIAS: Record<string, string> = { pig: "pig1", dwarf2: "dwarf" };
 
-/** 장면 그림 주소(i는 0부터) · 없으면 "" */
-export function paintedScene(k: string, i: number): string {
-  const p = i + 1;
+/** 장면 그림 주소(i는 0부터, cut은 중간 그림 글자) · 중간 그림이 아직 없으면 그 쪽 원래 그림 · 없으면 "" */
+export function paintedScene(k: string, i: number, cut = ""): string {
+  const p = i + 1, c = String(p).padStart(2, "0") + cut;
+  if (cut && PAINTED_CUTS[k]?.includes(c)) return `${BASE}tales/${k}/${k}-p${c}.webp`;
   return PAINTED_SCENES[k]?.includes(p) ? `${BASE}tales/${k}/${k}-p${String(p).padStart(2, "0")}.webp` : "";
 }
 

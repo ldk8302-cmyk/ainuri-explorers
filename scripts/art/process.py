@@ -1,6 +1,7 @@
 # Gemini로 만든 원본 그림(PNG/JPG)을 앱에 넣을 크기로 다듬어요.
 #   python3 scripts/art/process.py <원본 폴더>
 # - 장면(<책>-pNN.png): 둘레의 크림색 여백·액자선을 잘라 내고 768px webp → public/art/tales/<책>/
+# - 중간 그림(<책>-pNNb.png, c, d…): 장면과 똑같이 다듬어요(src/data/stories.ts 의 cuts)
 # - 캐릭터(ch-*.png)·물건(it-*.png): 초록 배경을 지우고(rembg) 대상만 남겨 384px 투명 webp → public/art/chars/, public/art/items/
 # - 퀴즈 그림(em-<이모지 코드>.png): 같은 방법으로 256px 투명 webp → public/art/emoji/<코드>.webp
 # - 이미 만든 webp가 원본보다 새것이면 건너뛰어요(새로 그린 것만 다시 다듬어요)
@@ -98,7 +99,7 @@ def main(src, only=None):
             d = os.path.join(PUB, "tales", book); os.makedirs(d, exist_ok=True)
             out, cut = trim_scene(im)
             out.convert("RGB").resize((768, 768), Image.LANCZOS).save(os.path.join(d, k + ".webp"), "WEBP", quality=80, method=6)
-            scenes.setdefault(book, []).append(int(p))
+            scenes.setdefault(book, []).append(p)
             if any(cut): report.append(f"{k}: 여백 자름 위{cut[0]} 아래{cut[1]} 왼{cut[2]} 오른{cut[3]}")
     write_list()
     print("\n".join(report))
@@ -107,10 +108,14 @@ def write_list():
     """목록은 public/art 에 실제로 있는 파일로 만들어요(일부만 다시 다듬어도 목록이 맞게)"""
     ls = lambda d: sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(PUB, d)) if f.endswith(".webp")) if os.path.isdir(os.path.join(PUB, d)) else []
     chars = [k[3:] for k in ls("chars")]; items = [k[3:] for k in ls("items")]; emo = ls("emoji")
-    scenes = {b: [int(k.rsplit("-p", 1)[1]) for k in ls(os.path.join("tales", b))] for b in sorted(os.listdir(os.path.join(PUB, "tales")))}
+    pages = {b: [k.rsplit("-p", 1)[1] for k in ls(os.path.join("tales", b))] for b in sorted(os.listdir(os.path.join(PUB, "tales")))}
+    scenes = {b: [int(p) for p in v if p.isdigit()] for b, v in pages.items()}
+    cuts = {b: c for b, v in pages.items() if (c := sorted(p for p in v if not p.isdigit()))}
     ts = ["// scripts/art/process.py 가 만들어요. 손으로 고치지 마세요",
           "/** 새 그림이 있는 장면(책 → 쪽 번호, 1부터) */",
           f"export const PAINTED_SCENES: Record<string, number[]> = {json.dumps({k: sorted(v) for k, v in scenes.items()})};",
+          "/** 중간 그림(책 → 쪽 번호+글자, 예: 01b) */",
+          f"export const PAINTED_CUTS: Record<string, string[]> = {json.dumps(cuts)};",
           "/** 새 그림이 있는 캐릭터(ch-) · 물건(it-) */",
           f"export const PAINTED_CHARS: string[] = {json.dumps(sorted(chars))};",
           f"export const PAINTED_ITEMS: string[] = {json.dumps(sorted(items))};",
