@@ -428,7 +428,7 @@ export function av(c: Look, o: AvOpt = {}): string {
   const sc = shade(hc, 0.3);
   const strands = pressed || c.ht === "helmet" ? "" : `<g stroke="${sc}" stroke-opacity=".45" stroke-width=".9" fill="none" stroke-linecap="round"><path d="M38 17Q35 24 33 33"/><path d="M47 14Q45 20 44 27"/><path d="M60 15Q63 21 66 29"/></g>`;
   return (
-    `<svg class="av" viewBox="${V.join(" ")}" ${wh} preserveAspectRatio="xMidYMid meet" role="img"${label}>${defs}<g${pencil ? ` filter="url(#${u}p)"` : ""}>` +
+    `<svg class="av${ou ? " pw" : ""}" viewBox="${V.join(" ")}" ${wh} preserveAspectRatio="xMidYMid meet" role="img"${label}>${defs}<g${pencil ? ` filter="url(#${u}p)"` : ""}>` +
     (o.bg ? `<circle cx="50" cy="64" r="52" fill="url(#${u}b)"/>` : "") +
     aura + wings + (kw ? "" : cape) +
     (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
