@@ -84,3 +84,6 @@ export function saveLocal() { const { __op: _, ...rest } = st.P; LS.set("kk-p", 
 export const players = () => Object.values(st.P).filter((p) => p.n && p.id !== "__op");
 /** 기존 반(파랑새반)인가요? 다른 반은 서버가 반 이름을 알려 줘요. 이 기기에만 저장하는 모드도 기존 반으로 봐요 */
 export const isBaseClass = () => !st.cls || /파랑새/.test(st.cls);
+/** 🐦 파랑새반 코드로 들어왔나요?(서버 모드 · 기존 반 코드 · 모두의반 아님) — 파랑새반 이야기 책장을 보여 줘요
+ *  기존 반은 반 이름(CLASS_NAME)이 "파랑새반"이거나 아직 이름이 없어요. 다른 반·모두의반은 서버가 반 이름을 꼭 알려 줘요 */
+export const isBlueClass = () => serverMode() && !!st.code && st.code !== "together" && isBaseClass();

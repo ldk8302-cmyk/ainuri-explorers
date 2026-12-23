@@ -1,0 +1,53 @@
+import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { enter, SERVER } from "./helpers";
+// @ts-ignore
+import { makeGas } from "../gas-mock.cjs";
+
+async function wire(ctx: BrowserContext, gas: any) {
+  await ctx.route("https://mock.sheet.test/**", async (route) => {
+    const req = route.request();
+    if (req.method() === "GET") {
+      const u = new URL(req.url()), all: any = {}; u.searchParams.forEach((v, k) => { if (k !== "k" && k !== "t") all[k] = v; });
+      return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(gas.get(u.searchParams.get("k") || "", all)) });
+    }
+    gas.post(req.postData() || "");
+    return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+}
+const shelf = async (p: Page) => { await p.locator("[data-act=stories]").first().click(); await expect(p.locator(".shelf")).toBeVisible(); };
+
+test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 책장에 보이고 끝까지 읽을 수 있어요", async ({ browser }, info) => {
+  test.skip(info.project.name !== "w390", "한 번만 실행");
+  const gas = makeGas("blue");
+  Object.assign(gas.props, { CLASS_NAME: "파랑새반", CLASSES: "해님반=sun2027" });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await wire(ctx, gas);
+  const p = await ctx.newPage();
+  // 다른 반(해님반)에서는 안 보여요
+  await p.goto(SERVER);
+  await p.locator("#cc").fill("sun2027"); await p.locator("[data-act=setCode]").click();
+  await enter(p, "서윤", "f");
+  await expect(p.locator(".clsname")).toContainText("해님반");
+  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 24");
+  await shelf(p);
+  await expect(p.locator(".shelf")).not.toContainText("파랑새반 이야기");
+  await expect(p.locator('[data-s="o:jungle"]')).toHaveCount(0);
+  await p.close();
+  // 파랑새반에서는 맨 앞 칸에 보여요
+  const q = await ctx.newPage();
+  await q.goto(SERVER);
+  await q.evaluate(() => { localStorage.clear(); });
+  await q.goto(SERVER);
+  await q.locator("#cc").fill("blue"); await q.locator("[data-act=setCode]").click();
+  await enter(q, "하준");
+  await expect(q.locator(".clsname")).toContainText("파랑새반");
+  await expect(q.locator("[data-act=stories]").first()).toContainText("/ 25");
+  await shelf(q);
+  await expect(q.locator(".shelfh").first()).toContainText("파랑새반 이야기");
+  await q.screenshot({ path: "shots/blue/shelf.png" });
+  await q.locator('[data-s="o:jungle"]').click();
+  await expect(q.locator("#bigv, .reader").first()).toBeVisible();
+  await q.waitForTimeout(800);
+  await q.screenshot({ path: "shots/blue/read.png" });
+  await ctx.close();
+});

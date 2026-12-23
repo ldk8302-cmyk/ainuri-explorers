@@ -5,6 +5,7 @@ import { STORIES } from "../../src/data/stories";
 import { TOYS } from "../../src/art/toy";
 import { BOOKS } from "../../src/art/storybook";
 import { PROPS, PEOPLE, TALE_SCENES } from "../../src/art/tales";
+import { PAINTED_CHARS } from "../../src/art/painted-list";
 import { readFileSync } from "fs";
 const STORY_N = Number(/STORY_N = (\d+)/.exec(readFileSync("src/ui/views.ts", "utf8"))![1]);
 import { TOY_EMOJI } from "../../src/art/toyEmoji";
@@ -42,11 +43,14 @@ describe("22단계", () => {
     for (const c of CH_STORY) expect(BOOKS[c.art]).toBeTruthy();
   });
   it("그림책 24권(세계 명작 7 · 옛이야기 5 · 그림책 12): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
-    expect(STORIES.length).toBe(24);
-    expect(STORIES.length).toBe(STORY_N);
+    // 🐦 파랑새반 이야기는 파랑새반 코드로 들어왔을 때만 보여요(맨 뒤에 따로)
+    const pub = STORIES.filter((s) => s.cat !== "blue");
+    expect(pub.length).toBe(24);
+    expect(pub.length).toBe(STORY_N);
+    expect(STORIES.filter((s) => s.cat === "blue").map((s) => s.k)).toEqual(["jungle"]);
     expect(STORIES.slice(0, 7).every((s) => s.cat === "world")).toBe(true); // 새 이야기가 맨 앞
     expect(STORIES.slice(7, 12).every((s) => s.cat === "korea")).toBe(true);
-    const has = (k: string) => !!(TOYS[k] || PROPS[k] || PEOPLE[k]);
+    const has = (k: string) => !!(TOYS[k] || PROPS[k] || PEOPLE[k] || PAINTED_CHARS.includes(k)); // 파랑새반 친구들은 새로 그린 그림만 있어요
     for (const s of STORIES) {
       // 27단계: 명작·옛이야기는 9~12쪽으로 끝까지, 쪽마다 장면이 한 장씩
       if (s.cat) {

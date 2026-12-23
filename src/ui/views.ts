@@ -13,7 +13,7 @@ import { installBtn, installSnd } from "./install";
 import { GAMES } from "./gameList";
 import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED, boxOpen } from "../game/unlock";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
-import { st, get, players, serverMode, isBaseClass, LS } from "../store";
+import { st, get, players, serverMode, isBaseClass, isBlueClass, LS } from "../store";
 import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treatReady } from "../game/nuri";
 import { loadCare, cleanVal, mood, wish, FOODS, PLAYS, LOVE_GOAL } from "../game/care";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
@@ -238,7 +238,7 @@ function rooms(p: Player) {
   return `<div class="rooms">
     <button class="room r1" data-act="tab" data-arg="learn"><span class="ric">✏️</span><b>학습방</b><small>가 1 A</small></button>
     <button class="room r2 ${boxOn ? "" : "off"}" data-act="games"><span class="ric">🎮</span><b>놀이방</b><small>${gsub}</small>${gnb}</button>
-    <button class="room r3" data-act="stories"><span class="ric">📖</span><b>영어 명작방</b><small>📚 ${rd} / ${STORY_N}</small></button>
+    <button class="room r3" data-act="stories"><span class="ric">📖</span><b>영어 명작방</b><small>📚 ${rd} / ${STORY_N + (isBlueClass() ? BLUE_N : 0)}</small></button>
   </div>`;
 }
 
@@ -312,6 +312,8 @@ function nuriCard(p: Player) {
   </div>`;
 }
 export const STORY_N = 24;
+/** 🐦 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 더해요) */
+export const BLUE_N = 1;
 const readCount = (id: string) => { try { return Object.keys(JSON.parse(LS.get("kk-bk-" + id) || "{}") || {}).length; } catch { return 0; } };
 /** 연습 도장판: 연습장 보상은 포인트 절반 + 도장 */
 function pracCard(p: Player) {

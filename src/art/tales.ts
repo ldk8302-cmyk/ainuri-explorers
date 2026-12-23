@@ -482,6 +482,23 @@ export const TALE_SCENES: Record<string, Scene[]> = {
     sc("다시 육지로", BG.sea(), [at("turtle", 46, 56, 32, { r: -14 }), at("bunny", 48, 38, 20)], FX.bub(80, 70) + FX.speed(26, 56) + FX.sweat(60, 30)),
     sc("나 잡아 봐라!", BG.shore(), [on("turtle", 34, 80, 24), at("bunny", 72, 58, 24, { r: 12 })], FX.speed(60, 66) + FX.notes(82, 36)),
     sc("꾀 많은 토끼", BG.forest(), [on("bunny", 72, 92, 26), on("turtle", 22, 96, 20)], FX.q(28, 66) + FX.speed(58, 70) + FX.hearts([[82, 54, 2.4]]))
+  ],
+  // 🐦 파랑새반 이야기: 그림은 모두 새로 그린 그림(art/tales/jungle)이라 SVG 장면은 배경만 둬요
+  jungle: [
+    sc("작은 초록 문", BG.forest(), []),
+    sc("가방에 뭐가 있어?", BG.forest(), []),
+    sc("정글 속을 걸어요", BG.forest(), []),
+    sc("이게 무슨 소리지?", BG.forest(), []),
+    sc("개구리와 폴짝폴짝", BG.forest(), []),
+    sc("아기 코끼리와 쿵쿵쿵", BG.forest(), []),
+    sc("아야! 내 무릎!", BG.forest(), []),
+    sc("길을 잃었어요", BG.forest(), []),
+    sc("쉿! 커다란 발자국", BG.forest(), []),
+    sc("깜깜한 동굴", BG.forest(), []),
+    sc("호랑이다!", BG.forest(), []),
+    sc("같이 먹자!", BG.forest(), []),
+    sc("다 함께 걸어요", BG.forest(), []),
+    sc("내일 또 만나!", BG.forest(), [])
   ]
 };
 
