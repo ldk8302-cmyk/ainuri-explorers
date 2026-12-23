@@ -268,7 +268,7 @@ export function mapView() {
   // 출발 버튼을 맨 위에 크게: “출발하기” 누르고 바로 한 번 더 누르면 시작
   return `<div class="zone zmain">
     ${all ? "" : `<button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">${advSub}</small></button>`}
-    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} ${chNote}</h3><div class="islpic${chLock ? " lock" : ""}"><img src="art/islands/is-${ch + 1}.webp?v=2" width="1200" height="675" alt="${C.name}" draggable="false" decoding="async"></div><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
+    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} ${chNote}</h3><div class="islpic${chLock ? " lock" : ""}"><img src="art/islands/is-${ch + 1}.webp?v=3" width="1200" height="675" alt="${C.name}" draggable="false" decoding="async"></div><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
     ${all ? `<p class="center">${adv}</p>` : ""}
     </div>`;
 }

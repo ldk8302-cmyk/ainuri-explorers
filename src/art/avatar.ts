@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { WEAR_ASP, WORN_FIT, ARM_AT, glassesImg, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, shoeWear, wearImg } from "./shopPics";
+import { WEAR_ASP, WORN_FIT, ARM_AT, glassesImg, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, starterWorn, shoeWear, wearImg } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -240,7 +240,7 @@ const HAT_FIT: Record<string, [number, number, number, number?]> = {
 /** 41단계: 입은 옷 그림의 밑단에 맞춰 다리·신발을 아래로 내려요(반바지 밑으로 다리가 보이고, 긴 바지·드레스 밑으로 신발이 보이게)
  *  밑단과 신발 윗부분(≈111.5) 사이 — 반바지 4.5(다리 보임) · 치마 2.5 · 긴 옷 -1.5(신발이 밑단 아래로 살짝) */
 const LONG_WORN = new Set(["o_sport", "o_fire", "o_astro", "o_gown", "o_ice", "o_star"]);
-const SKIRT_WORN = new Set(["o_dress", "o_heart", "o_flower", "o_fairy", "o_hanbok"]);
+const SKIRT_WORN = new Set(["o_dress", "o_heart", "o_flower", "o_fairy", "o_hanbok", "o_base_f", "o_tea_1", "o_tea_2"]);
 function legDrop(oi: string | undefined, wf?: [number, number, number, number]) {
   if (!wf || !oi) return 0;
   const gap = LONG_WORN.has(oi) ? -1.5 : SKIRT_WORN.has(oi) ? 2.5 : 4.5;
@@ -259,6 +259,7 @@ function hatRoom(ht?: string) {
 /** 캐릭터 SVG */
 export function av(c: Look, o: AvOpt = {}): string {
   const u = "a" + ++UID;
+  const st0 = starterWorn(c); if (st0) c = { ...c, oi: st0 }; // 처음 옷도 손까지 그린 그림으로
   const hc = c.hc, sk = c.sk;
   const room = o.vb ? 0 : hatRoom(c.ht);
   // 41단계: 바닥까지 오는 드레스(입은 옷 그림)는 아래도 넓혀 밑단이 잘리지 않게
@@ -379,7 +380,7 @@ export function av(c: Look, o: AvOpt = {}): string {
       pantsOut = `<path d="${pd}" fill="${pantsC}" ${OL}/><path d="${pd}" ${S}/>`;
     }
   }
-  if (c.cd) body += `<path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93Z" fill="${c.cd}" ${OL}/><path d="M67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" fill="${c.cd}" ${OL}/><path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93ZM67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" ${S}/><g fill="#fff" fill-opacity=".9"><circle cx="43" cy="78" r="1.4"/><circle cx="42.6" cy="85" r="1.4"/><circle cx="57" cy="78" r="1.4"/><circle cx="57.4" cy="85" r="1.4"/></g>`;
+  if (c.cd && !worn) body += `<path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93Z" fill="${c.cd}" ${OL}/><path d="M67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" fill="${c.cd}" ${OL}/><path d="M33 69Q38 66 45 70L43 95Q35 97 28.5 93ZM67 69Q62 66 55 70L57 95Q65 97 71.5 93Z" ${S}/><g fill="#fff" fill-opacity=".9"><circle cx="43" cy="78" r="1.4"/><circle cx="42.6" cy="85" r="1.4"/><circle cx="57" cy="78" r="1.4"/><circle cx="57.4" cy="85" r="1.4"/></g>`;
 
   // ── 가방 ──
   const bagBack = c.bg === "backpack" ? `<rect x="24" y="70" width="52" height="34" rx="10" fill="#ff7b54" ${OL}/><rect x="24" y="70" width="52" height="34" rx="10" ${S}/>` : "";

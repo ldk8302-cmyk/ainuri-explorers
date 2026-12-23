@@ -17,7 +17,7 @@ for f in sorted(glob.glob(SRC + '/wr-o_*.png')):
     al = np.clip(1 - (gx - 110) / 90, 0, 1)
     # 가장자리 초록 번짐만 줄여요(옷의 짙은 초록은 그대로)
     edge = al < 0.98
-    g2 = np.where(edge, np.minimum(g, np.maximum(r, b) + 10), g)
+    g2 = np.where(edge, np.minimum(g, np.maximum(r, b) * 0.78), g)  # 외곽선이 고동색이라 초록을 조금 더 낮춰요
     rgba = np.dstack([r, g2, b, al * 255]).clip(0, 255).astype(np.uint8)
     # 살구색 손 찾기
     from scipy import ndimage

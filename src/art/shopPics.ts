@@ -22,8 +22,18 @@ export const dollUrl = (v: string) => shopPicUrl(BYV["dl:" + v] || "");
 export const petUrl = (v: string) => shopPicUrl(BYV["pe:" + v] || "");
 export const sceneUrl = (v: string) => { const id = BYV["sc:" + v]; return id && SC.has("sc-" + id) ? `art/scenes/sc-${id}.webp` : ""; };
 
+/** 처음 옷(남·여)과 선생님 옷도 손까지 그린 그림이 있어요. 색·무늬가 처음 그대로일 때만 */
+export function starterWorn(c: { oi?: string; ot: string; oc: string; dc: string; cd?: string; jg?: string }): string {
+  if (c.oi || c.jg) return "";
+  if (c.cd) return c.ot === "dress" && c.oc === "#ffd6e7" && c.cd === "#c7a6f7" ? "o_tea_2" : "";
+  if (c.ot === "tee" && c.oc === "#3a86ff" && c.dc === "dino") return "o_base_m";
+  if (c.ot === "dress" && c.oc === "#ff8fb8" && c.dc === "heart") return "o_base_f";
+  if (c.ot === "dress" && c.oc === "#7bd8c0" && c.dc === "star") return "o_tea_1";
+  return "";
+}
 /** 입은 옷 그림: 아이템 기본 색 그대로일 때만(옷 색을 바꾸면 예전처럼 SVG) */
 export const outfitUrl = (id: string | undefined, oc: string) => {
+  if (id && /^o_(base|tea)_/.test(id)) return `art/wear/wr-${id}.webp`; // 처음 옷 · 선생님 옷(상점에는 없어요)
   const it = id ? ITEMS.find((i) => i.id === id) : undefined;
   return it && it.v?.c === oc ? shopPicUrl(it.id) : "";
 };
@@ -39,7 +49,7 @@ export const ARM_AT: Record<string, [number, number]> = {
 };
 /** 👕 41단계: 입은 옷 그림(옷 + 팔 + 손 + 손가락, art/wear/wr-<id>.webp) — 캐릭터 좌표 [x, y, 너비, 높이].
  *  두 손 가운데를 (28.4, 99.2) · (71.6, 99.2)에 맞춰 계산했어요(scripts/art/worn.py). 공주 드레스 3벌은 목~바닥(62.5~122.5)에 맞춰요 */
-export const WORN_FIT: Record<string, [number, number, number, number]> = {"o_astro": [21.67, 58.11, 56.06, 58.07],  "o_ball": [22.82, 63.9, 54.52, 56.11],  "o_bear": [23.23, 54.74, 53.63, 54.18],  "o_car": [22.73, 58.99, 54.34, 51.86],  "o_dino": [22.94, 64.6, 54.34, 55.04],  "o_dress": [23.55, 62.0, 52.19, 51.4],  "o_fairy": [15.9, 54.03, 70.06, 63.59],  "o_fire": [23.41, 61.28, 52.52, 61.29],  "o_flower": [20.04, 66.05, 60.02, 55.8],  "o_gown": [16.72, 62.5, 66.57, 60.0],  "o_hanbok": [23.49, 59.83, 53.41, 61.27],  "o_heart": [22.16, 66.18, 56.06, 51.65],  "o_hood": [24.16, 57.83, 52.86, 56.17],  "o_ice": [14.6, 62.5, 70.79, 60.0],  "o_rain": [22.69, 53.73, 55.03, 48.44],  "o_robot": [24.33, 63.86, 52.06, 51.88],  "o_santa": [22.72, 57.01, 53.23, 50.01],  "o_sport": [23.71, 60.03, 52.66, 60.21],  "o_star": [12.02, 62.5, 75.97, 60.0],  "o_tee": [23.22, 65.1, 53.75, 50.08]};
+export const WORN_FIT: Record<string, [number, number, number, number]> = {"o_base_f": [23.4, 63.82, 53.36, 52.56], "o_base_m": [23.16, 64.84, 53.78, 50.0], "o_tea_1": [23.18, 64.69, 53.77, 52.58], "o_tea_2": [23.39, 64.41, 53.37, 50.22], "o_astro": [21.67, 58.11, 56.06, 58.07],  "o_ball": [22.82, 63.9, 54.52, 56.11],  "o_bear": [23.23, 54.74, 53.63, 54.18],  "o_car": [22.73, 58.99, 54.34, 51.86],  "o_dino": [22.94, 64.6, 54.34, 55.04],  "o_dress": [23.55, 62.0, 52.19, 51.4],  "o_fairy": [15.9, 54.03, 70.06, 63.59],  "o_fire": [23.41, 61.28, 52.52, 61.29],  "o_flower": [20.04, 66.05, 60.02, 55.8],  "o_gown": [16.72, 62.5, 66.57, 60.0],  "o_hanbok": [23.49, 59.83, 53.41, 61.27],  "o_heart": [22.16, 66.18, 56.06, 51.65],  "o_hood": [24.16, 57.83, 52.86, 56.17],  "o_ice": [14.6, 62.5, 70.79, 60.0],  "o_rain": [22.69, 53.73, 55.03, 48.44],  "o_robot": [24.33, 63.86, 52.06, 51.88],  "o_santa": [22.72, 57.01, 53.23, 50.01],  "o_sport": [23.71, 60.03, 52.66, 60.21],  "o_star": [12.02, 62.5, 75.97, 60.0],  "o_tee": [23.22, 65.1, 53.75, 50.08]};
 /** 윗옷 밑단 너비(384px 기준 x0,x1) — 아래 반바지를 윗옷 폭에 맞춰요 */
 export const HEM_AT: Record<string, [number, number]> = {
   o_tee: [84, 297], o_car: [80, 300], o_dino: [82, 300], o_robot: [81, 299],
