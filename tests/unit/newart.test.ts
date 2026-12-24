@@ -1,4 +1,5 @@
 import { test, expect } from "vitest";
+import { teacherPic } from "../../src/art/teacher";
 import { existsSync } from "fs";
 import { av } from "../../src/art/avatar";
 import { BASE } from "../../src/data/items";
@@ -19,4 +20,8 @@ test("정글 중간 그림은 받은 것마다 이야기 속에 꼭 나오고, �
   const used = new Set(b.pages.map((p, i) => paintedScene("jungle", p[3] ?? 0, cutAt(b, i)).split("/").pop()));
   for (const c of PAINTED_CUTS.jungle) { expect(used, c).toContain(`jungle-p${c}.webp`); expect(existsSync(`public/art/tales/jungle/jungle-p${c}.webp`)).toBe(true); }
   for (const u of used) expect(existsSync(`public/art/tales/jungle/${u}`), String(u)).toBe(true);
+});
+test("선생님은 얼굴만 액자 안에 그려요(입은 옷 그림 없음, 액자 밖은 잘라요)", () => {
+  for (const t of [0, 1]) { const s = teacherPic(t, 46); expect(s).not.toContain("<image"); expect(s).toContain("clip-path"); expect(s).toContain('overflow="hidden"'); }
+  expect(teacherPic(0)).not.toBe(teacherPic(1));
 });

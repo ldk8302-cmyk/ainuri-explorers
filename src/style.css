@@ -2262,3 +2262,7 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .slo span { font-size: 16px; font-weight: 700; white-space: nowrap; }
 .slo.on { border-color: #7b5cd6; background: #f1ebff; color: #5b3cc0; }
 @media (prefers-reduced-motion: reduce) { .splay.nudge { animation: none; } }
+
+/* 선생님 얼굴 액자: 그림이 테두리까지 갖고 있어서 바깥 상자의 테두리는 빼요 */
+.tpic { display: block; flex: none; border-radius: 50%; overflow: hidden; }
+.tav, .t1 .tav, .npcav, .tmiss .npcav { background: none; box-shadow: 0 2px 5px rgba(80, 50, 110, 0.22); }

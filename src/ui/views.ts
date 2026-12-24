@@ -1,3 +1,4 @@
+import { teacherPic } from "../art/teacher";
 import { esc, N } from "../core/util";
 import { PW_PICS, hasPw } from "../game/pw";
 import { micPref, micSupported } from "../core/listen";
@@ -39,14 +40,8 @@ import { gradeOf, lvOf, masteredCount, LV_PASS, LV_STK } from "../game/levels";
 export type PwState = { id: string; n: string; g: "" | "m" | "f"; mode: "set" | "again" | "check"; picks: number[]; first: number[]; tries: number; msg: string; busy: boolean; late: boolean };
 export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastReg: -1, view: "home", lt: "s" as "s" | "t", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null, cv: "" as "" | "make" | "made", cvMsg: "", made: null as { code: string; name: string } | null };
 
-/** 선생님 NPC: 소미 선생님(민트·단발), 향경 선생님(라벤더·웨이브) */
-export const TEA_LOOK: Look[] = [
-  { sk: "#ffe0c8", hs: "bob", hc: "#4a2c1d", ot: "dress", oc: "#7bd8c0", dc: "star", st: "shoe", sh: "#3bb39a", bl: 1, lp: 1, pn: "star", ls: 1 },
-  { sk: "#ffe8da", hs: "wave", hc: "#7a4630", ot: "dress", oc: "#ffd6e7", dc: "", st: "shoe", sh: "#b48cf0", bl: 1, lp: 1, ls: 1, pn: "bow", cd: "#c7a6f7" }
-];
-
-/** 선생님 얼굴(작게) */
-export const teaAv = (t: number, size = 52) => av(TEA_LOOK[t === 1 ? 1 : 0], { size, slim: true, vb: "8 -2 84 84" });
+/** 선생님 얼굴 액자: 소미 선생님(민트·단발), 향경 선생님(라벤더·웨이브) */
+export const teaAv = (t: number, size = 52) => teacherPic(t, size);
 
 export function header(gear = false, slim = false) {
   const notes: string[] = [];
@@ -193,7 +188,7 @@ export function homeView() {
   const mission = TEACHERS.map((t, i) => {
     const ok = ms[t.key];
     const m = todayMission(i), c = tcol[i % tcol.length];
-    return `<div class="npc ${ok ? "ok" : ""}" style="--b:${c[0]};--o:${c[1]};--t:${c[2]}"><button class="npcav" data-act="mread" data-arg="${i}" aria-label="${t.n} 미션 듣기">${av(TEA_LOOK[i], { size: 54, slim: true, vb: "8 -2 84 84" })}<i class="mspk">🔊</i></button><div class="bubble"><span class="mtext">${m.kid}</span><small class="mwho">${t.n}</small></div>${ok ? '<span class="check">✅</span>' : `<button class="mgo" data-act="mgo" data-arg="${i}">하기 ▶</button>`}</div>`;
+    return `<div class="npc ${ok ? "ok" : ""}" style="--b:${c[0]};--o:${c[1]};--t:${c[2]}"><button class="npcav" data-act="mread" data-arg="${i}" aria-label="${t.n} 미션 듣기">${teaAv(i, 54)}<i class="mspk">🔊</i></button><div class="bubble"><span class="mtext">${m.kid}</span><small class="mwho">${t.n}</small></div>${ok ? '<span class="check">✅</span>' : `<button class="mgo" data-act="mgo" data-arg="${i}">하기 ▶</button>`}</div>`;
   }).join("");
   return `${ttsWarn()}<section class="hero">
       <div class="sndbar">
