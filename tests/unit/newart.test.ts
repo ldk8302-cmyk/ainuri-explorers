@@ -19,6 +19,7 @@ test("처음 옷은 손까지 그린 그림이에요(색을 바꾸면 코드로 
 test("정글 중간 그림은 받은 것마다 이야기 속에 꼭 나오고, 파일이 있어요", () => {
   const b = STORIES.find((s) => s.k === "jungle")!;
   const used = new Set(b.pages.map((p, i) => paintedScene("jungle", p[3] ?? 0, cutAt(b, i)).split("/").pop()));
+  expect(PAINTED_CUTS.jungle.length).toBe(49);
   for (const c of PAINTED_CUTS.jungle) { expect(used, c).toContain(`jungle-p${c}.webp`); expect(existsSync(`public/art/tales/jungle/jungle-p${c}.webp`)).toBe(true); }
   for (const u of used) expect(existsSync(`public/art/tales/jungle/${u}`), String(u)).toBe(true);
 });
