@@ -1017,3 +1017,4 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 탐험 지도 섬에서는 수학 여러 단계를 섞어 골고루 나와요(`MAP_MATH` in `src/game/stage.ts`).
 - 시중 학습지의 문제를 베끼지 않고, 공개된 교재 소개에서 **다루는 내용과 순서**만 참고해 문제와 그림을 새로 만들었어요.
 - 테스트: `tests/unit/phase65.test.ts`가 답을 다시 계산해서 맞춰 보고, 쌓기나무가 숨지 않았는지도 확인해요.
+- **중간 그림**: 정글 책처럼 2~4화면마다 그림이 바뀌게 자리를 63곳 만들었어요(`cuts`). 프롬프트는 `scripts/story/santa_cuts.py` → `docs/art/prompts/santa-cuts.md`(⭐ 17장 먼저). 만든 그림을 `santa-p01b.png` 같은 이름으로 `FULL=1 python3 scripts/art/process.py <폴더>`에 넣으면 바로 나오고, 아직 없는 자리에는 원래 그림이 나와요.

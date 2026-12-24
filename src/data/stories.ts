@@ -1007,7 +1007,9 @@ export const BLUE: Story[] = [
     { q: "지아는 원숭이 코에 무엇을 붙여 주었나요?", opts: ["반창고", "꽃", "나뭇잎"], a: "반창고" },
     { q: "마지막에 꾸르르릉 소리를 낸 친구는 누구였나요?", opts: ["주환", "호랑이", "개구리"], a: "주환" }
   ] },
-  { k: "santa", cat: "blue", title: "산타 할아버지가 오실까?", en: "Will Santa Come?", pages: [
+  { k: "santa", cat: "blue", title: "산타 할아버지가 오실까?", en: "Will Santa Come?",
+    cuts: ["baaaccdd", "abbbacdd", "abccdddee", "bbaccdd", "bbaccddeea", "bbcccaaa", "bccddaaee", "bccddaae", "bbcccddeaa",
+      "bbccaaadde", "bbbccdaae", "bbccddaaa", "bbccccaaaddde", "bbccddeeeaa", "aabbccddee", "bbcccdddeeaaa", "bbbcccdddeaaffff"], pages: [
     ["빨간 나뭇잎이 떨어지는 가을이에요.", "sall", "It is fall. Red leaves are falling.", 0],
     ["소미 선생님이 달력을 보여 주었어요.", "somi", "Ms. Somi shows everyone a calendar.", 0],
     ["소미 선생님: “크리스마스에 산타 할아버지가 오신단다!”", "somi", "Ms. Somi: \"Santa is coming at Christmas!\"", 0],
