@@ -1001,3 +1001,4 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
   - 산타는 아바타 "산타 모자"와 이름이 겹치지 않게 `ch-xsanta`로 했어요.
   - 채빈이의 곰 인형 **푸언니**는 상점 · 스티커의 P언니 그림(`ch-pu-basic`)을 그대로 써요.
 - 한국어 · 영어 낭독은 1권과 같은 목소리(Supertonic 3 F1)로 녹음하고, 녹음을 다시 들어 빠진 낱말이 없는지 확인했어요.
+- **중간 그림**: 정글 책처럼 2~4화면마다 그림이 바뀌게 자리를 63곳 만들었어요(`cuts`). 프롬프트는 `scripts/story/santa_cuts.py` → `docs/art/prompts/santa-cuts.md`(⭐ 17장 먼저). 만든 그림을 `santa-p01b.png` 같은 이름으로 `FULL=1 python3 scripts/art/process.py <폴더>`에 넣으면 바로 나오고, 아직 없는 자리에는 원래 그림이 나와요.
