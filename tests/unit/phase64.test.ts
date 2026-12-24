@@ -106,3 +106,14 @@ describe("64단계: 빈 칸에 먼저 쓰기(받아쓰기 · 계산)", () => {
     S.ix.ink = glyphOf(q.x.g); expect(ixAct(S, "tr:check")).toBe("done");
   });
 });
+
+describe("64단계: 문장 만들기는 답이 하나예요", () => {
+  it("앞뒤를 바꿔도 맞는 문장은 첫 낱말을 미리 놓아 줘요", () => {
+    for (let i = 0; i < 3000; i++) {
+      const q = genLevel("h", 3) as any;
+      if (q.t !== "lv:hsent") continue;
+      if (q.x.slots[0] === null) expect(q.x.need[1]).toMatch(/[을를]$/);
+      else expect(q.x.need).toHaveLength(2);
+    }
+  });
+});

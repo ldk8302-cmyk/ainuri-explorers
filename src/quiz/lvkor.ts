@@ -214,7 +214,7 @@ const ANI_POS: P[] = [["🐱", "고양이"], ["🐶", "강아지"], ["🐰", "�
 const POS_OF: Record<"탁자" | "상자", Pos[]> = { 탁자: ["위", "아래", "옆"], 상자: ["안", "위", "옆"] };
 
 const K3: LRow[] = [
-  { g: () => { const s = rp(S3), ws = [s[1], s[2], s[3] + "."]; return slots("lv:hsent", "order", "낱말 카드를 차례대로 놓아 문장을 만들어요", [null, null, null], ws, [], { big: s[0], wide: true, voice: `누가, 어떻게 하나요? ${sText(s)} 문장을 만들어요` }); }, w: 3 },
+  { g: () => { const s = rp(S3), ws = [s[1], s[2], s[3] + "."], one = /[을를]$/.test(s[2]); /* "주룩주룩 비가 내려요"처럼 앞뒤를 바꿔도 맞는 문장은 첫 카드를 미리 놓아요 */ return slots("lv:hsent", "order", "낱말 카드를 차례대로 놓아 문장을 만들어요", one ? [null, null, null] : [ws[0], null, null], one ? ws : ws.slice(1), [], { big: s[0], wide: true, voice: `누가, 어떻게 하나요? ${sText(s)} 문장을 만들어요` }); }, w: 3 },
   { g: () => { const s = rp(SO), t = twist(s); return { t: "lv:hps", big: s[0], sub: "그림에 맞는 문장을 골라요", voice: "그림을 보고 알맞은 문장을 골라요", opts: sh([sText(s), ...t]), ans: sText(s), long: true, x: NR }; }, w: 2 },
   { g: () => { const s = rp(S3); return { t: "lv:hsp", big: sent(sText(s)), bk: "html", sub: "문장을 읽고 알맞은 그림을 골라요", voice: "문장을 읽고 알맞은 그림을 골라요", opts: opt(duo(s[0]), S3.map((x) => duo(x[0])), 3), ans: duo(s[0]) }; }, w: 2 },
   { g: () => { const b = rp(BLANK); return { t: "lv:hblank", big: b[0], sub: `빈칸에 알맞은 말을 골라요<br><b class="lvq">${b[1].replace("___", "____")}</b>`, voice: `${askOf(b[1])} 빈칸에 알맞은 말을 골라요`, opts: sh([b[2], ...b[3]]), ans: b[2] }; }, w: 2 },
