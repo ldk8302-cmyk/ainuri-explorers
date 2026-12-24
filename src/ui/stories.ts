@@ -165,11 +165,11 @@ export function openShelf(ctx: StoryCtx) {
 /** 책장 칸: 세계 명작 → 우리 옛이야기 → 그림책 */
 const SHELVES: [string, string][] = [["world", "🏰 세계 명작"], ["korea", "🏯 우리 옛이야기"], ["", "🌈 그림책"]];
 /** 🐦 파랑새반 코드로 들어왔을 때만 맨 앞에 "파랑새반 이야기" 칸이 생겨요 */
-const shelves = (): [string, string][] => [...(isPreview() ? [["sea", "🌊 바다 이야기 (미리 보기)"] as [string, string]] : []), ...(isBlueClass() ? [["blue", "🐦 파랑새반 이야기"] as [string, string]] : []), ...SHELVES];
+const shelves = (): [string, string][] => [...(isBlueClass() || isPreview() ? [["blue", "🐦 파랑새반 이야기"] as [string, string]] : []), ...SHELVES];
 /** 이 반에서 볼 수 있는 책 */
-const shown = () => STORIES.filter((s) => (s.cat !== "blue" || isBlueClass()) && (!s.pre || isPreview()));
+const shown = () => STORIES.filter((s) => (s.cat !== "blue" || isBlueClass() || isPreview()) && (!s.pre || isPreview())); // ?preview=on: 숨긴 책까지 미리 보기
 /** 표지·장면 그림 */
-const cover = (s: Story, size: number) => (s.cat === "sea" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
+const cover = (s: Story, size: number) => (s.k === "ocean" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
 /** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
 const pic = (k: string, size: number) => {
   // 세계 명작·옛이야기는 새로 그린 그림(그림이 있는 친구·물건만)

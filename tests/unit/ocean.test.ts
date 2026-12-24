@@ -34,8 +34,9 @@ describe("🌊 바다 이야기 「바다야, 안녕!」", () => {
     expect(B.quiz.map((q) => q.a)).toEqual(["An octopus (문어)", "Sea turtle (바다거북)", "In a net (그물)", "Gyeol (결이)", "An orca (범고래)"]);
     for (const q of B.quiz) { expect(q.opts).toContain(q.a); expect(q.opts.length).toBe(3); }
   });
-  it("🔒 배포 전 미리 보기 책: 따라 읽기 놀이에도 나오지 않아요", () => {
-    expect(B.pre).toBe(true);
-    expect(lines(true).some((x) => x.b.k === "ocean")).toBe(false);
+  it("🐦 파랑새반 이야기 3권: 파랑새반에서만 따라 읽기 놀이에도 나와요", () => {
+    expect(B.cat).toBe("blue"); expect(B.pre).toBeUndefined();
+    expect(lines(true).some((x) => x.b.k === "ocean")).toBe(true);
+    expect(lines(false).some((x) => x.b.k === "ocean")).toBe(false);
   });
 });
