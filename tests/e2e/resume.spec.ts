@@ -21,6 +21,9 @@ test("책을 나갔다 오면 읽던 곳부터 · 처음부터 · 그림 고르�
   await expect(pop.locator(".srp")).toHaveCount(12);
   await expect(pop.locator(".srp:not([disabled])")).toHaveCount(2); // 읽은 곳까지만 골라요
   await p.waitForTimeout(400); await p.screenshot({ path: `shots/resume/${info.project.name}.png` });
+  // 이어서 읽기 버튼이 눌려 찌그러지지 않아요: 그림과 글이 버튼 안에 들어가요
+  const fit = await pop.locator(".srgo").evaluate((b) => { const r = b.getBoundingClientRect(), i = b.querySelector("img, svg")!.getBoundingClientRect(), t = b.querySelector("span")!.getBoundingClientRect(); return i.top >= r.top - 1 && i.bottom <= r.bottom + 1 && t.bottom <= r.bottom + 1; });
+  expect(fit).toBe(true);
   await pop.locator(".srgo").click();
   await expect(p.locator("#stext")).toContainText("할 일이 정말 많네"); await expect(next).toHaveClass(/locked/);
   // 들은 화면은 읽는 중에도 바로 넘겨요
