@@ -11,10 +11,10 @@ export interface Skill { k: string; s: Subj; icon: string; name: string; re: Reg
 
 export const SKILLS: Skill[] = [
   // 한글
-  { k: "hsnd", s: "h", icon: "🔤", name: "자음·모음 소리", re: /hsnd|hlisten|hfirst|hfsame|hsd\b|hmim|trace:hear|trace:first|hjoin|hsyl|hbuild/, x: /^(first|init|same)$/, tip: "간판·과자 봉지에서 ‘ㄱ으로 시작하는 글자 찾기’ 놀이를 해 보세요." },
-  { k: "hjong", s: "h", icon: "🧱", name: "받침·쌍자음", re: /hbat|hjong|hssang/, x: /^jong$/, tip: "‘곰–고’, ‘밤–바’처럼 받침이 있고 없는 낱말을 소리 내어 비교해 보세요." },
-  { k: "hword", s: "h", icon: "📗", name: "낱말 읽기·뜻", re: /hpw|hwp|hname|hdict|hlw|hdl|hsort|hpsort|hodd|hopp|hscene|hsscene|hmiss|hblank|hsw|hsl|hsp|hps|hchain|trace:(word|dict|miss)/, x: /^(pic|who|fill|scr|odd|ant|sil|diff|sound)$/, tip: "집 안 물건에 이름표를 붙이고 함께 읽어 보세요." },
-  { k: "hsent", s: "h", icon: "📖", name: "문장·이야기 이해", re: /hsent|hstory|hseq|hpun|hnot/, x: /^(sen|ord)$/, tip: "그림책을 읽고 ‘누가? 무엇을? 왜?’를 물어봐 주세요." },
+  { k: "hsnd", s: "h", icon: "🔤", name: "자음·모음 소리", re: /hsnd|hlisten|hfirst|hfsame|hsd\b|trace:(hear|first|vow)$|hjoin|hname|hvow|hox1|hfmatch|hsort|hfind|hlook|hpart|hganada/, x: /^(first|init|same)$/, tip: "간판·과자 봉지에서 ‘ㄱ으로 시작하는 글자 찾기’ 놀이를 해 보세요." },
+  { k: "hjong", s: "h", icon: "🧱", name: "받침·쌍자음", re: /hbat|hjong|hssang|trace:bat$|hspell|hdict$/, x: /^jong$/, tip: "‘곰–고’, ‘밤–바’처럼 받침이 있고 없는 낱말을 소리 내어 비교해 보세요." },
+  { k: "hword", s: "h", icon: "📗", name: "낱말 읽기·뜻", re: /hpw|hwp|hwm|hlw|hdl|hodd|hopp|hscene|hmiss|hsw|hsl|hchain|hkind|hmean|hunit|hsyl|hbuild|hdtile|trace:(word|dict|miss)$/, x: /^(pic|who|fill|scr|odd|ant|sil|diff|sound)$/, tip: "집 안 물건에 이름표를 붙이고 함께 읽어 보세요." },
+  { k: "hsent", s: "h", icon: "📖", name: "문장·이야기 이해", re: /hsent|hsp\b|hps|hblank|hwho|hjosa|hmim|hhalf|hpun|hgreet|hox[34]|hstory|hnote|hsscene|hriddle|hseq|hdsent|hnot|trace:sent$/, x: /^(sen|ord)$/, tip: "그림책을 읽고 ‘누가? 무엇을? 왜?’를 물어봐 주세요." },
   { k: "hspeak", s: "h", icon: "🗣️", name: "소리 내어 읽기", re: /hsay|hpr|hssw/, tip: "그림책을 한 줄씩 번갈아 소리 내어 읽어 보세요." },
   { k: "hwrite", s: "h", icon: "✍️", name: "글자 쓰기", re: /^trace$|trace:word5/, tip: "모래·밀가루 위에 손가락으로 글자를 크게 써 보세요." },
   // 수학

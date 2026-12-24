@@ -17,31 +17,30 @@ async function solve(p: Page) {
 }
 
 export const NEW_TYPES: [string, number, string][] = [
-  ["h", 1, "lv:hfsame"], ["h", 1, "lv:hodd"], ["h", 1, "lv:hox1"], ["h", 1, "lv:hsort"], ["h", 1, "lv:hscene"],
-  ["h", 2, "lv:hmiss"], ["h", 2, "lv:hox2"], ["h", 2, "lv:hnot"],
-  ["h", 3, "lv:hopp"], ["h", 3, "lv:hoppm"], ["h", 3, "lv:hmim"], ["h", 3, "lv:hox3"],
-  ["h", 4, "lv:hchain"], ["h", 4, "lv:hchaino"], ["h", 4, "lv:hsscene"], ["h", 4, "lv:hox4"],
-  ["h", 5, "lv:hox5"], ["h", 5, "lv:hpsort"], ["h", 5, "lv:hstoryl"], ["h", 5, "lv:hseq"],
+  ["h", 1, "lv:hname"], ["h", 1, "lv:hvow"], ["h", 1, "lv:hfirst"], ["h", 1, "lv:hox1"], ["h", 1, "lv:hfmatch"], ["h", 1, "lv:hsort"], ["h", 1, "lv:hfind"], ["h", 1, "lv:hlook"], ["h", 1, "lv:hjoin"], ["h", 1, "lv:hpart"], ["h", 1, "lv:hlisten"], ["h", 1, "lv:hganada"], ["h", 1, "trace:vow"], ["h", 1, "trace:first"],
+  ["h", 2, "lv:hpw"], ["h", 2, "lv:hwp"], ["h", 2, "lv:hwm"], ["h", 2, "lv:hlw"], ["h", 2, "lv:hbat"], ["h", 2, "lv:hbatw"], ["h", 2, "lv:hspell"], ["h", 2, "lv:hmiss"], ["h", 2, "lv:hbuild"], ["h", 2, "lv:hsyl"], ["h", 2, "lv:hkind"], ["h", 2, "lv:hodd"], ["h", 2, "lv:hmean"], ["h", 2, "lv:hunit"], ["h", 2, "lv:hopp"], ["h", 2, "lv:hoppm"], ["h", 2, "lv:hchain"], ["h", 2, "trace:word"], ["h", 2, "trace:bat"], ["h", 2, "trace:miss"],
+  ["h", 3, "lv:hsent"], ["h", 3, "lv:hps"], ["h", 3, "lv:hsp"], ["h", 3, "lv:hblank"], ["h", 3, "lv:hwho"], ["h", 3, "lv:hjosa"], ["h", 3, "lv:hjosa2"], ["h", 3, "lv:hmim"], ["h", 3, "lv:hhalf"], ["h", 3, "lv:hpun"], ["h", 3, "lv:hpsort"], ["h", 3, "lv:hgreet"], ["h", 3, "lv:hox3"], ["h", 3, "trace:sent"],
+  ["h", 4, "lv:hstory"], ["h", 4, "lv:hnote"], ["h", 4, "lv:hox4"], ["h", 4, "lv:hsscene"], ["h", 4, "lv:hstoryl"], ["h", 4, "lv:hriddle"], ["h", 4, "lv:hseq"], ["h", 4, "lv:hdsent"], ["h", 4, "lv:hdtile"], ["h", 4, "lv:hdict"], ["h", 4, "trace:dict"],
   ["m", 1, "lv:mscn"], ["m", 1, "lv:mox1"], ["m", 1, "lv:mpos"], ["m", 1, "lv:modd"],
   ["m", 2, "lv:mmore"], ["m", 2, "lv:mlen"], ["m", 2, "lv:mweight"], ["m", 2, "lv:mshape"], ["m", 2, "lv:mox2"],
-  ["m", 3, "lv:mscnk"], ["m", 3, "lv:mlr"], ["m", 3, "lv:mox3"], ["m", 3, "lv:mcoin1"],
+  ["m", 1, "lv:mlr"], ["m", 2, "lv:msolids"], ["m", 2, "trace:mjoin"], ["m", 3, "lv:mox3"], ["m", 3, "lv:msubp"], ["m", 3, "trace:msum"], ["m", 3, "lv:mstory3"], ["m", 4, "lv:mscnk"], ["m", 4, "lv:mcoin1"],
   ["m", 4, "lv:mscn20"], ["m", 4, "lv:mcoin2"], ["m", 4, "lv:mcoinm"], ["m", 4, "lv:mmore20"], ["m", 4, "lv:mclkox"],
-  ["m", 5, "lv:madd20"], ["m", 5, "lv:msub20"], ["m", 5, "lv:mox5"], ["m", 5, "lv:msum20"], ["m", 5, "lv:mord20"], ["m", 5, "lv:mshop"], ["m", 5, "lv:mcoin3"],
+  ["m", 5, "lv:madd20"], ["m", 5, "lv:msub20"], ["m", 5, "lv:mox5"], ["m", 5, "lv:msum20"], ["m", 5, "trace:msum5"], ["m", 4, "lv:mord20"], ["m", 4, "lv:mshop"],
   ["e", 1, "lv:eox1"], ["e", 1, "lv:esortL"], ["e", 1, "lv:efindL"], ["e", 1, "lv:elisten"],
   ["e", 2, "lv:etheme"], ["e", 2, "lv:ethemeL"], ["e", 2, "lv:eox2"], ["e", 2, "lv:esortF"],
   ["e", 3, "lv:evow"], ["e", 3, "lv:esight"], ["e", 3, "lv:esblank"], ["e", 3, "lv:eox3"],
   ["e", 4, "lv:escene"], ["e", 4, "lv:ecount"], ["e", 4, "lv:enum20"], ["e", 4, "lv:eox4"],
-  ["e", 5, "lv:elike"], ["e", 5, "lv:ecolobj"], ["e", 5, "lv:efeel"], ["e", 5, "lv:eweather"], ["e", 5, "lv:eox5"], ["e", 5, "lv:esent2"],
+  ["e", 5, "lv:elike"], ["e", 5, "lv:ecolobj"], ["e", 5, "lv:efeel"], ["e", 5, "lv:eweather"], ["e", 5, "lv:eox5"], ["e", 5, "lv:esent2"], ["e", 5, "lv:eqam"],
   ["s", 1, "lv:ssense"], ["s", 1, "lv:ssensem"], ["s", 1, "lv:ssound"], ["s", 1, "lv:sox1"], ["s", 1, "lv:ssort1"], ["s", 1, "lv:sscene1"],
   ["s", 2, "lv:sseason"], ["s", 2, "lv:sseasono"], ["s", 2, "lv:swxm"],
-  ["s", 3, "lv:sgrow"], ["s", 3, "lv:segg"], ["s", 3, "lv:sbaby"],
+  ["s", 3, "lv:sgrow"], ["s", 3, "lv:segg"], ["s", 3, "lv:sbaby"], ["s", 3, "lv:slive"],
   ["s", 4, "lv:stank"], ["s", 4, "lv:sstate"], ["s", 4, "lv:sfloat"], ["s", 4, "lv:swater"],
   ["s", 5, "lv:smag"], ["s", 5, "lv:smagf"], ["s", 5, "lv:stool"], ["s", 5, "lv:sday"],
   ["a", 1, "lv:ainst"], ["a", 1, "lv:asorti"], ["a", 1, "lv:acolf"],
-  ["a", 2, "lv:arhy3"], ["a", 2, "lv:aclap"], ["a", 2, "lv:amix"],
-  ["a", 3, "lv:aplay"], ["a", 3, "lv:anotes5"], ["a", 3, "lv:aox3"],
-  ["a", 4, "lv:ashapes"], ["a", 4, "lv:atoolm"],
-  ["a", 5, "lv:amove"], ["a", 5, "lv:asportm"], ["a", 5, "lv:arhy6"],
+  ["a", 2, "lv:arhy3"], ["a", 2, "lv:aclap"], ["a", 2, "lv:amix"], ["a", 2, "lv:amixo"],
+  ["a", 3, "lv:aplay"], ["a", 3, "lv:anotes5"], ["a", 3, "lv:aox3"], ["a", 3, "lv:arhy5"],
+  ["a", 4, "lv:ashapes"], ["a", 4, "lv:atoolm"], ["a", 4, "lv:astep"], ["a", 4, "lv:adraw"], ["a", 4, "lv:athing"], ["a", 4, "lv:ashapen"],
+  ["a", 5, "lv:amove"], ["a", 5, "lv:asportm"], ["a", 5, "lv:aball"], ["a", 5, "lv:aspstep"], ["a", 5, "lv:amovel"], ["a", 5, "lv:asafe"],
   ["c", 1, "lv:cdir"], ["c", 1, "lv:cdirl"], ["c", 1, "lv:crobot1"], ["c", 1, "lv:corder"], ["c", 1, "lv:ctrack1"],
   ["c", 2, "lv:cfollow"], ["c", 2, "lv:csort"], ["c", 2, "lv:cfind"], ["c", 2, "lv:cox2"], ["c", 2, "lv:cdirl2"],
   ["c", 3, "lv:cloop"], ["c", 3, "lv:cloopk"], ["c", 3, "lv:cpat"], ["c", 3, "lv:crobotl"], ["c", 3, "lv:cloopL"], ["c", 3, "lv:cpato"],
@@ -133,17 +132,18 @@ test.describe("20단계: 학습지 수준 개편", () => {
 
 test.describe("20단계: 과목·단계마다 끝까지 풀어 보기", () => {
   for (const s of ["h", "m", "e", "s", "a", "c"]) {
-    test(`${s}: 1~5단계 모두 처음부터 끝까지(가끔 틀리면서) 풀면 결과 화면이 나와요`, async ({ page: p }, ti) => {
+    test(`${s}: 1~${s === "h" ? 4 : 5}단계 모두 처음부터 끝까지(가끔 틀리면서) 풀면 결과 화면이 나와요`, async ({ page: p }, ti) => {
       test.skip(ti.project.name !== "w390", "한 화면 크기에서만 길게 풀어 봐요");
       test.setTimeout(900_000);
       await p.goto(LOCAL);
       await enter(p, "끝까지" + s);
-      for (let lv = 1; lv <= 5; lv++) {
+      const top = s === "h" ? 4 : 5; // 국어 5단계(말하기)는 문제가 아니라 따라 읽기 화면이에요(phase64)
+      for (let lv = 1; lv <= top; lv++) {
         await subj(p, s, lv);
         const fmts: string[] = [];
         await playStage(p, { wrong: 0.25, fmts });
         await expect(p.locator(".result .score")).toBeVisible();
-        if (lv === 5) await p.screenshot({ path: `shots/phase21/zz-결과-${s}.png` });
+        if (lv === top) await p.screenshot({ path: `shots/phase21/zz-결과-${s}.png` });
         await goHome(p);
       }
     });

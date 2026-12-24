@@ -78,7 +78,7 @@ export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide
 ];
 export const GROUP_BY = Object.fromEntries(GROUPS.map((g) => [g.k, g]));
 export const SUBJ_INFO: Record<StageSub, { name: string; icon: string; hint: string }> = {
-  h: { name: "한글", icon: "📖", hint: "가나다" },
+  h: { name: "국어", icon: "📖", hint: "가나다" },
   m: { name: "수학", icon: "🔢", hint: "1 2 3" },
   e: { name: "영어", icon: "🔤", hint: "ABC" },
   s: { name: "과학", icon: "🔬", hint: "왜 그럴까?" },
@@ -89,9 +89,9 @@ export const SUBJ_INFO: Record<StageSub, { name: string; icon: string; hint: str
 /** 기존 반(파랑새반) 선생님 · 선생님 이름을 아직 안 정한 다른 반 */
 export const BASE_TEACHERS = ["소미 선생님", "향경 선생님"];
 export const NEW_TEACHERS = ["담임 선생님", "부담임 선생님"];
-/** 두 선생님(반마다 setTeachers 가 이름을 바꿔요) — 0: 한글·영어, 1: 수학·과학 */
+/** 두 선생님(반마다 setTeachers 가 이름을 바꿔요) — 0: 국어·영어, 1: 수학·과학 */
 export const TEACHERS = [
-  { n: BASE_TEACHERS[0], mission: "한글 1단계 하기", key: "th" as const },
+  { n: BASE_TEACHERS[0], mission: "국어 1단계 하기", key: "th" as const },
   { n: BASE_TEACHERS[1], mission: "수학 1단계 하기", key: "tm" as const }
 ];
 /** 선생님이 쓴 이름 → 부를 이름(“민지” → “민지 선생님”). 비었거나 이상하면 null */

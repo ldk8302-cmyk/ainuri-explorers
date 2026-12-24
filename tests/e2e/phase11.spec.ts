@@ -210,7 +210,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await p.locator("#acctm [data-act=report]").click();
     await expect(p.locator("#repm")).toBeVisible();
     await expect(p.locator("#repm .rbar")).toHaveCount(5 + 4);
-    await expect(p.locator("#repm .rgood")).toContainText("한글");
+    await expect(p.locator("#repm .rgood")).toContainText("국어");
     await expect(p.locator("#repm .rweak")).toContainText("수학");
     await expect(p.locator("#repm .rtips")).toContainText("수학");
     if (ti.project.name === "w390") await shot(p, "10-부모님리포트");

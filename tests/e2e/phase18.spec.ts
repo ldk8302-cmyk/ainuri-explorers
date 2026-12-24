@@ -35,11 +35,11 @@ test.describe("18단계: 쓰기 판정 · 쓰기 문제 · 말하기 문제 · �
     await p.goto(LOCAL);
     await enter(p, "여러쓰기");
     await subj(p, "m", 4);
-    for (const [s, lv, t] of [["h", 1, "trace:first"], ["h", 3, "trace:hear"], ["h", 3, "trace:miss"], ["m", 1, "trace:count"], ["m", 4, "trace:tens"], ["e", 1, "trace:pair"], ["e", 5, "trace:esw"]] as const) {
+    for (const [s, lv, t] of [["h", 1, "trace:first"], ["h", 4, "trace:dict"], ["h", 2, "trace:miss"], ["h", 3, "trace:sent"], ["m", 1, "trace:count"], ["m", 4, "trace:tens"], ["e", 1, "trace:pair"], ["e", 3, "trace:esw"]] as const) {
       expect(await demo(p, s, lv, t), t).toBe(true);
       await expect(p.locator("#tpad")).toBeVisible();
       await noHorizontalOverflow(p);
-      if (t === "trace:hear") await expect(p.locator(".plate.listen")).toBeVisible();
+      if (t === "trace:dict") await expect(p.locator(".plate.listen")).toBeVisible();
       if (ti.project.name === "w390") await shot(p, `2-${t.replace(":", "-")}`);
     }
   });
@@ -47,8 +47,8 @@ test.describe("18단계: 쓰기 판정 · 쓰기 문제 · 말하기 문제 · �
   test("🎤 말하기: 다른 말이면 다시, 맞게 말하면 정답 · 소리가 안 들리면 틀린 걸로 치지 않아요 · 넘어가기", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "말해요");
-    await subj(p, "h", 2);
-    expect(await demo(p, "h", 2, "lv:hsayp")).toBe(true);
+    await subj(p, "m", 1);
+    expect(await demo(p, "m", 1, "lv:msay")).toBe(true);
     await expect(p.locator(".spbtn")).toBeVisible();
     if (ti.project.name === "w390") await shot(p, "3-말하기");
     // 아무 소리도 안 들림 → 기회가 줄지 않아요

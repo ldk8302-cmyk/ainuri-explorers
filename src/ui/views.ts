@@ -428,7 +428,7 @@ export function stkHow(id: string): [string, string, string] {
     xm: ["크리스마스에 와요!", "", ""], xn: ["설날에 와요!", "", ""], xk: ["어린이날에 와요!", "", ""],
     xl: ["레벨 업 하기!", "tab", "map"], xb: ["도전 보스 이기기!", "tab", "map"], xi: ["섬 하나 다 깨기!", "tab", "map"],
     xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시간·달력 주제 80점!", "topic", "cal"], xs: ["돈·가게 주제 80점!", "topic", "shop"], xj: ["직업 탐험 주제 80점!", "topic", "job"],
-    xh: ["한글 5단계 끝!", "tab", "learn"], xq: ["수학 5단계 끝!", "tab", "learn"], xe: ["영어 5단계 끝!", "tab", "learn"],
+    xh: ["국어 5단계 끝!", "tab", "learn"], xq: ["수학 5단계 끝!", "tab", "learn"], xe: ["영어 5단계 끝!", "tab", "learn"],
     xz: ["과학 5단계 끝!", "tab", "learn"], xa: ["예체능 5단계 끝!", "tab", "learn"], xr: ["코딩 5단계 끝!", "tab", "learn"]
   };
   return M[id] ?? ["모험하면 나와요!", "tab", "map"];
@@ -599,7 +599,7 @@ export function shopView() {
 function praise(p: Player, L: Player[]) {
   const max = (f: (x: Player) => number) => Math.max(1, ...L.map(f));
   const cand: [number, string][] = [
-    [p.hc / max((x) => x.hc), "📖 한글 박사"], [p.mc / max((x) => x.mc), "🔢 수학 박사"], [p.q.e[0] / max((x) => x.q.e[0]), "🔤 영어 박사"],
+    [p.hc / max((x) => x.hc), "📖 국어 박사"], [p.mc / max((x) => x.mc), "🔢 수학 박사"], [p.q.e[0] / max((x) => x.q.e[0]), "🔤 영어 박사"],
     [p.q.s[0] / max((x) => x.q.s[0]), "🔬 과학 박사"], [p.q.a[0] / max((x) => x.q.a[0]), "🎨 예체능 박사"], [p.own.length / max((x) => x.own.length), "👗 멋쟁이"]
   ];
   cand.sort((a, b) => b[0] - a[0]);
@@ -610,7 +610,7 @@ function praise(p: Player, L: Player[]) {
 export const AWARD_MIN = 10;
 export function subjectAwards(L: Player[]) {
   const S: [string, string, (x: Player) => [number, number]][] = [
-    ["📖", "한글 우수상", (x) => [x.hc, x.ht]], ["🔢", "수학 우수상", (x) => [x.mc, x.mt]], ["🔤", "영어 우수상", (x) => [x.q.e[0], x.q.e[1]]],
+    ["📖", "국어 우수상", (x) => [x.hc, x.ht]], ["🔢", "수학 우수상", (x) => [x.mc, x.mt]], ["🔤", "영어 우수상", (x) => [x.q.e[0], x.q.e[1]]],
     ["🔬", "과학 우수상", (x) => [x.q.s[0], x.q.s[1]]], ["🎨", "예체능 우수상", (x) => [x.q.a[0], x.q.a[1]]]
   ];
   return S.map(([ic, name, f]) => {
@@ -659,7 +659,7 @@ export function adminView() {
     ${teaCard()}
     <div class="card"><h2>📊 과목별 정답률</h2>
     <div class="wrap"><table>
-      <thead><tr><th>이름</th><th>한글</th><th>수학</th><th>영어</th><th>과학</th><th>예체능</th><th>완료</th><th>지도</th><th>리포트</th></tr></thead>
+      <thead><tr><th>이름</th><th>국어</th><th>수학</th><th>영어</th><th>과학</th><th>예체능</th><th>완료</th><th>지도</th><th>리포트</th></tr></thead>
       <tbody>${L.map((x) => { const a = accuracy(x); return `<tr><td class="nm">${esc(x.n)}</td><td>${pc(a.h)}<small>Lv.${N(x.hL)}</small></td><td>${pc(a.m)}<small>Lv.${N(x.mL)}</small></td><td>${pc(a.e)}</td><td>${pc(a.s)}</td><td>${pc(a.a)}</td><td>${N(x.done)}</td><td>${N(x.pg)}/${MAP_TOTAL}</td><td><button class="repb" data-act="report" data-arg="${x.id}" aria-label="${esc(x.n)} 성장 리포트">📄</button></td></tr>`; }).join("")}</tbody>
     </table></div>
     <p class="tiny">정답률은 <b>처음 시도</b>에 맞힌 비율이에요. 빨간 칸(50% 미만) 영역을 함께 연습해 주세요. 📄을 누르면 아이별 성장 리포트(강점·연습할 점·집에서 할 놀이)를 부모님께 보낼 수 있어요.</p></div>
@@ -674,7 +674,7 @@ function teaCard() {
   return `<div class="card teac"><h2>👩‍🏫 우리 반 선생님 이름</h2>
     <p class="tiny">게임 속 선생님 말·미션·인증서에 이 이름이 나와요. ${st.cls ? `<b>${esc(st.cls)}</b>에만` : "이 반에만"} 적용돼요.</p>
     <div class="teain">
-      <label>${teaAv(0, 40)}<span>한글·영어 선생님</span><input id="tn0" maxlength="10" value="${v(0)}" placeholder="예) 소미"></label>
+      <label>${teaAv(0, 40)}<span>국어·영어 선생님</span><input id="tn0" maxlength="10" value="${v(0)}" placeholder="예) 소미"></label>
       <label>${teaAv(1, 40)}<span>수학·과학 선생님</span><input id="tn1" maxlength="10" value="${v(1)}" placeholder="예) 향경"></label>
     </div>
     <button class="pri wide" data-act="teaSave">💾 선생님 이름 저장</button>
@@ -791,7 +791,7 @@ export function friendModal(f: Player) {
     ${sets.length ? `<p class="fset">✨ ${sets.map((s) => esc(s.name)).join(" · ")} 완성!</p>` : ""}
     <h3>입고 있는 아이템 <small>${worn.length}개</small></h3>
     ${worn.length ? `<div class="fitems">${worn.map((id) => `<div class="fit"><div class="thumb">${thumb(id, f)}</div><small>${esc(catOf(IT[id].slot))}</small><b>${esc(IT[id].name)}</b></div>`).join("")}</div>` : '<p class="sub">아직 아이템을 입지 않았어요. 기본 모습도 멋져요!</p>'}
-    <div class="fstat"><span>📖 한글 Lv.${N(f.hL)}</span><span>🔢 수학 Lv.${N(f.mL)}</span><span>📒 스티커 ${f.stk.length}</span><span>👗 모은 아이템 ${f.own.length}</span></div>
+    <div class="fstat"><span>📖 국어 Lv.${N(f.hL)}</span><span>🔢 수학 Lv.${N(f.mL)}</span><span>📒 스티커 ${f.stk.length}</span><span>👗 모은 아이템 ${f.own.length}</span></div>
     <button class="pri big wide" data-act="friendX">닫기</button>
   </div>`;
 }
@@ -802,7 +802,7 @@ export type AcctStep = "set" | "gate" | "menu" | "share" | "reset" | "del" | "ba
 export const SHARE_URL = "https://buly.kr/GP67Dg0";
 export function shareText(withCode: boolean) {
   const url = SHARE_URL;
-  return `🗺️ 아이누리 탐험대\n5~7세 아이가 한글·수학·영어·과학·코딩을 놀이처럼 배우는 학습 게임이에요.\n탐험 지도·꾸미기·스티커 모으기로 매일 조금씩! 공부 시간 한도와 쉬는 시간도 있어서 안심이에요.\n👉 ${url}${withCode && st.code ? `\n🔑 우리 반 학급 코드: ${st.code}` : ""}`;
+  return `🗺️ 아이누리 탐험대\n5~7세 아이가 국어·수학·영어·과학·코딩을 놀이처럼 배우는 학습 게임이에요.\n탐험 지도·꾸미기·스티커 모으기로 매일 조금씩! 공부 시간 한도와 쉬는 시간도 있어서 안심이에요.\n👉 ${url}${withCode && st.code ? `\n🔑 우리 반 학급 코드: ${st.code}` : ""}`;
 }
 const segRow = (k: string, opts: number[], cur: number, lab: (v: number) => string) =>
   `<div class="seg parseg">${opts.map((v) => `<button class="${v === cur ? "on" : ""}" data-act="parSet" data-arg="${k}:${v}" aria-pressed="${v === cur}">${lab(v)}</button>`).join("")}</div>`;
@@ -936,7 +936,7 @@ export function reportModal(p: Player) {
     <p class="tiny">🟢 잘해요 · 🟡 자라는 중 · 🟠 연습 중(문제에 조금 더 자주 나와요) · ⚪ 시작</p>` : ""}
     <h3>🏠 집에서 해 보면 좋은 놀이</h3>
     <ul class="rtips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-    <p class="tiny">🗺️ 탐험 지도 ${r.pg}/${r.total}단계 · 끝낸 단계 ${r.done}개 · 별 ${r.stars}개 · 최근 30일 출석 ${r.days30}일 (연속 ${r.streak}일) · 한글 Lv.${r.hL} · 수학 Lv.${r.mL}</p>
+    <p class="tiny">🗺️ 탐험 지도 ${r.pg}/${r.total}단계 · 끝낸 단계 ${r.done}개 · 별 ${r.stars}개 · 최근 30일 출석 ${r.days30}일 (연속 ${r.streak}일) · 국어 Lv.${r.hL} · 수학 Lv.${r.mL}</p>
     <p class="rmsg" id="rmsg" role="status"></p>
     <button class="pri wide" data-act="repShare" data-arg="${p.id}">📤 부모님께 보내기(카톡·문자)</button>
     <button class="ghost wide" data-act="repX">닫기</button>

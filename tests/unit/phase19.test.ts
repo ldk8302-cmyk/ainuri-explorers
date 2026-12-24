@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { genLevel, BLANK_WRONG, BAT, SSW, FAM, setJong } from "../../src/quiz/levels";
+import { genLevel, FAM } from "../../src/quiz/levels";
+import { BAT, BLANK, SPELL, setJong } from "../../src/quiz/lvkor";
 import { cho, hasJong } from "../../src/core/hangul";
 import { genIx } from "../../src/quiz/interactive";
 import { glyphOf } from "../../src/data/strokes";
@@ -17,15 +18,14 @@ describe("19단계: 학습지 순서로 더한 문제", () => {
     const at = (t: string) => [...new Set(QS.filter((x) => x.q.t === t).map((x) => x.s + x.lv))];
     expect(at("lv:hbat")).toEqual(["h2"]);
     expect(at("lv:hsyl")).toEqual(["h2"]);
-    expect(at("lv:hssang")).toEqual(["h3"]);
-    expect(at("lv:hssw")).toEqual(["h3"]);
+    expect(at("lv:hspell")).toEqual(["h2"]);
     expect(at("lv:mord1")).toEqual(["m1"]);
     expect(at("lv:msolid")).toEqual(["m2"]);
-    expect(at("lv:mpat")).toEqual(["m3"]);
+    expect(at("lv:mpat")).toEqual(["m2"]);
     expect(at("lv:mclk")).toEqual(["m4"]);
-    expect(at("lv:mclk30")).toEqual(["m5"]);
+    expect(at("lv:mclk30")).toEqual(["m4"]);
     expect(at("lv:erhyme")).toEqual(["e3"]);
-    for (const t of ["lv:mup1", "lv:mdn1", "lv:mflat", "lv:mcmp", "lv:mtenx", "lv:mtenr", "lv:mup2"]) expect(has(t), t).toBe(true);
+    for (const t of ["lv:mup1", "lv:mdn1", "lv:mflat", "lv:mweight", "lv:mtenx", "lv:mup2"]) expect(has(t), t).toBe(true);
   });
 
   it("보기 문제는 정답이 보기 안에 딱 한 번, 보기는 서로 달라요", () => {
@@ -35,15 +35,10 @@ describe("19단계: 학습지 순서로 더한 문제", () => {
     }
   });
 
-  it("빈칸 문제: 모든 문장에 말이 안 되는 오답 3개가 있어요", () => {
+  it("빈칸 문제: 정답 하나와 문장에 안 어울리는 오답 두 개가 나와요", () => {
     const qs = QS.filter((x) => x.q.t === "lv:hblank").map((x) => x.q);
     expect(qs.length).toBeGreaterThan(20);
-    for (const q of qs) {
-      const subj = q.sub.match(/lvq">(\S+)/)[1];
-      expect(BLANK_WRONG[subj], subj).toBeDefined();
-      expect(BLANK_WRONG[subj]).not.toContain(q.ans);
-      expect(q.opts.length).toBe(4);
-    }
+    for (const q of qs) { const b = BLANK.find((x) => q.sub.includes(x[1].replace("___", "____")))!; expect(b[3]).not.toContain(q.ans); expect([...q.opts].sort()).toEqual([b[2], ...b[3]].sort()); }
   });
 
   it("숫자 뒤 조사가 맞아요(7은, 3을, 2는 …)", () => {
@@ -57,11 +52,11 @@ describe("19단계: 학습지 순서로 더한 문제", () => {
     }
   });
 
-  it("받침 붙이기·쌍자음·라임 자료가 정확해요", () => {
+  it("받침 붙이기·바르게 쓰기·라임 자료가 정확해요", () => {
     for (const [, w] of BAT) expect(setJong(setJong(w, ""), "") + "").toBe(setJong(w, ""));
     expect(setJong("고", "ㅁ")).toBe("곰");
     expect(setJong("곰", "")).toBe("고");
-    for (const [, w] of SSW) expect([...w].some((c) => "ㄲㄸㅃㅆㅉ".includes(cho(c)) || [2, 20].includes((c.charCodeAt(0) - 0xac00) % 28)), w).toBe(true);
+    for (const [, w, bad] of SPELL) { expect(bad).toHaveLength(2); expect(bad).not.toContain(w); }
     const q = QS.filter((x) => x.q.t === "lv:erhyme").map((x) => x.q);
     for (const r of q) {
       const fam = Object.values(FAM).find((f) => f.includes(r.big))!;
@@ -70,9 +65,7 @@ describe("19단계: 학습지 순서로 더한 문제", () => {
     }
   });
 
-  it("쌍자음 낱말 찾기는 쌍자음 낱말이 보기 중 하나뿐이에요 · 규칙 그림은 서로 헷갈리지 않아요", () => {
-    const ss = (w: string) => [...w].some((c) => "ㄲㄸㅃㅆㅉ".includes(cho(c)) || [2, 20].includes((c.charCodeAt(0) - 0xac00) % 28));
-    for (const { q } of QS) if (q.t === "lv:hssw") expect(q.opts.filter(ss), q.opts.join()).toEqual([q.ans]);
+  it("규칙 그림은 서로 헷갈리지 않아요", () => {
     for (const { q } of QS) if (q.t === "lv:mpat") expect(q.big).not.toMatch(/🔴|🔵/);
   });
 

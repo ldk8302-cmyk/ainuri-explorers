@@ -24,6 +24,7 @@ export interface IxState {
   fill: number[];              // 글자·순서 카드: 놓은 카드 번호
   typed: string;               // 숫자 쓰기
   ink: [number, number][][];   // 따라 쓰기 선
+  guide?: boolean;             // 빈 칸에 먼저 쓰는 문제에서 따라 쓰는 길을 켰어요
   badK: string;                // 방금 틀린 카드(흔들기)
   solved: boolean;             // 다 풀었거나 정답 공개
   mic?: 0 | 1;                 // 말하기: 1 = 듣는 중

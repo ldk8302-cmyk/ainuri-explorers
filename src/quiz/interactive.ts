@@ -40,8 +40,10 @@ export const lab = (e: string, w: string) => `<span class="lab"><span class="le"
 
 // ── 공통 만들기 ──
 /** 따라 쓰기. big: 그림(또는 🎧 듣고 쓰기), vlang: 읽어 줄 말의 언어 */
+/** 답을 생각해서 쓰는 문제: 따라 쓰는 길에 답이 보이지 않게, 먼저 빈 칸에 써 봐요(👀 길 보기로 길을 켤 수 있어요) */
+const BLIND = /^trace:(dict|ehear|mhear2?|mnext|mprev|count|mjoin|msum5?)$/;
 export function trace(g: string, sub: string, voice: string, o: { big?: string; t?: string; vlang?: string } = {}): QOut {
-  return { t: o.t || "trace", f: "trace", x: { g }, big: o.big || "", sub, voice, vlang: o.vlang, opts: [], ans: g };
+  return { t: o.t || "trace", f: "trace", x: BLIND.test(o.t || "") ? { g, blind: true } : { g }, big: o.big || "", sub, voice, vlang: o.vlang, opts: [], ans: g };
 }
 /** 🎤 말하기: say 를 소리 내어 말하면 정답(alt: 다르게 말해도 되는 것) */
 export function speak(t: string, sub: string, sayText: string, lang: "ko-KR" | "en-US", o: { big?: string; bk?: QOut["bk"]; voice?: string; vlang?: string; alt?: string[] } = {}): QOut {

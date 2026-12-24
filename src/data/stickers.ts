@@ -33,7 +33,7 @@ export const STK: [string, string, string, StkGroup][] = [
   ["xc", "🤖", "코딩 박사", "special"], ["xt", "⏰", "시계 박사", "special"], ["xs", "🛒", "꼬마 사장님", "special"], ["xj", "👩‍🚒", "꿈 탐험가", "special"],
   ["xb", "🔥", "도전 섬 보스", "special"], ["xi", "🏝️", "섬 정복", "special"],
   // 17단계: 과목별 연습 1~5단계를 모두 습득하면
-  ["xh", "📖", "한글 박사", "special"], ["xq", "🧮", "수학 박사", "special"], ["xe", "🔠", "영어 박사", "special"],
+  ["xh", "📖", "국어 박사", "special"], ["xq", "🧮", "수학 박사", "special"], ["xe", "🔠", "영어 박사", "special"],
   // 20단계: 과학·예체능·코딩 1~5단계를 모두 습득하면
   ["xz", "🔬", "과학 박사", "special"], ["xa", "🎨", "예체능 박사", "special"], ["xr", "🦾", "코딩 마스터", "special"],
   // 39단계 💗 P언니(딸의 애착인형): 일반 등급이라 자주 나와요

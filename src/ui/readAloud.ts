@@ -1,0 +1,141 @@
+/**
+ * 64단계: 🎤 국어 5단계 '말하기' — 영어 명작방 책 속 문장을 큰소리로 따라 읽어요
+ * - 정답·점수·힌트가 없어요. 문장을 듣고 → 큰소리로 따라 읽고 → '다음' 을 누르면 다른 문장이 나와요.
+ * - 문장은 책장에 보이는 책에서만 골라요(파랑새반 이야기는 파랑새반에서만).
+ * - 별 하나 = 문장을 끝까지 듣고 넘긴 것. 별 10개를 모으면 한 번 해낸 거예요(그냥 막 넘기면 별이 안 차요).
+ */
+import { STORIES, cutAt, type Story } from "../data/stories";
+import { bookPainted } from "../art/bookPainted";
+import { taleArt } from "../art/tales";
+import { say, hush, hasVoice, voiceHash, preloadVoice, warmVoice } from "../core/speech";
+import { holdStory, music, sfx } from "../core/sound";
+import { isBlueClass } from "../store";
+import { sh } from "../core/util";
+import { emojify } from "./emoji";
+import { confetti } from "./fx";
+
+export interface ReadCtx { /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => string[]; onClose: () => void }
+export interface Line { b: Story; i: number; t: string }
+export const READ_GOAL = 10;
+const ASK = "큰소리로 따라 읽어 보세요";
+/** 따라 읽기 좋은 길이만(너무 짧은 외침·두 줄 넘는 긴 말은 빼요) */
+export const readable = (t: string) => t.length >= 8 && t.length <= 34;
+/** 읽을 문장 전부 */
+export function lines(blue: boolean): Line[] {
+  return STORIES.filter((s) => blue || s.cat !== "blue").flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[0] }))).filter((x) => readable(x.t));
+}
+/** 섞은 차례: 같은 책이 잇달아 나오지 않게 해요 */
+export function shuffled(all: Line[]): Line[] {
+  const out: Line[] = [], left = sh(all);
+  while (left.length) {
+    const last = out[out.length - 1], k = last ? left.findIndex((x) => x.b !== last.b) : 0;
+    out.push(left.splice(Math.max(0, k), 1)[0]);
+  }
+  return out;
+}
+
+let C: ReadCtx | null = null, Q: Line[] = [], at = 0, star = 0, seq = 0, heard = false, raf = 0, wait: ReturnType<typeof setTimeout> | undefined;
+let TM: Record<string, number[]> = {};
+const el = () => document.getElementById("readm");
+
+export function openReadAloud(ctx: ReadCtx) {
+  C = ctx; Q = shuffled(lines(isBlueClass())); at = 0; star = 0;
+  preloadVoice("ko"); holdStory(true); music("storyread");
+  if (typeof fetch !== "undefined" && !Object.keys(TM).length) fetch("voice/tm.json").then((r) => (r.ok ? r.json() : {})).then((o) => { TM = o || {}; }).catch(() => { /* 시간표가 없으면 낱말 반짝임만 없어요 */ });
+  el()?.remove();
+  const m = document.createElement("div");
+  m.id = "readm"; m.className = "storym readm"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "말하기: " + ASK);
+  m.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-r]"); if (!b) return;
+    const a = b.dataset.r;
+    if (a === "next") next(); else if (a === "again") read(); else if (a === "more") { star = 0; music("storyread"); step(); } else if (a === "x") close();
+  });
+  document.body.appendChild(m);
+  show(true);
+}
+
+const stop = () => { seq++; cancelAnimationFrame(raf); clearTimeout(wait); hush(); };
+
+function show(first = false) {
+  const m = el(), L = Q[at]; if (!m || !L) return;
+  const art = L.b.cat ? taleArt(L.b.k, L.b.pages[L.i][3] ?? 0, 300, "book big", cutAt(L.b, L.i)) : bookPainted(L.b.k, 300, "book big");
+  m.innerHTML = emojify(`<div class="sbox ra">
+    <div class="shead"><h2>🎤 말하기<small class="sen">${L.b.title}</small></h2><button class="sx" data-r="x" aria-label="닫기">✕</button></div>
+    <div class="rastars" id="rastars" aria-label="읽은 문장 ${star} / ${READ_GOAL}">${Array.from({ length: READ_GOAL }, (_, i) => `<i class="${i < star ? "on" : ""}">★</i>`).join("")}</div>
+    <div class="sart raart${L.b.cat ? " tale" : ""}">${art}</div>
+    <p class="stext ratext" id="ratext">${L.t.split(/\s+/).map((w) => `<span class="rw">${w}</span>`).join(" ")}</p>
+    <div class="rask" id="rask"><span class="ram">🎤</span><b>${ASK}</b></div>
+    <div class="snav"><button class="sread" data-r="again">🔊 다시 듣기</button><button class="pri" data-r="next" id="ranext">다음 ▶</button></div>
+  </div>`);
+  m.scrollTop = 0;
+  for (const k of [1, 2]) { const n = Q[(at + k) % Q.length]; if (n) warmVoice(n.t, "ko"); }
+  read(first);
+}
+
+/** 문장을 읽어 줘요. 다 읽으면 '큰소리로 따라 읽어 보세요' 가 반짝여요(첫 문장에서는 그 말도 먼저 들려줘요) */
+function read(first = false) {
+  stop();
+  const L = Q[at], my = seq, alive = () => my === seq && !!el();
+  heard = false;
+  el()?.querySelector("#rask")?.classList.remove("on");
+  const ws = () => [...document.querySelectorAll<HTMLElement>("#ratext .rw")];
+  const ready = () => {
+    if (!alive()) return;
+    cancelAnimationFrame(raf); clearTimeout(wait);
+    heard = true;
+    ws().forEach((w) => w.classList.remove("on"));
+    document.getElementById("rask")?.classList.add("on");
+  };
+  const line = () => {
+    if (!alive()) return;
+    // 끝 알림이 안 오는 기기: 넉넉히 기다린 뒤 읽을 차례로 넘어가요
+    wait = setTimeout(ready, 3500 + L.t.length * 330);
+    say(L.t, "ko-KR", ready, {
+      gap: 0,
+      start: (au) => {
+        const tm = hasVoice(L.t, "ko") ? TM[voiceHash(L.t)] : undefined, w = ws();
+        if (!au || !tm || tm.length !== w.length) return;
+        const loop = () => {
+          if (!alive() || au.ended || heard) return;
+          const t = au.currentTime * 1000 + 40; let i = 0; while (i + 1 < tm.length && tm[i + 1] <= t) i++;
+          w.forEach((x, j) => x.classList.toggle("on", j === i));
+          raf = requestAnimationFrame(loop);
+        };
+        loop();
+      }
+    });
+  };
+  if (first) {
+    let went = false; const go = () => { if (!went && alive()) { went = true; clearTimeout(wait); line(); } };
+    wait = setTimeout(go, 6000);
+    say(`잘 듣고, ${ASK}`, "ko-KR", go);
+  } else line();
+}
+
+function step() { stop(); at++; if (at >= Q.length) { Q = shuffled(Q); at = 0; } show(); }
+
+function next() {
+  if (heard) { star++; sfx("pop"); }
+  if (star >= READ_GOAL) return finish();
+  step();
+}
+
+function finish() {
+  stop();
+  const m = el(); if (!m || !C) return;
+  const got = C.done();
+  sfx("fanfare"); music("story");
+  m.innerHTML = emojify(`<div class="sbox sdone ra">${confetti(36)}
+    <h2>🎉 문장 ${READ_GOAL}개를 큰소리로 읽었어요!</h2>
+    <div class="rastars big">${"<i class=\"on\">★</i>".repeat(READ_GOAL)}</div>
+    ${got.length ? `<ul class="bonus">${got.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
+    <div class="snav"><button class="ghost" data-r="x">🏠 홈으로</button><button class="pri" data-r="more">🎤 더 읽기</button></div>
+  </div>`);
+  say(`문장 열 개를 큰소리로 읽었어요! 목소리가 정말 멋져요!`);
+}
+
+function close() {
+  stop(); el()?.remove(); holdStory(false); music("home");
+  const f = C?.onClose; C = null; f?.();
+}
+export const readState = () => ({ at, star, heard, t: Q[at]?.t ?? "" });

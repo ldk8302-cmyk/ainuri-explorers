@@ -45,7 +45,7 @@ export async function makeCert(p: Player): Promise<string> {
   c.font = F(54); c.fillText(p.n, 380, 300);
   c.font = F(28); c.fillStyle = "#4a4e69";
   c.fillText("위 어린이는 꾸준히 탐험하여", 380, 350);
-  c.fillText(`한글 Lv.${N(p.hL)} · 수학 Lv.${N(p.mL)}에 올랐기에`, 380, 392);
+  c.fillText(`국어 Lv.${N(p.hL)} · 수학 Lv.${N(p.mL)}에 올랐기에`, 380, 392);
   c.fillText("이 인증서를 드립니다.", 380, 434);
   c.font = F(22); c.fillStyle = "#7a6f99";
   c.fillText(`⭐ 별 ${N(p.stars)}개 · 완료 ${N(p.done)}단계 · ${today()}`, 380, 486);

@@ -16,10 +16,10 @@ export interface Mission {
 }
 const pure = (c: MissionCtx, s: StageSub) => c.sub === s && !c.grp && !c.map;
 export const MISSIONS: Mission[][] = [
-  // 소미 선생님(한글·영어·마음)
+  // 소미 선생님(국어·영어·마음)
   [
-    { id: "h80", kid: "🔤 한글 80점", text: "한글 연습 80점 넘기", why: "글자를 또박또박 읽으면 책 읽는 힘이 쑥쑥 자라요", go: { sub: "h" }, ok: (c) => pure(c, "h") && c.sc >= 80 },
-    { id: "hnh", kid: "🔤 한글 · 힌트 🚫", text: "힌트 없이 한글 연습 70점", why: "혼자 끝까지 생각하는 힘을 길러요", go: { sub: "h" }, ok: (c) => pure(c, "h") && c.hu === 0 && c.sc >= 70 },
+    { id: "h80", kid: "🔤 국어 80점", text: "국어 연습 80점 넘기", why: "글자를 또박또박 읽으면 책 읽는 힘이 쑥쑥 자라요", go: { sub: "h" }, ok: (c) => pure(c, "h") && c.sc >= 80 },
+    { id: "hnh", kid: "🔤 국어 · 힌트 🚫", text: "힌트 없이 국어 연습 70점", why: "혼자 끝까지 생각하는 힘을 길러요", go: { sub: "h" }, ok: (c) => pure(c, "h") && c.hu === 0 && c.sc >= 70 },
     { id: "e70", kid: "🔠 영어 70점", text: "영어 연습 70점 넘기", why: "영어 소리에 귀가 열리는 시간이에요", go: { sub: "e" }, ok: (c) => pure(c, "e") && c.sc >= 70 },
     { id: "f7", kid: "🎯 한 번에 7개!", text: "아무 단계에서나 한 번에 7문제 맞히기", why: "천천히 읽고 골라야 한 번에 맞힐 수 있어요", go: { sub: "h" }, ok: (c) => c.first >= 7 },
     { id: "gw", kid: "💬 말놀이 70점", text: "‘말놀이’ 주제 연습 70점", why: "반대말·흉내말로 말 주머니를 채워요", go: { sub: "x", grp: "words" }, ok: (c) => c.grp === "words" && c.sc >= 70 },

@@ -1,0 +1,51 @@
+import { test, expect, type Page } from "@playwright/test";
+import { LOCAL, enter, toLearn } from "./helpers";
+
+const rs = (p: Page) => p.locator("#ratext").innerText();
+const fast = (p: Page) => p.addInitScript(() => {
+  // 시험에서는 녹음을 바로 끝난 것으로 해요
+  (HTMLMediaElement.prototype as any).play = function () { setTimeout(() => { this.onplaying?.(new Event("playing")); this.onended?.(new Event("ended")); this.dispatchEvent(new Event("ended")); }, 60); return Promise.resolve(); };
+});
+
+test("국어 단계 고르기: 이름과 다섯 단계 제목", async ({ page: p }) => {
+  await p.goto(LOCAL); await enter(p, "국어반"); await toLearn(p);
+  await p.locator('[data-act=lvpick][data-arg="h"]').first().click();
+  await expect(p.locator("#lvm h2")).toHaveText("국어");
+  const t = await p.locator("#lvm .lvt").allInnerTexts();
+  ["자음 모음", "단어", "문장", "읽기, 듣기, 쓰기", "말하기"].forEach((x, i) => expect(t[i]).toContain(x));
+});
+
+test("5단계 말하기: 문장 → 큰소리로 따라 읽어 보세요 → 다음, 열 개면 해냈어요", async ({ page: p }) => {
+  await fast(p);
+  await p.goto(LOCAL); await enter(p, "말하기반"); await toLearn(p);
+  await p.locator('[data-act=lvpick][data-arg="h"]').first().click();
+  await p.locator('[data-act=lvGo][data-arg="h:5"]').click();
+  await expect(p.locator("#readm .rask")).toContainText("큰소리로 따라 읽어 보세요");
+  await expect(p.locator("#readm .opt, #readm [data-act=hint]")).toHaveCount(0); // 정답 고르기·힌트가 없어요
+  const seen = new Set<string>();
+  for (let i = 0; i < 10; i++) {
+    const s = await rs(p); seen.add(s);
+    await expect(p.locator("#rask")).toHaveClass(/on/, { timeout: 20_000 });
+    // 그림·문장·버튼이 모두 한 화면 안에 있어요
+    const nb = (await p.locator("#ranext").boundingBox())!, vh = p.viewportSize()!.height;
+    expect(nb.y + nb.height, s).toBeLessThanOrEqual(vh);
+    expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await p.locator("#ranext").click();
+    if (i < 9) await expect.poll(() => rs(p)).not.toBe(s);
+  }
+  expect(seen.size).toBe(10);
+  await expect(p.locator("#readm")).toContainText("문장 10개를 큰소리로 읽었어요");
+  await expect(p.locator("#readm")).toContainText("5단계");
+  await p.locator('[data-r="more"]').click(); await expect(p.locator("#ratext")).toBeVisible();
+  await p.locator('[data-r="x"]').first().click(); await expect(p.locator("#readm")).toHaveCount(0);
+  await expect(p.locator(".hero")).toBeVisible();
+});
+
+test("5단계 말하기: 듣지 않고 막 넘기면 별이 차지 않아요", async ({ page: p }) => {
+  await p.goto(LOCAL); await enter(p, "빨리빨리"); await toLearn(p);
+  await p.locator('[data-act=lvpick][data-arg="h"]').first().click();
+  await p.locator('[data-act=lvGo][data-arg="h:5"]').click();
+  for (let i = 0; i < 12; i++) await p.locator("#ranext").click();
+  await expect(p.locator("#ratext")).toBeVisible();
+  await expect(p.locator("#rastars i.on")).toHaveCount(0);
+});

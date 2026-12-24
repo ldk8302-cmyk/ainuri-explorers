@@ -105,6 +105,21 @@ export function sample(g: Glyph, step = 4): Pt[] {
 }
 export const glyphLen = (g: Glyph) => g.reduce((a, s) => a + s.slice(1).reduce((b, p, i) => b + Math.hypot(p[0] - s[i][0], p[1] - s[i][1]), 0), 0);
 
+/** 길 없이 쓴 글씨를 안내선 크기·자리에 맞춰요(가로·세로 따로, 0.4~2.5배까지만). 한쪽으로 가는 글자(1, ㅡ)는 그쪽 크기만 맞춰요 */
+export function fitInk(g: Glyph, ink: Pt[][]): Pt[][] {
+  const box = (ps: Pt[]) => { const X = ps.map((p) => p[0]), Y = ps.map((p) => p[1]); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; };
+  const a = ink.flat(), b = g.flat();
+  if (a.length < 2 || !b.length) return ink;
+  const A = box(a), B = box(b), W = A[2] - A[0], H = A[3] - A[1], w = B[2] - B[0], h = B[3] - B[1];
+  const lim = (v: number) => Math.max(0.4, Math.min(2.5, v));
+  const kx0 = W > 6 ? w / W : 1, ky0 = H > 6 ? h / H : 1;
+  let kx = lim(w < 25 ? ky0 : kx0), ky = lim(h < 25 ? kx0 : ky0);
+  // 옆으로만·위로만 심하게 늘리면 다른 글자가 비슷해져요(4 → 1): 가로·세로 배율 차이는 1.35배까지만
+  if (kx / ky > 1.35) kx = ky * 1.35; else if (ky / kx > 1.35) ky = kx * 1.35;
+  const cx = (A[0] + A[2]) / 2, cy = (A[1] + A[3]) / 2, dx = (B[0] + B[2]) / 2, dy = (B[1] + B[3]) / 2;
+  return ink.map((s) => s.map((p) => [dx + (p[0] - cx) * kx, dy + (p[1] - cy) * ky] as Pt));
+}
+
 export interface TraceScore { cover: number; outside: number; ratio: number; worst: number; pass: boolean }
 /**
  * 판정(다 쓰기 전에는 넘어가지 않아요)
@@ -132,6 +147,9 @@ export function scoreTrace(g: Glyph, ink: Pt[][]): TraceScore {
   const worst = Math.min(...per);
   return { cover, outside, ratio, worst, pass: cover >= 0.75 && worst >= 0.6 && outside <= 0.35 && ratio >= 0.65 };
 }
+
+/** 길 없이 쓴 글씨 판정: 자리·크기는 너그럽게, 다른 글자의 획이 섞인 것(1 자리에 4)이나 마구 칠한 것은 안 돼요 */
+export const scoreBlind = (g: Glyph, ink: Pt[][]) => [ink, fitInk(g, ink)].some((k) => { const s = scoreTrace(g, k); return s.pass && s.outside <= 0.15 && s.ratio <= 1.8 && ink.length <= g.length * 2 + 2; });
 
 // ── 영어 소문자(4줄 공책: 위 8 · 가운데 38 · 바닥 74 · 아래 96) ──
 export const LOW_GLYPH: Record<string, Glyph> = {

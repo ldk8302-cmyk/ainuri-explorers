@@ -3,7 +3,7 @@ import { TEACHERS } from "../data/regions";
 import { josa } from "../core/hangul";
 
 /**
- * 두 선생님(반마다 그 반 선생님 이름): 0번(한글·영어), 1번(수학·과학)
+ * 두 선생님(반마다 그 반 선생님 이름): 0번(국어·영어), 1번(수학·과학)
  * 예체능·종합 퀴즈는 두 분이 번갈아 도와줘요.
  */
 export const HINTS_PER_STAGE = 3;

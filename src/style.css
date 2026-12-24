@@ -296,6 +296,7 @@ td small { display: block; color: var(--sub); font-size: 11px; }
 .cgrid { display: inline-flex; flex-direction: column; gap: 4px; font-size: 36px; line-height: 1.1; }
 .crow { display: flex; gap: 4px; justify-content: center; }
 .crow i { font-style: normal; display: inline-block; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.18)); }
+.crow i.gone { opacity: 0.32; filter: grayscale(1); }
 .vs { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .vs > b.vsb { align-self: stretch; width: 0; border-left: 4px dashed #ffb3d1; margin: 4px 2px; }
 .vs .vsg { display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -502,6 +503,8 @@ img.emo { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: 
 .trwrap.solved .tink path { stroke: #2fbf9b; }
 .trbtns { display: flex; gap: 10px; justify-content: center; }
 .trbtns button { min-width: 130px; }
+.trbtns:has(> :nth-child(3)) button { min-width: 0; flex: 1 1 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; font-size: 16px; }
+.trbtns:has(> :nth-child(3)) .pri { flex: 1.35 1 0; }
 
 /* 줄 긋기 */
 .mwrap { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 46px; }
@@ -2266,3 +2269,26 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 /* 선생님 얼굴 액자: 그림이 테두리까지 갖고 있어서 바깥 상자의 테두리는 빼요 */
 .tpic { display: block; flex: none; border-radius: 50%; overflow: hidden; }
 .tav, .t1 .tav, .npcav, .tmiss .npcav { background: none; box-shadow: 0 2px 5px rgba(80, 50, 110, 0.22); }
+
+/* ── 64단계: 🎤 국어 5단계 말하기(동화책 문장 따라 읽기) ── */
+.ra { gap: 8px; min-height: calc(100dvh - 20px); }
+.rastars { display: flex; justify-content: center; gap: 4px; font-size: 22px; line-height: 1; }
+.rastars i { font-style: normal; color: #ddd5ea; } .rastars i.on { color: #ffb400; }
+.rastars.big { font-size: 30px; margin: 8px 0; }
+.raart svg, .raart img { max-width: 100%; height: auto; max-height: 40dvh; }
+.ratext { font-size: 30px; line-height: 1.5; font-weight: 800; color: #33264f; margin: 6px 4px; flex: 1 1 auto; display: block; align-content: center; }
+.rask { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 18px; padding: 10px 14px; background: #f1edf8; color: #6b5f86; font-size: 20px; transition: background .2s; }
+.rask .ram { font-size: 26px; }
+.rask.on { background: #ffe27a; color: #4a3200; animation: pop .5s; }
+.ra .snav > * { min-height: 60px; font-size: 19px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .readm .ra:not(.sdone) { max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto auto; column-gap: 16px; min-height: calc(100dvh - 20px); }
+  .readm .ra:not(.sdone) > .shead, .readm .ra:not(.sdone) > .rastars { grid-column: 1 / -1; }
+  .readm .raart { grid-column: 1; grid-row: 3 / 6; align-self: center; } .readm .raart svg, .readm .raart img { max-height: 66dvh; }
+  .readm .ratext { grid-column: 2; font-size: 26px; } .readm .rask, .readm .ra:not(.sdone) .snav { grid-column: 2; }
+}
+.jabig { font-size: 30px; line-height: 1; }
+.duo { font-size: 44px; line-height: 1.1; white-space: nowrap; }
+/* 생활 속 글(초대장·안내문) */
+.lvnote { display: flex; flex-direction: column; gap: 2px; background: #fffdf3; border: 2px solid #f1dca4; border-radius: 14px; padding: 8px 16px; font-size: 19px; line-height: 1.45; color: #3a2e4f; word-break: keep-all; text-align: left; }
+.lvnote i { font-style: normal; font-size: 26px; text-align: center; line-height: 1.1; }

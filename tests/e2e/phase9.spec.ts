@@ -158,11 +158,11 @@ test.describe("순위: 경험치·별 숫자 없이 순위와 과목별 우수�
     await expect(board.locator(".sc")).toHaveCount(0);
     await expect(board).not.toContainText("⭐");
     const aw = p.locator(".awards");
-    for (const t of ["한글 우수상", "수학 우수상", "영어 우수상", "과학 우수상", "예체능 우수상"]) await expect(aw).toContainText(t);
+    for (const t of ["국어 우수상", "수학 우수상", "영어 우수상", "과학 우수상", "예체능 우수상"]) await expect(aw).toContainText(t);
     await expect(aw).not.toContainText("성장왕");
     await expect(aw).not.toContainText("꾸준");
-    await expect(aw.locator(".aw", { hasText: "한글 우수상" })).toContainText("잘생각");
-    await expect(aw.locator(".aw", { hasText: "한글 우수상" })).not.toContainText("조금만");
+    await expect(aw.locator(".aw", { hasText: "국어 우수상" })).toContainText("잘생각");
+    await expect(aw.locator(".aw", { hasText: "국어 우수상" })).not.toContainText("조금만");
     await expect(aw.locator(".aw", { hasText: "영어 우수상" })).toContainText("잘생각");
     await expect(aw.locator(".aw", { hasText: "예체능 우수상" })).toContainText("많이해");
     // 친구 캐릭터 창에도 별 숫자는 안 보여요

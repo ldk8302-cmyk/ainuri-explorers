@@ -68,7 +68,7 @@ describe("퀴즈 자동 점검", () => {
   it("오류 없는 문제만 나와요", () => {
     const errs = rows.flatMap((r) => r.errs.map((e) => `${r.src} ${r.s}${r.lv}: ${e}`));
     if (process.env.AUDIT_OUT) {
-      const names: Record<string, string> = { h: "한글", m: "수학", e: "영어", s: "과학", a: "예체능", c: "코딩" };
+      const names: Record<string, string> = { h: "국어", m: "수학", e: "영어", s: "과학", a: "예체능", c: "코딩" };
       const fm = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ");
       const md = ["| 출처 | 과목 | 단계 | 뽑은 수 | 서로 다른 문제 | 형식 수 | 형식별 | 이모지만 그림 | 그림 파일 없는 이모지 | 오류 |", "|---|---|---|---|---|---|---|---|---|---|",
         ...rows.map((r) => `| ${r.src} | ${names[r.s] || r.s} | ${r.lv} | ${r.total} | ${r.uniq} | ${Object.keys(r.fmts).length} | ${fm(r.fmts)} | ${r.emojiOnly} | ${[...r.noArt].join("")} | ${r.errs.length} |`),

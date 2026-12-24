@@ -12,7 +12,8 @@ import { cleanName, errText, esc, N, pid, weekId } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
 import { setTeachers, teaName, TEACHERS, REG, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
-import { setLv } from "./game/levels";
+import { recordLv, setLv } from "./game/levels";
+import { today } from "./core/util";
 import { genLevel, LV_ALL, type LvSubj } from "./quiz/levels";
 import { nextReg, regOpen, steps } from "./game/map";
 import { buildReport, reportText } from "./game/report";
@@ -750,6 +751,7 @@ const ACT: Record<string, (arg: string) => void> = {
     document.getElementById("lvm")?.remove();
     const p = get(st.me!);
     setLv(p, s as LvSubj, lv); saveMe().catch(() => {});
+    if (s === "h" && lv === 5) { if (studyGate()) readAloud(); return; }
     if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv);
   },
   topic: (k) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start("x", false, k); },
@@ -1151,6 +1153,20 @@ function studyTick() {
   if (active >= REST_MS && !document.getElementById("brk")) { active = 0; showRest(); }
 }
 /** 새 공부·놀이를 시작해도 되는지 확인(쉬는 시간이면 쉬는 화면) */
+/** 🎤 국어 5단계 말하기: 동화책 문장 따라 읽기(문제·점수 없음). 문장 10개를 읽으면 5단계를 습득해요 */
+function readAloud() {
+  hush();
+  import("./ui/readAloud").then((m) => m.openReadAloud({
+    done: () => {
+      const p = get(st.me!), k = "kk-ra-" + p.id, first = LS.get(k) !== today();
+      const g = recordLv(p, "h", 5, 100), out = [...g.lines];
+      if (first) { LS.set(k, today()); p.pt = N(p.pt) + 10; out.push("🎤 오늘의 말하기 +10P"); }
+      p.ts = Date.now(); saveLocal(); saveMe();
+      return out;
+    },
+    onClose: () => { st.hold = false; ui.view = "home"; render(); }
+  })).catch(() => { st.msg = "📡 말하기를 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); });
+}
 function studyGate() {
   const m = studyState().mode;
   if (m === "ok" || m === "warn") return true;

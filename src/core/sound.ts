@@ -388,7 +388,7 @@ export function holdStory(on: boolean) { storyHold = on; }
 export function music(name: string | null) {
   name = name && ALIAS[name] ? ALIAS[name] : name;
   if (storyHold && name !== "story" && name !== "storyread") {
-    if (document.getElementById("storym")) return; // 명작방이 열려 있으면 다른 곡은 무시
+    if (document.getElementById("storym") || document.getElementById("readm")) return; // 명작방이 열려 있으면 다른 곡은 무시
     storyHold = false; // 명작방 창이 없어졌으면 풀어요
   }
   kindNow = name; want = name;

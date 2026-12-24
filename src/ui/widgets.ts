@@ -4,7 +4,7 @@
  * - ixAct 결과: "ok" 한 칸 맞힘 · "bad" 틀림 · "done" 다 풀었어요 · "" 고르기만
  */
 import type { Stage } from "../game/stage";
-import { glyphOf, glyphCells, LOW_GLYPH, scoreTrace, type Pt } from "../data/strokes";
+import { scoreBlind, glyphOf, glyphCells, LOW_GLYPH, scoreTrace, type Pt } from "../data/strokes";
 import { heardOk } from "../core/listen";
 import { esc } from "../core/util";
 
@@ -16,7 +16,7 @@ export function ixHtml(S: Stage): string {
   const q = S.q!, x = q.x, I = S.ix, solved = I.solved;
   const shake = (k: string) => (I.badK === k ? " shake" : "");
   switch (q.f) {
-    case "trace": return tracePad(x.g, I.ink, solved, S.w);
+    case "trace": return tracePad(x.g, I.ink, solved, S.w, !!x.blind && !I.guide && !S.w);
     case "speak": {
       const en = String(x.lang).startsWith("en");
       const said = solved ? `<p class="spheard ok">✅ <b>${esc(x.say)}</b></p>` : I.heard ? `<p class="spheard${I.badK === "sp" ? " shake" : ""}">👂 들린 말: <b>“${esc(I.heard)}”</b></p>` : `<p class="spheard tip">${I.mic ? "또박또박 크게 말해요 🗣️" : en ? "🔊 먼저 들어 보고 따라 말해도 좋아요" : "🎤 버튼을 누르고 또박또박 말해요"}</p>`;
@@ -111,7 +111,8 @@ function strokeNums(G: Pt[][], n: number): string {
   return arr + dot + txt;
 }
 
-function tracePad(g: string, ink: Pt[][], solved: boolean, w: number) {
+function tracePad(g: string, ink: Pt[][], solved: boolean, w: number, blind = false) {
+  if (solved) blind = false;
   const G = glyphOf(g) || [];
   const n = glyphCells(g), W = n * 100;
   const d = (s: Pt[]) => "M" + s.map((p) => p.join(" ")).join("L");
@@ -127,12 +128,12 @@ function tracePad(g: string, ink: Pt[][], solved: boolean, w: number) {
     <svg id="tpad" class="tpad" viewBox="-4 -4 ${W + 8} 108" data-w="${W + 8}" aria-label="글자 따라 쓰기 칸">
       <rect x="-3" y="-3" width="${W + 6}" height="106" rx="10" class="tbg"/>
       ${lines}
-      <g class="tguide">${guide}</g>
-      <g class="tdemo${w > 0 ? " again" : ""}">${demo}</g>
+      ${blind ? "" : `<g class="tguide">${guide}</g>
+      <g class="tdemo${w > 0 ? " again" : ""}">${demo}</g>`}
       <g class="tink">${inkP}</g><path id="tcur" class="tcur"/>
-      ${solved ? "" : `<g class="tnums">${nums}</g>`}
+      ${solved || blind ? "" : `<g class="tnums">${nums}</g>`}
     </svg>
-    <div class="trbtns">${solved ? "" : `<button class="ghost" data-act="ix" data-arg="tr:clear">🔄 다시 쓰기</button><button class="pri" data-act="ix" data-arg="tr:check">✔ 다 썼어요</button>`}</div>
+    <div class="trbtns">${solved ? "" : `<button class="ghost" data-act="ix" data-arg="tr:clear">🔄 다시 쓰기</button>${blind ? `<button class="ghost" data-act="ix" data-arg="tr:guide">👀 길 보기</button>` : ""}<button class="pri" data-act="ix" data-arg="tr:check">✔ 다 썼어요</button>`}</div>
   </div>`;
 }
 
@@ -204,7 +205,16 @@ export function ixAct(S: Stage, arg: string): Res {
     case "trace": {
       const sc = scoreTrace(glyphOf(x.g) || [], I.ink);
       if (v === "clear") { I.ink = []; return ""; }
-      if (v === "up") return sc.pass ? finish(I) : "";
+      if (v === "up") return (x.blind && !I.guide && !S.w ? sc.pass && sc.outside <= 0.15 : sc.pass) ? finish(I) : "";
+      if (v === "guide") { I.ink = []; I.guide = true; return ""; }
+      // 64단계: 받아쓰기·계산은 길 없이 먼저 써 봐요. 크기·자리가 조금 달라도 모양이 맞으면 정답,
+      // 안 맞으면 틀린 걸로 치지 않고 길을 보여 줘요(손글씨라 잘못 읽었을 수도 있으니까요)
+      if (v === "check" && x.blind && !I.guide && !S.w) {
+        if (scoreBlind(glyphOf(x.g) || [], I.ink)) return finish(I);
+        const wrote = I.ink.length > 0;
+        I.ink = []; I.guide = true; S.fb = wrote ? "글자 길을 보여 줄게요. 따라 써 봐요!" : "먼저 써 봐요. 어려우면 길을 따라 써도 좋아요!";
+        return "";
+      }
       if (v === "check") { if (sc.pass) return finish(I); I.ink = []; I.badK = "tr"; return "bad"; }
       return "";
     }
@@ -245,7 +255,7 @@ export function ixHint(S: Stage): Res {
       I.got.push(h);
       return I.got.length === x.hit.length ? finish(I) : "ok";
     }
-    case "trace": I.ink = []; return "ok";
+    case "trace": I.ink = []; I.guide = true; return "ok";
   }
   return "";
 }
