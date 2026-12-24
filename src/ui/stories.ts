@@ -198,13 +198,13 @@ function pickBook(k: string) {
   };
   const cells = first.map((i, n) => {
     const ok = i <= reach, now = at > 0 && sceneOf(s, i) === sceneOf(s, at);
-    return `<button class="srp${now ? " now" : ""}" data-s="from:${i}" ${ok ? "" : "disabled"} aria-label="${n + 1}번째 그림${ok ? "부터 읽기" : " · 아직 안 읽었어요"}">${ok ? thumb(i) : `<span class="srlock">🔒</span>`}<b>${n + 1}</b></button>`;
+    return `<button class="srp${now ? " now" : ""}" data-s="from:${i}" ${ok ? "" : "disabled"} aria-label="${n + 1}쪽${ok ? "부터 읽기" : " · 아직 안 읽었어요"}">${ok ? thumb(i) : `<span class="srlock">🔒</span>`}<b>${n + 1}</b></button>`;
   }).join("");
   const d = document.createElement("div");
   d.className = "sresume"; d.id = "sresume"; d.dataset.k = s.k; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "어디부터 읽을까요?");
   d.innerHTML = emojify(`<div class="srbox">
     <div class="shead"><h2>${at ? "이전에 읽던 곳부터 읽을까요?" : "어디부터 읽을까요?"}<small class="sen">${s.title}</small></h2><button class="sx" data-s="rx" aria-label="닫기">✕</button></div>
-    ${at ? `<button class="pri srgo" data-s="from:${at}">${thumb(at)}<span>▶ 이어서 읽기<small>${sceneOf(s, at) + 1}번째 그림 · ${s.pages[at][0]}</small></span></button>` : ""}
+    ${at ? `<button class="pri srgo" data-s="from:${at}">${thumb(at)}<span>▶ 이어서 읽기<small>${sceneOf(s, at) + 1}쪽 · ${s.pages[at][0]}</small></span></button>` : ""}
     <button class="${at ? "ghost" : "pri"} srfirst" data-s="from:0">⏮ 처음부터 읽기</button>
     <p class="srh">그림을 눌러서 골라도 돼요</p>
     <div class="srg">${cells}</div>
@@ -239,10 +239,16 @@ function showPage() {
   // 33단계: 명작·옛이야기는 그림 한 장에 화면이 여러 개 → 점은 그림마다 하나, 같은 그림 안에서는 작은 점으로 몇 번째인지
   const scOf = (i: number) => sceneOf(B!, i);
   const scNow = scOf(page), scN = scOf(B.pages.length - 1) + 1;
-  const inSc = B.pages.map((_, i) => i).filter((i) => scOf(i) === scNow), sub = inSc.indexOf(page);
+  // 35단계: 보이는 숫자는 "그림"을 세요(중간 그림까지) — 그림이 바뀔 때마다 하나씩 올라가요
+  const picOf = (i: number) => (B!.cat ? paintedScene(B!.k, B!.pages[i][3] ?? 0, cutAt(B!, i)) : "") || `s${scOf(i)}`;
+  const grp: number[] = []; B.pages.forEach((_, i) => grp.push(i && picOf(i) === picOf(i - 1) ? grp[i - 1] : (grp[i - 1] ?? -1) + 1));
+  const gNow = grp[page], gN = grp[grp.length - 1] + 1;
+  const inSc = B.pages.map((_, i) => i).filter((i) => grp[i] === gNow), sub = inSc.indexOf(page);
+  // 세로 화면 아래: "그림 몇 / 모두" + 이 그림 안의 글 점(쪽 점 <i>는 위치 확인용으로만 두고 숨겨요)
   const dots = Array.from({ length: scN }, (_, i) => `<i class="${i === scNow ? "on" : i < scNow ? "d" : ""}"></i>`).join("")
+    + `<b class="spg">${gNow + 1} / ${gN}</b>`
     + (inSc.length > 1 ? `<span class="ssub">${inSc.map((_, j) => `<b class="${j === sub ? "on" : j < sub ? "d" : ""}"></b>`).join("")}</span>` : "");
-  const pos = `그림 ${scNow + 1} / ${scN}` + (inSc.length > 1 ? ` · ${sub + 1}번째 글` : "");
+  const pos = `그림 ${gNow + 1} / ${gN}` + (inSc.length > 1 ? ` · ${sub + 1}번째 글` : "");
   if (big) {
     // 📖 크게 보기: 그림 + 글(한글 · 영어 중 고른 말)을 한 화면에(세로: 위 그림·아래 글 / 가로: 왼쪽 그림·오른쪽 글)
     mount(`<div class="bigv" id="bigv">
@@ -260,7 +266,7 @@ function showPage() {
         <div class="bv-bar">
           <button class="sprev" data-s="prev" ${page ? "" : "disabled"} aria-label="앞 쪽">◀</button>
           <button class="splay" data-s="play"></button>
-          <span class="bv-pg" aria-label="${pos}">${scNow + 1} / ${scN}${inSc.length > 1 ? `<small class="ssub">${inSc.map((_, j) => `<b class="${j === sub ? "on" : j < sub ? "d" : ""}"></b>`).join("")}</small>` : ""}</span>
+          <span class="bv-pg" aria-label="${pos}">${gNow + 1} / ${gN}${inSc.length > 1 ? `<small class="ssub">${inSc.map((_, j) => `<b class="${j === sub ? "on" : j < sub ? "d" : ""}"></b>`).join("")}</small>` : ""}</span>
           <button class="pri${lk}" data-s="next" aria-label="${last ? "질문" : "다음 쪽"}"${lk ? ' aria-disabled="true"' : ""}>${nextT}</button>
         </div>
       </div>
@@ -268,7 +274,7 @@ function showPage() {
   } else mount(`<div class="sbox reader">
     <div class="shead"><h2 data-s="dbg">${B.title}<small class="sen">${B.en}</small></h2><button class="sbig" data-s="big" aria-label="크게 보기">⛶ 크게 보기</button><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
     <div class="sart${B.cat ? " tale" : ""}">${art}<span class="spop">${pic(k, 96)}</span></div>
-    <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한국어+English")}${chip("ko", "한국어")}${chip("en", "English")}${autoBtn()}</div>
+    <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한+영")}${chip("ko", "한국어")}${chip("en", "영어")}${autoBtn()}</div>
     <div class="stextw" id="stextw">
     ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
     ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}

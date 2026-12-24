@@ -2333,3 +2333,21 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .card.play:has(.f-keypad) .plate svg.mart { max-height: 150px; }
 .f-keypad .kpad { gap: 7px; }
 .f-keypad .key { min-height: 50px; }
+
+/* 35단계: 세로 읽기 화면 정리 — 제목 한 줄, 그림 조금 작게, 글이 잘리지 않게, 아래 "2 / 17" 한 줄 */
+.reader .shead { gap: 6px; }
+.reader .shead h2 { flex: 1; min-width: 0; display: block; font-size: 19px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reader .shead h2 .sen { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.reader .shead .sbig { font-size: 14px; min-height: 40px; padding: 0 10px; margin-right: 0; }
+.reader .shead .sx { width: 40px; height: 40px; font-size: 18px; }
+.reader .sart > svg { height: clamp(180px, min(46vh, calc(100dvh - 430px)), 520px); max-height: none; width: auto; max-width: 100%; }
+.reader .slang { margin: 0; gap: 5px; }
+.reader .slang .slc, .reader .slang .sauto { padding: 3px 9px; font-size: 13px; min-height: 34px; white-space: nowrap; }
+.reader .stextw { justify-content: flex-start; }
+.reader .stextw > .stext:first-child { margin-top: auto; }
+.reader .stextw > .stext:last-child { margin-bottom: auto; }
+.reader .stext { font-size: 23px; line-height: 1.45; margin: 4px 4px 2px; }
+.reader .stext.en { font-size: 18px; line-height: 1.4; }
+.reader .sdots > i { display: none; }
+.reader .sdots .spg { font-size: 16px; font-weight: 800; color: #8a7aa8; }
+.reader .sart.tale .spop { top: 8px; right: 8px; }
