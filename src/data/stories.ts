@@ -1191,12 +1191,12 @@ export function cutAt(s: Story, i: number): string {
   const c = sc === undefined ? "" : s.cuts?.[sc]?.[i - s.pages.findIndex((p) => p[3] === sc)] ?? "";
   return c === "a" ? "" : c;
 }
-/** 🌊 바다 이야기 「바다야, 안녕!」: 쌍둥이 결이와 새봄이가 엄마와 함께 떠나는 첫 바닷속 탐험(표지 + 24쪽).
+/** 🌊 파랑새반 이야기 3권 「바다야, 안녕!」(파랑새반 코드로 들어왔을 때만 보여요): 쌍둥이 결이와 새봄이가 엄마와 함께 떠나는 첫 바닷속 탐험(표지 + 24쪽).
  *  원고(최종본)는 scripts/story/ocean.py 그대로(한 줄 = 한 화면) · 그림 프롬프트 docs/art/prompts/ocean.md · 그림은 표지 ocean-p00, 쪽 ocean-p01~24 */
 /** 동그라미 그림이 오기 전에는 비슷한 그림 친구로 보여요 */
 export const SEA_FB: Record<string, string> = {"o-gyeol": "wave", "o-saebom": "wave", "o-mom": "boat", "o-twins": "wave", "o-trio": "boat", "o-orca": "whale", "o-turtle": "turtle", "o-clown": "fish", "o-seahorse": "fish", "o-puffer": "fish", "o-mandarin": "fish", "o-frogfish": "fish", "o-babyocto": "octopus", "o-redocto": "octopus", "o-manta": "fish", "o-babymanta": "fish"};
 export const SEA: Story[] = [
-  { k: "ocean", cat: "sea", pre: true, title: "바다야, 안녕!", en: "Hello, Ocean!", cuts: ["aabbcc","aabb","aabbcc","abbc","aabbcc","aabbcc","aabbc","abbcc","aabbcc","aabbc","aabbc","aabbc","aabbc","abbcc","aabbc","abbcc","aabbcc","aabb","aabbc","aabbcc","aabbcc","aabbc","aabbcc","aabbccd"], pages: [
+  { k: "ocean", cat: "blue", title: "바다야, 안녕!", en: "Hello, Ocean!", cuts: ["aabbcc","aabb","aabbcc","abbc","aabbcc","aabbcc","aabbc","abbcc","aabbcc","aabbc","aabbc","aabbc","aabbc","abbcc","aabbc","abbcc","aabbcc","aabb","aabbc","aabbcc","aabbcc","aabbc","aabbcc","aabbccd"], pages: [
     ["결이와 새봄이는 쌍둥이예요. 하지만 얼굴은 완전히 달라요!", "o-twins", "Gyeol and Saebom are twins. But they look very different!", 0],
     ["엄마는 바닷속을 누비는 바다 탐험가예요.", "o-mom", "Their mom is an ocean explorer.", 0],
     ["엄마가 돌아온 날이면, 집 안에 바다 이야기가 가득했어요.", "o-mom", "When Mom came home, she told them sea stories.", 0],

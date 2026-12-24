@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { LOCAL, enter } from "./helpers";
 
-/** 🌊 「바다야, 안녕!」(미리 보기 책): 주소에 ?preview=on 을 붙인 기기에서만 보이고, 어느 화면에서도 그림 · 한글 · 영어가 잘리지 않아요 */
+/** 🌊 「바다야, 안녕!」(파랑새반 3권): 파랑새반 코드 또는 ?preview=on 에서만 보이고, 어느 화면에서도 그림 · 한글 · 영어가 잘리지 않아요 */
 const SIZES = [
   { n: "phone-portrait", w: 360, h: 740 }, { n: "phone-land", w: 740, h: 360 },
   { n: "phone2-portrait", w: 390, h: 844 }, { n: "phone2-land", w: 844, h: 390 },
@@ -25,13 +25,13 @@ const fits = (p: Page) => p.evaluate(() => {
   return out;
 });
 
-test("🔒 미리 보기 주소가 없으면 바다 이야기는 보이지 않아요", async ({ page: p }, info) => {
+test("🔒 파랑새반이 아니면(미리 보기 주소도 없으면) 바다 이야기는 보이지 않아요", async ({ page: p }, info) => {
   test.skip(info.project.name !== "w390", "한 번만");
   await p.goto(LOCAL); await enter(p, "바다");
   await expect(p.locator("[data-act=stories]").first()).toContainText("/ 24");
   await shelf(p);
   await expect(p.locator('[data-s="o:ocean"]')).toHaveCount(0);
-  await expect(p.locator(".shelf")).not.toContainText("바다 이야기");
+  await expect(p.locator(".shelf")).not.toContainText("파랑새반 이야기");
 });
 
 test("🌊 바다 이야기: 휴대폰 · 태블릿, 세로 · 가로 모두 잘리지 않고 끝까지 읽고 퀴즈까지", async ({ browser }, info) => {
@@ -42,9 +42,9 @@ test("🌊 바다 이야기: 휴대폰 · 태블릿, 세로 · 가로 모두 잘
   // 시험용 브라우저는 전체 화면이 되면 크기를 바꿀 수 없어서, 전체 화면 요청만 끄고 확인해요
   await p.addInitScript(() => { for (const P of [Element.prototype, HTMLElement.prototype] as any[]) { Object.defineProperty(P, "requestFullscreen", { value: undefined, configurable: true }); Object.defineProperty(P, "webkitRequestFullscreen", { value: undefined, configurable: true }); } });
   await p.goto(LOCAL + "?preview=on"); await enter(p, "바다");
-  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 25");
+  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 27");
   await shelf(p);
-  await expect(p.locator(".shelfh").first()).toContainText("바다 이야기");
+  await expect(p.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   await p.screenshot({ path: "shots/ocean/shelf.png" });
   await p.locator('[data-s="o:ocean"]').click();
   await expect(p.locator("#bigv")).toBeVisible();

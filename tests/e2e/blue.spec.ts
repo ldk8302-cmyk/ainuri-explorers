@@ -33,6 +33,7 @@ test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 �
   await expect(p.locator(".shelf")).not.toContainText("파랑새반 이야기");
   await expect(p.locator('[data-s="o:jungle"]')).toHaveCount(0);
   await expect(p.locator('[data-s="o:santa"]')).toHaveCount(0);
+  await expect(p.locator('[data-s="o:ocean"]')).toHaveCount(0);
   await p.close();
   // 파랑새반에서는 맨 앞 칸에 보여요
   const q = await ctx.newPage();
@@ -42,7 +43,7 @@ test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 �
   await q.locator("#cc").fill("blue"); await q.locator("[data-act=setCode]").click();
   await enter(q, "하준");
   await expect(q.locator(".clsname")).toContainText("파랑새반");
-  await expect(q.locator("[data-act=stories]").first()).toContainText("/ 26");
+  await expect(q.locator("[data-act=stories]").first()).toContainText("/ 27");
   await shelf(q);
   await expect(q.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   await q.screenshot({ path: "shots/blue/shelf.png" });
@@ -61,6 +62,7 @@ test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 �
   await q.goto(SERVER);
   await shelf(q);
   await expect(q.locator('[data-s="o:santa"]')).toHaveCount(1);
+  await expect(q.locator('[data-s="o:ocean"]')).toHaveCount(1); // 3권 「바다야, 안녕!」
   await q.locator('[data-s="o:santa"]').click();
   await expect(q.locator("#bigv, .reader").first()).toBeVisible();
   await q.waitForTimeout(800);
