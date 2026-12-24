@@ -75,6 +75,8 @@ export interface Stage {
 export const MAP_LV: [number, number][] = [[1, 1], [2, 2], [3, 3], [4, 5], [4, 5], [5, 5]];
 /** 섬마다 한글·수학·영어 기초 문제 비율(나머지는 테마·과학·예체능·공룡 같은 재미 문제) */
 export const CORE_RATE = [0.5, 0.6, 0.7, 0.7, 0.8, 0.8];
+/** 65단계: 수학은 단계마다 주제(수·연산·도형·규칙·큰 수)가 달라서, 섬에서는 여러 단계를 섞어 골고루 나와요 */
+export const MAP_MATH: number[][] = [[1], [1, 2, 2], [2, 3, 3], [2, 3, 4, 4], [2, 3, 4, 5, 5], [2, 4, 5, 5]];
 export const mapBand = (ch: number): [number, number] => MAP_LV[Math.max(0, Math.min(MAP_LV.length - 1, ch))];
 /** 재미 문제 차례: 과학 · 예체능은 꼭 한 번씩, 그다음 지역 테마 · 공룡·친구 문제 */
 const OTHER = ["o:s", "o:a", "o:t", "o:f", "o:t", "o:f"];
@@ -137,7 +139,7 @@ export function nextQuestion(S: Stage, p: Player): Q {
   if (S.lv) q = pickLevel(S.sub as LvSubj, S.lv, { used: S.used, seenAt, weak: S.i >= 3 ? weak : undefined }, 200, S.i / Math.max(1, STAGE_SIZE - 1));
   // 탐험 지도: 기초 과목은 섬 수준에 맞는 단계 문제, 나머지는 이 지역 테마 · 과학 · 예체능 · 공룡·친구 문제
   const k = S.plan?.[S.i];
-  if (!q && k && !k.startsWith("o")) q = pickLevel(k as LvSubj, S.d, { used: S.used, seenAt, weak });
+  if (!q && k && !k.startsWith("o")) q = pickLevel(k as LvSubj, k === "m" ? rp(MAP_MATH[REG[S.ri]?.ch ?? 0] || [S.d]) : S.d, { used: S.used, seenAt, weak });
   if (!q && k?.startsWith("o")) {
     const o = k.slice(2);
     if (o === "t" && S.th.length) q = pickTheme(rp(S.th), S.d, { used: S.used, seenAt });

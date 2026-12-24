@@ -64,7 +64,7 @@ export function ixHtml(S: Stage): string {
     case "dots": {
       const pts = x.pts as Pt[], n = I.fill.length, P = pts.map((p) => p.join(" "));
       const line = solved ? `<path d="M${P.join("L")}z" class="dpfill"/>` : n > 1 ? `<path d="M${P.slice(0, n).join("L")}" class="dpline"/>` : "";
-      return `<div class="dotpic${solved ? " solved" : ""}"><svg viewBox="0 0 300 212" aria-hidden="true">${line}</svg>${pts.map((p, i) => `<button class="dpt${i < n || solved ? " on" : ""}${i === n && !n ? " first" : ""}${shake("d:" + i)}" style="left:${(p[0] / 3).toFixed(2)}%;top:${(p[1] / 2.12).toFixed(2)}%" data-act="ix" data-arg="d:${i}" ${solved ? "disabled" : ""}>${x.labels[i]}</button>`).join("")}</div>
+      return `<div class="dotpic${solved ? " solved" : ""}"><svg viewBox="0 0 300 212" aria-hidden="true">${line}</svg>${pts.map((p, i) => `<button class="dpt${x.labels[i].length > 2 ? " sm" : ""}${i < n || solved ? " on" : ""}${i === n && !n ? " first" : ""}${shake("d:" + i)}" style="left:${(p[0] / 3).toFixed(2)}%;top:${(p[1] / 2.12).toFixed(2)}%" data-act="ix" data-arg="d:${i}" ${solved ? "disabled" : ""}>${x.labels[i]}</button>`).join("")}</div>
         <p class="ixhint">${solved ? `${x.e} <b>${x.name}</b> 그림이 나왔어요!` : n ? `👆 ${x.labels[n - 1]} 다음 수를 눌러요` : `👆 ${x.labels[0]}부터 차례로 눌러요`}</p>`;
     }
     case "findall": {

@@ -2297,11 +2297,12 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .dotpic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dpline { fill: none; stroke: #ff6fa5; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
 .dpfill { fill: #ffe28a; stroke: #ff6fa5; stroke-width: 5; stroke-linejoin: round; animation: yay 0.5s; transform-origin: center; }
-.dpt { position: absolute; transform: translate(-50%, -50%); min-width: 40px; height: 40px; padding: 0 5px; border-radius: 99px; border: 3px solid #8fd3ff; background: #fff; color: #3a2e4f; font-size: 18px; line-height: 1; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; }
+.dpt { position: absolute; transform: translate(-50%, -50%); min-width: 38px; min-height: 0; height: 38px; padding: 0 4px; white-space: nowrap; border-radius: 99px; border: 3px solid #8fd3ff; background: #fff; color: #3a2e4f; font-size: 17px; line-height: 1; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; }
 .dpt.first { border-color: #ff6fa5; animation: pulse2 1.2s infinite; }
 @keyframes pulse2 { 50% { box-shadow: 0 0 0 6px #ff6fa540; } }
 .dpt.on { background: #ff6fa5; border-color: #ff6fa5; color: #fff; }
-.dotpic.solved .dpt { width: 14px; min-width: 0; height: 14px; font-size: 0; padding: 0; }
+.dpt.sm { font-size: 14px; padding: 0 1px; }
+.dotpic.solved .dpt { width: 14px; min-width: 0; min-height: 0; height: 14px; font-size: 0; padding: 0; }
 .dpt.shake { animation: dshake 0.4s; background: #ffe3e3; border-color: #ff8a8a; }
 @keyframes dshake { 25% { margin-left: -6px; } 75% { margin-left: 6px; } }
 .plate svg.mart { display: block; margin: 0 auto; max-width: 100%; height: auto; }
