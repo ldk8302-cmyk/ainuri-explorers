@@ -6,8 +6,9 @@
 export interface StoryQ { q: string; opts: string[]; a: string; pic?: boolean }
 /** page: [한국어, 동그라미 그림(그림 친구·소품·사람), 영어, 장면 번호(명작·옛이야기만: art/tales의 TALE_SCENES 순서)] */
 export type Page = [string, string, string] | [string, string, string, number];
+/** cuts: 그림 한 장에 글이 길 때 중간에 그림을 바꿔요. 장면마다 글자 한 개 = 글 한 화면(a 원래 그림 · b, c… 중간 그림 art/tales/<책>/<책>-pNN<글자>.webp). 그림이 아직 없으면 원래 그림이 나와요 */
 /** cat: world 세계 명작 · korea 우리 옛이야기 · blue 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 책장에 보여요) · 없으면 그림책 */
-export interface Story { k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cat?: "world" | "korea" | "blue" }
+export interface Story { k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cuts?: string[]; cat?: "world" | "korea" | "blue" }
 
 
 /** 세계 명작(7) · 우리 옛이야기(5): 아이들이 이미 아는 이야기를 처음부터 끝까지 9~12쪽으로 다시 썼어요. 쪽마다 장면 그림이 바뀌어요 */
@@ -826,7 +827,10 @@ const PICTURE: Story[] = [
 
 /** 🐦 파랑새반 이야기: 파랑새반 일곱 친구가 주인공인 그림책(파랑새반 코드로 들어왔을 때만 책장에 보여요) */
 export const BLUE: Story[] = [
-  { k: "jungle", cat: "blue", title: "정글 속을 걸어요", en: "A Walk in the Jungle", pages: [
+  { k: "jungle", cat: "blue", title: "정글 속을 걸어요", en: "A Walk in the Jungle",
+    cuts: ["bbaaaaccddd", "bbbccdddeeeaaa", "aaabbbcccc", "bbbaaaaccca", "bbbccddddeeaa",
+      "bbbbccdddaaaee", "bbccccdddeeeefaa", "bbbcccaaadd", "bbbbaaacccdd", "bbbccddddda",
+      "bbbccddaaeeff", "bbaaccdddeee", "bbcccddddeeea", "bbbaaccddd"], pages: [
     ["햇살이 좋은 날이에요.", "jall", "It is a sunny day.", 0],
     ["일곱 친구가 놀이터에서 놀고 있어요.", "jall", "Seven friends are playing at the playground.", 0],
     ["그때 하율이가 작은 초록 문을 찾았어요.", "hayul", "Then Hayul finds a little green door.", 0],
@@ -1178,4 +1182,10 @@ export const BLUE: Story[] = [
     { q: "소민이는 마지막 쿠키를 어떻게 했나요?", opts: ["반으로 나누었어요", "혼자 먹었어요", "버렸어요"], a: "반으로 나누었어요" }
   ] }
 ];
+/** i번째 화면의 중간 그림 글자(없거나 원래 그림이면 "") */
+export function cutAt(s: Story, i: number): string {
+  const sc = s.pages[i]?.[3];
+  const c = sc === undefined ? "" : s.cuts?.[sc]?.[i - s.pages.findIndex((p) => p[3] === sc)] ?? "";
+  return c === "a" ? "" : c;
+}
 export const STORIES: Story[] = [...TALES, ...PICTURE, ...BLUE];

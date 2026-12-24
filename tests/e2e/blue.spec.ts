@@ -50,6 +50,13 @@ test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 �
   await expect(q.locator("#bigv, .reader").first()).toBeVisible();
   await q.waitForTimeout(800);
   await q.screenshot({ path: "shots/blue/read.png" });
+  // 중간 그림 파일이 잘 열려요(몇 장을 골라 열어 봐요)
+  const bad = await q.evaluate(async () => {
+    const L = ["01b", "02c", "05c", "07f", "09d", "10d", "11e", "13b", "14d"], out: string[] = [];
+    for (const n of L) { const i = new Image(); i.src = `art/tales/jungle/jungle-p${n}.webp`; await i.decode().catch(() => out.push(n)); }
+    return out;
+  });
+  expect(bad).toEqual([]);
   // 2권 「산타 할아버지가 오실까?」
   await q.goto(SERVER);
   await shelf(q);
