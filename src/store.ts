@@ -86,4 +86,12 @@ export const players = () => Object.values(st.P).filter((p) => p.n && p.id !== "
 export const isBaseClass = () => !st.cls || /파랑새/.test(st.cls);
 /** 🐦 파랑새반 코드로 들어왔나요?(서버 모드 · 기존 반 코드 · 모두의반 아님) — 파랑새반 이야기 책장을 보여 줘요
  *  기존 반은 반 이름(CLASS_NAME)이 "파랑새반"이거나 아직 이름이 없어요. 다른 반·모두의반은 서버가 반 이름을 꼭 알려 줘요 */
+/** 🔒 미리 보기 책(아직 배포하지 않은 책): 주소 끝에 ?preview=on 을 붙여 한 번 들어오면 그 기기에서 보여요(?preview=off 로 다시 숨겨요) */
+export function isPreview(): boolean {
+  try {
+    const q = new URLSearchParams(location.search).get("preview");
+    if (q === "on") localStorage.setItem("kk-preview", "1"); else if (q === "off") localStorage.removeItem("kk-preview");
+    return localStorage.getItem("kk-preview") === "1";
+  } catch { return false; }
+}
 export const isBlueClass = () => serverMode() && !!st.code && st.code !== "together" && isBaseClass();

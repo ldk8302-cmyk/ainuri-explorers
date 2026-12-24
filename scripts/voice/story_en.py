@@ -55,6 +55,29 @@ def timings(text, wav16):
     for i in range(1, len(st)): st[i] = max(st[i], st[i - 1] + 0.08)
     return [round(v * 1000) for v in st], sm.ratio()
 
+# 🌊 바다 이야기의 한국 이름(Gyeol · Saebom)은 영어 목소리로 읽으면 '다이올 · 사이범'처럼 들려요.
+#    그 이름만 같은 목소리(F1)의 한국어로 읽어 이어 붙여요(화면 글자는 그대로 · 낱말 시간표는 다시 들어 맞춰요)
+NAME_KO = {"Gyeol's": "결즈", "Saebom's": "새봄즈", "Gyeol": "결", "Saebom": "새봄"}
+NAME_RE = re.compile(r"\b(Gyeol's|Saebom's|Gyeol|Saebom)\b")
+SR = 44100
+def _trim(w):
+    w = np.asarray(w).reshape(-1); a = np.abs(w); nz = np.where(a > a.max() * 0.02)[0]
+    return w[max(0, nz[0] - 400): nz[-1] + 800] if len(nz) else w
+def synth(say, steps, speed):
+    if not NAME_RE.search(say):
+        return tts.synthesize(say, voice_style=style, lang="en", total_steps=steps, speed=speed, silence_duration=0.6)[0]
+    out = []
+    for x in NAME_RE.split(say):
+        if not x: continue
+        if x in NAME_KO: w = tts.synthesize(NAME_KO[x], voice_style=style, lang="ko", total_steps=steps, speed=speed + 0.1)[0]
+        else:
+            x2 = x.strip(" ,")
+            if not re.search(r"[A-Za-z]", x2): out.append(np.zeros(int(0.12 * SR), np.float32)); continue
+            w = tts.synthesize(x2, voice_style=style, lang="en", total_steps=steps, speed=speed)[0]
+        out += [_trim(w), np.zeros(int(0.06 * SR), np.float32)]
+    out.append(np.zeros(int(0.6 * SR), np.float32))
+    return np.concatenate(out).astype(np.float32)
+
 bad = []
 for n, (h, t) in enumerate(M.items()):
     say = t.replace("“", "").replace("”", "").replace("‘", "").replace("’", "")
@@ -62,7 +85,7 @@ for n, (h, t) in enumerate(M.items()):
     # 다시 들어 본 글이 원래 글과 많이 다르면(발음이 뭉개짐) 설정을 바꿔 다시 만들어요 — 가장 잘 들린 것을 골라요
     best = None
     for steps, speed in ((24, SPEED), (32, SPEED), (40, SPEED + 0.04)):
-        wav, dur = tts.synthesize(say, voice_style=style, lang="en", total_steps=steps, speed=speed, silence_duration=0.6)
+        wav = synth(say, steps, speed)
         tts.save_audio(wav, wp)
         tm, ratio = timings(t, load16k(wp))
         if best is None or ratio > best[1]: best = (tm, ratio, wav)

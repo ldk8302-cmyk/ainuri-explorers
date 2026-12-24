@@ -8,7 +8,7 @@ import { av } from "./avatar";
 import { pen, TOYS, toyAt, INK } from "./toy";
 import { BOOKS, type Spot } from "./storybook";
 import { SK, type Look } from "../data/items";
-import { paintedScene, imgSvg } from "./painted";
+import { paintedScene, paintedCover, imgSvg } from "./painted";
 const { P, C, E, R, S, T, DZ, BL, SH, GR, EY, EC, SM, star5 } = pen;
 
 // ───────── 소품 ─────────
@@ -328,8 +328,14 @@ function spotSvg(i: TSpot) {
 }
 
 /** 장면: n 이름 · bg 배경 · it 그림들 · fg 꾸밈 */
-interface Scene { n: string; bg: string; it: TSpot[]; fg?: string }
+interface Scene { n: string; bg: string; it: TSpot[]; fg?: string; alts?: Record<string, string> }
 const sc = (n: string, bg: string, it: TSpot[], fg = ""): Scene => ({ n, bg, it, fg });
+
+/** 🌊 바다 이야기: 그림이 오기 전에는 연한 바다색 바탕에 쪽 번호만(그림을 대신 그리지 않아요) · n은 그림 설명(한글 대체 텍스트), alts는 중간 그림 설명 */
+const seaBg = (p: string) => `<defs><linearGradient id="seag${p}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3f8"/><stop offset="1" stop-color="#9fd8e8"/></linearGradient></defs>` +
+  `<rect width="100" height="100" fill="url(#seag${p})"/><text x="50" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#4b98b0" font-family="sans-serif">${p}</text>`;
+const sea = (p: number, n: string, alts: Record<string, string> = {}): Scene => ({ n, bg: seaBg(String(p).padStart(2, "0")), it: [], alts });
+export const SEA_COVER = { n: "결이와 새봄이가 엄마와 함께 반짝이는 바닷속에서 손을 잡고 헤엄치고, 위로 만타가오리가 날아가요.", bg: seaBg("00") };
 
 /** 이야기 → 쪽마다 장면 한 장 */
 export const TALE_SCENES: Record<string, Scene[]> = {
@@ -518,6 +524,32 @@ export const TALE_SCENES: Record<string, Scene[]> = {
     sc("선물이다!", BG.room(), []),
     sc("지아의 선물", BG.room(), []),
     sc("우리의 약속", BG.room(), [])
+  ],
+  ocean: [
+    sea(1, "바다 탐험가 엄마가 커다란 잠수 가방을 들고 집에 돌아오자 결이와 새봄이가 달려가요.", {"b": "엄마가 소파에서 바다 이야기를 들려주고, 쌍둥이가 눈을 반짝이며 들어요.", "c": "엄마 머리 위 꿈 구름 속에서 버스만큼 커다란 범고래가 헤엄쳐요."}),
+    sea(2, "새봄이가 침대 위에서 폴짝폴짝 뛰며 바다에 가고 싶어 해요.", {"b": "결이가 이불 속에서 빼꼼 내다보고, 작은 구름 속에 깊고 캄캄한 바다가 보여요."}),
+    sea(3, "엄마가 작은 물안경 두 개를 꺼내 쌍둥이에게 보여 줘요.", {"b": "새봄이는 후다닥 가방을 싸고, 결이는 물안경을 들고 가만히 서 있어요.", "c": "새봄이가 결이의 손을 꼭 잡고 활짝 웃어요."}),
+    sea(4, "비행기가 구름 위로 슈웅 날아올라요.", {"b": "인도네시아의 작은 섬에 도착하니 바다가 별처럼 반짝반짝 빛나요.", "c": "새봄이가 하늘과 바다를 가리키며 바다가 더 파랗다고 감탄해요."}),
+    sea(5, "배 위에서 엄마가 쌍둥이에게 물안경과 오리발을 씌워 줘요.", {"b": "장비를 다 입은 쌍둥이가 펭귄처럼 뒤뚱뒤뚱 걸으며 서로 보고 웃어요.", "c": "엄마가 손가락으로 동그라미를 만들어 '괜찮아' 신호를 알려 줘요."}),
+    sea(6, "엄마와 새봄이가 배에서 바다로 풍덩 뛰어들어요.", {"b": "다리가 후들후들 떨리던 결이도 하나, 둘, 셋, 풍덩 뛰어들어요.", "c": "물속에서 결이 뒤로 공기방울이 뽀글뽀글 올라와 새봄이가 깔깔 웃어요."}),
+    sea(7, "셋이 공기방울을 뽀글뽀글 내며 산호 위로 천천히 내려가요.", {"b": "분홍·노랑·초록 산호가 꽃밭처럼 피어 있고, 결이가 손가락으로 동그라미를 만들어요.", "c": "결이가 '괜찮아' 손 신호를 하고 눈으로 활짝 웃어요."}),
+    sea(8, "조금 더 깊은 푸른 바다로 셋이 내려가요.", {"b": "귀가 아픈 결이가 얼굴을 찡그리며 손가락으로 귀를 가리켜요.", "c": "엄마가 결이의 손을 잡고 셋이 함께 천천히 올라가요."}),
+    sea(9, "배 위에서 눈물이 글썽한 결이를 엄마가 다정하게 달래요.", {"b": "엄마가 물안경 위로 코를 잡고 살살 바람을 넣는 법을 보여 줘요.", "c": "코를 잡고 흥 하는 새봄이의 얼굴이 찐빵처럼 부풀어 결이가 푸하하 웃어요."}),
+    sea(10, "결이가 엄마 손과 새봄이 손을 잡고 조금 내려가서 코를 잡고 흥 해요.", {"b": "조금 더 내려가 다시 흥 하자, 결이의 귀가 하나도 안 아파요.", "c": "해낸 결이가 눈을 반짝이며 자랑스러워해요."}),
+    sea(11, "말미잘 속에서 흰동가리가 까꿍 하고 나오고 결이가 깜짝 놀라요.", {"b": "결이가 커다란 바위 뒤에 숨었는데, 바위가 움직이기 시작해요.", "c": "바위가 아니라 커다란 바다거북이 눈을 깜빡이며 결이를 봐요."}),
+    sea(12, "엄마가 분홍 산호를 가리키며 누가 숨어 있는지 물어요.", {"b": "쌍둥이가 고개를 갸웃거리며 찾다가 분홍 해마를 발견해요.", "c": "손가락보다 작은 분홍 해마가 산호에 꼭 숨어 있어요."}),
+    sea(13, "작은 복어가 새봄이의 물안경 앞으로 헤엄쳐 와 눈이 딱 마주쳐요.", {"b": "깜짝 놀란 복어가 공처럼 빵빵하게 부풀었어요.", "c": "결이가 빵빵한 복어와 새봄이를 번갈아 보며 웃음을 참아요."}),
+    sea(14, "바닷속에서 물고기 패션쇼가 열리고 쌍둥이가 구경해요.", {"b": "무지개 옷을 입은 만다린피시가 살랑살랑 뽐내요.", "c": "지느러미로 뒤뚱뒤뚱 걷는 씬벵이 뒤에서 결이도 오리발로 뒤뚱거려요."}),
+    sea(15, "모래 위 작은 조개껍데기가 달싹달싹 열려요.", {"b": "조개 안에서 까만 눈 두 개가 쏙 나와요. 아기 문어예요!", "c": "손톱만 한 아기 문어가 작은 다리를 흔들며 인사해요."}),
+    sea(16, "커다란 빨간 문어가 스르륵 엄마 뒤로 다가와요.", {"b": "빨간 문어가 엄마 머리 위에 철퍼덕 앉아 우스꽝스러운 모자 같아요.", "c": "아무것도 모르는 엄마 옆에서 쌍둥이가 배를 잡고 웃어요."}),
+    sea(17, "갑자기 바다가 어두워지고 문어와 물고기들이 휙 숨어요.", {"b": "커다란 그림자가 다가오고 새봄이가 덜덜 떨어요.", "c": "결이가 새봄이의 손을 꼭 잡고 용감한 눈빛을 보내요."}),
+    sea(18, "그림자는 엄마 만타가오리였어요. 같은 곳을 빙글빙글 돌아요.", {"b": "바위 아래에서 낡은 그물에 걸린 아기 만타를 결이가 발견해요."}),
+    sea(19, "캄캄한 바위 아래에서 결이의 가슴이 쿵쿵 뛰어요.", {"b": "무섭지만 아기 만타를 생각하며 결이가 코를 잡고 손전등을 딸깍 켜요.", "c": "결이가 엄마와 새봄이와 함께 아래로 내려가요."}),
+    sea(20, "결이가 불을 비추고 새봄이가 엉킨 줄을 가리켜요.", {"b": "엄마가 잠수 가위로 그물 줄을 싹둑싹둑 잘라요.", "c": "셋이 힘을 모아 마지막 줄을 싹둑 자르는 순간이에요."}),
+    sea(21, "빠져나온 아기 만타를 엄마 만타가 날개로 감싸 안아요.", {"b": "열 마리 만타가 셋의 머리 위에서 빙글빙글 춤을 춰요.", "c": "숨어 있던 바다 친구들이 모두 나와 구경해요."}),
+    sea(22, "셋이 배로 돌아오고, 엄마가 결이에게 어떻게 해냈는지 물어요.", {"b": "결이가 함께라서 용기가 났다고 말하고, 새봄이가 씩 웃어요.", "c": "쌍둥이가 손을 꼭 잡고 웃고, 엄마가 둘을 꼭 안아요."}),
+    sea(23, "멀리서 물이 푸슈우 솟고, 까맣고 하얀 범고래 등이 보여요.", {"b": "범고래가 하늘 높이 펄쩍 뛰어올라요.", "c": "물벼락을 맞은 셋이 흠뻑 젖어 깔깔 웃어요."}),
+    sea(24, "밤이 되어 집에 돌아오고, 결이가 이불을 번쩍 들어 올려요.", {"b": "이불을 날개처럼 펄럭이는 결이와 범고래 흉내를 내는 새봄이가 신나게 놀아요.", "c": "빨간 모자를 머리에 올린 엄마가 문어 흉내를 내요.", "d": "셋이 꿈속에서 다시 바다로 풍덩 뛰어들어 만타·범고래와 헤엄쳐요."})
   ]
 };
 
@@ -528,9 +560,17 @@ export function taleArt(k: string, i = 0, size = 300, cls = "book", cut = "") {
   const id = `tk-${k}-${i}${cut}-${size}`;
   // 새로 그린 그림이 있으면 그 그림을 써요
   const url = paintedScene(k, Math.max(0, Math.min(list.length - 1, i)), cut);
-  if (url) return imgSvg(url, size, `${cls} painted`, b.n, 6, id);
+  const alt = (cut && b.alts?.[cut]) || b.n; // 그림마다 한글 설명
+  if (url) return imgSvg(url, size, `${cls} painted`, alt, 6, id);
   // 빛(glow)은 사람 뒤에 깔아요
   const glows = (b.fg || "").match(/<circle class="glow"[^>]*\/>/g)?.join("") || "";
   const fg = (b.fg || "").replace(/<circle class="glow"[^>]*\/>/g, "");
-  return `<svg class="${cls}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${b.n}"><clipPath id="${id}"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#${id})">${b.bg}${glows}${b.it.filter((x) => x.s > 0).map(spotSvg).join("")}${fg}</g></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${alt}"><clipPath id="${id}"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#${id})">${b.bg}${glows}${b.it.filter((x) => x.s > 0).map(spotSvg).join("")}${fg}</g></svg>`;
+}
+
+/** 🌊 바다 이야기 표지(ocean-p00) · 그림이 없으면 바다색 바탕 */
+export function seaCover(k: string, size = 300, cls = "book") {
+  const url = paintedCover(k);
+  if (url) return imgSvg(url, size, `${cls} painted`, SEA_COVER.n, 6, `tc-${k}-${size}`);
+  return `<svg class="${cls}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${SEA_COVER.n}"><clipPath id="tc-${k}-${size}"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#tc-${k}-${size})">${SEA_COVER.bg}</g></svg>`;
 }

@@ -2384,3 +2384,13 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .evgo button b { display: block; font-size: 17px; }
 .evbar small { display: block; opacity: 0.95; }
 .tag.own.evt { background: #2f8f5b; color: #fff; }
+/* 🌊 41단계: 휴대폰 가로(낮은 화면)에서 작게 보기 — 그림은 왼쪽, 말 고르기 · 글 · 버튼은 오른쪽(아래 버튼이 화면 밖으로 나가지 않게) */
+@media (orientation: landscape) and (max-height: 560px) {
+  .sbox.reader { max-width: 1000px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 16px; row-gap: 6px; }
+  .sbox.reader > .shead { grid-column: 1 / -1; }
+  .sbox.reader > .sart { grid-column: 1; grid-row: 2 / 6; align-self: center; }
+  .reader .sart > svg { height: auto; max-height: calc(100dvh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-width: 46vw; }
+  .sbox.reader > .slang, .sbox.reader > .stextw, .sbox.reader > .sdots, .sbox.reader > .snav { grid-column: 2; min-width: 0; }
+  .sbox.reader > .stextw { min-height: 0; overflow-y: auto; }
+  .reader .stext { font-size: 20px; margin: 4px; } .reader .stext.en { font-size: 16px; }
+}

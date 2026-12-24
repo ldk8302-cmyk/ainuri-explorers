@@ -2,15 +2,15 @@
  * 📚 그림책 읽기: 책장 → 장면 그림 + 한 쪽씩 읽어 주기(읽는 낱말이 빛나요) → 질문 3개 → 보상
  * 처음 불러올 때 따로 받아요(첫 화면을 가볍게)
  */
-import { STORIES, cutAt, type Story } from "../data/stories";
+import { STORIES, SEA_FB, cutAt, type Story } from "../data/stories";
 import { bookPainted, bookPaintUrl } from "../art/bookPainted";
 import { toyArt, TOYS } from "../art/toy";
-import { taleArt, picArt, picName } from "../art/tales";
+import { taleArt, picArt, picName, seaCover } from "../art/tales";
 import { paintedPic, paintedScene, imgSvg } from "../art/painted";
 import { say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
 import { sfx, music, holdStory } from "../core/sound";
 import { emojify } from "./emoji";
-import { LS, isBlueClass } from "../store";
+import { LS, isBlueClass, isPreview } from "../store";
 import { confetti } from "./fx";
 import { sh } from "../core/util";
 
@@ -165,21 +165,24 @@ export function openShelf(ctx: StoryCtx) {
 /** 책장 칸: 세계 명작 → 우리 옛이야기 → 그림책 */
 const SHELVES: [string, string][] = [["world", "🏰 세계 명작"], ["korea", "🏯 우리 옛이야기"], ["", "🌈 그림책"]];
 /** 🐦 파랑새반 코드로 들어왔을 때만 맨 앞에 "파랑새반 이야기" 칸이 생겨요 */
-const shelves = (): [string, string][] => (isBlueClass() ? [["blue", "🐦 파랑새반 이야기"], ...SHELVES] : SHELVES);
+const shelves = (): [string, string][] => [...(isPreview() ? [["sea", "🌊 바다 이야기 (미리 보기)"] as [string, string]] : []), ...(isBlueClass() ? [["blue", "🐦 파랑새반 이야기"] as [string, string]] : []), ...SHELVES];
 /** 이 반에서 볼 수 있는 책 */
-const shown = () => STORIES.filter((s) => s.cat !== "blue" || isBlueClass());
+const shown = () => STORIES.filter((s) => (s.cat !== "blue" || isBlueClass()) && (!s.pre || isPreview()));
 /** 표지·장면 그림 */
-const cover = (s: Story, size: number) => (s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
+const cover = (s: Story, size: number) => (s.cat === "sea" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
 /** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
 const pic = (k: string, size: number) => {
   // 세계 명작·옛이야기는 새로 그린 그림(그림이 있는 친구·물건만)
   const u = B ? (B.cat ? paintedPic(k) : bookPaintUrl(k)) : "";
   if (u) return imgSvg(u, size, "painted", picN(k));
+  if (SEA_FB[k]) return TOYS[SEA_FB[k]] ? toyArt(SEA_FB[k], size) : picArt(SEA_FB[k], size); // 바다 이야기: 캐릭터 그림이 오기 전에는 비슷한 그림 친구
   return TOYS[k] ? toyArt(k, size) : picArt(k, size);
 };
 /** 🐦 파랑새반 이야기 친구들 이름 */
 const BLUE_N: Record<string, string> = { jall: "일곱 친구", chaebin: "채빈", hayul: "하율", jia: "지아", somin: "소민", roun: "로운", juhwan: "주환", siwoo: "시우", jfrog: "개구리", jelephant: "아기 코끼리", jmonkey: "원숭이", jparrot: "앵무새", jsloth: "나무늘보", jtiger: "호랑이", chaebin2: "채빈", hayul2: "하율", jia2: "지아", somin2: "소민", roun2: "로운", juhwan2: "주환", siwoo2: "시우", sall: "일곱 친구", chaeeun: "채은", harin: "하린", yunsik: "윤식", somi: "소미 선생님", hyangkyung: "향경 선생님", xsanta: "산타 할아버지", rudolph: "루돌프", rounmom: "로운이 엄마", jiamom: "지아 엄마", "pu-basic": "푸언니" };
-const picN = (k: string) => BLUE_N[k] || TOYS[k]?.n || picName(k) || k;
+/** 🌊 바다 이야기 동그라미 이름 · 그림이 오기 전 대신 보일 그림 친구 */
+const SEA_N: Record<string, string> = { "o-gyeol": "결", "o-saebom": "새봄", "o-mom": "엄마", "o-twins": "결이와 새봄이", "o-trio": "엄마와 쌍둥이", "o-orca": "범고래", "o-turtle": "바다거북", "o-clown": "흰동가리", "o-seahorse": "분홍 해마", "o-puffer": "복어", "o-mandarin": "만다린피시", "o-frogfish": "씬벵이", "o-babyocto": "아기 문어", "o-redocto": "빨간 문어", "o-manta": "만타가오리", "o-babymanta": "아기 만타" };
+const picN = (k: string) => BLUE_N[k] || SEA_N[k] || TOYS[k]?.n || picName(k) || k;
 
 /** 몇 번째 그림인지(0부터): 명작은 장면 번호, 그림책은 화면마다 하나 */
 const sceneOf = (s: Story, i: number) => (s.cat ? s.pages[i][3] ?? 0 : i);
@@ -520,17 +523,18 @@ function answer(i: number) {
 function finish() {
   if (!B || !C) return;
   const all = readBooks(C.id), first = all[B.k] === undefined;
-  all[B.k] = Math.max(all[B.k] ?? 0, okN);
+  const star = B.quiz.length === 3 ? okN : Math.round((okN * 3) / B.quiz.length); // 별은 늘 3개 만점(바다 이야기는 질문 5개)
+  all[B.k] = Math.max(all[B.k] ?? 0, star);
   LS.set(key(), JSON.stringify(all));
   far = B.pages.length; savePos(0); // 다 읽었으니 다음에는 처음부터 · 모든 화면을 바로 넘길 수 있어요
-  const pt = (first ? 15 : 3) + okN * (first ? 5 : 1);
+  const pt = (first ? 15 : 3) + star * (first ? 5 : 1);
   C.reward(pt);
   sfx("fanfare"); music("story");
   const n = Object.keys(all).length;
   mount(`<div class="sbox sdone">${confetti(24)}
     <h2>📖 『${B.title}』 다 읽었어요!</h2>
     ${cover(B, 200)}
-    <p class="sstars">${"⭐".repeat(okN)}${"☆".repeat(3 - okN)}</p>
+    <p class="sstars">${"⭐".repeat(star)}${"☆".repeat(3 - star)}</p>
     <p>질문 ${B.quiz.length}개 중 <b>${okN}개</b>를 한 번에 맞혔어요 · <b>+${pt}P</b></p>
     <p class="tiny">읽은 책 ${n}/${shown().length}권${n >= shown().length ? " · 모든 명작을 읽었어요! 📚👑" : ""}</p>
     <div class="snav"><button class="ghost" data-s="shelf">📚 다른 책</button><button class="pri" data-s="x">🏠 홈으로</button></div>

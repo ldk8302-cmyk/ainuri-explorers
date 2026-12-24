@@ -22,7 +22,7 @@ const ASK = "큰소리로 따라 읽어 보세요";
 export const readable = (t: string) => t.length >= 8 && t.length <= 34;
 /** 읽을 문장 전부 */
 export function lines(blue: boolean): Line[] {
-  return STORIES.filter((s) => blue || s.cat !== "blue").flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[0] }))).filter((x) => readable(x.t));
+  return STORIES.filter((s) => (blue || s.cat !== "blue") && !s.pre).flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[0] }))).filter((x) => readable(x.t));
 }
 /** 🔥 도전에서 읽을 긴 문장 */
 export const longLines = (blue: boolean) => lines(blue).filter((x) => x.t.length >= 22);

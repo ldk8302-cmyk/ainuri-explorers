@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { SKILLS, skillOf, levelOf } from "../../src/game/skills";
 import { nuriStage, nuriNext, NURI_STEPS, NURI_TREATS, growGift, CH_STORY } from "../../src/game/nuri";
-import { STORIES, cutAt } from "../../src/data/stories";
+import { STORIES, SEA_FB, cutAt } from "../../src/data/stories";
 import { TOYS } from "../../src/art/toy";
 import { BOOKS } from "../../src/art/storybook";
 import { PROPS, PEOPLE, TALE_SCENES } from "../../src/art/tales";
@@ -45,7 +45,7 @@ describe("22단계", () => {
   });
   it("그림책 24권(세계 명작 7 · 옛이야기 5 · 그림책 12): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
     // 🐦 파랑새반 이야기는 파랑새반 코드로 들어왔을 때만 보여요(맨 뒤에 따로)
-    const pub = STORIES.filter((s) => s.cat !== "blue");
+    const pub = STORIES.filter((s) => s.cat !== "blue" && !s.pre); // 🔒 미리 보기 책(pre)은 따로
     expect(pub.length).toBe(24);
     expect(pub.length).toBe(STORY_N);
     expect(STORIES.filter((s) => s.cat === "blue").map((s) => s.k)).toEqual(["jungle", "santa"]);
@@ -63,17 +63,19 @@ describe("22단계", () => {
         expect(scs[0]).toBe(0);
         for (const sc of TALE_SCENES[s.k]) for (const i of sc.it) expect(has(i.k), i.k).toBe(true);
         const n = (t: string) => t.replace(/[“"][^”"]*[”"]/g, "Q").split(/(?<=[.!?])\s+/).filter(Boolean).length;
+        // 🌊 바다 이야기는 받은 원고(최종본)를 한 글자도 바꾸지 않아서, 몇 줄만 한 문장이 더 많아요
+        const more = s.cat === "sea" ? 1 : 0;
         for (const [t, , en] of s.pages) {
           expect(t.length, t).toBeLessThanOrEqual(60);
-          expect(n(t), t).toBeLessThanOrEqual(2); expect(n(en), en).toBeLessThanOrEqual(3);
+          expect(n(t), t).toBeLessThanOrEqual(2 + more); expect(n(en), en).toBeLessThanOrEqual(3 + more);
         }
       }
       else expect(BOOKS[s.k], s.k).toBeTruthy();
       expect(s.pages.length).toBeGreaterThanOrEqual(4);
-      for (const [t, k, , sc] of s.pages) { expect(t.length).toBeGreaterThan(5); expect(has(k), k).toBe(true); if (s.cat) expect(typeof sc).toBe("number"); }
+      for (const [t, k, , sc] of s.pages) { expect(t.length).toBeGreaterThan(5); expect(has(k) || (s.cat === "sea" && has(SEA_FB[k])), k).toBe(true); if (s.cat) expect(typeof sc).toBe("number"); }
       for (const pg of s.pages) { expect(pg[2], s.k).toMatch(/^[A-Z"“][^가-힣]+[.!?"”]$/); }
       expect(s.en).toMatch(/^[A-Z]/);
-      expect(s.quiz.length).toBe(3);
+      expect(s.quiz.length).toBe(s.cat === "sea" ? 5 : 3); // 바다 이야기는 받은 퀴즈 5개
       for (const q of s.quiz) {
         expect(q.opts).toContain(q.a);
         expect(new Set(q.opts).size).toBe(q.opts.length);

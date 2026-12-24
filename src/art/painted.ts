@@ -16,6 +16,11 @@ export function paintedScene(k: string, i: number, cut = ""): string {
   return PAINTED_SCENES[k]?.includes(p) ? `${BASE}tales/${k}/${k}-p${String(p).padStart(2, "0")}.webp` : "";
 }
 
+/** 표지 그림(<책>-p00 · 바다 이야기) · 없으면 "" */
+export function paintedCover(k: string): string {
+  return PAINTED_SCENES[k]?.includes(0) ? `${BASE}tales/${k}/${k}-p00.webp` : "";
+}
+
 /** 동그라미·퀴즈 그림 주소(캐릭터 → 물건 순) · 없으면 "" */
 export function paintedPic(k: string): string {
   const c = ALIAS[k] || k;

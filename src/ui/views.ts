@@ -15,7 +15,7 @@ import { installBtn, installSnd } from "./install";
 import { GAMES } from "./gameList";
 import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED, boxOpen } from "../game/unlock";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
-import { st, get, players, serverMode, isBaseClass, isBlueClass, LS } from "../store";
+import { st, get, players, serverMode, isBaseClass, isBlueClass, isPreview, LS } from "../store";
 import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treatReady } from "../game/nuri";
 import { loadCare, mood, wish, restHours, ILL_TXT, MEAL, SNACK, LOVE_GOAL, type Ill } from "../game/care";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
@@ -240,7 +240,7 @@ function rooms(p: Player) {
   return `<div class="rooms">
     <button class="room r1" data-act="tab" data-arg="learn"><span class="ric">✏️</span><b>학습방</b><small>가 1 A</small></button>
     <button class="room r2 ${boxOn ? "" : "off"}" data-act="games"><span class="ric">🎮</span><b>놀이방</b><small>${gsub}</small>${gnb}</button>
-    <button class="room r3" data-act="stories"><span class="ric">📖</span><b>영어 명작방</b><small>📚 ${rd} / ${STORY_N + (isBlueClass() ? BLUE_N : 0)}</small></button>
+    <button class="room r3" data-act="stories"><span class="ric">📖</span><b>영어 명작방</b><small>📚 ${rd} / ${STORY_N + (isBlueClass() ? BLUE_N : 0) + (isPreview() ? 1 : 0)}</small></button>
   </div>`;
 }
 
