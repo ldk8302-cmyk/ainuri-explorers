@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, toLearn } from "./helpers";
+import { LOCAL, enter, subj, toLearn } from "./helpers";
 
 const rs = (p: Page) => p.locator("#ratext").innerText();
 const fast = (p: Page) => p.addInitScript(() => {
@@ -38,7 +38,7 @@ test("5단계 말하기: 문장 → 큰소리로 따라 읽어 보세요 → 다
   await expect(p.locator("#readm")).toContainText("5단계");
   await p.locator('[data-r="more"]').click(); await expect(p.locator("#ratext")).toBeVisible();
   await p.locator('[data-r="x"]').first().click(); await expect(p.locator("#readm")).toHaveCount(0);
-  await expect(p.locator(".hero")).toBeVisible();
+  await expect(p.locator("#lvm h2")).toHaveText("국어"); // 중간에 닫으면 단계 고르기로
 });
 
 test("5단계 말하기: 듣지 않고 막 넘기면 별이 차지 않아요", async ({ page: p }) => {
@@ -48,4 +48,17 @@ test("5단계 말하기: 듣지 않고 막 넘기면 별이 차지 않아요", a
   for (let i = 0; i < 12; i++) await p.locator("#ranext").click();
   await expect(p.locator("#ratext")).toBeVisible();
   await expect(p.locator("#rastars i.on")).toHaveCount(0);
+});
+
+test("그만하기: 과목 문제는 그 과목의 단계 고르기로 돌아가요(1~5단계 · 섞어서 · 코딩)", async ({ page: p }) => {
+  await p.goto(LOCAL); await enter(p, "그만반");
+  for (const [s, lv, name] of [["m", 3, "수학"], ["e", 0, "영어"], ["c", 0, "코딩"]] as const) {
+    await toLearn(p);
+    await subj(p, s, lv);
+    await expect(p.locator(".card.play")).toBeVisible();
+    await p.locator("[data-act=quit]").click();
+    await expect(p.locator("#lvm h2")).toHaveText(name);
+    await p.locator("#lvm [data-act=lvX]").click();
+    await expect(p.locator(".v-learn")).toBeVisible();
+  }
 });

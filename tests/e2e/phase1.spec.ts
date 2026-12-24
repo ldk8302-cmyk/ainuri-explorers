@@ -53,6 +53,7 @@ test.describe("1단계: 놀이터·소리·선생님", () => {
     expect(first.rate).toBeGreaterThanOrEqual(0.78);
     expect(["Google 한국의", "Samantha"]).toContain(first.voice);
     await p.locator("[data-act=quit]").click();
+    await p.locator("#lvm [data-act=lvX]").click(); // 단계 고르기로 돌아와요
     // 선생님 화면에서 빠르기 '빠르게'
     await openTeacher(p);
     await p.locator("[data-act=vspeed][data-arg='2']").click();

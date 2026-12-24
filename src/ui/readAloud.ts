@@ -14,7 +14,7 @@ import { sh } from "../core/util";
 import { emojify } from "./emoji";
 import { confetti } from "./fx";
 
-export interface ReadCtx { /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => string[]; onClose: () => void }
+export interface ReadCtx { /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => string[]; onClose: (fin: boolean) => void }
 export interface Line { b: Story; i: number; t: string }
 export const READ_GOAL = 10;
 const ASK = "큰소리로 따라 읽어 보세요";
@@ -143,7 +143,8 @@ function finish() {
 }
 
 function close() {
+  const fin = !!el()?.querySelector(".sdone");
   stop(); el()?.remove(); holdStory(false); music("home");
-  const f = C?.onClose; C = null; f?.();
+  const f = C?.onClose; C = null; f?.(fin);
 }
 export const readState = () => ({ at, star, heard, t: Q[at]?.t ?? "" });

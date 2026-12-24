@@ -145,6 +145,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await expect.poll(async () => (await S()).lv.learn).toBeGreaterThan(0.1); // 50단계: 학습방 곡을 잔잔히
     expect((await S()).main).toBe(true); // 기본 곡은 멈추지 않고 소리만 줄여요
     await p.locator("[data-act=quit]").click();
+    await p.locator("#lvm [data-act=lvX]").click(); // 단계 고르기로 돌아와요
     await expect(p.locator(".v-learn")).toBeVisible();
     await expect.poll(async () => (await S()).want).toBe("study");
     for (const [t, w] of [["shop", "shop"], ["book", "sticker"], ["home", ""]] as const) {

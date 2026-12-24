@@ -782,7 +782,12 @@ const ACT: Record<string, (arg: string) => void> = {
   next: () => play.advance(),
   speak: () => play.readQuestion(),
   koHelp: () => play.koHelp(),
-  quit: () => play.quit(),
+  // 과목 연습을 그만하면 바로 앞 화면(1~5단계 고르기)으로 돌아가요. 탐험 지도 · 주제 놀이는 하던 대로
+  quit: () => {
+    const S = play.currentStage(), s = !S || S.map ? null : S.grp === "code" ? "c" : S.grp ? null : S.sub;
+    play.quit();
+    if (s && (LV_ALL as string[]).includes(s)) showLevels(s as LvSubj);
+  },
   home: () => { if (gameState()) return exitGame(); st.hold = false; ui.view = "home"; hush(); render(); },
   ix: (a) => play.ix(a),
   replay: () => play.replaySound(),
@@ -1164,7 +1169,8 @@ function readAloud() {
       p.ts = Date.now(); saveLocal(); saveMe();
       return out;
     },
-    onClose: () => { st.hold = false; ui.view = "home"; render(); }
+    // 다 읽고 나가면 홈으로, 중간에 닫으면 단계 고르기로
+    onClose: (fin) => { st.hold = false; ui.view = fin ? "home" : "learn"; render(); if (!fin) showLevels("h"); }
   })).catch(() => { st.msg = "📡 말하기를 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); });
 }
 function studyGate() {
