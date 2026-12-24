@@ -26,11 +26,11 @@ export const NEW_TYPES: [string, number, string][] = [
   ["m", 3, "lv:mflat"], ["m", 3, "lv:modd"], ["m", 3, "lv:mpos"], ["m", 3, "lv:mox2"], ["m", 3, "lv:mhole"], ["m", 3, "lv:mobj"], ["m", 3, "trace:mshape"], ["m", 3, "lv:mlr"], ["m", 3, "lv:mfsh"], ["m", 3, "lv:mshape"], ["m", 3, "lv:mcorner"], ["m", 3, "lv:mround"], ["m", 3, "lv:mfield"], ["m", 3, "lv:mshelf"], ["m", 3, "lv:mhalf"], ["m", 3, "lv:mdotl"], ["m", 3, "lv:mjoinp"], ["m", 3, "lv:mturn"], ["m", 3, "lv:mcube"], ["m", 3, "lv:mline3"],
   ["m", 4, "lv:mpat"], ["m", 4, "lv:mcls"], ["m", 4, "lv:mkind"], ["m", 4, "lv:msz"], ["m", 4, "lv:modkind"], ["m", 4, "lv:mpatm"], ["m", 4, "lv:mpats"], ["m", 4, "lv:mox4"], ["m", 4, "lv:mgcount"], ["m", 4, "lv:mpat2"], ["m", 4, "lv:mpatt"], ["m", 4, "lv:mlong"], ["m", 4, "lv:mcup"], ["m", 4, "lv:mgrow"], ["m", 4, "lv:mday"], ["m", 4, "lv:mpatw"], ["m", 4, "lv:mpatr"], ["m", 4, "lv:mclkp"], ["m", 4, "lv:mskip"], ["m", 4, "trace:mskip"], ["m", 4, "lv:mhow"], ["m", 4, "lv:mbug"], ["m", 4, "lv:mmat"],
   ["m", 5, "lv:mtno"], ["m", 5, "lv:m2ten"], ["m", 5, "lv:msolid"], ["m", 5, "lv:mroll"], ["m", 5, "lv:mtab"], ["m", 5, "lv:mhun"], ["m", 5, "lv:mrd"], ["m", 5, "lv:mdot10"], ["m", 5, "lv:mseq"], ["m", 5, "lv:mbig3"], ["m", 5, "lv:mcol"], ["m", 5, "lv:mhear3"], ["m", 5, "lv:mtho"], ["m", 5, "lv:mplace"], ["m", 5, "lv:mbuildc"], ["m", 5, "lv:mstamp"], ["m", 5, "lv:mord3"], ["m", 5, "lv:mmoney"], ["m", 5, "lv:mbet"], ["m", 5, "lv:mgrp"], ["m", 5, "lv:mhunk"], ["m", 5, "lv:mstory2"], ["m", 5, "lv:mox5"], ["m", 5, "lv:mtop"], ["m", 5, "lv:mcpat"], ["m", 5, "lv:mmat"], ["m", 5, "lv:mriddle"], ["m", 5, "lv:mcolc"], ["m", 5, "lv:msudo"], ["m", 5, "lv:mgrown"], ["m", 5, "lv:mbal"], ["m", 5, "trace:mhear3"],
-  ["e", 1, "lv:eox1"], ["e", 1, "lv:esortL"], ["e", 1, "lv:efindL"], ["e", 1, "lv:elisten"],
-  ["e", 2, "lv:etheme"], ["e", 2, "lv:ethemeL"], ["e", 2, "lv:eox2"], ["e", 2, "lv:esortF"],
-  ["e", 3, "lv:evow"], ["e", 3, "lv:esight"], ["e", 3, "lv:esblank"], ["e", 3, "lv:eox3"],
-  ["e", 4, "lv:escene"], ["e", 4, "lv:ecount"], ["e", 4, "lv:enum20"], ["e", 4, "lv:eox4"],
-  ["e", 5, "lv:elike"], ["e", 5, "lv:ecolobj"], ["e", 5, "lv:efeel"], ["e", 5, "lv:eweather"], ["e", 5, "lv:eox5"], ["e", 5, "lv:esent2"], ["e", 5, "lv:eqam"],
+  ["e", 1, "lv:eaox"], ["e", 1, "lv:easort"], ["e", 1, "lv:eafind"], ["e", 1, "lv:eahear"],
+  ["e", 2, "lv:ewpic"], ["e", 2, "lv:ewhear"], ["e", 2, "lv:ewox"], ["e", 2, "lv:ewsort"],
+  ["e", 3, "lv:escho"], ["e", 3, "lv:esord"], ["e", 3, "lv:esblank"], ["e", 3, "lv:esox"],
+  ["e", 4, "lv:etrep"], ["e", 4, "lv:etmatch"], ["e", 4, "lv:etord"], ["e", 4, "lv:etox"],
+  ["e", 4, "lv:etq"], ["e", 4, "lv:etbl"], ["e", 4, "lv:etwea"], ["e", 4, "lv:etmake"],
   ["s", 1, "lv:ssense"], ["s", 1, "lv:ssensem"], ["s", 1, "lv:ssound"], ["s", 1, "lv:sox1"], ["s", 1, "lv:ssort1"], ["s", 1, "lv:sscene1"],
   ["s", 2, "lv:sseason"], ["s", 2, "lv:sseasono"], ["s", 2, "lv:swxm"],
   ["s", 3, "lv:sgrow"], ["s", 3, "lv:segg"], ["s", 3, "lv:sbaby"], ["s", 3, "lv:slive"],
@@ -137,7 +137,7 @@ test.describe("20단계: 과목·단계마다 끝까지 풀어 보기", () => {
       test.setTimeout(900_000);
       await p.goto(LOCAL);
       await enter(p, "끝까지" + s);
-      const top = s === "h" ? 4 : 5; // 국어 5단계(말하기)는 문제가 아니라 따라 읽기 화면이에요(phase64)
+      const top = s === "h" || s === "e" ? 4 : 5; // 국어 5단계(말하기) · 영어 5단계(읽기)는 문제가 아니라 따라 읽기 화면이에요(phase64)
       for (let lv = 1; lv <= top; lv++) {
         await subj(p, s, lv);
         const fmts: string[] = [];

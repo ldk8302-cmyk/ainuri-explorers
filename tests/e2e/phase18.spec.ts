@@ -12,7 +12,7 @@ test.describe("18단계: 쓰기 판정 · 쓰기 문제 · 말하기 문제 · �
     await p.goto(LOCAL);
     await enter(p, "끝까지");
     await subj(p, "h", 2);
-    for (const [s, lv, t] of [["h", 2, "trace:word"], ["e", 3, "trace:cvc"]] as const) {
+    for (const [s, lv, t] of [["h", 2, "trace:word"], ["e", 2, "trace:eword"]] as const) {
       expect(await demo(p, s, lv, t)).toBe(true);
       await expect(p.locator("#tpad")).toBeVisible();
       const q = (await stageQ(p))!;
@@ -35,7 +35,7 @@ test.describe("18단계: 쓰기 판정 · 쓰기 문제 · 말하기 문제 · �
     await p.goto(LOCAL);
     await enter(p, "여러쓰기");
     await subj(p, "m", 4);
-    for (const [s, lv, t] of [["h", 1, "trace:first"], ["h", 4, "trace:dict"], ["h", 2, "trace:miss"], ["h", 3, "trace:sent"], ["m", 1, "trace:count"], ["m", 4, "trace:mskip"], ["e", 1, "trace:pair"], ["e", 3, "trace:esw"]] as const) {
+    for (const [s, lv, t] of [["h", 1, "trace:first"], ["h", 4, "trace:dict"], ["h", 2, "trace:miss"], ["h", 3, "trace:sent"], ["m", 1, "trace:count"], ["m", 4, "trace:mskip"], ["e", 1, "trace:pair"], ["e", 3, "trace:eskey"]] as const) {
       expect(await demo(p, s, lv, t), t).toBe(true);
       await expect(p.locator("#tpad")).toBeVisible();
       await noHorizontalOverflow(p);
@@ -70,9 +70,10 @@ test.describe("18단계: 쓰기 판정 · 쓰기 문제 · 말하기 문제 · �
     if (ti.project.name === "w390") await shot(p, "4-말하기-정답");
     // 영어 문장: 넘어가기 → 정답을 보여 주고 다음으로
     await p.evaluate(() => (window as any).__kk.play.advance());
-    expect(await demo(p, "e", 5, "lv:esays")).toBe(true);
+    expect(await demo(p, "e", 4, "lv:etsays")).toBe(true);
+    const says = (await stageQ(p))!.ans;
     await p.locator("[data-act=ix][data-arg='sp:skip']").click();
-    await expect(p.locator(".fb")).toContainText("I see");
+    await expect(p.locator(".fb")).toContainText(says);
     expect((await stageQ(p))!.lock).toBe(true);
   });
 

@@ -450,7 +450,7 @@ function playHtml(S: Stage) {
   const labs = q.opts.some((o) => o.includes('class="lab"'));
   const cls = q.x?.ox ? "ox" : sv ? "svgs" : labs ? "labs" : emo ? "emos" : long ? "long" : q.opts.length === 2 ? "two" : "";
   const isIx = !!q.f && q.f !== "mc" && q.f !== "listen";
-  const fmtChip = q.x?.ox ? `<span class="fmtchip">⭕❌ 맞을까 틀릴까</span>` : q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${FMT_NAME[q.f]}</span>` : "";
+  const fmtChip = q.x?.ox ? (q.ko ? "" : `<span class="fmtchip">⭕❌ 맞을까 틀릴까</span>`) : q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${FMT_NAME[q.f]}</span>` : "";
   const koBtn = q.ko ? `<button class="kohelp" data-act="koHelp" aria-label="한국어로 도움 듣기">🇰🇷 <span class="lg">한국어 </span>도움</button>` : "";
   const rd = canRead(q), sa = rd || autoRead(q);
   return `

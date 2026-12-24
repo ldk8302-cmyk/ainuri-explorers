@@ -119,14 +119,17 @@ function recOn(l: VL = "en"): boolean {
     return typeof Audio !== "undefined";
   } catch { return false; }
 }
+/** 글을 문장으로 나눠요("Cat. Dog. Pig." → 셋). 통째 녹음이 없을 때 문장 녹음을 이어서 틀어요 */
+export const voiceParts = (t: string): string[] => String(t || "").replace(/<[^>]*>/g, " ").split(/(?<=[.!?:]["”]?)\s+/).map((x) => x.trim().replace(/^(\S+)\.$/, "$1")).filter(Boolean); // 한 낱말은 마침표 없이(낱말 녹음을 함께 써요)
+const whole = (t: string, l: VL) => !!vSet[l]?.has(voiceHash(t));
 /** 이 문장의 녹음이 있나요?(기기 목소리가 없어도 영어 듣기 문제를 낼 수 있어요) */
-export const hasVoice = (t: string, l: VL = "en") => { try { return recOn(l) && !!vSet[l]?.has(voiceHash(t)); } catch { return false; } };
+export const hasVoice = (t: string, l: VL = "en") => { try { return recOn(l) && (whole(t, l) || (l === "en" && voiceParts(t).length > 1 && voiceParts(t).every((x) => whole(x, l)))); } catch { return false; } };
 export function preloadVoice(l: VL = "en") { if (recOn(l)) voicePack(l); }
 /** 다음 쪽 녹음을 미리 받아 두기(넘기자마자 끊김 없이 시작해요) */
 const warmed = new Set<string>();
 export function warmVoice(t: string, l: VL) {
   try {
-    if (!hasVoice(t, l)) return;
+    if (!recOn(l) || !whole(t, l)) return;
     const u = vDir(l) + voiceHash(t) + ".mp3";
     if (warmed.has(u) || warmed.size > 60) return;
     warmed.add(u);
@@ -194,6 +197,17 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
         try { ss?.cancel(); } catch { /* */ }
         if (useWA() && playWA(text, lang, l, h, then, hooks)) return;
         playEl(text, lang, l, h, then, hooks);
+        return;
+      }
+      // 통째 녹음은 없지만 문장마다 녹음이 있으면 차례로 이어서 들려줘요
+      const ps = l === "en" && set ? voiceParts(text) : [];
+      if (ps.length > 1 && ps.every((x) => whole(x, l))) {
+        const go = (i: number) => {
+          const last = i === ps.length - 1;
+          say(ps[i], lang, last ? then : () => { if (tok === playTok) go(i + 1); }, { gap: last ? hooks?.gap : 180, start: i ? undefined : hooks?.start });
+          const tok = playTok;
+        };
+        go(0);
         return;
       }
     }

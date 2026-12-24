@@ -8,6 +8,8 @@
  */
 import { KOR_WAY_H } from "./lvkorH";
 import { MATH_WAY_H } from "./lvmathH";
+import { ENG_WAY } from "./lveng";
+import { ENG_WAY_H } from "./lvengH";
 import { cho, josa } from "../core/hangul";
 
 /** 시계 읽기 도움말: 정답 시각에 맞춰 짧은 바늘·긴 바늘 읽는 법 */
@@ -263,7 +265,7 @@ const MATH_WAY: Record<string, string> = {
 export function wayOf(q: Q): string {
   if (typeof q.x?.hint === "string" && q.x.hint) return q.x.hint;
   const k = (q.t || "").replace(/^lv:/, "");
-  return !(q.t || "").startsWith("lv:") ? "" : (q.s === "h" ? KOR_WAY[k] || KOR_WAY_H[k] : q.s === "m" ? MATH_WAY[k] || MATH_WAY_H[k] : "") || "";
+  return !(q.t || "").startsWith("lv:") ? "" : (q.s === "h" ? KOR_WAY[k] || KOR_WAY_H[k] : q.s === "m" ? MATH_WAY[k] || MATH_WAY_H[k] : q.s === "e" ? ENG_WAY[k] || ENG_WAY_H[k] : "") || "";
 }
 
 /** 문제를 푸는 데 도움이 되는 힌트 한 줄 */

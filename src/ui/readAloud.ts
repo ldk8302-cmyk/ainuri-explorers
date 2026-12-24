@@ -1,5 +1,6 @@
 /**
- * 64단계: 🎤 국어 5단계 '말하기' — 영어 명작방 책 속 문장을 큰소리로 따라 읽어요
+ * 64단계: 🎤 국어 5단계 '말하기' · 68단계: 📖 영어 5단계 '읽기' — 영어 명작방 책 속 문장을 큰소리로 따라 읽어요
+ * - 국어는 한국어 문장, 영어는 영어 문장이 나와요(영어 아래에는 작은 한국어 뜻).
  * - 정답·점수·힌트가 없어요. 문장을 듣고 → 큰소리로 따라 읽고 → '다음' 을 누르면 다른 문장이 나와요.
  * - 문장은 책장에 보이는 책에서만 골라요(파랑새반 이야기는 파랑새반에서만).
  * - 별 하나 = 문장을 끝까지 듣고 넘긴 것. 별 10개를 모으면 한 번 해낸 거예요(그냥 막 넘기면 별이 안 차요).
@@ -14,8 +15,8 @@ import { sh } from "../core/util";
 import { emojify } from "./emoji";
 import { confetti } from "./fx";
 
-export interface ReadCtx { /** 🔥 도전: 더 긴 문장을 읽어요 */ long?: boolean; /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => string[]; onClose: (fin: boolean) => void }
-export interface Line { b: Story; i: number; t: string }
+export interface ReadCtx { /** 국어 = ko(기본) · 영어 = en */ lang?: "ko" | "en"; /** 🔥 도전: 더 긴 문장을 읽어요 */ long?: boolean; /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => string[]; onClose: (fin: boolean) => void }
+export interface Line { b: Story; i: number; t: string; ko?: string }
 export const READ_GOAL = 10;
 const ASK = "큰소리로 따라 읽어 보세요";
 /** 따라 읽기 좋은 길이만(너무 짧은 외침·두 줄 넘는 긴 말은 빼요) */
@@ -36,17 +37,26 @@ export function shuffled(all: Line[]): Line[] {
   return out;
 }
 
+/** 📖 영어로 따라 읽기 좋은 길이: 기본 3~7낱말 · 도전 8~12낱말 */
+export const enWords = (t: string) => t.split(/\s+/).length;
+export function linesEn(blue: boolean, long = false): Line[] {
+  const [a, z] = long ? [8, 12] : [3, 7];
+  return STORIES.filter((s) => (blue || s.cat !== "blue") && !s.pre).flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[2], ko: p[0] }))).filter((x) => enWords(x.t) >= a && enWords(x.t) <= z);
+}
+const en = () => C?.lang === "en";
+const name = () => (en() ? "📖 읽기" : "🎤 말하기");
+
 let C: ReadCtx | null = null, Q: Line[] = [], at = 0, star = 0, seq = 0, heard = false, raf = 0, wait: ReturnType<typeof setTimeout> | undefined;
 let TM: Record<string, number[]> = {};
 const el = () => document.getElementById("readm");
 
 export function openReadAloud(ctx: ReadCtx) {
-  C = ctx; Q = shuffled(ctx.long ? longLines(isBlueClass()) : lines(isBlueClass())); at = 0; star = 0;
-  preloadVoice("ko"); holdStory(true); music("storyread");
+  C = ctx; Q = shuffled(ctx.lang === "en" ? linesEn(isBlueClass(), ctx.long) : ctx.long ? longLines(isBlueClass()) : lines(isBlueClass())); at = 0; star = 0;
+  preloadVoice(en() ? "en" : "ko"); holdStory(true); music("storyread");
   if (typeof fetch !== "undefined" && !Object.keys(TM).length) fetch("voice/tm.json").then((r) => (r.ok ? r.json() : {})).then((o) => { TM = o || {}; }).catch(() => { /* 시간표가 없으면 낱말 반짝임만 없어요 */ });
   el()?.remove();
   const m = document.createElement("div");
-  m.id = "readm"; m.className = "storym readm"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "말하기: " + ASK);
+  m.id = "readm"; m.className = "storym readm"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", name().slice(3) + ": " + ASK);
   m.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-r]"); if (!b) return;
     const a = b.dataset.r;
@@ -62,15 +72,15 @@ function show(first = false) {
   const m = el(), L = Q[at]; if (!m || !L) return;
   const art = L.b.cat ? taleArt(L.b.k, L.b.pages[L.i][3] ?? 0, 300, "book big", cutAt(L.b, L.i)) : bookPainted(L.b.k, 300, "book big");
   m.innerHTML = emojify(`<div class="sbox ra">
-    <div class="shead"><h2>🎤 말하기<small class="sen">${L.b.title}</small></h2><button class="sx" data-r="x" aria-label="닫기">✕</button></div>
+    <div class="shead"><h2>${name()}<small class="sen">${L.b.title}</small></h2><button class="sx" data-r="x" aria-label="닫기">✕</button></div>
     <div class="rastars" id="rastars" aria-label="읽은 문장 ${star} / ${READ_GOAL}">${Array.from({ length: READ_GOAL }, (_, i) => `<i class="${i < star ? "on" : ""}">★</i>`).join("")}</div>
     <div class="sart raart${L.b.cat ? " tale" : ""}">${art}</div>
-    <p class="stext ratext" id="ratext">${L.t.split(/\s+/).map((w) => `<span class="rw">${w}</span>`).join(" ")}</p>
+    <p class="stext ratext${en() ? " en" : ""}" id="ratext"${en() ? ' lang="en"' : ""}>${L.t.split(/\s+/).map((w) => `<span class="rw">${w}</span>`).join(" ")}${L.ko ? `<span class="rako" lang="ko">${L.ko}</span>` : ""}</p>
     <div class="rask" id="rask"><span class="ram">🎤</span><b>${ASK}</b></div>
     <div class="snav"><button class="sread" data-r="again">🔊 다시 듣기</button><button class="pri" data-r="next" id="ranext">다음 ▶</button></div>
   </div>`);
   m.scrollTop = 0;
-  for (const k of [1, 2]) { const n = Q[(at + k) % Q.length]; if (n) warmVoice(n.t, "ko"); }
+  for (const k of [1, 2]) { const n = Q[(at + k) % Q.length]; if (n) warmVoice(n.t, en() ? "en" : "ko"); }
   read(first);
 }
 
@@ -100,10 +110,10 @@ function read(first = false) {
     t0 = Date.now();
     // 끝 알림이 안 오는 기기: 넉넉히 기다린 뒤 읽을 차례로 넘어가요
     wait = setTimeout(ready, 3500 + L.t.length * 330);
-    say(L.t, "ko-KR", ready, {
+    say(L.t, en() ? "en-US" : "ko-KR", ready, {
       gap: 0,
       start: (au) => {
-        const tm = hasVoice(L.t, "ko") ? TM[voiceHash(L.t)] : undefined, w = ws();
+        const tm = hasVoice(L.t, en() ? "en" : "ko") ? TM[voiceHash(L.t)] : undefined, w = ws();
         if (!au || !tm || tm.length !== w.length) return;
         const loop = () => {
           if (!alive() || au.ended || heard) return;
@@ -136,12 +146,12 @@ function finish() {
   const got = C.done();
   sfx("fanfare"); music("story");
   m.innerHTML = emojify(`<div class="sbox sdone ra">${confetti(36)}
-    <h2>🎉 문장 ${READ_GOAL}개를 큰소리로 읽었어요!</h2>
+    <h2>🎉 ${en() ? "영어 " : ""}문장 ${READ_GOAL}개를 큰소리로 읽었어요!</h2>
     <div class="rastars big">${"<i class=\"on\">★</i>".repeat(READ_GOAL)}</div>
     ${got.length ? `<ul class="bonus">${got.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
-    <div class="snav"><button class="ghost" data-r="x">🏠 홈으로</button><button class="pri" data-r="more">🎤 더 읽기</button></div>
+    <div class="snav"><button class="ghost" data-r="x">🏠 홈으로</button><button class="pri" data-r="more">${name().slice(0, 2)} 더 읽기</button></div>
   </div>`);
-  say(`문장 열 개를 큰소리로 읽었어요! 목소리가 정말 멋져요!`);
+  say(`${en() ? "영어 " : ""}문장 열 개를 큰소리로 읽었어요! 목소리가 정말 멋져요!`);
 }
 
 function close() {

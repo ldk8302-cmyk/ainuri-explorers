@@ -121,10 +121,10 @@ test.describe("23단계", () => {
     await subj(p, "e", 1);
     await expect(p.locator(".card.play")).toBeVisible();
     const seen: string[] = [];
-    for (const [lv, t] of [[1, "lv:elsnd"], [1, "lv:eletw"], [2, "lv:eadj"], [2, "lv:etracew"], [3, "lv:erdq"], [3, "lv:espell4"], [4, "lv:estory"], [4, "lv:ewblank"], [5, "lv:estory2"], [5, "lv:edlg"]] as [number, string][]) {
+    for (const [lv, t] of [[1, "lv:eafor"], [1, "lv:eastart"], [2, "lv:ewbody"], [2, "trace:eword"], [3, "lv:escol"], [3, "lv:esblank"], [4, "lv:etcmd"], [4, "lv:etbl"], [4, "lv:etans"], [4, "lv:ethear"]] as [number, string][]) {
       const ok = await p.evaluate(([lv, t]) => (window as any).__kk.demoLv("e", lv, t), [lv, t] as [number, string]);
       if (ok) { seen.push(t); await expect(p.locator(".card.play")).toBeVisible(); }
-      if (ok && ti.project.name === "w360" && ["lv:erdq", "lv:estory", "lv:ewblank"].includes(t)) await shot(p, "6-" + t.slice(3));
+      if (ok && ti.project.name === "w360" && ["lv:escol", "lv:etcmd", "lv:etbl"].includes(t)) await shot(p, "6-" + t.slice(3));
     }
     expect(seen.length).toBeGreaterThanOrEqual(8);
   });

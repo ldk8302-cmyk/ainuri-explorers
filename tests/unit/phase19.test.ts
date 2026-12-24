@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { genLevel, FAM } from "../../src/quiz/levels";
+import { genLevel } from "../../src/quiz/levels";
 import { BAT, BLANK, SPELL, setJong } from "../../src/quiz/lvkor";
 import { cho, hasJong } from "../../src/core/hangul";
 import { genIx } from "../../src/quiz/interactive";
@@ -24,7 +24,8 @@ describe("19단계: 학습지 순서로 더한 문제", () => {
     expect(at("lv:mpat")).toEqual(["m4"]);
     expect(at("lv:mflat")).toEqual(["m3"]);
     expect(at("lv:mcol")).toEqual(["m5"]);
-    expect(at("lv:erhyme")).toEqual(["e3"]);
+    expect(at("lv:ewspell")).toEqual(["e2"]);
+    expect(at("lv:esord")).toEqual(["e3"]);
     for (const t of ["lv:mup1", "lv:mdn1", "lv:mflat", "lv:mtens", "lv:mtab"]) expect(has(t), t).toBe(true);
   });
 
@@ -57,12 +58,6 @@ describe("19단계: 학습지 순서로 더한 문제", () => {
     expect(setJong("고", "ㅁ")).toBe("곰");
     expect(setJong("곰", "")).toBe("고");
     for (const [, w, bad] of SPELL) { expect(bad).toHaveLength(2); expect(bad).not.toContain(w); }
-    const q = QS.filter((x) => x.q.t === "lv:erhyme").map((x) => x.q);
-    for (const r of q) {
-      const fam = Object.values(FAM).find((f) => f.includes(r.big))!;
-      expect(fam).toContain(r.ans);
-      for (const o of r.opts) if (o !== r.ans) expect(fam).not.toContain(o);
-    }
   });
 
   it("규칙 그림은 서로 헷갈리지 않아요", () => {
@@ -76,8 +71,7 @@ describe("19단계: 학습지 순서로 더한 문제", () => {
   });
 
   it("영어 낱말 뒤에 한국어 조사를 붙이지 않아요", () => {
-    for (const { q } of QS) if (/^trace:(cvc|esw)$/.test(q.t)) expect(q.sub).not.toMatch(/[a-z]’[을를]/);
-    expect(QS.some((x) => x.q.t === "lv:esp" && /I like/.test(x.q.ans))).toBe(false);
+    for (const { q } of QS) if (/^trace:e/.test(q.t)) expect(q.sub).not.toMatch(/[a-z]’[을를]/);
   });
 
   it("수학 숫자 쓰기: 탐험 지도·섞기 문제에도 세어서·듣고·다음 수·묶음 쓰기가 나와요", () => {

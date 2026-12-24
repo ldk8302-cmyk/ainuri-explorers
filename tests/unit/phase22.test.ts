@@ -21,7 +21,7 @@ describe("22단계", () => {
     expect(skillOf("m", "lv:msub2")?.k).toBe("msub");
     expect(skillOf("h", "lv:hjong")?.k).toBe("hjong");
     expect(skillOf("h", "jong")?.k).toBe("hjong");
-    expect(skillOf("e", "lv:efirst")?.k).toBe("ephon");
+    expect(skillOf("e", "lv:eafirst")?.k).toBe("ephon");
     expect(skillOf("c", "lv:cloopm")?.k).toBe("cloop");
     expect(skillOf("m", "zzz")).toBeNull();
   });

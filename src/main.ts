@@ -755,7 +755,7 @@ const ACT: Record<string, (arg: string) => void> = {
     document.getElementById("lvm")?.remove();
     const p = get(st.me!);
     setLv(p, s as LvSubj, lv); saveMe().catch(() => {});
-    if (s === "h" && lv === 5) { if (studyGate()) readAloud(); return; }
+    if ((s === "h" || s === "e") && lv === 5) { if (studyGate()) readAloud(s); return; }
     if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv, hardOn(p, s as LvSubj));
   },
   topic: (k) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start("x", false, k); },
@@ -1175,21 +1175,22 @@ function studyTick() {
   if (active >= REST_MS && !document.getElementById("brk")) { active = 0; showRest(); }
 }
 /** 새 공부·놀이를 시작해도 되는지 확인(쉬는 시간이면 쉬는 화면) */
-/** 🎤 국어 5단계 말하기: 동화책 문장 따라 읽기(문제·점수 없음). 문장 10개를 읽으면 5단계를 습득해요 */
-function readAloud() {
+/** 🎤 국어 5단계 말하기 · 📖 영어 5단계 읽기: 동화책 문장 따라 읽기(문제·점수 없음). 문장 10개를 읽으면 5단계를 습득해요 */
+function readAloud(s: "h" | "e" = "h") {
+  const nm = s === "e" ? "읽기" : "말하기", ic = s === "e" ? "📖" : "🎤";
   hush();
   import("./ui/readAloud").then((m) => m.openReadAloud({
-    long: hardOn(get(st.me!), "h"),
+    lang: s === "e" ? "en" : "ko", long: hardOn(get(st.me!), s),
     done: () => {
-      const p = get(st.me!), k = "kk-ra-" + p.id, first = LS.get(k) !== today();
-      const g = recordLv(p, "h", 5, 100, hardOn(p, "h")), out = [...g.lines];
-      if (first) { LS.set(k, today()); p.pt = N(p.pt) + 10; out.push("🎤 오늘의 말하기 +10P"); }
+      const p = get(st.me!), k = (s === "e" ? "kk-rae-" : "kk-ra-") + p.id, first = LS.get(k) !== today();
+      const g = recordLv(p, s, 5, 100, hardOn(p, s)), out = [...g.lines];
+      if (first) { LS.set(k, today()); p.pt = N(p.pt) + 10; out.push(`${ic} 오늘의 ${nm} +10P`); }
       p.ts = Date.now(); saveLocal(); saveMe();
       return out;
     },
     // 다 읽고 나가면 홈으로, 중간에 닫으면 단계 고르기로
-    onClose: (fin) => { st.hold = false; ui.view = fin ? "home" : "learn"; render(); if (!fin) showLevels("h"); }
-  })).catch(() => { st.msg = "📡 말하기를 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); });
+    onClose: (fin) => { st.hold = false; ui.view = fin ? "home" : "learn"; render(); if (!fin) showLevels(s); }
+  })).catch(() => { st.msg = "📡 " + nm + "를 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); });
 }
 function studyGate() {
   const m = studyState().mode;

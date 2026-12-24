@@ -29,11 +29,11 @@ export const SKILLS: Skill[] = [
   { k: "mclk", s: "m", icon: "⏰", name: "시계·돈", re: /mhhour|mhhalf|mhshop|mclk$|mcoin|mshop|mmoney/, x: /^(clock|money|money2)$/, tip: "장난감 가게 놀이로 동전 세기, 밥 먹는 시각 읽기를 해 보세요." },
   { k: "mpat", s: "m", icon: "🔁", name: "규칙 찾기", re: /mhpat4|mhana|mhtwo|mhbox|mhcor$|mhday|mhnth|mhbad|mhtri|mhgrow|mhhow|mh3way|mhtwin|mhsudo|mpat|mgrow|mclkp|mday|mskip|mcls|mkind|modkind|mhow|mgcount|mbug|mox4|mseq|mdot10|mmat|mcpat|msudo|mbal|trace:mskip/, x: /^(pat|pat4)$/, tip: "구슬 꿰기·박수 규칙(짝-짝-쿵) 이어 가기를 해 보세요." },
   // 영어
-  { k: "eabc", s: "e", icon: "🔠", name: "알파벳", re: /eabc|eletw|ecase|efindL|esortL|elu|eul|trace:pair/, tip: "알파벳 노래를 부르며 대문자·소문자 카드 짝 맞추기를 해 보세요." },
-  { k: "ephon", s: "e", icon: "🗣️", name: "파닉스(글자 소리)", re: /elsnd|espell4|ewblank|ecph|efirst|ehear|evow|erhyme|esw|espell|emiss|esortF|trace:(cvc|efirst|ehear|esw)/, x: /^estart$/, tip: "‘a-apple, b-ball’처럼 글자 소리와 낱말을 같이 말해 보세요." },
-  { k: "eword", s: "e", icon: "🍎", name: "영어 낱말", re: /eadj|ebody|etracew|etraces|eani|ecol|enum|ecount|etheme|ewhat|eweather|elw|epw|esight|els\b|esp\b/, x: /^(eword|epic|ecat|ekor)$/, tip: "집 안 물건을 영어로 말하는 ‘What's this?’ 놀이를 해 보세요." },
-  { k: "esent", s: "e", icon: "💬", name: "영어 문장·표현", re: /ecan|erdq|ewant|estory|edlg|esent|esblank|ephr|ehow|elike|efeel|ecq|escene/, x: /^(c:\w+|egreet)$/, tip: "‘I like ~’, ‘How are you?’를 하루에 한 번씩 주고받아 보세요." },
-  { k: "elisten", s: "e", icon: "🎧", name: "영어 듣고 말하기", re: /elisten|esay/, tip: "짧은 영어 동요를 듣고 따라 불러 보세요." },
+  { k: "eabc", s: "e", icon: "🔠", name: "알파벳", re: /^ea(?!hear|hlow|say|first|start|abc|for)|^trace:(ea(?!first|hear)|ehnext|ehlow|pair)|^eh(before|betw|back|gap2|count|case|both|abc|dots)$|^trace$/, x: /^(e:abc|e:case)$/, tip: "알파벳 노래를 부르며 대문자·소문자 카드 짝 맞추기를 해 보세요." },
+  { k: "ephon", s: "e", icon: "🗣️", name: "파닉스(글자 소리)", re: /^ea(first|start|abc|for)|^ew(miss|spell)|^eh(oddf|sort|match|last|code|rhy|rodd|chg|mix|spell|miss2)$|^trace:(eafirst|ehfirst)/, x: /^(estart|efirst|e:miss|e:spell)$/, tip: "‘a-apple, b-ball’처럼 글자 소리와 낱말을 같이 말해 보세요." },
+  { k: "eword", s: "e", icon: "🍎", name: "영어 낱말", re: /^ew(?!hear|hw|say|numh|body|miss|spell)|^eh(rid|ant|comp|colw|sum|plu|day|find|size)$|^trace:(eword|ehdict)/, x: /^(eword|epic|ecat|ekor|ecol|enum|e:pw|e:toy)$/, tip: "집 안 물건을 영어로 말하는 ‘What's this?’ 놀이를 해 보세요." },
+  { k: "esent", s: "e", icon: "💬", name: "영어 문장·표현", re: /^es(?!hear|pos|say)|^et(?!cmd$|ans|hear|says)|^eh(long|pron|be|right|conn|thing|pos|inf|ox|ord|tile2|true|sit|wh|not|next|dlg|whm|dord|mkq)$|^trace:(eskey|ehbe|ehyn|etw)/, x: /^(c:\w+|egreet|e:dlg|e:qa)$/, tip: "‘I like ~’, ‘How are you?’를 하루에 한 번씩 주고받아 보세요." },
+  { k: "elisten", s: "e", icon: "🎧", name: "영어 듣고 말하기", re: /^(eahear|eahlow|easay|ewhear|ewhw|ewsay|ewnumh|ewbody|eshear|espos|essay|etcmd$|etans|ethear|etsays)|^trace:eahear|^eh(ridh|mem|say|sayn|ing|dict|say3|where|dlgh|ans|ask)$/, x: /^(e:hear|e:listen)$/, tip: "짧은 영어 동요를 듣고 따라 불러 보세요." },
   // 과학
   { k: "slife", s: "s", icon: "🌱", name: "생물·자람", re: /sbaby|sbirth|segg|sgrow|splant|shabit|slive/, x: /^(shome|sfood|slegs|slegn)$/, tip: "콩나물·씨앗을 키우며 날마다 달라지는 모습을 관찰해 보세요." },
   { k: "smat", s: "s", icon: "🧲", name: "물질·힘·빛", re: /sfloat|smag|sstate|stank|swater|slight|sshadow|stool|stemp/, tip: "목욕할 때 뜨는 것·가라앉는 것 실험을 해 보세요." },

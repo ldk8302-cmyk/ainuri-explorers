@@ -10,7 +10,7 @@ test.describe("19단계: 학습지 순서로 더한 문제", () => {
     await p.goto(LOCAL);
     await enter(p, "학습지");
     await subj(p, "m", 1);
-    const list = [["h", 2, "lv:hbat"], ["h", 2, "lv:hsyl"], ["h", 2, "lv:hspell"], ["h", 3, "lv:hjosa"], ["m", 1, "lv:mup1"], ["m", 1, "lv:mord1"], ["m", 3, "lv:mflat"], ["m", 5, "lv:msolid"], ["m", 4, "lv:mpat"], ["m", 2, "lv:msubp"], ["m", 1, "lv:mtens"], ["m", 4, "lv:mclkp"], ["e", 3, "lv:erhyme"]] as const;
+    const list = [["h", 2, "lv:hbat"], ["h", 2, "lv:hsyl"], ["h", 2, "lv:hspell"], ["h", 3, "lv:hjosa"], ["m", 1, "lv:mup1"], ["m", 1, "lv:mord1"], ["m", 3, "lv:mflat"], ["m", 5, "lv:msolid"], ["m", 4, "lv:mpat"], ["m", 2, "lv:msubp"], ["m", 1, "lv:mtens"], ["m", 4, "lv:mclkp"], ["e", 3, "lv:escho"]] as const;
     for (const [s, lv, t] of list) {
       expect(await demo(p, s, lv, t), t).toBe(true);
       await expect(p.locator(".opts .opt").first()).toBeVisible();

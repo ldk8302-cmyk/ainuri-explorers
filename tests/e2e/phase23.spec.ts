@@ -196,7 +196,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await expect(p.locator(".card.play")).toBeVisible();
     // 영어 ⭕❌ + 한국어 도움 + 보기 듣기가 함께 있는 문제
     let shown = false;
-    for (const t of ["lv:eox2", "lv:eox1", "lv:eox3"]) if (!shown) shown = await p.evaluate((t) => (window as any).__kk.demoLv("e", Number(t.slice(-1)), t), t);
+    for (const t of ["lv:ewox"]) if (!shown) shown = await p.evaluate((t) => (window as any).__kk.demoLv("e", 2, t), t);
     expect(shown).toBe(true);
     await expect(p.locator(".qhead .kohelp")).toBeVisible();
     const head = p.locator(".qhead");
