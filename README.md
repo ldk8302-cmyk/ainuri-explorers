@@ -970,7 +970,7 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - **🤒 병**: 간식을 하루 4개째 · 화장실에 안 가고 5번째 · 놀지 않고 7번째 먹으면 아파요. 바로 앞에서 말로 미리 알려 줘요. 며칠 안 왔다고 아프지는 않아요.
 - **💉 주사**: 맞으면 12시간 쉬고, 그동안 밥을 먹어도 자라지 않아요(`REST_MS`).
 - 자란 양은 서버의 꾸미기 칸(`eq.nu`)에 글자로 얹어 저장해서 Apps Script를 바꾸지 않아도 돼요. 세 칸과 병은 이 기기에만 저장해요.
-- 아픈 그림 프롬프트 8장: `docs/art/prompts/nuri-sick.md`(없으면 시무룩한 그림 + 🤒 · 🩹). 테스트: `tests/unit/care.test.ts`, `tests/e2e/phase32.spec.ts`.
+- 아픈 그림 프롬프트 8장: `docs/art/prompts/nuri-sick.md` → 8장 모두 들어갔어요(`nuri/nu-2~5-sick · rest.webp`, 초록 배경은 `scripts/art/alpha.py`가 지워요). 테스트: `tests/unit/care.test.ts`, `tests/e2e/phase32.spec.ts`.
 
 ## 4-61. 🐣 누리의 아기 목소리
 
