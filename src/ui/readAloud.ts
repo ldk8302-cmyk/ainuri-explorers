@@ -72,6 +72,9 @@ function show(first = false) {
   read(first);
 }
 
+/** 한 문장을 읽는 데 적어도 걸리는 시간(ms) — 실제 낭독보다 짧게 잡아요 */
+export const minRead = (t: string) => 900 + t.length * 60;
+
 /** 문장을 읽어 줘요. 다 읽으면 '큰소리로 따라 읽어 보세요' 가 반짝여요(첫 문장에서는 그 말도 먼저 들려줘요) */
 function read(first = false) {
   stop();
@@ -79,8 +82,12 @@ function read(first = false) {
   heard = false;
   el()?.querySelector("#rask")?.classList.remove("on");
   const ws = () => [...document.querySelectorAll<HTMLElement>("#ratext .rw")];
+  let t0 = Date.now();
   const ready = () => {
     if (!alive()) return;
+    // 소리가 안 나거나 바로 끝나 버려도, 문장을 읽을 만큼은 기다려요(막 눌러서 별을 채우지 않게)
+    const left = t0 + minRead(L.t) - Date.now();
+    if (left > 0) { clearTimeout(wait); wait = setTimeout(ready, left); return; }
     cancelAnimationFrame(raf); clearTimeout(wait);
     heard = true;
     ws().forEach((w) => w.classList.remove("on"));
@@ -88,6 +95,7 @@ function read(first = false) {
   };
   const line = () => {
     if (!alive()) return;
+    t0 = Date.now();
     // 끝 알림이 안 오는 기기: 넉넉히 기다린 뒤 읽을 차례로 넘어가요
     wait = setTimeout(ready, 3500 + L.t.length * 330);
     say(L.t, "ko-KR", ready, {
