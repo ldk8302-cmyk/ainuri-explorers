@@ -32,6 +32,7 @@ test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 �
   await shelf(p);
   await expect(p.locator(".shelf")).not.toContainText("파랑새반 이야기");
   await expect(p.locator('[data-s="o:jungle"]')).toHaveCount(0);
+  await expect(p.locator('[data-s="o:santa"]')).toHaveCount(0);
   await p.close();
   // 파랑새반에서는 맨 앞 칸에 보여요
   const q = await ctx.newPage();
@@ -41,7 +42,7 @@ test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 �
   await q.locator("#cc").fill("blue"); await q.locator("[data-act=setCode]").click();
   await enter(q, "하준");
   await expect(q.locator(".clsname")).toContainText("파랑새반");
-  await expect(q.locator("[data-act=stories]").first()).toContainText("/ 25");
+  await expect(q.locator("[data-act=stories]").first()).toContainText("/ 26");
   await shelf(q);
   await expect(q.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   await q.screenshot({ path: "shots/blue/shelf.png" });
@@ -49,12 +50,13 @@ test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 �
   await expect(q.locator("#bigv, .reader").first()).toBeVisible();
   await q.waitForTimeout(800);
   await q.screenshot({ path: "shots/blue/read.png" });
-  // 중간 그림 파일이 잘 열려요(몇 장을 골라 열어 봐요)
-  const bad = await q.evaluate(async () => {
-    const L = ["01b", "02c", "05c", "07f", "09d", "10d", "11e", "13b", "14d"], out: string[] = [];
-    for (const n of L) { const i = new Image(); i.src = `art/tales/jungle/jungle-p${n}.webp`; await i.decode().catch(() => out.push(n)); }
-    return out;
-  });
-  expect(bad).toEqual([]);
+  // 2권 「산타 할아버지가 오실까?」
+  await q.goto(SERVER);
+  await shelf(q);
+  await expect(q.locator('[data-s="o:santa"]')).toHaveCount(1);
+  await q.locator('[data-s="o:santa"]').click();
+  await expect(q.locator("#bigv, .reader").first()).toBeVisible();
+  await q.waitForTimeout(800);
+  await q.screenshot({ path: "shots/blue/santa.png" });
   await ctx.close();
 });

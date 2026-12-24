@@ -499,16 +499,35 @@ export const TALE_SCENES: Record<string, Scene[]> = {
     sc("같이 먹자!", BG.forest(), []),
     sc("다 함께 걸어요", BG.forest(), []),
     sc("내일 또 만나!", BG.forest(), [])
+  ],
+  santa: [
+    sc("아직 육십 밤", BG.room(), []),
+    sc("어떻게 생겼을까?", BG.room(), []),
+    sc("뭘 받고 싶어?", BG.room(), []),
+    sc("열 밤 남았어요", BG.room(), []),
+    sc("나만 못 받으면 어떡해?", BG.room(), []),
+    sc("꾹! 후! 할 수 있어!", BG.room(), []),
+    sc("하율이의 성", BG.room(), []),
+    sc("마지막 쿠키", BG.room(), []),
+    sc("이순신 장군처럼", BG.room(), []),
+    sc("내 공룡 빌려줄게", BG.room(), []),
+    sc("채은이와 푸언니", BG.room(), []),
+    sc("이제 한 밤", BG.room(), []),
+    sc("딸랑딸랑!", BG.room(), []),
+    sc("안녕, 루돌프!", BG.room(), []),
+    sc("선물이다!", BG.room(), []),
+    sc("지아의 선물", BG.room(), []),
+    sc("우리의 약속", BG.room(), [])
   ]
 };
 
 /** 장면 그림 한 장 */
-export function taleArt(k: string, i = 0, size = 300, cls = "book", cut = "") {
+export function taleArt(k: string, i = 0, size = 300, cls = "book") {
   const list = TALE_SCENES[k]; if (!list) return "";
   const b = list[Math.max(0, Math.min(list.length - 1, i))];
-  const id = `tk-${k}-${i}${cut}-${size}`;
+  const id = `tk-${k}-${i}-${size}`;
   // 새로 그린 그림이 있으면 그 그림을 써요
-  const url = paintedScene(k, Math.max(0, Math.min(list.length - 1, i)), cut);
+  const url = paintedScene(k, Math.max(0, Math.min(list.length - 1, i)));
   if (url) return imgSvg(url, size, `${cls} painted`, b.n, 6, id);
   // 빛(glow)은 사람 뒤에 깔아요
   const glows = (b.fg || "").match(/<circle class="glow"[^>]*\/>/g)?.join("") || "";

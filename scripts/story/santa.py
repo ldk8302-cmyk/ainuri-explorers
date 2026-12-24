@@ -56,7 +56,7 @@ NEW = {
  "jiamom": ("지아 엄마", "Jia's mom", "a young Korean mother in her 30s: long straight dark hair loosely tied at the side, gentle eyes, soft lilac pajama set (long sleeves and long pants)", "사진(있으면)"),
  "poounnie": ("푸언니 (채빈이 곰 인형)", "Pooh Unnie", "Chaebin's favorite teddy bear: an original, soft, slightly worn cream-pink plush bear, about the size of a 5-year-old's torso, "
    "round ears, small black button eyes, a stitched smile, a big pink ribbon around the neck, one small heart patch on the tummy. "
-   "NOT Winnie-the-Pooh: not yellow, no red shirt, no honey pot", "—"),
+   "NOT Winnie-the-Pooh: not yellow, no red shirt, no honey pot", "—"),  # 앱에서는 상점·스티커의 P언니 그림(ch-pu-basic)을 그대로 써요
 }
 
 def kid_line(k):

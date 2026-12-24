@@ -1,12 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { SKILLS, skillOf, levelOf } from "../../src/game/skills";
 import { nuriStage, nuriNext, NURI_STEPS, NURI_TREATS, growGift, CH_STORY } from "../../src/game/nuri";
-import { STORIES, cutAt } from "../../src/data/stories";
+import { STORIES } from "../../src/data/stories";
 import { TOYS } from "../../src/art/toy";
 import { BOOKS } from "../../src/art/storybook";
 import { PROPS, PEOPLE, TALE_SCENES } from "../../src/art/tales";
 import { PAINTED_CHARS } from "../../src/art/painted-list";
-import { paintedScene } from "../../src/art/painted";
 import { readFileSync } from "fs";
 const STORY_N = Number(/STORY_N = (\d+)/.exec(readFileSync("src/ui/views.ts", "utf8"))![1]);
 import { TOY_EMOJI } from "../../src/art/toyEmoji";
@@ -31,12 +30,12 @@ describe("22단계", () => {
     expect(levelOf([1, 6, "000100"]).lv).toBe("weak");
     expect(levelOf([7, 10, "1101101011"]).lv).toBe("grow");
   });
-  it("누리: 먹은 횟수에 따라 단계가 오르고 다음 단계까지 남은 양을 알려요", () => {
+  it("누리: 경험치에 따라 단계가 오르고 다음 단계까지 남은 양을 알려요", () => {
     expect(nuriStage(0)).toBe(0);
-    expect(nuriStage(4)).toBe(1);
-    expect(nuriStage(20)).toBe(2);
+    expect(nuriStage(150)).toBe(1);
+    expect(nuriStage(700)).toBe(2);
     expect(nuriStage(99999)).toBe(NURI_STEPS.length - 1);
-    expect(nuriNext(3)).toEqual([3, 4]);
+    expect(nuriNext(100)).toEqual([100, 150]);
     expect(nuriNext(99999)).toBeNull();
     expect(NURI_TREATS.map((g) => g.at)).toEqual([...NURI_TREATS.map((g) => g.at)].sort((a, b) => a - b));
     expect(growGift(2)).toEqual({ tk: 1, pt: 100 });
@@ -48,7 +47,7 @@ describe("22단계", () => {
     const pub = STORIES.filter((s) => s.cat !== "blue");
     expect(pub.length).toBe(24);
     expect(pub.length).toBe(STORY_N);
-    expect(STORIES.filter((s) => s.cat === "blue").map((s) => s.k)).toEqual(["jungle"]);
+    expect(STORIES.filter((s) => s.cat === "blue").map((s) => s.k)).toEqual(["jungle", "santa"]);
     expect(STORIES.slice(0, 7).every((s) => s.cat === "world")).toBe(true); // 새 이야기가 맨 앞
     expect(STORIES.slice(7, 12).every((s) => s.cat === "korea")).toBe(true);
     const has = (k: string) => !!(TOYS[k] || PROPS[k] || PEOPLE[k] || PAINTED_CHARS.includes(k)); // 파랑새반 친구들은 새로 그린 그림만 있어요
@@ -80,21 +79,6 @@ describe("22단계", () => {
         if (q.pic) for (const o of q.opts) expect(has(o), o).toBe(true);
       }
     }
-  });
-  it("중간 그림(cuts): 글자 수가 글 수와 같고, 한 그림에 글이 5화면을 넘지 않아요. 그림이 없으면 원래 그림", () => {
-    for (const s of STORIES.filter((x) => x.cuts)) {
-      expect(s.cuts!.length).toBe(TALE_SCENES[s.k].length);
-      s.cuts!.forEach((c, i) => {
-        expect(c.length, `${s.k} ${i + 1}쪽`).toBe(s.pages.filter((p) => p[3] === i).length);
-        expect(c).toMatch(/^[a-z]+$/); expect(c).toContain("a");
-        for (const r of c.match(/(.)\1*/g)!) expect(r.length, c).toBeLessThanOrEqual(5);
-      });
-      expect(s.pages.map((_, i) => cutAt(s, i) || "a").join("")).toBe(s.cuts!.join(""));
-    }
-    const j = STORIES.find((s) => s.k === "jungle")!;
-    expect(cutAt(j, 0)).toBe("b"); expect(cutAt(j, 2)).toBe("");
-    expect(cutAt(STORIES[0], 3)).toBe("");
-    expect(paintedScene("jungle", 0, "z")).toMatch(/jungle-p01\.webp$/);
   });
   it("그림책 그림 110가지 이상 · 퀴즈 이모지 대응표의 그림이 모두 있어요", () => {
     expect(Object.keys(TOYS).length).toBeGreaterThanOrEqual(110);
