@@ -35,7 +35,7 @@ test.describe("18단계: 쓰기 판정 · 쓰기 문제 · 말하기 문제 · �
     await p.goto(LOCAL);
     await enter(p, "여러쓰기");
     await subj(p, "m", 4);
-    for (const [s, lv, t] of [["h", 1, "trace:first"], ["h", 4, "trace:dict"], ["h", 2, "trace:miss"], ["h", 3, "trace:sent"], ["m", 1, "trace:count"], ["m", 4, "trace:tens"], ["e", 1, "trace:pair"], ["e", 3, "trace:esw"]] as const) {
+    for (const [s, lv, t] of [["h", 1, "trace:first"], ["h", 4, "trace:dict"], ["h", 2, "trace:miss"], ["h", 3, "trace:sent"], ["m", 1, "trace:count"], ["m", 4, "trace:mskip"], ["e", 1, "trace:pair"], ["e", 3, "trace:esw"]] as const) {
       expect(await demo(p, s, lv, t), t).toBe(true);
       await expect(p.locator("#tpad")).toBeVisible();
       await noHorizontalOverflow(p);

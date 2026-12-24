@@ -16,14 +16,15 @@ import type { Cat } from "./common";
 import { DINO, EWORD, VEH, dlab, vlab } from "./fun";
 import { DIALOGS, QA_PAIRS, HEAR } from "./talk";
 import { dinoArt } from "../art/fun";
+import type { DotPic } from "../art/mathArt";
 import type { Fmt, Q, QOut, Subj } from "./types";
 
 export const FMT_NAME: Record<Fmt, string> = {
   mc: "고르기", trace: "따라 쓰기", match: "줄 긋기", order: "순서 맞추기", tiles: "글자 카드", sort: "분류하기",
-  keypad: "숫자 쓰기", findall: "모두 찾기", listen: "듣고 고르기", speak: "말하기"
+  keypad: "숫자 쓰기", findall: "모두 찾기", listen: "듣고 고르기", speak: "말하기", dots: "점 잇기"
 };
 export const FMT_ICON: Record<Fmt, string> = {
-  mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂", speak: "🎤"
+  mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂", speak: "🎤", dots: "⭐"
 };
 
 export const CNAME: Record<string, string> = {
@@ -41,7 +42,7 @@ export const lab = (e: string, w: string) => `<span class="lab"><span class="le"
 // ── 공통 만들기 ──
 /** 따라 쓰기. big: 그림(또는 🎧 듣고 쓰기), vlang: 읽어 줄 말의 언어 */
 /** 답을 생각해서 쓰는 문제: 따라 쓰는 길에 답이 보이지 않게, 먼저 빈 칸에 써 봐요(👀 길 보기로 길을 켤 수 있어요) */
-const BLIND = /^trace:(dict|ehear|mhear2?|mnext|mprev|count|mjoin|msum5?)$/;
+const BLIND = /^trace:(dict|ehear|mhear[23]?|mnext|mprev|count|mjoin|msum5?|mskip)$/;
 export function trace(g: string, sub: string, voice: string, o: { big?: string; t?: string; vlang?: string } = {}): QOut {
   return { t: o.t || "trace", f: "trace", x: BLIND.test(o.t || "") ? { g, blind: true } : { g }, big: o.big || "", sub, voice, vlang: o.vlang, opts: [], ans: g };
 }
@@ -73,6 +74,10 @@ export function findall(t: string, sub: string, hit: string[], miss: string[], n
 }
 export function keypad(t: string, sub: string, n: number, big: string, voice?: string, bk?: QOut["bk"]): QOut {
   return { t, f: "keypad", x: { n }, big, bk, sub, voice, opts: [], ans: String(n) };
+}
+/** ⭐ 점 잇기: 수를 차례로 톡톡 누르면 선이 이어지고, 다 이으면 그림이 나타나요 */
+export function dots(t: string, sub: string, p: DotPic, labels: string[], voice?: string): QOut {
+  return { t, f: "dots", x: { pts: p.pts, labels, name: p.name, e: p.e }, big: "", sub, voice, opts: [], ans: labels.join(" ") + p.name };
 }
 /** 바구니 이름(아이가 읽기 쉬운 말) */
 const BASKET: Record<string, string> = {
@@ -312,7 +317,8 @@ export function validateIx(q: Q): string | null {
       return null;
     }
     case "sort": return x && x.items.length >= 3 && x.items.some((i: [string, number]) => i[1] === 0) && x.items.some((i: [string, number]) => i[1] === 1) && new Set(x.items.map((i: [string, number]) => i[0])).size === x.items.length ? null : "분류";
-    case "keypad": return x && Number.isInteger(x.n) && x.n >= 0 && x.n < 1000 ? null : "숫자";
+    case "keypad": return x && Number.isInteger(x.n) && x.n >= 0 && x.n < 10000 ? null : "숫자";
+    case "dots": return x && x.pts.length >= 6 && x.pts.length === x.labels.length && new Set(x.labels).size === x.labels.length ? null : "점 잇기";
     case "findall": return x && x.hit.length >= 1 && x.hit.length < x.cells.length && new Set(x.cells).size === x.cells.length ? null : "찾기";
     case "speak": return x && typeof x.say === "string" && x.say && /^(ko|en)-/.test(x.lang || "") ? null : "말하기";
     case "listen": return q.opts.includes(q.ans) && q.opts.length >= 2 && new Set(q.opts).size === q.opts.length ? null : "듣기";

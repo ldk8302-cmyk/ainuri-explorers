@@ -20,12 +20,12 @@ describe("19단계: 학습지 순서로 더한 문제", () => {
     expect(at("lv:hsyl")).toEqual(["h2"]);
     expect(at("lv:hspell")).toEqual(["h2"]);
     expect(at("lv:mord1")).toEqual(["m1"]);
-    expect(at("lv:msolid")).toEqual(["m2"]);
-    expect(at("lv:mpat")).toEqual(["m2"]);
-    expect(at("lv:mclk")).toEqual(["m4"]);
-    expect(at("lv:mclk30")).toEqual(["m4"]);
+    expect(at("lv:msolid")).toEqual(["m5"]);
+    expect(at("lv:mpat")).toEqual(["m4"]);
+    expect(at("lv:mflat")).toEqual(["m3"]);
+    expect(at("lv:mcol")).toEqual(["m5"]);
     expect(at("lv:erhyme")).toEqual(["e3"]);
-    for (const t of ["lv:mup1", "lv:mdn1", "lv:mflat", "lv:mweight", "lv:mtenx", "lv:mup2"]) expect(has(t), t).toBe(true);
+    for (const t of ["lv:mup1", "lv:mdn1", "lv:mflat", "lv:mtens", "lv:mtab"]) expect(has(t), t).toBe(true);
   });
 
   it("보기 문제는 정답이 보기 안에 딱 한 번, 보기는 서로 달라요", () => {

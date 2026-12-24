@@ -40,6 +40,7 @@ const IX_TIP: Partial<Record<Fmt, string>> = {
   sort: "하나를 선생님이 넣어 줬어요. 나머지도 나눠 봐요!",
   keypad: "앞자리 숫자를 선생님이 적어 줬어요. 손가락으로 세어 봐요!",
   findall: "하나를 선생님이 찾아 줬어요. 또 어디 있을까?",
+  dots: "다음 수를 선생님이 이어 줬어요. 그다음 수는 어디 있을까?",
   trace: "점선을 따라서 위에서 아래로, 왼쪽에서 오른쪽으로 천천히 써 봐요!"
 };
 export const ixTip = (f: Fmt) => IX_TIP[f] ?? "천천히 다시 해 봐요!";

@@ -23,7 +23,7 @@ const BG: Record<Bg, string> = {
   sea: `<rect width="320" height="200" fill="#d8f0ff"/><circle cx="46" cy="34" r="18" fill="#ffe08a" ${st}/><path d="M0 70q20-10 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0v130h-320z" fill="#a8dcf5" ${st}/><path d="M0 170q80-16 160-4t160-2v36h-320z" fill="#ffe7b3" ${st}/>`,
   pond: `<rect width="320" height="200" fill="#d8f0ff"/><path d="M0 70q80-22 160-4t160-4v138h-320z" fill="#c4eab0" ${st}/><ellipse cx="160" cy="140" rx="120" ry="44" fill="#a8dcf5" ${st}/><path d="M80 140q10-6 20 0M200 150q10-6 20 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
   sky: `<rect width="320" height="200" fill="#d8f0ff"/><path d="M30 60q8-16 24-8q12-10 22 4q14 0 12 12h-58q-8-4 0-8zM210 40q8-16 24-8q12-10 22 4q14 0 12 12h-58q-8-4 0-8z" fill="#fff" ${st}/><path d="M0 176q80-12 160 0t160 0v24h-320z" fill="#c4eab0" ${st}/>`,
-  table: `<rect width="320" height="200" fill="#fff1d9"/><path d="M14 92h292l10 34h-312z" fill="#f6c88f" ${st}/><path d="M30 126v66M290 126v66" ${st} stroke-width="8"/>`,
+  table: `<rect width="320" height="200" fill="#fff1d9"/><path d="M34 178v20M286 178v20" ${st} stroke-width="8"/><path d="M34 22h252l28 142h-308z" fill="#f6c88f" ${st}/><path d="M6 164h308v16h-308z" fill="#e2a868" ${st}/>`,
   plain: `<rect width="320" height="200" rx="18" fill="#fffaf0"/>`
 };
 
@@ -56,7 +56,7 @@ export function spots(n: number, box: [number, number, number, number], size: nu
 /** 몇 개까지 한 장면에 놓을 수 있는지에 맞춘 크기 */
 export const sizeFor = (n: number) => (n <= 6 ? 44 : n <= 10 ? 38 : n <= 16 ? 32 : 28);
 const AREA: Record<Bg, [number, number, number, number]> = {
-  yard: [8, 92, 312, 196], room: [8, 100, 312, 196], sea: [8, 76, 312, 168], pond: [8, 72, 312, 196], sky: [8, 10, 312, 170], table: [16, 40, 304, 124], plain: [8, 8, 312, 192]
+  yard: [8, 92, 312, 196], room: [8, 100, 312, 196], sea: [8, 76, 312, 168], pond: [8, 72, 312, 196], sky: [8, 10, 312, 170], table: [38, 28, 282, 160], plain: [8, 8, 312, 192]
 };
 /** 여러 종류를 개수만큼 흩어 놓은 장면 */
 export function crowd(bg: Bg, groups: [string, number][], label: string) {

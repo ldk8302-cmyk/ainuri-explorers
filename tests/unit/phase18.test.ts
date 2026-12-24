@@ -35,7 +35,7 @@ describe("18단계: 🎤 말하기 판정", () => {
       const q = finish(s, genLevel(s, lv));
       if (q.f === "speak") { expect(validate(q)).toBeNull(); found.add(`${s}${lv}`); }
     }
-    for (const k of ["m1", "m3", "e2", "e3", "e4", "e5"]) expect(found.has(k), k).toBe(true);
+    for (const k of ["m1", "m2", "e2", "e3", "e4", "e5"]) expect(found.has(k), k).toBe(true);
   });
 });
 
@@ -52,6 +52,6 @@ describe("18단계: 쓰기 문제가 더 많고 다양해요", () => {
       expect(scoreTrace(g!, g!).pass, q.x.g).toBe(true);
       expect(scoreTrace(g!, g!.slice(0, -1)).pass, q.x.g + " 덜 씀").toBe(false);
     }
-    for (const k of ["trace", "trace:first", "trace:word", "trace:vow", "trace:bat", "trace:miss", "trace:dict", "trace:sent", "trace:mjoin", "trace:msum", "trace:msum5", "trace:count", "trace:mhear", "trace:tens", "trace:mhear2", "trace:pair", "trace:efirst", "trace:cvc", "trace:ehear", "trace:esw"]) expect(kinds.has(k), k).toBe(true);
+    for (const k of ["trace", "trace:first", "trace:word", "trace:vow", "trace:bat", "trace:miss", "trace:dict", "trace:sent", "trace:msum", "trace:mshape", "trace:mskip", "trace:count", "trace:mhear", "trace:mhear2", "trace:mhear3", "trace:pair", "trace:efirst", "trace:cvc", "trace:ehear", "trace:esw"]) expect(kinds.has(k), k).toBe(true);
   });
 });

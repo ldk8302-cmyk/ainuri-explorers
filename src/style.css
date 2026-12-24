@@ -2292,3 +2292,41 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 /* 생활 속 글(초대장·안내문) */
 .lvnote { display: flex; flex-direction: column; gap: 2px; background: #fffdf3; border: 2px solid #f1dca4; border-radius: 14px; padding: 8px 16px; font-size: 19px; line-height: 1.45; color: #3a2e4f; word-break: keep-all; text-align: left; }
 .lvnote i { font-style: normal; font-size: 26px; text-align: center; line-height: 1.1; }
+/* ⭐ 점 잇기 */
+.dotpic { position: relative; width: min(100%, 360px); aspect-ratio: 300 / 212; margin: 0 auto; background: #fffdf4; border: 3px solid #ffe28a; border-radius: 20px; padding: 0; }
+.dotpic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dpline { fill: none; stroke: #ff6fa5; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.dpfill { fill: #ffe28a; stroke: #ff6fa5; stroke-width: 5; stroke-linejoin: round; animation: yay 0.5s; transform-origin: center; }
+.dpt { position: absolute; transform: translate(-50%, -50%); min-width: 40px; height: 40px; padding: 0 5px; border-radius: 99px; border: 3px solid #8fd3ff; background: #fff; color: #3a2e4f; font-size: 18px; line-height: 1; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; }
+.dpt.first { border-color: #ff6fa5; animation: pulse2 1.2s infinite; }
+@keyframes pulse2 { 50% { box-shadow: 0 0 0 6px #ff6fa540; } }
+.dpt.on { background: #ff6fa5; border-color: #ff6fa5; color: #fff; }
+.dotpic.solved .dpt { width: 14px; min-width: 0; height: 14px; font-size: 0; padding: 0; }
+.dpt.shake { animation: dshake 0.4s; background: #ffe3e3; border-color: #ff8a8a; }
+@keyframes dshake { 25% { margin-left: -6px; } 75% { margin-left: 6px; } }
+.plate svg.mart { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.eqrows { display: flex; flex-direction: column; gap: 8px; font-size: 34px; align-items: center; }
+.eqrows > span { display: flex; align-items: center; gap: 6px; }
+.eqrows b { color: #e0315a; padding: 0 4px; }
+.clkrow { display: flex; gap: 6px; align-items: center; justify-content: center; }
+.clkrow svg { width: 84px; height: 84px; }
+.sudo { display: inline-grid; grid-template-columns: repeat(3, 54px); border: 3px solid #5b4636; border-radius: 12px; overflow: hidden; background: #fff; }
+.sudo i { font-style: normal; height: 54px; font-size: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid #c9b7a0; }
+.sudo i.q { background: #ffe3ec; color: #e0315a; }
+.patw { font-size: 17px; letter-spacing: 0; white-space: nowrap; }
+.rdw { font-size: 20px; }
+.plv { font-size: 64px; letter-spacing: 6px; color: #3a2e4f; }
+.plv b { color: #e0315a; text-decoration: underline; text-underline-offset: 8px; }
+.grps { gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 320px; }
+.grpb { display: inline-block; background: #fff; border: 2px solid #f1dca4; border-radius: 14px; padding: 5px 7px; }
+.grpb .crow i { font-size: 20px; }
+.lvline small { display: block; font-size: 15px; line-height: 1.2; color: #6b6f85; text-align: center; }
+.meq { font-size: 38px; white-space: nowrap; }
+.opts.svgs:has(svg.mart):has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.opts.svgs:has(svg.mart):has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.opts.svgs .opt svg.mart { max-width: 84px; width: 100%; height: auto; }
+.card.play:has(.f-keypad) .plate svg.scene { max-width: 270px; }
+.mday { font-size: 29px; white-space: nowrap; }
+.card.play:has(.f-keypad) .plate svg.mart { max-height: 150px; }
+.f-keypad .kpad { gap: 7px; }
+.f-keypad .key { min-height: 50px; }

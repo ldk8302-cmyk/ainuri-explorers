@@ -22,7 +22,7 @@ import { flag, stopIdle } from "./idle";
 import { ixHint } from "./widgets";
 import { teaAv } from "./views";
 import { HINTS_PER_STAGE, ixTip, resultTalk, teacherFor, teacherLine, teacherName } from "../game/teacher";
-import { smartHint, deepHint } from "../quiz/hint";
+import { smartHint, deepHint, wayOf } from "../quiz/hint";
 import { jo } from "../core/hangul";
 import { GUESS_MAX } from "../game/stage";
 import type { Subj } from "../quiz/types";
@@ -182,7 +182,7 @@ function wrong(reveal: () => string) {
   if (S.w < max) {
     try {
       const q = S.q;
-      if (S.w === 1) tip = isMc(q) ? smartHint(q) : q.f === "keypad" ? "손가락을 하나씩 펴면서 천천히 세어 봐요! 🖐️" : q.f === "speak" ? `‘${q.x.say}’ 하고 또박또박 말해 봐요` : ixTip(q.f!);
+      if (S.w === 1) tip = isMc(q) || wayOf(q) ? smartHint(q) : q.f === "keypad" ? "손가락을 하나씩 펴면서 천천히 세어 봐요! 🖐️" : q.f === "speak" ? `‘${q.x.say}’ 하고 또박또박 말해 봐요` : ixTip(q.f!);
       else if (S.w === 2 && piecesLeft(S) > 1 && ixHint(S) === "ok") tip = "정답 한 개를 살짝 놓아 주었어요. 나머지도 해 볼까요?";
     } catch (e) { note(e); }
   }
@@ -199,6 +199,7 @@ function piecesLeft(S: Stage): number {
     case "match": return x.L.length - I.got.length;
     case "order": case "tiles": return x.need.length - I.fill.length;
     case "sort": return x.items.length - I.got.length;
+    case "dots": return x.pts.length - I.fill.length;
     case "findall": return x.hit.length - I.got.length;
     default: return 0;
   }
@@ -282,7 +283,7 @@ export function hint() {
   } else {
     let r: string = "";
     try { r = ixHint(S); } catch (e) { note(e); }
-    line = q.f === "keypad" && String(q.x?.n ?? "").length < 2 ? "손가락을 하나씩 펴면서 세어 봐요! 🖐️" : q.f === "speak" ? `‘${q.x.say}’ 하고 말해 봐요. 선생님을 따라 해요!` : ixTip(q.f!);
+    line = (q.f === "keypad" && wayOf(q)) || (q.f === "keypad" && String(q.x?.n ?? "").length < 2 ? "손가락을 하나씩 펴면서 세어 봐요! 🖐️" : q.f === "speak" ? `‘${q.x.say}’ 하고 말해 봐요. 선생님을 따라 해요!` : ixTip(q.f!));
     if (r === "done") { S.tmsg = `${teacherName(t)}: 같이 해냈어요! 👏`; S.ok = 0; try { sfx("pop"); } catch { /* */ } return right(); }
   }
   S.tmsg = `💡 ${line}`;

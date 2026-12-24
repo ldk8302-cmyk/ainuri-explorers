@@ -30,11 +30,11 @@ export const LV_INFO: Record<LvSubj, { icon: string; title: string; desc: string
     { icon: "🎤", title: "말하기", desc: "동화책 문장을 큰소리로 따라 읽기" }
   ],
   m: [
-    { icon: "🔢", title: "10까지 세기", desc: "장면 속 세기 · 숫자 읽고 쓰기 · 위·아래·안·옆 · 첫째, 둘째" },
-    { icon: "🤲", title: "모으기·가르기, 모양, 비교", desc: "모으기·가르기 · 모양 · 규칙 · 길이·무게 비교(시소) · 많고 적음" },
-    { icon: "➕", title: "덧셈·뺄셈", desc: "10까지 더하기·빼기 · 그림 보고 식 풀기 · 이야기 문제" },
-    { icon: "🔟", title: "50까지의 수, 시계, 동전", desc: "10 만들기 · 10개씩 묶음 · 몇 시, 몇 시 30분 · 동전 세기" },
-    { icon: "🧮", title: "20까지 덧셈·뺄셈", desc: "8+5, 12+5, 17−4 · 그림 이야기 문제" }
+    { icon: "🔢", title: "숫자 탐험", desc: "수 세기 · 숫자 읽고 쓰기 · 더 큰 수와 작은 수 · 차례대로 점 잇기" },
+    { icon: "➕", title: "연산 놀이", desc: "모으기와 가르기 · 더하기 · 빼기 · 10 만들기" },
+    { icon: "🔺", title: "도형 놀이", desc: "세모·네모·동그라미 · 위치 찾기 · 반쪽 맞추기 · 쌓기나무" },
+    { icon: "🔁", title: "규칙 찾기", desc: "되풀이되는 규칙 · 종류별로 나누기 · 차례대로 놓기" },
+    { icon: "🧠", title: "생각 쑥쑥", desc: "천까지 큰 수 · 두 자리 셈 · 입체도형 · 수 배열표 · 겹친 규칙" }
   ],
   e: [
     { icon: "🔠", title: "알파벳", desc: "대문자·소문자 읽고 따라 쓰기" },
@@ -67,145 +67,19 @@ export const LV_INFO: Record<LvSubj, { icon: string; title: string; desc: string
 };
 
 import { type LRow, pick, opt, NR, sent } from "./lvkit";
-import { XM } from "./lv20";
+import { MATH } from "./lvmath";
 import { KOR } from "./lvkor";
 import { XE } from "./lv20e";
 import { S_LV, A_LV, C_LV } from "./lv20sac";
 import { enInst } from "./eninst";
 import { XE2, XE3 } from "./lv23e";
 
-// ═════════════ 수학 ═════════════
-/** 빼기 그림: a개 가운데 뒤쪽 b개를 흐리게 ✕ */
-const goneRows = (e: string, a: number, b: number) => { let i = 0; return countRows(e, a).replace(/<i>/g, () => (i++ >= a - b ? '<i class="gone">' : "<i>")); };
-const ORD = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
-const LINE = ["🐶", "🐱", "🐰", "🐻", "🐼", "🐸", "🐷", "🐵", "🦊", "🐯"];
-const SOLID: [string, string][] = [["📦", "상자 모양"], ["🎁", "상자 모양"], ["🎲", "상자 모양"], ["🥫", "둥근기둥 모양"], ["🧻", "둥근기둥 모양"], ["🥁", "둥근기둥 모양"], ["⚽", "공 모양"], ["🏀", "공 모양"], ["⚾", "공 모양"], ["🎾", "공 모양"]];
-const FLAT: [number, string][] = [[3, "세모"], [4, "네모"], [0, "동그라미"]];
-const PAT_EM = ["🍎", "🍌", "⭐", "🌙", "🐶", "🐱", "🌸", "🍀", "🚗", "🐟"];
+// ═════════════ 영어 ═════════════
 /** 끝소리가 같은 영어 낱말 가족(라임) */
 export const FAM: Record<string, string[]> = {
   at: ["cat", "hat", "bat", "mat", "rat"], en: ["hen", "pen", "ten", "men"], ig: ["pig", "dig", "wig", "big"],
   op: ["mop", "top", "hop", "pop"], ug: ["bug", "mug", "rug", "hug"], un: ["sun", "run", "bun", "fun"]
 };
-
-const NW = ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
-const SINO = ["일", "이", "삼", "사", "오", "육", "칠", "팔", "구", "십"];
-const numOpts = (a: number, lo: number, hi: number, n = 4) => {
-  const s = new Set([a]);
-  for (let t = 0; s.size < n && t < 80; t++) { const v = a + R(-3, 3); if (v >= lo && v <= hi) s.add(v); }
-  for (let v = lo; s.size < n && v <= hi; v++) s.add(v);
-  return sh([...s]).map(String);
-};
-const dotsCard = (n: number) => `<span class="dotcard">${"●".repeat(n)}</span>`;
-const two = (e: string, a: number, b: number, op = "+") => `<span class="lvgrp">${countRows(e, a)}<b class="lvop">${op}</b>${countRows(e, b)}</span>`;
-const splitArt = (top: string, l: string, r: string) => `<span class="lvsplit"><b>${top}</b><span class="lvlegs"><i></i><i></i></span><span class="lvbot"><b>${l}</b><b>${r}</b></span></span>`;
-/** 10개씩 묶음과 낱개 */
-const tensArt = (t: number, o: number) => `<span class="lvtens">${[...Array(t)].map(() => `<span class="ten">${"<i></i>".repeat(10)}</span>`).join("")}${o ? `<span class="ones">${"<i></i>".repeat(o)}</span>` : ""}</span>`;
-const plusVoice = (a: number, b: number, plus: boolean) => `${a} ${plus ? "더하기" : "빼기"} ${josa(String(b), "은/는")} 얼마일까요?`;
-
-const M: LRow[][] = [
-  // 1단계: 1~10
-  [
-    { g: () => { const n = R(1, 9); return trace(String(n + 1), `${n} 다음에 오는 수를 써요`, `${n} 다음에 오는 수를 써요`, { big: `${n} → ?`, t: "trace:mnext" }); } },
-    { g: () => { const n = R(1, 9); return trace(String(n), "잘 듣고 들은 숫자를 써요", NW[n - 1], { big: "🎧", t: "trace:mhear" }); }, w: 2 },
-    { g: () => { const up = Math.random() < 0.5, n = up ? R(1, 9) : R(2, 10), a = up ? n + 1 : n - 1; return { t: up ? "lv:mup1" : "lv:mdn1", big: String(n), bk: "expr", sub: up ? `${n}보다 1 큰 수는 무엇일까요?` : `${n}보다 1 작은 수는 무엇일까요?`, opts: numOpts(a, 0, 10), ans: String(a) }; } },
-    { g: () => { const row = pick(LINE, 5), k = R(0, 4); return { t: "lv:mord1", big: `<span class="lvline">🚩${row.map((e) => `<i>${e}</i>`).join("")}</span>`, bk: "html", sub: `깃발 쪽(왼쪽)부터 세어요. ${ORD[k]}에 있는 동물은?`, opts: sh(pick(row.filter((_, i) => i !== k), 3).concat(row[k])), ans: row[k] }; } },
-    { g: () => { const o = rp(OBJ), n = R(1, 10); return speak("lv:msay", `🎤 ${josa(o[1], "은/는")} 몇 ${o[2]}일까요? 말로 대답해요`, NW[n - 1], "ko-KR", { big: countRows(o[0], n), bk: "html", voice: `${josa(o[1], "은/는")} 몇 ${o[2]}일까요? 세어 보고 말로 대답해요`, alt: [String(n), SINO[n - 1], ...(n <= 4 ? [["한", "두", "세", "네"][n - 1] + " " + o[2]] : [])] }); } },
-    { g: () => { const o = rp(OBJ), n = R(1, 10); return keypad("lv:mcnt", `${josa(o[1], "은/는")} 모두 몇 ${o[2]}일까요? 세어서 숫자를 눌러요`, n, countRows(o[0], n), undefined, "html"); }, w: 2 },
-    { g: () => { const o = rp(OBJ), n = R(1, 10); return { t: "lv:mcnt2", big: countRows(o[0], n), bk: "html", sub: `${josa(o[1], "은/는")} 몇 ${o[2]}일까요?`, opts: numOpts(n, 1, 10), ans: String(n) }; }, w: 2 },
-    { g: () => { const n = rp(DIGS.filter((d) => d !== "0")); return trace(n, `숫자 ${n}${jo(NUM_KO[+n], "을/를")} 따라 써 봐요`, `숫자 ${NUM_KO[+n]}${jo(NUM_KO[+n], "을/를")} 따라 써 봐요`); }, w: 2 },
-    { g: () => { const o = rp(OBJ), n = R(1, 9); return trace(String(n), `${josa(o[1], "을/를")} 세어 보고 숫자를 써요`, `${josa(o[1], "을/를")} 세어 보고 숫자를 써요`, { big: countRows(o[0], n), t: "trace:count" }); } },
-    { g: () => { const n = R(1, 10); return { t: "lv:mread", big: String(n), bk: "expr", sub: "이 숫자를 바르게 읽은 것은?", opts: opt(NW[n - 1], NW), ans: NW[n - 1] }; } },
-    { g: () => { const n = R(1, 10); return { t: "lv:mhear", f: "listen", x: { say: NW[n - 1], lang: "ko-KR" }, big: "🎧", sub: "잘 듣고 알맞은 숫자를 골라요", voice: NW[n - 1], opts: numOpts(n, 1, 10), ans: String(n) }; } },
-    { g: () => { const s = new Set<number>(); while (s.size < 3) s.add(R(1, 10)); return match("lv:mdots", "숫자와 같은 개수를 이어요", [...s].map((n) => [String(n), dotsCard(n)])); } }
-  ],
-  // 2단계: 모으기·가르기
-  [
-    { g: () => { const a = R(1, 6), b = R(1, Math.min(6, 9 - a)); return trace(String(a + b), `${josa(String(a), "과/와")} ${josa(String(b), "을/를")} 모으면 몇이 될까요? 답을 써요`, `${josa(String(a), "과/와")} ${josa(String(b), "을/를")} 모으면 몇이 될까요? 답을 써요`, { big: `${a}, ${b} → ?`, t: "trace:mjoin" }); } },
-    { g: () => sort("lv:msolids", "모양이 비슷한 물건끼리 나누어 담아요", "📦 상자 모양", "⚽ 공 모양", [lab("📦", "상자"), lab("🎁", "선물"), lab("🎲", "주사위")], [lab("⚽", "축구공"), lab("⚾", "야구공"), lab("🍊", "귤"), lab("🌍", "지구")], 6) },
-    {
-      g: () => {
-        const unit = rp([[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2]]), em = pick(PAT_EM, 3), len = unit.length * 2 + R(0, unit.length - 1);
-        const seq = [...Array(len + 1)].map((_, i) => em[unit[i % unit.length]]);
-        const used = [...new Set(unit)].map((i) => em[i]), extra = pick(PAT_EM.filter((x) => !used.includes(x)), 1);
-        return { t: "lv:mpat", big: `${seq.slice(0, len).join(" ")} ❓`, sub: "규칙을 찾아서 ❓에 올 것을 골라요", opts: sh([...used, ...extra]), ans: seq[len] };
-      }
-    },
-    { g: () => { const f = rp(FLAT); return { t: "lv:mflat", big: shape(f[0]), bk: "svg", sub: "어떤 모양일까요?", opts: FLAT.map((x) => x[1]), ans: f[1] }; } },
-    { g: () => { const o = rp(SOLID); return { t: "lv:msolid", big: o[0], sub: "어떤 모양일까요?", opts: ["상자 모양", "둥근기둥 모양", "공 모양"], ans: o[1] }; } },
-    { g: () => { const e = rp(OBJ)[0], a = R(1, 5), b = R(1, 5); return { t: "lv:mjoin", big: two(e, a, b), bk: "html", sub: `${josa(String(a), "과/와")} ${josa(String(b), "을/를")} 모으면 몇이 될까요?`, opts: numOpts(a + b, 2, 10), ans: String(a + b) }; }, w: 2 },
-    { g: () => { const n = R(3, 10), a = R(1, n - 1); return { t: "lv:msplit", big: splitArt(String(n), String(a), "?"), bk: "html", sub: `${josa(String(n), "은/는")} ${josa(String(a), "과/와")} 몇으로 가를 수 있을까요?`, opts: numOpts(n - a, 1, 9), ans: String(n - a) }; }, w: 2 },
-    { g: () => { const n = R(3, 10), a = R(1, n - 1); return keypad("lv:msplitk", `${josa(String(n), "은/는")} ${josa(String(a), "과/와")} 몇으로 가를 수 있을까요?`, n - a, splitArt(String(n), String(a), "?"), undefined, "html"); } },
-    { g: () => { const a = R(1, 6), b = R(1, 4), n = a + b; return { t: "lv:mjoin2", big: splitArt("?", String(a), String(b)).replace("lvsplit", "lvsplit up"), bk: "html", sub: `${josa(String(a), "과/와")} ${josa(String(b), "을/를")} 모으면 몇이 될까요?`, opts: numOpts(n, 2, 10), ans: String(n) }; } },
-    {
-      g: () => {
-        const n = R(4, 10), ls = sh([...Array(n - 1)].map((_, i) => i + 1)).slice(0, Math.min(3, n - 1));
-        return match("lv:mpair", `모아서 ${josa(String(n), "이/가")} 되는 짝을 이어요`, ls.map((a) => [String(a), String(n - a)] as [string, string]));
-      }
-    }
-  ],
-  // 3단계: 한 자리 수 덧셈·뺄셈(10까지)
-  [
-    { g: () => { const o = rp(OBJ), a = R(3, 10), b = R(1, a - 1); return { t: "lv:msubp", big: goneRows(o[0], a, b), bk: "html", sub: `${josa(o[1], "이/가")} ${a}${o[2]} 있었는데 ${josa(`${b}${o[2]}`, "이/가")} 없어졌어요. 몇 ${o[2]} 남았을까요?`, opts: numOpts(a - b, 1, 10), ans: String(a - b) }; }, w: 2 },
-    { g: () => { const plus = Math.random() < 0.5, a = plus ? R(1, 7) : R(3, 10), b = plus ? R(1, Math.min(8, 9 - a)) : R(1, a - 1), n = plus ? a + b : a - b; return trace(String(n), "계산하고 답을 써요", `${plusVoice(a, b, plus)} 답을 써요`, { big: `${a} ${plus ? "+" : "−"} ${b} = ?`, t: "trace:msum" }); } },
-    { g: () => { const plus = Math.random() < 0.5, o = rp(OBJ), a = plus ? R(2, 6) : R(4, 10), b = plus ? R(1, 10 - a) : R(1, a - 1), n = plus ? a + b : a - b; return keypad("lv:mstory3", plus ? `${josa(o[1], "이/가")} ${a}${o[2]} 있어요. ${josa(`${b}${o[2]}`, "이/가")} 더 생겼어요. 모두 몇 ${o[2]}일까요?` : `${josa(o[1], "이/가")} ${a}${o[2]} 있어요. ${josa(`${b}${o[2]}`, "이/가")} 없어졌어요. 몇 ${o[2]} 남았을까요?`, n, o[0]); } },
-    { g: () => { const a = R(1, 9), b = R(1, 10 - a), n = a + b; return speak("lv:msayc", "🎤 계산해서 답을 말해요", String(n), "ko-KR", { big: `${a} + ${b} = ?`, voice: `${plusVoice(a, b, true)} 말로 대답해요`, alt: [NW[n - 1], SINO[n - 1]] }); } },
-    { g: () => { const a = R(1, 9), b = R(1, 10 - a); return { t: "lv:madd", big: `${a} + ${b} = ?`, sub: "더하면 얼마일까요?", voice: plusVoice(a, b, true), opts: numOpts(a + b, 0, 10), ans: String(a + b) }; }, w: 2 },
-    { g: () => { const a = R(2, 10), b = R(1, a - 1); return { t: "lv:msub", big: `${a} − ${b} = ?`, sub: "빼면 얼마일까요?", voice: plusVoice(a, b, false), opts: numOpts(a - b, 0, 10), ans: String(a - b) }; }, w: 2 },
-    { g: () => { const o = rp(OBJ), a = R(1, 5), b = R(1, 5); return { t: "lv:maddp", big: two(o[0], a, b), bk: "html", sub: `${o[1]} ${a}${o[2]}와 ${b}${o[2]}를 더하면 모두 몇 ${o[2]}일까요?`, opts: numOpts(a + b, 2, 10), ans: String(a + b) }; } },
-    { g: () => { const plus = Math.random() < 0.5; let a = R(1, 9), b = R(1, 9); if (plus) b = R(1, 10 - a); else { a = R(2, 10); b = R(1, a - 1); } const n = plus ? a + b : a - b; return keypad("lv:mcalc", "계산해서 답을 숫자로 써요", n, `${a} ${plus ? "+" : "−"} ${b} = ?`, plusVoice(a, b, plus), "expr"); }, w: 2 },
-    {
-      g: () => {
-        const s = new Map<number, string>();
-        for (let t = 0; s.size < 3 && t < 60; t++) { const a = R(1, 8), b = R(1, 10 - a); if (!s.has(a + b)) s.set(a + b, `${a} + ${b}`); }
-        return match("lv:msum", "식과 답을 이어요", [...s].map(([n, e]) => [e, String(n)] as [string, string]));
-      }
-    }
-  ],
-  // 4단계: 10 만들기 · 50까지의 수 · 크기 비교
-  [
-    { g: () => { const h = R(1, 12); return { t: "lv:mclk30", big: clock(h, 30), bk: "svg", sub: "몇 시 몇 분일까요? (긴 바늘이 6을 가리키면 30분)", opts: numOpts(h, 1, 12).map((x) => x + "시 30분"), ans: h + "시 30분" }; } },
-    { g: () => { const n = R(11, 50); return trace(String(n), "잘 듣고 들은 수를 써요", `${n}`, { big: "🎧", t: "trace:mhear2" }); }, w: 2 },
-    { g: () => { const up = Math.random() < 0.5, n = up ? R(11, 49) : R(12, 50), a = up ? n + 1 : n - 1; return { t: up ? "lv:mup2" : "lv:mdn2", big: String(n), bk: "expr", sub: up ? `${n}보다 1 큰 수는 무엇일까요?` : `${n}보다 1 작은 수는 무엇일까요?`, opts: numOpts(a, 10, 50), ans: String(a) }; } },
-    { g: () => { const n = R(12, 50); return trace(String(n - 1), `${n}보다 1 작은 수를 써요`, `${n}보다 1 작은 수를 써요`, { big: `? ← ${n}`, t: "trace:mprev" }); } },
-    { g: () => { const t = R(1, 5); return { t: "lv:mtenx", big: tensArt(t, 0), bk: "html", sub: `10개씩 묶음이 ${t}개예요. 모두 몇일까요?`, opts: sh(pick([10, 20, 30, 40, 50].filter((v) => v !== t * 10), 3).concat(t * 10)).map(String), ans: String(t * 10) }; } },
-    { g: () => { const h = R(1, 12); return { t: "lv:mclk", big: clock(h, 0), bk: "svg", sub: "몇 시일까요? (짧은 바늘이 ‘시’를 가리켜요)", opts: numOpts(h, 1, 12).map((x) => x + "시"), ans: h + "시" }; } },
-    { g: () => { const t = R(1, 4), o = R(1, 9), n = t * 10 + o; return trace(String(n), `10개씩 묶음 ${t}개와 낱개 ${o}개! 숫자 ${n}${jo(String(n), "을/를")} 써요`, `10개씩 묶음 ${t}개와 낱개 ${o}개는 ${n}! ${josa(String(n), "을/를")} 써요`, { big: tensArt(t, o), t: "trace:tens" }); }, w: 2 },
-    { g: () => { const a = R(1, 9); return { t: "lv:m10", big: `${a} + ? = 10`, sub: "10이 되려면 얼마를 더해야 할까요?", voice: `${a}에 얼마를 더하면 10이 될까요?`, opts: numOpts(10 - a, 1, 9), ans: String(10 - a) }; }, w: 2 },
-    { g: () => { const a = R(1, 9); return keypad("lv:m10k", "10이 되려면 얼마를 더해야 할까요?", 10 - a, `${a} + ? = 10`, `${a}에 얼마를 더하면 10이 될까요?`, "expr"); } },
-    { g: () => { const t = R(1, 4), o = R(0, 9), n = t * 10 + o; return { t: "lv:mtens", big: tensArt(t, o), bk: "html", sub: `10개씩 묶음 ${t}개와 낱개 ${o}개는 모두 몇일까요?`, opts: numOpts(n, 10, 50), ans: String(n) }; }, w: 2 },
-    { g: () => { const t = R(1, 4), o = R(0, 9), n = t * 10 + o; return keypad("lv:mtensk", "10개씩 묶음과 낱개를 세어 숫자로 써요", n, tensArt(t, o), `10개씩 묶음 ${t}개와 낱개 ${o}개는 모두 몇일까요?`, "html"); } },
-    { g: () => { const set = new Set<number>(); while (set.size < 4) set.add(R(1, 50)); const ns = [...set].sort((a, b) => a - b).map(String); return slots("lv:mord", "order", "작은 수부터 차례로 놓아요", ns.map(() => null), ns, []); } }
-  ],
-  // 5단계: 10을 넘는 덧셈·뺄셈 · 그림 이야기 문제
-  [
-    { g: () => { const plus = Math.random() < 0.5; let a = R(3, 9), b = R(3, 9); if (plus) while (a + b <= 10) { a = R(3, 9); b = R(3, 9); } else { a = R(11, 18); b = R(a - 9, 9); } const n = plus ? a + b : a - b; return trace(String(n), "계산하고 답을 써요", `${plusVoice(a, b, plus)} 답을 써요`, { big: `${a} ${plus ? "+" : "−"} ${b} = ?`, t: "trace:msum5" }); } },
-    { g: () => { let a = R(2, 9), b = R(2, 9); while (a + b <= 10) { a = R(2, 9); b = R(2, 9); } return { t: "lv:madd2", big: `${a} + ${b} = ?`, sub: "10을 넘는 덧셈! 얼마일까요?", voice: plusVoice(a, b, true), opts: numOpts(a + b, 10, 18), ans: String(a + b) }; }, w: 2 },
-    { g: () => { const a = R(11, 18), b = R(a - 9, 9); return { t: "lv:msub2", big: `${a} − ${b} = ?`, sub: "10이 넘는 수에서 빼요! 얼마일까요?", voice: plusVoice(a, b, false), opts: numOpts(a - b, 1, 12), ans: String(a - b) }; }, w: 2 },
-    {
-      g: () => {
-        const plus = Math.random() < 0.5;
-        let a: number, b: number;
-        if (plus) { a = R(2, 9); b = R(2, 9); while (a + b <= 10) { a = R(2, 9); b = R(2, 9); } } else { a = R(11, 18); b = R(a - 9, 9); }
-        const n = plus ? a + b : a - b;
-        return keypad("lv:mcalc2", "계산해서 답을 숫자로 써요", n, `${a} ${plus ? "+" : "−"} ${b} = ?`, plusVoice(a, b, plus), "expr");
-      }, w: 2
-    },
-    {
-      g: () => {
-        const o = rp(OBJ), plus = Math.random() < 0.5, nm = o[1], u = o[2];
-        if (plus) {
-          const a = R(4, 9), b = R(3, 9);
-          return { t: "lv:mstory+", big: two(o[0], a, b), bk: "html", sub: `${josa(nm, "이/가")} ${a}${u} 있어요. ${b}${u}를 더 받았어요. 모두 몇 ${u}일까요?`, opts: numOpts(a + b, 7, 18), ans: String(a + b) };
-        }
-        const a = R(11, 15), b = R(a - 9, 8);
-        return { t: "lv:mstory-", big: countRows(o[0], a), bk: "html", sub: `${josa(nm, "이/가")} ${a}${u} 있어요. 친구에게 ${b}${u}를 주었어요. 남은 ${josa(nm, "은/는")} 몇 ${u}일까요?`, opts: numOpts(a - b, 1, 12), ans: String(a - b) };
-      }, w: 2
-    }
-  ]
-];
-
-// ═════════════ 영어 ═════════════
 /** 묻는 말과 대답(답이 하나씩만 어울려요) */
 const QA5: [string, string][] = [["What color is it?", "It's red."], ["How many dogs?", "Three dogs."], ["How is the weather?", "It's sunny."], ["How do you feel?", "I'm happy."], ["Can you swim?", "Yes, I can."], ["What is your name?", "My name is Amy."]];
 const lowJo = (c: string) => ("LMNR".includes(c.slice(-1).toUpperCase()) ? "을" : "를");
@@ -326,7 +200,7 @@ const E: LRow[][] = [
 ];
 
 const join = (a: LRow[][], b: LRow[][]) => a.map((rows, i) => [...rows, ...(b[i] || [])]);
-export const LV: Record<LvSubj, LRow[][]> = { h: KOR, m: join(M, XM), e: join(join(join(E, XE), XE2), XE3), s: S_LV, a: A_LV, c: C_LV };
+export const LV: Record<LvSubj, LRow[][]> = { h: KOR, m: MATH, e: join(join(join(E, XE), XE2), XE3), s: S_LV, a: A_LV, c: C_LV };
 
 /**
  * 단계 문제 하나(형식이 고루 섞이게 가중치로 골라요)
@@ -334,6 +208,7 @@ export const LV: Record<LvSubj, LRow[][]> = { h: KOR, m: join(M, XM), e: join(jo
  */
 /** 문제 형식으로 어림한 어려움(⭕❌·고르기 → 잇기·찾기·나누기 → 쓰기·순서·말하기) */
 function hardOf(r: LRow): number {
+  if (r.d) return r.d;
   try {
     const q = r.g();
     if (q.x?.ox) return 1;

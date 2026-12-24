@@ -32,7 +32,7 @@ export const info = (p: Page) => p.evaluate((): QInfo | null => {
   if (!S || !S.q) return null;
   return { i: S.i, k: S.q.opts.indexOf(S.q.ans), n: S.q.opts.length, lock: S.lock, key: S.q.key, f: S.q.f || "mc", x: S.q.x || null, fill: S.ix.fill, ok: S.ok };
 });
-const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak"]);
+const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots"]);
 const tap = (p: Page, arg: string) => p.locator(`[data-act=ix][data-arg="${arg}"]`).first().click();
 
 /** 따라 쓰기: 마우스로 안내선을 따라 그어요 */
@@ -77,6 +77,10 @@ export async function solveIx(p: Page, q: QInfo, wrong: boolean) {
     case "findall":
       if (wrong) { const m = x.cells.findIndex((_: string, i: number) => !x.hit.includes(i)); await tap(p, `c:${m}`); }
       for (const i of x.hit) await tap(p, `c:${i}`);
+      break;
+    case "dots":
+      if (wrong) await tap(p, "d:2");
+      for (let i = 0; i < x.pts.length; i++) await tap(p, `d:${i}`);
       break;
     case "speak": {
       // 🎤 마이크 대신 들린 말을 정해 줘요(틀리기 → 정답)

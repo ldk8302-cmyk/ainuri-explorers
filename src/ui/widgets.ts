@@ -61,6 +61,12 @@ export function ixHtml(S: Stage): string {
       return `<div class="kdisp${shake("k:ok")}${solved ? " good" : ""}" aria-live="polite">${I.typed || '<span class="ph">?</span>'}</div>
         <div class="kpad">${keys.map((k) => `<button class="key${k === "ok" ? " kok pri" : k === "del" ? " kdel" : ""}" data-act="ix" data-arg="k:${k}" ${solved ? "disabled" : ""} aria-label="${k === "ok" ? "확인" : k === "del" ? "지우기" : k}">${k === "ok" ? "✔" : k === "del" ? "⌫" : k}</button>`).join("")}</div>`;
     }
+    case "dots": {
+      const pts = x.pts as Pt[], n = I.fill.length, P = pts.map((p) => p.join(" "));
+      const line = solved ? `<path d="M${P.join("L")}z" class="dpfill"/>` : n > 1 ? `<path d="M${P.slice(0, n).join("L")}" class="dpline"/>` : "";
+      return `<div class="dotpic${solved ? " solved" : ""}"><svg viewBox="0 0 300 212" aria-hidden="true">${line}</svg>${pts.map((p, i) => `<button class="dpt${i < n || solved ? " on" : ""}${i === n && !n ? " first" : ""}${shake("d:" + i)}" style="left:${(p[0] / 3).toFixed(2)}%;top:${(p[1] / 2.12).toFixed(2)}%" data-act="ix" data-arg="d:${i}" ${solved ? "disabled" : ""}>${x.labels[i]}</button>`).join("")}</div>
+        <p class="ixhint">${solved ? `${x.e} <b>${x.name}</b> 그림이 나왔어요!` : n ? `👆 ${x.labels[n - 1]} 다음 수를 눌러요` : `👆 ${x.labels[0]}부터 차례로 눌러요`}</p>`;
+    }
     case "findall": {
       const cells = x.cells as string[], hit = x.hit as number[];
       const left = hit.length - I.got.length;
@@ -184,8 +190,14 @@ export function ixAct(S: Stage, arg: string): Res {
         I.typed = ""; I.badK = "k:ok";
         return "bad";
       }
-      if (/^\d$/.test(v) && I.typed.length < 3) I.typed = (I.typed === "0" ? "" : I.typed) + v;
+      if (/^\d$/.test(v) && I.typed.length < Math.max(3, String(x.n).length)) I.typed = (I.typed === "0" ? "" : I.typed) + v;
       return "";
+    }
+    case "dots": {
+      if (k !== "d" || n < I.fill.length) return "";
+      if (n === I.fill.length) { I.fill.push(n); return I.fill.length === x.pts.length ? finish(I) : "ok"; }
+      I.badK = arg;
+      return "bad";
     }
     case "findall": {
       if (k !== "c" || I.got.includes(n)) return "";
@@ -248,6 +260,7 @@ export function ixHint(S: Stage): Res {
       I.put[i] = x.items[i][1]; I.got.push(i);
       return I.got.length === x.items.length ? finish(I) : "ok";
     }
+    case "dots": I.fill.push(I.fill.length); return I.fill.length === x.pts.length ? finish(I) : "ok";
     case "keypad": { const n = String(x.n); I.typed = n.length > 1 ? n[0] : ""; return "ok"; }
     case "findall": {
       const h = (x.hit as number[]).find((n) => !I.got.includes(n));
@@ -277,6 +290,7 @@ export function ixReveal(S: Stage) {
     case "sort": x.items.forEach((it: [string, number], i: number) => { if (I.put[i] === undefined) { I.put[i] = it[1]; I.got.push(i); } }); break;
     case "keypad": I.typed = String(x.n); break;
     case "findall": I.got = [...x.hit]; break;
+    case "dots": I.fill = x.pts.map((_: unknown, i: number) => i); break;
     case "trace": I.ink = []; break;
   }
 }

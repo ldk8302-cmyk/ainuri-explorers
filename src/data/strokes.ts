@@ -151,6 +151,11 @@ export function scoreTrace(g: Glyph, ink: Pt[][]): TraceScore {
 /** 길 없이 쓴 글씨 판정: 자리·크기는 너그럽게, 다른 글자의 획이 섞인 것(1 자리에 4)이나 마구 칠한 것은 안 돼요 */
 export const scoreBlind = (g: Glyph, ink: Pt[][]) => [ink, fitInk(g, ink)].some((k) => { const s = scoreTrace(g, k); return s.pass && s.outside <= 0.15 && s.ratio <= 1.8 && ink.length <= g.length * 2 + 2; });
 
+// ── 도형 그리기(동그라미 · 세모 · 네모) ──
+const SHAPE_GLYPH: Record<string, Glyph> = {
+  "○": [ell(50, 50, 38, 38, -90, -450)], "△": [L([50, 10], [10, 86]), L([10, 86], [90, 86]), L([90, 86], [50, 10])],
+  "□": [L([14, 14], [14, 86]), L([14, 14], [86, 14], [86, 86]), L([14, 86], [86, 86])]
+};
 // ── 영어 소문자(4줄 공책: 위 8 · 가운데 38 · 바닥 74 · 아래 96) ──
 export const LOW_GLYPH: Record<string, Glyph> = {
   a: [ell(48, 56, 20, 18, -20, -380), L([68, 38], [68, 74])],
@@ -236,6 +241,7 @@ export const glyphCells = (g: string) => Math.max(1, [...g].length);
 /** 따라 쓰기 글자 모양: 자음·모음·숫자·대문자 → 소문자 → 한글 글자 → 낱말 */
 export function glyphOf(g: string): Glyph | undefined {
   if (GLYPH[g]) return GLYPH[g];
+  if (SHAPE_GLYPH[g]) return SHAPE_GLYPH[g];
   const cs = [...g];
   if (cs.length > 1) {
     // 낱말(나비 · cat · 12): 글자마다 100칸씩 옆으로 이어 붙여요

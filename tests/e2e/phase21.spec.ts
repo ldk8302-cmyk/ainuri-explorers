@@ -6,7 +6,7 @@ import { LOCAL, enter, subj, noHorizontalOverflow, info, solveIx, playStage, goH
  * 화면 사진: shots/phase21/
  */
 const demo = (p: Page, s: string, lv: number, t: string) => p.evaluate(([s, lv, t]) => (window as any).__kk.demoLv(s, lv, t), [s, lv, t] as const);
-const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak"]);
+const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots"]);
 
 /** 지금 문제를 정답으로 풀어요(고르기는 정답 보기를 눌러요) */
 async function solve(p: Page) {
@@ -21,11 +21,11 @@ export const NEW_TYPES: [string, number, string][] = [
   ["h", 2, "lv:hpw"], ["h", 2, "lv:hwp"], ["h", 2, "lv:hwm"], ["h", 2, "lv:hlw"], ["h", 2, "lv:hbat"], ["h", 2, "lv:hbatw"], ["h", 2, "lv:hspell"], ["h", 2, "lv:hmiss"], ["h", 2, "lv:hbuild"], ["h", 2, "lv:hsyl"], ["h", 2, "lv:hkind"], ["h", 2, "lv:hodd"], ["h", 2, "lv:hmean"], ["h", 2, "lv:hunit"], ["h", 2, "lv:hopp"], ["h", 2, "lv:hoppm"], ["h", 2, "lv:hchain"], ["h", 2, "trace:word"], ["h", 2, "trace:bat"], ["h", 2, "trace:miss"],
   ["h", 3, "lv:hsent"], ["h", 3, "lv:hps"], ["h", 3, "lv:hsp"], ["h", 3, "lv:hblank"], ["h", 3, "lv:hwho"], ["h", 3, "lv:hjosa"], ["h", 3, "lv:hjosa2"], ["h", 3, "lv:hmim"], ["h", 3, "lv:hhalf"], ["h", 3, "lv:hpun"], ["h", 3, "lv:hpsort"], ["h", 3, "lv:hgreet"], ["h", 3, "lv:hox3"], ["h", 3, "trace:sent"],
   ["h", 4, "lv:hstory"], ["h", 4, "lv:hnote"], ["h", 4, "lv:hox4"], ["h", 4, "lv:hsscene"], ["h", 4, "lv:hstoryl"], ["h", 4, "lv:hriddle"], ["h", 4, "lv:hseq"], ["h", 4, "lv:hdsent"], ["h", 4, "lv:hdtile"], ["h", 4, "lv:hdict"], ["h", 4, "trace:dict"],
-  ["m", 1, "lv:mscn"], ["m", 1, "lv:mox1"], ["m", 1, "lv:mpos"], ["m", 1, "lv:modd"],
-  ["m", 2, "lv:mmore"], ["m", 2, "lv:mlen"], ["m", 2, "lv:mweight"], ["m", 2, "lv:mshape"], ["m", 2, "lv:mox2"],
-  ["m", 1, "lv:mlr"], ["m", 2, "lv:msolids"], ["m", 2, "trace:mjoin"], ["m", 3, "lv:mox3"], ["m", 3, "lv:msubp"], ["m", 3, "trace:msum"], ["m", 3, "lv:mstory3"], ["m", 4, "lv:mscnk"], ["m", 4, "lv:mcoin1"],
-  ["m", 4, "lv:mscn20"], ["m", 4, "lv:mcoin2"], ["m", 4, "lv:mcoinm"], ["m", 4, "lv:mmore20"], ["m", 4, "lv:mclkox"],
-  ["m", 5, "lv:madd20"], ["m", 5, "lv:msub20"], ["m", 5, "lv:mox5"], ["m", 5, "lv:msum20"], ["m", 5, "trace:msum5"], ["m", 4, "lv:mord20"], ["m", 4, "lv:mshop"],
+  ["m", 1, "lv:mcnt2"], ["m", 1, "lv:mscn"], ["m", 1, "lv:mframe"], ["m", 1, "lv:mpick"], ["m", 1, "lv:mread"], ["m", 1, "lv:mhear"], ["m", 1, "lv:mox1"], ["m", 1, "trace"], ["m", 1, "trace:count"], ["m", 1, "lv:mdots"], ["m", 1, "lv:mcnt"], ["m", 1, "lv:mord1"], ["m", 1, "lv:mgap"], ["m", 1, "lv:mcmp3"], ["m", 1, "lv:mmore"], ["m", 1, "lv:msay"], ["m", 1, "lv:mzero"], ["m", 1, "lv:mdotg"], ["m", 1, "lv:mdn1"], ["m", 1, "lv:msame"], ["m", 1, "lv:mback"], ["m", 1, "trace:mnext"], ["m", 1, "trace:mhear"], ["m", 1, "lv:mbsort"], ["m", 1, "lv:mord"], ["m", 1, "lv:mteen"], ["m", 1, "lv:mteenk"], ["m", 1, "lv:mread2"], ["m", 1, "lv:mscnk"], ["m", 1, "lv:mtable"], ["m", 1, "lv:mcmpn"], ["m", 1, "trace:mhear2"], ["m", 1, "lv:mtens"], ["m", 1, "trace:mprev"],
+  ["m", 2, "lv:mjoin"], ["m", 2, "lv:maddp"], ["m", 2, "lv:msubp"], ["m", 2, "lv:mstrip"], ["m", 2, "lv:mjoin2"], ["m", 2, "lv:msplit"], ["m", 2, "lv:mhide"], ["m", 2, "lv:mexpr"], ["m", 2, "lv:mzero2"], ["m", 2, "lv:msplitk"], ["m", 2, "lv:mpair"], ["m", 2, "lv:mcomb"], ["m", 2, "lv:madd"], ["m", 2, "lv:msub"], ["m", 2, "lv:mox3"], ["m", 2, "lv:m10f"], ["m", 2, "trace:msum"], ["m", 2, "lv:mstory3"], ["m", 2, "lv:mcalc"], ["m", 2, "lv:msum"], ["m", 2, "lv:msayc"], ["m", 2, "lv:msign"], ["m", 2, "lv:m10k"], ["m", 2, "lv:mthree"], ["m", 2, "lv:mmiss"], ["m", 2, "lv:madd2f"], ["m", 2, "lv:msub2"], ["m", 2, "lv:mstep2"],
+  ["m", 3, "lv:mflat"], ["m", 3, "lv:modd"], ["m", 3, "lv:mpos"], ["m", 3, "lv:mox2"], ["m", 3, "lv:mhole"], ["m", 3, "lv:mobj"], ["m", 3, "trace:mshape"], ["m", 3, "lv:mlr"], ["m", 3, "lv:mfsh"], ["m", 3, "lv:mshape"], ["m", 3, "lv:mcorner"], ["m", 3, "lv:mround"], ["m", 3, "lv:mfield"], ["m", 3, "lv:mshelf"], ["m", 3, "lv:mhalf"], ["m", 3, "lv:mdotl"], ["m", 3, "lv:mjoinp"], ["m", 3, "lv:mturn"], ["m", 3, "lv:mcube"], ["m", 3, "lv:mline3"],
+  ["m", 4, "lv:mpat"], ["m", 4, "lv:mcls"], ["m", 4, "lv:mkind"], ["m", 4, "lv:msz"], ["m", 4, "lv:modkind"], ["m", 4, "lv:mpatm"], ["m", 4, "lv:mpats"], ["m", 4, "lv:mox4"], ["m", 4, "lv:mgcount"], ["m", 4, "lv:mpat2"], ["m", 4, "lv:mpatt"], ["m", 4, "lv:mlong"], ["m", 4, "lv:mcup"], ["m", 4, "lv:mgrow"], ["m", 4, "lv:mday"], ["m", 4, "lv:mpatw"], ["m", 4, "lv:mpatr"], ["m", 4, "lv:mclkp"], ["m", 4, "lv:mskip"], ["m", 4, "trace:mskip"], ["m", 4, "lv:mhow"], ["m", 4, "lv:mbug"], ["m", 4, "lv:mmat"],
+  ["m", 5, "lv:mtno"], ["m", 5, "lv:m2ten"], ["m", 5, "lv:msolid"], ["m", 5, "lv:mroll"], ["m", 5, "lv:mtab"], ["m", 5, "lv:mhun"], ["m", 5, "lv:mrd"], ["m", 5, "lv:mdot10"], ["m", 5, "lv:mseq"], ["m", 5, "lv:mbig3"], ["m", 5, "lv:mcol"], ["m", 5, "lv:mhear3"], ["m", 5, "lv:mtho"], ["m", 5, "lv:mplace"], ["m", 5, "lv:mbuildc"], ["m", 5, "lv:mstamp"], ["m", 5, "lv:mord3"], ["m", 5, "lv:mmoney"], ["m", 5, "lv:mbet"], ["m", 5, "lv:mgrp"], ["m", 5, "lv:mhunk"], ["m", 5, "lv:mstory2"], ["m", 5, "lv:mox5"], ["m", 5, "lv:mtop"], ["m", 5, "lv:mcpat"], ["m", 5, "lv:mmat"], ["m", 5, "lv:mriddle"], ["m", 5, "lv:mcolc"], ["m", 5, "lv:msudo"], ["m", 5, "lv:mgrown"], ["m", 5, "lv:mbal"], ["m", 5, "trace:mhear3"],
   ["e", 1, "lv:eox1"], ["e", 1, "lv:esortL"], ["e", 1, "lv:efindL"], ["e", 1, "lv:elisten"],
   ["e", 2, "lv:etheme"], ["e", 2, "lv:ethemeL"], ["e", 2, "lv:eox2"], ["e", 2, "lv:esortF"],
   ["e", 3, "lv:evow"], ["e", 3, "lv:esight"], ["e", 3, "lv:esblank"], ["e", 3, "lv:eox3"],
@@ -80,8 +80,8 @@ test.describe("20단계: 학습지 수준 개편", () => {
   test("처음 틀리면 힌트가 저절로 나오고(힌트 수는 그대로), 두 번째에는 정답을 보여 줘요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "힌트저절로");
-    await subj(p, "m", 3);
-    expect(await demo(p, "m", 3, "lv:madd")).toBe(true);
+    await subj(p, "m", 2);
+    expect(await demo(p, "m", 2, "lv:madd")).toBe(true);
     const hints = await p.locator(".hintb small").textContent();
     const q = (await info(p))!;
     const bad = [...Array(q.n).keys()].filter((x) => x !== q.k);

@@ -3,8 +3,8 @@ import { sh } from "../core/util";
 import type { QOut } from "./types";
 
 export type G = () => QOut;
-/** g: 문제 만들기 · w: 더 자주 나오게(기본 1) */
-export interface LRow { g: G; w?: number }
+/** g: 문제 만들기 · w: 더 자주 나오게(기본 1) · d: 단계 안에서 어려운 정도 1~5(없으면 형식으로 어림해요) */
+export interface LRow { g: G; w?: number; d?: number }
 export const pick = <T,>(a: readonly T[], n: number, keep: T[] = []) => { const out = [...keep]; for (const x of sh(a)) { if (out.length >= n) break; if (!out.includes(x)) out.push(x); } return out; };
 /** 정답 a + 다른 보기(모두 섞어서) */
 export const opt = (a: string, pool: readonly string[], n = 4) => sh(pick([...new Set(pool)].filter((x) => x !== a), n - 1, []).concat(a));
