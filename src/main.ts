@@ -1,3 +1,4 @@
+import { evClean, evOn, evWear, owns } from "./game/xmas";
 import { seeGames, visited } from "./game/hub";
 import { micOn, micPref, setMicPref } from "./core/listen";
 import { applyLite, litePref, setLite } from "./ui/fx";
@@ -12,7 +13,7 @@ import { cleanName, errText, esc, N, pid, weekId } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
 import { setTeachers, teaName, TEACHERS, REG, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
-import { recordLv, setLv } from "./game/levels";
+import { recordLv, setLv, hardOn, setHard } from "./game/levels";
 import { today } from "./core/util";
 import { genLevel, LV_ALL, type LvSubj } from "./quiz/levels";
 import { nextReg, regOpen, steps } from "./game/map";
@@ -396,7 +397,7 @@ async function shareReport(id: string) {
   if (el) { el.innerHTML = ""; const ta = document.createElement("textarea"); ta.className = "rtext"; ta.readOnly = true; ta.value = text; el.appendChild(ta); ta.select(); }
 }
 /** 과목별 연습 단계 고르기 창 */
-function showLevels(s: LvSubj) {
+function showLevels(s: LvSubj, talk = "") {
   if (!LV_ALL.includes(s) || !st.me) return;
   document.getElementById("lvm")?.remove();
   const m = document.createElement("div");
@@ -404,7 +405,7 @@ function showLevels(s: LvSubj) {
   m.innerHTML = emojify(lvModal(s));
   document.body.appendChild(m);
   sfx("sparkle");
-  say(`${SUBJ_INFO[s].name} 단계를 골라요. 어느 단계든 마음대로 골라도 돼요!`);
+  say(talk || `${SUBJ_INFO[s].name} 단계를 골라요. 어느 단계든 마음대로 골라도 돼요!`);
 }
 /** 자동 테스트 브라우저에서는 축하·이야기 창을 띄우지 않아요(__kkFx 를 켜면 띄워요) */
 const fxOk = () => { try { return !(navigator as any).webdriver || !!(window as any).__kkFx; } catch { return true; } };
@@ -649,7 +650,7 @@ async function pwPick(i: number) {
 
 function buy(id: string) {
   const p = get(st.me!), it = IT[id];
-  if (!it || p.own.includes(id)) return;
+  if (!it || owns(p, id)) return;
   if (!itemOpen(it, N(p.pg))) { st.msg = `🔒 탐험 지도 ${needPlace(itemNeed(it))}를 통과하면 살 수 있어요!`; return render(); }
   if (p.pt < it.price) { st.msg = "포인트가 조금 모자라요. 문제를 더 풀어 볼까요? 💪"; return render(); }
   p.pt -= it.price; p.own.push(id); equip(p.eq, it); p.ts = Date.now();
@@ -659,7 +660,8 @@ function buy(id: string) {
 }
 function wear(id: string) {
   const p = get(st.me!), it = IT[id];
-  if (!it || !p.own.includes(id)) return;
+  if (!it || !owns(p, id)) return;
+  if (evOn()) { if (evWear(p, [it], true)) { flag.wear(); sfx("sparkle"); } return render(); } // 🎄 진짜 옷장은 그대로 두고 이벤트 옷만 갈아입어요
   if (p.eq[it.slot] === id) delete p.eq[it.slot]; else { equip(p.eq, it); flag.wear(); sfx("sparkle"); }
   p.ts = Date.now(); saveMe(); render();
 }
@@ -742,7 +744,9 @@ const ACT: Record<string, (arg: string) => void> = {
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
   tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 선생님 화면을 잠갔어요"; render(); },
   tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
-  start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false); },
+  start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false, undefined, -1, 0, !!st.me && (LV_ALL as string[]).includes(s) && hardOn(get(st.me), s as LvSubj)); },
+  lvMode: (a) => { const [s, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); saveMe().catch(() => {}); showLevels(s as LvSubj, on === "1" ? "🔥 도전! 두 번 생각해야 풀리는 문제예요. 도전 스티커를 모아 봐요!" : "🌱 기본! 차근차근 배워요."); },
+  lvTry: (a) => { const [s, l, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); ACT.lvGo(`${s}:${l}`); },
   lvpick: (s) => showLevels(s as LvSubj),
   lvX: () => { document.getElementById("lvm")?.remove(); },
   lvGo: (a) => {
@@ -752,7 +756,7 @@ const ACT: Record<string, (arg: string) => void> = {
     const p = get(st.me!);
     setLv(p, s as LvSubj, lv); saveMe().catch(() => {});
     if (s === "h" && lv === 5) { if (studyGate()) readAloud(); return; }
-    if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv);
+    if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv, hardOn(p, s as LvSubj));
   },
   topic: (k) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start("x", false, k); },
   mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(`오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`); },
@@ -771,7 +775,8 @@ const ACT: Record<string, (arg: string) => void> = {
   previewSet: (id) => { ui.pvs = ui.pvs === id ? null : id; ui.pv = null; st.msg = ""; render(); },
   wearSet: (id) => {
     const p = get(st.me!), set = SETS.find((x) => x.id === id);
-    if (!set || !set.items.every((i) => p.own.includes(i))) return;
+    if (!set || !set.items.every((i) => owns(p, i))) return;
+    if (evOn()) { evWear(p, set.items.map((i) => IT[i]).filter(Boolean)); ui.pvs = null; flag.wear(); sfx("fanfare"); return render(); }
     for (const i of set.items) if (IT[i]) equip(p.eq, IT[i]);
     p.ts = Date.now(); ui.pvs = null; flag.wear(); sfx("fanfare"); saveMe(); render();
   },
@@ -799,12 +804,13 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!studyGate()) return;
     const p = get(st.me);
     if (!gameOpen(k, N(p.pg))) { st.msg = `🔒 탐험 지도 ${needPlace(GAME_NEED[k])}를 통과하면 열려요!`; ui.view = "games"; return render(); }
-    if (k !== "draw") {
+    const EV = evOn();
+    if (k !== "draw" && !EV) {
       if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 오늘 2단계를 하면 받을 수 있어요"; return render(); }
     }
     // 놀이 기회(한 번에 2번, 20분마다 1번씩 다시 채워져요)
     if (!usePlay(p.id)) { st.msg = !playMax() ? "👨‍👩‍👧 지금은 부모님이 놀이방을 쉬게 했어요" : `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
-    if (k !== "draw" && !isOp(p.id)) { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
+    if (k !== "draw" && !EV && !isOp(p.id)) { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
     st.msg = "";
     gm!.startGame(k as GameKind);
     window.scrollTo(0, 0);
@@ -1014,6 +1020,17 @@ function careDo(kind: "meal" | "snack" | "toilet" | "play") {
   const av = document.querySelector<HTMLElement>(".nav");
   if (av) { const f = document.createElement("span"); f.className = "cfly " + (food ? "feed" : kind === "play" ? "play" : "clean"); f.innerHTML = emojify(ic); av.appendChild(f); setTimeout(() => f.remove(), 1200); }
 }
+/** 🎄 크리스마스 이벤트: 켜 둔 채로 시작·끝나는 시각이 지나면 화면을 바꿔요(문제 풀기 · 놀이 중에는 끝난 뒤에) */
+let evWas = evOn();
+function evTick() {
+  if (st.playing || st.hold || gameState() || document.querySelector(".modal, .storym")) return;
+  const now = evOn(), had = evClean();
+  if (now === evWas && !had) return;
+  evWas = now; ui.pv = null; ui.pvs = null;
+  if (!now) st.msg = "🎄 크리스마스 선물 이벤트가 끝났어요. 내 옷과 스티커는 이벤트 전 그대로예요!";
+  render();
+}
+setTimeout(evTick, 1500); setInterval(evTick, 15000);
 /** 홈을 켜 두어도 세 칸이 줄어드는 게 보여요. 얼굴이나 부르는 버튼이 바뀔 때만 화면을 다시 그려요 */
 let careLook = "";
 setInterval(() => {
@@ -1162,9 +1179,10 @@ function studyTick() {
 function readAloud() {
   hush();
   import("./ui/readAloud").then((m) => m.openReadAloud({
+    long: hardOn(get(st.me!), "h"),
     done: () => {
       const p = get(st.me!), k = "kk-ra-" + p.id, first = LS.get(k) !== today();
-      const g = recordLv(p, "h", 5, 100), out = [...g.lines];
+      const g = recordLv(p, "h", 5, 100, hardOn(p, "h")), out = [...g.lines];
       if (first) { LS.set(k, today()); p.pt = N(p.pt) + 10; out.push("🎤 오늘의 말하기 +10P"); }
       p.ts = Date.now(); saveLocal(); saveMe();
       return out;
@@ -1330,12 +1348,12 @@ setInterval(() => {
   },
   /** 과목별 연습 단계 문제 띄우기: t = 유형(예: "lv:mtens"), g = 따라 쓰기 글자 조건(정규식) */
   micOn: () => micOn(),
-  demoLv(s: LvSubj, lv: number, t: string, g = "") {
+  demoLv(s: LvSubj, lv: number, t: string, g = "", hard = false) {
     const S = play.currentStage();
     if (!S) return false;
     play.cancelAdvance();
     for (let i = 0; i < 3000; i++) {
-      const raw = genLevel(s, lv);
+      const raw = genLevel(s, lv, -1, hard);
       if (raw.t === t && (!g || new RegExp(g).test(raw.x?.g || ""))) { S.q = finish(s, raw); if (S.lv) S.lv = lv; S.w = 0; S.bad = new Set(); S.ok = -1; S.lock = false; S.fb = ""; S.hq = false; S.hid = new Set(); S.ix = newIx(); play.draw(); return true; }
     }
     return false;

@@ -10,7 +10,7 @@
     "preview": "vite preview --port 4173",
     "test": "vitest run",
     "count": "vitest run tests/unit/count.test.ts",
-    "e2e": "npm run build && npm run build:test && playwright test --trace off",
+    "e2e": "VITE_EVENT=off npm run build && VITE_EVENT=off npm run build:test && playwright test --trace off",
     "build:test": "npm run emoji && vite build --outDir dist-server --mode servertest",
     "test:all": "vitest run && npm run e2e"
   },

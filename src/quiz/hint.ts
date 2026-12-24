@@ -6,6 +6,8 @@
  * - 생활 지식: 생각하는 길잡이 + 첫소리
  * 정답을 그대로 말하지는 않아요.
  */
+import { KOR_WAY_H } from "./lvkorH";
+import { MATH_WAY_H } from "./lvmathH";
 import { cho, josa } from "../core/hangul";
 
 /** 시계 읽기 도움말: 정답 시각에 맞춰 짧은 바늘·긴 바늘 읽는 법 */
@@ -261,7 +263,7 @@ const MATH_WAY: Record<string, string> = {
 export function wayOf(q: Q): string {
   if (typeof q.x?.hint === "string" && q.x.hint) return q.x.hint;
   const k = (q.t || "").replace(/^lv:/, "");
-  return !(q.t || "").startsWith("lv:") ? "" : (q.s === "h" ? KOR_WAY[k] : q.s === "m" ? MATH_WAY[k] : "") || "";
+  return !(q.t || "").startsWith("lv:") ? "" : (q.s === "h" ? KOR_WAY[k] || KOR_WAY_H[k] : q.s === "m" ? MATH_WAY[k] || MATH_WAY_H[k] : "") || "";
 }
 
 /** 문제를 푸는 데 도움이 되는 힌트 한 줄 */

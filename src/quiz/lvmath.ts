@@ -30,21 +30,21 @@ export const numOpts = (a: number, lo: number, hi: number, n = 4) => {
   return sh([...s]).map(String);
 };
 /** 정답 + 직접 고른 오답(겹치거나 음수면 빼고, 모자라면 step만큼 떨어진 수로 채워요) */
-const near = (a: number, bad: number[], step = 1, n = 4) => {
+export const near = (a: number, bad: number[], step = 1, n = 4) => {
   const s = new Set([a]);
   for (const v of sh(bad)) if (s.size < n && v >= 0) s.add(v);
   for (let k = 1; s.size < n && k < 12; k++) for (const v of [a + k * step, a - k * step]) if (s.size < n && v >= 0) s.add(v);
   return sh([...s]).map(String);
 };
 /** 서로 다른 수 n개 */
-const uniq = (n: number, f: () => number) => { const s = new Set<number>(); for (let t = 0; s.size < n && t < 300; t++) s.add(f()); return [...s]; };
-const up = (a: number[]) => [...a].sort((x, y) => x - y);
+export const uniq = (n: number, f: () => number) => { const s = new Set<number>(); for (let t = 0; s.size < n && t < 300; t++) s.add(f()); return [...s]; };
+export const up = (a: number[]) => [...a].sort((x, y) => x - y);
 const two = (e: string, a: number, b: number, op = "+") => `<span class="lvgrp">${countRows(e, a)}<b class="lvop">${op}</b>${countRows(e, b)}</span>`;
 const goneRows = (e: string, a: number, b: number) => { let i = 0; return countRows(e, a).replace(/<i>/g, () => (i++ >= a - b ? '<i class="gone">' : "<i>")); };
 const splitArt = (top: string, l: string, r: string, up2 = false) => `<span class="lvsplit${up2 ? " up" : ""}"><b>${top}</b><span class="lvlegs"><i></i><i></i></span><span class="lvbot"><b>${l}</b><b>${r}</b></span></span>`;
 /** 큰 수를 소리로 읽을 때는 우리말로(300 → 삼백) */
-const calcV = (a: number, b: number, plus: boolean) => `${sino(a)} ${plus ? "더하기" : "빼기"} ${josa(sino(b), "은/는")} 얼마일까요?`;
-const J = (n: number, p: string) => josa(String(n), p);
+export const calcV = (a: number, b: number, plus: boolean) => `${sino(a)} ${plus ? "더하기" : "빼기"} ${josa(sino(b), "은/는")} 얼마일까요?`;
+export const J = (n: number, p: string) => josa(String(n), p);
 
 // ── 장면 재료 ──
 const SC: [string, string, string, Bg, string][] = [
@@ -53,13 +53,13 @@ const SC: [string, string, string, Bg, string][] = [
   ["🦋", "나비", "마리", "sky", "🐝"], ["🎈", "풍선", "개", "sky", "⭐"], ["⚽", "공", "개", "room", "🧸"], ["🧸", "곰 인형", "개", "room", "⚽"], ["🌷", "튤립", "송이", "yard", "🦋"]
 ];
 /** 식을 크게 보여 줘요 */
-const sent = (s: string) => `<span class="lvsent meq">${s}</span>`;
+export const sent = (s: string) => `<span class="lvsent meq">${s}</span>`;
 const PLACE: Record<Bg, string> = { yard: "마당에", pond: "연못가에", sea: "바다에", table: "식탁 위에", sky: "하늘에", room: "방에", plain: "그림에" };
 function countScene(lo: number, hi: number, extra = true) {
   const o = rp(SC), n = R(lo, hi), k = extra ? R(1, Math.min(4, Math.max(1, 22 - n))) : 0;
   return { o, n, big: crowd(o[3], k ? [[o[0], n], [o[4], k]] : [[o[0], n]], `${o[1]} 장면`) };
 }
-const LR: [string, string][] = [["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"], ["🐻", "곰"], ["🐷", "돼지"], ["🐸", "개구리"], ["🦊", "여우"], ["🐼", "판다"], ["🐯", "호랑이"], ["🐵", "원숭이"]];
+export const LR: [string, string][] = [["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"], ["🐻", "곰"], ["🐷", "돼지"], ["🐸", "개구리"], ["🦊", "여우"], ["🐼", "판다"], ["🐯", "호랑이"], ["🐵", "원숭이"]];
 const ORD = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
 
 // ═════════════ 1단계 숫자 탐험: 수 세기 · 숫자 읽고 쓰기 · 수의 크기와 순서 ═════════════
@@ -162,7 +162,7 @@ const M2: LRow[] = [
 
 // ═════════════ 3단계 도형 놀이: 모양 · 위치 · 공간 감각 ═════════════
 const NAME3: [Sh, string][] = [["원", "동그라미"], ["세모", "세모"], ["네모", "네모"]];
-const CC = COLN.map((x) => x[0]).concat(PUR);
+export const CC = COLN.map((x) => x[0]).concat(PUR);
 const OBJS: Record<string, [string, string][]> = { 원: [["🍪", "쿠키"], ["🍩", "도넛"], ["⚽", "공"], ["🍊", "귤"]], 세모: [["🍕", "피자 조각"], ["📐", "삼각자"], ["🍙", "주먹밥"]], 네모: [["🎁", "선물 상자"], ["📺", "텔레비전"], ["✉️", "편지 봉투"], ["🚪", "문"]] };
 const ANI_POS: [string, string][] = [["🐱", "고양이"], ["🐶", "강아지"], ["🐰", "토끼"], ["🦆", "오리"]];
 const POS_OF: Record<"탁자" | "상자", Pos[]> = { 탁자: ["위", "아래", "옆"], 상자: ["안", "위", "옆"] };
@@ -170,7 +170,7 @@ const POS_OF: Record<"탁자" | "상자", Pos[]> = { 탁자: ["위", "아래", "
 const shelf = (es: string[]) => scene("plain", es.map((e, i) => ({ e, x: 78 + (i % 3) * 82, y: 36 + Math.floor(i / 3) * 64, s: 48 })), "동물 선반", `<path d="M37 68h246M37 132h246M119 6v188M201 6v188" stroke="#c9a27a" stroke-width="4" stroke-linecap="round"/><rect x="37" y="5" width="246" height="190" rx="12" fill="none" stroke="#c9a27a" stroke-width="5"/>`);
 /** 쌓기나무 모양들: 가려져서 안 보이는 나무가 하나도 없는 모양만 써요(시험에서 확인해요) */
 export const CUBE: number[][][] = [[[2, 1]], [[1, 1, 1]], [[1, 2]], [[1, 1], [1]], [[1, 1], [1, 1]], [[1, 2], [1]], [[3, 1]], [[1, 2], [1, 1]], [[3, 2, 1]], [[1, 1, 2], [1]], [[2, 2, 1]], [[1, 3], [1]], [[1, 1, 1], [1, 1]], [[1, 1, 2], [1, 1]], [[1, 3], [1, 1]]];
-const cubeN = (h: number[][]) => h.flat().reduce((a, b) => a + b, 0);
+export const cubeN = (h: number[][]) => h.flat().reduce((a, b) => a + b, 0);
 const M3: LRow[] = [
   { d: 1, g: () => { const f = rp(NAME3); return { t: "lv:mflat", big: shp1(f[0], rp(CC), rp([0.8, 1]), 0, 130), bk: "svg", sub: "이 모양의 이름은 무엇일까요?", opts: NAME3.map((x) => x[1]), ans: f[1] }; } },
   { d: 1, g: () => { const [a, b] = pick(["원", "세모", "네모", "별", "하트"] as Sh[], 2), cs = sh(CC), odd = shp1(b, cs[3]); return { t: "lv:modd", big: "🔍", sub: "모양이 다른 하나를 골라요", opts: sh([0, 1, 2].map((i) => shp1(a, cs[i])).concat(odd)), ans: odd }; } },
@@ -208,7 +208,7 @@ const M3: LRow[] = [
 ];
 
 // ═════════════ 4단계 규칙 찾기: 되풀이되는 규칙 · 나누기 · 차례 ═════════════
-const PEM = ["🍎", "🍌", "⭐", "🌙", "🐶", "🐱", "🌸", "🍀", "🚗", "🐟"];
+export const PEM = ["🍎", "🍌", "⭐", "🌙", "🐶", "🐱", "🌸", "🍀", "🚗", "🐟"];
 const GRP: [string, string, [string, string][]][] = [
   ["🍓", "과일", [["🍎", "사과"], ["🍌", "바나나"], ["🍇", "포도"], ["🍓", "딸기"], ["🍊", "귤"], ["🍉", "수박"]]],
   ["🐾", "동물", [["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"], ["🐻", "곰"], ["🐸", "개구리"], ["🐷", "돼지"]]],
@@ -219,7 +219,7 @@ const GRP: [string, string, [string, string][]][] = [
 const L2 = (x: [string, string]) => lab(x[0], x[1]);
 const UNITS = { 2: [[0, 1]], 3: [[0, 0, 1], [0, 1, 1], [0, 1, 2]] };
 const patSeq = (u: number[], len: number) => [...Array(len)].map((_, i) => u[i % u.length]);
-const WD = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"];
+export const WD = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"];
 const pats = (u: number[], len: number, hole: number) => { const em = pick(PEM, 3), s = patSeq(u, len).map((k) => em[k]), used = [...new Set(u)].map((k) => em[k]); return { s, ans: s[hole], big: s.map((x, i) => (i === hole ? "❓" : x)).join(" "), opts: sh([...used, ...pick(PEM.filter((x) => !used.includes(x)), 1)]) }; };
 const M4: LRow[] = [
   { d: 1, g: () => { const len = R(5, 6), p = pats([0, 1], len + 1, len); return { t: "lv:mpat", big: p.big, sub: "되풀이되는 규칙을 찾아요. ❓에 올 것은?", opts: p.opts, ans: p.ans }; }, w: 2 },
@@ -267,8 +267,8 @@ const M4: LRow[] = [
 ];
 
 // ═════════════ 5단계 생각 쑥쑥: 큰 수(천까지) · 두 자리 셈 · 입체도형 · 수 배열 · 겹친 규칙 ═════════════
-const SOL: Solid[] = ["상자", "공", "둥근기둥", "고깔"];
-const SOLN: Record<Solid, string> = { 상자: "상자 모양", 주사위: "상자 모양", 공: "공 모양", 둥근기둥: "둥근기둥 모양", 고깔: "고깔 모양" };
+export const SOL: Solid[] = ["상자", "공", "둥근기둥", "고깔"];
+export const SOLN: Record<Solid, string> = { 상자: "상자 모양", 주사위: "상자 모양", 공: "공 모양", 둥근기둥: "둥근기둥 모양", 고깔: "고깔 모양" };
 /** 받아올림 없는 두 자리 셈 */
 const two2 = (carry = false) => {
   for (;;) {

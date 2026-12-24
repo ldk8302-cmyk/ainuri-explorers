@@ -1,3 +1,4 @@
+import { evOn } from "./xmas";
 import { BREAK_MIN, PLAY_MAX, PLAY_REFILL_MIN, STUDY_MAX_MIN } from "../config";
 
 /**
@@ -43,7 +44,8 @@ export const studyMax = () => parentSet().study;
 /** 쉬기 10분 전에 미리 알려 줘요(공부 시간이 짧으면 절반쯤) */
 export const studyWarn = () => { const m = studyMax(); return m > 20 ? m - 10 : Math.ceil(m / 2); };
 export const breakMin = () => parentSet().brk;
-export const playMax = () => parentSet().play;
+/** 🎄 이벤트 동안은 무제한. 부모님이 횟수를 따로 정했으면 그 값을 지켜요 */
+export const playMax = () => { const n = parentSet().play; return n === DEF.play && evOn() ? UNL : n; };
 export const refillMin = () => parentSet().refill;
 
 /** 어른 확인 문제(곱셈): 아이 혼자서는 부모님 메뉴를 열기 어렵게 */

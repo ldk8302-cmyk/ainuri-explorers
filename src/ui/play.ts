@@ -26,7 +26,7 @@ import { smartHint, deepHint, wayOf } from "../quiz/hint";
 import { jo } from "../core/hangul";
 import { GUESS_MAX } from "../game/stage";
 import type { Subj } from "../quiz/types";
-import { gradeOf } from "../game/levels";
+import { gradeOf, HARD_STK, hasHard } from "../game/levels";
 import type { LvSubj } from "../quiz/levels";
 
 let S: Stage | null = null;
@@ -67,15 +67,15 @@ function schedule(ms: number) {
 /** 단계 연습 응원(시작할 때 · 맞혔을 때 가끔) */
 const LV_CHEER = ["천천히 해도 괜찮아요 😊", "틀려도 괜찮아요. 다시 하면 돼요!", "선생님이 응원할게요! 💪", "하나씩 차근차근 해 봐요!"];
 const LV_GOOD = ["와, 실력이 쑥쑥 늘고 있어요! 🌱", "정말 잘 읽었어요! 👏", "멋져요! 이렇게만 하면 메달이 보여요 🏅", "하나 더 배웠어요! ✨", "집중력 최고예요! 🌟"];
-export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0) {
+export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0, lh = false) {
   clearTimeout(timer);
   hush();
   st.playing = true; st.hold = false;
   stopIdle(); music(map ? "advq" : "studyq"); // 🎵 모험 퀴즈는 모험 곡을 아주 작게, 학습방 문제는 학습방 곡을 잔잔히
-  try { S = startStage(get(st.me!), sub, map, grp, reg, lv); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
+  try { S = startStage(get(st.me!), sub, map, grp, reg, lv, lh); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { S.rv = dueReview(st.me!).slice(0, 2); } catch { /* */ }
   run = 0; keep = false; readyAt = 0; coolUntil = 0; lastBad = 0; warned = 0;
-  S.tmsg = S.lv ? `${S.lv}단계 시작! ${rp(LV_CHEER)}` : teacherLine(teacherFor(sub === "x" ? "a" : (sub as Subj), 0), "start");
+  S.tmsg = S.lh ? `🔥 도전${S.lv ? ` ${S.lv}단계` : ""} 시작! 두 번 생각하면 풀 수 있어요` : S.lv ? `${S.lv}단계 시작! ${rp(LV_CHEER)}` : teacherLine(teacherFor(sub === "x" ? "a" : (sub as Subj), 0), "start");
   clearInterval(watchdog);
   // 감시 타이머: 정답 표시 후 4초가 지나도 안 넘어가면 강제로 다음 문제
   watchdog = setInterval(() => { if (S && S.lock && S.lockAt && Date.now() - S.lockAt > 4000) advance(); }, 1000);
@@ -455,7 +455,7 @@ function playHtml(S: Stage) {
   const rd = canRead(q), sa = rd || autoRead(q);
   return `
   <div class="playtop">
-    <span class="chip psubj">${S.lv ? `${info.icon} ${info.name} · <b class="lvchip">${S.lv}단계</b>` : S.grp && GROUP_BY[S.grp] ? `${GROUP_BY[S.grp].icon} ${GROUP_BY[S.grp].name}${GROUP_BY[S.grp].hide ? "" : ` · ${info.icon} ${info.name}`}` : `${info.icon} ${info.name}`}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
+    <span class="chip psubj">${S.lv ? `${info.icon} ${info.name} · <b class="lvchip">${S.lh ? "🔥" : ""}${S.lv}단계</b>` : S.grp && GROUP_BY[S.grp] ? `${GROUP_BY[S.grp].icon} ${GROUP_BY[S.grp].name}${GROUP_BY[S.grp].hide ? "" : ` · ${info.icon} ${info.name}`}` : `${info.icon} ${info.name}`}${S.boss ? ` · <span class="bosschip">${ico("boss", 20)} 보스</span>` : ""}</span>
     <div class="prog" aria-label="${S.i + 1}번째 문제">${prog}</div>
     <span class="chip pscore">${S.pts}점</span>
     ${S.gs >= GUESS_MAX ? '<span class="chip notk" title="찍어서 푼 단계">🚫🎟️</span>' : ""}
@@ -514,9 +514,9 @@ function endStage() {
   saveMe().catch(() => {});
   const lg = r.lvg, LS = r.lsub as LvSubj | undefined, LL = r.lv || 0;
   const lvWin = lg && LS ? `<div class="lvwin ${lg.first || lg.perfect ? "big" : ""}">
-      <div class="lvmedal">${lg.all ? "🎓" : lg.perfect ? "👑" : lg.first ? "🏅" : lg.grade >= 2 ? "⭐" : "🌱"}</div>
-      <b>${SUBJ_INFO[LS].name} ${LL}단계 ${lg.all ? "· 모든 단계 습득!" : lg.first ? (lg.perfect ? "습득! 만점 왕관까지!" : "습득! 메달 획득!") : lg.perfect ? "만점 왕관!" : lg.grade >= 2 ? "복습 완료!" : "연습 완료!"}</b>
-      <div class="lvdots">${[1, 2, 3, 4, 5].map((l) => { const g = gradeOf(p, LS, l); return `<i class="g${g}${l === LL ? " cur" : ""}">${g >= 3 ? "👑" : g >= 2 ? "🏅" : l}</i>`; }).join("")}</div>
+      <div class="lvmedal">${lg.all ? "🎓" : lg.perfect ? "👑" : lg.first ? (r.lh ? HARD_STK[LS]?.[LL - 1][0] ?? "🔥" : "🏅") : lg.grade >= 2 ? "⭐" : "🌱"}</div>
+      <b>${SUBJ_INFO[LS].name} ${r.lh ? "🔥 도전 " : ""}${LL}단계 ${lg.all ? "· 모든 단계 습득!" : lg.first && r.lh ? `성공! ${HARD_STK[LS]?.[LL - 1][1] ?? "도전"} 스티커!` : lg.first ? (lg.perfect ? "습득! 만점 왕관까지!" : "습득! 메달 획득!") : lg.perfect ? "만점 왕관!" : lg.grade >= 2 ? "복습 완료!" : "연습 완료!"}</b>
+      <div class="lvdots">${[1, 2, 3, 4, 5].map((l) => { const g = gradeOf(p, LS, l, r.lh); return `<i class="g${g}${l === LL ? " cur" : ""}">${g >= 3 ? "👑" : g >= 2 ? (r.lh ? "🔥" : "🏅") : l}</i>`; }).join("")}</div>
     </div>` : "";
   const head = r.sc === 100 ? "🏆 만점이에요! 🏆" : r.win ? "🎉 축하해요! 🎉" : r.sc >= 50 ? "👏 잘했어요! 👏" : "💪 멋지게 해냈어요! 💪";
   app().innerHTML = emojify(`${r.sc >= 50 || lg?.first ? confetti(lg?.first || lg?.perfect ? 90 : r.sc === 100 ? 60 : 36) : ""}
@@ -561,6 +561,9 @@ function resActs(p: Player, r: Result, nd: Nudge | null, LS: LvSubj | undefined,
   if (LS) {
     const next: RAct | null = LL < 5 ? { act: "lvGo", arg: `${LS}:${LL + 1}`, ic: "▶️", t: `${LL + 1}단계 도전` } : null;
     const again: RAct = { act: "lvGo", arg: `${LS}:${LL}`, ic: "🔁", t: `${LL}단계 다시` };
+    // 기본에서 90점을 넘으면 🔥 도전을 권하고, 도전이 많이 어려웠으면 🌱 기본으로 돌아갈 길을 보여 줘요
+    if (!r.lh && r.sc >= 90 && hasHard(LS)) add({ act: "lvTry", arg: `${LS}:${LL}:1`, ic: "🔥", t: "도전해 볼까?" });
+    if (r.lh && r.sc < 60) add({ act: "lvTry", arg: `${LS}:${LL}:0`, ic: "🌱", t: "기본으로" });
     if (r.sc >= 80 && next) { add(next, true); add(again); }
     else { add(again, true); if (next) add(next); else add({ act: "lvpick", arg: LS, ic: "📚", t: "단계 고르기" }); }
   }

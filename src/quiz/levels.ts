@@ -4,6 +4,8 @@
  * - 단계마다 서로 다른 문제가 30개 넘게 나올 수 있어요(테스트로 확인해요).
  * - 승급 기준은 없어요. 아이가 단계를 마음대로 골라요.
  */
+import { KOR_H } from "./lvkorH";
+import { MATH_H } from "./lvmathH";
 import { R, rp, sh } from "../core/util";
 import { CHO, cho, hasJong, josa, jo } from "../core/hangul";
 import { CONS, VOWS, DIGS, UPS, LOWS, glyphOf } from "../data/strokes";
@@ -200,6 +202,8 @@ const E: LRow[][] = [
 ];
 
 const join = (a: LRow[][], b: LRow[][]) => a.map((rows, i) => [...rows, ...(b[i] || [])]);
+/** 🔥 도전 문제 은행이 있는 과목(차례로 늘려요) */
+export const LV_HARD: Partial<Record<LvSubj, LRow[][]>> = { h: KOR_H, m: MATH_H };
 export const LV: Record<LvSubj, LRow[][]> = { h: KOR, m: MATH, e: join(join(join(E, XE), XE2), XE3), s: S_LV, a: A_LV, c: C_LV };
 
 /**
@@ -219,19 +223,20 @@ function hardOf(r: LRow): number {
 }
 const SORTED = new Map<string, LRow[]>();
 /** 쉬운 것부터 어려운 것 순서로 줄 세운 문제 은행(처음 한 번만 계산) */
-export function rowsOf(s: LvSubj, lv: number): LRow[] {
-  const k = s + lv;
+const bankOf = (s: LvSubj, lv: number, hard = false) => ((hard && LV_HARD[s]) || LV[s])[Math.max(1, Math.min(LV_MAX, lv)) - 1];
+export function rowsOf(s: LvSubj, lv: number, hard = false): LRow[] {
+  const k = s + lv + (hard ? "H" : "");
   let r = SORTED.get(k);
   if (!r) {
-    const base = LV[s][Math.max(1, Math.min(LV_MAX, lv)) - 1];
+    const base = bankOf(s, lv, hard);
     const d = new Map(base.map((x) => [x, hardOf(x)]));
     r = [...base].sort((a, b) => d.get(a)! - d.get(b)!);
     SORTED.set(k, r);
   }
   return r;
 }
-export function genLevel(s: LvSubj, lv: number, prog = -1): QOut {
-  let rows = prog >= 0 ? rowsOf(s, lv) : LV[s][Math.max(1, Math.min(LV_MAX, lv)) - 1];
+export function genLevel(s: LvSubj, lv: number, prog = -1, hard = false): QOut {
+  let rows = prog >= 0 ? rowsOf(s, lv, hard) : bankOf(s, lv, hard);
   if (prog >= 0 && rows.length >= 6) {
     const n = rows.length, w = Math.max(4, Math.ceil(n * 0.6)), st = Math.round(Math.min(1, Math.max(0, prog)) * (n - w));
     rows = rows.slice(st, st + w);

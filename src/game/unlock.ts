@@ -1,3 +1,4 @@
+import { evOn } from "./xmas";
 import { boxMode } from "./parent";
 /** 탐험 지도 진행(pg)으로 열리는 것들: 꾸미기 아이템 · 놀이방 놀이 · 티켓 사기 */
 import type { Item } from "../data/items";
@@ -17,8 +18,8 @@ export const GAME_NEED: Record<string, number> = {
   dino: 1, draw: 1, memory: 1, car: 3, balloon: 4, puzzle: 6, spot: 8, num: 10, dots: 12, simon: 16, hidden: 20, shadow: 28
 };
 /** 부모님이 ‘처음부터 모두’를 고르면 탐험 지도와 상관없이 다 열려요 */
-export const gameOpen = (k: string, pg: number) => boxMode() === "all" || pg >= (GAME_NEED[k] ?? 0);
-export const boxOpen = (pg: number) => boxMode() === "all" || pg >= BOX_NEED;
+export const gameOpen = (k: string, pg: number) => evOn() || boxMode() === "all" || pg >= (GAME_NEED[k] ?? 0);
+export const boxOpen = (pg: number) => evOn() || boxMode() === "all" || pg >= BOX_NEED;
 /** 티켓을 포인트로 사기: 첫 지역(4단계)을 깨면 */
 export const TK_BUY_NEED = 4;
 export const TK_PRICE = 60;

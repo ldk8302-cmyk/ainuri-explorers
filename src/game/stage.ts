@@ -1,10 +1,11 @@
+import { eqOf } from "./xmas";
 import { N } from "../core/util";
 import { josa } from "../core/hangul";
 import { PT_RATE, SEEN_LIMIT, STAGE_LEN } from "../config";
 import { HINTS_PER_STAGE } from "./teacher";
 import { recordSkill, weakTest } from "./skills";
 import { FUN_RATE, FUN_RATE_MAP, pickIx, pickLevel, pickQuestion, pickTheme, SUBJ_ORDER, THEME_RATE_MAP } from "../quiz";
-import { recordLv, type LvGain } from "./levels";
+import { hasHard, recordLv, type LvGain } from "./levels";
 import { LV_ALL, type LvSubj } from "../quiz/levels";
 import type { Q, Subj } from "../quiz/types";
 import { REG, GROUP_BY, TEACHERS, CHAPTERS, type StageSub } from "../data/regions";
@@ -67,6 +68,7 @@ export interface Stage {
   hard: boolean;      // 도전 섬(어려운 문제·큰 보상)
   need: number;       // 통과 점수(열린 섬 75 · 도전 섬 85)
   gs: number;         // 찍은 것 같은 횟수(빠르게 연달아 틀림)
+  lh?: boolean;       // 🔥 도전 문제
   lv?: number;        // 과목별 연습 1~5단계(고른 단계의 문제만 나와요)
   plan?: string[];    // 탐험 지도: 문제마다 과목(h·m·e 기초 단계 문제) 또는 "o"(테마·과학·예체능·공룡 같은 재미 문제)
   dl?: [number, number]; // 탐험 지도: 이 섬의 난이도 범위
@@ -104,7 +106,7 @@ export function pickIxSlots(): number[] {
   return all.slice(0, n).sort((a, b) => a - b);
 }
 
-export function startStage(p: Player, sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0): Stage {
+export function startStage(p: Player, sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0, lh = false): Stage {
   const L = sub === "h" ? p.hL : sub === "m" ? p.mL : Math.round((N(p.hL) + N(p.mL)) / 2);
   const a = steps(p);
   let ri = -1;
@@ -119,10 +121,11 @@ export function startStage(p: Player, sub: StageSub, map: boolean, grp?: string,
     ri, re, hard, need: ri >= 0 ? passOf(ri) : 0, gs: 0,
     st: 0, wr: 0, used: new Set(), q: null, w: 0, bad: new Set(), ok: -1, lock: false, lockAt: 0, fb: "", er: "", first: 0,
     ix: newIx(), ixAt: pickIxSlots(), fmts: [], rv: [], wrongs: [],
-    hints: HINTS_PER_STAGE + powersOf(p.eq).reduce((n, w) => n + (w.hint || 0), 0), hu: 0, hq: false, hid: new Set(), tmsg: "",
+    hints: HINTS_PER_STAGE + powersOf(eqOf(p)).reduce((n, w) => n + (w.hint || 0), 0), hu: 0, hq: false, hid: new Set(), tmsg: "",
     th: grp && GROUP_BY[grp] ? [...GROUP_BY[grp].th] : ri >= 0 ? [...(REG[ri]?.th || [])] : [],
     ...(grp && GROUP_BY[grp] ? { grp } : {}),
     ...(lvOk ? { lv } : {}),
+    ...(lh && !map && !grp && hasHard(sub as LvSubj) ? { lh: true } : {}),
     ...(dl ? { dl, plan: mapPlan(REG[ri]?.ch ?? 0) } : {})
   };
 }
@@ -136,7 +139,8 @@ export function nextQuestion(S: Stage, p: Player): Q {
   let q: Q | null = null;
   // 과목별 연습 1~5단계: 고른 단계 문제만(복습·친구 문제 없이)
   // 단계 안에서는 쉬운 형식(⭕❌·고르기)부터 어려운 형식(쓰기·순서)으로 차근차근
-  if (S.lv) q = pickLevel(S.sub as LvSubj, S.lv, { used: S.used, seenAt, weak: S.i >= 3 ? weak : undefined }, 200, S.i / Math.max(1, STAGE_SIZE - 1));
+  if (S.lv) q = pickLevel(S.sub as LvSubj, S.lv, { used: S.used, seenAt, weak: S.i >= 3 ? weak : undefined }, 200, S.i / Math.max(1, STAGE_SIZE - 1), S.lh);
+  else if (S.lh) q = pickLevel(S.sub as LvSubj, [1, 2, 3, 4, 5, 4, 3, 5, 2, 4][S.i % 10], { used: S.used, seenAt }, 200, -1, true); // 도전 골고루
   // 탐험 지도: 기초 과목은 섬 수준에 맞는 단계 문제, 나머지는 이 지역 테마 · 과학 · 예체능 · 공룡·친구 문제
   const k = S.plan?.[S.i];
   if (!q && k && !k.startsWith("o")) q = pickLevel(k as LvSubj, k === "m" ? rp(MAP_MATH[REG[S.ri]?.ch ?? 0] || [S.d]) : S.d, { used: S.used, seenAt, weak });
@@ -198,7 +202,7 @@ export function recordDone(S: Stage, p: Player, first: boolean) {
 /** 맞히면 10점, 틀릴 때마다 −3점 */
 export const gainFor = (w: number) => Math.max(0, 10 - 3 * w);
 
-export interface Result { sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[]; tk?: boolean; pt?: number; noTk?: boolean; need?: number; re?: boolean; play?: boolean; ri?: number; box?: string; prac?: boolean; lvg?: LvGain; lv?: number; lsub?: string }
+export interface Result { lh?: boolean; sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[]; tk?: boolean; pt?: number; noTk?: boolean; need?: number; re?: boolean; play?: boolean; ri?: number; box?: string; prac?: boolean; lvg?: LvGain; lv?: number; lsub?: string }
 
 export function finishStage(S: Stage, p: Player): Result {
   rollDay(p);
@@ -264,7 +268,7 @@ export function finishStage(S: Stage, p: Player): Result {
     if (levelUp) lines.push("⬆️ 레벨이 올랐어요!");
   }
   // 세트 효과(세트를 모두 입고 있을 때)
-  const pw = powersOf(p.eq);
+  const pw = powersOf(eqOf(p));
   let ptMul = 1, xpMul = 1;
   for (const w of pw) {
     if (w.boss && S.map && mapPass && S.boss) { bonus += w.boss; lines.push(`${w.icon} ${w.name}: 보스 보너스 +${w.boss}P`); }
@@ -274,10 +278,10 @@ export function finishStage(S: Stage, p: Player): Result {
   }
   // 도전 섬은 1.5배, 다시 하기는 절반, 연습장(과목별·주제별)도 절반 — 큰 보상은 본게임(탐험 지도)에서
   const prac = !S.map;
-  const mul = (S.hard ? 1.5 : 1) * (S.re ? 0.5 : 1) * (prac ? PRAC_RATE : 1);
+  const mul = (S.hard ? 1.5 : 1) * (S.re ? 0.5 : 1) * (prac && !(S.lh && sc >= 80) ? PRAC_RATE : 1); // 🔥 도전에서 80점을 넘으면 연습이라도 온전히 받아요
   // 과목별 단계 연습: 단계 기록 + 처음 습득하면 메달·스티커·힌트(포인트는 절반 규칙 없이 그대로)
   let lvg: LvGain | undefined;
-  if (S.lv) { lvg = recordLv(p, S.sub as LvSubj, S.lv, sc); lines.unshift(...lvg.lines); }
+  if (S.lv) { lvg = recordLv(p, S.sub as LvSubj, S.lv, sc, S.lh); lines.unshift(...lvg.lines); }
   const got = Math.round((sc + bonus) * mul * xpMul);
   // 포인트는 점수의 일부만(아이템을 너무 빨리 사지 않도록) + 보너스
   const ptGot = Math.round((Math.round(sc * PT_RATE) + bonus) * mul * ptMul);
@@ -306,7 +310,7 @@ export function finishStage(S: Stage, p: Player): Result {
   }
   lines.push(...takeStkNews());
   const msg = sc === 100 ? "우와! 100점이야! 너는 최고의 탐험가야!" : sc >= 90 ? "정말 대단해! 거의 다 맞혔어!" : sc >= 70 ? "아주 잘했어! 멋진 탐험가야!" : sc >= 50 ? "잘했어! 조금만 더 하면 별이 더 생겨!" : "끝까지 해낸 네가 정말 멋져! 우리 같이 또 해 보자!";
-  return { sc, stars, bonus, got, lines, win: sc >= 70, levelUp, mapPass, msg, ev, tk: tkGot, pt: ptGot + (lvg?.pt || 0), noTk, need: S.need, re: S.re, play, ri: S.ri, box, prac, lvg, lv: S.lv, lsub: S.lv ? S.sub : undefined };
+  return { sc, stars, bonus, got, lines, win: sc >= 70, levelUp, mapPass, msg, ev, tk: tkGot, pt: ptGot + (lvg?.pt || 0), noTk, need: S.need, re: S.re, play, ri: S.ri, box, prac, lvg, lh: S.lh, lv: S.lv, lsub: S.lv ? S.sub : undefined };
 }
 
 export const STAGE_SIZE = STAGE_LEN;

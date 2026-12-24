@@ -13,7 +13,7 @@ import { CNAME, lab, match, slots, sort, findall, trace } from "./interactive";
 import { type LRow, pick, opt, NR, sent, ox } from "./lvkit";
 
 type P = [string, string]; // [그림, 낱말]
-const L = (x: readonly [string, string]) => lab(x[0], x[1]);
+export const L = (x: readonly [string, string]) => lab(x[0], x[1]);
 const JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
 const JONG = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
 const CHO19 = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -21,9 +21,9 @@ const CHO19 = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 export const syl = (c: string, v: string, z = "") => String.fromCharCode(0xac00 + (CHO19.indexOf(c) * 21 + JUNG.indexOf(v)) * 28 + Math.max(0, JONG.indexOf(z || " ")));
 /** 글자의 받침 바꾸기("" = 받침 빼기) */
 export const setJong = (ch: string, z: string) => { const n = ch.charCodeAt(0) - 0xac00; return String.fromCharCode(0xac00 + n - (n % 28) + Math.max(0, JONG.indexOf(z || " "))); };
-const jongOf = (ch: string) => JONG[(ch.charCodeAt(0) - 0xac00) % 28].trim();
-const vowOf = (ch: string) => JUNG[Math.floor(((ch.charCodeAt(0) - 0xac00) % 588) / 28)];
-const canTrace = (w: string) => [...w].length <= 4 && [...w].every((c) => glyphOf(c));
+export const jongOf = (ch: string) => JONG[(ch.charCodeAt(0) - 0xac00) % 28].trim();
+export const vowOf = (ch: string) => JUNG[Math.floor(((ch.charCodeAt(0) - 0xac00) % 588) / 28)];
+export const canTrace = (w: string) => [...w].length <= 4 && [...w].every((c) => glyphOf(c));
 const last = (w: string) => w[w.length - 1];
 const pic = (e: string, html: string) => `<span class="spic">${e}</span>${html}`;
 
@@ -48,9 +48,9 @@ const farC = (c: string, pool = FC) => pool.filter((x) => x !== c && x !== NEAR[
 const apart = (n: number) => { const out: string[] = []; for (const c of sh(FC)) if (out.length < n && !out.includes(NEAR[c])) out.push(c); return out; };
 /** 모양이 비슷한 자음(눈으로 찾기) */
 const LOOK = ["ㄱㅋㄴ", "ㄷㅌㄹ", "ㅁㅂㅍ", "ㅅㅈㅊ", "ㅇㅎㅁ"];
-const GANADA = [..."가나다라마바사아자차카타파하"];
-const eun = (c: string) => jo(CNAME[c], "을/를");
-const uro = (c: string) => { const n = CNAME[c], z = jongOf(last(n)); return z && z !== "ㄹ" ? "으로" : "로"; };
+export const GANADA = [..."가나다라마바사아자차카타파하"];
+export const eun = (c: string) => jo(CNAME[c], "을/를");
+export const uro = (c: string) => { const n = CNAME[c], z = jongOf(last(n)); return z && z !== "ㄹ" ? "으로" : "로"; };
 
 const K1: LRow[] = [
   { g: () => { const c = rp(CONS); return trace(c, `자음 ‘${c}’${eun(c)} 순서대로 써요`, `자음 ${josa(CNAME[c], "을/를")} 순서대로 써요`); }, w: 2 },
@@ -102,7 +102,7 @@ export const KIND: [string, P[]][] = [
   ["👕 몸에 입고 신는 것", [["🧦", "양말"], ["🧤", "장갑"], ["🧢", "모자"], ["👟", "운동화"], ["🧣", "목도리"], ["👖", "바지"]]],
   ["🎵 악기", [["🥁", "북"], ["🎹", "피아노"], ["🎸", "기타"], ["🎻", "바이올린"], ["🎺", "나팔"]]]
 ];
-const kname = (k: string) => k.replace(/^\S+ /, "");
+export const kname = (k: string) => k.replace(/^\S+ /, "");
 /** 세는 말 */
 export const UNIT: [string, string][] = [[lab("🐶", "강아지"), "한 마리"], [lab("🌷", "꽃"), "한 송이"], [lab("📖", "책"), "한 권"], [lab("✏️", "연필"), "한 자루"], [lab("🧦", "양말"), "한 켤레"], [lab("🚗", "자동차"), "한 대"], [lab("🌳", "나무"), "한 그루"], [lab("👧", "어린이"), "한 명"]];
 /** 뜻을 듣고 낱말 찾기 [뜻, 그림, 낱말] */
@@ -174,7 +174,7 @@ const SA: [string, string, string, string][] = [
 const S3 = [...SO.map((x) => [x[0], x[1], x[2], x[3]] as [string, string, string, string]), ...SA];
 const sText = (x: readonly string[]) => `${x[1]} ${x[2]} ${x[3]}.`;
 const duo = (e: string) => `<span class="duo">${e}</span>`;
-const noun = (w: string) => w.replace(/(이|가|을|를)$/, "");
+export const noun = (w: string) => w.replace(/(이|가|을|를)$/, "");
 /** 그림과 한 군데만 다른 문장 두 개(누가가 다른 것 · 한 일이 다른 것) */
 const twist = (s: (typeof SO)[number]) => { const o = rp(SO.filter((x) => x[1] !== s[1] && x[2] !== s[2] && x[3] !== s[3])); return [`${o[1]} ${s[2]} ${s[3]}.`, `${s[1]} ${o[2]} ${o[3]}.`]; };
 /** 빈칸에 들어갈 말 [그림, 문장(___), 정답, 오답들] — 오답은 문장에 넣으면 뜻이 통하지 않아요 */

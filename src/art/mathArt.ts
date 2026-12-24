@@ -12,7 +12,7 @@ const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 /** 문제 그림 하나(vb: 폭·높이, w: 화면에 놓을 폭) */
 export const pic = (W: number, H: number, w: number, inner: string, label = "", cls = "mart") =>
   `<svg class="${cls}" viewBox="0 0 ${f1(W)} ${f1(H)}" width="${w}" height="${Math.round((w * H) / W)}" role="img"${label ? ` aria-label="${label}"` : ""}>${inner}</svg>`;
-const txt = (x: number, y: number, s: string | number, size: number, fill = INK) => `<text x="${f1(x)}" y="${f1(y + size * 0.35)}" font-size="${size}" text-anchor="middle" fill="${fill}" ${F}>${s}</text>`;
+export const txt = (x: number, y: number, s: string | number, size: number, fill = INK) => `<text x="${f1(x)}" y="${f1(y + size * 0.35)}" font-size="${size}" text-anchor="middle" fill="${fill}" ${F}>${s}</text>`;
 
 export const RED = "#ff7a90", BLUE = "#6bbcf0", YEL = "#ffd54f", GRN = "#7fd08f", PUR = "#b893f0";
 export const COLN: [string, string][] = [[RED, "빨강"], [BLUE, "파랑"], [YEL, "노랑"], [GRN, "초록"]];
@@ -99,8 +99,8 @@ const SHP: Record<Sh, string> = {
   별: "M0 -30L8.8 -10.5L29 -9L13.5 5L18.5 25.5L0 14.5L-18.5 25.5L-13.5 5L-29 -9L-8.8 -10.5z", 하트: "M0 27C-34 4 -31 -24 -14 -24C-5 -24 0 -17 0 -12C0 -17 5 -24 14 -24C31 -24 34 4 0 27z",
   반달: "M-29 12A29 29 0 0 1 29 12z", 육각: "M28 0L14 25H-14L-28 0L-14 -25H14z", 십자: "M-10 -29H10V-10H29V10H10V29H-10V10H-29V-10H-10z"
 };
-const g = (x: number, y: number, inner: string, k = 1, r = 0) => `<g transform="translate(${f1(x)} ${f1(y)})${r ? ` rotate(${r})` : ""}${k !== 1 ? ` scale(${k})` : ""}">${inner}</g>`;
-const one = (s: Sh, c: string, sw = 3) => `<path d="${SHP[s]}" fill="${c}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+export const g = (x: number, y: number, inner: string, k = 1, r = 0) => `<g transform="translate(${f1(x)} ${f1(y)})${r ? ` rotate(${r})` : ""}${k !== 1 ? ` scale(${k})` : ""}">${inner}</g>`;
+export const one = (s: Sh, c: string, sw = 3) => `<path d="${SHP[s]}" fill="${c}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
 /** 보기 칸에 놓는 도형 하나(k: 크기, r: 돌린 각도) */
 export const shp1 = (s: Sh, c = BLUE, k = 1, r = 0, w = 70) => pic(80, 80, w, g(40, 40, one(s, c, 3 / k), k, r), s);
 /** 옆으로 놓은 도형 줄. null이면 물음표 칸 */

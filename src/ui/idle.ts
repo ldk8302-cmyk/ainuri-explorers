@@ -1,3 +1,4 @@
+import { eqOf } from "../game/xmas";
 import { hasJong } from "../core/hangul";
 import { rp } from "../core/util";
 import { say } from "../core/speech";
@@ -37,7 +38,7 @@ export function lines(p: Player, hour = new Date().getHours()): string[] {
   if (p.pt >= 60) L.push("포인트로 예쁜 옷 사러 갈까?");
   if (p.done >= 5) L.push("벌써 많이 했네, 대단해!");
   if (p.stars >= 10) L.push(`별이 ${p.stars}개나 있어!`);
-  for (const s of wornSets(p.eq)) L.push(s.line, s.line);
+  for (const s of wornSets(eqOf(p))) L.push(s.line, s.line);
   const pe = lookOf(p).pe;
   if (pe) L.push(`${PET_NAME[pe] || "동물 친구"}도 같이 놀자!`);
   return L;
@@ -45,7 +46,7 @@ export function lines(p: Player, hour = new Date().getHours()): string[] {
 
 /** 지금 바로 보여 줄 대사(특별한 일이 있으면 먼저) */
 function special(p: Player): string | null {
-  if (flags.wear) { flags.wear = false; const ws = wornSets(p.eq); return ws.length ? ws[0].line : "어때? 멋지지?"; }
+  if (flags.wear) { flags.wear = false; const ws = wornSets(eqOf(p)); return ws.length ? ws[0].line : "어때? 멋지지?"; }
   if (flags.score != null) {
     const s = flags.score; flags.score = undefined;
     if (s === 100) return "백 점! 정말 최고야!";

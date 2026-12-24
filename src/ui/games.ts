@@ -4,6 +4,7 @@
  * · 숫자 징검다리 · 따라 하기 · 그림자 짝 찾기
  * 놀이마다 탐험 지도를 일정 단계 깨야 열려요(game/unlock.ts)
  */
+import { evOn } from "../game/xmas";
 import { esc, rp, sh, R } from "../core/util";
 import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
@@ -48,7 +49,7 @@ const every = (f: () => void, ms: number) => { timers.push(setInterval(f, ms) as
 /** 게임 고르기 화면 */
 /** tk: 티켓, left: 남은 놀이 기회, wait: 다음 기회까지 남은 밀리초 */
 export function gamesMenu(tk: number, left = playMax(), wait = 0, pg = 99, pt = 0) {
-  const PM = playMax();
+  const PM = playMax(), EV = evOn();
   const mins = Math.max(1, Math.ceil(wait / 60_000));
   if (!boxOpen(pg)) return `<div class="card gmenu"><h2>🎮 놀이방 <small>🔒 잠겨 있어요</small></h2>
     <div class="restnote">🔒 🗺️ <b>${needPlace(BOX_NEED)}</b> 통과하면 열려요!</div>
@@ -59,17 +60,17 @@ export function gamesMenu(tk: number, left = playMax(), wait = 0, pg = 99, pt = 
     : "";
   const unl = PM >= 999;
   const pips = unl ? "" : [...Array(Math.min(12, Math.max(PM, left)))].map((_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("");
-  return `<div class="card gmenu"><h2>🎮 놀이방 <small>🎟️ 티켓 ${tk}장</small></h2>
+  return `<div class="card gmenu"><h2>🎮 놀이방 <small>${EV ? "🎄 티켓 없이 놀아요" : `🎟️ 티켓 ${tk}장`}</small></h2>
     <div class="pchance"><b>⚡ 놀이 기회</b><span class="pips">${pips}</span><em>${unl ? "♾️ 무제한" : `${left}/${PM}`}</em></div>
     ${left <= 0 && !PM ? `<div class="restnote">👨‍👩‍👧 부모님이 놀이방을 쉬게 했어요</div><button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>`
       : left <= 0
       ? `<div class="restnote">⏰ <b>${mins}분 뒤</b>에 또 놀아요!</div><button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>`
-      : tk ? "" : `<p class="sub gnotk">🎟️ 0 · 📚 공부하면 🎟️ 받아요!</p>`}
+      : tk || EV ? "" : `<p class="sub gnotk">🎟️ 0 · 📚 공부하면 🎟️ 받아요!</p>`}
     ${!unl && PM && refillMin() ? `<p class="tiny">⚡ ${refillMin()}분마다 1번 채워져요</p>` : ""}
-    ${buy}
+    ${EV ? "" : buy}
     <div class="glist">${[...GAMES].sort((a, b) => Number(!gameOpen(a[0], pg)) - Number(!gameOpen(b[0], pg)) || (GAME_NEED[a[0]] - GAME_NEED[b[0]]) * Number(!gameOpen(a[0], pg))).map(([k, ic, nm, d]) => {
       if (!gameOpen(k, pg)) return `<button class="gbtn off lockd" data-act="glock" data-arg="${k}" aria-disabled="true"><span class="gi art">${GICON[k]()}</span><b>${nm}</b><small>🔒 ${needPlace(GAME_NEED[k])}</small></button>`;
-      const free = k === "draw", off = left <= 0 || (!free && tk <= 0);
+      const free = k === "draw", off = left <= 0 || (!free && !EV && tk <= 0);
       return `<button class="gbtn${off ? " off" : ""}" data-act="gstart" data-arg="${k}" ${off ? 'aria-disabled="true"' : ""}><span class="gi art">${GICON[k]()}</span><b>${nm}</b>${free ? '<em class="free">무료</em>' : ""}</button>`;
     }).join("")}</div></div>`;
 }

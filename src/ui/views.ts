@@ -1,3 +1,4 @@
+import { eqOf, evOn, owns } from "../game/xmas";
 import { teacherPic } from "../art/teacher";
 import { esc, N } from "../core/util";
 import { PW_PICS, hasPw } from "../game/pw";
@@ -35,7 +36,7 @@ import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, par
 import type { Fmt } from "../quiz/types";
 import { SET_POWER, powersOf, buyable, newGames, gamesOpenCount, pracStamps, PRAC_GOAL, PRAC_PASS } from "../game/hub";
 import { LV_INFO, type LvSubj } from "../quiz/levels";
-import { gradeOf, lvOf, masteredCount, LV_PASS, LV_STK } from "../game/levels";
+import { hardOn, hardStk, HARD_STK, HARD_REWARD, hasHard, gradeOf, lvOf, masteredCount, LV_PASS, LV_STK } from "../game/levels";
 
 export type PwState = { id: string; n: string; g: "" | "m" | "f"; mode: "set" | "again" | "check"; picks: number[]; first: number[]; tries: number; msg: string; busy: boolean; late: boolean };
 export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastReg: -1, view: "home", lt: "s" as "s" | "t", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null, cv: "" as "" | "make" | "made", cvMsg: "", made: null as { code: string; name: string } | null };
@@ -196,11 +197,12 @@ export function homeView() {
       </div>
       <div class="stagewrap">
         <div class="sbub" id="sbub" aria-live="polite">안녕?</div>
-        ${stageHtml(lookOf(p), wornSets(p.eq).length > 0, 170, "stage alive", `data-act="poke" role="button" aria-label="${esc(p.n)} 캐릭터와 놀기"`, esc(p.n) + " 캐릭터")}
+        ${stageHtml(lookOf(p), wornSets(eqOf(p)).length > 0, 170, "stage alive", `data-act="poke" role="button" aria-label="${esc(p.n)} 캐릭터와 놀기"`, esc(p.n) + " 캐릭터")}
         ${lookOf(p).pe ? `<div class="petwrap" data-act="petpoke" role="button" aria-label="동물 친구">${pet(lookOf(p).pe!, 66)}</div>` : ""}
       </div>
       <div class="ribbon"><span>${esc(p.n)}</span></div>
     </section>
+    ${evOn() ? evCard() : ""}
     ${goCard(p, a, nx, all, boss)}
     ${rooms(p)}
     <div class="mybag">${chips(p)}</div>
@@ -208,6 +210,11 @@ export function homeView() {
     ${todayCard(p)}
     <div class="card tmiss"><h2>📝 선생님 미션 <small>${"⭐".repeat(done)}${"☆".repeat(TEACHERS.length - done)}</small></h2>${mission}<p class="mgift">🎁 성공하면 <span>🎟️</span><span>💡</span>${ms.tj ? "<span>🎉</span>" : "<span>👗</span>"}</p></div>`;
 }
+
+/** 🎄 크리스마스 선물 이벤트 안내 */
+const evBar = (t: string) => `<div class="seasonbar evbar">🎄 <b>크리스마스 선물</b> ${t} <small>25일 밤까지</small></div>`;
+const evCard = () => `<div class="card evcard"><h2>🎄 크리스마스 선물! 🎁</h2><p>25일 밤까지 <b>모든 옷 · 스티커 · 놀이</b>를 마음껏!</p>
+    <div class="evgo"><button data-act="tab" data-arg="shop">👗<b>꾸미기</b></button><button data-act="book">📒<b>스티커</b></button><button data-act="games">🎮<b>놀이방</b></button></div></div>`;
 
 /** 🚀 오늘의 모험(탐험 이어하기): 홈에서 가장 크게 보여요 */
 const BURST = `<svg class="burst" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2l7 20 19-11-6 21 21 2-17 13 17 13-21 2 6 21-19-11-7 20-7-20-19 11 6-21-21-2 17-13-17-13 21-2-6-21 19 11z" fill="#fff" opacity=".55"/></svg>`;
@@ -228,7 +235,7 @@ function goCard(p: Player, a: number[], nx: number, all: boolean, boss: boolean)
 /** 학습방 · 놀이방 · 영어 명작방(41단계: 그림책방에서 이름 바꿈) */
 function rooms(p: Player) {
   const pg = N(p.pg), boxOn = boxOpen(pg), ng = boxOn ? newGames(p) : 0, rd = readCount(p.id);
-  const gsub = !boxOn ? "🔒" : `🎟️ ${N(p.tk)}</small><small class="rplay">⚡ ${unlimitedPlay() ? "♾️" : `${playLeft(p.id)}/${playMax()}`}`;
+  const gsub = !boxOn ? "🔒" : `${evOn() ? "🎄 모두 열림" : `🎟️ ${N(p.tk)}`}</small><small class="rplay">⚡ ${unlimitedPlay() ? "♾️" : `${playLeft(p.id)}/${playMax()}`}`;
   const gnb = !boxOn ? "" : ng ? `<span class="nb">NEW!</span>` : "";
   return `<div class="rooms">
     <button class="room r1" data-act="tab" data-arg="learn"><span class="ric">✏️</span><b>학습방</b><small>가 1 A</small></button>
@@ -326,20 +333,22 @@ function pracCard(p: Player) {
 /** 과목별 연습 단계 고르기 창: 1~5단계 · 지금 단계 · 단계별 메달 */
 const MEDAL = ["", "🌱", "🏅", "👑"], MEDAL_T = ["도전!", "연습 중", "습득", "만점"];
 export function lvModal(s: LvSubj) {
-  const p = get(st.me!), cur = lvOf(p, s), info = SUBJ_INFO[s], m = masteredCount(p, s);
+  const p = get(st.me!), cur = lvOf(p, s), info = SUBJ_INFO[s], H = hardOn(p, s), m = masteredCount(p, s, H);
   const rows = LV_INFO[s].map((x, i) => {
-    const l = i + 1, g = gradeOf(p, s, l);
+    const l = i + 1, g = gradeOf(p, s, l, H);
     return `<button class="lvc g${g}${l === cur ? " cur" : ""}" data-act="lvGo" data-arg="${s}:${l}">
       <span class="lvn">${l}<small>단계</small></span>
       <span class="lvt"><b>${x.icon} ${x.title}</b></span>
-      <span class="lvm"><i>${MEDAL[g] || "⭐"}</i><small>${l === cur ? "지금 단계" : MEDAL_T[g]}</small></span>
+      <span class="lvm"><i>${H && g >= 2 ? (g === 3 ? "👑" : "🔥") : MEDAL[g] || "⭐"}</i><small>${l === cur ? "지금 단계" : MEDAL_T[g]}</small></span>
     </button>`;
   }).join("");
   const stk = STK_BY[LV_STK[s]];
-  return `<div class="mbox lvbox s-${s}">
-    <div class="lvhead"><span class="lvic">${info.icon}</span><div><h2>${info.name}</h2></div></div>
+  return `<div class="mbox lvbox s-${s}${H ? " hard" : ""}">
+    <div class="lvhead"><span class="lvic">${info.icon}</span><div><h2>${info.name}</h2></div></div>${hasHard(s) ? `
+    <div class="lvmode" role="group" aria-label="난이도">${[["0", "🌱", "기본"], ["1", "🔥", "도전"]].map(([v, e, t]) => `<button class="${(v === "1") === H ? "on" : ""}" data-act="lvMode" data-arg="${s}:${v}" aria-pressed="${(v === "1") === H}">${e} ${t}</button>`).join("")}</div>` : ""}
     <div class="lvlist">${rows}</div>
-    <div class="lvgoal"><span>🏅 습득 <b>${m}</b>/5</span><span class="lvbar"><i style="width:${m * 20}%"></i></span><small>🎯 ${LV_PASS}점 → 🏅 · 🏅×5 → ${stk[1]}</small></div>
+    ${H ? `<div class="hstk" aria-label="도전 스티커">${HARD_STK[s]!.map((x, i) => `<span class="${hardStk(p, s)[i] ? "on" : ""}" title="${x[1]}">${x[0]}</span>`).join("")}</div>
+    <div class="lvgoal"><small>🎯 ${LV_PASS}점 → 🔥 스티커 + ${HARD_REWARD}P · 다섯 개 → ${HARD_STK[s]![5][0]}</small></div>` : `<div class="lvgoal"><span>🏅 습득 <b>${m}</b>/5</span><span class="lvbar"><i style="width:${m * 20}%"></i></span><small>🎯 ${LV_PASS}점 → 🏅 · 🏅×5 → ${stk[1]}</small></div>`}
     <div class="lvfoot">
       <button class="lvmix" ${s === "c" ? 'data-act="topic" data-arg="code"' : `data-act="start" data-arg="${s}"`}><span class="lvmixi">🎲</span>골고루 섞어서</button>
       <button class="lvshut" data-act="lvX">닫기</button>
@@ -442,7 +451,7 @@ export function stkHowModal(id: string) {
 }
 
 export function bookView() {
-  const p = get(st.me!), own = new Set(p.stk);
+  const p = get(st.me!), EV = evOn(), own = new Set(EV ? STK.map((s) => s[0]) : p.stk);
   const sec = (g: string, nm: string) => {
     const L = STK.filter((s) => s[3] === g), t = Math.max(0, sTier(L[0]?.[0] ?? ""));
     const done = g !== "special" && L.every((s) => own.has(s[0]));
@@ -457,10 +466,11 @@ export function bookView() {
     <h3 class="stier">🌈 등급 스티커 <small>위로 갈수록 반짝반짝 · 잘 안 나와요!</small></h3>
     <div class="tierkey">${[1, 2, 3, 4].map((t) => `<span class="tierchip t${t}">${S_TN[t]} ${pc(TIER_RATE[t])}</span>`).join("")}</div>
     ${rare.map(([g, nm]) => sec(g, nm)).join("")}
-    <h3 class="stier">🏅 배지 <small>출석·목표·박사 — 해내면 꼭 받아요</small></h3>${sec("special", "🏅 배지")}`;
+    <h3 class="stier">🏅 배지 <small>출석·목표·박사 — 해내면 꼭 받아요</small></h3>${sec("special", "🏅 배지")}
+    <h3 class="stier">🔥 도전 스티커 <small>도전 80점을 넘으면 받아요</small></h3>${(Object.keys(HARD_STK) as LvSubj[]).map((s) => { const a = hardStk(p, s).map((x) => x || EV); return `<div class="sgroup hardg"><h3>${SUBJ_INFO[s].icon} ${SUBJ_INFO[s].name} <small>${a.filter(Boolean).length}/6</small></h3><div class="sgrid">${HARD_STK[s]!.map((x, i) => `<button class="stk hst${a[i] ? " on" : ""}${i === 5 ? " champ" : ""}" data-act="lvpick" data-arg="${s}" aria-label="${x[1]}"><span class="hste">${a[i] ? x[0] : "🔒"}</span><small>${a[i] ? x[1] : i === 5 ? "챔피언" : `${i + 1}단계`}</small></button>`).join("")}</div></div>`; }).join("")}`;
   const gal = gallery(p.id);
-  return `<div class="card book"><h2>📒 스티커북 <small>${p.stk.length}/${STK.length}</small><button class="stkq" data-act="stkHelp" aria-label="스티커 얻는 법">❓</button></h2>
-      <p class="sub">👆 누르면 크게 🔍 · 빈 칸은 얻는 법</p>${groups}</div>
+  return `<div class="card book"><h2>📒 스티커북 <small>${EV ? "🎄 " : ""}${own.size}/${STK.length}</small><button class="stkq" data-act="stkHelp" aria-label="스티커 얻는 법">❓</button></h2>
+      <p class="sub">👆 누르면 크게 🔍 · 빈 칸은 얻는 법</p>${EV ? evBar(`모든 스티커 구경하기 · 내가 모은 것 ${p.stk.length}개`) : ""}${groups}</div>
     <div class="card"><h2>🖼️ 내 그림 갤러리 <small>${gal.length}/12</small></h2>${gal.length ? '<p class="sub">👆 그림을 누르면 크게 🔍</p>' : ""}
       ${gal.length ? `<div class="gal">${gal.map((u, i) => `<figure><button class="galz" data-act="artZoom" data-arg="${i}" aria-label="내 그림 ${i + 1} 크게 보기"><img src="${u}" alt="내 그림 ${i + 1}"></button><button class="ghost" data-act="delArt" data-arg="${i}" aria-label="지우기">🗑️</button></figure>`).join("")}</div>` : '<p class="sub">🎨 아직 없어요</p>'}
       
@@ -519,8 +529,9 @@ export function shopView() {
   const p = get(st.me!);
   const setTab = ui.cat === SET_TAB;
   const pv = ui.pv && IT[ui.pv] ? IT[ui.pv] : null;
-  const owned = pv && p.own.includes(pv.id);
-  const wearing = pv && p.eq[pv.slot] === pv.id;
+  const EV = evOn(), wq = eqOf(p);
+  const owned = pv && owns(p, pv.id);
+  const wearing = pv && wq[pv.slot] === pv.id;
   const pset = ui.pvs ? SETS.find((x) => x.id === ui.pvs) : null;
   const vb = tryVerb(pv ? pv.slot : (CATS[ui.cat]?.[1][0] ?? "ot"));
   let action = `<p class="sub">👆 누르면 👀 ${vb} 봐요</p>`;
@@ -533,25 +544,25 @@ export function shopView() {
         ? `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="buy" disabled aria-disabled="true">🔒 ${pv.price}P</button></div><p class="tiny lockmsg">🔒 🗺️ <b>${needPlace(itemNeed(pv))}</b> 통과하면 살 수 있어요!</p>`
         : `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="pri buy" data-act="buy" data-arg="${pv.id}" ${p.pt < pv.price ? "disabled" : ""}>${ico("coin", 22)} ${pv.price}P 사기</button></div>${p.pt < pv.price ? `<p class="tiny">💪 ${pv.price - p.pt}P 더 모아요!</p>` : ""}`;
   } else if (pset) {
-    const have = pset.items.filter((id) => p.own.includes(id)).length;
+    const have = pset.items.filter((id) => owns(p, id)).length;
     action = `<div class="pvbar"><b>${pset.name} 미리보기</b>${have === pset.items.length ? `<button class="pri" data-act="wearSet" data-arg="${pset.id}">세트 입기 ✨</button>` : `<span class="tiny">🎁 ${have}/${pset.items.length}</span>`}</div>`;
   }
   // 무대에 보여 줄 모습
   const look = pset ? lookWith(p, pset.items) : lookOf(p, pv && !wearing ? pv.id : null);
-  const aura = !!pset || wornSets(p.eq).length > 0;
+  const aura = !!pset || wornSets(eqOf(p)).length > 0;
   const sw = ""; // 40단계: 옷이 그린 그림이 되면서 옷 색깔 바꾸기는 없앴어요
   const tile = (i: typeof ITEMS[number]) => {
-    const own = p.own.includes(i.id), on = p.eq[i.slot] === i.id, t = tierOf(i);
+    const own = owns(p, i.id), on = wq[i.slot] === i.id, t = tierOf(i);
     const lk = !own && !itemOpen(i, N(p.pg));
-    const tag = on ? `<span class="tag on">착용 중</span>` : own ? `<span class="tag own">내 것</span>` : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
+    const tag = on ? `<span class="tag on">착용 중</span>` : own ? (EV && !p.own.includes(i.id) ? `<span class="tag own evt">🎄 써 봐요</span>` : `<span class="tag own">내 것</span>`) : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
     const tierTag = i.ss ? `<span class="tier ss">${SEASON_INFO[i.ss].icon} 한정</span>` : t > 1 ? `<span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
     return `<button class="item t${t} ${i.ss ? "season" : ""} ${ui.pv === i.id ? "sel" : ""} ${on ? "worn" : ""} ${lk ? "lockd" : ""}" data-act="preview" data-arg="${i.id}">${tierTag}<span class="thumb">${thumb(i.id, p)}</span><span class="iname">${i.name}</span>${tag}</button>`;
   };
   let grid: string;
   if (setTab) {
-    const worn = new Set(wornSets(p.eq).map((x) => x.id));
-    grid = SETS.filter((x) => x.items.every((id) => IT[id] && inShop(IT[id], p.own))).map((x) => {
-      const have = x.items.filter((id) => p.own.includes(id)).length;
+    const worn = new Set(wornSets(eqOf(p)).map((x) => x.id));
+    grid = SETS.filter((x) => x.items.every((id) => IT[id] && inShop(IT[id], EV ? [id] : p.own))).map((x) => {
+      const have = x.items.filter((id) => owns(p, id)).length;
       const pw = SET_POWER[x.id];
       return `<div class="card setcard ${worn.has(x.id) ? "done" : ""}"><h2>${worn.has(x.id) ? "✨" : "🎁"} ${x.name} <small>${have}/${x.items.length}</small></h2>
         ${pw ? `<p class="spow ${worn.has(x.id) ? "on" : ""}" title="${pw.desc}">${pw.icon} <b>${pw.name}</b>${worn.has(x.id) ? " <em>✨ ON</em>" : ""}</p>` : ""}
@@ -561,13 +572,13 @@ export function shopView() {
   } else {
     const ssTab = ui.cat === SEASON_TAB;
     const slots = ssTab ? [] : (CATS[ui.cat] ?? CATS[0])[1];
-    const list = ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, p.own));
+    const list = ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, EV ? [i.id] : p.own));
     // 39단계: 인형 칸은 💗 P언니 묶음을 먼저 보여 줘요
     // 40단계: 지금 살 수 있는 것 먼저(값 순), 그다음 🔒 열리는 단계 순으로 묶어 보여 줘요
     const pg = N(p.pg);
     const byOpen = (xs: typeof list) => {
       const srt = [...xs].sort((a, b) => itemNeed(a) - itemNeed(b) || a.price - b.price);
-      const open = srt.filter((i) => p.own.includes(i.id) || itemOpen(i, pg));
+      const open = srt.filter((i) => owns(p, i.id) || itemOpen(i, pg));
       const lock = srt.filter((i) => !open.includes(i));
       const groups = [...new Set(lock.map((i) => itemNeed(i)))];
       return (open.length ? `<div class="g3">${open.map(tile).join("")}</div>` : "") +
@@ -591,8 +602,8 @@ export function shopView() {
       ${action}
     </div>
     <div class="cats">${CATS.map((c, i) => `<button class="${ui.cat === i ? "on" : ""}" data-act="cat" data-arg="${i}">${c[0]}</button>`).join("")}<button class="${setTab ? "on" : ""}" data-act="cat" data-arg="${SET_TAB}">🎁 세트</button>${seasonOf() ? `<button class="${ui.cat === SEASON_TAB ? "on" : ""} sstab" data-act="cat" data-arg="${SEASON_TAB}">${SEASON_INFO[seasonOf()!].icon} 한정</button>` : ""}</div>
-    ${banner}
-    <p class="tiny shoplock">🔒 = 🗺️ 더 가면 열려요</p>
+    ${EV ? evBar("모두 입어 봐요!") : banner}
+    ${EV ? "" : `<p class="tiny shoplock">🔒 = 🗺️ 더 가면 열려요</p>`}
     ${sw}
     ${grid}`;
 }
@@ -631,7 +642,7 @@ export function boardView() {
   const aw = subjectAwards(L);
   const on = L.filter((x) => x.att.includes(t)).length;
   const card = (r: Player) => {
-    const sets = wornSets(r.eq), worn = Object.values(r.eq).filter((id) => IT[id]).length, look = lookOf(r);
+    const sets = wornSets(eqOf(r)), worn = Object.values(eqOf(r)).filter((id) => IT[id]).length, look = lookOf(r);
     const here = r.att.includes(t);
     return `<button class="fcard${r.id === st.me ? " me" : ""}" data-act="friend" data-arg="${esc(r.id)}" aria-label="${esc(r.n)} 캐릭터 구경하기">
       ${here ? '<span class="fon" title="오늘 왔어요">오늘</span>' : ""}
@@ -783,9 +794,9 @@ function voicePick(lang: "ko" | "en", label: string) {
 
 /** 친구 목록에서 친구를 누르면: 친구가 꾸민 캐릭터(보기만 해요) */
 export function friendModal(f: Player) {
-  const look = lookOf(f), sets = wornSets(f.eq);
+  const look = lookOf(f), sets = wornSets(eqOf(f));
   const catOf = (slot: string) => (CATS.find((c) => (c[1] as string[]).includes(slot)) || ["꾸미기"])[0];
-  const worn = Object.values(f.eq).filter((id) => IT[id]);
+  const worn = Object.values(eqOf(f)).filter((id) => IT[id]);
   const me = f.id === st.me;
   return `<div class="mbox fbox">
     <h2>${me ? "👑 내 캐릭터" : `🌟 ${esc(f.n)}의 캐릭터`}</h2>

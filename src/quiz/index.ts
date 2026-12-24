@@ -118,13 +118,13 @@ export function pickQuestion(s: Subj, level: number, ctx: PickCtx, tries = 400):
 }
 
 /** 과목별 연습 1~5단계 문제 — 이번 단계에 나온 문제는 빼고, 예전에 푼 문제는 가장 오래된 것부터 다시 */
-export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200, prog = -1): Q {
+export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200, prog = -1, hard = false): Q {
   let oldest: Q | null = null, oldestAt = Infinity;
   // 🧠 가끔은 약한 기술 문제를 먼저 찾아봐요(없으면 평소처럼)
   if (ctx.weak && Math.random() < WEAK_RATE) {
     for (let t = 0; t < 80; t++) {
       let q: Q;
-      try { q = finish(s, genLevel(s, lv)); } catch { continue; }
+      try { q = finish(s, genLevel(s, lv, -1, hard)); } catch { continue; }
       if (!ctx.weak(s, q.t) || validate(q) || ctx.used.has(q.key) || cantHere(q) || typeN(ctx.used, q.t) >= TYPE_CAP) continue;
       if (!ctx.seenAt.has(q.key) || t > 40) return q;
     }
@@ -132,7 +132,7 @@ export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200, prog
   for (let t = 0; t < tries; t++) {
     let q: Q;
     // 처음 100번은 지금 차례(쉬운→어려운)에 맞는 문제에서, 그래도 없으면 단계 전체에서 골라요
-    try { q = finish(s, genLevel(s, lv, t < tries / 2 ? prog : -1)); } catch { continue; }
+    try { q = finish(s, genLevel(s, lv, t < tries / 2 ? prog : -1, hard)); } catch { continue; }
     if (validate(q) || ctx.used.has(q.key)) continue;
     if (cantHere(q)) continue; // 마이크·읽어 주기를 쓸 수 없는 기기에서는 말하기·듣기 문제를 빼요
     // 같은 유형만 계속 나오지 않게(한 단계에 유형마다 최대 2번) → 그다음 처음 보는 문제 → 가장 오래된 문제

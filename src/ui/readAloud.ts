@@ -14,7 +14,7 @@ import { sh } from "../core/util";
 import { emojify } from "./emoji";
 import { confetti } from "./fx";
 
-export interface ReadCtx { /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => string[]; onClose: (fin: boolean) => void }
+export interface ReadCtx { /** 🔥 도전: 더 긴 문장을 읽어요 */ long?: boolean; /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => string[]; onClose: (fin: boolean) => void }
 export interface Line { b: Story; i: number; t: string }
 export const READ_GOAL = 10;
 const ASK = "큰소리로 따라 읽어 보세요";
@@ -24,6 +24,8 @@ export const readable = (t: string) => t.length >= 8 && t.length <= 34;
 export function lines(blue: boolean): Line[] {
   return STORIES.filter((s) => blue || s.cat !== "blue").flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[0] }))).filter((x) => readable(x.t));
 }
+/** 🔥 도전에서 읽을 긴 문장 */
+export const longLines = (blue: boolean) => lines(blue).filter((x) => x.t.length >= 22);
 /** 섞은 차례: 같은 책이 잇달아 나오지 않게 해요 */
 export function shuffled(all: Line[]): Line[] {
   const out: Line[] = [], left = sh(all);
@@ -39,7 +41,7 @@ let TM: Record<string, number[]> = {};
 const el = () => document.getElementById("readm");
 
 export function openReadAloud(ctx: ReadCtx) {
-  C = ctx; Q = shuffled(lines(isBlueClass())); at = 0; star = 0;
+  C = ctx; Q = shuffled(ctx.long ? longLines(isBlueClass()) : lines(isBlueClass())); at = 0; star = 0;
   preloadVoice("ko"); holdStory(true); music("storyread");
   if (typeof fetch !== "undefined" && !Object.keys(TM).length) fetch("voice/tm.json").then((r) => (r.ok ? r.json() : {})).then((o) => { TM = o || {}; }).catch(() => { /* 시간표가 없으면 낱말 반짝임만 없어요 */ });
   el()?.remove();

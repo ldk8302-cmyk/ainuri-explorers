@@ -6,9 +6,10 @@
  * 서버(앱스 스크립트)를 아직 새로 배포하지 않았어도 기록이 사라지지 않게 이 기기에도 함께 적어 둬요.
  */
 import { N } from "../core/util";
-import { LP0, LP_RE, LQ0, LQ_RE, type Player } from "./player";
+import { LH0, LH_RE, LP0, LP_RE, LQ0, LQ_RE, type Player } from "./player";
 import { LV_MAX, LV_SUBJ, type LvSubj } from "../quiz/levels";
-import { giveRandomSticker, giveSticker, stkLabel } from "./extras";
+import { LV_HARD } from "../quiz/levels";
+import { addBonusPlay, giftItem, giveRandomSticker, giveSticker, stkLabel } from "./extras";
 import { STK_BY } from "../data/stickers";
 
 export const LV_PASS = 80;
@@ -48,6 +49,30 @@ function save(p: Player, lp: string) {
   try { localStorage.setItem(LKEY(p.id), lp); } catch { /* */ }
 }
 const idx = (s: LvSubj, lv: number) => isQ(s) ? 3 + Q_SUBJ.indexOf(s) * LV_MAX + (lv - 1) : 1 + LV_SUBJ.indexOf(s) * LV_MAX + (lv - 1);
+// ── 🔥 도전(66단계): 기본과 따로 기억해요. 서버를 새로 배포하기 전에는 이 기기에만 남아요 ──
+const H_SUBJ: LvSubj[] = ["h", "m", "e", "s", "a", "c"];
+const HKEY = (id: string) => "kk-lh-" + id;
+export const hasHard = (s: LvSubj) => !!LV_HARD[s];
+export function lhOf(p: Player): string {
+  const a = LH_RE.test(p.lh || "") ? p.lh : LH0;
+  let b = LH0;
+  try { const v = localStorage.getItem(HKEY(p.id)) || ""; if (LH_RE.test(v)) b = v; } catch { /* */ }
+  return (p.lh = (b === LH0 ? a : b).slice(0, 6) + [...a.slice(6)].map((c, i) => String(Math.max(+c, +b[i + 6]))).join(""));
+}
+function saveH(p: Player, v: string) { p.lh = v; p.ts = Date.now(); try { localStorage.setItem(HKEY(p.id), v); } catch { /* */ } }
+const hIdx = (s: LvSubj, lv: number) => 6 + H_SUBJ.indexOf(s) * LV_MAX + (lv - 1);
+export const hardOn = (p: Player, s: LvSubj) => hasHard(s) && lhOf(p)[H_SUBJ.indexOf(s)] === "1";
+export function setHard(p: Player, s: LvSubj, on: boolean) { if (!hasHard(s)) return; const h = lhOf(p), i = H_SUBJ.indexOf(s); saveH(p, h.slice(0, i) + (on ? "1" : "0") + h.slice(i + 1)); }
+/** 🔥 도전 스티커 [그림, 이름] — 단계마다 하나, 다섯을 모두 모으면 챔피언. 도전 기록에서 바로 나와요(스티커 저장 칸 140개를 쓰지 않아요) */
+export const HARD_STK: Partial<Record<LvSubj, [string, string][]>> = {
+  h: [["🖍️", "자모음 용사"], ["🔎", "낱말 용사"], ["💬", "문장 용사"], ["📚", "이야기 용사"], ["🎤", "말하기 용사"], ["🦁", "국어 챔피언"]],
+  m: [["💯", "숫자 용사"], ["➕", "연산 용사"], ["🔷", "도형 용사"], ["🧩", "규칙 용사"], ["🧠", "생각 용사"], ["🐲", "수학 챔피언"]]
+};
+/** 이 과목에서 얻은 도전 스티커(여섯 칸) */
+export const hardStk = (p: Player, s: LvSubj): boolean[] => { const a = [1, 2, 3, 4, 5].map((l) => gradeOf(p, s, l, true) >= 2); return [...a, a.every(Boolean)]; };
+/** 도전 보상: 기본보다 두 배 넘게 커요 */
+export const HARD_REWARD = 70, HARD_PERFECT = 50, HARD_ALL = 300;
+
 /** 이 과목의 기록 문자열 · 저장 */
 const recOf = (p: Player, s: LvSubj) => (isQ(s) ? lqOf(p) : lpOf(p));
 const saveRec = (p: Player, s: LvSubj, v: string) => (isQ(s) ? saveQ(p, v) : save(p, v));
@@ -69,12 +94,13 @@ export function setLv(p: Player, s: LvSubj, lv: number) {
   p.ts = Date.now();
 }
 /** 단계 기록(0~3) */
-export const gradeOf = (p: Player, s: LvSubj, lv: number) => +recOf(p, s)[idx(s, clampLv(lv))];
-export const masteredCount = (p: Player, s: LvSubj) => [1, 2, 3, 4, 5].filter((l) => gradeOf(p, s, l) >= 2).length;
+export const gradeOf = (p: Player, s: LvSubj, lv: number, hard = false) => +(hard ? lhOf(p)[hIdx(s, clampLv(lv))] : recOf(p, s)[idx(s, clampLv(lv))]);
+export const masteredCount = (p: Player, s: LvSubj, hard = false) => [1, 2, 3, 4, 5].filter((l) => gradeOf(p, s, l, hard) >= 2).length;
 
 export interface LvGain { lines: string[]; first: boolean; perfect: boolean; all: boolean; grade: number; pt: number }
 /** 단계 연습을 끝냈을 때: 기록 올리기 + 처음 습득 보상 */
-export function recordLv(p: Player, s: LvSubj, lv: number, sc: number): LvGain {
+export function recordLv(p: Player, s: LvSubj, lv: number, sc: number, hard = false): LvGain {
+  if (hard && hasHard(s)) return recordHard(p, s, clampLv(lv), sc);
   const l = clampLv(lv), lp = recOf(p, s), i = idx(s, l), old = +lp[i];
   const g = sc >= 100 ? 3 : sc >= LV_PASS ? 2 : 1;
   const out: LvGain = { lines: [], first: false, perfect: false, all: false, grade: Math.max(old, g), pt: 0 };
@@ -97,6 +123,27 @@ export function recordLv(p: Player, s: LvSubj, lv: number, sc: number): LvGain {
     if (g >= 2) out.lines.push(`⭐ ${l}단계 복습 완료!`);
     else out.lines.push(old >= 2 ? `🌱 ${l}단계는 이미 습득했어요. 천천히 다시 해 봐도 좋아요` : `🌱 ${LV_PASS}점을 넘으면 ${l}단계 메달을 받아요. 조금만 더 힘내요!`);
   }
+  p.pt += out.pt;
+  return out;
+}
+/** 🔥 도전 단계를 끝냈을 때: 도전 스티커 + 희귀한 스티커 + 큰 포인트 + 힌트 2개 */
+function recordHard(p: Player, s: LvSubj, l: number, sc: number): LvGain {
+  const old = gradeOf(p, s, l, true), g = sc >= 100 ? 3 : sc >= LV_PASS ? 2 : 1;
+  const out: LvGain = { lines: [], first: false, perfect: false, all: false, grade: Math.max(old, g), pt: 0 };
+  if (g > old) { const h = lhOf(p), i = hIdx(s, l); saveH(p, h.slice(0, i) + g + h.slice(i + 1)); }
+  const K = HARD_STK[s];
+  if (g >= 2 && old < 2) {
+    out.first = true; out.pt += HARD_REWARD;
+    p.bh = Math.min(20, N(p.bh) + 2);
+    if (K) out.lines.push(`🔥 도전 스티커 ${K[l - 1][0]} ${K[l - 1][1]}!`);
+    out.lines.push(`🔥 ${l}단계 도전 성공! +${HARD_REWARD}P · ${stkLabel(giveRandomSticker(p, 2))} · 💡 +2`);
+    if (masteredCount(p, s, true) === LV_MAX) {
+      out.all = true; out.pt += HARD_ALL; addBonusPlay(p.id);
+      out.lines.push(`🏆 도전 다섯 단계 모두 성공! ${K ? K[5][0] + " " + K[5][1] + " 스티커 · " : ""}+${HARD_ALL}P · ${giftItem(p, 400)} · ⚡ 놀이 +1`);
+    }
+  }
+  if (g === 3 && old < 3) { out.perfect = true; out.pt += HARD_PERFECT; out.lines.push(`👑 ${l}단계 도전 만점! +${HARD_PERFECT}P`); }
+  if (!out.first && !out.perfect) out.lines.push(g >= 2 ? `🔥 ${l}단계 도전 다시 성공!` : old >= 2 ? "🔥 어려운 문제도 끝까지 풀었어요!" : `🔥 어려운 문제에 도전한 것만으로도 멋져요! ${LV_PASS}점을 넘으면 도전 스티커를 받아요`);
   p.pt += out.pt;
   return out;
 }

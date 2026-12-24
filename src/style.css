@@ -2362,3 +2362,25 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .lvfoot button:active { transform: translateY(4px); }
 .lvfoot .lvmix:active { box-shadow: 0 0 0 2px #8a63ee, 0 2px 0 2px #6a45c9; }
 .lvfoot .lvshut:active { box-shadow: 0 0 0 2px #cfc0f3, 0 2px 0 2px #b9a7e6; }
+/* 🔥 도전 */
+.lvmode { display: flex; gap: 6px; padding: 5px; margin: 0 0 10px; border-radius: 22px; background: #efe8fb; }
+.lvmode button { flex: 1; margin: 0; min-height: 46px; border-radius: 18px; font-size: 19px; color: #6b5f85; background: transparent; box-shadow: none; border: 0; padding: 4px; }
+.lvmode button.on { color: #fff; background: linear-gradient(#7fd08f, #46b066); box-shadow: 0 3px 0 #2f8a4b; }
+.lvmode button.on:last-child { background: linear-gradient(#ff9a5c, #f0503c); box-shadow: 0 3px 0 #b93224; }
+.mbox.lvbox.hard { border-color: #ff7a4d; }
+.lvbox.hard .lvc { background: linear-gradient(180deg, #fff4ec, #ffdcc8); --btn-sh: #f2a27d; }
+.hstk { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.hstk span { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; border-radius: 50%; background: #f1ecf7; border: 2px dashed #d3c6e8; filter: grayscale(1); opacity: 0.55; }
+.hstk span.on { filter: none; opacity: 1; background: radial-gradient(circle, #fffbe0, #ffc46b); border: 3px solid #ff7a4d; }
+.hste { font-size: 38px; line-height: 1.2; }
+.stk.hst.on { background: radial-gradient(circle at 50% 35%, #fffbe0, #ffb26b); border-color: #ff7a4d; box-shadow: 0 0 12px #ff9a5c99; }
+.stk.hst.champ.on { background: radial-gradient(circle at 50% 35%, #fff, #ffd23f 60%, #ff7a4d); }
+.sudo.s4 { grid-template-columns: repeat(4, 46px); } .sudo.s4 i { height: 46px; font-size: 27px; }
+/* 🎄 크리스마스 선물 이벤트 */
+.evcard { background: linear-gradient(135deg, #e63946, #b3202f 55%, #2f8f5b); color: #fff; border-color: #ffd86b; text-align: center; }
+.evcard h2 { color: #fff; margin: 0 0 4px; justify-content: center; } .evcard p { margin: 0 0 12px; font-size: 17px; }
+.evgo { display: flex; gap: 8px; }
+.evgo button { flex: 1; margin: 0; min-height: 76px; padding: 6px 2px; font-size: 28px; line-height: 1.15; border-radius: 18px; background: linear-gradient(#fffdf5, #ffeec4); color: #7a1f28; border: 0; box-shadow: 0 4px 0 #e2b95a; }
+.evgo button b { display: block; font-size: 17px; }
+.evbar small { display: block; opacity: 0.95; }
+.tag.own.evt { background: #2f8f5b; color: #fff; }
