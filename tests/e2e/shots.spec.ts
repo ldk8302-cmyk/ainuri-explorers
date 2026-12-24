@@ -36,6 +36,7 @@ test("주요 화면 캡처", async ({ page: p }, info) => {
   await p.waitForTimeout(450);
   await shot(p, `${w}-21-정답`);
   await p.locator("[data-act=quit]").click();
+  await p.locator("#lvm [data-act=lvX]").click(); // 그만하면 단계 고르기 창이 열려요
 
   await subj(p, "h");
   await playStage(p, { wrong: 0 });

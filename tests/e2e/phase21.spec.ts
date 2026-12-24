@@ -66,13 +66,13 @@ test.describe("20단계: 학습지 수준 개편", () => {
   test("영어 지시문은 영어로 읽고 🇰🇷 버튼은 한국어 도움말을 읽어요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "영어지시");
-    await subj(p, "e", 3);
+    await subj(p, "e", 4);
     await p.evaluate(() => { (window as any).__said = []; const s = window.speechSynthesis; s.speak = ((u: SpeechSynthesisUtterance) => { (window as any).__said.push([u.lang, u.text]); }) as any; });
-    expect(await demo(p, "e", 3, "lv:esblank")).toBe(true);
-    await expect(p.locator(".qtext")).toContainText("Choose the word for the blank.");
+    expect(await demo(p, "e", 4, "lv:etbl")).toBe(true);
+    await expect(p.locator(".qtext")).toContainText("Choose the missing word.");
     await expect(p.locator(".kosub")).toContainText("빈칸에 알맞은 낱말");
     await p.locator("[data-act=speak]").click();
-    await expect.poll(() => p.evaluate(() => (window as any).__said.some((x: string[]) => x[0] === "en-US" && /Choose the word/.test(x[1])))).toBe(true);
+    await expect.poll(() => p.evaluate(() => (window as any).__said.some((x: string[]) => x[0] === "en-US" && /Choose the missing word/.test(x[1])))).toBe(true);
     await p.locator("[data-act=koHelp]").click();
     await expect.poll(() => p.evaluate(() => (window as any).__said.some((x: string[]) => x[0] === "ko-KR" && /빈칸에 알맞은 낱말/.test(x[1])))).toBe(true);
   });
