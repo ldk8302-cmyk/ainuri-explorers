@@ -24,7 +24,8 @@ test("정글 중간 그림은 받은 것마다 이야기 속에 꼭 나오고, �
   for (const u of used) expect(existsSync(`public/art/tales/jungle/${u}`), String(u)).toBe(true);
 });
 test("선생님은 얼굴만 액자 안에 그려요(입은 옷 그림 없음, 액자 밖은 잘라요)", () => {
-  for (const t of [0, 1]) { const s = teacherPic(t, 46); expect(s).not.toContain("<image"); expect(s).toContain("clip-path"); expect(s).toContain('overflow="hidden"'); }
+  for (const t of [0, 1]) { const s = teacherPic(t, 46); expect(s.match(/<image/g)).toHaveLength(1); expect(s).toMatch(/<image [^>]*clip-path="url\(#tp\d+c\)"/); // 얼굴 그림은 동그라미 안에서만 보여요
+    expect(s).toContain("clip-path"); expect(s).toContain('overflow="hidden"'); }
   expect(teacherPic(0)).not.toBe(teacherPic(1));
 });
 test("아픈 누리 · 쉬는 누리는 단계마다 그린 그림이 나와요", () => {
