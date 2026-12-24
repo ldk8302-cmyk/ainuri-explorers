@@ -2351,3 +2351,5 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .reader .sdots > i { display: none; }
 .reader .sdots .spg { font-size: 16px; font-weight: 800; color: #8a7aa8; }
 .reader .sart.tale .spop { top: 8px; right: 8px; }
+.reader .slang .sauto { box-shadow: 0 5px 0 #d6cbef, 0 8px 14px rgba(0, 0, 0, .1); }
+.reader .slang .sauto.on { box-shadow: 0 5px 0 #b5e6c9, 0 8px 14px rgba(0, 0, 0, .1); }
