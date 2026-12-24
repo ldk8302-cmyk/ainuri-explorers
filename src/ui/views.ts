@@ -340,8 +340,10 @@ export function lvModal(s: LvSubj) {
     <div class="lvhead"><span class="lvic">${info.icon}</span><div><h2>${info.name}</h2></div></div>
     <div class="lvlist">${rows}</div>
     <div class="lvgoal"><span>🏅 습득 <b>${m}</b>/5</span><span class="lvbar"><i style="width:${m * 20}%"></i></span><small>🎯 ${LV_PASS}점 → 🏅 · 🏅×5 → ${stk[1]}</small></div>
-    ${s === "c" ? `<button class="ghost wide" data-act="topic" data-arg="code">🎲 골고루 섞어서</button>` : `<button class="ghost wide" data-act="start" data-arg="${s}">🎲 골고루 섞어서</button>`}
-    <button class="ghost wide" data-act="lvX">닫기</button>
+    <div class="lvfoot">
+      <button class="lvmix" ${s === "c" ? 'data-act="topic" data-arg="code"' : `data-act="start" data-arg="${s}"`}><span class="lvmixi">🎲</span>골고루 섞어서</button>
+      <button class="lvshut" data-act="lvX">닫기</button>
+    </div>
   </div>`;
 }
 

@@ -2353,3 +2353,12 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .reader .sart.tale .spop { top: 8px; right: 8px; }
 .reader .slang .sauto { box-shadow: 0 5px 0 #d6cbef, 0 8px 14px rgba(0, 0, 0, .1); }
 .reader .slang .sauto.on { box-shadow: 0 5px 0 #b5e6c9, 0 8px 14px rgba(0, 0, 0, .1); }
+/* 단계 고르기 창 아래 두 버튼 */
+.lvfoot { display: flex; gap: 10px; margin-top: 14px; padding-bottom: 6px; }
+.lvfoot button { min-height: 58px; margin: 0; border-radius: 22px; font-size: 20px; line-height: 1.1; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px; }
+.lvfoot .lvmix { flex: 1.9; color: #fff; background: linear-gradient(#b79bff, #8a63ee); border: 3px solid #fff; box-shadow: 0 0 0 2px #8a63ee, 0 6px 0 2px #6a45c9; text-shadow: 0 1px 2px #5533a880; }
+.lvfoot .lvmixi { font-size: 28px; line-height: 1; }
+.lvfoot .lvshut { flex: 1; color: #6b5b8a; background: linear-gradient(#fff, #f1ebff); border: 3px solid #fff; box-shadow: 0 0 0 2px #cfc0f3, 0 6px 0 2px #b9a7e6; }
+.lvfoot button:active { transform: translateY(4px); }
+.lvfoot .lvmix:active { box-shadow: 0 0 0 2px #8a63ee, 0 2px 0 2px #6a45c9; }
+.lvfoot .lvshut:active { box-shadow: 0 0 0 2px #cfc0f3, 0 2px 0 2px #b9a7e6; }
