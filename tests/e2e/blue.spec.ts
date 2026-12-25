@@ -1,5 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
-import { enter, SERVER } from "./helpers";
+import { enter, SERVER, openBook } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -49,7 +49,7 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   await shelf(q);
   await expect(q.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   await q.screenshot({ path: "shots/blue/shelf.png" });
-  await q.locator('[data-s="o:jungle"]').click();
+  await openBook(q, "jungle");
   await expect(q.locator("#bigv, .reader").first()).toBeVisible();
   await q.waitForTimeout(800);
   await q.screenshot({ path: "shots/blue/read.png" });
@@ -66,7 +66,7 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   await expect(q.locator('[data-s="o:santa"]')).toHaveCount(1);
   await expect(q.locator('[data-s="o:ocean"]')).toHaveCount(1); // 3권 「바다야, 안녕!」
   await expect(q.locator('[data-s="o:dino"]')).toHaveCount(1); // 4권 「공룡 박사 주환이」
-  await q.locator('[data-s="o:santa"]').click();
+  await openBook(q, "santa");
   await expect(q.locator("#bigv, .reader").first()).toBeVisible();
   await q.waitForTimeout(800);
   await q.screenshot({ path: "shots/blue/santa.png" });

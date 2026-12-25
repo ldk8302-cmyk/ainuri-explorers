@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { LOCAL, enter } from "./helpers";
+import { LOCAL, enter, openBook } from "./helpers";
 
 /** 🦖 「공룡 박사 주환이」(미리 보기): 별 일곱 개 · 퀴즈 5개 · 오늘의 영어 · 어른 안내, 휴대폰 · 태블릿 세로 · 가로에서 글이 잘리지 않아요 */
 const lit = (p: import("@playwright/test").Page) => p.locator("#storym .dstars i.on").count();
@@ -9,7 +9,7 @@ test("🦖 공룡 이야기: 별 · 퀴즈 · 오늘의 영어", async ({ page: 
   test.setTimeout(240_000); p.setDefaultTimeout(10000);
   await p.goto(LOCAL + "?preview=on"); await enter(p, "공룡");
   await p.locator("[data-act=stories]").first().click();
-  await p.locator('[data-s="o:dino"]').click();
+  await openBook(p, "dino");
   const next = p.locator('#storym [data-s="next"]');
   for (let i = 0; i < 113; i++) {
     if (i === 0 || i === 16) expect(await stars(p), `${i}`).toBe(0);  // 1~3쪽: 별 없음
@@ -40,7 +40,7 @@ for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["휴대폰 가로", 8
     await p.setViewportSize({ width: w, height: h });
     await p.goto(LOCAL + "?preview=on"); await enter(p, "공룡");
     await p.locator("[data-act=stories]").first().click();
-    await p.locator('[data-s="o:dino"]').click();
+    await openBook(p, "dino");
     const next = p.locator('#storym [data-s="next"]');
     for (let i = 0; i < 113; i++) {
       const r = await p.evaluate(() => {

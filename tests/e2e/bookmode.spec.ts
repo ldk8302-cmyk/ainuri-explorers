@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter } from "./helpers";
+import { LOCAL, enter, openBook } from "./helpers";
 
 /** 📖 크게 보기(가로): 읽기 말 고르기 창 · ⏸ 멈춤 / ▶ 이어 듣기 */
 const open = async (p: Page, name: string) => {
@@ -10,7 +10,7 @@ const open = async (p: Page, name: string) => {
     HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { if (/voice\//.test(this.src)) { w.__v.push(this.src); w.__au = this; } return play.call(this); };
   });
   await p.goto(LOCAL); await enter(p, name);
-  await p.locator("[data-act=stories]").click(); await p.locator('[data-s="o:cinderella"]').click();
+  await p.locator("[data-act=stories]").click(); await openBook(p, "cinderella");
   await expect(p.locator("#storym.big .bigv")).toBeVisible();
 };
 const play = (p: Page) => p.locator('[data-s="play"]');

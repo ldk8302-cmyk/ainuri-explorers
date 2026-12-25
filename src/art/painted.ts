@@ -32,7 +32,7 @@ export function paintedPic(k: string): string {
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&${{ "&": "amp", "<": "lt", ">": "gt", '"': "quot" }[c]};`);
 
 /** 그림 파일을 SVG로 감싸요: 예전 SVG 그림과 크기·CSS가 같게(둥근 모서리 rx는 viewBox 100 기준) */
-export function imgSvg(url: string, size: number, cls: string, label: string, rx = 0, id = ""): string {
-  const clip = rx ? `<clipPath id="${id}"><rect width="100" height="100" rx="${rx}"/></clipPath>` : "";
-  return `<svg class="${cls}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${esc(label)}">${clip}<image href="${url}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"${rx ? ` clip-path="url(#${id})"` : ""}/></svg>`;
+export function imgSvg(url: string, size: number, cls: string, label: string, rx = 0, id = "", h = 100): string {
+  const clip = rx ? `<clipPath id="${id}"><rect width="100" height="${h}" rx="${rx}"/></clipPath>` : "";
+  return `<svg class="${cls}" viewBox="0 0 100 ${h}" width="${size}" height="${(size * h) / 100}" role="img" aria-label="${esc(label)}">${clip}<image href="${url}" x="0" y="0" width="100" height="${h}" preserveAspectRatio="xMidYMid slice"${rx ? ` clip-path="url(#${id})"` : ""}/></svg>`;
 }

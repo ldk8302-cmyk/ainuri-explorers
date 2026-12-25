@@ -24,9 +24,9 @@ test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () =
   const M: Record<string, string> = {};
   for (const t of [...S].sort()) { const h = voiceHash(t); if (M[h] && M[h].toLowerCase() !== t.toLowerCase()) throw new Error("collide " + t); M[h] = t; }
   if (process.env.VOICE_OUT) writeFileSync(process.env.VOICE_OUT, JSON.stringify(M));
-  if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const pg of b.pages) { const p = plain(pg[2]); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
+  if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const x of [b.en, ...b.pages.map((pg) => pg[2])]) { const p = plain(x); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
   // 그림책 한국어 낭독(모든 그림책 · 28단계부터 처음 그림책도): STORY_OUT_KO=ko.json → scripts/voice/story_ko.py
-  if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const b of STORIES) for (const pg of b.pages) SK[voiceHash(pg[0])] = pg[0]; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
+  if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const x of ["이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", ...STORIES.flatMap((b) => [b.title, ...b.pages.map((pg) => pg[0])])]) SK[voiceHash(x)] = x; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
   const keys = Object.keys(M), hit = keys.filter((h) => have.has(h)).length;
   expect(keys.length).toBeGreaterThan(1000);
   expect(hit / keys.length).toBeGreaterThan(0.9);
