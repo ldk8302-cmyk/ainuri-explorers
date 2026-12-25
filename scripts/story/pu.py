@@ -262,7 +262,7 @@ TEXT = {
   [
    "Chaebin asked, “We have no fire. How can we light it?”",
    "Pu Unni said, “We light it with love. Think of a happy time!”",
-   "Chaebin closed her eyes and said, “On my first day of school, I was a little nervous.”",
+   "Chaebin closed her eyes and said, “On my first day of school, I was a little scared.”",
    "“But I hugged Pu Unni, and soon I smiled.”",
    "Blink! A little light came on.",
    "But it was still very small."
@@ -278,7 +278,7 @@ TEXT = {
   [
    "Chae-eun said softly, “I have one, too. When I played with Pu Unni, I said, ‘My sister is the best!’”",
    "Chaebin’s eyes got big.",
-   "She hugged Chae-eun and Pu Unni together and sang the sleepy song.",
+   "She hugged Chae-eun and Pu Unni together and sang a bedtime song.",
    "FLASH! The big lantern was bright again!"
   ]
  ],
@@ -309,7 +309,7 @@ TEXT = {
    "Ding, dong. It was time to go.",
    "Chaebin looked down and asked, “Pu Unni, do you like my home, too?”",
    "Pu Unni smiled and said, “Of course! My home is with you, too. I have two homes!”",
-   "Chaebin was so happy that a tear came out. Pu Unni wiped it away."
+   "Chaebin was so happy that she had a little tear in her eye. Pu Unni wiped it away."
   ]
  ],
  "19": [
@@ -320,10 +320,10 @@ TEXT = {
    "채은이도 대답했어요. \"저는 별빵 열 개 먹을래요!\""
   ],
   [
-   "Pu Unni’s mom put a yellow button on Pu Unni’s foot and said, “Push it when you want to visit. The road will open any time!”",
+   "Pu Unni’s mom put a yellow button on Pu Unni’s foot and said, “Push it when you want to visit. The road will always open!”",
    "She hugged Chaebin and Chae-eun, too. She said, “Come again! I will make lots of star bread!”",
    "Chaebin said, “Yes! We will come again with Pu Unni!”",
-   "Chae-eun said, “I want ten star breads!”"
+   "Chae-eun said, “I want ten pieces of star bread!”"
   ]
  ],
  "20": [
