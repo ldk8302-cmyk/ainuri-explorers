@@ -29,7 +29,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 71; k.render(); });
     await toMap(p); await expect(p.locator("[data-act=adventure]")).toContainText("지혜왕의 성 보스 도전");
     // 지도 단계를 하면 지역 테마 문제가 나와요
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 48; k.st.P[k.st.me].rg = "4".repeat(12) + "0".repeat(24); k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; localStorage.setItem("kk-oldquiz", "1"); k.st.P[k.st.me].pg = 48; k.st.P[k.st.me].rg = "4".repeat(12) + "0".repeat(24); k.render(); });
     await toMap(p); await p.locator("[data-act=adventure]").click();
     const keys: string[] = [];
     await playStage(p, { auto: false, keys });

@@ -4,23 +4,9 @@
  * 새싹 섬보다 한 걸음 어려워요: 시계 보기 · 열까지 셈 · 길 찾기 · 짝 기억하기
  */
 import { R, sh } from "../core/util";
-import { mix, nums, rep, listen, GAE, SET, type Actor, type Card, type Part, type Quest, type Step } from "./questKit";
-import type { Subj } from "../quiz/types";
+import { ask, end, eng, GAE, I, K, line, listen, num, rep, SET, SETN, T, tell, word, type Quest } from "./questKit";
 
-type P = Extract<Step, { k: "pick" }>;
-const ask = (part: Part, bg: string, s: Subj, t: string, say: string, ans: Card, no: Card[], hint: string, more: Partial<P> = {}): Step => ({ k: "pick", part, bg, s, t: "q:" + t, say, ...mix<Card>(ans, sh(no).slice(0, 2)), hint, ...more });
-const num = (part: Part, bg: string, t: string, say: string, n: number, hint: string, show?: Card[]): Step => ({ k: "pick", part, bg, s: "m", t: "q:" + t, say, ...nums(n), hint, show });
-const eng = (bg: string, en: string, pic: string, no: string[], hint: string): Step => ask(3, bg, "e", "en", "영어로 불러요. 잘 듣고 골라요.", { pic }, no.map((x) => ({ pic: x })), hint, { en });
-const tell = (bg: string, say: string, cast: Actor[], more: object = {}): Step => ({ k: "tell", part: 0, bg, say, cast, ...more });
-const end = (bg: string, say: string, cast: Actor[], more: object = {}): Step => ({ k: "tell", part: 4, bg, end: true, say, cast, ...more });
-const word = (part: Part, bg: string, w: string, say: string, hint: string): Step => ({ k: "order", part, bg, s: "h", t: "q:word", say, opts: sh([...w].map((txt, i) => ({ txt, n: i + 1 }))), seq: [...w].map((_, i) => i + 1), hint });
-const line = (part: Part, bg: string, s: Subj, t: string, say: string, l: Card[], hint: string): Step => ({ k: "order", part, bg, s, t: "q:" + t, say, opts: sh(l.map((c, i) => ({ ...c, n: i + 1 }))), seq: l.map((_, i) => i + 1), hint });
-const T = (txt: string): Card => ({ txt }), I = (pic: string, txt?: string): Card => (txt ? { pic, txt } : { pic });
-/** 시계 그림: 시 · 분 */
-const K = (h: number, m = 0): Card => ({ clk: [h, m] });
 export const HOUR = ["", "한 시", "두 시", "세 시", "네 시", "다섯 시", "여섯 시", "일곱 시", "여덟 시", "아홉 시", "열 시", "열한 시", "열두 시"];
-/** 여덟보다 큰 수도 우리말로 */
-const SETN = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
 const other = (h: number, k: number) => ((h - 1 + k) % 12) + 1;
 
 // ───────── 💗 마음 정원 ─────────
