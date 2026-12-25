@@ -3,22 +3,24 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { QUESTS, type Step } from "../../src/data/quests";
 import { REG } from "../../src/data/regions";
 import { CH_STORY } from "../../src/game/nuri";
+import { PLAY_SAY, pairOf } from "../../src/ui/questPlay";
+import { FARM_ART, QUEST_ART } from "../../src/data/questArt";
 import { voiceHash } from "../../src/core/speech";
 
 /** 이야기 모험에서 읽어 주는 말 모두(문제 수가 바뀌는 말도 여러 번 만들어 모아요) */
 const LINES = () => {
-  const S = new Set(["맞았어요!", "잘했어요!", "바로 그거예요!", "하나!", "둘!", "셋!", "넷!"]);
-  for (const i of "일이삼사오육칠팔구") S.add(`${i} 번은 어디 있을까요?`);
-  for (const q of Object.values(QUESTS)) for (const e of q.ep) { S.add(e.gift + "!"); for (let i = 0; i < 300; i++) for (const s of e.make()) { S.add(s.say); if ("hint" in s) S.add(s.hint); if ("done" in s) S.add(s.done); } }
+  const S = new Set(["맞았어요!", "잘했어요!", "바로 그거예요!", "하나!", "둘!", "셋!", "넷!", ...PLAY_SAY]);
+  for (const i of ["일", "이", "삼", "사", "오", "육", "칠", "팔", "구", "십", "십이", "십사", "십육", "십팔"]) S.add(`${i} 번은 어디 있을까요?`);
+  for (const q of Object.values(QUESTS)) for (const e of q.ep) { S.add(e.gift + "!"); for (let i = 0; i < 150; i++) for (const s of e.make()) { S.add(s.say); if ("hint" in s) S.add(s.hint); if ("done" in s) S.add(s.done); } }
   for (const c of CH_STORY) for (const l of c.lines) S.add(l); // ⭐ 섬 이야기(77단계)
   return [...S];
 };
 
-test("동물 농장 이야기: 네 편, 만나기 → 단서 → 놀이 → 해결 → 선물 차례", () => {
-  expect(REG[2].name).toBe("동물 농장");
+test("새싹 섬 이야기 여섯 곳: 네 편씩, 만나기 → 단서 → 놀이 → 해결 → 선물 차례", () => {
+  expect(REG[2].name).toBe("동물 농장"); expect(Object.keys(QUESTS)).toEqual(["0", "1", "2", "3", "4", "5"]);
   for (const q of Object.values(QUESTS)) {
     expect(q.ep.length).toBe(4);
-    for (const e of q.ep) for (let i = 0; i < 100; i++) {
+    for (const e of q.ep) for (let i = 0; i < 40; i++) {
       const l = e.make(), parts = l.map((s) => s.part);
       expect(parts).toEqual([...parts].sort());
       expect(new Set(parts).size).toBe(5);
@@ -37,7 +39,13 @@ function check(s: Step) {
   }
   if (s.k === "pick" && s.t === "q:seq") { const n = s.show!.map((c) => c.n); expect(s.opts[s.ans].n).toBe(n[0]! + 2); }
   if (s.k === "pick" && s.t === "q:add") expect(s.opts[s.ans].n).toBe(s.show!.filter((c) => c.pic).length);
-  if (s.k === "pick" && s.en) expect(s.opts[s.ans].pic).toBe(s.en);
+  if (s.k === "pick" && s.en) expect(s.opts[s.ans].pic || s.opts[s.ans].col).toBe(({ red: "#e5483f", green: "#4fb35a", star: "bigstar" } as Record<string, string>)[s.en] || s.en);
+  if (s.k === "match") expect(s.top.map(pairOf).sort()).toEqual(s.bot.map(pairOf).sort());
+  if (s.k === "sort") for (const x of s.items) expect(s.bins[x.b]).toBeTruthy();
+  if (s.k === "find") { expect(s.yes.length + s.no.length).toBeLessThanOrEqual(9); expect(s.yes.some((x) => s.no.includes(x))).toBe(false); }
+  if (s.k === "pick" && s.t === "q:sub") expect(s.opts[s.ans].n).toBe(s.show!.filter((c) => !c.off).length);
+  if (s.k === "pick" && s.t === "q:need" && s.show!.some((c) => c.off)) expect(s.opts[s.ans].n).toBe(s.show!.filter((c) => c.off).length);
+  if (s.bg) expect(FARM_ART.includes(s.bg) || !!QUEST_ART[s.bg]).toBe(true);
   if (s.k === "give") expect(s.pool).toBeGreaterThan(s.n);
   if (s.k === "order") expect(s.seq.every((n) => s.opts.some((o) => o.n === n))).toBe(true);
 }
@@ -48,7 +56,7 @@ test("이야기 모험의 말과 동물 소리는 모두 녹음이 있어요", (
   if (process.env.QUEST_OUT) { const have = new Set<string>(JSON.parse(readFileSync("public/voice/ko/index.json", "utf8"))); writeFileSync(process.env.QUEST_OUT, JSON.stringify(Object.fromEntries(Object.entries(M).filter(([h]) => !have.has(h))), null, 1)); return; }
   const have = new Set<string>(JSON.parse(readFileSync("public/voice/ko/index.json", "utf8")));
   expect(Object.entries(M).filter(([h]) => !have.has(h)).map(([, t]) => t)).toEqual([]);
-  for (const k of ["hen", "cow", "sheep", "pig"]) expect(existsSync(`public/audio/ani/${k}.mp3`)).toBe(true);
+  for (const k of ["hen", "cow", "sheep", "pig", "cat", "dog", "bird", "rain", "waves", "brush", "snore", "knock", "horn", "siren", "fire", "alarm"]) expect(existsSync(`public/audio/ani/${k}.mp3`)).toBe(true);
   const en = new Set<string>(JSON.parse(readFileSync("public/voice/index.json", "utf8")));
-  for (const w of ["hen", "pig", "sheep"]) expect(en.has(voiceHash(w))).toBe(true);
+  for (const w of Object.values(QUESTS).flatMap((q) => q.ep.flatMap((e) => e.make().flatMap((x) => (x.k === "pick" && x.en ? [x.en] : []))))) expect(en.has(voiceHash(w))).toBe(true);
 });

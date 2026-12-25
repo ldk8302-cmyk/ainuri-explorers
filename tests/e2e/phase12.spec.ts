@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, playStage, noHorizontalOverflow, openTeacher, subj, toLearn, toMap, toTopics } from "./helpers";
+import { LOCAL, enter, playStage, noHorizontalOverflow, openTeacher, subj, toLearn, toMap, toTopics, sproutDone } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(600); return p.screenshot({ path: `shots/phase12/${name}.png`, fullPage: false }); };
 const demo = (p: Page, k: string, t: string) => p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t]);
@@ -57,7 +57,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
 
   test("100점이면 깜짝 상자 · 스티커북에 새 묶음과 반짝 스티커", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
-    await enter(p, "상자야");
+    await enter(p, "상자야"); await sproutDone(p);
     await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { th: 1, tm: 1 }); });
     await toMap(p); await p.locator("[data-act=adventure]").click(); // 깜짝 상자는 본게임(탐험 모험)에서만
     await playStage(p, { wrong: 0 });

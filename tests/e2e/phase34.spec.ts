@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph, openTeacher, subj, passPw, toMap } from "./helpers";
+import { enter, goHome, info, LOCAL, noHorizontalOverflow, playStage, solveIx, traceGlyph, openTeacher, subj, passPw, toMap, sproutDone } from "./helpers";
 
 const DIR = "shots/phase34";
 mkdirSync(DIR, { recursive: true });
@@ -241,7 +241,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
 
   test("100점이면 이벤트(티켓), 레벨이 오르면 인증서", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
-    await enter(p, "인증서");
+    await enter(p, "인증서"); await sproutDone(p);
     // 날짜마다 바뀌는 ‘오늘의 미션’ 티켓은 빼고 확인해요
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].th = 1; k.st.P[k.st.me].tm = 1; });
     await toMap(p); await p.locator("[data-act=adventure]").click(); // 이벤트는 본게임(탐험 모험)에서

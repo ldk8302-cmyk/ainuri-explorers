@@ -15,8 +15,9 @@ KO = os.path.join(OUT, "ko"); os.makedirs(KO, exist_ok=True)
 M = json.load(open(CORPUS))
 if os.environ.get("ONLY"): M = {h: t for h, t in M.items() if h in os.environ["ONLY"].split(",")}
 tmp = os.path.join(OUT, "tm.json"); TM = json.load(open(tmp)) if os.path.exists(tmp) else {}
-tts = TTS(auto_download=False); style = tts.get_voice_style(voice_name=VOICE)
-asr = WhisperModel(os.environ.get("FW_MODEL", "/root/.cache/fw-small"), device="cpu", compute_type="int8")
+TH = int(os.environ.get("THREADS", 0))  # 여러 갈래로 나눠 돌릴 때는 THREADS=1
+tts = TTS(auto_download=False, intra_op_num_threads=TH or None); style = tts.get_voice_style(voice_name=VOICE)
+asr = WhisperModel(os.environ.get("FW_MODEL", "/root/.cache/fw-small"), device="cpu", compute_type="int8", cpu_threads=TH)
 norm = lambda s: re.sub(r"[^0-9A-Za-z가-힣]", "", s)
 
 def load16k(p):
