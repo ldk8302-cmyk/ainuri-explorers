@@ -2,6 +2,7 @@
  * 📖 76단계: 이야기 모험 화면(무대 하나에 배경 · 동물 · 문제 · 놀이가 차례로 나와요)
  * 끝나면 지도 한 단계를 깬 것으로 기록하고, 보상은 지금까지의 모험과 똑같이 받아요(game/stage.ts)
  */
+import { readOpts } from "../data/questKit";
 import { questOf, PARTS, type Actor, type Card, type Step } from "../data/quests";
 import { FARM_ART, QUEST_ART } from "../data/questArt";
 import { act as pAct, arcSvg, begin, init, isPlay, rate, view, type Api } from "./questPlay";
@@ -115,6 +116,7 @@ function open() {
   if (s.k === "jump") run();
   if (s.k === "band") later(() => bandNew(), 3600);
 }
+let reads = 0; // 읽어 주기를 다시 시작한 수(먼저 읽던 것은 멈춰요)
 /** 이야기 · 문제 읽어 주기(소리가 있으면 이어서) */
 function speak() {
   if (!X) return;
@@ -124,7 +126,18 @@ function speak() {
     if (s.k === "pick" && s.en) say(s.en, "en-US");
     if (s.k === "tell" && s.snd) animal(s.snd, 3.5);
     if (s.k === "tell" && s.inst) instrument(s.inst);
+    const l = readOpts(s), on = (i: number) => document.querySelectorAll(".quest .qopt").forEach((e, j) => e.classList.toggle("reading", i === j));
+    const n0 = reads; // 보기를 하나씩 읽어 줘요(읽는 보기가 빛나고, 읽는 동안에도 고를 수 있어요)
+    const one = (i: number) => {
+      if (t !== tok || !X || X.lock || X.w || n0 !== reads) return on(-1);
+      if (i >= l.length) return on(-1);
+      if (X.got.length) return on(-1);
+      on(i); let gone = false; const go = () => { if (!gone) { gone = true; clearTimeout(fb); one(i + 1); } }, fb = setTimeout(go, 2500 + l[i].length * 260);
+      say(l[i], "ko-KR", go);
+    };
+    if (l.length) one(0);
   };
+  reads++;
   say(s.say, "ko-KR", then);
 }
 

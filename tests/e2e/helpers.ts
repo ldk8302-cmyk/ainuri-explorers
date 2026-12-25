@@ -309,3 +309,17 @@ export async function openBook(p: Page, k: string) {
 export async function sproutDone(p: Page) {
   await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; P.rg = "4".repeat(6) + "0".repeat(30); P.pg = 24; k.render(); });
 }
+
+/** 읽어 주는 말을 __said 에 모아요 */
+/** 읽어 준 말 기록(가짜 speechSynthesis) */
+export const fakeSpeech = () => {
+  const log: any[] = [];
+  (window as any).__said = log;
+  class U { text: string; lang = ""; rate = 1; pitch = 1; volume = 1; voice: any = null; onend: any; onerror: any; constructor(t: string) { this.text = t; } }
+  Object.defineProperty(window, "SpeechSynthesisUtterance", { value: U, configurable: true, writable: true });
+  Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
+    getVoices: () => [{ name: "Samantha", lang: "en-US" }, { name: "Yuna", lang: "ko-KR" }], cancel() {}, addEventListener() {},
+    speak(u: any) { log.push({ text: u.text, lang: u.lang }); setTimeout(() => u.onend?.(), 30); }
+  } });
+};
+export const stage = (p: Page) => p.evaluate(() => { const S = (window as any).__kk.play.currentStage(); return S ? { hints: S.hints, hu: S.hu, hq: S.hq, hid: [...S.hid], bad: [...S.bad], w: S.w, lock: S.lock, tmsg: S.tmsg, got: S.ix.got.length, ans: S.q.opts.indexOf(S.q.ans), pts: S.pts } : null; });
