@@ -99,3 +99,20 @@ test("틀리면 힌트가 나오고 다시 고를 수 있어요 · 그만하기�
   await p.locator("[data-act=qquit]").click();
   await expect(p.locator(".v-map")).toBeVisible(); expect(await rg(p)).toBe("1");
 });
+
+test("이야기 · 점수 화면은 끌어도 움직이지 않고, 점수 화면에서 지도 · 다시 하기 · 다음으로 가요", async ({ page: p }) => {
+  test.setTimeout(90_000);
+  await p.goto(LOCAL); await enter(p, "고정해"); await closeStamp(p);
+  const still = async () => { await p.mouse.move(150, 400); await p.mouse.wheel(0, 400); await p.waitForTimeout(150); expect(await p.evaluate(() => [scrollY, document.documentElement.scrollTop, document.body.scrollTop])).toEqual([0, 0, 0]); };
+  const fit = (sel: string) => p.evaluate((q) => [...document.querySelectorAll(q)].every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; }), sel);
+  const done = (ri: number, ep: number) => p.evaluate(([ri, ep]) => { const k = (window as any).__kk; k.play.start("x", true, undefined, ri); const s = k.play.currentStage(); s.pts = 100; s.need = 1; k.play.finishQuest(s, ep); }, [ri, ep]);
+  await toMap(p); await p.locator('.reg[data-arg="0"]').click(); await p.locator("#regm [data-act=regGo]").click(); await expect(p.locator(".quest .qnext")).toBeVisible();
+  await still(); expect(await fit(".quest .qstage, .quest .qtop")).toBe(true);
+  await p.locator("[data-act=qquit]").click();
+  // 마을을 끝내면 다음 마을, 지도 · 다시 하기 버튼
+  await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; P.rg = "3" + "0".repeat(35); P.pg = 3; });
+  await done(0, 3); await expect(p.locator(".rs2 .rmain")).toContainText("냠냠 숲"); await still(); expect(await fit(".rs2 .rstage, .rs2 .racts button, .rs2 .rwds")).toBe(true);
+  await p.locator(".racts [data-act=questGo]").click(); await expect(p.locator(".quest .qstage")).toBeVisible(); await p.locator("[data-act=qquit]").click();
+  await done(0, 3); await p.locator(".racts [data-arg=map]").click(); await expect(p.locator(".v-map")).toBeVisible();
+  await done(1, 0); await expect(p.locator(".rs2 .rmain")).toContainText("다음 이야기"); await p.locator(".rs2 .rmain").click(); await expect(p.locator(".quest .qnext")).toBeVisible();
+});

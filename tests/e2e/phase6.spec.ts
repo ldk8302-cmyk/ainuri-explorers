@@ -139,13 +139,13 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
     }
   });
 
-  test("결과 화면에서 선생님이 한마디 해 줘요", async ({ page: p }, ti) => {
+  test("결과 화면은 무대 하나: 별 · 점수 · 친구들 + 갈 곳 버튼(81단계)", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "결과보기");
     await subj(p, "s");
     await playStage(p);
-    await expect(p.locator(".result .tres")).toBeVisible();
-    await expect(p.locator(".result .tres .tmsg")).toContainText("향경 선생님");
+    await expect(p.locator(".rs2 .rcast img")).toHaveCount(2);
+    await expect(p.locator(".rs2 .racts [data-act=rgo][data-arg=learn], .rs2 .racts [data-act=lvpick]").first()).toBeVisible();
     if (ti.project.name === "w360") { await p.waitForTimeout(2500); await shot(p, "결과-선생님한마디"); }
   });
 

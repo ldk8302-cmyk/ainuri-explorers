@@ -249,7 +249,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await expect(p.locator(".evbox")).toContainText("100점");
     await expect(p.locator(".evbox")).toContainText("레벨 업");
     if (ti.project.name === "w390") await shot(p, "4-이벤트결과", true);
-    await p.locator("[data-act=cert]").click();
+    await p.locator(".rgift").click(); await p.locator("[data-act=cert]").click();
     await expect(p.locator(".certimg")).toBeVisible({ timeout: 8000 });
     expect(await p.locator(".certimg").getAttribute("src")).toMatch(/^data:image\/png/);
     await expect(p.locator("a[download]")).toHaveAttribute("download", /탐험가인증서/);

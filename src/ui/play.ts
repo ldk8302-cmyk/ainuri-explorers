@@ -25,7 +25,8 @@ import { emojify } from "./emoji";
 import { flag, stopIdle } from "./idle";
 import { ixHint } from "./widgets";
 import { teaAv } from "./views";
-import { HINTS_PER_STAGE, ixTip, resultTalk, teacherFor, teacherLine, teacherName } from "../game/teacher";
+import { HINTS_PER_STAGE, ixTip, teacherFor, teacherLine, teacherName } from "../game/teacher";
+import { againOf, resultHtml } from "./result";
 import { smartHint, deepHint, wayOf } from "../quiz/hint";
 import { jo } from "../core/hangul";
 import { GUESS_MAX } from "../game/stage";
@@ -620,8 +621,8 @@ let result: Result | null = null;
 export const lastResult = () => result;
 
 /** 📖 76단계: 이야기 모험이 끝나면 같은 결과 화면과 보상으로 이어요 */
-export function finishQuest(stage: Stage) { S = stage; endStage(); }
-function endStage() {
+export function finishQuest(stage: Stage, ep = -1) { S = stage; endStage(ep); }
+function endStage(ep = -1) {
   if (!S) return;
   clearTimeout(timer); clearInterval(watchdog); clearFx();
   const p = get(st.me!);
@@ -638,8 +639,7 @@ function endStage() {
   let nd: Nudge | null = null;
   try { if (S.map) nd = nudgeAfterMap(p, N(p.tk) > 0 || playLeft(p.id) > 0); } catch { /* */ }
   const er = S.er;
-  const rt = S.sub === "x" ? Math.floor(Math.random() * 2) : teacherFor(S.sub as Subj);
-  const rtalk = resultTalk(rt, r.sc, S.hu);
+  const ag = againOf(S, ep);
   try { flag.score(r.sc); music(S.map ? "adventure" : "study"); sfx(r.sc >= 50 ? "fanfare" : "sparkle"); } catch { /* */ }
   S = null; st.playing = false; st.hold = true;
   saveMe().catch(() => {});
@@ -649,21 +649,9 @@ function endStage() {
       <b>${SUBJ_INFO[LS].name} ${r.lh ? "🔥 도전 " : ""}${LL}단계 ${lg.all ? "· 모든 단계 습득!" : lg.first && r.lh ? `성공! ${HARD_STK[LS]?.[LL - 1][1] ?? "도전"} 스티커!` : lg.first ? (lg.perfect ? "습득! 만점 왕관까지!" : "습득! 메달 획득!") : lg.perfect ? "만점 왕관!" : lg.grade >= 2 ? "복습 완료!" : "연습 완료!"}</b>
       <div class="lvdots">${[1, 2, 3, 4, 5].map((l) => { const g = gradeOf(p, LS, l, r.lh); return `<i class="g${g}${l === LL ? " cur" : ""}">${g >= 3 ? "👑" : g >= 2 ? (r.lh ? "🔥" : "🏅") : l}</i>`; }).join("")}</div>
     </div>` : "";
-  const head = r.sc === 100 ? "🏆 만점이에요! 🏆" : r.win ? "🎉 축하해요! 🎉" : r.sc >= 50 ? "👏 잘했어요! 👏" : "💪 멋지게 해냈어요! 💪";
-  app().innerHTML = emojify(`${r.sc >= 50 || lg?.first ? confetti(lg?.first || lg?.perfect ? 90 : r.sc === 100 ? 60 : 36) : ""}
-  <div class="result">
-    <div class="cong">${head}</div>
-    ${lvWin}
-    <div class="score ${r.sc === 100 ? "red" : ""}" id="sc">0<small>점</small></div>
-    <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < r.stars ? "on" : "off"}" style="animation-delay:${(0.5 + i * 0.4).toFixed(2)}s">${starSvg(i < r.stars)}</span>`).join("")}</div>
-    <div class="rwds"><span class="rwd pt">${ico("coin", 26)} +${r.pt ?? r.got}P</span><span class="rwd xp">${ico("xp", 22)} +${r.got} XP</span></div>
-    <div class="tres t${rt}"><span class="tav">${teaAv(rt, 56)}</span><div class="tbub"><b class="tmsg0">${r.msg}</b><span class="tmsg">${rtalk}</span></div></div>
-    ${r.lines.length ? `<ul class="bonus">${r.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
-    ${er ? `<div class="err">⚠ ${er}</div>` : ""}
-    ${r.noTk ? `<div class="guessbox">🚫 <b>찍기 경고</b><br>👂 끝까지 듣고 🤔 생각해서 골라요!<br><small>이번엔 🎟️ 없어요</small></div>` : ""}
-    ${r.ev && r.ev.length && !r.noTk ? `<div class="evbox"><b>🎁 이벤트!</b> ${r.ev.join(" · ")}<br>${r.tk ? "🎟️ +1" : "🎟️ 오늘은 이미 받았어요"}${r.box ? `<div class="boxopen"><span class="gbox">🎁</span> 깜짝 상자: <b>${r.box}</b></div>` : ""}</div>` : ""}
-    ${resActs(p, r, nd, LS, LL)}
-  </div>`);
+  const stars = [0, 1, 2].map((i) => `<span class="${i < r.stars ? "on" : "off"}" style="animation-delay:${(0.5 + i * 0.4).toFixed(2)}s">${starSvg(i < r.stars)}</span>`).join("");
+  const canPlay = boxOpen(N(p.pg)) && newGames(p) > 0;
+  app().innerHTML = emojify((r.sc >= 50 || lg?.first ? confetti(lg?.first || lg?.perfect ? 90 : r.sc === 100 ? 60 : 36) : "") + resultHtml({ p, r, nd, ag, lvWin, stars, er, canPlay: canPlay || !!r.tk, LS, LL }));
   try { window.scrollTo(0, 0); } catch { /* */ }
   const el = () => document.getElementById("sc");
   let n = 0;
@@ -677,46 +665,6 @@ function endStage() {
   if (lg?.first || lg?.perfect) { try { setTimeout(() => sfx("fanfare"), 900); } catch { /* */ } say(lg.all ? `우와! ${SUBJ_INFO[LS!].name} 다섯 단계를 모두 습득했어요! 정말 대단해요!` : lg.first ? `축하해요! ${LL}단계를 습득해서 메달을 받았어요! 정말 멋져요!` : `우와! ${LL}단계 만점 왕관이에요!`); return; }
   say(r.sc === 100 ? "축하해요! 백 점이에요!" : r.win ? `축하해요! ${r.sc}점이에요!` : `${r.sc}점이에요. 끝까지 해내서 멋져요!`);
 }
-
-/** 결과 화면: 모은 것을 쓰러 가는 버튼(꾸미기·놀이방) */
-/** 결과 화면 아래 버튼: 가장 할 만한 것 하나는 크게, 나머지는 같은 크기 두 줄 칸, 놀이터는 맨 아래 */
-interface RAct { act: string; arg?: string; ic: string; t: string; sub?: string; cls?: string }
-function resActs(p: Player, r: Result, nd: Nudge | null, LS: LvSubj | undefined, LL: number) {
-  const nb = buyable(p), boxOn = boxOpen(N(p.pg));
-  let main: RAct | null = null;
-  const more: RAct[] = [];
-  const add = (a: RAct, first = false) => { if (first && !main) main = a; else more.push(a); };
-  const evGames = !!(r.ev && r.ev.length && !r.noTk && r.tk);
-  if (r.mapPass === false && (r.ri ?? -1) >= 0) add({ act: "regGo", arg: String(r.ri), ic: "🔁", t: "다시 도전", sub: `🎯 ${r.need}점` }, true);
-  if (r.mapPass && (r.ri ?? -1) >= 0 && questOf(r.ri!) && steps(p)[r.ri!] < 4) add({ act: "regGo", arg: String(r.ri), ic: "📖", t: "다음 이야기" }, true);
-  if (evGames) add({ act: "games", ic: "🎮", t: "놀이방 가기", sub: "🎟️ +1" }, true);
-  if (LS) {
-    const next: RAct | null = LL < 5 ? { act: "lvGo", arg: `${LS}:${LL + 1}`, ic: "▶️", t: `${LL + 1}단계 도전` } : null;
-    const again: RAct = { act: "lvGo", arg: `${LS}:${LL}`, ic: "🔁", t: `${LL}단계 다시` };
-    // 기본에서 90점을 넘으면 🔥 도전을 권하고, 도전이 많이 어려웠으면 🌱 기본으로 돌아갈 길을 보여 줘요
-    if (!r.lh && r.sc >= 90 && hasHard(LS)) add({ act: "lvTry", arg: `${LS}:${LL}:1`, ic: "🔥", t: "도전해 볼까?" });
-    if (r.lh && r.sc < 60) add({ act: "lvTry", arg: `${LS}:${LL}:0`, ic: "🌱", t: "기본으로" });
-    if (r.sc >= 80 && next) { add(next, true); add(again); }
-    else { add(again, true); if (next) add(next); else add({ act: "lvpick", arg: LS, ic: "📚", t: "단계 고르기" }); }
-  }
-  if (r.levelUp) add({ act: "cert", ic: "📜", t: "인증서" });
-  if (nd && !(nd.k === "g" && evGames)) add({ act: nd.k === "g" ? "games" : "tab", arg: nd.k === "s" ? "shop" : undefined, ic: nd.k === "g" ? "🎮" : "👗", t: plainBtn(nd.btn) });
-  else {
-    if (nb) add({ act: "tab", arg: "shop", ic: "👗", t: "꾸미기", sub: `🛍️ ${nb}` });
-    if (boxOn && !evGames && (N(p.tk) > 0 || newGames(p) > 0)) add({ act: "games", ic: "🎮", t: "놀이방", sub: newGames(p) ? `NEW ${newGames(p)}` : `🎟️ ${N(p.tk)}` });
-  }
-  if (r.prac) add({ act: "adventure", ic: "🚀", t: "모험 출발" });
-  const home: RAct = { act: "home", ic: "🏠", t: "홈으로" };
-  if (!main) main = home;
-  const btn = (a: RAct, cls: string) => `<button class="${cls}" data-act="${a.act}"${a.arg !== undefined ? ` data-arg="${a.arg}"` : ""}><span class="ri">${a.ic}</span><span class="rt"><b>${a.t}</b>${a.sub ? `<small>${a.sub}</small>` : ""}</span></button>`;
-  const m = main as RAct;
-  return `<div class="racts">
-    ${btn(m, "rmain")}
-    ${more.length ? `<div class="rgrid${more.length % 2 ? " odd" : ""}">${more.map((a) => btn(a, "rsub")).join("")}</div>` : ""}
-    ${m !== home ? btn(home, "rhome") : ""}
-  </div>`;
-}
-const plainBtn = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/^[\p{Extended_Pictographic}\u{FE0F}\s]+/u, "").replace(/\s+/g, " ").trim();
 
 function starSvg(on: boolean) {
   return `<svg viewBox="0 0 40 40" width="64" height="64" aria-hidden="true"><polygon points="20,3 25.5,14.5 38,16 29,24.5 31.5,37 20,31 8.5,37 11,24.5 2,16 14.5,14.5" fill="${on ? "#ffd23f" : "#e6e2f0"}" stroke="${on ? "#f0a800" : "#cfc8e2"}" stroke-width="2" stroke-linejoin="round"/>${on ? '<polygon points="20,8 23,15 20,19 17,15" fill="#fff" fill-opacity=".55"/>' : ""}</svg>`;

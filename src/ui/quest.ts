@@ -91,9 +91,9 @@ function close() { tok++; X = null; quietBgm(false); hush(); stopInstrument(); c
 function quit() { close(); st.hold = false; play.quit(); }
 function finish() {
   if (!X) return;
-  const S = X.S;
+  const S = X.S, ep = X.ep;
   S.pts = Math.round((X.sum / Math.max(1, X.qs * 10)) * 100);
-  close(); play.finishQuest(S);
+  close(); play.finishQuest(S, ep);
 }
 
 /** 한 걸음 열기 */

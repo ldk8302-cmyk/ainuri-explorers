@@ -2759,3 +2759,35 @@ button.den small { color: #6b6380; font-size: 13px; }
 @media (orientation: landscape) { .storym.bk-pu .bigv { grid-template-columns: min(133dvh, 56vw) minmax(0, 1fr); grid-template-rows: 100%; } }
 .storym.big.rot.bk-pu .bigv { grid-template-columns: min(133vw, 56dvh) minmax(0, 1fr); grid-template-rows: 100%; }
 @media (max-width: 345px) { .sbox.shelf { --bh: calc(var(--bw) * 1.56); } }
+
+/* 📌 81단계: 이야기 · 점수 화면은 휴대폰 화면에 딱 맞게 고정(끌어도 움직이지 않아요) */
+html:has(.quest, .rs2) { overflow: hidden; overscroll-behavior: none; }
+.quest, .result.rs2 { position: fixed; inset: 0; box-sizing: border-box; max-width: none; min-height: 0; margin: 0; touch-action: none; overscroll-behavior: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px)); }
+.quest .qtop, .quest .qstage { width: 100%; max-width: 540px; box-sizing: border-box; } .quest .qtop { margin: 0; flex: none; }
+.quest .qstage { flex: 0 1 940px; height: auto; min-height: 0; }
+/* 문제 풀기: 아래 메뉴가 없는 화면이라 메뉴 자리를 비워 두지 않아요 — 한 화면에 들어오면 끌리지 않아요 */
+body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); } body:has(.card.play):has(.nextbar) #app { padding-bottom: 96px; } body:has(.card.play) { min-height: 0; } html:has(.card.play) { overscroll-behavior-y: none; }
+
+/* 🏁 81단계: 점수 화면 — 이야기 무대와 같은 액자 + 갈 곳 버튼 */
+.rs2 .rstage { position: relative; flex: 0 1 760px; min-height: 0; width: 100%; max-width: 540px; box-sizing: border-box; border: 4px solid #fff; border-radius: 28px; overflow: hidden; box-shadow: 0 10px 26px #3a2f7a33; background: #cfe6ff; }
+.rs2 .rstage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(90% 46% at 50% 26%, #fffdf2d9, #fffdf200); }
+.rs2 .rtop { position: absolute; z-index: 4; left: 10px; right: 10px; top: 4%; display: flex; flex-direction: column; align-items: center; gap: min(1.3vh, 10px); }
+.rs2 .cong { font-size: clamp(24px, 7vw, 32px); padding: 5px 26px 7px; border-radius: 999px; color: #fff; background: linear-gradient(180deg, var(--pri1), var(--pri2)); border: 4px solid #fff; box-shadow: 0 4px 0 #0000001f; animation: pop .5s ease-out; }
+.rs2 .stars { margin: 0; display: flex; align-items: flex-end; justify-content: center; gap: 4px; } .rs2 .stars svg { width: min(18vw, 10vh, 84px); height: auto; display: block; filter: drop-shadow(0 4px 3px #7a5a0040); } .rs2 .stars > :nth-child(2) svg { width: min(23vw, 13vh, 108px); }
+.rs2 .score { font-size: min(21vw, 11vh, 92px); color: #4b3b86; -webkit-text-stroke: 8px #fff; paint-order: stroke fill; text-shadow: 0 5px 8px #3a2f7a33; } .rs2 .score.red { color: #e63946; }
+.rs2 .rnote { display: flex; align-items: center; gap: 10px; background: #fffffff0; border-radius: 999px; padding: 7px 18px; font-size: 19px; color: #3d3355; } .rs2 .rdots { display: flex; gap: 5px; } .rs2 .rdots i { width: 14px; height: 14px; border-radius: 50%; background: #e3daf3; } .rs2 .rdots i.d { background: #ffb21e; }
+.rs2 .rwds { margin: 0; gap: 7px; } .rs2 .rwd { padding: 4px 13px; font-size: 18px; background: #fffffff0; color: #3d3355; border: 0; box-shadow: 0 3px 0 #0000001a; animation: pop .6s both 1.4s; } .rs2 .rwd.pt { font-size: 20px; background: #ffd75a; color: #5a3a00; } .rs2 .rwd.xp { background: #e3f7d2; color: #4d7a1f; }
+.rs2 .lvwin { margin: 0; padding: 8px 16px; width: auto; display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 4px 10px; } .rs2 .lvwin b { font-size: 17px; text-align: left; max-width: 13em; } .rs2 .lvwin .lvdots { grid-column: 1 / -1; margin: 0; } .rs2 .lvwin .lvmedal { font-size: 36px; width: 46px; height: 42px; line-height: 1; display: grid; place-items: center; } .rs2 .lvwin .lvmedal img { width: 42px; height: 42px; margin: 0; }
+.rcast { position: absolute; z-index: 2; left: 0; right: 0; bottom: 3%; display: flex; justify-content: center; align-items: flex-end; gap: 4%; } .rcast span { width: 36%; } .rcast img { width: 100%; height: min(31vh, 230px); object-fit: contain; object-position: 50% 100%; display: block; filter: drop-shadow(0 6px 5px #3a2f5a40); } .rcast.calm > * > * { animation: none; }
+.rs2 .rgift { position: absolute; z-index: 5; right: 12px; bottom: 12px; width: 60px; height: 60px; margin: 0; padding: 0; font-size: 32px; border-radius: 50%; background: #fff; border: 4px solid #ffd75a; box-shadow: 0 4px 0 #e2b04f; animation: bob2 .8s ease-in-out 1.6s 2; }
+.rsheet { position: absolute; z-index: 8; inset: 10px; background: #fffdf8f7; border-radius: 22px; padding: 14px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; text-align: center; } .rsheet[hidden] { display: none; } .rsheet h2 { margin: 0 0 8px; font-size: 22px; } .rsheet button { width: 100%; margin: 8px 0 0; } .rsheet .bonus { box-shadow: none; font-size: 17px; } .rsheet .evbox { animation: none; }
+.rs2 .racts { flex: none; margin: 0; max-width: 540px; gap: 8px; } .rs2 .racts .rmain { min-height: 66px; margin: 0; font-size: 24px; } .rs2 .racts .rmain .ri { font-size: 28px; }
+.rs2 .rgrid { display: flex; gap: 8px; } .rs2 .racts .rsub { flex: 1 1 0; min-width: 0; min-height: 74px; margin: 0; padding: 7px 2px; flex-direction: column; justify-content: center; gap: 4px; font-size: clamp(14px, 3.9vw, 17px); text-align: center; white-space: nowrap; background: #fffffff5; color: #3d3355; border: 3px solid #fff; border-radius: 22px; box-shadow: 0 4px 0 #d9cfee; } .rs2 .rsub .ri { font-size: 27px; }
+@media (max-height: 740px) { .rs2 .rtop { top: 2.5%; } .rcast { bottom: 2%; } .rcast img { height: 19vh; } .rs2 .cong { font-size: 23px; padding: 3px 22px 5px; } .rs2 .rnote { font-size: 17px; padding: 5px 15px; } .rs2 .racts .rmain { min-height: 58px; } .rs2 .racts .rsub { min-height: 66px; } .rs2 .rtop:has(.lvwin) .stars svg { width: 46px; } .rs2 .rtop:has(.lvwin) .score { font-size: 54px; } }
+@media (max-height: 520px) {
+  .quest .qtop, .quest .qstage { max-width: 700px; } .quest { gap: 4px; padding-top: calc(4px + env(safe-area-inset-top, 0px)); padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .result.rs2 { flex-direction: row; gap: 12px; align-items: stretch; } .rs2 .rstage { flex: 1 1 0; max-width: 560px; height: auto; } .rs2 .racts { width: 270px; justify-content: center; } .rs2 .rgrid { flex-wrap: wrap; } .rs2 .racts .rsub { flex: 1 1 40%; min-height: 66px; }
+  .rs2 .rtop { top: 3%; gap: 5px; right: 30%; } .rs2 .rstage::after { background: radial-gradient(60% 90% at 36% 45%, #fffdf2d9, #fffdf200); } .rcast { left: auto; right: 8px; bottom: 18%; width: 27%; } .rcast span:first-child { display: none; } .rcast span { width: 100%; } .rcast img { height: 42vh; } .rs2 .cong { font-size: 22px; padding: 2px 20px 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .rs2 .rgift, .rcast span > * { animation: none; } }

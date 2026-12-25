@@ -800,6 +800,9 @@ const ACT: Record<string, (arg: string) => void> = {
     play.quit();
     if (s && (LV_ALL as string[]).includes(s)) showLevels(s as LvSubj);
   },
+  /** 점수 화면에서: 탐험 지도 · 학습방으로 */
+  rgo: (v) => { st.hold = false; hush(); ui.mapCh = -1; ui.view = v; st.msg = ""; render(); window.scrollTo(0, 0); },
+  rgift: () => { const e = document.getElementById("rsheet"); if (e) e.hidden = !e.hidden; },
   home: () => { if (gameState()) return exitGame(); st.hold = false; ui.view = "home"; hush(); render(); },
   ix: (a) => play.ix(a),
   replay: () => play.replaySound(),
