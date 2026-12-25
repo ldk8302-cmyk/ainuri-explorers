@@ -103,8 +103,8 @@ describe("10단계: 지도 진행으로 열기", () => {
     const p = blank("pgf"); const g = giftItem(p); expect(g).toContain("꾸미기 선물");
     const it = ITEMS.find((i) => i.id === p.own[0])!; expect(itemOpen(it, 0)).toBe(true);
   });
-  test("놀이 12가지는 모두 열리는 단계가 있고, 지도 안에서 다 열려요", () => {
-    expect(GAMES.length).toBe(12);
+  test("놀이 13가지는 모두 열리는 단계가 있고, 지도 안에서 다 열려요", () => {
+    expect(GAMES.length).toBe(13);
     for (const [k] of GAMES) { expect(GAME_NEED[k]).toBeGreaterThan(0); expect(gameOpen(k, 96)).toBe(true); }
     expect(gameOpen("dino", 0)).toBe(false); expect(gameOpen("dino", 1)).toBe(true); expect(gameOpen("shadow", 27)).toBe(false);
     expect(needPlace(1)).toBe("1단계"); expect(needPlace(28)).toBe("28단계"); expect(needPlace(0)).toBe("");

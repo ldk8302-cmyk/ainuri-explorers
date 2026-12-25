@@ -171,7 +171,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     // 티켓을 다 쓰면 놀이 버튼이 잠겨요(그림 그리기는 무료)
     await p.locator(".tabs [data-act=tab][data-arg=home]").click();
     await p.locator(".rooms [data-act=games]").click();
-    await expect(p.locator(".gbtn.off")).toHaveCount(11); // 12가지 중 그림 그리기만 무료
+    await expect(p.locator(".gbtn.off")).toHaveCount(12); // 13가지 중 그림 그리기만 무료
     await p.locator("[data-act=gstart][data-arg=spot]").click({ force: true }); // 잠긴 버튼(aria-disabled)을 눌러도
     await expect(p.locator(".note", { hasText: "티켓이 필요해요" })).toBeVisible();
   });
