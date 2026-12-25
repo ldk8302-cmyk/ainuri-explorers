@@ -7,7 +7,9 @@
 # 준비: pip install pedalboard numpy · ffmpeg
 import json, os, subprocess, sys
 import numpy as np
-KO_PITCH = float(os.environ.get("KO_PITCH", "3"))
+WARM = os.environ.get("WARM") == "1"  # 📖 동화 구연 목소리(「푸언니 마을」부터): 조금만 높이고(1반음) 낮은 소리는 포근하게, 날카로운 소리는 부드럽게
+KO_PITCH = float(os.environ.get("KO_PITCH", "1" if WARM else "3"))
+#   WARM=1 KO_SPEED=0.82 python3 story_ko.py … · WARM=1 SPEED=0.72 python3 story_en.py …
 SR, LEAD, TAIL = 24000, 0.05, 0.12
 
 def load(p):
@@ -29,10 +31,17 @@ def shift(tm, ms):
 def save(x, dst):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-c:a", "libmp3lame", "-b:a", "56k", dst], input=x.astype(np.float32).tobytes(), check=True)
 
+def warm(y):
+    from pedalboard import Pedalboard, LowShelfFilter, HighShelfFilter, Compressor, Reverb
+    fx = Pedalboard([LowShelfFilter(260, 2.5), HighShelfFilter(6500, -3), Compressor(-22, 2), Reverb(room_size=.12, wet_level=.05, dry_level=.95)])
+    y = fx(np.concatenate([y, np.zeros(int(SR * 0.2), np.float32)]).astype(np.float32)[None, :], SR)[0]
+    return y / max(1e-6, np.abs(y).max()) * 0.85
+
 def polish_ko(src, dst):
     from pedalboard import time_stretch
     x = load(src)
     y = time_stretch(x[None, :], SR, stretch_factor=1.0, pitch_shift_in_semitones=KO_PITCH, high_quality=True, preserve_formants=True)[0]
+    if WARM: y = warm(y)
     y = y * min(1.0, 0.98 / max(1e-6, np.abs(y).max()))
     a, b = sound(y); a = max(0, a - LEAD)
     y = y[int(a * SR):int((b + TAIL) * SR)].copy()
@@ -42,6 +51,7 @@ def polish_ko(src, dst):
 
 def polish_en(src, dst):
     x = load(src)
+    if WARM: x = warm(x)
     a = max(0, sound(x)[0] - LEAD) if np.abs(x).max() > 0.01 else 0
     save(x[int(a * SR):], dst)
     return a * 1000
