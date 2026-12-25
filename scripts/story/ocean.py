@@ -256,14 +256,14 @@ TEXT = {
  ],
  "16": [
   [
-   "이번에는 커다란 빨간 문어가 나타났어요!",
+   "이번에는 빨간 문어가 나타났어요!",
    "스르륵, 철퍼덕! 엄마 머리 위에 앉았어요.",
    "꼭 우스꽝스러운 빨간 모자를 쓴 것 같아요!",
    "엄마는 아무것도 몰라요.",
    "쌍둥이는 배를 잡고 웃었어요. 뽀글뽀글뽀글!"
   ],
   [
-   "Then a big red octopus came by!",
+   "Then a red octopus came by!",
    "Plop! It sat on Mom's head.",
    "It looked like a funny red hat!",
    "Mom did not know.",
@@ -610,9 +610,9 @@ SC = {
      "c": D("손톱만 한 아기 문어가 작은 다리를 흔들며 인사해요.", ["o-saebom"], True,
    "Macro: the fingernail-sized baby octopus waves one little arm hello; Saebom's fingertip is nearby for size (not touching) — the octopus is as small as her fingernail.", ["손톱만 한 크기", "만지지 않음"])},
  16: {"a": D("작은 빨간 문어가 스르륵 엄마 쪽으로 다가오고, 쌍둥이가 손가락으로 가리켜요.", TRIO, True,
-   "A big red octopus glides gracefully toward Mom from behind, arms flowing; Mom is looking at the reef and does not see it; the twins notice it.", ["빨간 문어 1마리", "사람 3명"]),
+   "A small, cute red octopus (about the size of a child's head) floats gently toward Mom, arms flowing; Mom is looking at the reef and does not see it; the twins notice it.", ["빨간 문어 1마리", "사람 3명"]),
      "b": D("작은 빨간 문어가 엄마 머리 위에 철퍼덕 앉아 우스꽝스러운 모자 같아요.", ["o-mom"], True,
-   "Close-up: the big red octopus has plopped onto Mom's head and sits there like a funny floppy red hat, arms dangling around her mask.", ["문어가 엄마 머리 위"]),
+   "Close-up: the small, cute red octopus has plopped onto Mom's head and sits there like a funny floppy red hat, arms dangling around her mask.", ["문어가 엄마 머리 위"]),
      "c": D("아무것도 모르는 엄마 옆에서 쌍둥이가 배를 잡고 웃어요.", TRIO, True,
    "Mom, with the octopus still on her head, has no idea and gives a calm OK sign; Gyeol and Saebom hold their bellies laughing, huge bursts of bubbles rising.", ["사람 3명", "아이들 웃는 눈"])},
  17: {"a": D("갑자기 바다가 어두워지고 문어와 물고기들이 휙 숨어요.", TRIO, True,

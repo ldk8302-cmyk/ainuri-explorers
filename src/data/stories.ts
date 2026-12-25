@@ -1275,7 +1275,7 @@ export const SEA: Story[] = [
     ["까만 눈 두 개가 쏙!", "o-babyocto", "Two black eyes looked out.", 14],
     ["손톱만큼 작은 아기 문어예요!", "o-babyocto", "It was a tiny, tiny octopus!", 14],
     ["아기 문어가 작은 다리를 흔들었어요. '안녕!'", "o-babyocto", "It was as small as a fingernail. It waved. Hello!", 14],
-    ["이번에는 커다란 빨간 문어가 나타났어요!", "o-redocto", "Then a big red octopus came by!", 15],
+    ["이번에는 빨간 문어가 나타났어요!", "o-redocto", "Then a red octopus came by!", 15],
     ["스르륵, 철퍼덕! 엄마 머리 위에 앉았어요.", "o-redocto", "Plop! It sat on Mom's head.", 15],
     ["꼭 우스꽝스러운 빨간 모자를 쓴 것 같아요!", "o-redocto", "It looked like a funny red hat!", 15],
     ["엄마는 아무것도 몰라요.", "o-mom", "Mom did not know.", 15],

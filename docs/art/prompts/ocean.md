@@ -1075,7 +1075,7 @@
 
 | 줄 | 그림 | 한글 | English |
 |---|---|---|---|
-| 1 | a | 이번에는 커다란 빨간 문어가 나타났어요! | Then a big red octopus came by! |
+| 1 | a | 이번에는 빨간 문어가 나타났어요! | Then a red octopus came by! |
 | 2 | b | 스르륵, 철퍼덕! 엄마 머리 위에 앉았어요. | Plop! It sat on Mom's head. |
 | 3 | b | 꼭 우스꽝스러운 빨간 모자를 쓴 것 같아요! | It looked like a funny red hat! |
 | 4 | c | 엄마는 아무것도 몰라요. | Mom did not know. |
@@ -1083,7 +1083,7 @@
 
 #### 작은 빨간 문어가 스르륵 엄마 쪽으로 다가오고, 쌍둥이가 손가락으로 가리켜요. — `ocean-p16.png`
 
-이 그림에서 읽는 글: 이번에는 커다란 빨간 문어가 나타났어요!  
+이 그림에서 읽는 글: 이번에는 빨간 문어가 나타났어요!  
 첨부: `ch-o-mom.png`, `ch-o-gyeol.png`, `ch-o-saebom.png`, `ch-o-redocto.png`, `ocean-p00.png(표지 · 그림체)`, `ocean-p15.png(앞 쪽 · 이어지게)`  
 [확인] 빨간 문어 1마리 · 사람 3명
 
@@ -1095,7 +1095,7 @@
 [CHARACTER] Gyeol: a 6–7-year-old Korean boy, one of fraternal twins (his face is completely different from Saebom's — they are NOT identical). Same face and hair as the attached character sheet ch-o-gyeol. Wearing: a child-size navy-blue full-length wetsuit with bright turquoise shoulder and chest panels; a small navy child BCD; one short child-size silver tank; a black regulator in his mouth; a child mask with a turquoise frame and clear silicone skirt; turquoise full-foot child fins.
 [CHARACTER] Saebom: a 6–7-year-old Korean girl, one of fraternal twins (her face is completely different from Gyeol's — they are NOT identical). Same face and hair as the attached character sheet ch-o-saebom. Wearing: a child-size coral-pink full-length wetsuit with white shoulder and chest panels; a small white child BCD with pink trim; one short child-size silver tank; a black regulator in her mouth; a child mask with a pink frame and clear silicone skirt; coral-pink full-foot child fins.
 [ANIMAL] a big friendly day octopus (Octopus cyanea) colored deep red: soft bumpy skin, golden eyes, long curling arms with suckers.
-[SCENE] Picture book "Hello, Ocean!": A big red octopus glides gracefully toward Mom from behind, arms flowing; Mom is looking at the reef and does not see it; the twins notice it.
+[SCENE] Picture book "Hello, Ocean!": A small, cute red octopus (about the size of a child's head) floats gently toward Mom, arms flowing; Mom is looking at the reef and does not see it; the twins notice it.
 [CHECK] Exactly 3 people (Mom, Gyeol, Saebom). No extra people or divers. The twins' faces are clearly different. No text anywhere. The top-right corner is natural background.
 ```
 
@@ -1111,7 +1111,7 @@
 [SCUBA REALISM — follow exactly] Under water every diver ALWAYS has the regulator mouthpiece in the mouth (never an open smiling mouth, never talking); show feelings with the eyes and eyebrows only. Exhaled bubbles rise from the regulator exhaust beside the cheek, never from the nose or the top of the head. Each mask is ONE tempered-glass lens (or two lenses with a center bridge) plus a soft clear-silicone skirt that covers the nose (the nose sits inside a nose pocket); the mask strap goes around the back of the head. No snorkels in the mouth while diving. Each diver wears exactly ONE tank on the back, held by the BCD tank band; the first stage sits on the tank valve and the hoses run over the right shoulder to the regulator and over the left shoulder to the BCD inflator. Fins are worn on both feet. Hair floats softly. Divers are horizontal and calm, never standing on coral, never touching animals. 
 [CHARACTER] Mom: the twins' mother, a Korean ocean explorer in her late 30s, sun-kissed skin, kind confident eyes. Same face and hair as the attached character sheet ch-o-mom. Wearing: a black 3 mm full-length wetsuit with teal-blue side panels; a black jacket-style BCD with a black low-pressure inflator hose on the left shoulder; one silver aluminum tank with a black valve; a black regulator second stage in her mouth; a bright-yellow alternate air source (octopus regulator) clipped at the chest; a small round pressure gauge on a hose at her left hip; a black wrist dive computer on the left wrist; a black frameless mask; long black open-heel fins with spring straps; a black weight belt with small square weights; a small dive light on a wrist lanyard.
 [ANIMAL] a big friendly day octopus (Octopus cyanea) colored deep red: soft bumpy skin, golden eyes, long curling arms with suckers.
-[SCENE] Picture book "Hello, Ocean!": Close-up: the big red octopus has plopped onto Mom's head and sits there like a funny floppy red hat, arms dangling around her mask.
+[SCENE] Picture book "Hello, Ocean!": Close-up: the small, cute red octopus has plopped onto Mom's head and sits there like a funny floppy red hat, arms dangling around her mask.
 [CHECK] Exactly 1 person (Mom). No extra people or divers. The twins' faces are clearly different. No text anywhere. The top-right corner is natural background.
 ```
 
