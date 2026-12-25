@@ -32,29 +32,29 @@ TEXT = {
    "\"어? 장난감 티라노 발이 덜렁거려. 아프겠다.\"",
    "채빈이가 걱정했어요.",
    "\"장난감은 안 아파.\"",
-   "주환이는 파란 손수건을 주머니에 쏙 넣고 누웠어요."
+   "그래도 주환이는 파란 손수건을 주머니에 쏙 넣고 누웠어요. '이따 발을 묶어 줘야지.'"
   ],
   [
    "It was nap time.",
    "\"Oh, the toy T. rex has a bad foot. Poor thing!\"",
    "Chaebin was worried.",
    "\"It's a toy. It doesn't hurt,\" said Juhwan.",
-   "He put his blue handkerchief in his pocket and lay down."
+   "But Juhwan put his blue handkerchief in his pocket and lay down. \"I'll tie up its foot later.\""
   ]
  ],
  "3": [
   [
-   "반짝! 베개 밑에서 빛이 났어요.",
-   "처음 보는 공룡 책이에요!",
-   "책장이 스르륵 넘어가고, 글자가 나타났어요.",
+   "스르르 잠이 들려는데, 반짝! 베개 밑에서 빛이 났어요.",
+   "처음 보는 공룡 책이에요! \"얘들아, 이것 봐!\"",
+   "친구들이 모여들자, 책장이 스르륵 넘어가고 글자가 나타났어요.",
    "'이름을 맞혀라! 별 일곱 개를 모으면 집에 갈 수 있다.'",
    "\"집에 간다고? 우린 아무 데도 안 갔는데?\"",
    "그 순간, 슈우우웅!"
   ],
   [
-   "Flash! There was a light under his pillow.",
-   "It was a dinosaur book. He had never seen it before!",
-   "The pages turned, and words came out.",
+   "He was falling asleep. Flash! There was a light under his pillow.",
+   "It was a dinosaur book he had never seen! \"Look, everyone!\"",
+   "The friends came over. The pages turned, and words came out.",
    "\"Say the names! Get seven stars, and you can go home.\"",
    "\"Go home? But we didn't go anywhere!\"",
    "Then, WHOOSH!"
@@ -441,10 +441,11 @@ SC = {
  2: {"a": D("이불이 깔린 낮잠 방에서 채빈이가 발이 덜렁거리는 장난감 티라노를 들어 보여요.", ALL + ["pooh"], [], ["toy"],
    "Nap time in the kindergarten nap room: soft futon mattresses and colorful blankets in rows on the floor, curtains half closed, warm dim light. The children are getting ready to lie down. "
    "Chaebin sits on her futon holding up the toy T. rex whose right foot dangles loosely.", ["사람 7명", "장난감 티라노의 오른발이 덜렁"]),
-     "b": D("걱정스러운 채빈이 옆에서 주환이가 장난감은 안 아프다고 말해요.", ["juhwan", "chaebin", "pooh"], [], ["toy"],
-   "Close-up: Chaebin cradles the toy T. rex with a worried face, Pooh Unni beside her on the blanket. Juhwan, sitting on the next futon, shrugs and says toys don't feel pain.", ["사람 2명", "장난감 오른발"]),
+     "b": D("걱정스러운 채빈이 옆에서 주환이가 장난감은 안 아프다고 말해요. 뒤에서는 친구들이 이불에 누워 있어요.", ALL + ["pooh"], [], ["toy"],
+   "Chaebin cradles the toy T. rex with a worried face, Pooh Unni beside her on the blanket. Juhwan, sitting on the next futon, shrugs and says toys don't feel pain. Chaebin and Juhwan are big in the front. "
+   "BEHIND them, on the neighboring futons in a row, the other five friends (Hayul, Jia, Somin, Roun, Siwoo) are already lying down under their blankets with heads on pillows, small and soft in the background, some yawning or with eyes closed.", ["사람 7명(앞 2명 크게, 뒤 5명 누워 있음)", "장난감 오른발", "신발 없음"]),
      "c": D("주환이가 파란 손수건을 주머니에 쏙 넣고 이불에 누워요.", ["juhwan"], [], [],
-   "Juhwan lies down on his futon under a blanket and tucks a small light-blue handkerchief into the right pocket of his shorts; a corner of the blue cloth peeks out. His pillow is under his head.", ["주환 1명", "파란 손수건 · 오른쪽 주머니"])},
+   "Juhwan lies down on his futon under a blanket and tucks a small light-blue handkerchief into the right pocket of his shorts; a corner of the blue cloth peeks out. His pillow is under his head.", ["주환이 크게", "파란 손수건 · 오른쪽 주머니", "신발 없음"])},
  3: {"a": D("어두운 낮잠 방에서 주환이 베개 밑으로 금빛이 반짝 새어 나와요.", ["juhwan"], [], ["hk"],
    "The dark nap room, everyone asleep in the background as soft shapes under blankets. A bright golden light shines out from under Juhwan's pillow; Juhwan lifts the pillow, eyes wide.", ["주환이만 또렷하게", "금빛"]),
      "b": D("처음 보는 공룡 책이 저절로 펼쳐지며 반짝이는 빛이 솟아올라요.", ["juhwan", "chaebin", "hayul", "pooh"], [], ["book", "hk"],
@@ -550,7 +551,7 @@ SC = {
  19: {"a": D("낮잠 방에서 소미 선생님이 웃으며 주환이를 깨워요.", ["juhwan", "somi"], [], ["spiky"],
    "The kindergarten nap room in soft afternoon light. Teacher Somi kneels by Juhwan's futon and gently wakes him with a smile.", ["사람 2명", "주환이 머리 뾰족"]),
      "b": D("주환이가 눈을 비비며 둘러보니 공룡도 빛나는 책도 없어요.", ["juhwan"], [], ["spiky", "toy"],
-   "Juhwan sits up rubbing his eyes and looks around: just the ordinary nap room, blankets and pillows — no dinosaurs, no magic book. The toy T. rex stands on a shelf in the background.", ["책 없음", "주환이 머리 뾰족"]),
+   "Juhwan sits up rubbing his eyes and looks around: just the ordinary nap room, blankets and pillows — no dinosaurs, no magic book. The toy T. rex stands on a shelf in the background. His legs are under the blanket or bare.", ["책 없음", "주환이 머리 뾰족", "신발 없음"]),
      "c": D("선생님과 친구들이 뾰족 솟은 주환이 머리를 보고 웃어요.", ["juhwan", "somi", "chaebin", "roun", "pooh"], [], ["spiky"],
    "Teacher Somi, Chaebin and Roun point at Juhwan's hair, standing straight up in a tall spike, and laugh warmly; Juhwan touches it, puzzled.", ["사람 4명", "머리 뾰족"])},
  20: {"a": D("주환이가 장난감 티라노에게 달려가 미안하다고 말해요.", ["juhwan"], [], ["toytied"],
@@ -582,10 +583,16 @@ def kid(k, extra):
     if k == "juhwan":
         if "spiky" in extra: s += " His hair is pushed straight UP into one tall, funny spike (licked by the T. rex)."
         if "hk" in extra: s += " A corner of a small light-blue handkerchief peeks out of the right pocket of his shorts."
+    if NAP: s = s.replace(f", {outfit.split(', ')[-1]}.", ", barefoot (no shoes in the nap room).")
     return s
 
+NAP = False
+NAP_AT = {(2, "a"), (2, "b"), (2, "c"), (3, "a"), (3, "b"), (19, "a"), (19, "b")}
+
 def prompt(p, cut):
+    global NAP
     alt, who, dinos, extra, en, chk = SC[p][cut]
+    NAP = (p, cut) in NAP_AT
     L = [STYLE_IN if p in INDOOR else STYLE, COMP]
     people = [k for k in who if k in KIDS or k == "somi"]
     for k in who:
@@ -609,7 +616,8 @@ def prompt(p, cut):
     names = ", ".join(KIDS[k][1] if k in KIDS else SOMI[1] for k in people)
     L.append(f"[CHECK] Exactly {n} {'person' if n == 1 else 'people'} ({names}). No extra people. Each child keeps their own face and T-shirt color "
              "(Juhwan navy, Chaebin pink, Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green). Five fingers on each hand. "
-             + ("T. rex arms have exactly two fingers. " if "d-trex" in dinos else "") + "No text anywhere. The top-right corner is natural background.")
+             + ("T. rex arms have exactly two fingers. " if "d-trex" in dinos else "") + "No text anywhere. The top-right corner is natural background."
+             + (" Nap room: NO shoes anywhere — not on feet, not beside the futons (shoes stay at the entrance)." if NAP else ""))
     return L
 
 def atts(p, cut):
