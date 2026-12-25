@@ -54,9 +54,9 @@ NEW = {
    "a round shiny red nose with a soft glow, a red collar with one small golden bell. An original design — not based on any movie or TV character", "—"),
  "rounmom": ("로운이 엄마", "Roun's mom", "a young Korean mother in her 30s: short wavy dark-brown hair, warm smile, a coral-red knit cardigan over a white T-shirt, blue jeans, house slippers", "사진(있으면)"),
  "jiamom": ("지아 엄마", "Jia's mom", "a young Korean mother in her 30s: long straight dark hair loosely tied at the side, gentle eyes, soft lilac pajama set (long sleeves and long pants)", "사진(있으면)"),
- "poounnie": ("푸언니 (채빈이 곰 인형)", "Pooh Unnie", "Chaebin's favorite teddy bear: an original, soft, slightly worn cream-pink plush bear, about the size of a 5-year-old's torso, "
+ "puunni": ("푸언니 (채빈이 곰 인형)", "Pu Unni", "Chaebin's favorite teddy bear: an original, soft, slightly worn cream-pink plush bear, about the size of a 5-year-old's torso, "
    "round ears, small black button eyes, a stitched smile, a big pink ribbon around the neck, one small heart patch on the tummy. "
-   "NOT Winnie-the-Pooh: not yellow, no red shirt, no honey pot", "—"),  # 앱에서는 상점·스티커의 P언니 그림(ch-pu-basic)을 그대로 써요
+   "an original design: not yellow, no red shirt, no honey pot", "—"),  # 앱에서는 상점·스티커의 Pu언니 그림(ch-pu-basic)을 그대로 써요
 }
 
 def kid_line(k):
@@ -92,7 +92,7 @@ P = [
   ("roun", "로운: “나는 빨간 자동차! 거북선도 좋아!”", "Roun: \"A red car! A turtle ship, too!\""),
   ("juhwan", "주환: “나는 공룡 알.”", "Juhwan: \"A dinosaur egg.\""),
   ("hayul", "하율: “나는 보물 상자. 하린이가 못 여는 걸로!”", "Hayul: \"A treasure box. One Harin can't open!\""),
-  ("chaebin", "채빈: “나는 색연필. 푸언니를 그려 줄 거야.”", "Chaebin: \"Colored pencils. I'll draw Pooh Unnie!\""),
+  ("chaebin", "채빈: “나는 색연필. 푸언니를 그려 줄 거야.”", "Chaebin: \"Colored pencils. I'll draw Pu Unni!\""),
   ("somin", "소민: “나는 요리 놀이 세트!”", "Somin: \"A toy cooking set!\""),
   ("siwoo", "시우: “나는 손가락 인형. 동생들이랑 놀 거야.”", "Siwoo: \"Finger puppets. I'll play with the little kids.\""),
   ("somin", "소민: “지아야, 너는?”", "Somin: \"Jia, what about you?\""),
@@ -174,15 +174,15 @@ P = [
   ("siwoo", "시우: “나는 당근이 싫어.”", "Siwoo: \"I don't like carrots.\""),
   ("siwoo", "시우: “꾹! 후! 냠! 어? 맛있네!”", "Siwoo: \"Stop! Breathe! Yum! Huh? It's good!\""),
  ]),
- ("채은이와 푸언니", "Chaeeun and Pooh Unnie", [
+ ("채은이와 푸언니", "Chaeeun and Pu Unni", [
   ("chaebin", "밤이 되었어요.", "Now it is night."),
-  ("poounnie", "채빈이는 푸언니를 꼭 안고 있어요.", "Chaebin is hugging Pooh Unnie tight."),
-  ("poounnie", "푸언니는 채빈이가 제일 좋아하는 곰 인형이에요.", "Pooh Unnie is Chaebin's favorite teddy bear."),
-  ("chaeeun", "채은: “언니, 나 무서워.”", "Chaeeun: \"Chaebin, I'm scared.\""),
+  ("puunni", "채빈이는 푸언니를 꼭 안고 있어요.", "Chaebin is hugging Pu Unni tight."),
+  ("puunni", "푸언니는 채빈이가 제일 좋아하는 곰 인형이에요.", "Pu Unni is Chaebin's favorite teddy bear."),
+  ("chaeeun", "채은: “언니, 나 무서워.”", "Chae-eun: \"Chaebin, I'm scared.\""),
   ("chaebin", "채빈이도 깜깜한 밤이 조금 무서워요.", "Chaebin is scared of the dark, too."),
   ("chaebin", "채빈: “꾹! 후! 나는 할 수 있어!”", "Chaebin: \"Stop! Breathe! I can do it!\""),
-  ("chaebin", "채빈: “채은아, 오늘은 푸언니랑 자.”", "Chaebin: \"Chaeeun, sleep with Pooh Unnie tonight.\""),
-  ("chaeeun", "채은: “언니는 안 무서워?”", "Chaeeun: \"Aren't you scared, Chaebin?\""),
+  ("chaebin", "채빈: “채은아, 오늘은 푸언니랑 자.”", "Chaebin: \"Chae-eun, sleep with Pu Unni tonight.\""),
+  ("chaeeun", "채은: “언니는 안 무서워?”", "Chae-eun: \"Aren't you scared, Chaebin?\""),
   ("chaebin", "채빈: “괜찮아. 네가 옆에 있잖아.”", "Chaebin: \"I'm okay. You're right here with me.\""),
  ]),
  ("이제 한 밤", "One More Night", [
@@ -253,7 +253,7 @@ P = [
  ]),
  ("우리의 약속", "Our Promises", [
   ("sall", "친구들은 산타 할아버지와 약속했어요.", "The friends make promises to Santa."),
-  ("roun", "로운: “이제 떼쓰지 않고 말로 할게요.”", "Roun: \"I'll use my words, not fits.\""),
+  ("roun", "로운: “이제 떼쓰지 않고 말로 할게요.”", "Roun: \"I'll use my words. No more fits!\""),
   ("chaebin", "채빈: “울지 않고 용기 내 볼게요.”", "Chaebin: \"I'll be brave instead of crying.\""),
   ("hayul", "하율: “하린이랑 사이좋게 지낼게요.”", "Hayul: \"I'll be nice to Harin.\""),
   ("somin", "소민: “윤식이한테 양보할게요.”", "Somin: \"I'll let Yunsik go first.\""),
@@ -303,8 +303,8 @@ S = [
   "A small toy Korean turtle ship sits on a shelf behind. Roun's mom stands at the doorway clapping with a big smile.", ["로운 + 엄마", "빨강·파랑·노랑 자동차"]),
  (["juhwan", "siwoo"], [], "Page 10, the classroom toy corner. Juhwan holds out a green T-rex toy to Siwoo with a slightly shy, kind smile. "
   "Siwoo receives it with both hands, eyes sparkling with joy. In the background, a lunch table with small bowls (a few orange carrot slices visible).", ["주환 + 시우 두 명만", "초록 티라노 장난감"]),
- (["chaebin"], ["chaeeun", "poounnie"], "Page 11, a cozy bedroom at night, lit by a warm star-shaped night light; the window shows a dark-blue night sky with a moon. "
-  "Chaebin, in yellow pajamas, sits up in bed and gently hands the teddy bear Pooh Unnie to little sister Chaeeun, who hugs it happily. Both are tucked under a quilt. Chaebin wears pajamas here instead of the sweater.",
+ (["chaebin"], ["chaeeun", "puunni"], "Page 11, a cozy bedroom at night, lit by a warm star-shaped night light; the window shows a dark-blue night sky with a moon. "
+  "Chaebin, in yellow pajamas, sits up in bed and gently hands the teddy bear Pu Unni to little sister Chaeeun, who hugs it happily. Both are tucked under a quilt. Chaebin wears pajamas here instead of the sweater.",
   ["채빈 + 채은 + 곰 인형 푸언니", "곰 인형은 분홍빛 크림색(노란 곰 아님)"]),
  (["jia"], ["jiamom"], "Page 12, Jia's bedroom at night, soft moonlight and a little lamp; snow falls outside the window. "
   "Jia, in pink pajamas, sits in bed crying a little (one tear), and Jia's mom sits on the bed hugging Jia warmly. Gentle, tender mood. Jia wears pajamas here instead of the sweater.",

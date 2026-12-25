@@ -105,7 +105,7 @@ TEXT = {
    "Gyeol's legs were shaking. One, two, three, splash!",
    "Bubble, bubble! Bubbles came up behind Gyeol.",
    "\"Gyeol, did you fart?\"",
-   "\"No! It was just bubbles!\""
+   "\"No! They were just bubbles!\""
   ]
  ],
  "7": [
@@ -170,7 +170,7 @@ TEXT = {
    "Gyeol held Mom's hand and Saebom's hand.",
    "Down a little. Blow!",
    "Down a little more. Blow!",
-   "His ears did not hurt now.",
+   "His ears did not hurt anymore.",
    "I did it!"
   ]
  ],
