@@ -160,14 +160,15 @@ function right() {
   S.lock = true;
   if (q.f === "anim") setTimeout(() => { if (S?.q === q) animShow(actsNow(S), 0.7); }, 60);
   const tune = q.f === "play" ? tuneOf(q.x.pads, S.ix.fill) : "";
-  schedule(tune ? Math.min(3700, 1000 + seqLen(tune) * 1000) : q.f === "anim" ? 700 + actsNow(S).length * 750 : q.f === "paint" ? 2200 : q.f === "trace" || q.f === "match" ? 1800 : 1300); // ← 가장 먼저 다음 문제 타이머!
+  schedule(tune ? Math.min(3700, 1000 + seqLen(tune) * 1000) : q.f === "anim" ? 700 + actsNow(S).length * 750 : q.f === "paint" ? 2200 : q.f === "speak" ? Math.min(5500, 1500 + q.x.say.length * 90) : q.f === "trace" || q.f === "match" ? 1800 : 1300); // ← 가장 먼저 다음 문제 타이머!
   try { const g = gainFor(S.w); S.pts += g; S.fb = rp(OKS) + ` +${g}점`; } catch (e) { note(e); }
   try { run = S.w === 0 && !S.hq ? run + 1 : 0; keep = run === 3 || run === 6 || run === 9; S.tmsg = keep ? HELP.streak : ""; help = null; stopHelp(); } catch { /* */ }
   try { fx("ok"); if (tune) setTimeout(() => { if (S?.q === q) instrument(tune); }, 500); else sfx("ok"); } catch (e) { note(e); }
   try { recordDone(S, get(st.me!), S.w === 0); fault("done"); } catch (e) { note(e); }
   try { saveLocal(); } catch { /* */ }
   draw();
-  try { if (q.en) say(q.en, "en-US"); else if (!tune) say(q.x?.free ? "멋진 작품이에요!" : q.f === "move" ? "멋져요!" : "정답!"); } catch { /* */ }
+  try { if (q.en) say(q.en, "en-US"); else if (q.f === "speak") say(q.x.say, q.x.lang); // 내가 말한 게 맞는지 바로 들려줘요
+    else if (!tune) say(q.x?.free ? "멋진 작품이에요!" : q.f === "move" ? "멋져요!" : "정답!"); } catch { /* */ }
 }
 
 /** 틀림(고르기·학습지형 공통): 기회를 다 쓰면(고르기 2번·학습지형 3번) 정답을 보여 주고 넘어가요 */

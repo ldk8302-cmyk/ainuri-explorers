@@ -51,11 +51,10 @@ export function ixHtml(S: Stage): string {
   switch (q.f) {
     case "trace": return tracePad(x.g, I.ink, solved, S.w, !!x.blind && !I.guide && !S.w);
     case "speak": {
-      const en = String(x.lang).startsWith("en");
-      const said = solved ? `<p class="spheard ok">✅ <b>${esc(x.say)}</b></p>` : I.heard ? `<p class="spheard${I.badK === "sp" ? " shake" : ""}">👂 들린 말: <b>“${esc(I.heard)}”</b></p>` : `<p class="spheard tip">${I.mic ? "또박또박 크게 말해요 🗣️" : en ? "🔊 먼저 들어 보고 따라 말해도 좋아요" : "🎤 버튼을 누르고 또박또박 말해요"}</p>`;
+      const said = solved ? `<p class="spheard ok">✅ <b>${esc(x.say)}</b></p>` : I.heard ? `<p class="spheard${I.badK === "sp" ? " shake" : ""}">👂 들린 말: <b>“${esc(I.heard)}”</b></p>` : `<p class="spheard tip">${I.mic ? "또박또박 크게 말해요 🗣️" : "🎤 먼저 혼자 말해 보고, 🔊로 확인해요"}</p>`;
       return `<div class="spkq">${said}
         ${solved ? "" : `<button class="spbtn${I.mic ? " on" : ""}" data-act="ix" data-arg="sp:go" aria-label="말하기"><span class="spmic">🎤</span><b>${I.mic ? "듣고 있어요…" : "눌러서 말하기"}</b></button>
-        <div class="spsub"><button class="ghost" data-act="ix" data-arg="sp:model">🔊 들어 보기</button><button class="ghost" data-act="ix" data-arg="sp:skip">🙈 넘어가기</button></div>`}
+        <div class="spsub"><button class="ghost" data-act="ix" data-arg="sp:model">🔊 맞는지 듣기</button><button class="ghost" data-act="ix" data-arg="sp:skip">🙈 넘어가기</button></div>`}
       </div>`;
     }
     case "match": {
