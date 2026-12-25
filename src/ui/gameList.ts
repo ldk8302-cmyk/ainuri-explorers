@@ -1,8 +1,6 @@
 /** 놀이방 목록(가벼운 부분) — 놀이 화면과 그림은 games.ts 에서 필요할 때 불러와요 */
-export type GameKind = "spot" | "hidden" | "draw" | "memory" | "balloon" | "dots" | "dino" | "car" | "num" | "simon" | "shadow" | "puzzle";
+export type GameKind = "spot" | "hidden" | "draw" | "memory" | "balloon" | "dots" | "num" | "simon" | "shadow" | "puzzle" | "maze";
 export const GAMES: [GameKind, string, string, string][] = [
-  ["dino", "🦖", "공룡 박사", "공룡 이름을 맞혀요"],
-  ["car", "🚒", "탈것 박사", "자동차·탈것 이름을 맞혀요"],
   ["spot", "🔍", "다른 그림 찾기", "두 그림에서 다른 곳을 찾아요"],
   ["hidden", "🕵️", "숨은 그림 찾기", "숨어 있는 그림 5개를 찾아요"],
   ["memory", "🃏", "카드 짝 맞추기", "같은 그림 카드를 찾아요"],
@@ -12,5 +10,6 @@ export const GAMES: [GameKind, string, string, string][] = [
   ["simon", "🎹", "따라 하기 기억", "반짝이는 순서를 기억해 따라 눌러요"],
   ["shadow", "👤", "그림자 짝 찾기", "까만 그림자의 주인을 찾아요"],
   ["puzzle", "🧩", "그림 퍼즐", "조각을 바꿔 그림책 장면을 맞춰요"],
+  ["maze", "🌀", "미로 찾기", "손가락으로 길을 그려 미로를 빠져나가요"],
   ["draw", "🎨", "그림 그리기", "밑그림 70가지를 골라 색칠해요 (티켓 없이, 놀이 기회 1번)"]
 ];

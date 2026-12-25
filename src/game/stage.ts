@@ -180,7 +180,7 @@ export function recordDone(S: Stage, p: Player, first: boolean) {
   if (first) S.first++;
   const f = q.f || "mc";
   const fq = (p.fq[f] ||= [0, 0]); fq[1]++; if (first) fq[0]++;
-  if (!q.key.startsWith("fb")) recordSkill(p.id, q.s, q.t, first);
+  if (!q.key.startsWith("fb") || q.key === "fb:quest") recordSkill(p.id, q.s, q.t, first);
   if (!first && !q.key.startsWith("fb")) S.wrongs.push(q);
   if (q.s === "h") { p.ht++; if (first) p.hc++; }
   else if (q.s === "m") { p.mt++; if (first) p.mc++; }
