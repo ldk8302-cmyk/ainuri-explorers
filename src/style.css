@@ -2997,3 +2997,5 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .readm .sdone .lvstars { margin: 6px 0; } .readm .sdone .lvstars i { font-size: 34px; }
 .racts .rpics { display: inline-flex; gap: 5px; } .racts .rpics i { font-style: normal; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #fff; font-size: 21px; text-shadow: none; } .racts .rpics img { width: 25px; height: 25px; margin: 0; }
 .rs2 .racts .rmain:has(.rpics) { font-size: clamp(18px, 5.4vw, 23px); gap: 8px; }
+.tcobj { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 8px; border-radius: 16px; background: #fff8e8; text-align: left; } .tcobj .tcpic { width: 92px; height: 92px; flex: none; }
+.tcobj span { font-size: 16px; line-height: 1.35; color: #3d3355; word-break: keep-all; } .tcobj b { display: block; font-size: 13px; color: #756a92; }

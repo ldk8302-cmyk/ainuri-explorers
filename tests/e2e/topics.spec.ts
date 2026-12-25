@@ -9,6 +9,10 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃 이름 · 유명한 곳)
     await noHorizontalOverflow(p); if (s) await shot(p, "1-주제");
     await p.locator("[data-act=topic][data-arg=great]").click();
     await expect(p.locator("#tcm .tcc")).toHaveCount(12); if (s) { await p.waitForTimeout(500); await shot(p, "2-위인목록"); }
+    // 사진이 없는 옛 위인: 상상 그림 + 진짜 유물 사진
+    await p.locator('[data-tc="open:sejong"]').click(); await expect(p.locator(".tccap")).toContainText("상상해서 그린"); await expect(p.locator(".tcobj")).toContainText("훈민정음");
+    for (const e of await p.locator("#tcm .tcpic").all()) expect(await e.evaluate((x: HTMLImageElement) => { x.loading = "eager"; return x.decode().then(() => x.naturalWidth); })).toBeGreaterThan(400);
+    await noHorizontalOverflow(p); if (s) await shot(p, "3-세종"); await p.locator('[data-tc="list"]').click();
     await p.locator('[data-tc="open:keller"]').click();
     await expect(p.locator(".tcdid li")).toHaveCount(4);
     expect(await p.locator("#tcm .tcpic.big").evaluate((e: HTMLImageElement) => e.decode().then(() => e.naturalWidth))).toBe(480);

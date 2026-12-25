@@ -9,7 +9,7 @@ import { sfx } from "../core/sound";
 import { sh } from "../core/util";
 import { josa } from "../core/hangul";
 import { emojify } from "./emoji";
-import { PEOPLE, PERSON, personPic } from "../data/people";
+import { DRAWN, DRAWN_CAP, PEOPLE, PERSON, personPhoto, personPic } from "../data/people";
 import { FLOWERS, flowerPic } from "../data/flowers";
 import { PLACES, placePic } from "../data/places";
 
@@ -63,8 +63,8 @@ function list() {
 }
 function person() {
   const p = PERSON[C!.at];
-  return `${X}<h2>${p.name}</h2><p class="tcwhen">${p.when}</p>${pic(personPic(p.k), "big")}<p class="tccap">${p.cap}</p>
-    <p class="tcwho">${p.who}</p>
+  return `${X}<h2>${p.name}</h2><p class="tcwhen">${p.when}</p>${pic(personPic(p.k), "big")}<p class="tccap">${DRAWN.includes(p.k) ? DRAWN_CAP : p.cap}</p>
+    <p class="tcwho">${p.who}</p>${DRAWN.includes(p.k) ? `<div class="tcobj">${pic(personPhoto(p.k))}<span><b>진짜 사진</b>${p.cap}</span></div>` : ""}
     <ol class="tcdid">${p.did.map((t, i) => `<li data-tc="line:${i}" data-i="${i}">${t}</li>`).join("")}</ol>
     <div class="tcrow"><button class="ghost" data-tc="list">◀ 목록</button><button class="ghost" data-tc="read">🔊 듣기</button><button class="pri" data-tc="quiz">퀴즈 ▶</button></div>`;
 }

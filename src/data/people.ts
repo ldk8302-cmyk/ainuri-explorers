@@ -1,6 +1,6 @@
 /**
  * 👑 위인: 사진 → 한 일 → 퀴즈
- * - 진짜 사진이 남아 있는 사람은 사진(face: true), 옛날이라 얼굴 사진이 없는 사람은 그 사람이 남긴 물건·그림의 사진을 보여 줘요
+ * - 진짜 사진이 남아 있는 사람은 사진(face: true), 옛날이라 얼굴 사진이 없는 네 분(DRAWN)은 새로 그린 상상 그림을 얼굴로 쓰고, 남긴 물건·그림의 진짜 사진을 카드에 함께 보여 줘요
  *   (세종대왕·이순신 장군의 흔한 초상화는 나중에 상상해서 그린 그림이고 저작권도 있어서 쓰지 않아요)
  * - 사진 출처와 허가: docs/photos.md
  * - did: 소리로 읽어 주는 글(녹음: scripts/voice/story_ko.py). quiz: [질문, 정답, 오답|오답]
@@ -40,9 +40,14 @@ export const PEOPLE: Person[] = [
   { k: "edison", name: "에디슨", thing: "💡 전구", when: "1847~1931", who: "전구와 축음기의 발명왕", cap: "에디슨의 사진", face: true,
     did: ["에디슨은 미국의 발명가예요.", "궁금한 것이 있으면 꼭 직접 해 보았어요.", "수없이 실험해서 오래 켜지는 전구를 만들었어요.", "소리를 담아 다시 듣는 축음기도 발명했어요."],
     quiz: [["에디슨이 만든, 밤을 밝혀 주는 것은?", "오래 켜지는 전구", "해시계|거북선"], ["축음기로 할 수 있는 일은?", "소리를 담아 다시 듣기", "하늘을 날기|밥 짓기"], ["에디슨은 궁금한 것이 있으면 어떻게 했을까요?", "직접 해 보았어요", "모른 척했어요|잠만 잤어요"]] },
-  { k: "ein", name: "아인슈타인", thing: "🎻 나침반과 바이올린", when: "1879~1955", who: "시간과 빛의 비밀을 연구한 과학자", cap: "아인슈타인의 사진", face: true,
+  { k: "ein", name: "아인슈타인", thing: "🧭 나침반", when: "1879~1955", who: "시간과 빛의 비밀을 연구한 과학자", cap: "아인슈타인의 사진", face: true,
     did: ["아인슈타인은 독일에서 태어난 과학자예요.", "어릴 때 나침반을 보고 왜 움직일까 궁금해했어요.", "커서는 시간과 빛의 비밀을 연구했어요.", "바이올린 연주도 아주 좋아했어요."],
     quiz: [["어린 아인슈타인이 신기해한 것은?", "나침반", "숟가락|고무신"], ["아인슈타인이 연구한 것은?", "시간과 빛의 비밀", "맛있는 빵 굽기|옷 만들기"], ["아인슈타인이 좋아한 악기는?", "바이올린", "장구|트럼펫"]] }
 ];
 export const PERSON = Object.fromEntries(PEOPLE.map((p) => [p.k, p]));
-export const personPic = (k: string) => `art/people/${k}.webp`;
+/** 사진이 없어 상상해서 그린 분들(그림 프롬프트: prompts 가지 docs/art/prompts/great.md) */
+export const DRAWN = ["sejong", "yi", "jang", "shin"];
+export const DRAWN_CAP = "상상해서 그린 그림이에요";
+/** 대표 그림(얼굴) · 진짜 사진 */
+export const personPic = (k: string) => (DRAWN.includes(k) ? `art/great/great-${k}.webp` : personPhoto(k));
+export const personPhoto = (k: string) => `art/people/${k}.webp`;

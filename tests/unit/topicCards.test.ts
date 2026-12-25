@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "fs";
-import { PEOPLE, personPic } from "../../src/data/people";
+import { PEOPLE, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
 import { nameSay } from "../../src/ui/topicCards";
 import { PLACES, placePic } from "../../src/data/places";
@@ -47,7 +47,7 @@ describe("👑 위인 · 🌸 꽃 이름", () => {
   });
   test("모든 카드에 진짜 사진이 있고, 출처와 허가가 적혀 있어요", () => {
     const doc = existsSync("docs/photos.md") ? readFileSync("docs/photos.md", "utf8") : "";
-    for (const u of [...PEOPLE.map((p) => personPic(p.k)), ...FLOWERS.map((f) => flowerPic(f.k)), ...PLACES.map((p) => placePic(p.k))]) { expect(existsSync("public/" + u), u).toBe(true); expect(doc, u).toContain("`" + u + "`"); }
+    for (const u of [...PEOPLE.flatMap((p) => [personPic(p.k), personPhoto(p.k)]), ...FLOWERS.map((f) => flowerPic(f.k)), ...PLACES.map((p) => placePic(p.k))]) { expect(existsSync("public/" + u), u).toBe(true); expect(doc, u).toContain("`" + u + "`"); }
   });
   test("읽어 주는 글은 모두 녹음이 있어요", () => {
     const M = corpus();
