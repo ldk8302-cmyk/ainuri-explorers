@@ -6,7 +6,7 @@ import { LOCAL, enter, subj, noHorizontalOverflow, info, solveIx, playStage, goH
  * 화면 사진: shots/phase21/
  */
 const demo = (p: Page, s: string, lv: number, t: string) => p.evaluate(([s, lv, t]) => (window as any).__kk.demoLv(s, lv, t), [s, lv, t] as const);
-const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots", "paint", "play", "move"]);
+const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots", "paint", "play", "move", "code", "anim"]);
 
 /** 지금 문제를 정답으로 풀어요(고르기는 정답 보기를 눌러요) */
 async function solve(p: Page) {
