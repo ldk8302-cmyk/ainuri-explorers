@@ -25,7 +25,7 @@ test("🏮 푸언니 마을: 장 제목 · 퀴즈 · 끝 · 오늘의 영어", a
   await expect(p.locator(".sdone")).toBeVisible({ timeout: 15000 });
   await expect(p.locator(".sdone")).toContainText("5개를 한 번에");
   await expect(p.locator(".sdone .pend")).toContainText("끝 · The End");
-  await expect(p.locator(".dadultS")).toContainText("20쪽은 천천히");
+  await expect(p.locator(".dadultS")).toContainText("54~56쪽(집으로 돌아가는 길)은 천천히");
   await p.locator('[data-s="deng"]').click();
   await expect(p.locator(".pEng .dwords > *")).toHaveCount(12);
   await expect(p.locator(".pEng button.den")).toHaveCount(12 + 4);

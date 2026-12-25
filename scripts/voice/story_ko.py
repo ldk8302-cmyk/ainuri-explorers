@@ -18,6 +18,7 @@ tmp = os.path.join(OUT, "tm.json"); TM = json.load(open(tmp)) if os.path.exists(
 TH = int(os.environ.get("THREADS", 0))  # 여러 갈래로 나눠 돌릴 때는 THREADS=1
 tts = TTS(auto_download=False, intra_op_num_threads=TH or None); style = tts.get_voice_style(voice_name=VOICE)
 asr = WhisperModel(os.environ.get("FW_MODEL", "/root/.cache/fw-small"), device="cpu", compute_type="int8", cpu_threads=TH)
+SP = float(os.environ.get("KO_SPEED", "0.9"))
 norm = lambda s: re.sub(r"[^0-9A-Za-z가-힣]", "", s)
 
 def load16k(p):
@@ -61,7 +62,7 @@ for n, (h, t) in enumerate(M.items()):
     wp = os.path.join(KO, h + ".wav")
     # 다시 들어 본 글이 원래 글과 많이 다르면(발음이 뭉개짐) 설정을 바꿔 다시 만들어요 — 가장 잘 들린 것을 골라요
     best = None
-    for steps, speed in ((24, 0.9), (32, 0.86), (40, 0.94)):
+    for steps, speed in ((24, SP), (32, SP - 0.04), (40, SP + 0.04)):
         wav, dur = tts.synthesize(say, voice_style=style, lang="ko", total_steps=steps, speed=speed)
         tts.save_audio(wav, wp)
         tm, ratio = timings(t, load16k(wp))
