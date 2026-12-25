@@ -80,12 +80,18 @@ function togglePlay() {
   hold = false; read(langOf(), playSt === "off" ? at0 : null);
 }
 /* ── ▶▶ 자동 재생: 다 읽으면 저절로 다음 화면으로(마지막 화면에서는 멈춰서 질문을 기다려요) ── */
-/** 🕒 이 책을 펼쳐 읽기 시작한 시각(오후 3:20) — 자동 재생 단추 옆에 보여요 */
-let readAt = "";
-const clockNow = () => { const d = new Date(), h = d.getHours(); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; };
+/** 🕒 이 책을 펼쳐 읽은 지 몇 분 지났는지 — 자동 재생 단추 옆에 같은 모양으로 보여요(앱을 내려 둔 동안은 세지 않아요) */
+let readMs = 0, readTick = 0;
+const readFor = () => { const m = Math.floor(readMs / 60000); return m < 1 ? "방금 시작" : `${m}분 지남`; };
+setInterval(() => {
+  const now = Date.now(), d = now - readTick; readTick = now;
+  if (!B || document.hidden) return;
+  readMs += Math.min(d, 6000); const t = readFor();
+  document.querySelectorAll<HTMLElement>(".rdt b").forEach((e) => { if (e.textContent !== t) e.textContent = t; });
+}, 3000);
 const autoOn = () => LS.get("kk-bkauto") === "1";
 const TURN = 1200; // 다 읽고 넘기기까지 쉬는 ms(그림 볼 틈)
-const autoBtn = () => `<button class="sauto${autoOn() ? " on" : ""}" data-s="auto" aria-pressed="${autoOn()}" aria-label="자동 재생 ${autoOn() ? "켜짐" : "꺼짐"}"><i></i>자동 재생</button>${readAt ? `<span class="rdt" aria-label="읽기 시작한 시각 ${readAt}">🕒<span><small>읽기 시작</small><b>${readAt}</b></span></span>` : ""}`;
+const autoBtn = () => `<span class="sapair"><button class="sauto${autoOn() ? " on" : ""}" data-s="auto" aria-pressed="${autoOn()}" aria-label="자동 재생 ${autoOn() ? "켜짐" : "꺼짐"}"><i></i>자동 재생</button><span class="sauto rdt" title="책을 펼친 뒤 지난 시간">🕒<b>${readFor()}</b></span></span>`;
 function turnSoon(seq: number) {
   if (!autoOn() || !B || page >= B.pages.length - 1) return;
   const turn = () => {
@@ -291,7 +297,7 @@ function settled(url: string): Promise<void> {
 }
 function startBook(s: Story, at: number) {
   hush(); const cov = document.getElementById("sresume");
-  far = posOf(s)[1]; hold = false; awake(autoOn()); B = s; page = at; qi = 0; okN = 0; readAt = clockNow();
+  far = posOf(s)[1]; hold = false; awake(autoOn()); B = s; page = at; qi = 0; okN = 0; readMs = 0; readTick = Date.now();
   if (LS.get("kk-bk") !== "s") setBig(true); else big = false; // 40단계: 책은 바로 크게(가로로)
   opening = true; showPage();
   if (cov) { el()?.appendChild(cov); openCover(cov); } // 표지가 열리면서 첫 쪽이 나와요
