@@ -198,8 +198,18 @@ function spotTap(i: number) {
 
 // ───────── 숨은 그림 찾기: 장면 속에 정말로 그려져 있는 것들을 찾아요(src/data/hides.ts) ─────────
 const HIDE_N = 8;
+/** 누르는 자리 반지름(그림 크기의 %) */
+const hitR = (r: number) => Math.max(r * 1.1, 4.4);
+const spotsOf = (h: HidePos) => { const v = h.slice(1) as number[], o: number[][] = []; for (let k = 0; k < v.length; k += 3) o.push(v.slice(k, k + 3)); return o; };
+/** 한 그림의 가운데가 다른 그림의 누르는 자리에 덮이지 않게 8개를 골라요 */
+export const hideApart = (a: HidePos, b: HidePos) => spotsOf(a).every((p) => spotsOf(b).every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > Math.max(hitR(p[2]), hitR(q[2])) * 1.1));
+export function pickHides(l: HidePos[]): HidePos[] {
+  let best: HidePos[] = [];
+  for (let t = 0; t < 60 && best.length < HIDE_N; t++) { const o: HidePos[] = []; for (const q of sh(l)) if (o.length < HIDE_N && o.every((z) => hideApart(z, q))) o.push(q); if (o.length > best.length) best = o; }
+  return best;
+}
 function initHidden() {
-  const key = rp(Object.keys(HIDES)), targets: HidePos[] = sh(HIDES[key]).slice(0, HIDE_N);
+  const key = rp(Object.keys(HIDES)), targets = pickHides(HIDES[key]);
   const items = targets.flatMap(([, ...v], t) => { const o = []; for (let i = 0; i < v.length; i += 3) o.push({ t, x: v[i], y: v[i + 1], r: v[i + 2] }); return o; });
   Object.assign(G, { key, targets, items, found: [] as number[], hint: -1 });
   hintLater("hidden", hidLeft);
@@ -209,7 +219,7 @@ const hidLeft = () => (G.items as { t: number }[]).findIndex((it) => !G.found.in
 const crop = (key: string, x: number, y: number, r: number) => `background-image:url(${SCN(key)});background-size:${(5000 / r).toFixed(1)}%;background-position:${Math.min(100, Math.max(0, ((x - r) / (100 - r * 2)) * 100)).toFixed(2)}% ${Math.min(100, Math.max(0, ((y - r) / (100 - r * 2)) * 100)).toFixed(2)}%`;
 function hiddenHtml() {
   const T = G.targets as HidePos[];
-  const field = `<div class="hfield" data-zoom="1"><img class="hscn" src="${SCN(G.key)}" alt="${scName(G.key)}">${(G.items as any[]).map((it, i) => { const r = Math.max(it.r * 1.1, 4.4), ok = G.found.includes(it.t); return `<button class="hit${ok ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${(it.x - r).toFixed(1)}%;top:${(it.y - r).toFixed(1)}%;width:${(r * 2).toFixed(1)}%;height:${(r * 2).toFixed(1)}%" data-act="g" data-arg="i:${i}" aria-label="${ok ? T[it.t][0] : "그림 속 " + (i + 1)}"></button>`; }).join("")}</div>`;
+  const field = `<div class="hfield" data-zoom="1"><img class="hscn" src="${SCN(G.key)}" alt="${scName(G.key)}">${(G.items as any[]).map((it, i) => { const r = hitR(it.r), ok = G.found.includes(it.t); return `<button class="hit${ok ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${(it.x - r).toFixed(1)}%;top:${(it.y - r).toFixed(1)}%;width:${(r * 2).toFixed(1)}%;height:${(r * 2).toFixed(1)}%" data-act="g" data-arg="i:${i}" aria-label="${ok ? T[it.t][0] : "그림 속 " + (i + 1)}"></button>`; }).join("")}</div>`;
   const targets = `<div class="htargets">${T.map(([nm, x, y, r], t) => `<span class="ht${G.found.includes(t) ? " ok" : ""}"><span class="crop" style="${crop(G.key, x, y, r)}"></span><small>${nm}</small></span>`).join("")}</div>`;
   if (G.zoom) return `<div class="gzoom gzh" role="dialog" aria-label="크게 보기"><div class="gzt"><b>찾은 그림 ${G.found.length}/${T.length}</b>${zoomBtn()}</div><div class="zb">${field}</div>${targets}</div>`;
   return `<p class="gq"><b>${scName(G.key)}</b>에 숨은 친구를 찾아요!</p>${field}${targets}<p class="tiny gtip">🔍 누르면 크게 · 40초 뒤 힌트 ✨</p>`;

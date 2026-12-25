@@ -8,6 +8,7 @@ test("책을 읽으면 오늘의 목표가 올라가고, 세 권째에 책벌레
   await p.goto(LOCAL); await enter(p, "책벌레");
   const a = await me(p); expect(a.dg).toBe(0);
   await p.locator("[data-act=stories]").first().click();
+  await expect(p.locator('#storym .sbook[data-s="o:race"]')).toBeVisible(); // 책장이 다 뜬 뒤에 책 이름을 읽어요
   const two = await p.locator("#storym .sbook").evaluateAll((L: Element[]) => L.map((e) => e.getAttribute("data-s")!.slice(2)).filter((k) => k !== "race").slice(0, 2));
   await p.evaluate(([id, x, y]: string[]) => localStorage.setItem("kk-bk-" + id, JSON.stringify({ [x]: 3, [y]: 2 })), [a.id, ...two]);
   await readRace(p);
