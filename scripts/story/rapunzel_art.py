@@ -79,4 +79,4 @@ def main():
                   "- 함께 올릴 그림: 그림체 참고 1장" + "".join(f" + `{NAME[w]}.png`" for w in who) + (f" + `rapunzel-p{i:02d}.png`" if j else ""), "- 확인: " + chk, "```", STYLE + en.format(**C) + RULE, "```"]
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "art", "prompts", "rapunzel.md")
     open(p, "w").write("\n".join(o) + "\n"); print("그림", len(CHARS) + sum(map(len, A)), "장")
-main()
+if __name__ == "__main__": main()

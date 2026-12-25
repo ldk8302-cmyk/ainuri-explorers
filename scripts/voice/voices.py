@@ -36,4 +36,8 @@ VOICES = {
     "sloth": ("A sleepy sloth character, a man with a low, slow, drowsy, gentle voice, Korean speaker.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 85, 160),
     "tiger": ("A big but gentle Korean man with a deep, soft, shy voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 85, 140),
     "book": ("A wise old Korean storyteller, an old man with a deep, calm, kind, slightly mysterious voice. Speaks slowly and clearly.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 85, 160),
+    # 🌿 라푼젤(세계 명작)
+    "rapunzel": ("A kind sixteen-year-old Korean girl with a clear, sweet, bright and gentle voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕? 오늘은 날씨가 참 좋아요. 우리 같이 노래하면서 재미있게 놀아요!", 235, 300),
+    "rprince": ("A friendly seventeen-year-old Korean boy with a warm, clear, gentle young voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕하세요? 오늘은 날씨가 참 좋아요. 우리 같이 재미있는 이야기를 나눠 볼까요?", 125, 195),
+    "rwitch": ("A grumpy but funny old Korean woman in her sixties with a slightly husky, firm voice. Clear and not scary, not too exaggerated.", "흠, 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 150, 225),
 }
