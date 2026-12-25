@@ -86,6 +86,22 @@ def hexa(cols, rows, w, x0, y0):
     return dict(cen=cen, inner=inner, outer=outer, s=id_(cols - 2, rows - 1), g=id_(1, 0), poly=poly[:-1], sdir=(math.sin(a), math.cos(a)), gdir=(math.sin(-a), -math.cos(a)), c=w)
 
 
+def cut(m, keep, s, g, gdir=(0, -1), sdir=(0, 1)):
+    """모양 미로: keep(번호) 인 칸만 남겨요(하트 · 화산 · 성 …). 잘린 자리는 바깥 벽이 돼요. 구멍 없는 한 덩어리여야 해요"""
+    ids = [n for n in range(len(m["cen"])) if keep(n)]; new = {n: i for i, n in enumerate(ids)}
+    inner, outer = [], [(new[n], e) for n, e in m["outer"] if n in new]
+    for a, b, e, way in m["inner"]:
+        if a in new and b in new: inner.append((new[a], new[b], e, way))
+        elif a in new or b in new: outer.append((new[a if a in new else b], e))
+    near = lambda p, q: abs(p[0] - q[0]) < 3 and abs(p[1] - q[1]) < 3
+    left = [e for _, e in outer]; poly = list(left.pop(0))
+    while left:
+        i = next(i for i, e in enumerate(left) if near(e[0], poly[-1]) or near(e[1], poly[-1]))
+        e = left.pop(i); poly.append(e[1] if near(e[0], poly[-1]) else e[0])
+    assert near(poly[0], poly[-1]), "둘레가 이어지지 않아요"
+    return dict(m, cen=[m["cen"][n] for n in ids], inner=inner, outer=outer, s=new[s], g=new[g], poly=poly[:-1], sdir=sdir, gdir=gdir)
+
+
 def carve(m, seed, wind):
     """길 뚫기: wind 가 클수록 구불구불 길고, 작을수록 갈림길이 많아요"""
     R = random.Random(seed); nb = {}
@@ -127,7 +143,7 @@ def best(m, want, wind, tries=1500):
 
 
 # ───────── 그리기 ─────────
-def art(f): return Image.open(Q + f + ".webp").convert("RGBA")
+def art(f): return Image.open(("public/art/" if f.startswith("items/") else Q) + f + ".webp").convert("RGBA")
 def fit(im, w): return im.resize((round(w), round(im.height * w / im.width)), Image.LANCZOS)
 def hue(im, deg, sat=1.0, br=1.0):
     a = im.getchannel("A"); h, s, v = im.convert("RGB").convert("HSV").split()
@@ -276,9 +292,116 @@ def space():
     return build("space", hexa(10, 15, 106, 43, 195), 56, .74, lambda R, i: st if i % 23 == 9 else base[(i + R.randrange(2)) % 4], 20, 32, ground, tr)
 
 
+# ───────── 함께 쓰는 바탕: 뒤 그림 + 길바닥 + 둘레 친구들 ─────────
+def scene(back, floor, box, col, k, deco, wash=None):
+    """back 뒤 그림 · floor 의 box 를 길바닥 무늬로(col 색을 k 만큼 섞어요) · deco (그림, 폭, x, y)"""
+    def ground(m):
+        bg = art(back).convert("RGB").resize((1350, 1800), Image.LANCZOS).crop((75, 0, 1275, 1800))
+        if wash: bg = Image.blend(bg, Image.new("RGB", bg.size, wash[0]), wash[1])
+        fl = tile(art(floor).crop(box).filter(ImageFilter.GaussianBlur(14)), W, H).filter(ImageFilter.GaussianBlur(10))  # 되풀이되는 무늬가 안 보이게
+        fl = Image.blend(fl, Image.new("RGB", fl.size, col), k)
+        fl = ImageChops.overlay(fl, Image.merge("RGB", [Image.frombytes("L", (W // 2, H // 2), random.Random(5).randbytes(W * H // 4)).point(lambda v: 116 + v * 24 // 255).resize((W, H), Image.BICUBIC)] * 3))
+        mk = Image.new("L", (W, H), 0); d = ImageDraw.Draw(mk); d.polygon([tuple(p) for p in m["poly"]], fill=255)
+        for c, v in ((m["s"], m["sdir"]), (m["g"], m["gdir"])):
+            if v: x, y = m["cen"][c]; x += v[0] * 125; y += v[1] * 125; d.ellipse((x - 92, y - 66, x + 92, y + 66), fill=255)
+        bg.paste(fl, (0, 0), mk.filter(ImageFilter.GaussianBlur(5))); bg = bg.convert("RGBA")
+        for f, w, x, y in deco: a = fit(art(f), w); shadow(bg, a, x, y, 8, 8, .3); put(bg, a, x, y)
+        return bg
+    return ground
+def small(*fs): return [fit(art(f), w) for f, w in fs]
+def flip(L): return L + [a.transpose(Image.FLIP_LEFT_RIGHT) for a in L]
+
+
+# ───────── 📮 나무 마을(네모 · 가장 쉬워요) ─────────
+def town():
+    t = art("items/it-tree"); al = flip([fit(t, 46), fit(t, 50), fit(hue(t, -14, 1, 1.12), 48), fit(hue(t, 10, .95, 1.05), 46)])
+    g = scene("town/tw-street", "town/tw-street", (250, 960, 650, 1180), (246, 236, 216), .6, (("town/pl-bread", 185, 130, 100), ("town/pl-school", 185, 345, 100), ("town/pl-lib", 175, 560, 105), ("town/pl-hosp", 170, 830, 1705), ("town/pl-fire", 180, 1050, 1705), ("town/job-police", 105, 640, 1700)))
+    tr = small(("honor/ho-letter", 58), ("heart/flower-joy", 58), ("season/butterfly", 60), ("harbor/ticket", 58), ("heart/flower-joy", 58), ("honor/ho-letter", 58), ("season/acorn", 46), ("season/butterfly", 60))
+    return build("town", grid(9, 12, 122, 51, 178), 36, .72, lambda R, i: R.choice(al), 27, 44, g, tr)
+
+
+# ───────── 🐻‍❄️ 얼음 나라(동그라미, 가운데 물고기) ─────────
+def ice():
+    c = art("lab/ice-1"); al = flip([fit(c, 38), fit(tint(c, (190, 225, 255), .25), 38), fit(tint(c, (215, 210, 255), .25), 36)])
+    g = scene("eco/ec-ice", "sea/under", (330, 330, 560, 560), (74, 150, 205), .72, (("harbor/seal", 190, 180, 150), ("lab/ice-2", 150, 1050, 180), ("lab/ice-1", 130, 130, 1690), ("lab/ice-2", 160, 320, 1720), ("lab/ice-1", 110, 960, 1700), ("lab/ice-1", 140, 1090, 1680)))
+    tr = small(("sea/starfish", 44), ("sea/shell", 42), ("sea/crab", 44), ("sea/starfish", 44), ("sea/shell", 42), ("sea/crab", 44))
+    return build("ice", polar([12, 12, 24, 24, 24], 128, 88, 600, 880), 38, .7, lambda R, i: al[(i + R.randrange(2)) % len(al)], 25, 38, g, tr)
+
+
+# ───────── 🍪 과자 하트 ─────────
+def candy():
+    c = art("items/it-cookie"); st = [fit(art("items/it-candy").crop((95, 10, 290, 205)), 42)]
+    al = [fit(c.rotate(a, Image.BICUBIC), 37) for a in (0, 70, 150, 230)]
+    rows = [(1, 4), (0, 5)] + [(0, 11)] * 5 + [(1, 10), (1, 10), (2, 9), (3, 8), (4, 7), (4, 7)]
+    def keep(n):
+        j, i = divmod(n, 11)
+        if j < 2: return rows[j][0] <= min(i, 10 - i) < rows[j][1]
+        return rows[j][0] <= i < rows[j][1]
+    m = cut(grid(11, 13, 104, 28, 190), keep, 12 * 11 + 5, 2 * 11 + 5)
+    g = scene("star/sk-space", "town/tw-bakery", (250, 950, 650, 1180), (255, 236, 222), .74, (("items/it-candy", 170, 120, 1500), ("detect/jar-full", 210, 170, 1690), ("items/it-bread", 170, 370, 1725), ("town/job-baker", 190, 1040, 1660), ("items/it-candy", 150, 860, 1590)), ((255, 186, 208), .5))
+    tr = small(("items/it-apple", 52), ("items/it-bread", 60), ("items/it-banana", 58), ("yum/fruit", 60), ("items/it-apple", 52), ("items/it-pizza", 56), ("items/it-bread", 60))
+    return build("candy", m, 34, .7, lambda R, i: st[0] if i % 17 == 8 else R.choice(al), 26, 36, g, tr)
+
+
+# ───────── 🌋 화산 ─────────
+def lava():
+    rk = art("sea/rock").crop((0, 90, 420, 360)); al = flip([fit(tint(rk, (92, 50, 48), .55), 44), fit(tint(rk, (120, 66, 56), .5), 42), fit(tint(rk, (78, 48, 62), .55), 44)])
+    fl = [fit(art("lava/em-red"), 38), fit(art("lava/em-yellow"), 38)]
+    L = [4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 0, 0, 0]
+    m = cut(grid(11, 13, 104, 28, 220), lambda n: L[n // 11] <= n % 11 <= 10 - L[n // 11], 12 * 11 + 2, 5)
+    g = scene("lava/lv-gate", "lava/lv-gate", (250, 960, 650, 1180), (255, 222, 166), .68, (("lava/em-pink", 110, 130, 330), ("lava/em-blue", 105, 235, 590), ("lava/em-white", 120, 1070, 330), ("lava/em-red", 105, 965, 590), ("items/it-dino-tri", 190, 600, 1705), ("items/it-dino-steg", 190, 850, 1705), ("items/it-dino-brachio", 180, 1080, 1690)), ((255, 170, 110), .25))
+    tr = small(("lava/em-blue", 46), ("lava/em-pink", 46), ("items/it-goldegg", 42), ("lava/em-white", 46), ("items/it-goldegg", 42), ("lava/em-blue", 46), ("lava/em-pink", 46))
+    return build("lava", m, 40, .72, lambda R, i: fl[i // 19 % 2] if i % 19 == 9 else R.choice(al), 24, 38, g, tr)
+
+
+# ───────── 💎 보석 동굴(보석 모양 벌집) ─────────
+def cave():
+    al = [fit(art("cave/cry-" + c), 28) for c in ("purple", "blue", "pink", "purple", "green", "blue", "yellow")]
+    n_, w = 11, 104
+    def keep(n):
+        j, i = divmod(n, n_); x = i + (j % 2) * .5 - 5
+        half = min(5.05, 3.05 + j * .5, 1.55 + (14 - j) * .5)
+        return abs(x) <= half
+    m = hexa(n_, 15, w, 28, 210)
+    g = scene("cave/pz-cave", "cave/pz-cave", (300, 1000, 600, 1190), (240, 232, 255), .66, (("mine/lantern", 120, 110, 180), ("mine/lantern", 120, 330, 120), ("cave/cry-purple", 105, 90, 1630), ("cave/cry-blue", 125, 190, 1690), ("cave/cry-pink", 95, 295, 1730), ("cave/cry-yellow", 95, 905, 1730), ("cave/cry-green", 125, 1010, 1690), ("cave/cry-purple", 110, 1115, 1620)))
+    a = math.pi / 6
+    cells = [n for n in range(n_ * 15) if keep(n)]; last = [n for n in cells if n // n_ == 14]; first = [n for n in cells if n // n_ == 0]
+    m = cut(m, keep, last[1], first[-2], (math.sin(a), -math.cos(a)), (math.sin(-a), math.cos(a)))
+    tr = small(("compass/gem-red", 46), ("compass/gem-green", 46), ("compass/gem-yellow", 46), ("compass/gem-blue", 46), ("compass/gem-purple", 46), ("compass/gem-red", 46), ("compass/gem-green", 46), ("compass/gem-yellow", 46))
+    return build("cave", m, 46, .74, lambda R, i: al[(i * 3 + R.randrange(2)) % len(al)], 19, 30, g, tr)
+
+
+# ───────── ⛏️ 황금 굴(네모 · 칸이 많아요) ─────────
+def mine():
+    rk = art("ship/srock"); al = [fit(tint(rk.rotate(a, Image.BICUBIC), c, .5), w) for a, c, w in ((0, (134, 88, 52), 36), (80, (112, 74, 48), 38), (170, (150, 102, 62), 36), (260, (124, 80, 56), 38))]
+    go = fit(art("mine/gold"), 34)
+    g = scene("mine/mn-cave", "mine/mn-gate", (250, 1000, 650, 1190), (252, 228, 182), .62, (("mine/lantern", 110, 330, 95), ("mine/cart", 190, 540, 110), ("mine/gold", 95, 720, 125), ("mine/lantern", 110, 880, 95), ("mine/cart", 200, 420, 1705), ("mine/gold", 105, 610, 1725), ("mine/lantern", 115, 760, 1700), ("mine/cart", 200, 980, 1705)))
+    m = grid(11, 14, 104, 28, 172); m["g"] = 1; m["s"] = 13 * 11 + 1
+    tr = small(("mine/gold", 48), ("mine/lantern", 40), ("items/it-coins", 54), ("season/larva", 58), ("mine/gold", 48), ("items/it-coins", 54), ("mine/lantern", 40), ("mine/gold", 48), ("items/it-coins", 54), ("season/larva", 58))
+    return build("mine", m, 58, .74, lambda R, i: go if i % 29 == 13 else R.choice(al), 24, 36, g, tr)
+
+
+# ───────── 🏰 구름 성 ─────────
+def castle():
+    p = art("lab/ice-4"); p = p.crop(p.getchannel("A").getbbox()); p = p.crop((0, p.height - p.width, p.width, p.height))  # 뭉게뭉게한 아래쪽만
+    o = Image.new("L", (p.width * 2, p.height * 2), 0); ImageDraw.Draw(o).ellipse((4, 4, o.width - 4, o.height - 4), fill=255); p.putalpha(ImageChops.multiply(p.getchannel("A"), o.resize(p.size, Image.LANCZOS)))
+    al = flip([fit(p, 40), fit(tint(p, (255, 206, 232), .35), 40), fit(p, 42), fit(tint(p, (205, 216, 255), .4), 40)])
+    # 양쪽 탑 · 가운데 높은 탑
+    top = [2, 2, 2, 4, 3, 0, 3, 4, 2, 2, 2]; top[4] = top[6] = 0
+    m = cut(grid(11, 14, 104, 28, 186), lambda n: n // 11 >= top[n % 11], 13 * 11 + 5, 5)
+    g = scene("final/fi-gate", "star/sk-space", (200, 60, 700, 420), (92, 96, 184), .7, (("final/firework", 210, 160, 190), ("final/firework", 210, 1040, 190), ("rainbow/cloud", 200, 130, 1720), ("star/star", 125, 350, 1715), ("star/star-sleepy", 105, 850, 1715), ("rainbow/cloud", 200, 1070, 1720)))
+    tr = small(("observ/onestar", 50), ("items/it-crown", 54), ("castle/key-star", 50), ("star/moon-new", 42), ("observ/onestar", 50), ("items/it-pl-heart", 50), ("items/it-crown", 54), ("castle/key-star", 50), ("star/moon-new", 42), ("observ/onestar", 50))
+    return build("castle", m, 54, .74, lambda R, i: R.choice(al), 21, 38, g, tr)
+
+
+# 고르는 화면에 나오는 차례와 같아요
+MAZES = dict(garden=garden, town=town, coral=coral, ice=ice, candy=candy, lava=lava, space=space, cave=cave, mine=mine, castle=castle)
+def run(k): return k, MAZES[k]()
+
+
 if __name__ == "__main__":
-    MAZES = {"garden": garden, "coral": coral, "space": space}
-    d = {k: f() for k, f in MAZES.items()}
+    from multiprocessing import Pool
+    with Pool(4) as pool: d = dict(pool.map(run, MAZES, 1))
     with open("src/data/mazes.ts", "w") as f:
         f.write("/** 미로 벽 · 길(1200×1800 좌표) — scripts/art/maze.py 가 만들어요. 손으로 고치지 않아요\n * wall 벽 굵기 · cell 칸 크기 · s 출발 · g 도착 · walls 꺾은선 벽들 · path 정답 길 · poly 미로 둘레 */\n")
         f.write("export interface MazeGeo { wall: number; cell: number; s: number[]; g: number[]; walls: number[][]; path: number[]; poly: number[] }\n")

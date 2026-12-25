@@ -10,7 +10,7 @@ async function open(p: Page) {
   await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 9, pg: 60 }); k.render(); });
   await p.locator(".rooms [data-act=games]").click();
   await p.locator("[data-act=gstart][data-arg=maze]").click();
-  await expect(p.locator(".mzcard")).toHaveCount(3);
+  await expect(p.locator(".mzcard")).toHaveCount(10);
 }
 async function trace(p: Page, from = 0, to = 1) {
   const b = (await p.locator("#mzcv").boundingBox())!, a = (await M(p)).path, n = a.length / 2;
@@ -52,12 +52,12 @@ test("미로: 화면을 꽉 채우고, 긋고 · 지우고 · 되돌리고 · �
   expect(errs).toEqual([]);
 });
 
-test("미로 세 장 모두 끝까지 갈 수 있고, 가로 화면에서도 다 보여요", async ({ page: p }, ti) => {
+test("미로 열 장 모두 끝까지 갈 수 있고, 가로 화면에서도 다 보여요", async ({ page: p }, ti) => {
   test.skip(ti.project.name !== "w390");
   await p.setViewportSize({ width: 1180, height: 820 });
   await open(p);
   await shot(p, "가로-고르기");
-  for (const k of ["garden", "coral", "space"]) {
+  for (const k of ["town", "ice", "candy", "lava", "cave", "mine", "castle"]) {
     await p.locator(`[data-arg="m:${k}"]`).click();
     await trace(p, 0, 0.7); await p.waitForLoadState("networkidle"); await shot(p, `가로-${k}`);
     const b = (await p.locator("#mzcv").boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(821);
@@ -66,11 +66,12 @@ test("미로 세 장 모두 끝까지 갈 수 있고, 가로 화면에서도 다
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(200); await shot(p, `세로-${k}`); await p.setViewportSize({ width: 1180, height: 820 });
     await p.locator('[data-arg="x:pick"]').click();
   }
-  for (const k of ["coral", "space"]) {
+  // 열 장 모두 손으로 그어 끝까지: 도착하면 놀이를 새로 열어 다음 미로로
+  for (const k of ["garden", "town", "coral", "ice", "candy", "lava", "space", "cave", "mine", "castle"]) {
     await p.locator(`[data-arg="m:${k}"]`).click();
-    await trace(p); expect((await M(p)).won).toBe(true);
-    await expect(p.locator(".gwin")).toBeVisible({ timeout: 9000 });
-    if (k === "coral") { await p.locator(".gwin [data-act=games]").click(); await p.locator("[data-act=gstart][data-arg=maze]").click(); }
+    await trace(p); expect((await M(p)).won, k).toBe(true);
+    if (k === "castle") { await expect(p.locator(".gwin")).toBeVisible({ timeout: 9000 }); break; }
+    await p.evaluate(() => (window as any).__kk.games.startGame("maze"));
   }
   expect(await p.evaluate(() => !!document.fullscreenElement)).toBe(false);
 });

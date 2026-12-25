@@ -3056,7 +3056,7 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .mzt { font-size: clamp(17px, 4.8vw, 24px); font-weight: 400; background: #ffffffe6; border-radius: 99px; padding: 5px 16px; white-space: nowrap; }
 .mzx { width: 44px; height: 44px; min-height: 0; flex: none; padding: 0; display: grid; place-items: center; font-size: 22px; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 3px 0 #0002; }
 .mzpick { overflow-y: auto; background: linear-gradient(180deg, #cfeeff, #fff4dc); }
-.mzpick .mzx { margin-left: auto; }
+.mzpick .mzbar { position: sticky; top: 0; z-index: 1; } .mzpick .mzx { margin-left: auto; }
 .mzcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 900px; margin: 0 auto; padding: 8px 14px 24px; }
 .mzcard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 12px; border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 6px 16px #3a2f7a22; }
 .mzcard > img { width: 100%; height: auto; aspect-ratio: 5 / 6; object-fit: cover; border-radius: 16px; }
@@ -3079,9 +3079,9 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .mztool { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: clamp(50px, 14.5vw, 74px); min-height: 58px; padding: 4px; font-size: 24px; border-radius: 16px; background: #fff; color: var(--ink); border: 3px solid #fff; box-shadow: 0 3px 6px #0003; }
 .mztool small { font-size: 12px; white-space: nowrap; letter-spacing: -.5px; }
 .mztool.on { border-color: #46315f; background: #ffe9f1; } .mztool[disabled] { opacity: .5; }
-@media (min-width: 700px) { .mzcards { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 3dvh; } }
+@media (min-width: 700px) { .mzcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (orientation: landscape) {
-  .mzcards { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: min(900px, 150dvh); }
+  .mzcards { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: min(1200px, 160dvh); } .mzcard b { font-size: clamp(13px, 1.6vw, 19px); }
   .mzplay { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr); }
   .mzplay .mzbar { grid-area: 1 / 1; height: auto; align-self: start; justify-content: flex-start; flex-wrap: wrap; } .mzplay .mzt { white-space: normal; word-break: keep-all; order: 3; border-radius: 18px; font-size: clamp(15px, 2.2vw, 24px); }
   .mzstage { grid-area: 1 / 2; width: calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2 / 3); }

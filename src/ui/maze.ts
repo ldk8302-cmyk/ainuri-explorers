@@ -10,12 +10,19 @@ import { say } from "../core/speech";
 type P = [number, number];
 interface Stroke { c: string; p: P[] }
 interface Maze { k: string; n: string; lv: number; who: string; goal: string; go: string; done: string; pens: string[] }
-const Q = (f: string) => `${import.meta.env.BASE_URL}art/quest/${f}.webp`;
+const Q = (f: string) => `${import.meta.env.BASE_URL}art/${f.startsWith("items/") ? "" : "quest/"}${f}.webp`;
 const PIC = (k: string, s = "") => `${import.meta.env.BASE_URL}art/maze/mz-${k}${s}.webp`;
 export const MAZES: Maze[] = [
   { k: "garden", n: "토끼의 당근 찾기", lv: 1, who: "heart/rabbit", goal: "farm/carrot", go: "토끼가 당근을 찾아가요. 길을 그려 줘!", done: "토끼가 당근을 찾았어요!", pens: ["#e8384f", "#2f7bf6", "#8b45e0", "#ff7a00"] },
+  { k: "town", n: "다람쥐의 편지 배달", lv: 1, who: "town/mail-run", goal: "town/pl-post", go: "다람쥐가 우체국에 편지를 가져가요. 길을 그려 줘!", done: "다람쥐가 우체국에 도착했어요!", pens: ["#e8384f", "#2f7bf6", "#8b45e0", "#ff7a00"] },
   { k: "coral", n: "아기 거북의 엄마 찾기", lv: 2, who: "sea/bturtle", goal: "sea/turtle", go: "아기 거북이 엄마를 찾아가요. 길을 그려 줘!", done: "아기 거북이 엄마를 만났어요!", pens: ["#1f6fe8", "#e8384f", "#0f9d68", "#5b3bd1"] },
-  { k: "space", n: "우주 원숭이의 지구 여행", lv: 3, who: "space/monk", goal: "star/sol-earth", go: "우주 원숭이가 지구로 가요. 길을 그려 줘!", done: "우주 원숭이가 지구에 도착했어요!", pens: ["#ffe14d", "#5ff0b0", "#ff8ac2", "#6fd6ff"] }
+  { k: "ice", n: "아기 곰의 물고기 찾기", lv: 2, who: "eco/polar", goal: "items/it-fish", go: "아기 북극곰이 물고기 친구를 만나러 가요. 길을 그려 줘!", done: "아기 북극곰이 물고기 친구를 만났어요!", pens: ["#ffe14d", "#ff6b81", "#ff9f1c", "#a6ff7a"] },
+  { k: "candy", n: "햄스터의 케이크 찾기", lv: 2, who: "smart/ham-wow", goal: "items/it-cake", go: "햄스터가 케이크를 찾아가요. 길을 그려 줘!", done: "햄스터가 케이크를 찾았어요!", pens: ["#e8387f", "#2f7bf6", "#0f9d68", "#8b45e0"] },
+  { k: "lava", n: "꼬마 용의 불씨 찾기", lv: 2, who: "lava/drag", goal: "lava/em-yellow", go: "꼬마 용이 화산 꼭대기로 불씨를 찾으러 가요. 길을 그려 줘!", done: "꼬마 용이 따뜻한 불씨를 찾았어요!", pens: ["#1f6fe8", "#e8384f", "#0f9d68", "#8b45e0"] },
+  { k: "space", n: "우주 원숭이의 지구 여행", lv: 3, who: "space/monk", goal: "star/sol-earth", go: "우주 원숭이가 지구로 가요. 길을 그려 줘!", done: "우주 원숭이가 지구에 도착했어요!", pens: ["#ffe14d", "#5ff0b0", "#ff8ac2", "#6fd6ff"] },
+  { k: "cave", n: "박쥐의 보석 찾기", lv: 3, who: "cave/bat", goal: "items/it-jewels", go: "박쥐가 보석 상자를 찾아가요. 길을 그려 줘!", done: "박쥐가 보석 상자를 찾았어요!", pens: ["#e8384f", "#1f4fd8", "#0b7a50", "#6a1fc2"] },
+  { k: "mine", n: "두더지의 황금 찾기", lv: 3, who: "mine/mole", goal: "mine/goldbag", go: "두더지가 황금 주머니를 찾아가요. 길을 그려 줘!", done: "두더지가 황금 주머니를 찾았어요!", pens: ["#e8384f", "#2f7bf6", "#0f9d68", "#8b45e0"] },
+  { k: "castle", n: "유니콘의 왕관 찾기", lv: 3, who: "final/uni", goal: "items/it-crown", go: "유니콘이 구름 성 꼭대기로 왕관을 찾으러 가요. 길을 그려 줘!", done: "유니콘이 왕관을 찾았어요!", pens: ["#ffe14d", "#ff8ac2", "#5ff0b0", "#6fd6ff"] }
 ];
 const W = 1200, H = 1800, INK = 17, RUB = 42;
 
@@ -122,7 +129,7 @@ export function initMaze(h: Host) { host = h; M = null; ink = []; past = []; won
 const X = `<button class="mzx" data-act="gquit" aria-label="그만하기">✕</button>`;
 export function mazeHtml() {
   if (!M) return `<div class="mz mzpick" role="dialog" aria-label="미로 고르기"><div class="mzbar"><b class="mzt">🌀 미로 찾기</b>${X}</div>
-    <div class="mzcards">${MAZES.map((m) => `<button class="mzcard" data-act="g" data-arg="m:${m.k}"><img src="${PIC(m.k, "-s")}" width="400" height="600" alt="" draggable="false"><b>${m.n}</b><span aria-label="어려움 ${m.lv}">${"⭐".repeat(m.lv)}</span></button>`).join("")}</div></div>`;
+    <div class="mzcards">${MAZES.map((m) => `<button class="mzcard" data-act="g" data-arg="m:${m.k}"><img src="${PIC(m.k, "-s")}" width="400" height="600" alt="" loading="lazy" draggable="false"><b>${m.n}</b><span aria-label="어려움 ${m.lv}">${"⭐".repeat(m.lv)}</span></button>`).join("")}</div></div>`;
   const at = (p: P) => `left:${(p[0] / W) * 100}%;top:${(p[1] / H) * 100}%`;
   return `<div class="mz mzplay" role="dialog" aria-label="${M.n}"><img class="mzbg" src="${PIC(M.k, "-s")}" alt="">
     <div class="mzbar"><button class="mzx" data-act="g" data-arg="x:pick" aria-label="다른 미로">🖼️</button><b class="mzt">${M.n}</b>${X}</div>
