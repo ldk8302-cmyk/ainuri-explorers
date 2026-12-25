@@ -7,6 +7,10 @@ import { R, rp, sh } from "../core/util";
 import { mix, nums, rep, listen, GAE, SET, type Card, type Quest } from "./questKit";
 import { SPROUT } from "./questSprout";
 import { COMPASS, COMPASS_DIR } from "./questCompass";
+import { CRYSTAL, CRYSTAL_DIR } from "./questCrystal";
+import { PACK, PACK_DIR } from "./questPack";
+import { LAVA, LAVA_DIR } from "./questLava";
+import { STARLIGHT, STAR_DIR } from "./questStar";
 import { QUEST_ART } from "./questArt";
 export * from "./questKit";
 
@@ -85,10 +89,23 @@ const FARM: Quest = {
   ]
 };
 
-/** 지역 번호 → 이야기(없는 지역은 예전처럼 10문제 퀴즈) */
-const ART = new Set(Object.values(QUEST_ART)), READY = Object.values(COMPASS_DIR).filter((d) => ART.has(d));
-/** 나침반 성은 앞 마을 친구들이 모두 나와서, 여섯 곳 그림이 다 있어야 열려요 */
-/** VITE_COMPASS=1 로 빌드하면 그림이 없어도 미리 볼 수 있어요(확인용) */
-export const compassReady = (i: number) => import.meta.env?.VITE_COMPASS === "1" || (i === 11 ? READY.length === 6 : ART.has(COMPASS_DIR[i]) && (i !== 10 || ART.has("clock"))); // 박물관은 시계 마을의 하늘 그림도 써요
-export const QUESTS: Record<number, Quest> = { 2: FARM, ...SPROUT, ...Object.fromEntries(Object.entries(COMPASS).filter(([i]) => compassReady(Number(i)))) };
-export const questOf = (i: number): Quest | undefined => QUESTS[i];
+/**
+ * 지역 번호 → 이야기(없는 지역은 예전처럼 10문제 퀴즈)
+ * 새 섬은 그림이 들어온 곳부터 열려요. 섬의 마지막 성은 앞 마을 친구들이 모두 나와서 여섯 곳 그림이 다 있어야 열려요
+ */
+const ISLES: { q: Record<number, Quest>; dir: Record<number, string>; /** 다른 곳 그림도 쓰는 곳 */ also?: Record<number, string[]>; /** 아직 녹음하는 중이라 닫아 둔 섬 */ wait?: boolean }[] = [
+  { q: COMPASS, dir: COMPASS_DIR, also: { 10: ["clock"] } },
+  { q: CRYSTAL, dir: CRYSTAL_DIR },
+  { q: PACK, dir: PACK_DIR },
+  { q: LAVA, dir: LAVA_DIR, wait: true },
+  { q: STARLIGHT, dir: STAR_DIR, wait: true }
+];
+const ART = new Set(Object.values(QUEST_ART));
+/** VITE_QUEST=1 로 빌드하면 그림이 없어도 미리 볼 수 있어요(확인용) */
+/** 시험용: 수정 섬부터를 예전 10문제 퀴즈로(그림을 못 받은 곳과 같은 길). 퀴즈 틀을 지도에서도 계속 시험해요 */
+const oldQuiz = (i: number) => { try { return i >= 12 && localStorage.getItem("kk-oldquiz") === "1"; } catch { return false; } };
+export const questReady = (i: number) => { const L = ISLES.find((x) => x.dir[i]); return import.meta.env?.VITE_QUEST === "1" || !!L && !L.wait && (i % 6 === 5 ? Object.values(L.dir).every((d) => ART.has(d)) : [L.dir[i], ...(L.also?.[i] || [])].every((d) => ART.has(d))); };
+/** 그림을 기다리는 곳까지 모두(시험 · 녹음 모으기) */
+export const ALL_QUESTS: Record<number, Quest> = { 2: FARM, ...SPROUT, ...Object.assign({}, ...ISLES.map((x) => x.q)) };
+export const QUESTS: Record<number, Quest> = Object.fromEntries(Object.entries(ALL_QUESTS).filter(([i]) => Number(i) < 6 || questReady(Number(i))));
+export const questOf = (i: number): Quest | undefined => oldQuiz(i) ? undefined : QUESTS[i];

@@ -11,7 +11,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await enter(p, "코딩이");
     await toLearn(p); await expect(p.locator(".subjs .subj")).toHaveCount(6);
     await toLearn(p); await expect(p.locator(".subjs [data-arg=c]")).toContainText("코딩");
-    await toTopics(p); for (const n of ["시간·달력", "돈·가게 놀이", "직업 탐험"]) await expect(p.locator(".topics")).toContainText(n);
+    await toTopics(p); for (const n of ["시계 읽기", "달력·날짜", "돈 세기", "세계 나라", "우리나라", "유명한 곳", "위인", "꽃 이름"]) await expect(p.locator(".topics")).toContainText(n);
     await toTopics(p); await expect(p.locator(".topics [data-arg=code]")).toHaveCount(0);
     await noHorizontalOverflow(p);
     await toLearn(p); if (ti.project.name === "w390") { await p.locator(".subjs").scrollIntoViewIfNeeded(); await shot(p, "1-과목별-코딩-주제"); }
@@ -40,7 +40,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
   test("시간·달력 · 돈·가게 놀이 · 직업 탐험 화면", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "주제야");
-    const list: [string, string, string[]][] = [["cal", "clock", ["t:ckread", "t:cktile", "t:ckpick", "t:ckmatch", "t:ckdraw"]], ["shop", "shop", ["t:scoin2", "t:schange", "t:scan", "t:ssum", "t:sswap", "t:ssave"]], ["job", "job2", ["t:jfr", "t:jwant", "t:jtool", "t:jsay", "t:jmatch"]]];
+    const list: [string, string, string[]][] = [["clock", "clock", ["t:ckread", "t:cktile", "t:ckpick", "t:ckmatch", "t:ckdraw"]], ["shop", "shop", ["t:scoin2", "t:schange", "t:scan", "t:ssum", "t:sswap", "t:ssave"]], ["korea", "job2", ["t:jfr", "t:jwant", "t:jtool", "t:jsay", "t:jmatch"]]];
     for (const [g, k, ts] of list) {
       await toTopics(p); await p.locator(`.topics [data-arg=${g}]`).click();
       await expect(p.locator(".psubj")).toBeVisible();

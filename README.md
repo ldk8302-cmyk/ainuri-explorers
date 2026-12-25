@@ -1126,7 +1126,7 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 여섯 곳 × 네 편 = 24편(`src/data/questCompass.ts`): 마음 정원 · 시계탑 마을 · 우리 동네 · 숲속 탐험 · 꼬마 박물관 · 나침반 성. 마을마다 나침반 보석을 하나씩 받아 성에서 큰 나침반을 고치고 두 번째 별 조각을 찾아요.
 - 새 놀이: 시계 맞추기(`clock`) · 길 찾기 미로(`maze`, 늘 도착할 수 있게 만들어요) · 짝 기억하기(`pairs`) · 글 카드 나누기 · 요일 기차.
 - 그림은 `docs/art/prompts/compass.md`(38장) → `scripts/art/compass_pack.py <그림 폴더>` 로 잘라 넣어요(`public/art/quest/heart` · `clock` · `town` · `season` · `museum` · `compass`). 시계탑의 빈 시계판에는 바늘과 숫자를 그려 넣고, 초록 보석은 파란 보석의 색을 바꿔 만들어요. 장구는 가운데가 잘록한 예체능 그림(`arts/in-janggu`)을 써요.
-- 그림 폴더가 있는 곳만 이야기로 열려요(`compassReady`). 지도의 10문제 퀴즈는 이제 수정 섬부터예요.
+- 그림이 들어온 곳만 이야기로 열려요(`questReady`).
 
 ## 4-85. 📖 책 읽기 다듬기
 - 읽던 책은 **표지가 한 번만** 나와요. "처음부터 읽기"를 누르면 바로 첫 쪽이에요.
@@ -1137,3 +1137,17 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 ## 4-86. 🔊 책 질문의 보기 읽기
 - 책 다음 질문은 **질문 → 보기 셋**을 차례로 읽어요. 읽는 보기가 노랗게 반짝이고, 읽는 동안에도 고를 수 있어요(고르면 읽기를 멈춰요). 그림 보기는 한국어 이름을, 영어 보기는 영어 → 한국어 뜻을 읽어요(`optSays`).
 - 보기를 바꾸면 `STORY_OUT` · `STORY_OUT_KO` 로 새 녹음을 만들어요(`tests/unit/voice.test.ts`가 빠진 녹음을 알려 줘요).
+
+## 4-87. 💎🎒🌋⭐ 네 섬 이야기 모험 — 수정 · 배낭 · 용암 · 별빛 (86~90단계)
+- 나머지 네 섬 24곳도 10문제 퀴즈 대신 **이야기 네 편씩**(만나기 → 단서 → 놀이 → 해결 → 선물)이에요. 글: `src/data/questCrystal.ts` · `questPack.ts` · `questLava.ts` · `questStar.ts`, 함께 쓰는 도구: `questKit.ts`, 모으는 곳: `quests.ts`.
+- 새 놀이(3막): 별 잇기(`stars`) · 끝말 기차(`chain`) · 얼른 잠그기(`off`) · 말한 자리에 놓기(`place`) · 그림자 짝(`match` + `sil`) · 보고 기억하기(`memo`) · 동전 내기(`pay`) · 로봇 명령(`code`, 되풀이는 `loop`) — `src/ui/questPlay.ts`. 저울(`scale`) · 열 개씩 묶기(`tens`) · 뜨기/붙기 실험(`test`) · 영어 대화(`talk`) · 그림자 크기(`shadow`) · 단서로 찾기(`clue`) · 똑같이 나누기(`share`) · 숫자 자물쇠(`dial`) · 조각 그림(`jig`) — `src/ui/questPlay2.ts`.
+- 그림: 부모님이 뮤즈로 만든 108장(프롬프트 `docs/art/prompts/crystal.md` · `backpack.md` · `lava.md` · `starlight.md`). **원본은 `art-src/quest/<섬>/`** 에 두고(사이트에 올라가지 않아요), `python3 -I scripts/art/island_pack.py <섬> art-src/quest/<섬>` 로 잘라서 `public/art/quest/<곳>/` 과 `src/data/questArt.ts` 에 넣어요. 초록 수정은 파란 수정, 하얀 불씨는 노란 불씨의 색을 바꿔 만들고, 화성 · 해왕성은 목성보다 작게 넣어요.
+- 목소리 녹음이 끝난 섬부터 열어요: `quests.ts` 의 `ISLES` 에 `wait: true` 인 섬은 예전 10문제 퀴즈로 남아 있어요. `VITE_QUEST=1` 로 빌드하면 닫힌 섬도 미리 볼 수 있어요.
+- 지도 퀴즈 시험은 `localStorage["kk-oldquiz"]="1"`(시험 도우미 `storyDone`)로 수정 섬부터를 퀴즈로 바꿔서 계속해요. 시험: `tests/unit/quest.test.ts` · `tests/e2e/phase86` · `phase88` · `phase90.spec.ts`.
+
+## 4-88. 🌈 학습방 주제 정리 · 🎤 먼저 읽기 · ⭐ 별 다섯 개
+- **주제 8개**: 시계 읽기 · 달력·날짜 · 돈 세기 · 세계 나라 · 우리나라 · 유명한 곳 · 위인 · 꽃 이름. 버튼은 과목 버튼과 같은 모양이에요. 과목과 겹치거나 뺀 주제의 문제는 탐험 지도에 그대로 나와요.
+- **사진 카드**(`src/ui/topicCards.ts`): 위인은 사진 → 한 일 → 퀴즈 3문제 → ⭐(소개 · 한 일 · 질문 · 보기까지 모두 녹음으로 읽어 줘요), 꽃 이름과 유명한 곳은 사진첩 → 맞히기. 사진을 더하려면 `scripts/art/photos.json`에 적고 `scripts/art/photos.py`를 돌려요(출처 표 `docs/photos.md`도 함께 만들어져요).
+- **말하기**: 말할 내용을 먼저 읽어 주지 않아요. 아이가 먼저 읽고 `🔊 맞는지 듣기`로 확인해요(`tests/unit/speakFirst.test.ts`가 지켜요).
+- **⭐ 별 다섯 개**: 과목 단계 한 판(10문제)에서 80점을 넘을 때마다 별 하나. 다섯 개를 모으면 기본 50P · 도전 80P와 스티커를 줘요. 별이 덜 찼으면 끝 화면의 큰 버튼이 `✨ 새 문제 10개 더`이고, 다음 단계 버튼도 옆에 있어요.
+- 별 기록은 `ls`(60글자)에 저장해요. 다른 기기와 이어지려면 `apps-script-code.gs`를 다시 배포해야 해요. 그전에는 이 기기에만 남아요.

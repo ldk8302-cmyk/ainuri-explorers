@@ -62,18 +62,17 @@ export const isCastle = (i: number) => i % 6 === 5;
 /** (예전 방식) 단계 번호(pg) → 지역 번호 */
 export const regionAt = (pg: number) => Math.min(REG.length - 1, Math.floor(Math.max(0, pg) / 4));
 export const MAP_TOTAL = REG.length * 4;
-/** 과목별 연습의 주제 묶음(누리과정 생활 주제) */
-export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide?: boolean }[] = [
-  { k: "safe", icon: "🛡️", name: "안전·건강", th: ["safe", "food", "mybody"] },
-  { k: "heart", icon: "💗", name: "마음·예절", th: ["heart"] },
-  { k: "town", icon: "🏘️", name: "동네·나라", th: ["town", "korea", "world"] },
-  { k: "nature", icon: "🌿", name: "자연·환경", th: ["farm", "sea", "forest", "season", "sky", "eco"] },
-  { k: "think", icon: "🧩", name: "생각 놀이", th: ["puzzle", "color", "coding"] },
-  { k: "words", icon: "📚", name: "말놀이", th: ["words"] },
-  { k: "school", icon: "🏫", name: "학교 준비", th: ["school", "digital"] },
-  { k: "cal", icon: "📅", name: "시간·달력", th: ["clock", "clock", "cal"] },
-  { k: "shop", icon: "🛒", name: "돈·가게 놀이", th: ["shop", "shop", "money"] },
-  { k: "job", icon: "👩‍🚒", name: "직업 탐험", th: ["job2"] },
+/** 학습방 주제: 과목(국어·수학·영어·과학·예체능·코딩)에서 배우지 않는 생활 내용만 담아요. 과목과 겹치는 묶음(자연·생각 놀이·말놀이)은 뺐어요 */
+export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide?: boolean; cards?: boolean; /** 과목 버튼과 같은 모양: 색 · 짧은 말 */ color?: string; tag?: string }[] = [
+  { k: "clock", icon: "⏰", name: "시계 읽기", th: ["clock"], color: "s-m", tag: "몇 시?" },
+  { k: "cal", icon: "📅", name: "달력·날짜", th: ["cal"], color: "s-e", tag: "며칠?" },
+  { k: "shop", icon: "🛒", name: "돈 세기", th: ["shop", "shop", "money"], color: "s-h", tag: "얼마?" },
+  { k: "world", icon: "🌍", name: "세계 나라", th: ["world"], color: "s-c", tag: "어느 나라?" },
+  { k: "korea", icon: "🏘️", name: "우리나라", th: ["korea", "town", "job2"], color: "s-s", tag: "동네·직업" },
+  // 사진 카드를 먼저 보고 퀴즈를 풀어요(ui/topicCards.ts)
+  { k: "spot", icon: "🏛️", name: "유명한 곳", th: ["spot"], cards: true, color: "s-g", tag: "국내·세계" },
+  { k: "great", icon: "👑", name: "위인", th: ["great"], cards: true, color: "s-a", tag: "12명" },
+  { k: "flower", icon: "🌸", name: "꽃 이름", th: ["flower"], cards: true, color: "s-p", tag: "24가지" },
   // 과목별 연습의 🤖 코딩 버튼(주제 목록에는 안 보여요)
   { k: "code", icon: "🤖", name: "코딩", th: ["code2", "code2", "coding"], hide: true }
 ];

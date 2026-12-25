@@ -84,6 +84,6 @@ test("자동 재생: 켜면 다 읽고 저절로 다음 화면으로, 멈춤을 
   await expect(p.locator("#stext")).not.toHaveText(second, { timeout: 25000 }); // 만지지 않아도 또 다음
   await play(p).click(); const third = (await p.locator("#stext").textContent())!;
   await p.waitForTimeout(6000); await expect(p.locator("#stext")).toHaveText(third); // 멈춤이면 그대로
-  await p.locator('[data-s="small"]').click(); await expect(p.locator(".reader .sauto")).toHaveAttribute("aria-pressed", "true");
+  await p.locator('[data-s="small"]').click(); await expect(p.locator(".reader .sauto[data-s=auto]")).toHaveAttribute("aria-pressed", "true");
   await p.waitForTimeout(300); await p.screenshot({ path: `shots/bookmode/reader-auto-${w}.png` });
 });

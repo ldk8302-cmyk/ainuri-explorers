@@ -93,8 +93,10 @@ test.describe("7단계: 기록 이어하기 · 점수 초기화 · 캐릭터 지
     await expect.poll(() => myXp(B.p)).toBe(0);
     await expect(B.p.locator(".note").first()).toContainText("처음으로");
     await expect.poll(() => gas.get("우리반").players[id].xp).toBe(0);
-    expect(gas.get("우리반").players[id].att.length).toBe(0); // 출석도 처음부터(이름만 남아요)
+    // 출석도 처음부터: 첫 화면으로 돌아오며 오늘 첫 도장 하나만 새로 찍혀요
+    await expect.poll(() => gas.get("우리반").players[id].att.length).toBe(1); expect(gas.get("우리반").players[id].ac).toBe(1);
     await shot(B.p, "3-초기화-완료");
+    await closeStamp(B.p); // 새 첫 도장 창을 닫고 이어서 해요
 
     // 기기 A(옛 기록을 들고 있음): 새로 열면 초기화된 기록으로 바뀌어요
     await A.p.goto(SERVER);

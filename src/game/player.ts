@@ -32,6 +32,7 @@ export interface Player {
   gs: number;   // 받은 선생님 선물 번호(이 번호까지 받았어요)
   rg: string;   // 지역별 통과 단계 수(지역마다 0~4 숫자 한 글자). pg 는 이 합이에요
   nu: number;   // 누리가 밥·간식을 먹은 횟수(누리는 이만큼 자라요)
+  ls: string;   // ⭐ 단계마다 모은 별(0~5): 기본 30칸 + 도전 30칸(과목 차례: 국어·수학·영어·과학·예체능·코딩)
   lh: string;   // 🔥 도전: [국어·수학·영어·과학·예체능·코딩 도전 켬 6칸] + 과목마다 1~5단계 기록 30칸
   lq: string;   // 과학·예체능·코딩 1~5단계: [과학·예체능·코딩 고른 단계 3칸] + 단계별 기록 15칸
   lp: string;   // 과목별 연습 1~5단계: [영어 고른 단계] + 한글·수학·영어 단계별 기록 15칸(0 아직 · 1 연습 중 · 2 습득 · 3 만점)
@@ -39,6 +40,8 @@ export interface Player {
 /** 과목별 연습 단계 기록의 처음 값 */
 export const LP0 = "1" + "0".repeat(15);
 export const LP_RE = /^[1-5][0-3]{15}$/;
+export const LS0 = "0".repeat(60);
+export const LS_RE = /^[0-5]{60}$/;
 export const LH0 = "0".repeat(36);
 export const LH_RE = /^[01]{6}[0-3]{30}$/;
 export const LQ0 = "111" + "0".repeat(15);
@@ -47,7 +50,7 @@ export const LQ_RE = /^[1-5]{3}[0-3]{15}$/;
 export const blank = (id = ""): Player => ({
   id, n: "", g: "m", xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
   q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, ocol: "", seen: [],
-  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0", lp: LP0, lq: LQ0, lh: LH0, nu: 0
+  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0", lp: LP0, lq: LQ0, lh: LH0, ls: LS0, nu: 0
 });
 
 /** 진행 비교: 끝낸 단계 → 경험치 순서(초기화한 기록이 더 새것이면 그쪽이 이겨요) */
@@ -91,6 +94,7 @@ export function normalize(id: string, raw: any): Player {
   p.gs = clampI(r.gs, 0, 1e13);
   p.lp = typeof r.lp === "string" && LP_RE.test(r.lp) ? r.lp : LP0;
   p.lh = typeof r.lh === "string" && LH_RE.test(r.lh) ? r.lh : LH0;
+  p.ls = typeof r.ls === "string" && LS_RE.test(r.ls) ? r.ls : LS0;
   p.lq = typeof r.lq === "string" && LQ_RE.test(r.lq) ? r.lq : LQ0;
   const fq = r.fq && typeof r.fq === "object" ? r.fq : {};
   for (const f of FMTS) if (Array.isArray(fq[f])) p.fq[f] = pair(fq[f]);
