@@ -158,6 +158,7 @@ def join(lines, src, dst, hashes):
         for n, row in enumerate(lines):
             t = row[l == "en"]; h = hashes[l][t]
             if not t or h in new: continue
+            if os.environ.get("LINES") and str(n - 1) not in os.environ["LINES"].split(","): continue  # LINES=26,63: 그 줄만 다시 이어요
             ps = parts(n - 1, *row, l); out, tm, pos = [np.zeros(int(.05 * SR), np.float32)], [], .05
             for j, (who, x, _) in enumerate(ps):
                 y = together([level(sf.read(os.path.join(src, k + ".wav"), dtype="float32")[0], who) for k in ([f"{l}{n - 1:03d}_{j}+{w}" for w in ALL] if who == "all" else [f"{l}{n - 1:03d}_{j}"])])
