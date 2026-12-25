@@ -696,3 +696,37 @@ def build():
 if __name__ == "__main__":
     n = check(); build()
     print("쪽", len(TEXT), "화면", n, "그림", 1 + sum(len(set(c)) for c in CUTS.values()))
+
+# ───────── 앱 데이터 ─────────
+# 동그라미 그림(화면 구석): 그 줄의 주인공 — 산타 책 캐릭터 그림(ch-<이름>2)을 그대로 써요 · 공룡은 공룡 그림 친구
+KID_KO = {"주환": "juhwan2", "채빈": "chaebin2", "하율": "hayul2", "지아": "jia2", "소민": "somin2", "로운": "roun2", "시우": "siwoo2"}
+DINO_KO = ("콤프소그나투스", "트리케라톱스", "브라키오사우루스", "파키케팔로사우루스", "프테라노돈", "벨로키랍토르", "랍토르", "티라노", "공룡")
+CIRCLE_FIX = {(1, 1): 'sall', (1, 3): 'sall', (2, 1): 'chaebin2', (2, 3): 'juhwan2', (3, 1): 'juhwan2', (3, 2): 'juhwan2', (4, 4): 'juhwan2', (5, 3): 'chaebin2', (6, 2): 'juhwan2', (7, 2): 'dino', (7, 3): 'juhwan2', (8, 3): 'juhwan2', (9, 1): 'sall', (9, 4): 'juhwan2', (9, 5): 'sall', (10, 2): 'juhwan2', (10, 3): 'sall', (11, 4): 'juhwan2', (12, 3): 'juhwan2', (14, 0): 'sall', (19, 0): 'somi', (19, 2): 'juhwan2', (19, 3): 'juhwan2', (19, 4): 'somi', (20, 4): 'chaebin2'}  # (쪽, 줄): 손으로 고친 동그라미
+def circle(p, i, ko, prev):
+    if (p, i) in CIRCLE_FIX: return CIRCLE_FIX[(p, i)]
+    if "선생님" in ko: return "somi"
+    if "푸언니" in ko and not any(n in ko for n in KID_KO): return "pu-basic"
+    for n, k in sorted(KID_KO.items(), key=lambda x: ko.find(x[0]) if x[0] in ko else 99):
+        if n in ko: return k
+    if any(d in ko for d in DINO_KO) and "장난감" not in ko: return "dino"
+    if any(w in ko for w in ("친구", "모두", "일곱", "다 함께", "우리")): return "sall"
+    return prev or "juhwan2"
+
+# 별 일곱 개: 이름을 맞혀 별이 켜지는 줄(쪽: 줄 번호 0부터) — 그 줄부터 켜져요
+STAR_AT = {5: 5, 6: 3, 7: 3, 8: 4, 9: 5, 10: 3, 16: 5}
+
+def ts():
+    pages, prev = [], None
+    for p in range(1, 21):
+        for i, (k, e) in enumerate(zip(*TEXT[p])):
+            c = circle(p, i, k, prev); prev = c
+            pages.append(f"    [{json.dumps(k, ensure_ascii=False)}, {json.dumps(c)}, {json.dumps(e, ensure_ascii=False)}, {p - 1}],")
+    cuts = "[" + ",".join(json.dumps(CUTS[p]) for p in range(1, 21)) + "]"
+    scenes = []
+    for p in range(1, 21):
+        alts = {c: SC[p][c][0] for c in sorted(SC[p]) if c != "a"}
+        scenes.append(f"    dinoS({p}, {json.dumps(SC[p]['a'][0], ensure_ascii=False)}, {json.dumps(alts, ensure_ascii=False)}),")
+    return "\n".join(pages), cuts, "\n".join(scenes), SC[0]["a"][0]
+
+if "--ts" in sys.argv:
+    a, b, c, d = ts(); json.dump({"pages": a, "cuts": b, "scenes": c, "cover": d}, open(sys.argv[-1], "w"), ensure_ascii=False)

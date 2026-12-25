@@ -56,6 +56,7 @@ def timings(text, wav16):
 bad = []
 for n, (h, t) in enumerate(M.items()):
     say = t.replace("“", "").replace("”", "").replace("‘", "").replace("’", "")
+    say = re.sub(r"\s*[\u2600-\u27bf\u2b00-\u2bff\U0001F300-\U0001FAFF\uFE0F]", "", say)  # ⭐ 같은 그림 문자는 소리 내어 읽지 않아요
     wp = os.path.join(KO, h + ".wav")
     # 다시 들어 본 글이 원래 글과 많이 다르면(발음이 뭉개짐) 설정을 바꿔 다시 만들어요 — 가장 잘 들린 것을 골라요
     best = None

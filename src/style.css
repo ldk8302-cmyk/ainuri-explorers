@@ -2537,3 +2537,29 @@ h1, h2, h3, .sub, .tiny, .note, .gq, .qtext, .sq, button, .lvt b, figcaption { t
 .plate.html svg.cbd { max-width: 190px; } .plate.html:has(svg.cbd) { display: flex; flex-direction: column; gap: 8px; }
 .twop { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 8px; background: #f3efff; border-radius: 14px; } .twop img { width: 38px; height: 38px; object-fit: contain; }
 .qtext svg.cbd { display: block; width: min(100%, 210px); height: auto; margin: 8px auto 0; }
+
+/* 🦖 「공룡 박사 주환이」: 별 일곱 개 · 오늘의 영어 (숲 초록 + 금빛 햇살) */
+.dstars { display: flex; justify-content: center; gap: 4px; margin: 0 0 6px; font-size: 20px; line-height: 1; }
+.dstars i { font-style: normal; color: #c9d3bd; text-shadow: 0 1px 0 #fff; transition: color .3s, transform .3s; }
+.dstars i.on { color: #f5b301; text-shadow: 0 0 6px #ffe48a, 0 1px 0 #a36f00; transform: scale(1.12); }
+.bigv .dstars { justify-content: flex-start; font-size: clamp(18px, calc(1vw + 1.2vh), 28px); }
+.dEng { background: linear-gradient(180deg, #f4fbe9, #fff8de); }
+.dEngIn { overflow-y: auto; flex: 1 1 auto; min-height: 0; padding: 0 4px 8px; text-align: left; }
+.dEngIn h3 { margin: 14px 0 6px; color: #3f6b2a; font-size: 18px; }
+.dEngIn ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+button.den { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; text-align: left; background: #fff; border: 2px solid #d6e8c2; border-radius: 14px; box-shadow: 0 3px 0 #d6e8c2; color: #33264f; }
+button.den:active { box-shadow: 0 1px 0 #d6e8c2; transform: translateY(2px); }
+button.den span { display: flex; flex-direction: column; gap: 1px; }
+button.den i, button.den b[lang] { color: #2a6aa6; font-style: normal; font-weight: 700; }
+button.den small { color: #6b6380; font-size: 13px; }
+.dsn { flex: 0 0 auto; color: #f5b301; font-size: 16px; }
+.dwords { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.dwords button.den { flex-direction: column; align-items: flex-start; gap: 0; }
+.dadult { margin: 16px 0 4px; padding: 10px 12px; background: #fffbe8; border: 1.5px dashed #e7cf7a; border-radius: 12px; font-size: 13px; color: #5e5470; }
+.dadult p { margin: 4px 0 0; line-height: 1.55; }
+.dadultS { max-width: 420px; margin: 8px auto; text-align: left; color: #6b6380; line-height: 1.5; }
+.storym.bk-dino { background: linear-gradient(180deg, #f2fae4, #fff6d6); }
+.storym.big.bk-dino { background: #eef5da; }
+.storym.big.rot .bv-text > .dstars { margin-top: auto; }
+.storym.big.rot .bv-text > .dstars + .stext { margin-top: 0; }
+.storym.bk-dino .bigv { background: radial-gradient(circle at 20% 15%, rgba(255,255,255,.55), transparent 55%), radial-gradient(circle at 85% 90%, rgba(240,200,90,.28), transparent 60%), #eef5da; }
