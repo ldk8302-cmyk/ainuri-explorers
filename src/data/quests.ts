@@ -97,8 +97,8 @@ const ISLES: { q: Record<number, Quest>; dir: Record<number, string>; /** 다른
   { q: COMPASS, dir: COMPASS_DIR, also: { 10: ["clock"] } },
   { q: CRYSTAL, dir: CRYSTAL_DIR },
   { q: PACK, dir: PACK_DIR },
-  { q: LAVA, dir: LAVA_DIR, wait: true },
-  { q: STARLIGHT, dir: STAR_DIR, wait: true }
+  { q: LAVA, dir: LAVA_DIR },
+  { q: STARLIGHT, dir: STAR_DIR }
 ];
 const ART = new Set(Object.values(QUEST_ART));
 /** VITE_QUEST=1 로 빌드하면 그림이 없어도 미리 볼 수 있어요(확인용) */

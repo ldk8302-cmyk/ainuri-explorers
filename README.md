@@ -1142,7 +1142,7 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 나머지 네 섬 24곳도 10문제 퀴즈 대신 **이야기 네 편씩**(만나기 → 단서 → 놀이 → 해결 → 선물)이에요. 글: `src/data/questCrystal.ts` · `questPack.ts` · `questLava.ts` · `questStar.ts`, 함께 쓰는 도구: `questKit.ts`, 모으는 곳: `quests.ts`.
 - 새 놀이(3막): 별 잇기(`stars`) · 끝말 기차(`chain`) · 얼른 잠그기(`off`) · 말한 자리에 놓기(`place`) · 그림자 짝(`match` + `sil`) · 보고 기억하기(`memo`) · 동전 내기(`pay`) · 로봇 명령(`code`, 되풀이는 `loop`) — `src/ui/questPlay.ts`. 저울(`scale`) · 열 개씩 묶기(`tens`) · 뜨기/붙기 실험(`test`) · 영어 대화(`talk`) · 그림자 크기(`shadow`) · 단서로 찾기(`clue`) · 똑같이 나누기(`share`) · 숫자 자물쇠(`dial`) · 조각 그림(`jig`) — `src/ui/questPlay2.ts`.
 - 그림: 부모님이 뮤즈로 만든 108장(프롬프트 `docs/art/prompts/crystal.md` · `backpack.md` · `lava.md` · `starlight.md`). **원본은 `art-src/quest/<섬>/`** 에 두고(사이트에 올라가지 않아요), `python3 -I scripts/art/island_pack.py <섬> art-src/quest/<섬>` 로 잘라서 `public/art/quest/<곳>/` 과 `src/data/questArt.ts` 에 넣어요. 초록 수정은 파란 수정, 하얀 불씨는 노란 불씨의 색을 바꿔 만들고, 화성 · 해왕성은 목성보다 작게 넣어요.
-- 목소리 녹음이 끝난 섬부터 열어요: `quests.ts` 의 `ISLES` 에 `wait: true` 인 섬은 예전 10문제 퀴즈로 남아 있어요. `VITE_QUEST=1` 로 빌드하면 닫힌 섬도 미리 볼 수 있어요.
+- 네 섬 모두 열려 있어요(목소리 녹음까지 끝났어요). 새 섬을 만드는 동안에는 `quests.ts` 의 `ISLES` 에 `wait: true` 를 적으면 예전 10문제 퀴즈로 남고, `VITE_QUEST=1` 로 빌드하면 미리 볼 수 있어요.
 - 지도 퀴즈 시험은 `localStorage["kk-oldquiz"]="1"`(시험 도우미 `storyDone`)로 수정 섬부터를 퀴즈로 바꿔서 계속해요. 시험: `tests/unit/quest.test.ts` · `tests/e2e/phase86` · `phase88` · `phase90.spec.ts`.
 
 ## 4-88. 🌈 학습방 주제 정리 · 🎤 먼저 읽기 · ⭐ 별 다섯 개
