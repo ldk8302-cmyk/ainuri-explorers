@@ -13,7 +13,11 @@ async function step(p: Page, s: any, at: number[]) {
   if (s.k === "order") { for (const n of s.seq) await tap(p, "o:" + s.opts.findIndex((o: any) => o.n === n)); return; }
   if (s.k === "hide") { for (const a of at) await tap(p, "h:" + a); return; }
   if (s.k === "trail") { for (let j = 1; j <= s.n; j++) await tap(p, "t:" + j); return; }
-  if (s.k === "jump") { for (let j = 0; j < s.n; j++) { await p.waitForFunction((j) => { const g = (window as any).__kk.quest()?.g; return g && g.ok === j && !g.up && g.x > 14; }, j, { polling: 30 }); await tap(p, "j"); } return; }
+  if (s.k === "jump") { // 놓치면 양이 다시 뛰어오니까 넘을 때까지 눌러요
+    const ok = () => p.evaluate(() => { const x = (window as any).__kk.quest(), g = x?.g; return !g || g.ok === undefined || x.lock ? 99 : g.ok; });
+    for (let t = 0; t < 40 && (await ok()) < s.n; t++) { await p.waitForFunction(() => { const x = (window as any).__kk.quest(); return !x || x.lock || (x.g && !x.g.up && x.g.x > 13 && x.g.x < 28); }, null, { polling: 30 }); if ((await ok()) < s.n) await tap(p, "j"); await p.waitForTimeout(950); }
+    return;
+  }
   for (let r = 2; r <= 4; r++) { await p.waitForFunction((r) => { const g = (window as any).__kk.quest()?.g; return g && g.len === r && g.seq.length === r && !g.busy; }, r, { timeout: 30000 }); for (const n of await p.evaluate(() => (window as any).__kk.quest().g.seq)) await tap(p, "b:" + n); }
 }
 async function playEp(p: Page) {

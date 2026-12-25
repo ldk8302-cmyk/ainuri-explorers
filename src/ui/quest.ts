@@ -26,7 +26,7 @@ const later = (f: () => void, ms: number) => { const t = tok; setTimeout(() => {
 // ── 그림: 새로 그린 농장 그림(fm-…)이 있으면 그것을, 없으면 지금 있는 그림책 그림을 써요 ──
 const OLD: Record<string, string> = {
   hen: "emoji/1f414", chick: "emoji/1f425", cow: "chars/ch-cow", calf: "chars/ch-cow", sheep: "emoji/1f411", lamb: "emoji/1f411", pig: "emoji/1f437",
-  carrot: "emoji/1f955", corn: "emoji/1f33d", milk: "emoji/1f95b", egg: "emoji/1f95a", honey: "emoji/1f36f", socks: "emoji/1f9e6", cap: "emoji/1f9e2", gloves: "emoji/1f9e4", apple: "emoji/1f34e",
+  carrot: "emoji/1f955", grass: "emoji/1f33e", corn: "emoji/1f33d", milk: "emoji/1f95b", egg: "emoji/1f95a", honey: "emoji/1f36f", socks: "emoji/1f9e6", cap: "emoji/1f9e2", gloves: "emoji/1f9e4", apple: "emoji/1f34e",
   nuri: "start/st-nuri", hay: "items/it-sack", bush: "items/it-tree", crate: "emoji/1f4e6", basket: "items/it-basket"
 };
 const PRINT: Record<string, string> = {
@@ -34,7 +34,7 @@ const PRINT: Record<string, string> = {
   cow: '<path class="f" d="M44 88C14 88 14 40 42 12c6 22 6 52 2 76zM56 88c30 0 30-48 2-76-6 22-6 52-2 76z"/>',
   dog: '<path class="f" d="M50 48c18 0 30 18 26 30-4 11-16 8-26 8s-22 3-26-8c-4-12 8-30 26-30z"/><ellipse class="f" cx="18" cy="44" rx="9" ry="13" transform="rotate(-24 18 44)"/><ellipse class="f" cx="38" cy="24" rx="9" ry="14"/><ellipse class="f" cx="62" cy="24" rx="9" ry="14"/><ellipse class="f" cx="82" cy="44" rx="9" ry="13" transform="rotate(24 82 44)"/>'
 };
-const LABEL: Record<string, string> = { hen: "닭", chick: "병아리", cow: "소", calf: "송아지", sheep: "양", lamb: "아기 양", pig: "돼지", carrot: "당근", corn: "옥수수", milk: "우유", egg: "달걀", honey: "꿀", socks: "양말", cap: "모자", gloves: "장갑", apple: "사과", "print-hen": "발자국 하나", "print-cow": "발자국 둘", "print-dog": "발자국 셋", nuri: "누리" };
+const LABEL: Record<string, string> = { hen: "닭", chick: "병아리", cow: "소", calf: "송아지", sheep: "양", lamb: "아기 양", pig: "돼지", carrot: "당근", corn: "옥수수 알", grass: "풀", "print-duck": "발자국 넷", milk: "우유", egg: "달걀", honey: "꿀", socks: "양말", cap: "모자", gloves: "장갑", apple: "사과", "print-hen": "발자국 하나", "print-cow": "발자국 둘", "print-dog": "발자국 셋", nuri: "누리" };
 function pic(id: string, mood = ""): string {
   const f = [mood && `${id}-${mood}`, id].find((x) => x && FARM_ART.includes(x));
   if (f) return `<img src="${B}quest/farm/${f}.webp" alt="${LABEL[id] || ""}" draggable="false">`;
@@ -46,7 +46,8 @@ function bg(k = "yard") {
   const f = FARM_ART.includes(BGS[k]) ? `quest/farm/${BGS[k]}` : "scenes/sc-g_forest";
   return `<div class="qbg b-${k}${f.startsWith("scenes") ? " tmp" : ""}" style="background-image:url(${B}${f}.webp)"></div>`;
 }
-const act = ([id, x, y, w, mv]: Actor, cls = "") => `<span class="qa ${mv ? "m-" + mv : ""} ${cls}" style="left:${x}%;bottom:${y}%;width:${w}%">${pic(id, mv === "sad" ? "sad" : mv ? "joy" : "")}</span>`;
+/** cls: 표정(누리는 듣기 listen · 살피기 look · 신남 joy) */
+const act = ([id, x, y, w, mv]: Actor, cls = "") => `<span class="qa ${mv ? "m-" + mv : ""} " style="left:${x}%;bottom:${y}%;width:${w}%">${pic(id, cls || (mv === "sad" ? "sad" : mv ? "joy" : ""))}</span>`;
 const card = (c: Card) => `${c.pic ? pic(c.pic) : ""}${c.col ? `<i class="qcol" style="--c:${c.col}"></i>` : ""}${c.n !== undefined && !c.pic ? `<b class="qnum">${c.n}</b>` : ""}${c.txt ? `<b class="qtxt">${c.txt}</b>` : ""}${c.ani ? `<span class="qbox">${pic("crate")}<em>🔊</em></span>` : ""}`;
 
 // ── 시작 · 끝 ──
@@ -104,15 +105,17 @@ function speak() {
 const HIDE: [string, number, number, number][] = [["hay", 18, 30, 30], ["bush", 50, 34, 32], ["crate", 82, 30, 28], ["basket", 20, 4, 28], ["bush", 52, 4, 30], ["crate", 83, 3, 28]];
 function hideAt(n: number) { return sh([0, 1, 2, 3, 4, 5]).slice(0, n); }
 
+/** 문제를 풀 때 아래에서 함께 생각하는 누리(맞히면 신나요) */
+const guide = (m: string) => `<span class="qguide${X!.lock ? " m-joy" : ""}">${pic("nuri", X!.lock ? "joy" : m)}</span>`;
 function body(s: Step): string {
   const x = X!;
   const opt = (c: Card, i: number) => `<button class="qopt ${x.bad.has(i) ? "bad" : ""} ${x.sel === i ? "sel" : ""} ${x.lock && (s.k === "pick" || s.k === "listen") && s.ans === i ? "good" : ""} ${x.w > 1 && (s.k === "pick" || s.k === "listen") && s.ans === i ? "glow" : ""} ${c.txt && !c.pic ? "tx" : ""}" data-act="q" data-arg="o:${i}" ${x.bad.has(i) ? "disabled" : ""} aria-label="${c.ani ? `${i + 1}번 소리 상자` : c.txt || (c.n ?? (LABEL[c.pic || ""] || "색깔"))}">${card(c)}</button>`;
   const show = (l?: Card[]) => (l?.length ? `<div class="qshow n${l.length > 6 ? "x" : l.length}">${l.map((c) => `<span class="${c.n !== undefined ? "plank" : ""}">${card(c)}</span>`).join("")}</div>` : "");
   switch (s.k) {
     case "tell": return (s.cast || []).map(([a, x, y, w, m]) => act([a, x, y + 15, w, m])).join("") + `<button class="pri big qnext" data-act="q" data-arg="next">${s.end ? "🎁 선물 받기" : "다음 ▶"}</button>`;
-    case "listen": return `<div class="qwork"><div class="qopts">${s.opts.map(opt).join("")}</div><button class="pri big qok" data-act="q" data-arg="ok" ${x.sel < 0 || x.lock ? "disabled" : ""}>✅ 이 소리예요!</button></div>`;
-    case "pick": return `<div class="qwork">${show(s.show)}${s.en ? `<button class="qen" data-act="q" data-arg="en">🔊 다시 듣기</button>` : ""}<div class="qopts">${s.opts.map(opt).join("")}</div></div>`;
-    case "order": return `<div class="qwork"><div class="qslots">${s.seq.map((_, i) => `<span>${x.got[i] !== undefined ? card({ ...s.opts[x.got[i]], ...(s.opts[x.got[i]].pic ? {} : { n: undefined }) }) : i + 1}</span>`).join("")}</div>
+    case "listen": return guide("listen") + `<div class="qwork"><div class="qopts">${s.opts.map(opt).join("")}</div><button class="pri big qok" data-act="q" data-arg="ok" ${x.sel < 0 || x.lock ? "disabled" : ""}>✅ 이 소리예요!</button></div>`;
+    case "pick": return guide("look") + `<div class="qwork">${show(s.show)}${s.en ? `<button class="qen" data-act="q" data-arg="en">🔊 다시 듣기</button>` : ""}<div class="qopts">${s.opts.map(opt).join("")}</div></div>`;
+    case "order": return guide("") + `<div class="qwork"><div class="qslots">${s.seq.map((_, i) => `<span>${x.got[i] !== undefined ? card({ ...s.opts[x.got[i]], ...(s.opts[x.got[i]].pic ? {} : { n: undefined }) }) : i + 1}</span>`).join("")}</div>
       <div class="qopts">${s.opts.map((c, i) => `<button class="qopt sz${c.pic ? c.n : ""} ${c.txt ? "tx" : ""}" data-act="q" data-arg="o:${i}" ${x.got.includes(i) ? "disabled" : ""} aria-label="${c.txt || LABEL[c.pic || ""]}">${card({ ...c, n: undefined })}</button>`).join("")}</div></div>`;
     case "give": { const g = x.got.length; return `<div class="qwork">${show(s.show)}<button class="qplate" data-act="q" data-arg="back" aria-label="접시. 누르면 하나 빼요">${Array.from({ length: g }, () => pic(s.food)).join("") || "<small>여기에 담아요</small>"}</button>
       <div class="qpool">${Array.from({ length: s.pool }, (_, i) => `<button data-act="q" data-arg="f:${i}" ${x.got.includes(i) ? 'class="gone" disabled' : ""} aria-label="${LABEL[s.food]} 담기">${pic(s.food)}</button>`).join("")}</div>
@@ -122,7 +125,7 @@ function body(s: Step): string {
       return `<button class="qh ${has ? "has" : ""} ${f ? "found" : ""} ${x.g.miss.includes(i) ? "miss" : ""}" style="left:${a}%;bottom:${b}%;width:${w}%;--d:${(i * 0.37).toFixed(2)}s" data-act="q" data-arg="h:${i}" aria-label="${i + 1}번 숨은 곳">${has ? `<span class="baby">${pic(s.baby, "joy")}</span>` : ""}<span class="prop">${pic(p)}</span></button>`;
     }).join("");
     case "trail": { const n = x.g.next; const pt = TR.slice(0, s.n); const c = pt[Math.max(0, n - 2)];
-      return pt.map(([a, b], i) => `<button class="qt ${i + 1 < n ? "on" : ""}" style="left:${a}%;bottom:${b}%" data-act="q" data-arg="t:${i + 1}">${pic("print-cow")}<b>${i + 1}</b></button>`).join("") + `<span class="qa walk" style="left:${n > 1 ? c[0] : 10}%;bottom:${n > 1 ? c[1] + 3 : 0}%;width:20%">${pic("nuri")}</span>` + `<span class="qa ${n > s.n ? "m-hop" : "peek"}" style="left:80%;bottom:66%;width:24%">${pic(s.who, "joy")}</span>`; }
+      return pt.map(([a, b], i) => `<button class="qt ${i + 1 < n ? "on" : ""}" style="left:${a}%;bottom:${b}%" data-act="q" data-arg="t:${i + 1}">${pic("print-cow")}<b>${i + 1}</b></button>`).join("") + `<span class="qa walk" style="left:${n > 1 ? c[0] : 10}%;bottom:${n > 1 ? c[1] + 3 : 0}%;width:20%">${pic("nuri", "look")}</span>` + `<span class="qa ${n > s.n ? "m-hop" : "peek"}" style="left:80%;bottom:66%;width:24%">${pic(s.who, n > s.n ? "joy" : "sad")}</span>`; }
     case "jump": return `<div class="fence"><i></i><i></i><i></i><i></i></div>${Array.from({ length: x.g.ok }, (_, i) => act([s.who, 62 + (i % 3) * 14, i > 2 ? 40 : 28, 17, "hop"])).join("")}${x.g.ok < s.n ? `<span class="qa runner" id="qrun" style="left:-10%;bottom:19%;width:24%"><span class="rj">${pic(s.who, "joy")}</span></span>` : ""}<button class="pri big qnext qj" data-act="q" data-arg="j">폴짝!</button>`;
     case "band": return `<div class="qwork"><div class="qdots">${[2, 3, 4].map((n) => `<i class="${x.g.len > n || x.g.win ? "on" : ""}">💡</i>`).join("")}</div><p class="qturn">${x.g.busy ? "👂 잘 들어요" : "👆 똑같이 눌러요"}</p><div class="qband">${s.who.map((w, i) => `<button class="${x.g.show === i ? "sing" : ""}" data-act="q" data-arg="b:${i}" aria-label="${LABEL[w]}">${pic(w, "joy")}</button>`).join("")}</div></div>`;
   }
@@ -167,7 +170,7 @@ function played(done: string) {
 }
 
 // ── 놀이 ──
-const PASS = 1500; // 양이 울타리까지 뛰어오는 시간
+const PASS = 2100; // 양이 울타리까지 뛰어오는 시간
 function run() {
   if (!X || X.list[X.i].k !== "jump") return;
   const g = X.g; g.t0 = performance.now(); g.up = false;

@@ -56,7 +56,7 @@ const FARM: Quest = {
           { k: "pick", part: 1, s: "s", t: "q:print", bg: "path", say: "땅에 발자국이 있어요. 병아리 발자국은 어느 것일까요?", ...mix<Card>({ pic: "print-hen" }, [{ pic: "print-cow" }, { pic: "print-dog" }]), hint: "병아리는 발가락이 가늘고 길어요." },
           { k: "pick", part: 1, s: "h", t: "q:name", bg: "path", say: "집 앞에 이름표가 있어요. ‘병아리’ 이름표를 찾아요.", ...mix<Card>({ txt: "병아리" }, sh([{ txt: "항아리" }, { txt: "강아지" }, { txt: "개구리" }]).slice(0, 2)), hint: "‘병’으로 시작하는 이름표를 찾아봐요." },
           { k: "hide", part: 2, bg: "yard", say: "어디선가 삐악삐악! 병아리 다섯 마리를 찾아요.", baby: "chick", snd: "pop", n: 5, done: "우아! 다섯 마리를 모두 찾았어요." },
-          { k: "give", part: 3, s: "m", t: "q:give", bg: "yard", say: "배고픈 병아리 다섯 마리에게 옥수수를 하나씩 줘요.", food: "corn", n: 5, pool: 8, show: rep("chick", 5), hint: "병아리와 옥수수의 수가 똑같아야 해요." },
+          { k: "give", part: 3, s: "m", t: "q:give", bg: "yard", say: "배고픈 병아리 다섯 마리에게 옥수수 알을 하나씩 줘요.", food: "corn", n: 5, pool: 8, show: rep("chick", 5), hint: "병아리와 옥수수 알의 수가 똑같아야 해요." },
           { k: "pick", part: 3, s: "m", t: "q:add", bg: "yard", say: `둥지 안에 ${GAE[a]} 마리, 둥지 밖에 ${GAE[b]} 마리. 모두 몇 마리일까요?`, show: [...rep("chick", a), { txt: "+" }, ...rep("chick", b)], ...nums(5), hint: "병아리를 하나씩 손가락으로 짚으며 세어 봐요." },
           { k: "pick", part: 3, s: "e", t: "q:en", bg: "yard", say: "영어로 엄마를 불러요. 잘 듣고 골라요.", en: "hen", ...mix<Card>({ pic: "hen" }, [{ pic: "pig" }, { pic: "sheep" }]), hint: "헨! 꼬꼬댁 우는 동물이에요." },
           { k: "tell", part: 4, bg: "yard", end: true, say: "“찾아 줘서 고마워요!” 엄마 닭이 병아리들을 꼭 안았어요.", snd: "hen", cast: [["hen", 48, 8, 50, "joy"], ["chick", 14, 5, 18, "hop"], ["chick", 30, 2, 16, "hop2"], ["chick", 68, 2, 17, "hop"], ["chick", 84, 6, 18, "hop2"], ["chick", 90, 24, 15, "hop"]] }
@@ -70,10 +70,10 @@ const FARM: Quest = {
         return [
           { k: "tell", part: 0, bg: "path", say: "“음매, 우리 송아지 못 봤나요?” 엄마 소가 울먹여요.", snd: "cow", cast: [["cow", 34, 6, 54, "sad"], ["nuri", 82, 5, 30]] },
           listen("cow", "송아지가 엄마 소리를 기다려요. 엄마 소 소리는 어느 상자일까요?", 1, "path"),
-          { k: "pick", part: 1, s: "s", t: "q:print", bg: "path", say: "길이 세 갈래예요. 송아지가 지나간 길은 어디일까요?", ...mix<Card>({ pic: "print-cow" }, [{ pic: "print-hen" }, { pic: "print-dog" }]), hint: "송아지 발굽은 둘로 갈라져 있어요." },
+          { k: "pick", part: 1, s: "s", t: "q:print", bg: "path", say: "길이 세 갈래예요. 송아지가 지나간 길은 어디일까요?", ...mix<Card>({ pic: "print-cow" }, [{ pic: "print-duck" }, { pic: "print-dog" }]), hint: "송아지 발굽은 둘로 갈라져 있어요." },
           { k: "pick", part: 1, s: "h", t: "q:baby", bg: "path", say: "소의 아기는 뭐라고 부를까요?", show: [{ pic: "cow" }], ...mix<Card>({ txt: "송아지" }, sh([{ txt: "망아지" }, { txt: "강아지" }, { txt: "병아리" }]).slice(0, 2)), hint: "망아지는 말의 아기, 강아지는 개의 아기예요." },
           { k: "trail", part: 2, bg: "path", say: "하나부터 차례대로 발자국을 눌러 따라가요!", who: "calf", n: 9, done: "저기 있다! 송아지를 찾았어요." },
-          { k: "give", part: 3, s: "m", t: "q:give", bg: "path", say: `송아지가 배고프대요. 당근을 ${GAE[n]} 개 줘요.`, food: "carrot", n, pool: 10, show: [{ pic: "calf" }], hint: "하나씩 옮기며 소리 내어 세어 봐요." },
+          { k: "give", part: 3, s: "m", t: "q:give", bg: "path", say: `송아지가 배고프대요. 풀을 ${GAE[n]} 묶음 줘요.`, food: "grass", n, pool: 10, show: [{ pic: "calf" }], hint: "하나씩 옮기며 소리 내어 세어 봐요." },
           { k: "pick", part: 3, s: "s", t: "q:milk", bg: "path", say: "엄마 소가 우리에게 주는 것은 무엇일까요?", show: [{ pic: "cow" }], ...mix<Card>({ pic: "milk", txt: "우유" }, [{ pic: "egg", txt: "달걀" }, { pic: "honey", txt: "꿀" }]), hint: "하얗고 고소한 마실 것이에요." },
           { k: "order", part: 3, s: "m", t: "q:size", bg: "path", say: "키가 작은 친구부터 차례로 눌러 줄을 세워요.", opts: sh([{ pic: "chick", n: 1 }, { pic: "lamb", n: 2 }, { pic: "cow", n: 3 }]), seq: [1, 2, 3], hint: "가장 작은 친구가 맨 앞이에요." },
           { k: "tell", part: 4, bg: "path", end: true, say: "“음매!” 송아지가 엄마 품으로 달려갔어요.", snd: "cow", cast: [["cow", 36, 7, 56, "joy"], ["calf", 74, 4, 32, "hop"], ["nuri", 88, 30, 22, "hop2"]] }

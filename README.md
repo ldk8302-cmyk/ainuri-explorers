@@ -1084,4 +1084,4 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 끝낸 이야기는 지역 안내 창에서 골라 다시 볼 수 있어요(보상은 다시 하기와 같은 절반).
 - 다른 지역은 아직 예전 종합 퀴즈예요. 새 이야기는 `src/data/quests.ts`의 `QUESTS`에 지역 번호로 더해요(화면은 `src/ui/quest.ts`).
 - 동물 소리는 실제 농장 녹음이에요(`docs/ani.md`). 읽어 주는 말은 모두 녹음이에요: `QUEST_OUT=q.json npx vitest run quest` → `scripts/voice/story_ko.py`.
-- 그림은 지금 있는 그림책 그림을 잠시 쓰고 있어요. 새 그림 프롬프트는 `docs/art/prompts/farm.md`, 받은 그림 이름은 `src/data/questArt.ts`에 적으면 저절로 바뀌어요.
+- 그림은 부모님이 뮤즈로 만든 13장이에요(배경 5 · 동물 가족 4 · 누리 · 발자국 · 숨는 곳 · 먹이). 넣는 법: `python3 -I scripts/art/farm_pack.py <폴더>` → `public/art/quest/farm/` · `src/data/questArt.ts`. 프롬프트: `docs/art/prompts/farm.md`.
