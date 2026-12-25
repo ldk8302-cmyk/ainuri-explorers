@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openParent, subj, passPw } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, playStage, SERVER, openParent, openParentStep, subj, passPw } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -43,8 +43,7 @@ async function enterName(p: Page, name: string) {
   await closeStamp(p);
 }
 async function openAcct(p: Page, step: "reset" | "del") {
-  await openParent(p);
-  await p.locator(`#acctm [data-act=acctStep][data-arg=${step}]`).click();
+  await openParentStep(p, step);
   await expect(p.locator("#acctGo")).toBeDisabled();
 }
 
