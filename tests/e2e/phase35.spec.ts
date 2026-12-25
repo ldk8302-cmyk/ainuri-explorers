@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { LOCAL, enter } from "./helpers";
+import { LOCAL, enter, openBook } from "./helpers";
 
 /** 35단계: 그림책은 영어까지 끝까지 들어야 다음으로 넘어가요 */
 test("끝까지 듣기 전에는 ▶가 잠겨 있고, 다 들으면 열려요(다시 와도 바로 넘김)", async ({ page: p }) => {
@@ -7,7 +7,7 @@ test("끝까지 듣기 전에는 ▶가 잠겨 있고, 다 들으면 열려요(�
   await p.addInitScript(() => { localStorage.setItem("kk-vo", "1"); localStorage.setItem("kk-lock", "1"); });
   await p.goto(LOCAL); await enter(p, "끝까지");
   await p.locator("[data-act=stories]").click();
-  await p.locator('[data-s="o:cinderella"]').click();
+  await openBook(p, "cinderella");
   const next = () => p.locator('#storym [data-s="next"]');
   await expect(next()).toHaveClass(/locked/);
   await expect(next()).toHaveAttribute("aria-disabled", "true");

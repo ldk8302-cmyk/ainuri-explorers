@@ -1,5 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
-import { LOCAL, SERVER, enter, subj, playStage } from "./helpers";
+import { LOCAL, SERVER, enter, subj, playStage, openBook } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -95,8 +95,9 @@ test.describe("23단계", () => {
     await p.goto(LOCAL);
     await enter(p, "두말책");
     await p.locator("[data-act=stories]").click();
-    await expect(p.locator("#storym .sbook .sbe").first()).toContainText("Cinderella");
-    await p.locator('[data-s="o:picnic"]').click();
+    await p.locator('[data-s="o:cinderella"]').click(); // 표지 화면에 영어 제목
+    await expect(p.locator("#sresume .bkt")).toContainText("Cinderella"); await p.locator('[data-s="rx"]').click();
+    await openBook(p, "picnic");
     await expect(p.locator("#stext")).toContainText("해님이");
     await expect(p.locator("#stextEn")).toContainText("The sun is smiling");
     await expect(p.locator('[data-s="read:both"]')).toHaveText(/다시 듣기/); // 28단계: 읽기 버튼은 하나

@@ -9,7 +9,7 @@ export type Page = [string, string, string] | [string, string, string, number];
 /** cuts: 그림 한 장에 글이 길 때 중간에 그림을 바꿔요. 장면마다 글자 한 개 = 글 한 화면(a 원래 그림 · b, c… 중간 그림 art/tales/<책>/<책>-pNN<글자>.webp). 그림이 아직 없으면 원래 그림이 나와요 */
 /** cat: world 세계 명작 · korea 우리 옛이야기 · blue 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 책장에 보여요) · sea 바다 이야기 · 없으면 그림책 */
 /** pre: 아직 배포하지 않은 미리 보기 책(주소에 ?preview=on 을 붙여 들어온 기기에서만 보여요) */
-export interface Story { k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cuts?: string[]; cat?: "world" | "korea" | "blue" | "sea"; pre?: boolean }
+export interface Story { k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cuts?: string[]; cat?: "world" | "korea" | "blue" | "sea"; on?: string; pre?: boolean }
 
 
 /** 세계 명작(7) · 우리 옛이야기(5): 아이들이 이미 아는 이야기를 처음부터 끝까지 9~12쪽으로 다시 썼어요. 쪽마다 장면 그림이 바뀌어요 */
@@ -828,7 +828,7 @@ const PICTURE: Story[] = [
 
 /** 🐦 파랑새반 이야기: 파랑새반 일곱 친구가 주인공인 그림책(파랑새반 코드로 들어왔을 때만 책장에 보여요) */
 export const BLUE: Story[] = [
-  { k: "jungle", cat: "blue", title: "정글 속을 걸어요", en: "A Walk in the Jungle",
+  { k: "jungle", cat: "blue", on: "2026-12-23", title: "정글 속을 걸어요", en: "A Walk in the Jungle",
     cuts: ["bbaaaaccddd", "bbbccdddeeeaaa", "aaabbbcccc", "bbbaaaaccca", "bbbccddddeeaa",
       "bbbbccdddaaaee", "bbccccdddeeeefaa", "bbbcccaaadd", "bbbbaaacccdd", "bbbccddddda",
       "bbbccddaaeeff", "bbaaccdddeee", "bbcccddddeeea", "bbbaaccddd"], pages: [
@@ -1008,7 +1008,7 @@ export const BLUE: Story[] = [
     { q: "지아는 원숭이 코에 무엇을 붙여 주었나요?", opts: ["반창고", "꽃", "나뭇잎"], a: "반창고" },
     { q: "마지막에 꾸르르릉 소리를 낸 친구는 누구였나요?", opts: ["주환", "호랑이", "개구리"], a: "주환" }
   ] },
-  { k: "santa", cat: "blue", title: "산타 할아버지가 오실까?", en: "Will Santa Come?",
+  { k: "santa", cat: "blue", on: "2026-12-24", title: "산타 할아버지가 오실까?", en: "Will Santa Come?",
     cuts: ["baaaccdd", "abbbacdd", "abccdddee", "bbaccdd", "bbaccddeea", "bbcccaaa", "bccddaaee", "bccddaae", "bbcccddeaa",
       "bbccaaadde", "bbbccdaae", "bbccddaaa", "bbccccaaaddde", "bbccddeeeaa", "aabbccddee", "bbcccdddeeaaa", "bbbcccdddeaaffff"], pages: [
     ["빨간 나뭇잎이 떨어지는 가을이에요.", "sall", "It is fall. Red leaves are falling.", 0],
@@ -1196,7 +1196,7 @@ export function cutAt(s: Story, i: number): string {
 /** 동그라미 그림이 오기 전에는 비슷한 그림 친구로 보여요 */
 export const SEA_FB: Record<string, string> = {"o-gyeol": "wave", "o-saebom": "wave", "o-mom": "boat", "o-twins": "wave", "o-trio": "boat", "o-orca": "whale", "o-turtle": "turtle", "o-clown": "fish", "o-seahorse": "fish", "o-puffer": "fish", "o-mandarin": "fish", "o-frogfish": "fish", "o-babyocto": "octopus", "o-redocto": "octopus", "o-manta": "fish", "o-babymanta": "fish", "p-folk": "bear"}; // 🏮 푸언니 마을: 할아버지 · 빵집 · 마을 곰은 따로 그린 그림이 없어 곰 그림 친구로
 export const SEA: Story[] = [
-  { k: "ocean", cat: "blue", title: "바다야, 안녕!", en: "Hello, Ocean!", cuts: ["aabbcc","aabb","aabbcc","abbc","aabbcc","aabbcc","aabbc","abbcc","aabbcc","aabbc","aabbc","aabbc","aabbc","abbcc","aabbc","abbcc","aabbcc","aabb","aabbc","aabbcc","aabbcc","aabbc","aabbcc","aabbccd"], pages: [
+  { k: "ocean", cat: "blue", on: "2026-12-24", title: "바다야, 안녕!", en: "Hello, Ocean!", cuts: ["aabbcc","aabb","aabbcc","abbc","aabbcc","aabbcc","aabbc","abbcc","aabbcc","aabbc","aabbc","aabbc","aabbc","abbcc","aabbc","abbcc","aabbcc","aabb","aabbc","aabbcc","aabbcc","aabbc","aabbcc","aabbccd"], pages: [
     ["결이와 새봄이는 쌍둥이예요. 하지만 얼굴은 완전히 달라요!", "o-twins", "Gyeol and Saebom are twins. But they look very different!", 0],
     ["엄마는 바닷속을 누비는 바다 탐험가예요.", "o-mom", "Their mom is an ocean explorer.", 0],
     ["엄마가 돌아온 날이면, 집 안에 바다 이야기가 가득했어요.", "o-mom", "When Mom came home, she told them sea stories.", 0],
@@ -1334,7 +1334,7 @@ export const SEA: Story[] = [
   ] },
   /** 🦖 파랑새반 이야기 4권 「공룡 박사 주환이」: 낮잠 시간, 빛나는 공룡 책 속으로 들어간 일곱 친구(표지 + 20쪽).
    *  원고(최종본)는 scripts/story/dino.py 그대로(한 줄 = 한 화면) · 그림 프롬프트 docs/art/prompts/dino.md · 그림은 표지 dino-p00, 쪽 dino-p01~20 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabb","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","abbcc","aabbcc","aabbcc","aabb"], pages: [
+  { k: "dino", cat: "blue", on: "2026-12-25", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabb","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","abbcc","aabbcc","aabbcc","aabb"], pages: [
     ["주환이는 공룡 박사예요.", "juhwan2", "Juhwan is a dinosaur doctor. He knows all their names!", 0],
     ["\"주환아, 이 공룡은 뭐야?\"", "sall", "\"Juhwan, what is this dinosaur?\"", 0],
     ["\"스테고사우루스.\"", "sall", "\"Stegosaurus.\"", 0],
@@ -1457,7 +1457,7 @@ export const SEA: Story[] = [
   ] },
   /** 🏮 파랑새반 이야기 5권 「푸언니 마을의 노란 등불」: 채빈이와 동생 채은이가 푸언니의 엄마 아빠가 사는 천 인형 마을에 다녀와요(표지 + 22쪽).
    *  원고(최종본)는 scripts/story/pu.py 그대로(한 줄 = 한 화면) · 그림은 표지 pu-p00, 쪽 pu-p01~22 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "pu", cat: "blue", title: "푸언니 마을의 노란 등불", en: "The Yellow Lantern of Pu Unni’s Village", pages: [
+  { k: "pu", cat: "blue", on: "2026-12-25", title: "푸언니 마을의 노란 등불", en: "The Yellow Lantern of Pu Unni’s Village", pages: [
     ["잠잘 시간이에요.", "chaebin2", "It was bedtime.", 0],
     ["채빈이가 고운 목소리로 노래를 불렀어요. \"자장자장, 푸언니.\"", "chaebin2", "Chaebin sang in a sweet voice, “Sleep, sleep, Pu Unni.”", 0],
     ["동생 채은이가 엉덩이춤을 추며 말했어요. \"나도! 나도 푸언니 안을래!\"", "chaeeun", "Her little sister Chae-eun danced and said, “Me too! I want to hug Pu Unni!”", 0],
@@ -1508,7 +1508,8 @@ export const SEA: Story[] = [
     ["의자는 먼지 하나 없이 반짝반짝했어요.", "pu-basic", "The chair was so clean and shiny.", 8],
     ["푸언니 아빠가 웃으며 말했어요. \"매일 닦았단다. 네가 언제 올지 모르니까.\"", "p-dad", "Pu Unni’s dad smiled and said, “I clean it every day. You can come home any day.”", 8],
     ["채빈이가 창가를 보며 물었어요. \"이 등불은 왜 켜 놓은 거예요?\"", "chaebin2", "Chaebin looked at the window and asked, “Why is this lantern on?”", 9],
-    ["푸언니 엄마가 대답했어요. \"우리 아가가 너를 만나러 떠난 날 켰단다. 깜깜한 밤에도 집을 찾아올 수 있게. 그날부터 하루도 끄지 않았어.”", "p-mom", "Pu Unni’s mom said, “I turned it on the day Pu Unni left to meet you. Now she can find her way home in the dark. I never turn it off.”", 9],
+    ["푸언니 엄마가 대답했어요. \"우리 아가가 너를 만나러 떠난 날 켰단다.\"", "p-mom", "Pu Unni’s mom said, “I turned it on the day Pu Unni left to meet you.”", 9],
+    ["\"깜깜한 밤에도 집을 찾아올 수 있게. 그날부터 하루도 끄지 않았어.”", "p-mom", "“Now she can find her way home in the dark. I never turn it off.”", 9],
     ["그런데 앞집 창문만 깜깜했어요.", "p-mom", "But one house was dark.", 9],
     ["푸언니 엄마가 작게 말했어요. \"저긴 파랑이네 집이야. 멀리 떠났는데, 아직 소식이 없단다.\"", "p-mom", "Pu Unni’s mom said softly, “That is Blue’s house. Blue went far away. We are still waiting.”", 9],
     ["밤이 되자, 언덕에서 잔치가 열렸어요.", "p-mom", "At night, there was a party on the hill.", 10],
@@ -1536,7 +1537,8 @@ export const SEA: Story[] = [
     ["채빈이는 푸언니를 꼭 안고, 채은이와 끝까지 올라갔어요.", "chaebin2", "Chaebin hugged her, and they went all the way up.", 13],
     ["채빈이가 물었어요. \"성냥이 없는데 어떻게 켜?\"", "chaebin2", "Chaebin asked, “We have no fire. How can we light it?”", 14],
     ["푸언니가 대답했어요. \"불로 켜는 게 아니야. 보고 싶은 마음으로 켜는 거야.\"", "pu-basic", "Pu Unni said, “We don’t need fire. Think of someone you miss.”", 14],
-    ["채빈이는 눈을 감고 말했어요. \"어린이집에 처음 간 날, 엄마가 보고 싶어서 울었어. 그때 푸언니가 있어서 괜찮았어.”", "chaebin2", "Chaebin closed her eyes and said, “On my first day of school, I missed Mom. I cried. But I was OK, because Pu Unni was with me.”", 14],
+    ["채빈이는 눈을 감고 말했어요. \"어린이집에 처음 간 날, 엄마가 보고 싶어서 울었어.\"", "chaebin2", "Chaebin closed her eyes and said, “On my first day of school, I missed Mom. I cried.”", 14],
+    ["\"그때 푸언니가 있어서 괜찮았어.”", "chaebin2", "“But I was OK, because Pu Unni was with me.”", 14],
     ["반짝! 작은 불빛이 켜졌어요.", "chaebin2", "Blink! A little light came on.", 14],
     ["하지만 금방 꺼질 것 같았어요.", "chaebin2", "But it was very weak.", 14],
     ["채은이가 작게 말했어요. \"나도 있어. 언니 없을 때, 푸언니한테 말했어. 언니 보고 싶다고.”", "chaeeun", "Chae-eun said softly, “I have one, too. When you were not home, I talked to Pu Unni. I said, ‘I miss my sister.’”", 15],

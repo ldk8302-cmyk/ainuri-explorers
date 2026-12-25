@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter } from "./helpers";
+import { LOCAL, enter, openBook } from "./helpers";
 
 /** 🌊 「바다야, 안녕!」(파랑새반 3권): 파랑새반 코드 또는 ?preview=on 에서만 보이고, 어느 화면에서도 그림 · 한글 · 영어가 잘리지 않아요 */
 const SIZES = [
@@ -46,7 +46,7 @@ test("🌊 바다 이야기: 휴대폰 · 태블릿, 세로 · 가로 모두 잘
   await shelf(p);
   await expect(p.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   await p.screenshot({ path: "shots/ocean/shelf.png" });
-  await p.locator('[data-s="o:ocean"]').click();
+  await openBook(p, "ocean");
   await expect(p.locator("#bigv")).toBeVisible();
   await expect(p.locator("#stext")).toHaveText("결이와 새봄이는 쌍둥이예요. 하지만 얼굴은 완전히 달라요!");
   await expect(p.locator("#stextEn")).toHaveText("Gyeol and Saebom are twins. But they look very different!");

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, subj, toMap, noHorizontalOverflow, nextPic, toQuiz } from "./helpers";
+import { LOCAL, enter, subj, toMap, noHorizontalOverflow, nextPic, toQuiz, openBook } from "./helpers";
 
 // 40단계: 그림책은 열면 바로 전체 화면이에요. 이 파일은 작은 읽기 화면을 시험해서 예전 화면으로 열어요
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("kk-bk", "s")); });
@@ -93,7 +93,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await expect(p.locator("#storym .shelfh").first()).toContainText("세계 명작");
     await expect(p.locator("#storym .sbook").first()).toHaveAttribute("data-s", "o:cinderella");
     await shot(p, "2-책장");
-    await p.locator('[data-s="o:picnic"]').click();
+    await openBook(p, "picnic");
     await expect(p.locator("#stext .rw").first()).toBeVisible();
     await expect(p.locator("#stext .rw.on, #stext .rw.rd").first()).toBeVisible();
     await shot(p, "3-읽기");
@@ -237,7 +237,7 @@ test.describe("26단계: 명작·옛이야기 · 소리와 낱말 맞추기", ()
     await enter(p, "명작");
     await p.locator("[data-act=stories]").click();
     await expect(p.locator("#storym .shelfh")).toHaveText([/세계 명작/, /우리 옛이야기/, /그림책/]);
-    await p.locator('[data-s="o:cinderella"]').click();
+    await openBook(p, "cinderella");
     const scene = () => p.locator(".sart > svg").getAttribute("aria-label");
     expect(await scene()).toBe("청소하는 신데렐라");
     await p.locator('[data-s="lang:en"]').click();
@@ -275,7 +275,7 @@ test.describe("27단계: 명작 한국어 낭독 녹음", () => {
     await p.goto(LOCAL);
     await enter(p, "낭독");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:sunmoon"]').click(); // 한국어+English(처음 설정)
+    await openBook(p, "sunmoon"); // 한국어+English(처음 설정)
     await expect.poll(() => p.evaluate(() => (window as any).__played as string[]), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/ko\/[0-9a-f]{8}\.mp3$/));
     const seen = new Set<number>();
     for (let i = 0; i < 60 && seen.size < 5; i++) {

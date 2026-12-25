@@ -163,13 +163,15 @@ TEXT = {
  "10": [
   [
    "채빈이가 창가를 보며 물었어요. \"이 등불은 왜 켜 놓은 거예요?\"",
-   "푸언니 엄마가 대답했어요. \"우리 아가가 너를 만나러 떠난 날 켰단다. 깜깜한 밤에도 집을 찾아올 수 있게. 그날부터 하루도 끄지 않았어.”",
+   "푸언니 엄마가 대답했어요. \"우리 아가가 너를 만나러 떠난 날 켰단다.\"",
+   "\"깜깜한 밤에도 집을 찾아올 수 있게. 그날부터 하루도 끄지 않았어.”",
    "그런데 앞집 창문만 깜깜했어요.",
    "푸언니 엄마가 작게 말했어요. \"저긴 파랑이네 집이야. 멀리 떠났는데, 아직 소식이 없단다.\""
   ],
   [
    "Chaebin looked at the window and asked, “Why is this lantern on?”",
-   "Pu Unni’s mom said, “I turned it on the day Pu Unni left to meet you. Now she can find her way home in the dark. I never turn it off.”",
+   "Pu Unni’s mom said, “I turned it on the day Pu Unni left to meet you.”",
+   "“Now she can find her way home in the dark. I never turn it off.”",
    "But one house was dark.",
    "Pu Unni’s mom said softly, “That is Blue’s house. Blue went far away. We are still waiting.”"
   ]
@@ -248,14 +250,16 @@ TEXT = {
   [
    "채빈이가 물었어요. \"성냥이 없는데 어떻게 켜?\"",
    "푸언니가 대답했어요. \"불로 켜는 게 아니야. 보고 싶은 마음으로 켜는 거야.\"",
-   "채빈이는 눈을 감고 말했어요. \"어린이집에 처음 간 날, 엄마가 보고 싶어서 울었어. 그때 푸언니가 있어서 괜찮았어.”",
+   "채빈이는 눈을 감고 말했어요. \"어린이집에 처음 간 날, 엄마가 보고 싶어서 울었어.\"",
+   "\"그때 푸언니가 있어서 괜찮았어.”",
    "반짝! 작은 불빛이 켜졌어요.",
    "하지만 금방 꺼질 것 같았어요."
   ],
   [
    "Chaebin asked, “We have no fire. How can we light it?”",
    "Pu Unni said, “We don’t need fire. Think of someone you miss.”",
-   "Chaebin closed her eyes and said, “On my first day of school, I missed Mom. I cried. But I was OK, because Pu Unni was with me.”",
+   "Chaebin closed her eyes and said, “On my first day of school, I missed Mom. I cried.”",
+   "“But I was OK, because Pu Unni was with me.”",
    "Blink! A little light came on.",
    "But it was very weak."
   ]
@@ -398,6 +402,7 @@ SLOW = {20}  # 아련한 쪽: 자동 재생에서 줄과 줄 사이를 더 쉬�
 WHO = [("푸언니 엄마", "p-mom"), ("푸언니 아빠", "p-dad"), ("할아버지 곰", "p-folk"), ("할머니 곰", "p-folk"), ("빵집", "p-folk"), ("작은 곰", "p-folk"),
        ("마을 사람", "p-folk"), ("콩이", "p-kongi"), ("몽이", "p-mongi"), ("채은", "chaeeun"), ("채빈", "chaebin2"), ("푸언니", "pu-basic")]
 def circle(ko, prev):
+    if prev and ko.startswith('"'): return prev  # 앞 줄에서 이어지는 말은 같은 사람
     first = min(((ko.find(w), k) for w, k in WHO if w in ko), default=None)
     return first[1] if first else (prev or "chaebin2")
 

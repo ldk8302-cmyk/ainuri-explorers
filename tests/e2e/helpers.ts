@@ -299,3 +299,9 @@ export async function nextPic(p: Page, n = 1) {
 export async function toQuiz(p: Page) {
   for (let i = 0; i < 80 && !(await p.locator(".squiz").count()); i++) await p.locator('[data-s="next"]').first().click();
 }
+/** 📚 책장에서 책을 꺼내 처음부터 읽기: 책 → 큰 표지 → 읽기 시작 */
+export async function openBook(p: Page, k: string) {
+  await p.locator(`[data-s="o:${k}"]`).click();
+  await p.locator("#sresume .srfirst").click();
+  await p.evaluate(() => { const w = window as any; if ("__wa" in w) w.__wa = 0; }); // 표지에서 읽어 준 제목은 세지 않아요(읽기는 책이 펼쳐진 뒤에 시작해요)
+}

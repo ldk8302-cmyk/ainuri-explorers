@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, nextPic } from "./helpers";
+import { LOCAL, enter, nextPic, openBook } from "./helpers";
 
 /** 31단계: 명작·옛이야기 새 본문 + 📖 크게 보기 */
 const quiet = (p: Page) => p.addInitScript(() => { localStorage.setItem("kk-vo", "0"); localStorage.setItem("kk-bk", "s"); });
@@ -10,7 +10,7 @@ test.describe("31단계: 크게 보기", () => {
     await quiet(p);
     await p.goto(LOCAL); await enter(p, "크게보기");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:cinderella"]').click();
+    await openBook(p, "cinderella");
     await expect(p.locator(".reader #stext")).toContainText("옛날 옛날에 신데렐라");
     await expect(p.locator(".reader #stextEn")).toContainText("Once upon a time");
     await p.locator('[data-s="big"]').click();
@@ -38,7 +38,7 @@ test.describe("31단계: 크게 보기", () => {
     await quiet(p);
     await p.goto(LOCAL); await enter(p, "가로보기");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:sunmoon"]').click();
+    await openBook(p, "sunmoon");
     await p.locator('[data-s="big"]').click();
     await nextPic(p, 2);
     // 브라우저 전체 화면이 켜져 있으면 테스트 창 크기를 못 바꿔서, 잠깐 풀고 돌려요(화면은 덮은 그대로)

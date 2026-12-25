@@ -611,6 +611,8 @@ export const TALE_SCENES: Record<string, Scene[]> = {
 };
 
 /** 장면 그림 한 장 */
+/** 그림이 4:3(가로로 긴)인 책의 세로 비율 · 다른 책은 정사각형 */
+const artH = (k: string) => (k === "pu" ? 75 : 100);
 export function taleArt(k: string, i = 0, size = 300, cls = "book", cut = "") {
   const list = TALE_SCENES[k]; if (!list) return "";
   const b = list[Math.max(0, Math.min(list.length - 1, i))];
@@ -618,7 +620,7 @@ export function taleArt(k: string, i = 0, size = 300, cls = "book", cut = "") {
   // 새로 그린 그림이 있으면 그 그림을 써요
   const url = paintedScene(k, Math.max(0, Math.min(list.length - 1, i)), cut);
   const alt = (cut && b.alts?.[cut]) || b.n; // 그림마다 한글 설명
-  if (url) return imgSvg(url, size, `${cls} painted`, alt, 6, id);
+  if (url) return imgSvg(url, size, `${cls} painted`, alt, 6, id, artH(k));
   // 빛(glow)은 사람 뒤에 깔아요
   const glows = (b.fg || "").match(/<circle class="glow"[^>]*\/>/g)?.join("") || "";
   const fg = (b.fg || "").replace(/<circle class="glow"[^>]*\/>/g, "");
@@ -629,6 +631,6 @@ export function taleArt(k: string, i = 0, size = 300, cls = "book", cut = "") {
 export function seaCover(k: string, size = 300, cls = "book") {
   const C = k === "dino" ? DINO_COVER : k === "pu" ? PU_COVER : SEA_COVER; // 🦖 공룡 이야기도 같은 방법
   const url = paintedCover(k);
-  if (url) return imgSvg(url, size, `${cls} painted`, C.n, 6, `tc-${k}-${size}`);
+  if (url) return imgSvg(url, size, `${cls} painted`, C.n, 6, `tc-${k}-${size}`, artH(k));
   return `<svg class="${cls}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${C.n}"><clipPath id="tc-${k}-${size}"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#tc-${k}-${size})">${C.bg}</g></svg>`;
 }

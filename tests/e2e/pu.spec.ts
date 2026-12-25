@@ -1,18 +1,18 @@
 import { test, expect } from "@playwright/test";
-import { LOCAL, enter } from "./helpers";
+import { LOCAL, enter, openBook } from "./helpers";
 
 /** 🏮 「푸언니 마을의 노란 등불」(미리 보기): 장 제목 · 퀴즈 5개 · 끝 · 오늘의 영어 · 어른 안내, 휴대폰 · 태블릿 세로 · 가로에서 글이 잘리지 않아요 */
 const open = async (p: import("@playwright/test").Page) => {
   await p.goto(LOCAL + "?preview=on"); await enter(p, "등불");
   await p.locator("[data-act=stories]").first().click();
-  await p.locator('[data-s="o:pu"]').click();
+  await openBook(p, "pu");
 };
 test("🏮 푸언니 마을: 장 제목 · 퀴즈 · 끝 · 오늘의 영어", async ({ page: p }) => {
   test.setTimeout(240_000); p.setDefaultTimeout(10000);
   await open(p);
   const next = p.locator('#storym [data-s="next"]');
   const chap: Record<number, string> = {};
-  for (let i = 0; i < 115; i++) {
+  for (let i = 0; i < 117; i++) {
     const c = p.locator("#storym .pchap");
     if (await c.count()) chap[i] = (await c.first().innerText()).trim();
     await next.click();
@@ -39,7 +39,7 @@ for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["휴대폰 가로", 8
     await p.setViewportSize({ width: w, height: h });
     await open(p);
     const next = p.locator('#storym [data-s="next"]');
-    for (let i = 0; i < 115; i++) {
+    for (let i = 0; i < 117; i++) {
       const r = await p.evaluate(() => {
         const a = document.querySelector(".bv-art svg, .sart svg")!.getBoundingClientRect();
         const t = document.querySelector("#bvtext, #stextw") as HTMLElement; const tr = t.getBoundingClientRect();

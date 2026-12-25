@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter } from "./helpers";
+import { LOCAL, enter, openBook } from "./helpers";
 
 /** 28단계(갤럭시 S25 등 안드로이드): 그림책 읽기가 중간에 멈추지 않아요 */
 const rec = (p: Page) => p.addInitScript(() => {
@@ -20,7 +20,7 @@ test.describe("28단계: 안드로이드에서 그림책 읽기가 멈추지 않
     await rec(p);
     await p.goto(LOCAL); await enter(p, "갤럭시");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:picnic"]').click();
+    await openBook(p, "picnic");
     await expect.poll(() => played(p), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/ko\/[0-9a-f]{8}\.mp3$/));
     await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 45000 }).toBe(true);
     await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 45000 }).toBe(true);
@@ -31,7 +31,7 @@ test.describe("28단계: 안드로이드에서 그림책 읽기가 멈추지 않
     await rec(p);
     await p.goto(LOCAL); await enter(p, "멈춤");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:sunmoon"]').click();
+    await openBook(p, "sunmoon");
     await expect.poll(() => p.evaluate(() => { const a = (window as any).__au as HTMLAudioElement; return !!a && /voice\/ko\//.test(a.src) && a.currentTime > 0.6; }), { timeout: 10000 }).toBe(true);
     // 시스템이 멈춘 것처럼(우리 코드가 아닌 곳에서 pause)
     await p.evaluate(() => (window as any).__au.pause());
@@ -49,7 +49,7 @@ test.describe("28단계: 안드로이드에서 그림책 읽기가 멈추지 않
     });
     await p.goto(LOCAL); await enter(p, "알림없음");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:sunmoon"]').click();
+    await openBook(p, "sunmoon");
     await expect.poll(() => played(p), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/ko\//));
     await expect.poll(() => played(p), { timeout: 60000 }).toContainEqual(expect.stringMatching(/voice\/[0-9a-f]{8}\.mp3$/));
     await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 60000 }).toBe(true);

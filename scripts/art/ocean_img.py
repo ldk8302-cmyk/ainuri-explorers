@@ -13,6 +13,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 BOOK = sys.argv[2] if len(sys.argv) > 2 else "ocean"  # 🦖 「공룡 박사 주환이」는 dino
 OUT = os.path.join(ROOT, "public", "art", "tales", BOOK)
 SIZE, Q = 1024, 90
+WIDE = (1280, 960)  # 🏮 「푸언니 마을」(pu)은 4:3 그림 그대로(채우지도 자르지도 않아요 · 책 화면의 그림 칸도 4:3)
 NAME = re.compile(r"^(?:(?:ocean|dino|pu)-p)?(\d\d)([b-z]?)\.(png|jpe?g|webp)$", re.I)
 
 def edge_color(im, side):
@@ -46,8 +47,12 @@ def main(src):
         if not (0 <= int(p) <= 24): skip.append(f); continue
         im = Image.open(os.path.join(src, f)); im.load()
         if im.mode in ("RGBA", "LA", "P"): im = im.convert("RGB")
-        sq = square(im)
-        if sq.size[0] != SIZE: sq = sq.resize((SIZE, SIZE), Image.LANCZOS)
+        if BOOK == "pu":
+            if abs(im.size[0] / im.size[1] - 4 / 3) > 0.01: skip.append(f + "(4:3이 아니에요)"); continue
+            sq = im.resize(WIDE, Image.LANCZOS)
+        else:
+            sq = square(im)
+            if sq.size[0] != SIZE: sq = sq.resize((SIZE, SIZE), Image.LANCZOS)
         dst = os.path.join(OUT, f"{BOOK}-p{p}{c}.webp")
         sq.save(dst, "WEBP", quality=Q, method=6)
         done.append((f, im.size, os.path.getsize(dst) // 1024))

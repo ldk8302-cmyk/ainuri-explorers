@@ -11,8 +11,9 @@ test("가로 화면(낮은 창)에서도 이어서 읽기 버튼이 찌그러지
   const next = p.locator('#storym [data-s="next"]'), pop = p.locator("#sresume");
   const leave = async () => { if (await p.locator('[data-s="small"]').count()) await p.locator('[data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); };
   const open = async () => { await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:cinderella"]').click(); };
-  // 처음 보는 책은 묻지 않고 바로 읽어요
-  await open(); await expect(pop).toHaveCount(0); await expect(p.locator("#stext")).toContainText("옛날 옛날에"); await expect(next).toHaveClass(/locked/);
+  // 처음 보는 책은 큰 표지가 먼저 나오고(어디부터 읽을지는 묻지 않아요), "읽기 시작"을 누르면 읽어요
+  await open(); await expect(pop.locator(".srcov")).toBeVisible(); await expect(pop.locator(".srp")).toHaveCount(0); await expect(p.locator("#stext")).toHaveCount(0);
+  await pop.locator(".srfirst").click(); await expect(p.locator("#stext")).toContainText("옛날 옛날에"); await expect(next).toHaveClass(/locked/);
   await leave();
   // 7번째 화면(2번째 그림)까지 들은 것으로 만들어요
   const key = await p.evaluate(() => Object.keys(localStorage).find((k) => k.startsWith("kk-bp-"))!);
