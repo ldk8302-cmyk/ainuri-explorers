@@ -84,29 +84,29 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     expect(await p.evaluate(() => document.documentElement.classList.contains("lite"))).toBe(!on0);
   });
 
-  test("📚 그림책 읽기: 책 고르기 → 4쪽 읽기(낱말이 빛나요) → 질문 3개 → 포인트", async ({ page: p }) => {
+  test("📚 그림책 읽기: 책 고르기 → 끝까지 읽기(낱말이 빛나요) → 질문 3개 → 포인트", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "책읽기");
     const pt0 = await K(p, `window.__kk.st.P[window.__kk.st.me].pt`) as number;
     await p.locator("[data-act=stories]").click();
-    await expect(p.locator("#storym .sbook")).toHaveCount(24);
+    await expect(p.locator("#storym .sbook")).toHaveCount(12);
     await expect(p.locator("#storym .shelfh").first()).toContainText("세계 명작");
     await expect(p.locator("#storym .sbook").first()).toHaveAttribute("data-s", "o:cinderella");
     await shot(p, "2-책장");
-    await openBook(p, "picnic");
+    await openBook(p, "race");
     await expect(p.locator("#stext .rw").first()).toBeVisible();
     await expect(p.locator("#stext .rw.on, #stext .rw.rd").first()).toBeVisible();
     await shot(p, "3-읽기");
-    for (let i = 0; i < 4; i++) await p.locator('[data-s="next"]').click();
+    for (let i = 0; i < 45; i++) await p.locator('[data-s="next"]').click();
     // 질문: 정답을 찾아 눌러요
-    const ans = ["곰돌이와 토끼", "apple", "반씩 나누어 먹었어요"];
+    const ans = ["turtle", "낮잠을 잤어요", "끝까지 포기하지 않기"];
     for (let i = 0; i < 3; i++) {
       await expect(p.locator(".squiz h2")).toContainText(`질문 ${i + 1}/3`);
       if (i === 0) await shot(p, "4-질문");
       const opts = p.locator(".sopt");
       const n = await opts.count();
       let hit = -1;
-      for (let j = 0; j < n; j++) { const h = await opts.nth(j).innerHTML(); if (h.includes(ans[i]) || (ans[i] === "apple" && h.includes("사과"))) { hit = j; break; } }
+      for (let j = 0; j < n; j++) { const h = await opts.nth(j).innerHTML(); if (h.includes(ans[i]) || (ans[i] === "turtle" && h.includes("거북"))) { hit = j; break; } }
       expect(hit).toBeGreaterThanOrEqual(0);
       await opts.nth(hit).click();
       await expect(p.locator(".sopt.yes")).toBeVisible();
@@ -118,7 +118,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     expect(pt1 - pt0).toBe(30);
     await p.locator('.sdone [data-s="x"]').click();
     await expect(p.locator("#storym")).toHaveCount(0);
-    await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*24/);
+    await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*12/);
   });
 
   test("🥚 누리 키우기: 설명 · 자라면 선물 · 간식 상자(출석 카드 바로 위, 주간 상자 없음)", async ({ page: p }) => {
@@ -236,7 +236,7 @@ test.describe("26단계: 명작·옛이야기 · 소리와 낱말 맞추기", ()
     await p.goto(LOCAL);
     await enter(p, "명작");
     await p.locator("[data-act=stories]").click();
-    await expect(p.locator("#storym .shelfh")).toHaveText([/세계 명작/, /우리 옛이야기/, /그림책/]);
+    await expect(p.locator("#storym .shelfh")).toHaveText([/세계 명작/, /전래동화/]);
     await openBook(p, "cinderella");
     const scene = () => p.locator(".sart > svg").getAttribute("aria-label");
     expect(await scene()).toBe("청소하는 신데렐라");

@@ -1803,7 +1803,7 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .roomhead .pstamps { gap: 3px; }
 .roomhead .pstamps i { width: 26px; height: 26px; }
 
-/* ── 26단계: 그림책 책장 칸(세계 명작 · 우리 옛이야기 · 그림책) ── */
+/* ── 26단계: 그림책 책장 칸(세계 명작 · 전래동화) ── */
 
 /* ── 26단계: 누리·이번 주 상자를 누르면 말풍선 + 움직임 ── */
 .nurirow > * { position: relative; }
