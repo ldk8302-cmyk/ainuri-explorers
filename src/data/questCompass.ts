@@ -50,7 +50,7 @@ const HEART: Quest = {
         ask(1, "ht-wilt", "h", "sorry", "모르고 친구의 발을 밟았어요. 뭐라고 말할까요?", T("미안해"), [T("축하해"), T("잘 먹겠습니다")], "잘못했을 때 하는 말이에요."),
         ask(1, "ht-wilt", "h", "name", "‘사랑해’라고 쓴 카드를 찾아요.", T("사랑해"), [T("사람해"), T("자랑해"), T("사랑채")], "첫 글자부터 끝 글자까지 천천히 읽어 봐요."),
         { k: "sort", part: 2, bg: "ht-wilt", bg2: ["ht-bloom", .5], say: "고운 말은 꽃밭에, 미운 말은 휴지통에 넣어요.", items: sh([{ txt: "고마워", b: 0 }, { txt: "저리 가", b: 1 }, { txt: "같이 놀자", b: 0 }, { txt: "너 미워", b: 1 }, { txt: "괜찮아?", b: 0 }, { txt: "흥, 싫어", b: 1 }]), bins: [{ txt: "꽃밭", pic: "flower-joy", col: "#ffd6e6" }, { txt: "휴지통", pic: "crate", col: "#d9dce6" }], hint: "들으면 내 기분이 어떨지 생각해 봐요.", done: "고운 말만 남았어요! 꽃이 활짝 웃어요." },
-        num(3, "ht-bloom", "add", `분홍 꽃 ${GAE[a]} 송이, 노란 꽃 ${GAE[b]} 송이. 모두 몇 송이일까요?`, a + b, `${SET[a]} 다음부터 이어서 세어 봐요.`, [...rep("flower-scared", a), T("+"), ...rep("flower-joy", b)]),
+        num(3, "ht-bloom", "add", `보라 꽃 ${GAE[a]} 송이, 노란 꽃 ${GAE[b]} 송이. 모두 몇 송이일까요?`, a + b, `${SET[a]} 다음부터 이어서 세어 봐요.`, [...rep("flower-scared", a), T("+"), ...rep("flower-joy", b)]),
         word(3, "ht-bloom", "고마워", "글자를 차례로 눌러 ‘고마워’를 만들어요.", "천천히 말해 봐요. 고, 마, 워."),
         ask(3, "ht-bloom", "h", "polite", "할머니께 선물을 받았어요. 바른 인사는 무엇일까요?", T("고맙습니다"), [T("고마워"), T("안녕")], "어른께는 ‘-습니다’로 말해요."),
         end("ht-bloom", "고운 말을 듣고 꽃들이 쑥쑥 자랐어요!", [["flower-joy", 20, 4, 30, "hop"], ["rabbit", 52, 5, 48, "joy"], ["nuri", 84, 4, 30, "hop2"]])
@@ -186,7 +186,7 @@ const TOWN: Quest = {
         ask(1, "tw-bakery", "s", "nose", "빵 냄새를 맡는 곳은 우리 몸 어디일까요?", T("코"), [T("귀"), T("손"), T("발")], "얼굴 한가운데에 있어요."),
         ask(1, "tw-bakery", "h", "count-word", "빵을 셀 때 알맞은 말은 무엇일까요?", T("빵 한 개"), [T("빵 한 마리"), T("빵 한 송이")], "마리는 동물, 송이는 꽃을 셀 때 써요."),
         { k: "give", part: 2, s: "m", t: "q:give", bg: "tw-bakery", say: `손님이 빵 ${GAE[n] || SETN[n]} 개를 주문했어요. 접시에 담아요.`, food: "bread", n, pool: 12, hint: "하나씩 담으며 소리 내어 세어 봐요." },
-        num(3, "tw-bakery", "money", `빵 한 개는 동전 ${GAE[p]} 개예요. 두 개를 사려면 동전이 몇 개 필요할까요?`, p * 2, `${SET[p]} 다음부터 이어서 세어 봐요.`, [...rep("coin", p), T("+"), ...rep("coin", p)]),
+        num(3, "tw-bakery", "plates", `쿠키를 한 접시에 ${GAE[p]} 개씩 담았어요. 두 접시면 모두 몇 개일까요?`, p * 2, `${SET[p]} 다음부터 이어서 세어 봐요.`, [...rep("cookie", p), T("+"), ...rep("cookie", p)]),
         ask(3, "tw-bakery", "h", "polite", "가게에 들어갈 때 하는 인사는 무엇일까요?", T("안녕하세요"), [T("안녕히 주무세요"), T("잘 먹었습니다")], "사람을 만나면 하는 인사예요."),
         eng("tw-bakery", "bread", "bread", ["apple", "milk"], "밀가루로 만든 폭신한 음식이에요. 다시 들어 봐요."),
         end("tw-bakery", "“심부름 고마워요! 빵도 하나 받아요.”", [["job-baker", 36, 6, 48, "joy"], ["bread", 66, 20, 20, "hop"], ["mail", 84, 4, 32, "hop2"]])

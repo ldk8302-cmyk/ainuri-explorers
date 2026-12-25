@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { closeStamp, enter, LOCAL, noHorizontalOverflow, toMap } from "./helpers";
 
-/** 🧭 84단계: 나침반 섬 놀이 — 시계 맞추기 · 길 찾기 · 짝 기억하기 · 글 카드 나누기 · 요일 기차
- *  (그림이 오기 전에도 시험할 수 있게, 열려 있는 이야기 속에 새 놀이를 끼워 넣어요) */
+/** 🧭 84단계: 나침반 섬 — 새 놀이(시계 맞추기 · 길 찾기 · 짝 기억하기 · 글 카드 나누기 · 요일 기차)와 여섯 곳 24편
+ *  (앞의 네 시험은 첫 이야기 속에 새 놀이를 끼워 넣어 하나씩 자세히 봐요) */
 const tap = (p: Page, a: string) => p.locator(`.quest [data-act=q][data-arg="${a}"]`).click({ force: true });
 const g = (p: Page) => p.evaluate(() => JSON.parse(JSON.stringify((window as any).__kk.quest()?.g || null)));
 async function open(p: Page, step: object) {
@@ -49,4 +49,47 @@ test("글 카드 나누기와 요일 기차", async ({ page: p }) => {
   await tap(p, "next"); await expect(p.locator(".qt b").first()).toHaveText("월");
   for (let j = 1; j <= 7; j++) await tap(p, "t:" + j);
   await passed(p);
+});
+
+/** 여섯 곳: 네 편의 놀이(3막)를 진짜 이야기 속에서 끝까지 해요 */
+const NAME = ["마음 정원", "시계탑 마을", "우리 동네", "숲속 탐험", "꼬마 박물관", "나침반 성"];
+const PAIR: Record<string, string> = { "job-doc": "pl-hosp", "job-fire": "pl-fire", "job-baker": "pl-bread", "job-police": "pl-police", "gem-red": "rabbit", "gem-yellow": "owl", "gem-blue": "mail", "gem-purple": "tiger", "pl-yut": "윷", "pl-kite": "연", "pl-top": "팽이", "pl-jegi": "제기" };
+async function play(p: Page, s: any) {
+  const moved = () => p.evaluate((n) => (window as any).__kk.quest()?.i !== n, s.at);
+  switch (s.k) {
+    case "clock": for (let i = 0; i < s.todo.length; i++) { await p.waitForFunction((i) => { const x = (window as any).__kk.quest(); return x.g?.i === i && !x.g.ok; }, i); await tap(p, "n:" + s.todo[i].h); } return;
+    case "maze": { const m = await g(p); let at = m.at; for (const x of [...m.get, m.goal]) { for (const d of route(m.wall, s.w, at, x)) await tap(p, "g:" + d); at = x; } return; }
+    case "pairs": { const it: string[] = (await g(p)).it; for (const x of [...new Set(it)]) { const n = (await g(p)).got.length; await tap(p, "f:" + it.indexOf(x)); await tap(p, "f:" + it.lastIndexOf(x)); if (n + 2 < it.length) await p.waitForFunction((n) => (window as any).__kk.quest().g?.got?.length > n, n); } return; }
+    case "sort": for (const x of s.items) await tap(p, "b:" + x.b); return;
+    case "find": { const q = await g(p); for (let i = 0; i < q.it.length; i++) if (q.it[i].y) await tap(p, "p:" + i); return; }
+    case "match": for (let i = 0; i < s.top.length; i++) { await tap(p, "u:" + i); await tap(p, "d:" + s.bot.findIndex((c: any) => (c.pic || c.txt) === PAIR[s.top[i].pic])); } return;
+    case "give": for (let j = 0; j < s.n; j++) await tap(p, "f:" + j); return tap(p, "ok");
+    case "trail": for (let j = 1; j <= s.n; j++) await tap(p, "t:" + j); return;
+    case "rub": for (let i = 0; i < s.items.length; i++) for (let t = 0; t < 40 && !(await moved()); t++) { const q = await g(p); if (!q?.left || q.left[i] <= 0) break; await tap(p, "r:" + i); } return;
+    case "band": for (let r = 2; r <= 4; r++) { await p.waitForFunction((r) => { const q = (window as any).__kk.quest()?.g; return q && q.len === r && q.seq.length === r && !q.busy; }, r, { timeout: 30_000 }); for (const n of (await g(p)).seq) await tap(p, "b:" + n); } return;
+    default: throw new Error("모르는 놀이: " + s.k);
+  }
+}
+/** 미로 칸 a → b 로 가는 방향들 */
+function route(wall: boolean[][], W: number, a: number, b: number): number[] {
+  const D = [[0, -1], [1, 0], [0, 1], [-1, 0]], from = new Map<number, [number, number]>([[a, [-1, -1]]]), q = [a], out: number[] = [];
+  while (q.length) { const c = q.shift()!; for (let d = 0; d < 4; d++) { const n = c + D[d][0] + D[d][1] * W; if (!wall[c][d] && !from.has(n)) { from.set(n, [c, d]); q.push(n); } } }
+  for (let c = b; c !== a;) { const [f, d] = from.get(c)!; out.unshift(d); c = f; }
+  return out;
+}
+for (let r = 6; r < 12; r++) test(`${NAME[r - 6]}: 네 편의 놀이를 모두 할 수 있고 그림이 다 보여요`, async ({ page: p }) => {
+  test.setTimeout(170_000);
+  const lost: string[] = []; p.on("response", (x) => { if (x.status() >= 400 && /art\//.test(x.url())) lost.push(x.url()); });
+  await p.goto(LOCAL); await enter(p, "나침" + "가나다라마바"[r - 6]); await closeStamp(p);
+  await p.evaluate((r) => { const k = (window as any).__kk, P = k.st.P[k.st.me]; P.rg = "4".repeat(r) + "3" + "0".repeat(35 - r); P.pg = 4 * r + 3; k.render(); }, r);
+  for (let e = 0; e < 4; e++) {
+    await toMap(p); await p.locator(`.reg[data-arg="${r}"]`).click(); await expect(p.locator("#regm")).toContainText(NAME[r - 6]); await expect(p.locator(".qeps li")).toHaveCount(4);
+    await p.locator(e < 3 ? `.qeps [data-act=questGo][data-arg="${r}:${e}"]` : "#regm [data-act=regGo]").click({ timeout: 8000 }); await expect(p.locator(".quest .qnext")).toBeVisible();
+    const s = await p.evaluate(() => { const x = (window as any).__kk.quest(), i = x.list.findIndex((s: any) => s.part === 2); x.i = i - 1; x.list[i - 1] = x.list[0]; return { at: i, ...JSON.parse(JSON.stringify(x.list[i])) }; });
+    await tap(p, "next"); await p.waitForFunction((i) => (window as any).__kk.quest()?.i === i, s.at); await noHorizontalOverflow(p);
+    await play(p, s);
+    await p.waitForFunction((i) => (window as any).__kk.quest()?.i === i + 1, s.at, { timeout: 12_000 });
+    await p.locator("[data-act=qquit]").click(); await expect(p.locator(".v-map")).toBeVisible();
+  }
+  expect(lost).toEqual([]); await expect(p.locator(".qnone")).toHaveCount(0);
 });

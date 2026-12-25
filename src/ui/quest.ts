@@ -32,7 +32,7 @@ const OLD: Record<string, string> = {
   strawberry: "emoji/1f353", cherry: "emoji/1f352", tomato: "emoji/1f345", banana: "emoji/1f34c", lemon: "emoji/1f34b", cucumber: "emoji/1f952", grapes: "emoji/1f347", orange: "emoji/1f34a", broccoli: "emoji/1f966", cornear: "emoji/1f33d",
   donut: "emoji/1f369", candy: "emoji/1f36c", lolly: "emoji/1f36d", cookie: "emoji/1f36a", coin: "items/it-coins", soap: "emoji/1f9fc", ball: "items/it-ball", bed: "emoji/1f6cf", door: "emoji/1f6aa", house: "emoji/1f3e0", tree: "emoji/1f333",
   sun: "emoji/2600", cloud: "emoji/2601", rainbow: "emoji/1f308", fish: "emoji/1f41f", fish2: "emoji/1f420", car: "emoji/1f697", bus: "emoji/1f68c", bike: "emoji/1f6b2", firetruck: "emoji/1f692", ambul: "emoji/1f691",
-  biker: "emoji/1f6b4", swim: "emoji/1f3ca", skate: "emoji/26f8", drop: "emoji/1f4a7", paw: "quest/farm/print-dog", drum: "arts/in-drum", tambourine: "arts/in-tambourine", triangle: "arts/in-triangle", castanets: "arts/in-castanets", piano: "arts/in-piano", xylo: "arts/in-xylo",
+  janggu: "arts/in-janggu", biker: "emoji/1f6b4", swim: "emoji/1f3ca", skate: "emoji/26f8", drop: "emoji/1f4a7", paw: "quest/farm/print-dog", drum: "arts/in-drum", tambourine: "arts/in-tambourine", triangle: "arts/in-triangle", castanets: "arts/in-castanets", piano: "arts/in-piano", xylo: "arts/in-xylo",
   watermelon: "emoji/1f349", snowman: "emoji/26c4", scarf: "emoji/1f9e3", icecream: "emoji/1f366", snowflake: "emoji/2744", letter: "emoji/2709", mailbox: "emoji/1f4ee", bread: "emoji/1f35e", leaf: "emoji/1f343", "ck-clock": "emoji/23f0", acorn: "emoji/1f330",
   nuri: "start/st-nuri", hay: "items/it-sack", bush: "items/it-tree", crate: "emoji/1f4e6", basket: "items/it-basket"
 };

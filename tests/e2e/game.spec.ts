@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher, notMe, subj, passPw, toMap, sproutDone } from "./helpers";
+import { closeStamp, enter, goHome, LOCAL, noHorizontalOverflow, playStage, openTeacher, notMe, subj, passPw, toMap, storyDone } from "./helpers";
 
 test.describe("과목별 10단계 연속 플레이", () => {
   for (const s of ["h", "m", "e", "s", "a"]) {
@@ -29,15 +29,15 @@ test.describe("과목별 10단계 연속 플레이", () => {
   test("탐험 지도 모험 + 섞기 단계(보스 포함)", async ({ page: p }) => {
     test.setTimeout(900_000);
     await p.goto(LOCAL);
-    await enter(p, "모험왕"); await sproutDone(p);
+    await enter(p, "모험왕"); await storyDone(p);
     for (let k = 0; k < 10; k++) {
       await toMap(p); await p.locator("[data-act=adventure]").click();
       await playStage(p, { wrong: 0 });
       await goHome(p);
     }
     const pg = await p.evaluate(() => (window as any).__kk.st.P[(window as any).__kk.st.me].pg);
-    expect(pg).toBe(34); // 100점이면 모든 단계 통과
-    await toMap(p); await expect(p.locator(".reg.cur")).toContainText("우리 동네");
+    expect(pg).toBe(58); // 100점이면 모든 단계 통과
+    await toMap(p); await expect(p.locator(".reg.cur")).toContainText("퍼즐 동굴");
   });
 
   test("만점 결과 화면: 빨간 100점·만점 문구·별 3개·포인트 배지", async ({ page: p }) => {

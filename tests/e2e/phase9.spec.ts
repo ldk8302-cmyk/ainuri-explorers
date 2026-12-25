@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, info, playStage, subj, toMap, sproutDone } from "./helpers";
+import { LOCAL, enter, closeStamp, info, playStage, subj, toMap, storyDone } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase9/${name}.png`, fullPage: false }); };
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
@@ -29,7 +29,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 71; k.render(); });
     await toMap(p); await expect(p.locator("[data-act=adventure]")).toContainText("지혜왕의 성 보스 도전");
     // 지도 단계를 하면 지역 테마 문제가 나와요
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 24; k.st.P[k.st.me].rg = "4".repeat(6) + "0".repeat(30); k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 48; k.st.P[k.st.me].rg = "4".repeat(12) + "0".repeat(24); k.render(); });
     await toMap(p); await p.locator("[data-act=adventure]").click();
     const keys: string[] = [];
     await playStage(p, { auto: false, keys });
@@ -82,7 +82,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
 
   test("포인트는 점수의 60%, 경험치는 그대로 · 2단계 응원 티켓", async ({ page: p }) => {
     await p.goto(LOCAL);
-    await enter(p, "포인트왕"); await sproutDone(p);
+    await enter(p, "포인트왕"); await storyDone(p);
     for (let k = 0; k < 2; k++) {
       const before = await me(p);
       await toMap(p); await p.locator("[data-act=adventure]").click(); // 본게임(연습장은 절반)
