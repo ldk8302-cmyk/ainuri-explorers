@@ -1334,7 +1334,7 @@ export const SEA: Story[] = [
   ] },
   /** 🦖 파랑새반 이야기 4권 「공룡 박사 주환이」: 낮잠 시간, 빛나는 공룡 책 속으로 들어간 일곱 친구(표지 + 20쪽).
    *  원고(최종본)는 scripts/story/dino.py 그대로(한 줄 = 한 화면) · 그림 프롬프트 docs/art/prompts/dino.md · 그림은 표지 dino-p00, 쪽 dino-p01~20 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "dino", cat: "blue", pre: true, title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc"], pages: [
+  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc"], pages: [
     ["주환이는 공룡 박사예요.", "juhwan2", "Juhwan is a dinosaur doctor. He knows all their names!", 0],
     ["\"주환아, 이 공룡은 뭐야?\"", "sall", "\"Juhwan, what is this dinosaur?\"", 0],
     ["\"스테고사우루스.\"", "sall", "\"Stegosaurus.\"", 0],

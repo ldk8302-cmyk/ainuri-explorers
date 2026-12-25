@@ -321,7 +321,7 @@ export function illModal(stage: number, ill: Ill, shotDone: boolean): string {
 }
 export const STORY_N = 24;
 /** 🐦 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 더해요) */
-export const BLUE_N = 3;
+export const BLUE_N = 4;
 const readCount = (id: string) => { try { return Object.keys(JSON.parse(LS.get("kk-bk-" + id) || "{}") || {}).length; } catch { return 0; } };
 /** 연습 도장판: 연습장 보상은 포인트 절반 + 도장 */
 function pracCard(p: Player) {

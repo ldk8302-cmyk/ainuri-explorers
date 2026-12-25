@@ -34,6 +34,7 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   await expect(p.locator('[data-s="o:jungle"]')).toHaveCount(0);
   await expect(p.locator('[data-s="o:santa"]')).toHaveCount(0);
   await expect(p.locator('[data-s="o:ocean"]')).toHaveCount(0);
+  await expect(p.locator('[data-s="o:dino"]')).toHaveCount(0);
   await p.close();
   // 파랑새반에서는 맨 앞 칸에 보여요
   const q = await ctx.newPage();
@@ -43,7 +44,7 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   await q.locator("#cc").fill("blue"); await q.locator("[data-act=setCode]").click();
   await enter(q, "하준");
   await expect(q.locator(".clsname")).toContainText("파랑새반");
-  await expect(q.locator("[data-act=stories]").first()).toContainText("/ 27");
+  await expect(q.locator("[data-act=stories]").first()).toContainText("/ 28");
   await shelf(q);
   await expect(q.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   await q.screenshot({ path: "shots/blue/shelf.png" });
@@ -63,12 +64,13 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   await shelf(q);
   await expect(q.locator('[data-s="o:santa"]')).toHaveCount(1);
   await expect(q.locator('[data-s="o:ocean"]')).toHaveCount(1); // 3권 「바다야, 안녕!」
+  await expect(q.locator('[data-s="o:dino"]')).toHaveCount(1); // 4권 「공룡 박사 주환이」
   await q.locator('[data-s="o:santa"]').click();
   await expect(q.locator("#bigv, .reader").first()).toBeVisible();
   await q.waitForTimeout(800);
   await q.screenshot({ path: "shots/blue/santa.png" });
   await q.close();
-  // 🐰 토끼반에서도 파랑새반 이야기 3권을 모두 봐요
+  // 🐰 토끼반에서도 파랑새반 이야기 4권을 모두 봐요
   const r = await ctx.newPage();
   await r.goto(SERVER);
   await r.evaluate(() => { localStorage.clear(); });
@@ -76,9 +78,9 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   await r.locator("#cc").fill("rabbit27"); await r.locator("[data-act=setCode]").click();
   await enter(r, "지우", "f");
   await expect(r.locator(".clsname")).toContainText("토끼반");
-  await expect(r.locator("[data-act=stories]").first()).toContainText("/ 27");
+  await expect(r.locator("[data-act=stories]").first()).toContainText("/ 28");
   await shelf(r);
   await expect(r.locator(".shelfh").first()).toContainText("파랑새반 이야기");
-  for (const k of ["jungle", "santa", "ocean"]) await expect(r.locator(`[data-s="o:${k}"]`)).toHaveCount(1);
+  for (const k of ["jungle", "santa", "ocean", "dino"]) await expect(r.locator(`[data-s="o:${k}"]`)).toHaveCount(1);
   await ctx.close();
 });
