@@ -18,7 +18,7 @@ export async function loadAll(): Promise<LoadResult> {
     const j = await r.json();
     if (j && j.error) {
       st.code = ""; LS.del("kk-code");
-      st.msg = "학급 코드가 달라요. 선생님께 여쭤보고 다시 입력해 주세요.";
+      st.msg = "학급 코드가 달라요. 다시 한 번 확인해 주세요.";
       return "badcode";
     }
     const cls = typeof j?.cls === "string" ? j.cls.slice(0, 20) : "";
@@ -40,7 +40,7 @@ export async function loadAll(): Promise<LoadResult> {
       if (st.me === old) {
         st.me = to; LS.set("kk-me", to); if (nm) LS.set("kk-nm", String(nm));
         if (list[to]) st.P[to] = normalize(to, list[to]);
-        st.msg = `✏️ 선생님이 이름을 ‘${String(nm || "")}’(으)로 바꿨어요. 기록은 그대로 이어져요!`;
+        st.msg = `✏️ 관리자가 이름을 ‘${String(nm || "")}’(으)로 바꿨어요. 기록은 그대로 이어져요!`;
       }
     }
     // 선생님 선물: 이 기기 기록이 아직 못 받은 선물을 더해요(번호 gs 로 한 번만)
@@ -49,7 +49,7 @@ export async function loadAll(): Promise<LoadResult> {
       const mine = st.P[id];
       if (!mine || !Array.isArray(grants[id])) continue;
       const got = applyGrants(mine, grants[id]);
-      if (got && id === st.me) st.msg = `🎁 선생님 선물이 왔어요! ${got}`;
+      if (got && id === st.me) st.msg = `🎁 선물이 왔어요! ${got}`;
     }
     // 지워진 캐릭터: 지운 뒤에 새로 만든 기록이 아니면 이 기기에서도 빼요
     for (const id in gone) {

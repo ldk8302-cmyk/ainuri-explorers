@@ -62,7 +62,7 @@ test.describe("23단계", () => {
     if (ti.project.name === "w360") await shot(p, "2-반만들기");
     await p.locator("[data-act=cvMake]").click();
     await expect(p.locator(".cvcode")).toBeVisible();
-    const code = (await p.locator(".cvcode").textContent())!.trim();
+    const code = (await p.locator("#cvCode").textContent())!.trim();
     expect(code).toMatch(/^[a-z]+\d{3}$/);
     if (ti.project.name === "w360") await shot(p, "3-반코드");
     await p.locator("[data-act=cvJoin]").click();

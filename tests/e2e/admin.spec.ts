@@ -76,7 +76,7 @@ test("선생님 친구 관리(구글 시트): 선물·모두에게 선물·이�
   expect(Object.values(gas.get("우리반").players).map((x: any) => x.n).sort()).toEqual(["서윤이", "하준"]);
   // 아이 기기: 다시 불러오면 선물 알림 · 새 이름 · 지워짐
   await A.p.goto(SERVER); await closeStamp(A.p);
-  await expect(A.p.locator(".note")).toContainText("선생님 선물");
+  await expect(A.p.locator(".note")).toContainText("선물이 왔어요");
   await expect(A.p.locator(".chips")).toContainText(`${ptA + 60}P`);
   expect(await A.p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].tk; })).toBe(tkA + 1);
   expect(await A.p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].bh; })).toBe(bhA + 3);

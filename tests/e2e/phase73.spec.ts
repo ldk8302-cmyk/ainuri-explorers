@@ -13,3 +13,9 @@ test("배경음악을 꺼 두어도 처음이면 나오고, 들어와 있으면 
   await p.goto(LOCAL); await p.locator("#tapgo").click(); await expect(p.locator("#tapgo")).toHaveCount(0); await enter(p, "별빛반");
   await p.reload(); await expect(p.locator(".hero")).toBeVisible(); await p.waitForTimeout(700); await expect(p.locator("#tapgo")).toHaveCount(0);
 });
+test("반 고르기: 밀리지 않고 가운데에 있고, 선생님이라는 말이 없어요", async ({ page: p }) => {
+  await p.goto(SERVER); await p.locator("#tapgo").click(); await expect(p.locator("#tapgo")).toHaveCount(0);
+  const b = (await p.locator(".cvcard").boundingBox())!, v = p.viewportSize()!; expect(b.y).toBeGreaterThan(120); expect(b.y + b.height).toBeLessThan(v.height);
+  expect(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
+  await expect(p.locator("#app")).not.toContainText("선생님"); await p.locator("[data-act=cvNew]").click(); await expect(p.locator("#app")).not.toContainText("선생님"); await expect(p.locator("#cvPin")).toBeVisible();
+});

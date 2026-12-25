@@ -74,6 +74,8 @@ import type { Subj } from "./quiz/types";
 
 const app = () => document.getElementById("app")!;
 
+/** 휴대폰 맨 위 상태 줄 색: 저녁 하늘 화면(첫 화면 · 반 고르기)에서는 남색 */
+function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : "#ffb3d6"); }
 function render() {
   if (st.playing || st.hold) return;
   try {
@@ -111,6 +113,7 @@ function render() {
       html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
+    skyBar();
     showStamp();
     showNews();
     showGrow();
@@ -142,8 +145,8 @@ async function tryPin() {
   const r = await checkPin(pin);
   tlockMsg = r === "bad" ? "비밀번호가 달라요."
     : r === "wait" ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요."
-    : r === "unset" ? "Apps Script의 스크립트 속성에 TEACHER_PIN(선생님 비밀번호)을 먼저 넣어 주세요."
-    : r === "old" ? "Apps Script를 새 버전으로 다시 배포해야 선생님 화면을 열 수 있어요."
+    : r === "unset" ? "Apps Script의 스크립트 속성에 TEACHER_PIN(관리자 비밀번호)을 먼저 넣어 주세요."
+    : r === "old" ? "Apps Script를 새 버전으로 다시 배포해야 관리자 화면을 열 수 있어요."
     : r === "neterr" ? "인터넷 연결을 확인하고 다시 해 주세요." : "";
   if (r === "ok") return ok();
   render();
@@ -196,7 +199,7 @@ async function admGo(step: "gift" | "ren" | "del" | "pwr", id: string) {
     if (!teacherPin()) { document.getElementById("admm")?.remove(); lockTeacher(); tlockMsg = "친구 관리를 하려면 비밀번호를 한 번 더 입력해 주세요."; ui.view = "admin"; return render(); }
     const r = await adminCall(teacherPin(), op);
     if (!r.ok) {
-      if (r.error === "pin") { document.getElementById("admm")?.remove(); lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "선생님 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
+      if (r.error === "pin") { document.getElementById("admm")?.remove(); lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "관리자 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
       const why = r.error === "old" ? "Apps Script를 새 버전으로 다시 배포해야 친구 관리를 쓸 수 있어요."
         : r.error === "exists" ? "그 이름의 친구가 이미 있어요. 다른 이름을 써 주세요."
         : r.error === "none" ? "서버에 이 친구 기록이 아직 없어요. 친구가 한 번 들어온 뒤에 해 주세요."
@@ -221,7 +224,7 @@ async function teaSave() {
     st.msg = "저장하는 중… ⏳"; render();
     const r = await adminCall(teacherPin(), { op: "tea", id: "*", t0: t[0], t1: t[1] });
     if (!r.ok) {
-      if (r.error === "pin") { lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "선생님 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
+      if (r.error === "pin") { lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "관리자 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
       st.msg = r.error === "old" ? "Apps Script를 새 버전으로 다시 배포해야 반마다 선생님 이름을 저장할 수 있어요." : r.error === "neterr" ? "인터넷 연결을 확인하고 다시 해 주세요." : "잘 안 됐어요. 다시 해 주세요.";
       return render();
     }
@@ -343,7 +346,7 @@ async function acctGo(k: "reset" | "del") {
   saveLocal();
   document.getElementById("acctm")?.remove();
   st.msg = r === "old"
-    ? "이 기기에서는 지웠어요. 친구 목록에서도 지우려면 선생님이 Apps Script를 새 버전으로 바꿔야 해요."
+    ? "이 기기에서는 지웠어요. 친구 목록에서도 지우려면 관리자가 Apps Script를 새 버전으로 바꿔야 해요."
     : "🗑️ 캐릭터를 지웠어요. 이름을 쓰고 새로 시작할 수 있어요.";
   ui.view = "home"; render();
 }
@@ -360,9 +363,9 @@ function showStart() {
   const d = document.createElement("div");
   d.id = "tapgo"; d.innerHTML = emojify(startHtml(), true);
   let done = false;
-  const go = () => { if (done) return; done = true; try { sfx("sparkle"); } catch { /* */ } d.classList.add("bye"); setTimeout(() => d.remove(), 620); };
+  const go = () => { if (done) return; done = true; try { sfx("sparkle"); } catch { /* */ } d.classList.add("bye"); skyBar(); setTimeout(() => d.remove(), 620); };
   d.addEventListener("click", go); // 손을 뗄 때 넘어가야 뒤 화면의 버튼이 함께 눌리지 않아요
-  document.body.appendChild(d);
+  document.body.appendChild(d); skyBar();
 }
 /** 바탕화면에 추가하는 방법 창 */
 function showInstall() {
@@ -641,10 +644,10 @@ async function pwPick(i: number) {
   const h = pwHash(w.id, picks);
   const r = serverMode() ? await pwCall(w.id, "pwc", h) : localPw()[w.id] === h ? "ok" : localPw()[w.id] ? "bad" : "none";
   if (r === "ok") { sfx("coin"); return done(); }
-  if (r === "none") { st.pwk = st.pwk.filter((x) => x !== w.id); Object.assign(w, { mode: "set", first: [], picks: [], busy: false, msg: "선생님이 그림 비밀번호를 지웠어요. 새로 정해요!" }); return render(); }
+  if (r === "none") { st.pwk = st.pwk.filter((x) => x !== w.id); Object.assign(w, { mode: "set", first: [], picks: [], busy: false, msg: "그림 비밀번호가 지워졌어요. 새로 정해요!" }); return render(); }
   w.picks = []; w.busy = false;
-  if (r === "bad") { w.tries++; w.msg = w.tries >= 3 ? "그림이 달라요. 기억이 안 나면 선생님께 말해요!" : "그림이 달라요. 다시 해 볼까요?"; sfx("no"); }
-  else if (r === "wait") w.msg = "여러 번 틀렸어요. 5분 뒤에 다시 해 주세요. 기억이 안 나면 선생님께 말해요!";
+  if (r === "bad") { w.tries++; w.msg = w.tries >= 3 ? "그림이 달라요. 기억이 안 나면 부모님께 말해요!" : "그림이 달라요. 다시 해 볼까요?"; sfx("no"); }
+  else if (r === "wait") w.msg = "여러 번 틀렸어요. 5분 뒤에 다시 해 주세요. 기억이 안 나면 부모님께 말해요!";
   else w.msg = "인터넷 연결을 확인하고 다시 눌러 주세요.";
   render();
 }
@@ -682,7 +685,7 @@ function joinClass(code: string) {
   useClass(code); st.msg = ""; ui.cvMsg = "";
   render();
   loadAll().then((r) => {
-    if (r === "badcode") { ui.cvMsg = code === OPEN_CODE ? "모두의반이 아직 열리지 않았어요(관리자가 Apps Script를 새로 배포해야 해요)" : "학급 코드가 달라요. 선생님께 여쭤보고 다시 써 주세요"; st.msg = ""; }
+    if (r === "badcode") { ui.cvMsg = code === OPEN_CODE ? "모두의반이 아직 열리지 않았어요(관리자가 Apps Script를 새로 배포해야 해요)" : "학급 코드가 달라요. 다시 한 번 확인해 주세요"; st.msg = ""; }
     else { ui.cv = ""; ui.made = null; }
     render();
   });
@@ -743,7 +746,7 @@ const ACT: Record<string, (arg: string) => void> = {
   titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
-  tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 선생님 화면을 잠갔어요"; render(); },
+  tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 관리자 화면을 잠갔어요"; render(); },
   tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false, undefined, -1, 0, !!st.me && (LV_ALL as string[]).includes(s) && hardOn(get(st.me), s as LvSubj)); },
   lvMode: (a) => { const [s, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); saveMe().catch(() => {}); showLevels(s as LvSubj, on === "1" ? "🔥 도전! 두 번 생각해야 풀리는 문제예요. 도전 스티커를 모아 봐요!" : "🌱 기본! 차근차근 배워요."); },
