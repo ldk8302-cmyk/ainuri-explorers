@@ -73,7 +73,7 @@ export interface Stage {
   plan?: string[];    // 탐험 지도: 문제마다 과목(h·m·e 기초 단계 문제) 또는 "o"(테마·과학·예체능·공룡 같은 재미 문제)
   dl?: [number, number]; // 탐험 지도: 이 섬의 난이도 범위
 }
-/** 섬마다 문제 수준: 새싹 섬 1단계 · 모험 섬 2단계 · 지혜 섬 3단계 · 그 뒤 섬은 4~5단계 */
+/** 섬마다 문제 수준: 새싹 섬 1단계 · 나침반 섬 2단계 · 수정 섬 3단계 · 그 뒤 섬은 4~5단계 */
 export const MAP_LV: [number, number][] = [[1, 1], [2, 2], [3, 3], [4, 5], [4, 5], [5, 5]];
 /** 섬마다 한글·수학·영어 기초 문제 비율(나머지는 테마·과학·예체능·공룡 같은 재미 문제) */
 export const CORE_RATE = [0.5, 0.6, 0.7, 0.7, 0.8, 0.8];
@@ -240,6 +240,7 @@ export function finishStage(S: Stage, p: Player): Result {
       }
       if (!wasCh && chDone(a, g.ch)) {
         const c = CHAPTERS[g.ch];
+        lines.push(`⭐ 별 조각을 찾았어요! ${CHAPTERS.filter((_, k) => chDone(a, k)).length}/${CHAPTERS.length}`);
         lines.push(`🎉 ${c.icon} ${c.name} 클리어! ${giftItem(p, hard ? 400 : 150)}`);
         addBonusPlay(p.id); play = true;
         lines.push("⚡ 놀이 기회 +1");

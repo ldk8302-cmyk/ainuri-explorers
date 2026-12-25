@@ -7,7 +7,7 @@ import { BOOKS } from "../../src/art/storybook";
 import { PROPS, PEOPLE, TALE_SCENES } from "../../src/art/tales";
 import { PAINTED_CHARS } from "../../src/art/painted-list";
 import { paintedScene } from "../../src/art/painted";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 const STORY_N = Number(/STORY_N = (\d+)/.exec(readFileSync("src/ui/views.ts", "utf8"))![1]);
 import { TOY_EMOJI } from "../../src/art/toyEmoji";
 import { CHAPTERS } from "../../src/data/regions";
@@ -41,7 +41,7 @@ describe("22단계", () => {
     expect(NURI_TREATS.map((g) => g.at)).toEqual([...NURI_TREATS.map((g) => g.at)].sort((a, b) => a - b));
     expect(growGift(2)).toEqual({ tk: 1, pt: 100 });
     expect(CH_STORY.length).toBe(CHAPTERS.length);
-    for (const c of CH_STORY) expect(BOOKS[c.art]).toBeTruthy();
+    CH_STORY.forEach((c, i) => { expect(c.lines.length).toBe(3); expect(existsSync(`public/art/islands/is-${i + 1}.webp`)).toBe(true); });
   });
   it("그림책 24권(세계 명작 7 · 옛이야기 5 · 그림책 12): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
     // 🐦 파랑새반 이야기는 파랑새반 코드로 들어왔을 때만 보여요(맨 뒤에 따로)

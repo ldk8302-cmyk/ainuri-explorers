@@ -241,6 +241,16 @@ function rooms(p: Player) {
 }
 
 /** 🗺️ 탐험지도 탭 */
+/** ⭐ 77단계: 섬 하나를 모두 깨면 별 조각 하나 — 여섯 개를 모으면 별빛 섬의 큰 별이 다시 반짝여요 */
+function bigStar(a: number[]) {
+  const got = CHAPTERS.map((_, k) => chDone(a, k)), n = got.filter(Boolean).length, all = n === CHAPTERS.length;
+  // 별 한 개를 가운데서 여섯 조각으로 나눠 그려요
+  const pt = (i: number) => { const r = i % 2 ? 21 : 46, t = (i * 36 - 90) * Math.PI / 180; return [50 + r * Math.cos(t), 52 + r * Math.sin(t)]; };
+  const CUT = [[0, 1, 2], [2, 3, 4], [4, 5], [5, 6], [6, 7, 8], [8, 9, 10]];
+  const f = (v: number[]) => v.map((x) => x.toFixed(1)).join(",");
+  const seg = CUT.map((c, k) => `<path class="${got[k] ? "on" : ""}" d="M50,52L${c.map((i) => f(pt(i % 10))).join("L")}Z"/>`).join("");
+  return `<div class="bigstar ${all ? "all" : ""}"><svg viewBox="0 0 100 100" role="img" aria-label="별 조각 ${n}개">${seg}</svg><p>${all ? "큰 별이 다시 반짝여요!" : "큰 별을 밝혀요"}<small>별 조각 ${n}/${CHAPTERS.length}</small></p></div>`;
+}
 export function mapView() {
   const p = get(st.me!);
   const pg = N(p.pg), a = steps(p), nx = nextReg(a, ui.lastReg), all = nx < 0, boss = !all && a[nx] === 3;
@@ -255,7 +265,7 @@ export function mapView() {
   }).join("");
   const chpHtml = CHAPTERS.map((c, k) => {
     const ok = chDone(a, k), lk = !chOpen(a, k);
-    return `<button class="chp ${k === ch ? "on" : ""} ${ok ? "ok" : lk ? "lock" : ""} ${c.hard ? "hard" : ""}" data-act="mapch" data-arg="${k}">${ok ? "✅" : lk ? "🔒" : c.icon} ${c.name}</button>`;
+    return `<button class="chp ${k === ch ? "on" : ""} ${ok ? "ok" : lk ? "lock" : ""} ${c.hard ? "hard" : ""}" data-act="mapch" data-arg="${k}">${ok ? "✅" : lk ? "🔒" : c.icon} ${c.name}<em>★${k + 1}</em></button>`;
   }).join("");
   const chNote = chLock ? `<small class="chlock">🔒 ${lockReason(a, REG.findIndex((g) => g.ch === ch))}</small>`
     : C.hard ? `<small class="chhard">🔥 🎯${C.pass}점</small>` : `<small class="chfree">🎯 ${C.pass}점</small>`;
@@ -266,7 +276,7 @@ export function mapView() {
   // 출발 버튼을 맨 위에 크게: “출발하기” 누르고 바로 한 번 더 누르면 시작
   return `<div class="zone zmain">
     ${all ? "" : `<button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">${advSub}</small></button>`}
-    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} ${chNote}</h3><div class="islpic${chLock ? " lock" : ""}"><img src="art/islands/is-${ch + 1}.webp?v=3" width="1200" height="675" alt="${C.name}" draggable="false" decoding="async"></div><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
+    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2>${bigStar(a)}<div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} <span class="chstar" aria-label="어려움 여섯 가운데 ${ch + 1}">${"★".repeat(ch + 1)}<i>${"★".repeat(CHAPTERS.length - ch - 1)}</i></span><small class="chsay">${C.say}</small>${chNote}</h3><div class="islpic${chLock ? " lock" : ""}"><img src="art/islands/is-${ch + 1}.webp?v=3" width="1200" height="675" alt="${C.name}" draggable="false" decoding="async"></div><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
     ${all ? `<p class="center">${adv}</p>` : ""}
     </div>`;
 }

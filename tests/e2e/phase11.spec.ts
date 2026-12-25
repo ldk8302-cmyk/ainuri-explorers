@@ -47,11 +47,11 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await expect(p.locator(".chname .chfree")).toContainText("75점");
     await expect(p.locator(".card", { hasText: "탐험 지도" }).locator("h2 small")).toHaveText("0/144");
     await toMap(p); if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "2-열린섬"); }
-    await toMap(p); await p.locator(".chp", { hasText: "지혜 섬" }).click();
+    await toMap(p); await p.locator(".chp", { hasText: "수정 섬" }).click();
     await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(0);
-    await toMap(p); await p.locator(".chp", { hasText: "용암 도전 섬" }).click();
+    await toMap(p); await p.locator(".chp", { hasText: "용암 섬" }).click();
     await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(6);
-    await expect(p.locator(".chname .chlock")).toContainText("학교 섬");
+    await expect(p.locator(".chname .chlock")).toContainText("배낭 섬");
     await toMap(p); expect(await p.locator(".map .reg b").allTextContents()).toEqual(["이야기 숲", "추리 탐정 사무소", "큰 수 광산", "꼬마 실험실", "영어 대화 마을", "용암 성"]);
     await toMap(p); if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "3-도전섬-잠김"); }
     await toMap(p); await p.locator(".map .reg", { hasText: "추리 탐정 사무소" }).click();
@@ -59,7 +59,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await expect(p.locator("#regm [data-act=regGo]")).toHaveCount(0);
     await p.locator("[data-act=regX]").click();
     // 열린 섬 지역 바로 가기
-    await toMap(p); await p.locator(".chp", { hasText: "모험 섬" }).click();
+    await toMap(p); await p.locator(".chp", { hasText: "나침반 섬" }).click();
     await toMap(p); await p.locator(".map .reg", { hasText: "꼬마 박물관" }).click();
     await expect(p.locator("#regm [data-act=regGo]")).toContainText("출발");
     if (ti.project.name === "w390") await shot(p, "4-지역안내-바로가기");
@@ -98,7 +98,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await enter(p, "도전왕");
     await setMe(p, { rg: "4".repeat(18), pg: 72 });
     await toMap(p); await expect(p.locator(".chp.ok")).toHaveCount(3);
-    await expect(p.locator(".chname")).toContainText("학교 섬");
+    await expect(p.locator(".chname")).toContainText("배낭 섬");
     await expect(p.locator(".chname .chhard")).toContainText("85점");
     await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(5); // 섬 안에서는 앞 지역부터
     await toMap(p); await expect(p.locator("[data-act=adventure]")).toContainText("학교 가는 길 1단계");

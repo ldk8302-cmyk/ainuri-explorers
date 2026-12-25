@@ -98,14 +98,15 @@ export function treatReady(p: Player): number {
 export function markTreat(p: Player, n: number) { LS.set(ntKey(p.id), `${nuriStage(N(p.nu))}|${n}`); }
 
 // ── 🏝️ 섬 이야기 컷: 그 섬의 지역을 처음 누를 때 한 번 ──
-export const CH_STORY: { art: string; lines: string[] }[] = [
-  { art: "garden", lines: ["아이누리 탐험대 출발!", "새싹 섬에는 알록달록 마을과 숲, 동물 농장이 있어요.", "누리 알에게 밥을 주면 쑥쑥 자란대요. 함께 가 볼까요?"] },
-  { art: "sea", lines: ["배를 타고 모험 섬에 도착했어요!", "바다와 하늘, 숲 깊은 곳에 신기한 친구들이 숨어 있어요.", "용감한 탐험대라면 무엇이든 찾을 수 있어요!"] },
-  { art: "space", lines: ["지혜 섬은 반짝이는 보석처럼 빛나요.", "별과 우주, 생각하는 문제가 기다리고 있어요.", "천천히 생각하면 꼭 풀 수 있어요. 힘내요!"] },
-  { art: "town", lines: ["딩동댕! 학교 섬에 온 걸 환영해요.", "이제 형님·언니처럼 조금 더 어려운 문제를 풀어요.", "틀려도 괜찮아요. 다시 하면 쑥쑥 자라요!"] },
-  { art: "beach", lines: ["앗, 뜨거워! 용암 도전 섬이에요.", "아주 어려운 문제가 나와요. 진짜 탐험대만 올 수 있는 곳이에요.", "누리와 함께라면 무섭지 않아요!"] },
-  { art: "castle", lines: ["드디어 별빛 도전 섬!", "가장 높은 곳에 반짝이는 별빛 성이 있어요.", "마지막 모험이에요. 끝까지 해내 봐요! ⭐"] }
+export const CH_STORY: { lines: string[] }[] = [
+  { lines: ["큰일 났어요! 별빛 섬의 큰 별이 빛을 잃었어요.", "여섯 섬에 흩어진 별 조각을 모으면 다시 반짝일 거예요.", "첫 번째는 새싹 섬! 누리와 함께 첫걸음을 떼어 봐요."] },
+  { lines: ["두 번째는 나침반 섬이에요.", "마을과 숲에서 길을 찾다 보면 별 조각이 보일 거예요.", "길을 잃으면 누리랑 천천히 살펴봐요!"] },
+  { lines: ["세 번째는 반짝반짝 수정 섬이에요.", "곰곰이 생각하면 수정 속 별 조각을 찾을 수 있어요.", "천천히 생각해도 괜찮아요. 힘내요!"] },
+  { lines: ["네 번째는 배낭 섬이에요.", "학교 갈 준비를 하나씩 하며 배낭을 채워요.", "조금 어려워져요. 틀려도 다시 하면 쑥쑥 자라요!"] },
+  { lines: ["앗, 뜨거워! 다섯 번째는 용암 섬이에요.", "아주 어려운 문제에는 용기가 필요해요.", "누리와 함께라면 무섭지 않아요!"] },
+  { lines: ["드디어 별빛 섬이에요!", "마지막 별 조각이 별빛 성에서 기다려요.", "큰 별을 다시 반짝이게 해 줘요!"] }
 ];
+/** 77단계에 이야기가 바뀌어서, 새 이야기를 본 섬은 n0 · n1 … 로 적어요(예전 이야기를 본 아이도 한 번 더 들어요) */
 const csKey = (id: string) => "kk-cs-" + id;
-export const chSeen = (id: string, ch: number) => (LS.get(csKey(id)) || "").split(",").includes(String(ch));
-export const markCh = (id: string, ch: number) => { const s = new Set((LS.get(csKey(id)) || "").split(",").filter(Boolean)); s.add(String(ch)); LS.set(csKey(id), [...s].join(",")); };
+export const chSeen = (id: string, ch: number) => (LS.get(csKey(id)) || "").split(",").includes("n" + ch);
+export const markCh = (id: string, ch: number) => { const s = new Set((LS.get(csKey(id)) || "").split(",").filter(Boolean)); s.add("n" + ch); LS.set(csKey(id), [...s].join(",")); };
