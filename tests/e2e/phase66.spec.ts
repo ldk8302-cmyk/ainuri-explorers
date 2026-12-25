@@ -19,8 +19,8 @@ test("🔥 도전: 고르기 → 문제 → 결과 → 도전 스티커, 기본�
   expect(await kk(p, "window.__kk.play.currentStage().lh")).toBe(true);
   await p.locator("[data-act=quit]").click(); await expect(p.locator("#lvm .lvmode button.on")).toContainText("도전"); // 그만하면 도전 고르기로
   await p.locator('[data-act=lvMode][data-arg="m:0"]').click(); await expect(p.locator(".lvmode button.on")).toContainText("기본");
-  // 과학은 아직 도전이 없어요
-  await p.locator("#lvm .lvshut").click(); await p.locator('[data-act=lvpick][data-arg="a"]').first().click(); await expect(p.locator(".lvmode")).toHaveCount(0);
+  // 코딩은 아직 도전이 없어요
+  await p.locator("#lvm .lvshut").click(); await p.locator('[data-act=lvpick][data-arg="c"]').first().click(); await expect(p.locator(".lvmode")).toHaveCount(0);
 });
 
 const last = async (p: Page, s: string, sc: number, hard: boolean) => {
@@ -56,7 +56,7 @@ test("🎄 이벤트: 모든 옷 · 스티커 · 놀이가 열렸다가 26일 0�
   await p.locator(".cats button", { hasText: "세트" }).click(); await p.locator(".setpv").first().click(); await p.locator("[data-act=wearSet]").click(); await expect(p.locator(".setcard.done")).not.toHaveCount(0);
   await kk(p, "window.__kk.st.msg=''"); 
   await p.evaluate(() => { const b = document.createElement("button"); b.dataset.act = "book"; b.id = "tb"; b.textContent = "b"; document.querySelector(".cats")!.append(b); }); await p.locator("#tb").click();
-  await expect(p.locator(".card.book h2").first()).toContainText(/(\d+)\/\1/); await expect(p.locator(".hst.on")).toHaveCount(24); await shot(p, "x2", true);
+  await expect(p.locator(".card.book h2").first()).toContainText(/(\d+)\/\1/); await expect(p.locator(".hst.on")).toHaveCount(30); await shot(p, "x2", true);
   await p.locator("[data-act=home], [data-act=tab][data-arg=home]").first().click();
   await p.locator('.evcard [data-act="games"]').click(); await expect(p.locator(".gbtn")).toHaveCount(12); await expect(p.locator(".gbtn.off")).toHaveCount(0); await shot(p, "x3");
   for (const k of ["shadow", "memory", "dots"]) { if (k !== "shadow") await p.locator('.evcard [data-act="games"]').click(); await p.locator(`[data-act=gstart][data-arg="${k}"]`).click(); await expect(p.locator(".gbtn")).toHaveCount(0); await p.locator("[data-act=gquit]").first().click(); }

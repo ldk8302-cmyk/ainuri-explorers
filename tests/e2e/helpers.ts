@@ -32,7 +32,7 @@ export const info = (p: Page) => p.evaluate((): QInfo | null => {
   if (!S || !S.q) return null;
   return { i: S.i, k: S.q.opts.indexOf(S.q.ans), n: S.q.opts.length, lock: S.lock, key: S.q.key, f: S.q.f || "mc", x: S.q.x || null, fill: S.ix.fill, ok: S.ok };
 });
-const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots"]);
+const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots", "paint", "play", "move"]);
 const tap = (p: Page, arg: string) => p.locator(`[data-act=ix][data-arg="${arg}"]`).first().click();
 
 /** 따라 쓰기: 마우스로 안내선을 따라 그어요 */
@@ -81,6 +81,23 @@ export async function solveIx(p: Page, q: QInfo, wrong: boolean) {
     case "dots":
       if (wrong) await tap(p, "d:2");
       for (let i = 0; i < x.pts.length; i++) await tap(p, `d:${i}`);
+      break;
+    case "paint": { // 크레파스를 고르고 칸을 눌러요(칸이 서로 겹쳐서 클릭을 바로 보내요)
+      const reg = (i: number) => p.locator(`.preg[data-arg="r:${i}"]`).dispatchEvent("click");
+      if (wrong && !x.free) { await tap(p, `p:${(x.want[0] + 1) % x.pal.length}`); await reg(0); }
+      for (let i = 0; i < x.regs.length; i++) { await tap(p, `p:${x.free ? i % x.pal.length : x.want[i]}`); await reg(i); }
+      if (x.free) await tap(p, "p:ok");
+      break;
+    }
+    case "play":
+      if (wrong && !x.free) await tap(p, `n:${(x.need[0] + 1) % x.pads.length}`);
+      for (const k of x.free ? [...Array(x.free)].map((_, i) => i % x.pads.length) : x.need) await tap(p, `n:${k}`);
+      if (x.free) await tap(p, "n:ok");
+      break;
+    case "move":
+      await p.evaluate(() => { (window as any).__kkMoveMs = 60; });
+      await tap(p, "mv:go");
+      await tap(p, "mv:ok");
       break;
     case "speak": {
       // 🎤 마이크 대신 들린 말을 정해 줘요(틀리기 → 정답)

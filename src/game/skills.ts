@@ -40,10 +40,10 @@ export const SKILLS: Skill[] = [
   { k: "swx", s: "s", icon: "🌦️", name: "날씨·우주", re: /^[nu]\dw/, x: /^swx$/, tip: "날마다 하늘을 보고 날씨 그림일기를 그려 보세요." },
   { k: "sbody", s: "s", icon: "👂", name: "몸·감각", re: /^[nu]\db/, tip: "눈 감고 소리·냄새·촉감으로 물건 맞히기를 해 보세요." },
   // 예체능
-  { k: "acol", s: "a", icon: "🎨", name: "색·색 섞기", re: /aox2|acol|amix|awarm|apat/, tip: "물감 두 가지를 섞어 새 색을 만들어 보세요." },
-  { k: "amus", s: "a", icon: "🎵", name: "소리·리듬·음", re: /aox1|asorti|aclap|arhy|anote|ainst|aplay|aloud/, x: /^(ains|anpos)$/, tip: "냄비·통을 두드리며 박자 따라 치기를 해 보세요." },
-  { k: "aart", s: "a", icon: "✂️", name: "미술 도구·모양", re: /aox4|atool|ashape/, tip: "안전 가위로 종이 오리기, 모양 붙이기를 해 보세요." },
-  { k: "agym", s: "a", icon: "⚽", name: "운동·안전", re: /aox5|asport|asafe|amove/, x: /^(asp\w*|abody)$/, tip: "동물 흉내 걷기, 신호등 놀이로 몸과 안전 규칙을 익혀요." },
+  { k: "acol", s: "a", icon: "🎨", name: "색·색 섞기", re: /^[bg]\dc/, x: /^(acol\w*|amix\w*|apat)$/, tip: "물감 두 가지를 섞어 새 색을 만들어 보세요." },
+  { k: "amus", s: "a", icon: "🎵", name: "소리·리듬·음", re: /^[bg]\dm/, x: /^(ains\w*|anpos|anote\w*|aclap\w*|aplay|arhy\w*)$/, tip: "냄비·통을 두드리며 박자 따라 치기를 해 보세요." },
+  { k: "aart", s: "a", icon: "✂️", name: "미술 도구·모양", re: /^[bg]\dt/, x: /^(atool\w*|ashape\w*)$/, tip: "안전 가위로 종이 오리기, 모양 붙이기를 해 보세요." },
+  { k: "agym", s: "a", icon: "⚽", name: "운동·안전", re: /^[bg]\dg/, x: /^(asp\w*|asafe|amove\w*|abody)$/, tip: "동물 흉내 걷기, 신호등 놀이로 몸과 안전 규칙을 익혀요." },
   // 코딩
   { k: "cdir", s: "c", icon: "➡️", name: "방향·화살표", re: /cox1|cdir|copp|ctrack|cseq/, tip: "‘오른쪽 두 칸!’ 명령으로 집 안 보물찾기를 해 보세요." },
   { k: "cseq", s: "c", icon: "🤖", name: "순서대로 명령", re: /corder|crobot|cfollow|cfind/, tip: "양치·옷 입기 순서를 카드로 놓아 보세요." },

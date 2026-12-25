@@ -1,3 +1,4 @@
+import { TUNES } from "../data/tunes";
 import { vlog } from "./vlog";
 /**
  * 배경음악·효과음 — 41단계부터 편곡한 mp3(public/audio, docs/bgm.md)를 WebAudio로 틀고, 못 받으면 직접 합성한 곡으로
@@ -461,8 +462,8 @@ export function sfx(name: Sfx) {
 export const soundState = () => ({ storyHold, unlocked, want, playing, file: playing, lv: { ...lvNow }, main: !!chan.main, room: room && room.on ? room.key : null, adv: !!room?.on && room.key === "adv", learn: !!room?.on && room.key === "learn", levels: LEVELS(), loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
 
 /** 악기 소리 흉내(듣고 고르기 문제용) */
-export type Inst = "piano" | "drum" | "xylo" | "triangle" | "tambourine" | "trumpet";
-export const INSTS: Inst[] = ["piano", "drum", "xylo", "triangle", "tambourine", "trumpet"];
+export type Inst = "piano" | "drum" | "xylo" | "triangle" | "tambourine" | "trumpet" | "guitar" | "violin" | "recorder" | "castanets" | "maraca";
+export const INSTS: Inst[] = ["piano", "drum", "xylo", "triangle", "tambourine", "trumpet", "guitar", "violin", "recorder", "castanets", "maraca"];
 let lastInst = "";
 function noise(out: AudioNode, t: number, dur: number, vol: number, hp: number) {
   if (!ctx) return;
@@ -472,26 +473,102 @@ function noise(out: AudioNode, t: number, dur: number, vol: number, hp: number) 
   s.buffer = b; f.type = "highpass"; f.frequency.value = hp; g.gain.value = vol;
   s.connect(f); f.connect(g); g.connect(out); s.start(t);
 }
+/** 이어지는 소리(바이올린 · 리코더 · 트럼펫): 부드럽게 커졌다가 이어지고, 살짝 떨려요 */
+function held(out: AudioNode, f: number, t: number, dur: number, vol: number, wave: OscillatorType, cut: number, atk: number, vib: number) {
+  if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+  o.type = wave; o.frequency.value = f; lp.type = "lowpass"; lp.frequency.value = cut;
+  if (vib) { const v = ctx.createOscillator(), vg = ctx.createGain(); v.frequency.value = 5.5; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * vib, t + Math.min(0.3, dur / 2)); v.connect(vg); vg.connect(o.frequency); v.start(t); v.stop(t + dur + 0.1); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + atk); g.gain.setValueAtTime(vol, t + Math.max(atk, dur - 0.08)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05);
+}
+/** 튕기는 줄 소리(기타): 짧은 잡음을 줄 길이만큼 돌리며 조금씩 부드럽게 해요 */
+function pluck(out: AudioNode, f: number, t: number, dur: number, vol: number) {
+  if (!ctx) return;
+  const sr = ctx.sampleRate, n = Math.floor(sr * dur), p = Math.max(2, Math.round(sr / f)), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = i < p ? Math.random() * 2 - 1 : (d[i - p] + d[i - p + (i > p ? -1 : 0)]) * 0.498;
+  const s = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+  s.buffer = b; lp.type = "lowpass"; lp.frequency.value = 3200; g.gain.setValueAtTime(vol, t); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  s.connect(lp); lp.connect(g); g.connect(out); s.start(t);
+}
+/** 악기 하나로 음 하나 */
+function note1(o: AudioNode, i: string, m: number, t: number, dur: number, v = 1) {
+  const f = hz(m);
+  switch (i) {
+    case "xylo": tone(o, f * 2, t, 0.35, 0.28 * v, "sine"); tone(o, f * 8, t, 0.08, 0.05 * v, "sine"); break;
+    case "guitar": pluck(o, f / 2, t, Math.max(0.7, dur + 0.3), 0.5 * v); break;
+    case "violin": held(o, f, t, dur, 0.13 * v, "sawtooth", 2600, 0.09, 0.008); break;
+    case "recorder": held(o, f * 2, t, dur, 0.16 * v, "sine", 6000, 0.04, 0.003); held(o, f * 4, t, dur, 0.018 * v, "sine", 8000, 0.04, 0); noise(o, t, 0.05, 0.05 * v, 3000); break;
+    case "trumpet": held(o, f, t, dur, 0.14 * v, "sawtooth", 2000, 0.03, 0.004); held(o, f, t, dur, 0.05 * v, "square", 1200, 0.03, 0); break;
+    default: tone(o, f, t, Math.max(0.5, dur + 0.2), 0.24 * v, "triangle"); tone(o, f * 2, t, 0.4, 0.05 * v, "sine");
+  }
+}
+/** 두드리는 소리 하나: 쿵(북) · 짝(손뼉) · 딱(캐스터네츠) · 칭(트라이앵글) · 찰(탬버린) · 칙(마라카스) */
+function hit1(o: AudioNode, k: string, t: number, v = 1) {
+  switch (k) {
+    case "kung": tone(o, 150, t, 0.3, 0.55 * v, "sine", 50); noise(o, t, 0.05, 0.1 * v, 800); break;
+    case "jjak": [0, 0.012, 0.026].forEach((d) => noise(o, t + d, 0.07, 0.3 * v, 1300)); break;
+    case "ttak": noise(o, t, 0.025, 0.4 * v, 2200); tone(o, 1650, t, 0.045, 0.2 * v, "triangle", 1200); break;
+    case "ching": tone(o, 2637, t, 1.1, 0.08 * v, "sine"); tone(o, 3951, t, 0.9, 0.04 * v, "sine"); break;
+    case "chal": noise(o, t, 0.18, 0.35 * v, 5000); break;
+    case "chik": noise(o, t, 0.09, 0.28 * v, 6500); break;
+  }
+}
+/** 소리 말의 길이(초) */
+export const seqLen = (k: string): number => { const p = k.split(":"); return p[0] === "seq" ? p[3].split(",").reduce((a, x) => a + (+x.split("/")[1] || 1), 0) * +p[2] : p[0] === "hits" ? p[2].split(",").length * +p[1] : p[0] === "mel" ? TUNES[p[1]].n.reduce((a, x) => a + x[1], 0) * TUNES[p[1]].beat * (+p[3] || 1) : p[0] === "multi" ? p[1].split(",").length * 1.9 : 1.6; };
+/**
+ * 소리 말(문제에 적어 두는 소리)
+ *  hit:쿵 이름 · note:악기:음 · seq:악기:한 박(초):음/박,음/박… · hits:간격(초):이름,이름…(- 는 쉬기) · mel:노래:악기:빠르기:크기 · multi:악기,악기… · then:소리;소리(이어서)
+ */
+function playWord(k: string, t: number, o: AudioNode): boolean {
+  if (k.startsWith("then:")) { let d = 0; for (const w of k.slice(5).split(";")) { if (!playWord(w, t + d, o)) solo(w, t + d, o, true); d += seqLen(w) + 0.9; } return true; }
+  const p = k.split(":");
+  switch (p[0]) {
+    case "hit": hit1(o, p[1], t); return true;
+    case "note": note1(o, p[1], +p[2], t, 0.45); return true;
+    case "seq": { let d = 0; for (const x of p[3].split(",")) { const [m, b] = x.split("/"), L = (+b || 1) * +p[2]; if (m !== "-") note1(o, p[1], +m, t + d, L * 0.95); d += L; } return true; }
+    case "hits": p[2].split(",").forEach((x, i) => { if (x !== "-") hit1(o, x, t + i * +p[1]); }); return true;
+    case "mel": { const s = TUNES[p[1]], q = s.beat * (+p[3] || 1), v = +p[4] || 1; let d = 0; for (const [m, b] of s.n) { note1(o, p[2] || "piano", m, t + d, b * q * 0.95, v); d += b * q; } return true; }
+    case "multi": p[1].split(",").forEach((x, i) => solo(x, t + i * 1.9, o, true)); return true;
+  }
+  return false;
+}
+/** 악기 하나를 들려줘요(short: 여러 악기를 이어 들을 때 짧게) */
+function solo(k: string, t: number, o: AudioNode, short = false) {
+  const n = (ms: number[], gap: number, dur = gap) => ms.slice(0, short ? 3 : 9).forEach((m, i) => note1(o, k, m, t + i * gap, dur));
+  const h = (ds: number[], w: string) => ds.slice(0, short ? 4 : 9).forEach((d) => hit1(o, w, t + d));
+  switch (k) {
+    case "piano": n([60, 64, 67, 72], 0.28, 0.8); break;
+    case "xylo": n([60, 64, 67, 72, 67], 0.2); break;
+    case "guitar": n([64, 67, 71, 76, 71, 67], 0.26, 0.9); break;
+    case "violin": n([69, 71, 73, 76], 0.45); break;
+    case "recorder": n([67, 69, 71, 67], 0.36); break;
+    case "trumpet": n([67, 67, 72, 76], 0.34); break;
+    case "drum": h([0, 0.3, 0.6, 0.75, 0.9], "kung"); break;
+    case "triangle": h([0, 0.5, 1], "ching"); break;
+    case "tambourine": h([0, 0.22, 0.44, 0.55, 0.66], "chal"); break;
+    case "castanets": h([0, 0.25, 0.5, 0.62, 0.74, 1], "ttak"); break;
+    case "maraca": h([0, 0.16, 0.32, 0.48, 0.64, 0.8], "chik"); break;
+  }
+}
+let instG: GainNode | null = null;
+/** 들려주던 악기 소리를 멈춰요(다시 듣기 · 다음 문제) */
+export function stopInstrument() { try { if (instG && ctx) { const g = instG; g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => { try { g.disconnect(); } catch { /* */ } }, 200); } } catch { /* */ } instG = null; }
 export function instrument(k: string) {
   lastInst = k;
   try {
     if (!unlocked) unlock();
     if (!ctx || !sfxG) return;
-    const t = ctx.currentTime + 0.02, o = sfxG;
+    const long = !/^(hit|note):/.test(k); // 톡톡 치는 소리는 겹쳐도 되고, 긴 가락은 앞의 것을 멈추고 새로 들려줘요
+    if (long) { stopInstrument(); instG = ctx.createGain(); instG.connect(sfxG); }
+    const t = ctx.currentTime + 0.02, o: AudioNode = long ? instG! : sfxG;
     // 리듬 문제: rhy:LSS → L 길게(손뼉 뒤 쉬어요) · S 짧게
     if (k.startsWith("rhy:")) {
       let d = 0;
       for (const c of k.slice(4)) { tone(o, 190, t + d, c === "L" ? 0.5 : 0.16, 0.5, "triangle", 90); noise(o, t + d, 0.05, 0.18, 1500); d += c === "L" ? 0.8 : 0.36; }
       return;
     }
-    switch (k) {
-      case "piano": [60, 64, 67, 72].forEach((m, i) => { tone(o, hz(m), t + i * 0.28, 0.9, 0.22, "triangle"); tone(o, hz(m + 12), t + i * 0.28, 0.5, 0.05, "sine"); }); break;
-      case "drum": [0, 0.3, 0.6, 0.75, 0.9].forEach((d) => { tone(o, 150, t + d, 0.28, 0.5, "sine", 50); noise(o, t + d, 0.06, 0.12, 800); }); break;
-      case "xylo": [72, 76, 79, 84, 79].forEach((m, i) => { tone(o, hz(m), t + i * 0.2, 0.3, 0.28, "sine"); tone(o, hz(m) * 4, t + i * 0.2, 0.08, 0.05, "sine"); }); break;
-      case "triangle": [0, 0.5, 1].forEach((d) => { tone(o, 2637, t + d, 1.1, 0.08, "sine"); tone(o, 3951, t + d, 0.9, 0.04, "sine"); }); break;
-      case "tambourine": [0, 0.22, 0.44, 0.55, 0.66].forEach((d) => noise(o, t + d, 0.16, 0.35, 5000)); break;
-      case "trumpet": [67, 67, 72].forEach((m, i) => tone(o, hz(m), t + i * 0.32, i === 2 ? 0.8 : 0.26, 0.14, "sawtooth")); break;
-    }
+    if (!playWord(k, t, o)) solo(k, t, o);
   } catch { /* */ }
 }
 export const lastInstrument = () => lastInst;
