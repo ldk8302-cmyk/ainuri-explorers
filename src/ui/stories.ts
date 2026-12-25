@@ -80,9 +80,12 @@ function togglePlay() {
   hold = false; read(langOf(), playSt === "off" ? at0 : null);
 }
 /* ── ▶▶ 자동 재생: 다 읽으면 저절로 다음 화면으로(마지막 화면에서는 멈춰서 질문을 기다려요) ── */
+/** 🕒 이 책을 펼쳐 읽기 시작한 시각(오후 3:20) — 자동 재생 단추 옆에 보여요 */
+let readAt = "";
+const clockNow = () => { const d = new Date(), h = d.getHours(); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; };
 const autoOn = () => LS.get("kk-bkauto") === "1";
 const TURN = 1200; // 다 읽고 넘기기까지 쉬는 ms(그림 볼 틈)
-const autoBtn = () => `<button class="sauto${autoOn() ? " on" : ""}" data-s="auto" aria-pressed="${autoOn()}" aria-label="자동 재생 ${autoOn() ? "켜짐" : "꺼짐"}"><i></i>자동 재생</button>`;
+const autoBtn = () => `<button class="sauto${autoOn() ? " on" : ""}" data-s="auto" aria-pressed="${autoOn()}" aria-label="자동 재생 ${autoOn() ? "켜짐" : "꺼짐"}"><i></i>자동 재생</button>${readAt ? `<span class="rdt" aria-label="읽기 시작한 시각 ${readAt}">🕒<span><small>읽기 시작</small><b>${readAt}</b></span></span>` : ""}`;
 function turnSoon(seq: number) {
   if (!autoOn() || !B || page >= B.pages.length - 1) return;
   const turn = () => {
@@ -94,7 +97,7 @@ function turnSoon(seq: number) {
 }
 function toggleAuto() {
   const on = !autoOn(); LS.set("kk-bkauto", on ? "1" : "0"); awake(on);
-  const b = document.querySelector<HTMLElement>('[data-s="auto"]'); if (b) b.outerHTML = autoBtn();
+  const b = document.querySelector<HTMLElement>('[data-s="auto"]'); if (b) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", `자동 재생 ${on ? "켜짐" : "꺼짐"}`); }
   if (!on) return;
   if (playSt === "off") togglePlay(); else if (playSt === "done") turnSoon(readSeq);
 }
@@ -231,10 +234,10 @@ const picN = (k: string) => BLUE_N[k] || SEA_N[k] || TOYS[k]?.n || picName(k) ||
 const sceneOf = (s: Story, i: number) => (s.cat ? s.pages[i][3] ?? 0 : i);
 
 /** 📖 책을 누르면: 큰 표지를 먼저 보여 줘요. 처음 보는 책은 "읽기 시작", 읽은 적이 있으면 어디부터 읽을지도 골라요 */
-function pickBook(k: string, cov = false) {
+function pickBook(k: string) {
   const s = shown().find((x) => x.k === k); if (!s || !C) return;
   const [at, f] = posOf(s);
-  const again = !cov && (at > 0 || f >= s.pages.length); // 읽은 적이 있는 책 · cov: 처음부터 읽기를 골라서 표지를 보여 줄 때
+  const again = at > 0 || f >= s.pages.length; // 읽은 적이 있는 책(표지는 이 화면에서 한 번만 — 처음부터 읽기를 누르면 바로 첫 쪽)
   if (!big && LS.get("kk-bk") !== "s") setBig(true); // 82단계: 책을 고르면 바로 가로로 — 첫 화면은 표지
   B = s; // 그림 고르기(pic)가 이 책의 그림을 쓰게
   const reach = Math.max(at, Math.min(f, s.pages.length - 1)); // 여기까지는 골라서 갈 수 있어요
@@ -257,7 +260,7 @@ function pickBook(k: string, cov = false) {
       ${again ? `<h2>${ask}</h2>` : ""}
       ${again && at ? `<button class="pri srgo" data-s="from:${at}">${thumb(at)}<span>▶ 이어서 읽기<small>${sceneOf(s, at) + 1}쪽 · ${s.pages[at][0]}</small></span></button>` : ""}
       ${again ? "" : `<p class="srname"><b>${s.title}</b><i lang="en">${s.en}</i></p>`}
-      <button class="${again && at ? "ghost" : "pri"} srfirst" data-s="${again ? "cover" : "open"}">${again ? "⏮ 처음부터 읽기" : "📖 책 펼치기"}</button>
+      <button class="${again && at ? "ghost" : "pri"} srfirst" data-s="open">${again ? "⏮ 처음부터 읽기" : "📖 책 펼치기"}</button>
       ${again ? `<p class="srh">그림을 눌러서 골라도 돼요</p><div class="srg">${cells}</div>` : ""}
     </div>
   </div>`);
@@ -288,7 +291,7 @@ function settled(url: string): Promise<void> {
 }
 function startBook(s: Story, at: number) {
   hush(); const cov = document.getElementById("sresume");
-  far = posOf(s)[1]; hold = false; awake(autoOn()); B = s; page = at; qi = 0; okN = 0;
+  far = posOf(s)[1]; hold = false; awake(autoOn()); B = s; page = at; qi = 0; okN = 0; readAt = clockNow();
   if (LS.get("kk-bk") !== "s") setBig(true); else big = false; // 40단계: 책은 바로 크게(가로로)
   opening = true; showPage();
   if (cov) { el()?.appendChild(cov); openCover(cov); } // 표지가 열리면서 첫 쪽이 나와요
@@ -601,7 +604,13 @@ function showQ() {
       <p class="sfb" id="sfb" role="status"></p>
     </div>
   </div>`);
-  say(q.q);
+  sayQ();
+}
+/** 질문 읽기: 영어 질문은 영어 목소리로 읽고, 이어서 한국어 뜻을 읽어요(둘 다 책과 같은 녹음) */
+function sayQ() {
+  if (!B) return;
+  const T = twoLang(B.quiz[qi].q), k = B.k, n = qi, here = () => B?.k === k && qi === n && !!document.querySelector(".squiz") && !document.querySelector(".sopt.yes");
+  if (T.en) say(T.en, "en-US", () => { if (here()) say(T.ko); }, { gap: 500 }); else say(T.ko);
 }
 
 function answer(i: number) {
@@ -713,7 +722,6 @@ function onClick(e: Event) {
   if (a === "shelf") return C && openShelf(C);
   if (a.startsWith("o:")) return pickBook(a.slice(2));
   if (a === "rx") { hush(); document.getElementById("sresume")?.remove(); if (big) setBig(false); return; }
-  if (a === "cover") { const k = document.getElementById("sresume")?.dataset.k; if (k) pickBook(k, true); return; }
   if (a === "open") { const k = document.getElementById("sresume")?.dataset.k, s = shown().find((v) => v.k === k); if (s) startBook(s, 0); return; }
   if (a.startsWith("from:")) { const k = document.getElementById("sresume")?.dataset.k, s = shown().find((v) => v.k === k); if (s) startBook(s, Number(a.slice(5)) || 0); return; }
   if (a === "prev") { if (page > 0) { page--; showPage(); } return; }
@@ -733,7 +741,7 @@ function onClick(e: Event) {
   if (a === "deng") { hush(); doneHtml = el()?.innerHTML || ""; mount(B?.k === "pu" ? puEnglish() : dinoEnglish()); return; }
   if (a === "dback") { hush(); if (doneHtml) { const m = el(); if (m) m.innerHTML = doneHtml; } return; }
   if (a.startsWith("den:")) { hush(); say(a.slice(4), "en-US"); return; }
-  if (a === "qread") { if (B) say(B.quiz[qi].q); return; }
+  if (a === "qread") { sayQ(); return; }
   if (a.startsWith("a:")) return answer(Number(a.slice(2)));
 }
 

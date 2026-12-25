@@ -1,3 +1,4 @@
+import { twoLang } from "../../src/ui/quizArt";
 import { test, expect } from "vitest";
 import { writeFileSync, readFileSync, existsSync } from "fs";
 import { GEN, finish, voiceOf } from "../../src/quiz";
@@ -24,9 +25,9 @@ test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () =
   const M: Record<string, string> = {};
   for (const t of [...S].sort()) { const h = voiceHash(t); if (M[h] && M[h].toLowerCase() !== t.toLowerCase()) throw new Error("collide " + t); M[h] = t; }
   if (process.env.VOICE_OUT) writeFileSync(process.env.VOICE_OUT, JSON.stringify(M));
-  if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const x of [b.en, ...b.pages.map((pg) => pg[2])]) { const p = plain(x); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
+  if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const x of [b.en, ...b.pages.map((pg) => pg[2]), ...b.quiz.map((q) => twoLang(q.q).en).filter(Boolean)]) { const p = plain(x); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
   // 그림책 한국어 낭독(모든 그림책 · 28단계부터 처음 그림책도): STORY_OUT_KO=ko.json → scripts/voice/story_ko.py
-  if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const x of ["이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", ...STORIES.flatMap((b) => [b.title, ...b.pages.map((pg) => pg[0])])]) SK[voiceHash(x)] = x; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
+  if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const x of ["이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", "딩동댕! 맞았어요", "다시 생각해 봐요", ...STORIES.flatMap((b) => [b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko)])]) SK[voiceHash(x)] = x; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
   const keys = Object.keys(M), hit = keys.filter((h) => have.has(h)).length;
   expect(keys.length).toBeGreaterThan(1000);
   expect(hit / keys.length).toBeGreaterThan(0.9);
@@ -73,4 +74,11 @@ test("29단계: 그림책 영어는 아이가 따라 말할 수 있게 천천히
   expect(ms / words).toBeGreaterThan(390);
   // 33단계: 한 화면에 한두 문장으로 나눠서 문장 사이 쉼이 덜 들어가요(같은 녹음, 말 빠르기는 그대로) → 150 아래
   expect((words / ms) * 60000).toBeLessThan(153); // 앞의 빈 소리를 뺀 만큼(예전 150)
+});
+
+test("85단계: 책 질문은 영어는 영어 녹음, 한국어는 한국어 녹음이 모두 있어요(기기 목소리로 읽지 않아요)", () => {
+  const J = (f: string) => new Set<string>(JSON.parse(readFileSync(f, "utf8"))), en = J("public/voice/index.json"), ko = J("public/voice/ko/index.json");
+  const no: string[] = ["딩동댕! 맞았어요", "다시 생각해 봐요"].filter((x) => !ko.has(voiceHash(x)));
+  for (const b of STORIES) for (const q of b.quiz) { const T = twoLang(q.q); if (T.en && !en.has(voiceHash(T.en))) no.push(T.en); if (!ko.has(voiceHash(T.ko))) no.push(T.ko); }
+  expect(no).toEqual([]);
 });

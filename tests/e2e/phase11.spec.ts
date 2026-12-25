@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage, openParent, subj, toMap, info, solveIx, sproutDone } from "./helpers";
+import { LOCAL, enter, closeStamp, playStage, openParent, subj, toMap, info, solveIx, storyDone } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase11/${name}.png`, fullPage: false }); };
 const setMe = (p: Page, o: Record<string, unknown>) => p.evaluate((o) => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], o); k.render(); }, o);
@@ -59,20 +59,20 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await expect(p.locator("#regm [data-act=regGo]")).toHaveCount(0);
     await p.locator("[data-act=regX]").click();
     // 열린 섬 지역 바로 가기
-    await toMap(p); await p.locator(".chp", { hasText: "나침반 섬" }).click();
-    await toMap(p); await p.locator(".map .reg", { hasText: "꼬마 박물관" }).click();
+    await toMap(p); await p.locator(".chp", { hasText: "수정 섬" }).click();
+    await toMap(p); await p.locator(".map .reg", { hasText: "세계 여행" }).click();
     await expect(p.locator("#regm [data-act=regGo]")).toContainText("출발");
     if (ti.project.name === "w390") await shot(p, "4-지역안내-바로가기");
     await p.locator("#regm [data-act=regGo]").click();
     await expect(p.locator(".qtext")).toBeVisible();
     const s = await stage(p);
-    expect(s!.ri).toBe(10); expect(s!.re).toBe(false); expect(s!.need).toBe(75); expect(s!.th).toEqual(["korea"]);
+    expect(s!.ri).toBe(16); expect(s!.re).toBe(false); expect(s!.need).toBe(75); expect(s!.th).toEqual(["world"]);
   });
 
   test("75점을 넘지 못하면 다시 도전, 깬 지역은 다시 하기(포인트 절반)", async ({ page: p }, ti) => {
     test.setTimeout(240_000);
     await p.goto(LOCAL);
-    await enter(p, "재도전"); await sproutDone(p);
+    await enter(p, "재도전"); await storyDone(p);
     await toMap(p); await p.locator("[data-act=adventure]").click();
     await playStage(p, { wrong: 1 });
     await expect(p.locator(".result")).toBeVisible();
@@ -81,11 +81,11 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     if (ti.project.name === "w390") await shot(p, "5-75점-못넘음");
     await p.locator(".result .rmain[data-act=regGo]").click();
     await expect(p.locator(".qtext")).toBeVisible();
-    expect((await stage(p))!.ri).toBe(6);
+    expect((await stage(p))!.ri).toBe(12);
     await p.locator("[data-act=quit]").click();
     // 다 깬 지역: 다시 하기
-    await setMe(p, { rg: "4".repeat(7), pg: 28 });
-    await toMap(p); await p.locator(".map .reg", { hasText: "마음 정원" }).click();
+    await setMe(p, { rg: "4".repeat(13), pg: 52 });
+    await toMap(p); await p.locator(".map .reg", { hasText: "별빛 하늘" }).click();
     await expect(p.locator("#regm .rdots i.d")).toHaveCount(4);
     await expect(p.locator("#regm [data-act=regGo]")).toContainText("다시 하기");
     await p.locator("#regm [data-act=regGo]").click();

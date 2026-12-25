@@ -1173,14 +1173,16 @@ installPad(() => play.ixState(), () => play.ix("tr:up"));
 const REST_MS = 20 * 60 * 1000;
 let active = 0, lastTick = Date.now();
 setInterval(studyTick, 5000);
+const reading = () => !!document.getElementById("storym");
 function studyTick() {
   const now = Date.now();
   const dt = Math.min(now - lastTick, 6000);
   lastTick = now;
   if (!document.hidden && st.me) {
     active += dt;
-    if (addStudy(dt, now) === "warn") nuriToast(warnTalk());
+    if (addStudy(dt, now) === "warn") nuriToast(warnTalk(), !reading());
   }
+  if (reading()) return; // 📖 책을 읽는 동안에는 눈 쉬기 · 쉬는 시간 화면을 띄우지 않고, 책을 닫으면 알려요
   const m = studyState(now).mode;
   // 문제를 푸는 중이면 이번 단계는 끝까지 하고, 끝나면 쉬어요
   if (m === "due" && !st.playing && !gameState()) { startBreak(now); showBreak(); return; }
@@ -1213,13 +1215,13 @@ function studyGate() {
   return false;
 }
 /** 누리 알림 말풍선(잠깐 보였다 사라져요) */
-function nuriToast(text: string) {
+function nuriToast(text: string, voice = true) {
   document.getElementById("ttoast")?.remove();
   const d = document.createElement("div");
   d.id = "ttoast"; d.className = "ttoast"; d.setAttribute("role", "status");
   d.innerHTML = emojify(`<img class="ntoast" src="${import.meta.env.BASE_URL}art/quest/farm/nuri.webp" alt=""><span>${text}</span>`);
   document.body.appendChild(d);
-  if (!st.playing) say(play.plain(text));
+  if (voice && !st.playing) say(play.plain(text));
   setTimeout(() => d.remove(), 9000);
 }
 const mmss = (ms: number) => { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60); return `${m}:${String(t % 60).padStart(2, "0")}`; };
@@ -1320,7 +1322,7 @@ setInterval(() => {
 // 테스트·디버그용
 (window as any).__kk = {
   quest: () => qm?.questState() ?? null,
-  install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame: (k: GameKind) => gm?.startGame(k), gameState, sketches: () => gm?.sketches() ?? [], load: () => loadGames().then(() => true) }, streakOf, seasonOf, art: { av, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
+  install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, eyes: () => { active = REST_MS; }, brk: () => { startBreak(); showBreak(); } }, games: { startGame: (k: GameKind) => gm?.startGame(k), gameState, sketches: () => gm?.sketches() ?? [], load: () => loadGames().then(() => true) }, streakOf, seasonOf, art: { av, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 테마 문제를 화면에 띄워요(디자인 확인용) */
   demoTheme(k: string, t?: string) {
     const S = play.currentStage();

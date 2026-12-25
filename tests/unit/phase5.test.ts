@@ -167,3 +167,9 @@ describe("영어 = 기초 회화 위주", () => {
     expect(talk / N).toBeGreaterThan(0.45);
   });
 });
+
+test("지도 퀴즈: 수정 섬에서도 친구 · 캐릭터 문제가 섞여 나와요(여러 판을 모아서)", () => {
+  const p = blank("섞임"), ri = REG.findIndex((g) => g.ch === 2); let k = 0, all = 0;
+  for (let n = 0; n < 60; n++) { const S = startStage(p, "x", true, undefined, ri); for (let i = 0; i < 10; i++) { if (nextQuestion(S, p).t.startsWith("k:")) k++; all++; recordDone(S, p, true); } }
+  expect(k / all).toBeGreaterThan(0.02);
+});
