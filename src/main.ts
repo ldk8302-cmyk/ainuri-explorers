@@ -541,7 +541,7 @@ function askInstall() {
     LS.set("kk-instask", "1");
     const m = document.createElement("div");
     m.id = "instq"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "앱 설치");
-    m.innerHTML = emojify(`<div class="mbox inst"><img class="instico" src="icons/icon-192.png" alt="" width="72" height="72"><h2>📲 앱을 설치할까요?</h2><p class="sub">바탕화면에 <b>아이누리 탐험대</b> 아이콘이 생겨요. 다음부터 아이콘만 눌러 바로 들어와요!</p><button class="pri wide" data-act="instYes">네, 설치할래요</button><button class="ghost wide" data-act="instNo">다음에 할게요</button></div>`);
+    m.innerHTML = emojify(`<div class="mbox inst"><img class="instico" src="icons/icon-192.png" alt="" width="72" height="72"><h2>📲 앱을 설치할까요?</h2><p class="sub"><b>바탕화면 아이콘</b>으로 바로 들어와요!</p><button class="pri wide" data-act="instYes">네, 설치할래요</button><button class="ghost wide" data-act="instNo">다음에 할게요</button></div>`);
     document.body.appendChild(m);
   });
 }
@@ -564,7 +564,7 @@ function offerTrial() {
     LS.set("kk-trial", "1");
     const m = document.createElement("div");
     m.id = "trialq"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "5분 체험");
-    m.innerHTML = emojify(`<div class="mbox trialq"><div class="trbig">🎁</div><h2>5분 동안 모두 열어 줄게요!</h2><p class="sub">처음 온 친구 선물이에요. <b>모든 지역 · 놀이 · 꾸미기</b>를 5분 동안 마음껏 해 봐요.<br>5분이 지나면 원래대로 돌아와서 하나씩 열어 가요. (딱 한 번이에요)</p><button class="pri wide" data-act="trialGo">🎉 체험할래요</button><button class="ghost wide" data-act="trialNo">다음에 안 할게요</button></div>`);
+    m.innerHTML = emojify(`<div class="mbox trialq"><div class="trbig">🎁</div><h2>5분 동안 모두 열어 줄게요!</h2><p class="sub">처음 온 친구 선물! (딱 한 번)<br><b>모든 지역 · 놀이 · 꾸미기</b>를 마음껏 해 봐요.</p><button class="pri wide" data-act="trialGo">🎉 체험할래요</button><button class="ghost wide" data-act="trialNo">다음에 안 할게요</button></div>`);
     document.body.appendChild(m);
   });
 }

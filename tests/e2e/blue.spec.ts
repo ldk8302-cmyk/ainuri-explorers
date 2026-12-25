@@ -16,10 +16,10 @@ async function wire(ctx: BrowserContext, gas: any) {
 }
 const shelf = async (p: Page) => { await p.locator("[data-act=stories]").first().click(); await expect(p.locator(".shelf")).toBeVisible(); };
 
-test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 책장에 보이고 끝까지 읽을 수 있어요", async ({ browser }, info) => {
+test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔을 때만 책장에 보이고 끝까지 읽을 수 있어요", async ({ browser }, info) => {
   test.skip(info.project.name !== "w390", "한 번만 실행");
   const gas = makeGas("blue");
-  Object.assign(gas.props, { CLASS_NAME: "파랑새반", CLASSES: "해님반=sun2027" });
+  Object.assign(gas.props, { CLASS_NAME: "파랑새반", CLASSES: "해님반=sun2027,토끼반=rabbit27" });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await wire(ctx, gas);
   const p = await ctx.newPage();
@@ -67,5 +67,18 @@ test("🐦 파랑새반 이야기: 파랑새반 코드로 들어왔을 때만 �
   await expect(q.locator("#bigv, .reader").first()).toBeVisible();
   await q.waitForTimeout(800);
   await q.screenshot({ path: "shots/blue/santa.png" });
+  await q.close();
+  // 🐰 토끼반에서도 파랑새반 이야기 3권을 모두 봐요
+  const r = await ctx.newPage();
+  await r.goto(SERVER);
+  await r.evaluate(() => { localStorage.clear(); });
+  await r.goto(SERVER);
+  await r.locator("#cc").fill("rabbit27"); await r.locator("[data-act=setCode]").click();
+  await enter(r, "지우", "f");
+  await expect(r.locator(".clsname")).toContainText("토끼반");
+  await expect(r.locator("[data-act=stories]").first()).toContainText("/ 27");
+  await shelf(r);
+  await expect(r.locator(".shelfh").first()).toContainText("파랑새반 이야기");
+  for (const k of ["jungle", "santa", "ocean"]) await expect(r.locator(`[data-s="o:${k}"]`)).toHaveCount(1);
   await ctx.close();
 });

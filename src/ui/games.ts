@@ -247,7 +247,7 @@ function spotHtml() {
   const hits = () => items.map((it, i) => `<button class="sphit${G.found.includes(i) ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${it.x - it.s * 0.75}%;top:${it.y - it.s * 0.75}%;width:${it.s * 1.5}%;height:${it.s * 1.5}%" data-act="g" data-arg="c:${i}" aria-label="그림 ${i + 1}"></button>`).join("");
   const panel = (side: "a" | "b") => `<div class="spanel p${side}" data-zoom="1"><svg viewBox="0 0 100 100" class="book scn" role="img" aria-label="${scName(G.key)}"><image href="${SCN(G.key)}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>${items.map((it) => spotItem(it, side)).join("")}</svg>${hits()}</div>`;
   if (G.zoom) return `<div class="gzoom gzs" role="dialog" aria-label="크게 보기"><div class="gzt"><b>다른 곳 ${G.found.length}/${spotDiffN()}</b>${zoomBtn()}</div><div class="zb">${panel("a")}</div><div class="zb">${panel("b")}</div><p class="tiny">👆 손가락으로 밀면 두 그림이 같이 움직여요</p></div>`;
-  return `<p class="gq">위·아래 그림에서 <b>다른 곳 ${spotDiffN()}군데</b>를 찾아 눌러요!</p><div class="spots">${panel("a")}${panel("b")}</div><p class="tiny">🔍 그림을 누르면 크게 볼 수 있어요 · 🖼️ ${scName(G.key)} (40초가 지나면 힌트 ✨)</p>`;
+  return `<p class="gq">위·아래 그림에서 <b>다른 곳 ${spotDiffN()}군데</b>를 찾아 눌러요!</p><div class="spots">${panel("a")}${panel("b")}</div><p class="tiny">🔍 누르면 크게 · 🖼️ ${scName(G.key)} · 40초 뒤 힌트 ✨</p>`;
 }
 function spotTap(i: number) {
   if (G.found.includes(i)) return;
@@ -277,7 +277,7 @@ function hiddenHtml() {
   if (G.zoom) return `<div class="gzoom gzh" role="dialog" aria-label="크게 보기"><div class="gzt"><b>찾은 그림 ${G.found.length}/${G.targets.length}</b>${zoomBtn()}</div><div class="zb">${field}</div>${targets}</div>`;
   return `<p class="gq">아래 그림 <b>${G.targets.length}개</b>가 숨어 있어요. 찾아서 눌러요!</p>
     ${field}
-    <p class="tiny">🔍 그림을 누르면 크게 볼 수 있어요 · 🖼️ ${scName(G.key)} · 40초가 지나면 힌트 ✨</p>
+    <p class="tiny">🔍 누르면 크게 · 🖼️ ${scName(G.key)} · 40초 뒤 힌트 ✨</p>
     ${targets}`;
 }
 function hiddenTap(i: number) {
