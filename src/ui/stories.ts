@@ -80,12 +80,18 @@ function togglePlay() {
   hold = false; read(langOf(), playSt === "off" ? at0 : null);
 }
 /* ── ▶▶ 자동 재생: 다 읽으면 저절로 다음 화면으로(마지막 화면에서는 멈춰서 질문을 기다려요) ── */
-/** 🕒 이 책을 펼쳐 읽기 시작한 시각(오후 3:20) — 자동 재생 단추 옆에 보여요 */
-let readAt = "";
-const clockNow = () => { const d = new Date(), h = d.getHours(); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; };
+/** 🕒 이 책을 펼쳐 읽은 지 몇 분 지났는지 — 자동 재생 단추 옆에 같은 모양으로 보여요(앱을 내려 둔 동안은 세지 않아요) */
+let readMs = 0, readTick = 0;
+const readFor = () => { const m = Math.floor(readMs / 60000); return m < 1 ? "방금 시작" : `${m}분 지남`; };
+setInterval(() => {
+  const now = Date.now(), d = now - readTick; readTick = now;
+  if (!B || document.hidden) return;
+  readMs += Math.min(d, 6000); const t = readFor();
+  document.querySelectorAll<HTMLElement>(".rdt b").forEach((e) => { if (e.textContent !== t) e.textContent = t; });
+}, 3000);
 const autoOn = () => LS.get("kk-bkauto") === "1";
 const TURN = 1200; // 다 읽고 넘기기까지 쉬는 ms(그림 볼 틈)
-const autoBtn = () => `<button class="sauto${autoOn() ? " on" : ""}" data-s="auto" aria-pressed="${autoOn()}" aria-label="자동 재생 ${autoOn() ? "켜짐" : "꺼짐"}"><i></i>자동 재생</button>${readAt ? `<span class="rdt" aria-label="읽기 시작한 시각 ${readAt}">🕒<span><small>읽기 시작</small><b>${readAt}</b></span></span>` : ""}`;
+const autoBtn = () => `<span class="sapair"><button class="sauto${autoOn() ? " on" : ""}" data-s="auto" aria-pressed="${autoOn()}" aria-label="자동 재생 ${autoOn() ? "켜짐" : "꺼짐"}"><i></i>자동 재생</button><span class="sauto rdt" title="책을 펼친 뒤 지난 시간">🕒<b>${readFor()}</b></span></span>`;
 function turnSoon(seq: number) {
   if (!autoOn() || !B || page >= B.pages.length - 1) return;
   const turn = () => {
@@ -291,7 +297,7 @@ function settled(url: string): Promise<void> {
 }
 function startBook(s: Story, at: number) {
   hush(); const cov = document.getElementById("sresume");
-  far = posOf(s)[1]; hold = false; awake(autoOn()); B = s; page = at; qi = 0; okN = 0; readAt = clockNow();
+  far = posOf(s)[1]; hold = false; awake(autoOn()); B = s; page = at; qi = 0; okN = 0; readMs = 0; readTick = Date.now();
   if (LS.get("kk-bk") !== "s") setBig(true); else big = false; // 40단계: 책은 바로 크게(가로로)
   opening = true; showPage();
   if (cov) { el()?.appendChild(cov); openCover(cov); } // 표지가 열리면서 첫 쪽이 나와요
@@ -606,18 +612,32 @@ function showQ() {
   </div>`);
   sayQ();
 }
-/** 질문 읽기: 영어 질문은 영어 목소리로 읽고, 이어서 한국어 뜻을 읽어요(둘 다 책과 같은 녹음) */
+/** 보기 하나를 읽는 말: 그림 보기는 이름, 글 보기는 영어 → 한국어 뜻 차례로 */
+export const optSays = (q: { pic?: boolean }, o: string): [string, string][] => {
+  const T = q.pic ? { en: "", ko: picN(o) } : twoLang(o);
+  return T.en ? [[T.en, "en-US"], [T.ko, "ko-KR"]] : [[T.ko, "ko-KR"]];
+};
+let askSeq = 0;
+/** 질문 읽기: 영어 질문은 영어 목소리로, 이어서 한국어 뜻을 읽고, 보기를 하나씩 읽어요(읽는 보기가 반짝여요 · 읽는 동안에도 고를 수 있어요) */
 function sayQ() {
   if (!B) return;
-  const T = twoLang(B.quiz[qi].q), k = B.k, n = qi, here = () => B?.k === k && qi === n && !!document.querySelector(".squiz") && !document.querySelector(".sopt.yes");
-  if (T.en) say(T.en, "en-US", () => { if (here()) say(T.ko); }, { gap: 500 }); else say(T.ko);
+  const q = B.quiz[qi], T = twoLang(q.q), k = B.k, n = qi, t = ++askSeq;
+  const on = (i: number) => document.querySelectorAll(".squiz .sopt").forEach((e, j) => e.classList.toggle("reading", i === j));
+  const here = () => t === askSeq && B?.k === k && qi === n && !!document.querySelector(".squiz");
+  const l: [string, string, number][] = [...(T.en ? [[T.en, "en-US", -1], [T.ko, "ko-KR", -1]] : [[T.ko, "ko-KR", -1]]) as [string, string, number][],
+    ...opts.flatMap((o, i) => optSays(q, o).map(([x, lang]): [string, string, number] => [x, lang, i]))];
+  const go = (i: number) => { if (!here()) return; if (i >= l.length) return on(-1); on(l[i][2]); say(l[i][0], l[i][1], () => go(i + 1), { gap: l[i][2] === l[i + 1]?.[2] ? 250 : 500 }); };
+  go(0);
 }
+/** 보기 읽기를 그만해요(아이가 골랐을 때) */
+function stopQ() { askSeq++; document.querySelectorAll(".sopt.reading").forEach((e) => e.classList.remove("reading")); }
 
 function answer(i: number) {
   if (!B) return;
   const q = B.quiz[qi], o = opts[i];
   const btn = document.querySelector<HTMLElement>(`.sopt[data-s="a:${i}"]`);
   if (!btn || btn.classList.contains("no") || document.querySelector(".sopt.yes")) return;
+  stopQ();
   if (o === q.a) {
     if (!tried) okN++;
     btn.classList.add("yes"); sfx("ok");
