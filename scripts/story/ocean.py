@@ -650,7 +650,7 @@ SC = {
      "c": D("쌍둥이가 손을 꼭 잡고 웃고, 엄마가 둘을 꼭 안아요.", TRIO, False,
    "On the deck in golden afternoon light, Gyeol and Saebom sit holding hands and smiling at each other; Mom hugs them both from behind.", ["손잡은 쌍둥이", "사람 3명"])},
  23: {"a": D("멀리서 물이 푸슈우 솟고, 까맣고 하얀 범고래 등이 보여요.", TRIO, False,
-   "From the boat deck, the three look out: far away a tall spout of water shoots up and a glossy black-and-white back with a tall dorsal fin rises from the sea.", ["사람 3명", "범고래 등"]),
+   "Seen from INSIDE the boat, slightly behind the three: Mom, Gyeol and Saebom stand on the wooden deck with both feet on the deck, INSIDE the boat, holding the metal railing in front of them — the railing is between them and the sea; nobody leans over it, sits on it or is outside the boat. All three face the RIGHT side of the picture and look at the same spot. Far away on the RIGHT-middle of the sea (below the top-right corner) a tall spout of water shoots up and a glossy black-and-white orca back with a tall dorsal fin rises from the sea. Gyeol stretches his RIGHT arm straight out toward the orca, his index finger pointing exactly at it (his arm, finger and the orca are on one straight line); Mom and Saebom follow his finger with their eyes. Masks are pushed up on their foreheads, no regulators in their mouths.", ["사람 3명", "범고래 등"]),
      "b": D("범고래가 하늘 높이 펄쩍 뛰어올라요.", [], False,
    "A magnificent orca breaches high into the air at a safe distance from the boat, water streaming off its body, sunlight sparkling on the spray.", ["범고래 1마리", "배와 거리가 있음"]),
      "c": D("물벼락을 맞은 셋이 흠뻑 젖어 깔깔 웃어요.", TRIO, False,
