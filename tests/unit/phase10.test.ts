@@ -38,7 +38,7 @@ describe("10단계: 배낭 섬 · 주제 연습", () => {
     }
   });
   test("주제 연습: 10문제 모두 그 묶음 주제에서 나오고, 레벨은 오르지 않아요", () => {
-    expect(GROUPS.length).toBe(11); expect(GROUPS.filter((g) => !g.hide).length).toBe(10);
+    expect(GROUPS.filter((g) => !g.hide).map((g) => g.k)).toEqual(["safe", "heart", "town", "school", "cal", "shop", "job"]);
     for (const g of GROUPS) for (const k of g.th) expect(THEME_KEYS).toContain(k);
     const p = blank("pg1", "주제");
     const S = startStage(p, "x", false, "safe");
