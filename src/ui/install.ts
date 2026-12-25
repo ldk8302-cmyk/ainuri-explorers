@@ -82,7 +82,7 @@ export function installModal(p: Plat = platform()): string {
   return `<div class="mbox inst">
     <img class="instico" src="icons/icon-192.png" alt="" width="72" height="72">
     <h2>📲 바탕화면에 추가하기</h2>
-    <p class="sub">한 번만 해 두면 <b>바탕화면 아이콘</b>을 눌러 바로 들어와요. 주소창 없이 화면도 더 넓어져요.</p>
+    <p class="sub"><b>바탕화면 아이콘</b>으로 바로 들어와요.<br>화면도 더 넓어져요.</p>
     <h3 class="insth">${s.title}</h3>
     <ol class="steps">${s.steps.map((t) => `<li>${t}</li>`).join("")}</ol>
     ${s.tip ? `<p class="tiny">💡 ${s.tip}</p>` : ""}

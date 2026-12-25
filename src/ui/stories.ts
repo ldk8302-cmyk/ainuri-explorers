@@ -13,6 +13,7 @@ import { emojify } from "./emoji";
 import { LS, isBlueClass, isPreview } from "../store";
 import { confetti } from "./fx";
 import { sh } from "../core/util";
+import { isOp } from "../game/op";
 
 export interface StoryCtx { id: string; name: string; reward: (pt: number) => void; onClose: () => void }
 
@@ -132,7 +133,8 @@ function savePos(at = page) {
 /** 이 책의 읽던 자리. 다 읽은 책은 모든 화면을 바로 넘길 수 있어요 */
 function posOf(s: Story): [number, number] {
   const n = s.pages.length, v = allPos()[s.k], num = (x: unknown) => Math.max(0, Math.min(n, Math.floor(Number(x)) || 0));
-  const done = readBooks(C?.id || "")[s.k] !== undefined;
+  // 🛠️ 운영자는 안 읽은 책도 모든 화면을 바로 보고 넘길 수 있어요(처음 온 친구 5분 체험은 빼고)
+  const done = (isOp(C?.id) && !(window as any).__kkTrial) || readBooks(C?.id || "")[s.k] !== undefined;
   return [Math.min(n - 1, num(v?.[0])), done ? n : num(v?.[1])];
 }
 const el = () => document.getElementById("storym");

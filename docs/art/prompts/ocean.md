@@ -1492,7 +1492,7 @@
 #### 멀리서 물이 푸슈우 솟고, 까맣고 하얀 범고래 등이 보여요. — `ocean-p23.png`
 
 이 그림에서 읽는 글: 그때, 저 멀리서 푸슈우! 물이 솟았어요. / 까맣고 하얀 커다란 등이 보여요!  
-첨부: `ch-o-mom.png`, `ch-o-gyeol.png`, `ch-o-saebom.png`, `ocean-p00.png(표지 · 그림체)`, `ocean-p22.png(앞 쪽 · 이어지게)`  
+첨부: `ch-o-mom.png`, `ch-o-gyeol.png`, `ch-o-saebom.png`, `ch-o-orca.png`, `ocean-p00.png(표지 · 그림체)`, `ocean-p22.png(앞 쪽 · 이어지게)`  
 [확인] 사람 3명 · 범고래 등
 
 ```text
@@ -1501,7 +1501,8 @@
 [CHARACTER] Mom: the twins' mother, a Korean ocean explorer in her late 30s, sun-kissed skin, kind confident eyes. Same face and hair as the attached character sheet ch-o-mom. Wearing: her black wetsuit with teal-blue side panels (scuba gear exactly as the scene says).
 [CHARACTER] Gyeol: a 6–7-year-old Korean boy, one of fraternal twins (his face is completely different from Saebom's — they are NOT identical). Same face and hair as the attached character sheet ch-o-gyeol. Wearing: his navy-blue wetsuit with turquoise panels (scuba gear exactly as the scene says).
 [CHARACTER] Saebom: a 6–7-year-old Korean girl, one of fraternal twins (her face is completely different from Gyeol's — they are NOT identical). Same face and hair as the attached character sheet ch-o-saebom. Wearing: her coral-pink wetsuit with white panels (scuba gear exactly as the scene says).
-[SCENE] Picture book "Hello, Ocean!": From the boat deck, the three look out: far away a tall spout of water shoots up and a glossy black-and-white back with a tall dorsal fin rises from the sea.
+[ANIMAL] a wild orca (killer whale): glossy black back, crisp white eye patch, white belly and chin, grey saddle patch behind the tall dorsal fin, accurate proportions.
+[SCENE] Picture book "Hello, Ocean!": Seen from INSIDE the boat, slightly behind the three: Mom, Gyeol and Saebom stand on the wooden deck with both feet on the deck, INSIDE the boat, holding the metal railing in front of them — the railing is between them and the sea; nobody leans over it, sits on it or is outside the boat. All three face the RIGHT side of the picture and look at the same spot. Far away on the RIGHT-middle of the sea (below the top-right corner) a tall spout of water shoots up and a glossy black-and-white orca back with a tall dorsal fin rises from the sea. Gyeol stretches his RIGHT arm straight out toward the orca, his index finger pointing exactly at it (his arm, finger and the orca are on one straight line); Mom and Saebom follow his finger with their eyes. Masks are pushed up on their foreheads, no regulators in their mouths.
 [CHECK] Exactly 3 people (Mom, Gyeol, Saebom). No extra people or divers. The twins' faces are clearly different. No text anywhere. The top-right corner is natural background.
 ```
 

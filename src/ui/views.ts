@@ -52,7 +52,7 @@ export function header(gear = false, slim = false) {
   if (st.msg) notes.push(`<div class="note">${esc(st.msg)}</div>`);
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   // 홈(slim)에서는 캐릭터·모험 카드가 한 화면에 들어오게 반 이름·기기 안내를 제목 줄 안에 작게 넣어요
-  if (!serverMode() && !slim) notes.push(`<div class="note soft">📱 이 기기에만 저장돼요 (친구들과 점수 공유 꺼짐)</div>`);
+  if (!serverMode() && !slim) notes.push(`<div class="note soft">📱 이 기기에만 저장돼요</div>`);
   const cn = serverMode() && st.code && st.cls ? `🏫 ${esc(st.cls)}` : "";
   const cls = cn && !slim ? `<div class="clsname">${cn}</div>` : "";
   const tag = slim ? `<small class="ttag${cn ? " clsname" : ""}">${cn || "📱 이 기기에 저장"}</small>` : "";
@@ -65,7 +65,7 @@ export function codeView() {
   if (ui.cv === "made" && ui.made) return `${header()}<div class="card center cvcard">
     <div class="keyart">🎉</div>
     <p class="lead">${esc(ui.made.name)}을 만들었어요!</p>
-    <p class="tiny">아래 학급 코드를 친구들(부모님)에게 알려 주세요. 선생님 화면은 방금 정한 비밀번호로 열어요.</p>
+    <p class="tiny">이 코드를 친구들에게 알려 주세요.<br>선생님 화면은 방금 정한 비밀번호로 열어요.</p>
     <div class="cvcode" id="cvCode">${esc(ui.made.code)}</div>
     <button class="ghost wide" data-act="cvCopy">📋 코드 복사하기</button>
     <button class="pri big wide" data-act="cvJoin">우리 반으로 들어가기 ▶</button>
@@ -73,7 +73,7 @@ export function codeView() {
   if (ui.cv === "make") return `${header()}<div class="card center cvcard">
     <div class="keyart">🏫</div>
     <p class="lead">새 반 만들기</p>
-    <p class="tiny">선생님이나 부모님이 해 주세요. 반 이름과 선생님 화면 비밀번호를 정하면 학급 코드가 생겨요.</p>
+    <p class="tiny">반 이름 + 비밀번호를 정하면 학급 코드가 생겨요.<br>(선생님 · 부모님이 해 주세요)</p>
     <label class="cvl">반 이름 <small>(2~12글자, 예: 햇살반)</small><input id="cvName" class="inp" maxlength="12" autocomplete="off" placeholder="반 이름"></label>
     <label class="cvl">선생님 비밀번호 <small>(숫자 4~8자리)</small><input id="cvPin" class="inp" maxlength="8" inputmode="numeric" type="password" autocomplete="new-password" placeholder="숫자 4~8자리"></label>
     ${msg}
@@ -89,7 +89,7 @@ export function codeView() {
     ${msg}
     <div class="cvor"><span>반이 없어요</span></div>
     <button class="wide" data-act="cvNew">➕ 새 반 만들기 <small>(선생님·부모님)</small></button>
-    <p class="tiny cvnote">모두의반은 여러 친구가 함께 쓰는 반이라 친구 목록에 이름이 보여요. 진짜 이름 대신 별명을 써 주세요.</p>
+    <p class="tiny cvnote">친구 목록에 이름이 보여요.<br>진짜 이름 대신 <b>별명</b>을 써 주세요.</p>
   </div>`;
 }
 
@@ -129,17 +129,17 @@ export function entryView() {
   return `${header()}<div class="card center">
     <p class="lead">🌟 이름을 써 주세요</p>
     <input id="nm" class="inp" value="${esc(ui.ln)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="내 이름 (8글자까지)" data-input="name">
-    <p class="tiny nmtip">✏️ 실명 대신 <b>별명</b>도 좋아요. 반에서는 선생님이 알려 준 이름으로 써요</p>
+    <p class="tiny nmtip">✏️ <b>별명</b>도 좋아요</p>
     <p class="sub">나는 어떤 친구일까요?</p>
     <div class="grid2">${gb("m", "남자 친구")}${gb("f", "여자 친구")}</div>
     <button class="pri big wide" data-act="enter">🚪 입장하기</button>
-    <p class="tiny">${serverMode() ? "☁️ 다른 기기에서도 같은 이름 + 🔑 그림 비밀번호로 들어오면 내 기록이 이어져요(이미 있는 친구는 성별을 안 골라도 돼요)" : "같은 이름 + 🔑 그림 비밀번호로 들어오면 내 기록이 이어져요"}</p>
+    <p class="tiny">${serverMode() ? "☁️ 같은 이름 + 🔑 그림 비밀번호면<br>어느 기기에서나 기록이 이어져요" : "같은 이름 + 🔑 그림 비밀번호면 기록이 이어져요"}</p>
   </div>${serverMode() && st.code ? `<button class="ghost wide backcls" data-act="chgClass">🏫 학급 코드 다시 입력하기</button>` : ""}${installBtn("ghost wide")}`;
 }
 
 /** 🔑 그림 비밀번호 화면(처음 정하기 · 한 번 더 · 확인) */
 export function pwView(w: PwState) {
-  const lead = w.mode === "set" ? "그림 <b>3개</b>를 차례대로 골라 내 비밀번호를 정해요. 꼭 기억해요!"
+  const lead = w.mode === "set" ? "그림 <b>3개</b>를 차례대로 골라요.<br>꼭 기억해요!"
     : w.mode === "again" ? "한 번 더! <b>똑같은 그림</b>을 <b>같은 순서</b>로 골라요"
     : "내가 정한 그림 3개를 차례대로 눌러요";
   const slot = (i: number) => { const k = w.picks[i]; return `<span class="pwslot ${k !== undefined ? "on" : ""}">${k === undefined ? "" : w.mode === "check" ? "⭐" : PW_PICS[k]}</span>`; };
@@ -151,7 +151,7 @@ export function pwView(w: PwState) {
     ${w.msg ? `<p class="pwmsg">${esc(w.msg)}</p>` : ""}
     <div class="pwgrid">${PW_PICS.map((e, i) => `<button class="pwpic" data-act="pwPick" data-arg="${i}" ${w.busy ? "disabled" : ""} aria-label="그림 ${i + 1}">${e}</button>`).join("")}</div>
     <div class="grid2"><button class="ghost" data-act="pwUndo" ${w.picks.length && !w.busy ? "" : "disabled"}>⬅️ 하나 지우기</button>${w.late ? `<button class="ghost" data-act="pwSkip">다음에 할게요</button>` : `<button class="ghost" data-act="pwBack">🔙 다른 이름</button>`}</div>
-    <p class="tiny">다른 친구가 내 이름으로 들어오지 못하게 지켜 줘요. 이 기기에서는 다음부터 묻지 않아요.<br>잊어버리면 선생님께 말해요. 선생님이 다시 정하게 해 줄 수 있어요.</p>
+    <p class="tiny">🔒 내 기록을 지켜 줘요. 이 기기에선 다음부터 안 물어요.<br>잊어버리면 선생님께 말해요.</p>
   </div>`;
 }
 
@@ -660,7 +660,7 @@ export function boardView() {
     </div>
     <div class="card awards"><h2>🎖️ 과목별 우수상</h2>
       ${aw.map((a) => `<div class="aw"><span>${a.ic}</span><b>${a.name}</b><em>${a.who.length ? a.who.map(esc).join(" · ") : "—"}</em></div>`).join("")}
-      <p class="tiny">많이 한 친구가 아니라, 그 과목을 ${AWARD_MIN}문제 이상 풀고 <b>처음에 잘 생각해서 맞힌 친구</b>가 받아요. 모든 친구가 칭찬 배지도 받아요! 👏</p>
+      <p class="tiny">${AWARD_MIN}문제 넘게 풀고 <b>처음에 잘 생각해 맞힌 친구</b>가 받아요.<br>모든 친구가 칭찬 배지도 받아요! 👏</p>
     </div>`;
 }
 
@@ -668,7 +668,7 @@ export function adminView() {
   const pc = (v: number) => (v < 0 ? "–" : `<span class="pct ${v >= 80 ? "hi" : v < 50 ? "lo" : ""}">${v}%</span>`);
   const L = players().sort((a, b) => a.n.localeCompare(b.n, "ko"));
   return `<h2 class="adminh admtop">📋 선생님 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
-    <div class="card opcard"><h2>🛠️ 운영자 모드</h2><p class="sub">모든 지역·놀이·아이템·스티커가 열리고 티켓이 넉넉해요. <b>기록은 이 기기에도, 서버에도 남지 않고</b> 친구 목록에도 안 보여요.</p>
+    <div class="card opcard"><h2>🛠️ 운영자 모드</h2><p class="sub">모든 지역·놀이·아이템·스티커가 열리고 티켓이 넉넉해요.<br><b>기록은 남지 않고</b> 친구 목록에도 안 보여요.</p>
       <div class="row2"><button class="pri" data-act="opEnter" data-arg="f">👧 여자 캐릭터로</button><button class="pri" data-act="opEnter" data-arg="m">👦 남자 캐릭터로</button></div></div>
     ${manageCard(L)}
     ${teaCard()}
@@ -784,7 +784,7 @@ function soundCard() {
     ${voicePick("ko", "한국어 목소리")}
     ${voicePick("en", "영어 목소리")}
     <button class="ghost wide" data-act="vtest">🗣️ 목소리 들어 보기</button>
-    <p class="tiny">목소리는 이 기기에 들어 있는 음성을 써요. “고품질”은 사람 목소리에 가까운 음성이에요. 목록에 고품질이 없으면 기기 설정에서 고품질 음성을 내려받으면 훨씬 자연스러워져요(README “목소리” 참고).</p></div>`;
+    <p class="tiny">목록에 “고품질”이 없으면<br>기기 설정에서 고품질 음성을 내려받으면 더 자연스러워요.</p></div>`;
 }
 /** 이 기기의 목소리 고르기(바꾸면 바로 들려줘요) */
 function voicePick(lang: "ko" | "en", label: string) {
@@ -838,7 +838,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       ${micSupported() ? `<button class="setb ${micPref() ? "on" : "off"}" data-act="micT" aria-pressed="${micPref()}"><span>🎤</span><b>말하기 문제</b><small>${micPref() ? "켜짐" : "꺼짐"}</small></button>` : ""}
     </div>
     <button class="wide acctb" data-act="notMe"><b>🙋 내가 아니에요</b><small>${nm}${josa(p.n, "이/가").slice(p.n.length)} 아니면 눌러서 내 이름으로 들어가요</small></button>
-    <button class="wide acctb par" data-act="acctStep" data-arg="menu"><b>👨‍👩‍👧 부모님 메뉴 🔒</b><small>성장 리포트 · 공부/쉬는 시간 · 놀이 횟수 · 지인 공유 · 기록 관리</small></button>
+    <button class="wide acctb par" data-act="acctStep" data-arg="menu"><b>👨‍👩‍👧 부모님 메뉴 🔒</b><small>리포트 · 시간 정하기 · 공유 · 기록 관리</small></button>
     </div>`;
   }
   if (step === "gate") return `<div class="mbox acct">
@@ -853,7 +853,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     const ps = parentSet();
     return `<div class="mbox acct parm">
     <h2>👨‍👩‍👧 부모님 메뉴 <small>${nm}</small></h2>
-    <button class="wide acctb" data-act="report"><b>📄 성장 리포트</b><small>과목별 정답률 · 강점 · 집에서 해 볼 놀이 · 카톡으로 보내기</small></button>
+    <button class="wide acctb" data-act="report"><b>📄 성장 리포트</b><small>정답률 · 강점 · 집에서 할 놀이 · 카톡 보내기</small></button>
     <div class="parset">
       <h3>⏱️ 공부 시간 <small>이만큼 하면 쉬어요</small></h3>${segRow("study", STUDY_OPTS, ps.study, (v) => (v >= UNL ? "♾️ 무제한" : v + "분"))}
       <h3>🌙 쉬는 시간 <small>이 동안은 문제·놀이를 못 해요</small></h3>${segRow("brk", BREAK_OPTS, ps.brk, (v) => (v ? v + "분" : "안 쉬어요"))}
@@ -863,7 +863,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <p class="tiny">${boxMode() === "all" ? "모든 놀이를 처음부터 할 수 있어요" : "탐험 지도를 깰수록 놀이가 하나씩 열려요"}</p>
       <p class="tiny">이 기기에 저장되고 바로 적용돼요</p>
     </div>
-    <button class="wide acctb" data-act="acctStep" data-arg="guide"><b>📖 아이 화면 안내</b><small>아이 화면에서 줄인 설명(쉬는 시간 · 놀이표 · 도장 · 선물 규칙)을 모아 두었어요</small></button>
+    <button class="wide acctb" data-act="acctStep" data-arg="guide"><b>📖 아이 화면 안내</b><small>아이 화면에서 줄인 설명 모음</small></button>
     <button class="wide acctb" data-act="acctStep" data-arg="share"><b>💌 지인에게 소개하기</b><small>카카오톡·문자로 아이누리 탐험대 주소 보내기</small></button>
     <button class="wide acctb" data-act="acctStep" data-arg="bak"><b>💾 기록 백업 · 이어하기 코드</b><small>파일·코드·QR로 저장했다가 새 기기에서 그대로 불러와요</small></button>
     <button class="wide acctb" data-act="acctStep" data-arg="priv"><b>🛡️ 개인정보 처리 안내</b><small>어떤 정보를 어디에 저장하는지 알려 드려요</small></button>
@@ -912,7 +912,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <textarea id="bakIn" class="bakin" rows="3" placeholder="이어하기 코드를 붙여 넣어요" autocomplete="off" spellcheck="false"></textarea>
     <div class="bakrow"><button class="pri" data-act="bakLoad">✅ 코드로 불러오기</button><label class="pri filebtn">📁 파일 고르기<input type="file" id="bakFileIn" accept=".json,application/json,text/plain" hidden></label></div>
     <p class="rmsg" id="bakMsg" role="status"></p>
-    <p class="tiny">🔒 백업에는 이 아이의 이름·점수·꾸미기·학습 기록이 들어 있어요. 믿을 수 있는 곳에만 보관해 주세요. 서버로는 보내지 않아요.</p>
+    <p class="tiny">🔒 이름 · 점수 · 학습 기록이 들어 있어요.<br>믿을 만한 곳에만 보관해 주세요(서버로는 안 보내요).</p>
     <button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button></div>`;
   if (step === "priv") return privacyBox(`<button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button>`);
   const reset = step === "reset";
