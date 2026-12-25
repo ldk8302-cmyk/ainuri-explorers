@@ -606,18 +606,32 @@ function showQ() {
   </div>`);
   sayQ();
 }
-/** 질문 읽기: 영어 질문은 영어 목소리로 읽고, 이어서 한국어 뜻을 읽어요(둘 다 책과 같은 녹음) */
+/** 보기 하나를 읽는 말: 그림 보기는 이름, 글 보기는 영어 → 한국어 뜻 차례로 */
+export const optSays = (q: { pic?: boolean }, o: string): [string, string][] => {
+  const T = q.pic ? { en: "", ko: picN(o) } : twoLang(o);
+  return T.en ? [[T.en, "en-US"], [T.ko, "ko-KR"]] : [[T.ko, "ko-KR"]];
+};
+let askSeq = 0;
+/** 질문 읽기: 영어 질문은 영어 목소리로, 이어서 한국어 뜻을 읽고, 보기를 하나씩 읽어요(읽는 보기가 반짝여요 · 읽는 동안에도 고를 수 있어요) */
 function sayQ() {
   if (!B) return;
-  const T = twoLang(B.quiz[qi].q), k = B.k, n = qi, here = () => B?.k === k && qi === n && !!document.querySelector(".squiz") && !document.querySelector(".sopt.yes");
-  if (T.en) say(T.en, "en-US", () => { if (here()) say(T.ko); }, { gap: 500 }); else say(T.ko);
+  const q = B.quiz[qi], T = twoLang(q.q), k = B.k, n = qi, t = ++askSeq;
+  const on = (i: number) => document.querySelectorAll(".squiz .sopt").forEach((e, j) => e.classList.toggle("reading", i === j));
+  const here = () => t === askSeq && B?.k === k && qi === n && !!document.querySelector(".squiz");
+  const l: [string, string, number][] = [...(T.en ? [[T.en, "en-US", -1], [T.ko, "ko-KR", -1]] : [[T.ko, "ko-KR", -1]]) as [string, string, number][],
+    ...opts.flatMap((o, i) => optSays(q, o).map(([x, lang]): [string, string, number] => [x, lang, i]))];
+  const go = (i: number) => { if (!here()) return; if (i >= l.length) return on(-1); on(l[i][2]); say(l[i][0], l[i][1], () => go(i + 1), { gap: l[i][2] === l[i + 1]?.[2] ? 250 : 500 }); };
+  go(0);
 }
+/** 보기 읽기를 그만해요(아이가 골랐을 때) */
+function stopQ() { askSeq++; document.querySelectorAll(".sopt.reading").forEach((e) => e.classList.remove("reading")); }
 
 function answer(i: number) {
   if (!B) return;
   const q = B.quiz[qi], o = opts[i];
   const btn = document.querySelector<HTMLElement>(`.sopt[data-s="a:${i}"]`);
   if (!btn || btn.classList.contains("no") || document.querySelector(".sopt.yes")) return;
+  stopQ();
   if (o === q.a) {
     if (!tried) okN++;
     btn.classList.add("yes"); sfx("ok");

@@ -1,11 +1,16 @@
+/** 책 화면 코드(stories.ts)는 불러올 때 화면에 듣기를 달아서 빈 화면을 둬요 */
+vi.hoisted(() => { const n = () => {}; (globalThis as any).document ??= { addEventListener: n, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null }; (globalThis as any).window ??= { addEventListener: n }; });
 import { twoLang } from "../../src/ui/quizArt";
-import { test, expect } from "vitest";
+import { optSays } from "../../src/ui/stories";
+import { test, expect, vi } from "vitest";
 import { writeFileSync, readFileSync, existsSync } from "fs";
 import { GEN, finish, voiceOf } from "../../src/quiz";
 import { genLevel } from "../../src/quiz/levels";
 import { letterSay, voiceHash, voiceParts } from "../../src/core/speech";
 import { STORIES } from "../../src/data/stories";
 const plain = (t: string) => t.replace(/<[^>]*>/g, " ").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+/** 책 질문의 보기를 읽는 말(그림 보기는 이름) */
+const optLines = (b: (typeof STORIES)[number], lang: string) => b.quiz.flatMap((q) => q.opts.flatMap((o) => optSays(q, o))).filter((x) => x[1] === lang).map((x) => x[0]);
 /** 영어 읽기 문장 모으기 → 미리 만든 녹음(public/voice)이 거의 다 있는지 확인.
  * 녹음 새로 만들기: VOICE_OUT=corpus.json npx vitest run voice → python3 scripts/voice/synth.py corpus.json 모델.onnx public/voice */
 test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () => {
@@ -25,9 +30,9 @@ test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () =
   const M: Record<string, string> = {};
   for (const t of [...S].sort()) { const h = voiceHash(t); if (M[h] && M[h].toLowerCase() !== t.toLowerCase()) throw new Error("collide " + t); M[h] = t; }
   if (process.env.VOICE_OUT) writeFileSync(process.env.VOICE_OUT, JSON.stringify(M));
-  if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const x of [b.en, ...b.pages.map((pg) => pg[2]), ...b.quiz.map((q) => twoLang(q.q).en).filter(Boolean)]) { const p = plain(x); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
+  if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const x of [b.en, ...b.pages.map((pg) => pg[2]), ...b.quiz.map((q) => twoLang(q.q).en).filter(Boolean), ...optLines(b, "en-US")]) { const p = plain(x); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
   // 그림책 한국어 낭독(모든 그림책 · 28단계부터 처음 그림책도): STORY_OUT_KO=ko.json → scripts/voice/story_ko.py
-  if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const x of ["이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", "딩동댕! 맞았어요", "다시 생각해 봐요", ...STORIES.flatMap((b) => [b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko)])]) SK[voiceHash(x)] = x; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
+  if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const x of ["이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", "딩동댕! 맞았어요", "다시 생각해 봐요", ...STORIES.flatMap((b) => [b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")])]) SK[voiceHash(x)] = x; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
   const keys = Object.keys(M), hit = keys.filter((h) => have.has(h)).length;
   expect(keys.length).toBeGreaterThan(1000);
   expect(hit / keys.length).toBeGreaterThan(0.9);
@@ -81,4 +86,11 @@ test("85단계: 책 질문은 영어는 영어 녹음, 한국어는 한국어 �
   const no: string[] = ["딩동댕! 맞았어요", "다시 생각해 봐요"].filter((x) => !ko.has(voiceHash(x)));
   for (const b of STORIES) for (const q of b.quiz) { const T = twoLang(q.q); if (T.en && !en.has(voiceHash(T.en))) no.push(T.en); if (!ko.has(voiceHash(T.ko))) no.push(T.ko); }
   expect(no).toEqual([]);
+});
+
+test("86단계: 책 질문의 보기도 모두 녹음이 있어요 · 그림 보기는 한국어 이름으로 읽어요", () => {
+  const J = (f: string) => new Set<string>(JSON.parse(readFileSync(f, "utf8"))), en = J("public/voice/index.json"), ko = J("public/voice/ko/index.json");
+  const K = [...new Set(STORIES.flatMap((b) => optLines(b, "ko-KR")))], E = [...new Set(STORIES.flatMap((b) => optLines(b, "en-US")))];
+  expect(K.filter((x) => !/[가-힣]/.test(x) || /[A-Za-z]/.test(x))).toEqual([]);
+  expect([...K.filter((x) => !ko.has(voiceHash(x))), ...E.filter((x) => !en.has(voiceHash(x)))]).toEqual([]);
 });
