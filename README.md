@@ -1065,3 +1065,8 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 소리를 듣거나 연주하는 문제에서는 **배경음악이 완전히 쉬고**, 다음 문제로 가면 다시 나와요(`quietBgm`). 악기 소리는 효과음보다 크게 따로 나가요.
 - 🤖 **코딩 그림**: 이야기 열 가지의 장면 40장과 로봇 동작 12장(`public/art/code/`, 자르기 `scripts/art/code_quiz.py`). 로봇은 가는 쪽을 보고 걷고, 뛰고, 부딪히면 어질어질, 도착하면 만세 해요(`poseImg`).
 - 테스트: `tests/unit/phase72.test.ts`, `tests/e2e/phase72.spec.ts`.
+
+## 4-73. 🌟 첫 화면
+- 아직 들어오지 않은 친구에게는 **늘 첫 화면이 먼저** 나오고, 누르면 반 고르기로 가요(배경음악을 꺼 두어도 나와요). 들어와 있는 친구는 예전과 같아요(소리가 막혀 있을 때만 나와요).
+- 화면은 `src/ui/start.ts`, 켜는 곳은 `src/main.ts`의 `tapStart`. 전용 그림 프롬프트는 `docs/art/prompts/start.md`.
+- 테스트: `tests/e2e/phase73.spec.ts`(다른 자동 시험에서는 첫 화면을 건너뛰어요).

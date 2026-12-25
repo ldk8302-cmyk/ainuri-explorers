@@ -58,6 +58,7 @@ import { growPlay, addTicket, delDrawing, gallery, playLeft, playWait, stampToda
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
 import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, unlockVoice } from "./core/speech";
+import { startHtml } from "./ui/start";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref, tryAutoStart, soundReady } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
 import { backdrop } from "./ui/backdrop";
@@ -347,21 +348,21 @@ async function acctGo(k: "reset" | "del") {
   ui.view = "home"; render();
 }
 
-/** 🎵 45단계: 켜자마자 음악 — ① 소리가 바로 허락되면(설치한 앱 등) 그냥 시작 ② 막혀 있으면 첫 화면에 '눌러서 시작' 화면을 한 번 보여 줘요
- *  (아무 곳이나 누르면 그 터치로 음악이 켜지고 화면이 사라져요. 게임 앱들이 처음에 'TAP TO START'를 두는 것과 같은 방법) */
+/** 🌟 첫 화면(73단계): 아직 들어오지 않은 친구에게는 늘 이 화면이 먼저 나오고, 누르면 반 고르기로 가요.
+ *  들어와 있는 친구는 예전처럼 ① 소리가 바로 허락되면(설치한 앱 등) 그냥 시작 ② 막혀 있을 때만 한 번 나와요(누른 터치로 음악이 켜져요) */
 function tapStart() {
-  if (!soundPref().bgm) return;
   try { if ((navigator as any).webdriver && !(window as any).__tapStart) return; } catch { /* */ }
-  tryAutoStart().then((ok) => {
-    if (ok || soundReady() || document.getElementById("tapgo")) return;
-    const d = document.createElement("div");
-    d.id = "tapgo";
-    d.innerHTML = emojify(`<div class="tapbox"><div class="tapt"><span class="t1">아이누리</span> <span class="t2">탐험대</span></div><div class="taphand">👆</div><b>화면을 눌러서 시작해요!</b><small>🎵 음악과 함께 출발</small></div>`);
-    const go = () => { d.classList.add("bye"); setTimeout(() => d.remove(), 350); };
-    d.addEventListener("pointerdown", go, { once: true });
-    d.addEventListener("keydown", go, { once: true });
-    document.body.appendChild(d);
-  });
+  if (!st.me && !LS.get("kk-me") && !location.hash) { showStart(); if (soundPref().bgm) tryAutoStart(); return; }
+  if (soundPref().bgm) tryAutoStart().then((ok) => { if (!ok && !soundReady()) showStart(); });
+}
+function showStart() {
+  if (document.getElementById("tapgo")) return;
+  const d = document.createElement("div");
+  d.id = "tapgo"; d.innerHTML = emojify(startHtml(), true);
+  let done = false;
+  const go = () => { if (done) return; done = true; try { sfx("sparkle"); } catch { /* */ } d.classList.add("bye"); setTimeout(() => d.remove(), 620); };
+  d.addEventListener("click", go); // 손을 뗄 때 넘어가야 뒤 화면의 버튼이 함께 눌리지 않아요
+  document.body.appendChild(d);
 }
 /** 바탕화면에 추가하는 방법 창 */
 function showInstall() {
@@ -1272,7 +1273,6 @@ for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEv
 
 // 시작
 initSound();
-tapStart();
 setOnTalk(duck);
 // 아이폰·아이패드: 처음 누를 때 녹음 오디오를 열어 둬야 이어 읽기가 막히지 않아요
 for (const ev of ["pointerdown", "touchend", "click"]) window.addEventListener(ev, unlockVoice, { capture: true, passive: true });
@@ -1286,6 +1286,7 @@ loadLocal();
 if (location.hash === "#teacher") ui.view = "tlock";
 applyLite();
 render();
+tapStart(); // 저장된 친구를 불러온 다음이라야 들어와 있는지 알 수 있어요
 // 👨‍👩‍👧 처음 켰을 때 부모님 확인(자동 테스트에서는 kk-cf 가 있을 때만)
 if (!LS.get("kk-ok") && (!navigator.webdriver || LS.get("kk-cf"))) {
   const m = document.createElement("div");

@@ -2164,15 +2164,28 @@ svg.scn { border-radius: 16px; }
 .zprac .subj b { font-size: 24px; }
 
 /* 👆 45단계: 켜자마자 '눌러서 시작' 화면(소리가 막혀 있을 때만) */
-#tapgo { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #fff4fb 0%, #ffd6ea 55%, #e9c8ff 100%); cursor: pointer; transition: opacity 0.35s; -webkit-user-select: none; user-select: none; }
-#tapgo.bye { opacity: 0; pointer-events: none; }
-#tapgo .tapbox { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; color: #7a3d8f; }
-#tapgo .tapt { font-size: 40px; font-weight: bold; color: #ff4f8b; text-shadow: 0 3px 0 #fff, 0 6px 12px rgba(217, 75, 134, 0.3); }
-#tapgo .tapt .t2 { color: #ffb300; }
-#tapgo .taphand { font-size: 72px; animation: tapbob 1s ease-in-out infinite; }
-#tapgo .taphand .emo { width: 84px; height: 84px; }
-#tapgo b { font-size: 26px; background: #fff; padding: 12px 26px; border-radius: 999px; box-shadow: 0 5px 0 #ff9cc6; color: #ff4f8b; }
-#tapgo small { font-size: 16px; }
+/* 🌟 73단계 첫 화면 */
+#tapgo { position: fixed; inset: 0; z-index: 200; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(7vh, env(safe-area-inset-top)) 16px max(4.5vh, env(safe-area-inset-bottom)); background: linear-gradient(180deg, #2b2a75 0%, #4a43a8 26%, #7a68d6 48%, #6d7fd0 60%, #33508f 74%, #1e3267 100%); transition: opacity 0.6s ease-in, transform 0.6s ease-in; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#tapgo.bye { opacity: 0; transform: scale(1.35); }
+#tapgo > * { position: relative; } #tapgo .stsky, #tapgo .stland { position: absolute; inset: 0; pointer-events: none; }
+.stsky i { position: absolute; background: #fff6c9; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: sttw 2.8s ease-in-out infinite; }
+.stsky u { position: absolute; left: 108%; top: 9%; width: 110px; height: 2.5px; border-radius: 9px; background: linear-gradient(90deg, #fff, #fff0); transform: rotate(-24deg); animation: stshoot 7s 2s ease-in infinite; opacity: 0; }
+.stland .stisle { position: absolute; left: 50%; top: 61%; width: max(min(158vw, 118vh), 100vw); max-width: none; transform: translate(-50%, -50%); -webkit-mask: linear-gradient(180deg, #0000 2%, #000 34%, #000 80%, #0000 99%); mask: linear-gradient(180deg, #0000 2%, #000 34%, #000 80%, #0000 99%); }
+.stt { margin: 0; text-align: center; font: normal clamp(44px, min(14.5vw, 9.5vh), 104px)/1.04 Jua, sans-serif; letter-spacing: 1px; paint-order: stroke fill; -webkit-text-stroke: 11px #3b2a86; filter: drop-shadow(0 5px 0 #241a5c) drop-shadow(0 0 22px #ffe9a077); animation: stdrop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.stt span { display: block; } .stt .t1 { color: #fff; } .stt .t2 { color: #ffd75a; font-size: 1.22em; }
+.stsub { margin: 10px 0 0; color: #fff; font: normal clamp(18px, min(5.2vw, 3.4vh), 30px)/1.3 Jua, sans-serif; text-align: center; text-shadow: 0 2px 6px #241a5caa; animation: stup 0.6s 0.35s both; }
+.stcast { flex: 1 1 0; min-height: 0; width: min(100%, 72vh, 620px); }
+.stcast img { position: absolute; } .stglow { position: absolute; left: 50%; top: 40%; width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(circle, #fff3b8cc 0%, #ffe08a55 34%, #ffe08a00 66%); animation: stglow 3.4s ease-in-out infinite; }
+.stnuri { left: 0; right: 0; margin: auto; top: 0; height: 74%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 12px 12px #1e2a6066); animation: stfly 3.4s ease-in-out infinite; }
+.stf { bottom: 0; height: 37%; filter: drop-shadow(0 5px 4px #1e2a6055); animation: sthop 2.6s ease-in-out infinite; transform-origin: 50% 100%; } .stf.f1 { left: 3%; } .stf.f2 { left: 50%; translate: -50% 5%; animation-delay: 0.5s; } .stf.f3 { right: 3%; animation-delay: 1s; }
+.stgo { width: min(100%, 440px); display: grid; gap: 16px; justify-items: center; animation: stup 0.6s 0.55s both; }
+.stfeat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; } .stfeat span { display: grid; justify-items: center; gap: 3px; padding: 8px 2px 7px; border-radius: 18px; background: #33277cc9; border: 2px solid #cbbcff88; font-size: 30px; line-height: 1; } .stfeat .emo { width: 38px; height: 38px; } .stfeat b { color: #fff; font: normal 16px/1.2 Jua, sans-serif; white-space: nowrap; text-shadow: 0 1px 3px #241a5c; }
+.stbtn { width: 100%; min-height: 70px; border: 4px solid #fff; border-radius: 999px; background: linear-gradient(180deg, #ffe27a, #ffb52e); color: #6b3500; font: normal 30px/1 Jua, sans-serif; box-shadow: 0 7px 0 #d97f0c, 0 0 34px #ffe08a99; animation: stbeat 1.7s ease-in-out infinite; cursor: pointer; } .stbtn:active { translate: 0 5px; } .stbtn:focus { outline: none; } .stbtn:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+@keyframes sttw { 50% { opacity: 0.25; transform: scale(0.6); } } @keyframes stshoot { 0% { opacity: 0; transform: rotate(-24deg) translateX(0); } 2% { opacity: 1; } 11%, 100% { opacity: 0; transform: rotate(-24deg) translateX(-130vw); } }
+@keyframes stdrop { from { opacity: 0; transform: translateY(-40px) scale(0.8); } } @keyframes stup { from { opacity: 0; transform: translateY(20px); } }
+@keyframes stglow { 50% { opacity: 0.65; scale: 1.08; } } @keyframes stfly { 50% { transform: translateY(-14px) rotate(1.5deg); } } @keyframes sthop { 0%, 60%, 100% { transform: none; } 72% { transform: scale(1.05, 0.93); } 84% { transform: translateY(-9%) scale(0.98, 1.03); } } @keyframes stbeat { 50% { transform: scale(1.035); } }
+@media (max-height: 620px) and (orientation: landscape) { #tapgo { display: grid; grid-template: auto auto 1fr / 1fr 1fr; padding: 14px 28px; column-gap: 20px; align-content: center; } .stt { grid-area: 1 / 1; font-size: min(17vh, 66px); } .stsub { grid-area: 2 / 1; } .stgo { grid-area: 3 / 1; align-self: center; gap: 10px; } .stfeat span { padding: 5px 2px; } .stfeat .emo { width: 28px; height: 28px; } .stbtn { min-height: 56px; font-size: 25px; } .stcast { grid-area: 1 / 2 / 4 / 3; width: 100%; height: 100%; } .stland .stisle { top: 66%; width: 100vw; } }
+@media (prefers-reduced-motion: reduce) { #tapgo * { animation: none !important; } }
 @keyframes tapbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 /* 54단계: 스티커 얻는 법 */
 .book h2 .stkq { margin-left: auto; min-width: 44px; min-height: 44px; border-radius: 50%; padding: 0; font-size: 22px; background: #fff4d6; box-shadow: 0 3px 0 #ffd98a; }
