@@ -30,6 +30,6 @@ export function backdrop(g: string) {
 export function homeSky(on: boolean) {
   const sky = document.getElementById("sky");
   if (!sky) return;
-  if (on && !sky.querySelector(".homebg")) sky.insertAdjacentHTML("afterbegin", `<div class="homebg"><img src="art/start/home-sky.webp" alt="" draggable="false"></div>`);
+  if (on && !sky.querySelector(".homebg")) sky.insertAdjacentHTML("afterbegin", `<picture class="homebg"><source media="(min-aspect-ratio: 1/1)" srcset="art/start/st-wide.webp"><img src="art/start/st-tall.webp" alt="" draggable="false"></picture>`);
   sky.classList.toggle("home", on);
 }
