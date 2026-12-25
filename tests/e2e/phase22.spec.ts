@@ -25,7 +25,7 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
     await enter(p, "그림책");
     await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 9, pg: 60 }); k.render(); });
     await p.locator(".rooms [data-act=games]").click();
-    await expect(p.locator(".gbtn .gi.art :is(svg, img.pic)")).toHaveCount(12); // 36단계: 그린 그림(img)도 그림책 그림이에요
+    await expect(p.locator(".gbtn .gi.art :is(svg, img.pic)")).toHaveCount(13); // 36단계: 그린 그림(img)도 그림책 그림이에요
     await shot(p, "0-놀이상자");
     for (const g of ["spot", "hidden", "memory", "shadow", "simon", "num", "dots", "balloon", "puzzle"]) {
       await open(p, g);

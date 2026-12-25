@@ -98,7 +98,7 @@ test.describe("5단계: 공룡 박사 · 탈것 박사", () => {
       await enter(p, g === "dino" ? "공룡박사" : "탈것박사");
       await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 3; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
       await p.locator("[data-act=games]").first().click();
-      await expect(p.locator(".gbtn")).toHaveCount(12);
+      await expect(p.locator(".gbtn")).toHaveCount(13);
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
       await expect(p.locator(`.g-${g} .gpicbox`)).toBeVisible();
       await noHorizontalOverflow(p);
@@ -187,7 +187,7 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
     await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/0\//);
     await p.locator("[data-act=games]").first().click();
     await expect(p.locator(".restnote")).toContainText("분 뒤");
-    await expect(p.locator(".gbtn.off")).toHaveCount(12);
+    await expect(p.locator(".gbtn.off")).toHaveCount(13);
     if (ti.project.name === "w390") await shot(p, "5-놀이기회-다씀", true);
     await p.locator("[data-act=gstart][data-arg=car]").click({ force: true });
     await expect(p.locator(".note", { hasText: "놀이 기회를 다 썼어요" })).toBeVisible();

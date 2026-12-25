@@ -1,7 +1,7 @@
 /**
- * 미니게임 12가지 (한 판 약 1분 · 실패 없음 · 끝나면 포인트 + 스티커)
+ * 미니게임 13가지 (한 판 약 1분 · 실패 없음 · 끝나면 포인트 + 스티커)
  * 다른 그림 찾기 · 숨은 그림 찾기 · 그림 그리기 · 카드 짝 맞추기 · 풍선 터뜨리기 · 점 잇기 · 공룡 박사 · 탈것 박사
- * · 숫자 징검다리 · 따라 하기 · 그림자 짝 찾기
+ * · 숫자 징검다리 · 따라 하기 · 그림자 짝 찾기 · 그림 퍼즐 · 미로 찾기(maze.ts)
  * 놀이마다 탐험 지도를 일정 단계 깨야 열려요(game/unlock.ts)
  */
 import { evOn } from "../game/xmas";
@@ -24,6 +24,7 @@ import { toyPic, toyPicAt, toySil, dinoPic, vehPic } from "../art/playPics";
 import { josa, callName } from "../core/hangul";
 import { boxOpen, BOX_NEED, GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace } from "../game/unlock";
 import { TK_MAX } from "../config";
+import { initMaze, mazeHtml, mountMaze, mazeAct, leaveMaze, mazeState, mazeIcon, MAZES } from "./maze";
 
 import { GAMES, type GameKind } from "./gameList";
 export { GAMES, type GameKind };
@@ -32,7 +33,7 @@ const REWARD = 20;
 const GICON: Record<GameKind, () => string> = {
   dino: () => dinoPic("trex", 54, "공룡"), car: () => toyPic("car", 50), spot: () => toyPic("owl", 50), hidden: () => toyPic("fox", 50), memory: () => toyPic("bunny", 50),
   balloon: () => balloonSvg("#ff5c8a"), dots: () => toyPic("star", 50), num: () => toyPic("frog", 50), simon: () => toyPic("bell", 50), shadow: () => toySil("penguin", 50),
-  puzzle: () => bookPainted("picnic", 48, "book mini"), draw: () => toyPic("palette", 50)
+  puzzle: () => bookPainted("picnic", 48, "book mini"), draw: () => toyPic("palette", 50), maze: mazeIcon
 };
 
 let G: any = null;
@@ -41,6 +42,7 @@ const app = () => document.getElementById("app")!;
 let onExit: () => void = () => {};
 export const setGameExit = (f: () => void) => { onExit = f; };
 export const gameState = () => G;
+export { mazeState };
 
 function clearTimers() { while (timers.length) { const t = timers.pop()!; clearTimeout(t); clearInterval(t); } }
 const later = (f: () => void, ms: number) => { timers.push(setTimeout(f, ms)); };
@@ -81,18 +83,18 @@ export function startGame(kind: GameKind) {
   st.hold = true;
   music("playroom");
   G = { kind, t0: Date.now(), done: false };
-  ({ spot: initSpot, hidden: initHidden, draw: initDraw, memory: initMemory, balloon: initBalloon, dots: initDots, dino: initGuess, car: initGuess, num: initNum, simon: initSimon, shadow: initShadow, puzzle: initPuzzle } as Record<GameKind, () => void>)[kind]();
+  ({ spot: initSpot, hidden: initHidden, draw: initDraw, memory: initMemory, balloon: initBalloon, dots: initDots, dino: initGuess, car: initGuess, num: initNum, simon: initSimon, shadow: initShadow, puzzle: initPuzzle, maze: () => { const g = G; initMaze({ later, win, alive: () => G === g }); } } as Record<GameKind, () => void>)[kind]();
   paint();
   const intro: Record<GameKind, string> = {
     spot: "위아래 그림에서 다른 곳을 찾아봐!", hidden: "숨어 있는 그림을 찾아봐!", draw: "멋진 그림을 그려 볼까?",
     memory: "같은 그림 카드 두 장을 찾아봐!", balloon: "풍선을 톡톡 터뜨려 봐!", dots: "1번부터 차례대로 점을 이어 봐!",
     dino: "공룡 박사 놀이! 공룡 이름을 맞혀 봐!", car: "탈것 박사 놀이! 자동차 이름을 맞혀 봐!",
-    num: "개구리가 1부터 차례로 돌을 밟고 건너가요!", simon: "반짝이는 순서를 잘 보고 똑같이 눌러 봐!", shadow: "까만 그림자는 누구일까? 주인을 찾아 봐!", puzzle: "조각을 바꿔서 그림을 맞춰 봐!"
+    num: "개구리가 1부터 차례로 돌을 밟고 건너가요!", simon: "반짝이는 순서를 잘 보고 똑같이 눌러 봐!", shadow: "까만 그림자는 누구일까? 주인을 찾아 봐!", puzzle: "조각을 바꿔서 그림을 맞춰 봐!", maze: "어떤 미로를 해 볼까? 하나 골라 봐!"
   };
   say(intro[kind]);
 }
 
-export function exitGame() { clearTimers(); G = null; st.hold = false; onExit(); } // 53단계: 곡은 다음 화면이 정해요(놀이방 목록으로 가면 놀이방 곡이 끊기지 않고 이어져요)
+export function exitGame() { clearTimers(); if (G?.kind === "maze") leaveMaze(); G = null; st.hold = false; onExit(); } // 53단계: 곡은 다음 화면이 정해요(놀이방 목록으로 가면 놀이방 곡이 끊기지 않고 이어져요)
 
 function paint() {
   if (!G) return;
@@ -110,6 +112,7 @@ function paint() {
     case "simon": body = simonHtml(); break;
     case "shadow": body = shadowHtml(); break;
     case "puzzle": body = puzzleHtml(); break;
+    case "maze": app().innerHTML = emojify(`<div class="game g-maze">${mazeHtml()}</div>`); mountMaze(); return; // 전체 화면이라 위 막대도 따로
   }
   const zs = [...document.querySelectorAll<HTMLElement>(".gzoom .zb")].map((e) => [e.scrollLeft, e.scrollTop]);
   app().innerHTML = emojify(`<div class="game g-${G.kind}"><div class="gtop"><span class="chip">${ic} ${nm}</span><span class="chip gst" id="gst">${status()}</span><button class="ghost gx" data-act="gquit" aria-label="그만하기">✕</button></div>${body}</div>`);
@@ -147,6 +150,7 @@ function status() {
     case "num": return `${Math.min(G.next - 1, G.n)}/${G.n}`;
     case "simon": return `${G.len}/${SIMON_MAX}개 기억`;
     case "shadow": return `찾은 짝 ${G.r}/${G.rounds.length}`;
+    case "maze": return `미로 ${MAZES.length}가지`;
   }
   return "";
 }
@@ -183,6 +187,7 @@ export function gAct(arg: string) {
   if (!G || G.done) return;
   const [k, v] = [arg.split(":")[0], arg.split(":").slice(1).join(":")];
   const n = Number(v);
+  if (G.kind === "maze") { if (mazeAct(k, v)) paint(); return; }
   // 그림 퍼즐 조각은 "z:번호"라서 크게 보기 끄기는 "zoom"으로 이름을 나눴어요
   if (k === "zoom") { G.zoom = !G.zoom; G.zf = null; sfx("tap"); return paint(); }
   switch (G.kind as GameKind) {
