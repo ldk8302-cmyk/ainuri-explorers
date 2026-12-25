@@ -55,7 +55,7 @@ async function play(p: Page, s: any) {
   }
 }
 const NAME = ["별빛 하늘", "지구 지킴이", "퍼즐 동굴", "이야기 도서관", "세계 여행", "지혜왕의 성", "학교 가는 길", "꼬마 시장", "스마트 마을", "튼튼 몸 지킴이", "코딩 로봇 공장", "졸업의 성", "이야기 숲", "추리 탐정 사무소", "큰 수 광산", "꼬마 실험실", "영어 대화 마을", "용암 성", "예절 궁궐", "우주 기지", "셈쟁이 천문대", "코딩 우주선", "세계 영어 항구", "별빛 성"];
-for (let r = 12; r < 30; r++) test(`${NAME[r - 12]}(${r}): 네 편의 놀이를 모두 하고 그림이 다 보여요`, async ({ page: p }) => {
+for (let r = 12; r < 36; r++) test(`${NAME[r - 12]}(${r}): 네 편의 놀이를 모두 하고 그림이 다 보여요`, async ({ page: p }) => {
   test.setTimeout(200_000);
   const lost: string[] = []; p.on("response", (x) => { if (/art\//.test(x.url()) && (x.status() >= 400 || !/image/.test(x.headers()["content-type"] || ""))) lost.push(x.url()); });
   await p.goto(LOCAL); await enter(p, "섬" + "가나다라마바사아자차카타파하고노도로모보소오조초"[r - 12]); await closeStamp(p);
