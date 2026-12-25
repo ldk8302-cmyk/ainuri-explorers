@@ -168,7 +168,7 @@ const CAVE: Quest = {
         end("pz-cave", "“이제 어디에 있는지 한눈에 보여!”", [["bat-hang", 36, 34, 42, "joy"], ["nuri", 76, 4, 34, "hop2"]])
       ];
     } },
-    { icon: "🪞", name: "거울 속 그림자", gift: "그림자의 주인을 모두 찾았어요", make: () => {
+    { icon: "👥", name: "거울 속 그림자", gift: "그림자의 주인을 모두 찾았어요", make: () => {
       const k = R(4, 6), w = rp(["rabbit", "deer", "turtle"]), o = ["fox", "owl", "hedge", "cat"];
       return [
         tell("pz-cave", "벽에 까만 그림자가 나타났어요. 누구일까요?", [["bat-lamp", 34, 8, 46], ["nuri-look", 80, 4, 32]]),
@@ -220,7 +220,7 @@ const LIB: Quest = {
       eng("lb-hall", "book", "book-red", ["door", "ball"], "이야기가 가득 들어 있어요. 다시 들어 봐요."),
       end("lb-hall", "“이야기가 다시 살아났어요!”", [["mouse", 34, 5, 46, "joy"], ["book-pop", 78, 14, 36, "hop"]])
     ] },
-    { icon: "🪜", name: "반대말 사다리", gift: "사다리 꼭대기에 올랐어요", make: () => {
+    { icon: "🔁", name: "반대말 사다리", gift: "사다리 꼭대기에 올랐어요", make: () => {
       const n = R(4, 7);
       return [
         tell("lb-hall", "“반대말을 찾으면 사다리를 한 칸씩 올라가요!”", [["mouse-books", 38, 5, 48], ["nuri", 82, 4, 32]]),

@@ -1,4 +1,4 @@
-"""수정 · 배낭 · 용암 · 별빛 섬 그림 넣기: python3 -I scripts/art/island_pack.py <섬: crystal …> <그림 폴더> [확인용 그림 폴더]
+"""수정 · 배낭 · 용암 · 별빛 섬 그림 넣기: python3 -I scripts/art/island_pack.py <섬: crystal …> <그림 폴더: art-src/quest/<섬>> [확인용 그림 폴더]
 배경은 900px, 네 칸 그림은 칸마다 오려서 420px webp로(compass_pack.py 와 같은 방법). 곳마다 따로 와도 돼요: 있는 그림만 넣고, 한 곳의 그림이 다 있을 때만 목록에 적어요."""
 import json, re, sys
 from pathlib import Path
@@ -29,7 +29,7 @@ ISLE = {"crystal": {
   "lava": ("lv-gate lv-cold lv-warm", {"lv-drag": "drag-cold drag-puff drag-fire drag", "lv-ember": "em-red em-yellow em-blue em-pink"})},
  "starlight": {
   "honor": ("ho-yard ho-room", {"ho-crane": "crane-bow crane-gift crane-tell crane", "ho-family": "fam-gpa fam-gma fam-mom fam-dad", "ho-things": "tea bojagi feast ho-letter"}),
-  "space": ("sp-base sp-mars", {"sp-monk": "monk-worry monk-float monk-point monk", "sp-parts": "rk-nose rk-body rk-fin rk-fire", "sp-plan": "pn-mars pn-jup pn-nep comet"}),
+  "space": ("sp-base sp-mars", {"sp-monk": "monk-float monk-point monk", "sp-parts": "rk-nose rk-body rk-fin rk-fire", "sp-plan": "pn-mars pn-jup pn-nep comet"}),
   "observ": ("ob-hill ob-dome", {"ob-gira": "gira-sleep gira-look gira-count gira", "ob-things": "onestar starbag starjar shoot"}),
   "ship": ("cs-ship cs-home", {"cs-alien": "alien-sad alien-hm alien-press alien", "cs-things": "srock fuel satel ufo"}),
   "harbor": ("ha-port ha-deck", {"ha-seal": "seal-look seal-ask seal-talk seal", "ha-things": "passport suitcase ticket camera"}),
@@ -39,11 +39,16 @@ GREEN = {"cry-blue": "cry-green"}
 # 노란 불씨에서 하얀 불씨를 만들어요
 WHITE = {"em-yellow": "em-white"}
 # 속에 남은 흰 바탕(구멍)은 지워요. 진짜 흰색인 그림만 빼요(확인용 폴더를 주면 지울 곳을 분홍으로 칠해 보여 줘요)
-KEEP = {"book-blank", "book-page", "fd-sushi", "fd-pasta", "fd-taco", "fd-baguette", "polar-worry", "polar-bottle", "polar-sprout", "polar"} | set("cat-wh cat-wg frog-oops frog-look frog-bottle frog ice-1 ice-2 ice-3 ice-4 crane-bow crane-gift crane-tell crane ho-letter monk-worry monk-float monk-point monk rk-nose rk-body seal-look seal-ask seal-talk seal ticket passport uni-worry uni-bow uni-touch uni act-sleep act-read".split())
-D = {p.stem: p for p in Path(sys.argv[2]).rglob("*.png")}
+KEEP = {"book-blank", "book-page", "fd-sushi", "fd-pasta", "fd-taco", "fd-baguette", "polar-worry", "polar-bottle", "polar-sprout", "polar"} | set("cat-wh frog-oops frog-bottle frog ice-1 ice-2 ice-3 ice-4 crane-bow crane-gift crane-tell crane ho-letter monk-float monk-point monk rk-nose rk-body seal-look seal-ask seal-talk seal ticket passport uni-worry uni-bow uni-touch uni act-sleep act-read hand-1 hand-2 hand-3 hand-4 elep-worry mit-1 mit-2 mit-3 mit-4 seed-1 seed-2 seed-3 seed-4".split())
+D = {p.stem: p for e in ("*.png", "*.webp") for p in Path(sys.argv[2]).rglob(e)}
 DBG = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 def crop(b): ys, xs = np.where(b[..., 3] > 40); return Image.fromarray(b[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
-def save(b, o, nm): c = crop(b); c.thumbnail((420, 420), Image.LANCZOS); c.save(o / f"{nm}.webp", quality=88, method=6)
+# 진짜 크기 차이가 느껴지게 작게 넣는 행성(목성이 가장 커요)
+SMALL = {"pn-mars": .6, "pn-nep": .8}
+def save(b, o, nm):
+    c = crop(b); c.thumbnail((420, 420), Image.LANCZOS)
+    if nm in SMALL: f = Image.new("RGBA", tuple(round(v / SMALL[nm]) for v in c.size)); f.paste(c, ((f.width - c.width) // 2, (f.height - c.height) // 2)); c = f; c.thumbnail((420, 420), Image.LANCZOS)
+    c.save(o / f"{nm}.webp", quality=88, method=6)
 def green(b):
     h = np.array(Image.fromarray(b[..., :3]).convert("HSV")); bl = (h[..., 0] > 115) & (h[..., 0] < 190)
     h[..., 0] = np.where(bl, 98, h[..., 0]); h[..., 2] = np.where(bl & (h[..., 1] > 40), h[..., 2] * .88, h[..., 2]); h[..., 1] = np.where(bl, h[..., 1] * .85, h[..., 1])
@@ -66,7 +71,7 @@ for d, (bgs, sheets) in ISLE[sys.argv[1]].items():
         for i, ((y, x), s) in enumerate(zip(nd.center_of_mass(m, L, r), nd.sum(m, L, r)), 1): q[i] = 1 + (x > W / 2) + 2 * (y > H / 2) if s > 20 else 0
         Q = q[L]
         for j, nm in enumerate(ns.split(), 1):
-            b = a.copy(); b[Q != j, 3] = 0; lo = b[..., :3].min(2); l, k = nd.label((lo >= 250) & (b[..., 3] > 0)); z = np.bincount(l.ravel()); z[0] = 0; big = (z > 90)[l]
+            ys, xs = np.where(Q == j); w = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; b = a[w].copy(); b[Q[w] != j, 3] = 0; lo = b[..., :3].min(2); l, k = nd.label((lo >= 250) & (b[..., 3] > 0)); z = np.bincount(l.ravel()); z[0] = 0; big = (z > 90)[l]
             if DBG and big.any(): g = b.copy(); g[big] = (255, 0, 200, 255); DBG.mkdir(exist_ok=True); crop(g).save(DBG / f"{nm}.png")
             if big.any() and nm not in KEEP: b[nd.binary_dilation(big, iterations=2) & (lo > 215), 3] = 0
             save(b, o, nm); art[nm] = d

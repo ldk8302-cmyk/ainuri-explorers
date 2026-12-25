@@ -48,10 +48,3 @@ test("그림자 짝: 그림과 까만 그림자를 이어요", async ({ page: p 
   for (let i = 0; i < 4; i++) { await tap(p, "u:" + i); await tap(p, "d:" + (3 - i)); }
   await passed(p);
 });
-test("그림이 아직 없는 섬은 예전처럼 10문제 퀴즈예요", async ({ page: p }) => {
-  await p.goto(LOCAL); await enter(p, "수정이"); await closeStamp(p);
-  const has = await p.evaluate(async () => (await fetch("art/quest/star/sk-hill.webp")).headers.get("content-type")?.includes("image"));
-  await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; P.rg = "4".repeat(12) + "0".repeat(24); P.pg = 48; k.render(); });
-  await toMap(p); await p.locator(".chp", { hasText: "수정 섬" }).click(); await p.locator('.reg[data-arg="12"]').click();
-  await expect(p.locator("#regm")).toContainText("별빛 하늘"); await expect(p.locator("#regm .qeps li")).toHaveCount(has ? 4 : 0);
-});

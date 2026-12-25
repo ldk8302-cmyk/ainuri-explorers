@@ -13,7 +13,7 @@ export const PLAYS2 = ["scale", "tens", "test", "talk", "shadow", "clue", "share
 export const isPlay2 = (s: Step): s is Play2 => PLAYS2.includes(s.k);
 const HOWMANY = "자루는 열씩, 낱개는 하나씩! 모두 몇 개일까요?";
 const RES = { water: ["둥실! 물에 떴어요.", "꼬르륵! 물에 가라앉았어요."], magnet: ["찰싹! 자석에 붙었어요.", "자석에 붙지 않았어요."] };
-const ASK = { water: ["🛟 떠요", "⬇️ 가라앉아요"], magnet: ["🧲 붙어요", "🙅 안 붙어요"] };
+const ASK = { water: ["⛵ 떠요", "⬇️ 가라앉아요"], magnet: ["🧲 붙어요", "🙅 안 붙어요"] };
 /** 놀이가 스스로 하는 말(녹음 목록 확인용) */
 export const PLAY2_SAY = [HOWMANY, ...RES.water, ...RES.magnet];
 /** 지금 놀이에서 질문 다음에 읽어 줄 말 */

@@ -34,7 +34,7 @@ test("영어 질문은 영어 목소리로, 한국어 뜻은 한국어 목소리
   await p.goto(LOCAL + "?preview=on"); await enter(p, "질문"); await closeStamp(p);
   await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:pu"]').click(); await p.locator("#sresume .srfirst").click(); await expect(p.locator("#stext")).toBeVisible();
   await p.evaluate(() => { (window as any).__said.length = 0; }); await toQuiz(p); await toQuiz(p); // 화면이 80쪽보다 많은 책
-  const q = () => p.evaluate(() => (window as any).__said.filter((x: any) => /road|푸언니 마을로 가는 길은/.test(x.text)).map((x: any) => [x.lang, x.text]));
+  const q = () => p.evaluate(() => (window as any).__said.filter((x: any) => /^Where was the road|^푸언니 마을로 가는 길은/.test(x.text)).map((x: any) => [x.lang, x.text]));
   await expect.poll(q, { timeout: 15_000 }).toEqual([["en-US", "Where was the road?"], ["ko-KR", "푸언니 마을로 가는 길은 어디에 있었나요?"]]);
   await p.locator('[data-s="qread"]').click(); await expect.poll(async () => (await q()).length, { timeout: 15_000 }).toBe(4);
 });

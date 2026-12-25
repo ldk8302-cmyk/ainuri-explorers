@@ -12,10 +12,12 @@ import { voiceHash } from "../../src/core/speech";
 /** 지금 열린 이야기 + 그림을 기다리는 이야기 */
 const ALL = ALL_QUESTS;
 /** 이야기 모험에서 읽어 주는 말 모두(문제 수가 바뀌는 말도 여러 번 만들어 모아요) */
+/** 녹음은 열린 섬만 봐요(닫아 둔 섬은 녹음하는 중이에요). QUEST_OUT 으로 모을 때는 모든 섬 */
+const OPEN = () => (process.env.QUEST_OUT ? ALL : QUESTS);
 const LINES = () => {
   const S = new Set(["맞았어요!", "잘했어요!", "바로 그거예요!", "하나!", "둘!", "셋!", "넷!", ...PLAY_SAY]);
   for (const i of ["일", "이", "삼", "사", "오", "육", "칠", "팔", "구", "십", "십이", "십사", "십육", "십팔"]) S.add(`${i} 번은 어디 있을까요?`);
-  for (const q of Object.values(ALL)) for (const e of q.ep) { S.add(e.gift + "!"); for (let i = 0; i < 150; i++) for (const s of e.make()) { S.add(s.say); if (s.k === "clock" || s.k === "place" || s.k === "pay") for (const t of s.todo) S.add(t.say); if (s.k === "scale" || s.k === "clue" || s.k === "dial") for (const t of s.todo) S.add(t.say); if (s.k === "test") for (const t of s.items) S.add(t.say); if (s.k === "talk") for (const t of s.todo) S.add(t.ko); if (s.k === "chain") for (const t of s.todo) S.add(t.ans + "!"); if (s.k === "sort") for (const x of s.items) if (x.txt) S.add(x.txt); if (s.k === "trail" && s.marks) for (const m of s.marks) { S.add(m + "요일!"); S.add(m + "요일은 어디 있을까요?"); } for (const o of readOpts(s)) S.add(o); if ("hint" in s) S.add(s.hint); if ("done" in s) S.add(s.done); } }
+  for (const q of Object.values(OPEN())) for (const e of q.ep) { S.add(e.gift + "!"); for (let i = 0; i < 150; i++) for (const s of e.make()) { S.add(s.say); if (s.k === "clock" || s.k === "place" || s.k === "pay") for (const t of s.todo) S.add(t.say); if (s.k === "scale" || s.k === "clue" || s.k === "dial") for (const t of s.todo) S.add(t.say); if (s.k === "test") for (const t of s.items) S.add(t.say); if (s.k === "talk") for (const t of s.todo) S.add(t.ko); if (s.k === "chain") for (const t of s.todo) S.add(t.ans + "!"); if (s.k === "sort") for (const x of s.items) if (x.txt) S.add(x.txt); if (s.k === "trail" && s.marks) for (const m of s.marks) { S.add(m + "요일!"); S.add(m + "요일은 어디 있을까요?"); } for (const o of readOpts(s)) S.add(o); if ("hint" in s) S.add(s.hint); if ("done" in s) S.add(s.done); } }
   for (const c of CH_STORY) for (const l of c.lines) S.add(l); // ⭐ 섬 이야기(77단계)
   return [...S];
 };
@@ -97,7 +99,7 @@ test("이야기 모험의 말과 동물 소리는 모두 녹음이 있어요", (
   expect(Object.entries(M).filter(([h]) => !have.has(h)).map(([, t]) => t)).toEqual([]);
   for (const k of ["hen", "cow", "sheep", "pig", "cat", "dog", "bird", "rain", "waves", "brush", "snore", "knock", "horn", "siren", "fire", "alarm"]) expect(existsSync(`public/audio/ani/${k}.mp3`)).toBe(true);
   const en = new Set<string>(JSON.parse(readFileSync("public/voice/index.json", "utf8")));
-  for (const w of Object.values(ALL).flatMap((q) => q.ep.flatMap((e) => e.make().flatMap((x) => (x.k === "pick" && x.en ? [x.en] : x.k === "talk" ? x.todo.flatMap((t) => [t.en, ...t.opts.map((o) => o[0])]) : []))))) expect(en.has(voiceHash(w))).toBe(true);
+  for (const w of Object.values(OPEN()).flatMap((q) => q.ep.flatMap((e) => e.make().flatMap((x) => (x.k === "pick" && x.en ? [x.en] : x.k === "talk" ? x.todo.flatMap((t) => [t.en, ...t.opts.map((o) => o[0])]) : []))))) expect(en.has(voiceHash(w))).toBe(true);
 });
 
 test("미로는 어디서든 도착할 수 있고 주울 것 셋도 모두 갈 수 있어요", () => {

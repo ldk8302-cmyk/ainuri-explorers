@@ -15,7 +15,7 @@ async function open(p: Page, step: object) {
 const passed = (p: Page) => p.waitForFunction(() => (window as any).__kk.quest()?.i === 2, null, { timeout: 15_000 });
 const tip = (p: Page, t: string) => expect(p.locator(".qsay.tip")).toContainText(t);
 /** 틀림 표시가 사라질 때까지 */
-const calm = (p: Page) => p.waitForFunction(() => { const q = (window as any).__kk.quest(), b = q.g.bad; return ["memo", "tens", "talk", "clue"].includes(q.list[q.i].k) ? b < 0 : !b || b < 0; });
+const calm = (p: Page) => p.waitForFunction(() => { const q = (window as any).__kk.quest(), b = q.g.bad; return ["memo", "tens", "talk"].includes(q.list[q.i].k) ? b < 0 : !b || b < 0; });
 const at = (p: Page, i: number) => p.waitForFunction((n) => { const q = (window as any).__kk.quest().g; return q.i === n && !q.ok && !(q.res > 0); }, i, { timeout: 8000 });
 
 test("보고 기억하기: 외운 뒤에 넷만 골라요", async ({ page: p }) => {

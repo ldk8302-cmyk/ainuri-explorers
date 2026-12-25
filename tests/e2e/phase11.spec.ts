@@ -40,7 +40,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
 
   test("열린 섬 3개는 아무 지역이나 고르고, 도전 섬 3개는 잠겨 있어요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
-    await enter(p, "섬고르기");
+    await enter(p, "섬고르기"); await p.evaluate(() => localStorage.setItem("kk-oldquiz", "1")); // 지도 퀴즈 틀로 봐요
     await toMap(p); await expect(p.locator(".chp")).toHaveCount(6);
     await toMap(p); await expect(p.locator(".chp.lock")).toHaveCount(3);
     await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(0);

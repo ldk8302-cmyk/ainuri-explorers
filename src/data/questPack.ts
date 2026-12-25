@@ -72,7 +72,7 @@ const SCHOOL: Quest = {
 const MARKET: Quest = {
   intro: "너구리 아저씨네 가게가 새로 문을 열어요",
   ep: [
-    { icon: "🪙", name: "반짝반짝 동전 세기", gift: "동전 이름을 다 알아요", make: () => {
+    { icon: "💰", name: "반짝반짝 동전 세기", gift: "동전 이름을 다 알아요", make: () => {
       const k = R(3, 5);
       return [
         tell("mk-shop", "와르르! 너구리 아저씨가 동전을 쏟았어요.", [["rac-think", 36, 5, 48, "sad"], ["mk-wallet", 78, 14, 32, "hop2"]]),
@@ -201,7 +201,7 @@ const BODY: Quest = {
       ask(1, "bd-wash", "s", "germ", "눈에 보이지 않지만 병을 옮기는 것은 무엇일까요?", I("germ-a", "세균"), [I("butterfly", "나비"), I("maple", "단풍잎")], "아주아주 작아서 보이지 않아요."),
       ask(1, "bd-wash", "h", "mimic", "손을 깨끗이 씻는 소리는 무엇일까요?", T("뽀득뽀득"), [T("부릉부릉"), T("야옹야옹")], "비누로 문지르면 나는 소리예요."),
       { k: "rub", part: 2, bg: "bd-wash", say: "세균을 손가락으로 쓱쓱 문질러 닦아요!", items: ["germ-a", "germ-b", "germ-c", "germ-d"], to: "drop", hits: 10, done: "뽀득뽀득! 세균이 모두 사라졌어요." },
-      line(3, "bd-wash", "s", "wash", "손 씻는 차례대로 눌러요.", [I("hand-1"), I("hand-2"), I("hand-3"), I("hand-4")], "물을 묻히고, 비누칠하고, 헹구고, 닦아요."),
+      line(3, "bd-wash", "s", "wash", "손 씻는 차례대로 눌러요.", [I("hand-1", "물 묻히기"), I("hand-2", "비누칠"), I("hand-3", "헹구기"), I("hand-4", "닦기")], "물을 묻히고, 비누칠하고, 헹구고, 닦아요."),
       num(3, "bd-wash", "more", "서른을 셀 동안 씻어요. 스물까지 셌으면 얼마나 더 셀까요?", 10, "스물부터 서른까지 이어서 세어 봐요."),
       eng("bd-wash", "hand", "hand-2", ["eyes", "foot"], "손가락이 다섯 개 있어요. 다시 들어 봐요."),
       end("bd-wash", "“깨끗한 손이 최고의 방패란다!”", [["roo-strong", 38, 5, 52, "joy"], ["nuri", 82, 4, 32, "hop2"]])
