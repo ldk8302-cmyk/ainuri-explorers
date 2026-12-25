@@ -1,9 +1,9 @@
 /**
- * 64단계: 🎤 국어 5단계 '말하기' · 68단계: 📖 영어 5단계 '읽기' — 영어 명작방 책 속 문장을 큰소리로 따라 읽어요
+ * 64단계: 🎤 국어 5단계 '말하기' · 68단계: 📖 영어 5단계 '읽기' — 영어 명작방 책 속 문장을 아이가 먼저 큰소리로 읽어요
  * - 국어는 한국어 문장, 영어는 영어 문장이 나와요(영어 아래에는 작은 한국어 뜻).
- * - 정답·점수·힌트가 없어요. 문장을 듣고 → 큰소리로 따라 읽고 → '다음' 을 누르면 다른 문장이 나와요.
+ * - 정답·점수·힌트가 없어요. 문장을 먼저 읽어 주지 않아요. 큰소리로 읽고 → 🔊 맞는지 들어 보고 → '다음' 을 누르면 다른 문장이 나와요.
  * - 문장은 책장에 보이는 책에서만 골라요(파랑새반 이야기는 파랑새반에서만).
- * - 별 하나 = 문장을 끝까지 듣고 넘긴 것. 별 10개를 모으면 한 번 해낸 거예요(그냥 막 넘기면 별이 안 차요).
+ * - 별 하나 = 읽은 다음 맞는지 끝까지 들어 본 것. 별 10개를 모으면 한 번 해낸 거예요(그냥 막 넘기면 별이 안 차요).
  */
 import { STORIES, cutAt, type Story } from "../data/stories";
 import { bookPainted } from "../art/bookPainted";
@@ -12,14 +12,15 @@ import { say, hush, hasVoice, voiceHash, preloadVoice, warmVoice } from "../core
 import { holdStory, music, sfx } from "../core/sound";
 import { isBlueClass } from "../store";
 import { sh } from "../core/util";
+import { starRow } from "./result";
 import { emojify } from "./emoji";
 import { confetti } from "./fx";
 
-export interface ReadCtx { /** 국어 = ko(기본) · 영어 = en */ lang?: "ko" | "en"; /** 🔥 도전: 더 긴 문장을 읽어요 */ long?: boolean; /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => string[]; onClose: (fin: boolean) => void }
+export interface ReadCtx { /** 국어 = ko(기본) · 영어 = en */ lang?: "ko" | "en"; /** 🔥 도전: 더 긴 문장을 읽어요 */ long?: boolean; /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => { lines: string[]; stars: number; star?: boolean }; onClose: (fin: boolean) => void }
 export interface Line { b: Story; i: number; t: string; ko?: string }
 export const READ_GOAL = 10;
-const ASK = "큰소리로 따라 읽어 보세요";
-/** 따라 읽기 좋은 길이만(너무 짧은 외침·두 줄 넘는 긴 말은 빼요) */
+const ASK = "먼저 큰소리로 읽어 보세요", CHECK = "맞게 읽었나요? 한 번 더 읽어 봐요";
+/** 읽기 좋은 길이만(너무 짧은 외침·두 줄 넘는 긴 말은 빼요) */
 export const readable = (t: string) => t.length >= 8 && t.length <= 34;
 /** 읽을 문장 전부 */
 export function lines(blue: boolean): Line[] {
@@ -37,7 +38,7 @@ export function shuffled(all: Line[]): Line[] {
   return out;
 }
 
-/** 📖 영어로 따라 읽기 좋은 길이: 기본 3~7낱말 · 도전 8~12낱말 */
+/** 📖 영어로 읽기 좋은 길이: 기본 3~7낱말 · 도전 8~12낱말 */
 export const enWords = (t: string) => t.split(/\s+/).length;
 export function linesEn(blue: boolean, long = false): Line[] {
   const [a, z] = long ? [8, 12] : [3, 7];
@@ -76,23 +77,26 @@ function show(first = false) {
     <div class="rastars" id="rastars" aria-label="읽은 문장 ${star} / ${READ_GOAL}">${Array.from({ length: READ_GOAL }, (_, i) => `<i class="${i < star ? "on" : ""}">★</i>`).join("")}</div>
     <div class="sart raart${L.b.cat ? " tale" : ""}">${art}</div>
     <p class="stext ratext${en() ? " en" : ""}" id="ratext"${en() ? ' lang="en"' : ""}>${L.t.split(/\s+/).map((w) => `<span class="rw">${w}</span>`).join(" ")}${L.ko ? `<span class="rako" lang="ko">${L.ko}</span>` : ""}</p>
-    <div class="rask" id="rask"><span class="ram">🎤</span><b>${ASK}</b></div>
-    <div class="snav"><button class="sread" data-r="again">🔊 다시 듣기</button><button class="pri" data-r="next" id="ranext">다음 ▶</button></div>
+    <div class="rask on" id="rask"><span class="ram">🎤</span><b>${ASK}</b></div>
+    <div class="snav"><button class="pri" data-r="again" id="racheck">🔊 맞는지 듣기</button><button class="sread" data-r="next" id="ranext">다음 ▶</button></div>
   </div>`);
   m.scrollTop = 0;
   for (const k of [1, 2]) { const n = Q[(at + k) % Q.length]; if (n) warmVoice(n.t, en() ? "en" : "ko"); }
-  read(first);
+  stop(); heard = false;
+  // 문장은 읽어 주지 않아요. 첫 문장에서만 "먼저 큰소리로 읽어 보세요" 하고 알려 줘요
+  if (first) say(ASK);
 }
 
 /** 한 문장을 읽는 데 적어도 걸리는 시간(ms) — 실제 낭독보다 짧게 잡아요 */
 export const minRead = (t: string) => 900 + t.length * 60;
 
-/** 문장을 읽어 줘요. 다 읽으면 '큰소리로 따라 읽어 보세요' 가 반짝여요(첫 문장에서는 그 말도 먼저 들려줘요) */
-function read(first = false) {
+/** 🔊 맞는지 듣기: 아이가 먼저 읽은 다음 눌러서 확인해요. 다 들으면 별을 받고 '다음' 이 반짝여요 */
+function read() {
   stop();
   const L = Q[at], my = seq, alive = () => my === seq && !!el();
-  heard = false;
-  el()?.querySelector("#rask")?.classList.remove("on");
+  const had = heard; let over = false;
+  const ask = (t: string, on: boolean) => { const k = document.getElementById("rask"); if (!k) return; k.classList.toggle("on", on); k.querySelector("b")!.textContent = t; };
+  ask("잘 듣고 내가 읽은 것과 견주어 봐요", false);
   const ws = () => [...document.querySelectorAll<HTMLElement>("#ratext .rw")];
   let t0 = Date.now();
   const ready = () => {
@@ -101,9 +105,11 @@ function read(first = false) {
     const left = t0 + minRead(L.t) - Date.now();
     if (left > 0) { clearTimeout(wait); wait = setTimeout(ready, left); return; }
     cancelAnimationFrame(raf); clearTimeout(wait);
-    heard = true;
+    heard = over = true;
     ws().forEach((w) => w.classList.remove("on"));
-    document.getElementById("rask")?.classList.add("on");
+    ask(CHECK, true);
+    document.getElementById("ranext")?.classList.replace("sread", "pri"); document.getElementById("racheck")?.classList.replace("pri", "sread");
+    if (!had) document.querySelectorAll("#rastars i")[star]?.classList.add("on");
   };
   const line = () => {
     if (!alive()) return;
@@ -116,7 +122,7 @@ function read(first = false) {
         const tm = hasVoice(L.t, en() ? "en" : "ko") ? TM[voiceHash(L.t)] : undefined, w = ws();
         if (!au || !tm || tm.length !== w.length) return;
         const loop = () => {
-          if (!alive() || au.ended || heard) return;
+          if (!alive() || au.ended || over) return;
           const t = au.currentTime * 1000 + 40; let i = 0; while (i + 1 < tm.length && tm[i + 1] <= t) i++;
           w.forEach((x, j) => x.classList.toggle("on", j === i));
           raf = requestAnimationFrame(loop);
@@ -125,11 +131,7 @@ function read(first = false) {
       }
     });
   };
-  if (first) {
-    let went = false; const go = () => { if (!went && alive()) { went = true; clearTimeout(wait); line(); } };
-    wait = setTimeout(go, 6000);
-    say(`잘 듣고, ${ASK}`, "ko-KR", go);
-  } else line();
+  line();
 }
 
 function step() { stop(); at++; if (at >= Q.length) { Q = shuffled(Q); at = 0; } show(); }
@@ -148,8 +150,9 @@ function finish() {
   m.innerHTML = emojify(`<div class="sbox sdone ra">${confetti(36)}
     <h2>🎉 ${en() ? "영어 " : ""}문장 ${READ_GOAL}개를 큰소리로 읽었어요!</h2>
     <div class="rastars big">${"<i class=\"on\">★</i>".repeat(READ_GOAL)}</div>
-    ${got.length ? `<ul class="bonus">${got.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
-    <div class="snav"><button class="ghost" data-r="x">🏠 홈으로</button><button class="pri" data-r="more">${name().slice(0, 2)} 더 읽기</button></div>
+    ${starRow(got.stars, got.star)}
+    ${got.lines.length ? `<ul class="bonus">${got.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
+    <div class="snav"><button class="ghost" data-r="x">🏠 홈으로</button><button class="pri" data-r="more">✨ 새 문장 10개 더</button></div>
   </div>`);
   say(`${en() ? "영어 " : ""}문장 열 개를 큰소리로 읽었어요! 목소리가 정말 멋져요!`);
 }

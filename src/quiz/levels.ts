@@ -22,7 +22,7 @@ export const LV_INFO: Record<LvSubj, { icon: string; title: string; desc: string
     { icon: "🦋", title: "단어", desc: "그림과 낱말 · 받침 · 바르게 쓴 낱말 · 뜻 · 반대말 · 세는 말" },
     { icon: "🐰", title: "문장", desc: "누가·무엇을·어떻게 · 빈칸 · 문장부호 · 인사말" },
     { icon: "🎧", title: "읽기, 듣기, 쓰기", desc: "짧은 이야기·안내문 읽기 · 듣고 답하기 · 수수께끼 · 받아쓰기" },
-    { icon: "🎤", title: "말하기", desc: "동화책 문장을 큰소리로 따라 읽기" }
+    { icon: "🎤", title: "말하기", desc: "동화책 문장을 큰소리로 읽고 확인하기" }
   ],
   m: [
     { icon: "🔢", title: "숫자 탐험", desc: "수 세기 · 숫자 읽고 쓰기 · 더 큰 수와 작은 수 · 차례대로 점 잇기" },
@@ -36,7 +36,7 @@ export const LV_INFO: Record<LvSubj, { icon: string; title: string; desc: string
     { icon: "🍎", title: "단어", desc: "그림과 영어 낱말 잇기 · 듣기 · 철자 쓰기 · 말하기" },
     { icon: "✏️", title: "문장", desc: "한글 문장을 영어 문장으로 바꾸기 · 낱말 카드로 문장 만들기" },
     { icon: "💬", title: "회화", desc: "인사하기 · 묻고 답하기 · 대화 이어 가기" },
-    { icon: "📖", title: "읽기", desc: "영어 동화책 문장을 큰소리로 따라 읽기" }
+    { icon: "📖", title: "읽기", desc: "영어 동화책 문장을 큰소리로 읽고 확인하기" }
   ],
   s: [
     { icon: "🌿", title: "자연 탐험", desc: "동물과 식물 · 꽃과 나무 · 우리 몸 · 날씨와 계절 · 바다와 숲속 친구들" },

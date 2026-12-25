@@ -84,7 +84,8 @@ const BLIND = /^trace:(dict|hhone|hhdictj?|mhtens|ehear|eahear|eafirst|eskey|ehn
 export function trace(g: string, sub: string, voice: string, o: { big?: string; t?: string; vlang?: string } = {}): QOut {
   return { t: o.t || "trace", f: "trace", x: BLIND.test(o.t || "") ? { g, blind: true } : { g }, big: o.big || "", sub, voice, vlang: o.vlang, opts: [], ans: g };
 }
-/** 🎤 말하기: say 를 소리 내어 말하면 정답(alt: 다르게 말해도 되는 것) */
+/** 🎤 말하기: say 를 소리 내어 말하면 정답(alt: 다르게 말해도 되는 것)
+ * 말할 내용은 먼저 읽어 주지 않아요 — 아이가 먼저 읽고, 🔊 버튼이나 정답 뒤에 들려주는 소리로 맞는지 확인해요 */
 export function speak(t: string, sub: string, sayText: string, lang: "ko-KR" | "en-US", o: { big?: string; bk?: QOut["bk"]; voice?: string; vlang?: string; alt?: string[] } = {}): QOut {
   return { t, f: "speak", x: { say: sayText, lang, alt: o.alt || [] }, big: o.big ?? "", bk: o.bk, sub, voice: o.voice, vlang: o.vlang, opts: [], ans: sayText };
 }

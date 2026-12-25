@@ -17,6 +17,7 @@ import { HARD_THEMES } from "./challenge";
 import { LIFE_THEMES } from "./life";
 import { TIME_THEMES } from "./timecal";
 import { match } from "./interactive";
+import { PHOTO_THEMES } from "./photoq";
 
 const C = (name: string, icon: string, q: string, nq: string, items: [string, string][]): Cat => ({ name, icon, q, nq, items });
 
@@ -386,6 +387,9 @@ Object.assign(THEMES, HARD_THEMES);
 /** 도전 섬에만 나오는 어려운 주제 */
 export const HARD_KEYS = Object.keys(HARD_THEMES);
 export const THEME_KEYS = Object.keys(THEMES);
+// 👑 위인 · 🌸 꽃 이름: 학습방 주제에서만 나와요(탐험 지도 · 과목 연습에는 섞지 않아서 THEME_KEYS 뒤에 더해요)
+Object.assign(THEMES, PHOTO_THEMES);
+export const PHOTO_KEYS = Object.keys(PHOTO_THEMES);
 
 /** 테마 문제 하나 */
 export function themeQ(k: string, d: number): QOut & { s: Subj } {

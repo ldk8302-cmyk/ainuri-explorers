@@ -1144,3 +1144,10 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 그림: 부모님이 뮤즈로 만든 108장(프롬프트 `docs/art/prompts/crystal.md` · `backpack.md` · `lava.md` · `starlight.md`). **원본은 `art-src/quest/<섬>/`** 에 두고(사이트에 올라가지 않아요), `python3 -I scripts/art/island_pack.py <섬> art-src/quest/<섬>` 로 잘라서 `public/art/quest/<곳>/` 과 `src/data/questArt.ts` 에 넣어요. 초록 수정은 파란 수정, 하얀 불씨는 노란 불씨의 색을 바꿔 만들고, 화성 · 해왕성은 목성보다 작게 넣어요.
 - 목소리 녹음이 끝난 섬부터 열어요: `quests.ts` 의 `ISLES` 에 `wait: true` 인 섬은 예전 10문제 퀴즈로 남아 있어요. `VITE_QUEST=1` 로 빌드하면 닫힌 섬도 미리 볼 수 있어요.
 - 지도 퀴즈 시험은 `localStorage["kk-oldquiz"]="1"`(시험 도우미 `storyDone`)로 수정 섬부터를 퀴즈로 바꿔서 계속해요. 시험: `tests/unit/quest.test.ts` · `tests/e2e/phase86` · `phase88` · `phase90.spec.ts`.
+
+## 4-88. 🌈 학습방 주제 정리 · 🎤 먼저 읽기 · ⭐ 별 다섯 개
+- **주제 8개**: 시계 읽기 · 달력·날짜 · 돈 세기 · 세계 나라 · 우리나라 · 유명한 곳 · 위인 · 꽃 이름. 버튼은 과목 버튼과 같은 모양이에요. 과목과 겹치거나 뺀 주제의 문제는 탐험 지도에 그대로 나와요.
+- **사진 카드**(`src/ui/topicCards.ts`): 위인은 사진 → 한 일 → 퀴즈 3문제 → ⭐(소개 · 한 일 · 질문 · 보기까지 모두 녹음으로 읽어 줘요), 꽃 이름과 유명한 곳은 사진첩 → 맞히기. 사진을 더하려면 `scripts/art/photos.json`에 적고 `scripts/art/photos.py`를 돌려요(출처 표 `docs/photos.md`도 함께 만들어져요).
+- **말하기**: 말할 내용을 먼저 읽어 주지 않아요. 아이가 먼저 읽고 `🔊 맞는지 듣기`로 확인해요(`tests/unit/speakFirst.test.ts`가 지켜요).
+- **⭐ 별 다섯 개**: 과목 단계 한 판(10문제)에서 80점을 넘을 때마다 별 하나. 다섯 개를 모으면 기본 50P · 도전 80P와 스티커를 줘요. 별이 덜 찼으면 끝 화면의 큰 버튼이 `✨ 새 문제 10개 더`이고, 다음 단계 버튼도 옆에 있어요.
+- 별 기록은 `ls`(60글자)에 저장해요. 다른 기기와 이어지려면 `apps-script-code.gs`를 다시 배포해야 해요. 그전에는 이 기기에만 남아요.

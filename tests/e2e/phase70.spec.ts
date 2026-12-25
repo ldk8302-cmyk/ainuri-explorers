@@ -27,7 +27,7 @@ test("그림이 많은 문제: 화면 밖으로 나가지 않고 그림이 모�
   await open(p, "그림반"); await p.locator('[data-act=lvGo][data-arg="a:1"]').click();
   const W = p.viewportSize()!.width;
   for (const [l, t, h] of [[1, "g1cmir", 1], [2, "b2mmood", 0], [2, "g2mkor", 1], [2, "g2mbox", 1], [3, "g3tpunch", 1], [3, "g3tlayer", 1], [4, "b4gsame", 0], [4, "g4gmir", 1], [4, "g4gshade", 1], [5, "b5cart", 0], [5, "b5cartm", 0], [5, "b5cartp", 0], [5, "g5mfree", 1]] as const) {
-    expect(await demo(p, l, t, !!h), t).toBe(true); await expect(p.locator(".card.play svg").first()).toBeVisible(); await p.waitForTimeout(450);
+    expect(await demo(p, l, t, !!h), t).toBe(true); await expect(p.locator(".card.play svg, .card.play .pad").first()).toBeVisible(); await p.waitForTimeout(450); // 가락 만들기는 그림 없이 글자 건반만 있어요
     const out = await p.locator(".card.play svg.scene, .card.play .tile, .card.play .opt, .card.play .pnt, .card.play .pad, .card.play .pcol").evaluateAll((els, W) => els.filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.left < 0 || b.right > W); }).length, W);
     expect(out, t).toBe(0);
   }

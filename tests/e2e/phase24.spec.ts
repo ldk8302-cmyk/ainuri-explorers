@@ -137,9 +137,13 @@ test.describe("23단계", () => {
     await playStage(p, { wrong: 0 });
     await expect(p.locator(".result .racts")).toBeVisible();
     await expect(p.locator(".racts .rmain")).toHaveCount(1);
-    await expect(p.locator(".racts .rmain")).toContainText("2단계 도전");
+    await expect(p.locator(".racts .rmain")).toContainText("새 문제 10개 더");
     await expect(p.locator(".racts [data-act=home]")).toBeVisible();
     await expect(p.locator(".rwd.pt")).toContainText("P");
+    // ⭐ 별 다섯 칸 중 하나 · 다음 문제 그림 · 다음 단계 버튼도 그대로
+    await expect(p.locator(".result .lvstars i")).toHaveCount(5); await expect(p.locator(".result .lvstars i.on")).toHaveCount(1);
+    await expect(p.locator(".racts .rsub[data-act=lvGo]")).toContainText("2단계");
+    await p.waitForTimeout(2500); if (process.env.SHOT) await p.screenshot({ path: `shots/topics/star-${ti.project.name}.png` });
     const bad = await p.evaluate(() => {
       const W = document.documentElement.clientWidth, out: string[] = [];
       document.querySelectorAll(".racts button").forEach((b) => { const r = b.getBoundingClientRect(); if (r.left < -1 || r.right > W + 1) out.push(b.textContent || ""); });
@@ -148,6 +152,7 @@ test.describe("23단계", () => {
       return out;
     });
     expect(bad).toEqual([]);
+    await p.locator(".racts .rmain").click(); await expect(p.locator(".lvchip")).toContainText("1단계"); // 같은 단계의 새 문제로
     if (ti.project.name === "w360") { await p.waitForTimeout(1500); await p.screenshot({ path: "shots/phase24/7-결과.png", fullPage: true }); }
   });
 });

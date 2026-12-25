@@ -12,7 +12,7 @@ import { studyMax, breakMin, setParent, adultQ, playMax, setBoxMode } from "./ga
 import { cleanName, errText, esc, N, pid, weekId } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
-import { setTeachers, teaName, TEACHERS, REG, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
+import { setTeachers, teaName, TEACHERS, REG, GROUP_BY, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
 import { recordLv, setLv, hardOn, setHard } from "./game/levels";
 import { today } from "./core/util";
 import { genLevel, LV_ALL, type LvSubj } from "./quiz/levels";
@@ -58,6 +58,7 @@ import { growPlay, addTicket, delDrawing, gallery, playLeft, playWait, stampToda
 import { seasonOf } from "./data/items";
 import { questOf } from "./data/quests";
 import * as play from "./ui/play";
+import { openCards, type CardTopic } from "./ui/topicCards";
 import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, unlockVoice } from "./core/speech";
 import { startHtml } from "./ui/start";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref, tryAutoStart, soundReady } from "./core/sound";
@@ -765,7 +766,12 @@ const ACT: Record<string, (arg: string) => void> = {
     if ((s === "h" || s === "e") && lv === 5) { if (studyGate()) readAloud(s); return; }
     if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv, hardOn(p, s as LvSubj));
   },
-  topic: (k) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start("x", false, k); },
+  topic: (k) => {
+    document.getElementById("lvm")?.remove();
+    if (!studyGate()) return;
+    const go = (g: string) => { if (studyGate()) play.start("x", false, g); };
+    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go); else go(k);
+  },
   mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(`오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`); },
   mgo: (t) => {
     const g = todayMission(Number(t) === 1 ? 1 : 0).go;
@@ -1190,7 +1196,7 @@ function studyTick() {
   if (active >= REST_MS && !document.getElementById("brk")) { active = 0; showRest(); }
 }
 /** 새 공부·놀이를 시작해도 되는지 확인(쉬는 시간이면 쉬는 화면) */
-/** 🎤 국어 5단계 말하기 · 📖 영어 5단계 읽기: 동화책 문장 따라 읽기(문제·점수 없음). 문장 10개를 읽으면 5단계를 습득해요 */
+/** 🎤 국어 5단계 말하기 · 📖 영어 5단계 읽기: 동화책 문장을 먼저 읽고 확인하기(문제·점수 없음). 문장 10개를 읽으면 5단계를 습득해요 */
 function readAloud(s: "h" | "e" = "h") {
   const nm = s === "e" ? "읽기" : "말하기", ic = s === "e" ? "📖" : "🎤";
   hush();
@@ -1201,7 +1207,7 @@ function readAloud(s: "h" | "e" = "h") {
       const g = recordLv(p, s, 5, 100, hardOn(p, s)), out = [...g.lines];
       if (first) { LS.set(k, today()); p.pt = N(p.pt) + 10; out.push(`${ic} 오늘의 ${nm} +10P`); }
       p.ts = Date.now(); saveLocal(); saveMe();
-      return out;
+      return { lines: out, stars: g.stars ?? 0, star: g.star };
     },
     // 다 읽고 나가면 홈으로, 중간에 닫으면 단계 고르기로
     onClose: (fin) => { st.hold = false; ui.view = fin ? "home" : "learn"; render(); if (!fin) showLevels(s); }

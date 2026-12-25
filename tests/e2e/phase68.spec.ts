@@ -28,7 +28,8 @@ test("5단계 읽기: 영어 문장과 작은 한국어 뜻 → 다음, 열 개�
   for (let i = 0; i < 10; i++) {
     const w = await words(p); expect(w.length).toBeGreaterThanOrEqual(3); expect(w.length).toBeLessThanOrEqual(7); expect(w.join(" ")).not.toMatch(/[가-힣]/);
     await expect(p.locator("#ratext .rako")).toHaveText(/[가-힣]/);
-    await expect(p.locator("#rask")).toHaveClass(/on/, { timeout: 20_000 });
+    await p.locator("#racheck").click();
+    await expect(p.locator("#rask")).toContainText("맞게 읽었나요", { timeout: 20_000 });
     const nb = (await p.locator("#ranext").boundingBox())!; expect(nb.y + nb.height, w.join(" ")).toBeLessThanOrEqual(p.viewportSize()!.height);
     await p.locator("#ranext").click();
     if (i < 9) await expect.poll(async () => (await words(p)).join(" ")).not.toBe(w.join(" "));

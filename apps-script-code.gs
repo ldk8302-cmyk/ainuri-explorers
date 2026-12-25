@@ -136,6 +136,7 @@ function clean_(d) {
     lp: /^[1-5][0-3]{15}$/.test(String(d.lp || '')) ? String(d.lp) : '',
     // 과학·예체능·코딩 1~5단계(고른 단계 3칸 + 단계별 기록 15칸)
     lh: /^[01]{6}[0-3]{30}$/.test(String(d.lh || '')) ? String(d.lh) : '',
+    ls: /^[0-5]{60}$/.test(String(d.ls || '')) ? String(d.ls) : '',
     lq: /^[1-5]{3}[0-3]{15}$/.test(String(d.lq || '')) ? String(d.lq) : ''
   };
 }

@@ -1,5 +1,5 @@
 /**
- * 영어 1~4단계(68단계) — 1 알파벳 · 2 단어 · 3 문장 · 4 회화 (5단계는 동화책 영어 문장 따라 읽기: ui/readAloud.ts)
+ * 영어 1~4단계(68단계) — 1 알파벳 · 2 단어 · 3 문장 · 4 회화 (5단계는 동화책 영어 문장 읽기: ui/readAloud.ts)
  * - 단계마다 듣기 · 읽기 · 쓰기 · 말하기가 모두 있어요
  * - 짧은 지시문은 영어로 읽어 주고, 아래에 한국어 도움말(ko)을 함께 보여 줘요
  * - 한국어 문장을 영어로 바꾸는 문제는 한국어로 물어요
@@ -60,7 +60,7 @@ const E1: LRow[] = [
   { d: 2, g: () => { const c = rp(UPS), l = c.toLowerCase(), near = CONF.find((x) => x.includes(l)); return E({ t: "lv:eaul", big: bigL(c), bk: "html", opts: opt(l, [...new Set([...(near || ""), ...pick(LOWS, 4)])]), ans: l, en: c }, "Find the small letter.", `대문자 ${c}의 소문자를 골라요`); } },
   { d: 2, g: () => { const l = rp(LOWS), c = l.toUpperCase(); return E({ t: "lv:ealu", big: bigL(l), bk: "html", opts: opt(c, UPS), ans: c, en: c }, "Find the big letter.", `소문자 ${l}의 대문자를 골라요`); } },
   { d: 2, g: () => { const w = abc(), U = w[0].toUpperCase(), s = `${U} is for ${w[1]}.`; return hear("lv:eafor", s, "Listen and choose the picture.", "잘 듣고 알맞은 그림을 골라요", opt(w[2], others(w[0]).map((x) => x[2])), w[2]); } },
-  { d: 2, g: () => { const w = abc(), U = w[0].toUpperCase(); return E(speak("lv:easay", "", w[1], "en-US", { big: `${bigL(U + w[0])}<span class="spic">${w[2]}</span>`, bk: "html", alt: [`${U} ${w[1]}`, `${U} is for ${w[1]}`] }), "Listen and say.", "잘 듣고 따라 말해요", `${U} is for ${w[1]}. ${cap(w[1])}.`); }, w: 2 },
+  { d: 2, g: () => { const w = abc(), U = w[0].toUpperCase(); return E(speak("lv:easay", "", w[1], "en-US", { big: `${bigL(U + w[0])}<span class="spic">${w[2]}</span>`, bk: "html", alt: [`${U} ${w[1]}`, `${U} is for ${w[1]}`] }), "Say it in English.", "그림을 보고 먼저 영어로 말해 봐요"); }, w: 2 },
   { d: 3, g: () => { const g = rp(CONF), t = rp([...g]), miss = [...g].filter((x) => x !== t); return E(findall("lv:eafind", "", [t, t.toUpperCase()], [...miss, ...miss.map((x) => x.toUpperCase())], 6, 2), `Find ${t.toUpperCase()} and ${t}.`, `모양이 비슷해도 속지 말고, ${t.toUpperCase()}와 ${t}를 모두 찾아요`); } },
   { d: 3, g: () => { const up = pick(UPS, 3), lo = pick(LOWS.filter((x) => !up.includes(x.toUpperCase())), 3); return E(sort("lv:easort", "", "A B C 대문자", "a b c 소문자", up, lo, 6), "Big letters or small letters?", "대문자와 소문자를 나누어 담아요"); } },
   { d: 3, g: () => { const w = abc(); return E({ t: "lv:eafirst", big: withPic(w[2], "_" + w[1].slice(1)), bk: "html", opts: opt(w[0], LOWS), ans: w[0], en: w[1] }, "What is the first letter?", "낱말의 첫 글자를 골라요", cap(w[1]) + "."); }, w: 2 },
@@ -98,7 +98,7 @@ const E2: LRow[] = [
   { d: 2, g: () => { const w = rp(SHORT); return hear("lv:ewhw", w[1], "Listen and choose the word.", "잘 듣고 들은 낱말을 골라요", opt(w[1], SHORT.map((x) => x[1])), w[1], { x: { say: w[1], lang: "en-US", nr: 1 } }); } },
   { d: 2, g: () => E(match("lv:ewmatch", "", pick(WD, 3).map((x) => [x[0], x[1]] as P)), "Match the picture and the word.", "그림과 낱말을 이어요"), w: 2 },
   { d: 2, g: () => { const w = rp(WD); return K({ t: "lv:ewko", big: sent(w[1]), bk: "html", sub: "이 낱말의 뜻은 무엇일까요?", opts: wOpt(w, 2), ans: w[2], en: w[1] }); } },
-  { d: 2, g: () => { const w = rp(WD); return E(speak("lv:ewsay", "", w[1], "en-US", { big: withPic(w[0], w[1]), bk: "html" }), "Listen and say.", "잘 듣고 따라 말해요", cap(w[1]) + "."); }, w: 2 },
+  { d: 2, g: () => { const w = rp(WD); return E(speak("lv:ewsay", "", w[1], "en-US", { big: withPic(w[0], w[1]), bk: "html" }), "Read it out loud.", "먼저 큰 소리로 읽어 봐요"); }, w: 2 },
   { d: 2, g: () => { const b = rp(BODY); return hear("lv:ewbody", `Touch your ${b[1]}!`, "Listen and choose the picture.", "어디를 만지라고 했는지 잘 들어요", opt(b[0], BODY.map((x) => x[0])), b[0]); } },
   { d: 2, g: () => { const n = R(1, 10); return hear("lv:ewnumh", NUM[n], "Listen and choose the number.", "잘 듣고 알맞은 수를 골라요", opt(String(n), Array.from({ length: 10 }, (_, i) => String(i + 1))), String(n)); } },
   { d: 3, g: () => { const n = R(1, 10), w = rp(CNT); return E({ t: "lv:ewnum", big: countRows(w[0], n), bk: "html", opts: opt(NUM[n], NUM.slice(Math.max(1, n - 3), n + 4)), ans: NUM[n], en: `${NUM[n]} ${n === 1 ? w[1] : w[2]}` }, "How many?", "몇 개인지 세어 영어로 골라요"); } },
@@ -165,7 +165,7 @@ const E3: LRow[] = [
   { d: 2, g: () => { const s = rp(SEN); return K({ t: "lv:eskey", big: s[3], sub: `${koBox(s[0])}한 낱말만 달라요. 알맞은 문장은?`, opts: sh([full(s[1]), ...alts(s)]), ans: full(s[1]), long: true, en: full(s[1]) }); }, w: 2 },
   { d: 2, g: () => { const s = rp(SEN); return K({ t: "lv:esmean", big: withPic("💬", full(s[1])), bk: "html", sub: "이 문장의 뜻은 무엇일까요?", opts: sh([s[0], ...otherSen(s, 2).map((x) => x[0])]), ans: s[0], long: true, en: full(s[1]) }); }, w: 2 },
   { d: 2, g: () => { const s = rp(SEN), yes = Math.random() < 0.5; return { ...ox("lv:esox", `${koBox(s[0])}두 문장의 뜻이 같을까요?`, yes, withPic(s[3], yes ? full(s[1]) : rp(alts(s)))), voice: `${s[0]} 두 문장의 뜻이 같을까요? 맞으면 동그라미, 틀리면 엑스를 골라요`, en: full(s[1]) }; } },
-  { d: 2, g: () => { const s = rp(SEN); return E(speak("lv:essay", "", full(s[1]), "en-US", { big: withPic(s[3], full(s[1])), bk: "html" }), "Listen and say.", s[0], full(s[1])); }, w: 2 },
+  { d: 2, g: () => { const s = rp(SEN); return E(speak("lv:essay", "", full(s[1]), "en-US", { big: withPic(s[3], full(s[1])), bk: "html" }), "Read it out loud.", s[0]); }, w: 2 },
   { d: 2, g: () => { const n = R(2, 5), w = rp(CNT), m = rp([n - 1, n + 1].filter((x) => x > 0)), o = rp(CNT.filter((x) => x !== w)), s = `I see ${NUM[n]} ${w[2]}.`; return E({ t: "lv:esnum", big: sent(s), bk: "html", opts: sh([w[0].repeat(n), w[0].repeat(m), o[0].repeat(n)]), ans: w[0].repeat(n), en: s }, "Read and choose the picture.", "문장을 읽고 알맞은 그림을 골라요"); } },
   { d: 2, g: () => { const q = posQ(); return hear("lv:espos", q.say(q.p), "Listen and choose the picture.", "어디에 있는지 잘 들어요", sh(q.ps.map(q.mini)), q.mini(q.p)); } },
   { d: 3, g: () => { const s = rp(SEN); return K({ t: "lv:esblank", big: withPic(s[3], blankOf(s[1])), bk: "html", sub: `${koBox(s[0])}빈칸에 알맞은 낱말은?`, opts: sh([keyOf(s[1]), ...s[2].split("|")]), ans: keyOf(s[1]), en: full(s[1]) }); }, w: 2 },
@@ -247,7 +247,7 @@ const E4: LRow[] = [
   { d: 2, g: () => { const w = rp(WEA); return E({ t: "lv:etwea", big: w[0], opts: opt(`It's ${w[1]}.`, WEA.map((x) => `It's ${x[1]}.`)), ans: `It's ${w[1]}.`, en: `It's ${w[1]}.` }, "How is the weather?", "날씨가 어때요?"); } },
   { d: 2, g: () => { const w = rp(FEEL); return E({ t: "lv:etfeel", big: w[0], opts: opt(`I'm ${w[1]}.`, FEEL.map((x) => `I'm ${x[1]}.`)), ans: `I'm ${w[1]}.`, en: `I'm ${w[1]}.` }, "How do you feel?", "기분이 어때요?"); } },
   { d: 2, g: () => { const n = R(2, 6), w = rp(CNT), A = (k: number) => `${cap(NUM[k])} ${w[2]}.`; return E({ t: "lv:ethow", big: countRows(w[0], n), bk: "html", opts: sh([A(n), A(n + 1), A(n === 2 ? 4 : n - 1)]), ans: A(n), en: A(n) }, `How many ${w[2]}?`, "몇인지 세어서 대답해요"); } },
-  { d: 2, g: () => { const q = rp(QA); return E(speak("lv:etans", "", q[2], "en-US", { big: say2(q[0], sent(q[2])), bk: "html" }), "Listen and answer.", `“${q[5]}” 대답을 듣고 따라 말해요`, `${q[0]} ${q[2]}`); }, w: 2 },
+  { d: 2, g: () => { const q = rp(QA); return E(speak("lv:etans", "", q[2], "en-US", { big: say2(q[0], sent(q[2])), bk: "html" }), "Listen and answer.", `“${q[5]}” 대답을 먼저 읽어 봐요`, q[0]); }, w: 2 },
   { d: 3, g: () => { const q = rp(QA); return hear("lv:ethear", q[0], "Listen and choose the answer.", "묻는 말을 잘 듣고 알맞은 대답을 골라요", sh([q[2], ...q[3]]), q[2], { long: true, en: `${q[0]} ${q[2]}` }); }, w: 2 },
   { d: 3, g: () => { const b = rp(ABL); return E({ t: "lv:etbl", big: say2(b[0], sent(b[1])), bk: "html", opts: sh([b[2], ...b[3]]), ans: b[2], en: b[1].replace("____", b[2]) }, "Choose the missing word.", "대답의 빈칸에 알맞은 낱말을 골라요", b[0]); } },
   { d: 3, g: () => E(match("lv:etmatch", "", pick(uniqA.filter((x) => x[0].length <= 21), 3).map((x) => [x[0], x[2]] as P)), "Match the question and the answer.", "묻는 말과 대답을 이어요"), w: 2 },
@@ -259,7 +259,7 @@ const E4: LRow[] = [
   { d: 5, g: () => { const q = rp(uniqA.filter((x) => x[2].split(" ").length >= 3 && x[2].split(" ").length <= 5)), w = q[2].split(" "); return E(slots("lv:etmake", "order", "", w.map(() => null), w, [], { wide: true, big: q[4] }), q[0], `“${q[5]}” 낱말 카드로 대답을 만들어요`); } }
 ];
 
-/** 5단계는 동화책 따라 읽기라 문제로는 4단계를 써요(주제 놀이 등에서 5단계를 부를 때) */
+/** 5단계는 동화책 읽기라 문제로는 4단계를 써요(주제 놀이 등에서 5단계를 부를 때) */
 export const ENG: LRow[][] = [E1, E2, E3, E4, E4];
 
 /** 문제마다 푸는 방법(선생님 힌트) — 답은 말하지 않아요 */

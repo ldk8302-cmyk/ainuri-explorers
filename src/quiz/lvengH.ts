@@ -217,7 +217,7 @@ const H4: LRow[] = [
   { d: 5, g: () => { const x = rp(MKQ); return K(speak("lv:ehask", `${koBox(x[3])}영어로 물어봐요`, x[1].join(" "), "en-US", { big: "🙋", alt: [x[1].join(" ").replace("What is", "What's").replace("Where is", "Where's")] })); }, w: 2 }
 ];
 
-/** 도전 영어 문제 은행. 5단계(읽기)는 더 긴 문장을 따라 읽는 화면이에요 */
+/** 도전 영어 문제 은행. 5단계(읽기)는 더 긴 문장을 읽는 화면이에요 */
 export const ENG_H: LRow[][] = [H1, H2, H3, H4, H4];
 export const _lvengH = { BOTH, CNTL, RHY, plainE, lab };
 

@@ -241,7 +241,7 @@ const L5: SRow[] = [
   r("b5msnd", 4, 3, "소리를 입으로 흉내 내 봐요. 무엇이 떠오르나요?", () => { const s = rp(SOUNDP); return hear(s[0], "이 소리는 이야기 속 무엇을 나타낼까요?", mood(s[1], s[2]), opt(mood(s[1], s[2]), SOUNDP.map((x) => mood(x[1], x[2])), 3)); }),
   r("b5tstory", 4, 2, "이야기의 시작을 먼저 찾고, 그다음에 어떻게 될지 생각해요.", () => { const k = rp(Object.keys(PIC4)); return order("그림으로 이야기를 만들어요. 차례대로 놓아요", PIC4[k].map(L)); }),
   r("b5tintro", 5, 2, "작품을 보는 친구가 궁금해할 것을 생각해 봐요. 제목, 재료, 그린 까닭이에요.", () => { const s = rp(SAYQ); return { t: "", big: s[0], bk: "one", sub: s[1], opts: sh([s[2], ...s[3].split("|")]), ans: s[2], long: true }; }),
-  r("b5tsay", 5, 3, "허리를 펴고, 친구들을 보며 또박또박 말해요.", () => { const s = rp(INTRO); return speak("", "내 작품을 소개해요. 큰 소리로 따라 말해요", s[1], "ko-KR", { big: s[2], bk: "one", voice: `따라 말해요. ${s[1]}` }); }, 2),
+  r("b5tsay", 5, 3, "허리를 펴고, 친구들을 보며 또박또박 말해요.", () => { const s = rp(INTRO); return speak("", "내 작품을 소개해요. 먼저 큰 소리로 읽어 보세요", s[1], "ko-KR", { big: s[2], bk: "one" }); }, 2),
   r("b5tox", 5, 1, "", oxQ([["미술관에서는 그림을 눈으로만 봐요.", true, "🖼️"], ["작품을 소개할 때는 친구들을 보며 말해요.", true, "🙋"], ["연주회에서는 큰 소리로 떠들어요.", false, "🎻"], ["내 그림에는 내 이름을 적어 둘 수 있어요.", true, "✏️"], ["하늘은 꼭 파란색으로만 칠해야 해요.", false, "🎨"], ["친구 작품과 내 작품은 달라도 괜찮아요.", true, "🤝"], ["그림을 그리는 사람을 화가라고 해요.", true, "🎨"], ["음악을 만드는 사람을 요리사라고 해요.", false, "🎼"]]))
 ];
 export const ART: SRow[][] = [L1, L2, L3, L4, L5];

@@ -218,7 +218,7 @@ const H4: LRow[] = [
   { d: 5, g: () => { const w = rp(HW.filter((x) => x[1].length >= 2 && [...x[1]].some(hasJong) && canTrace(x[1]))); return trace(w[1], "잘 듣고 받침까지 바르게 써요", w[1], { big: "🎧", t: "trace:hhdictj" }); }, w: 2 }
 ];
 
-/** 도전 국어 문제 은행. 5단계(말하기)는 더 긴 문장을 따라 읽는 화면이에요 */
+/** 도전 국어 문제 은행. 5단계(말하기)는 더 긴 문장을 읽는 화면이에요 */
 export const KOR_H: LRow[][] = [H1, H2, H3, H4, H4];
 
 export const KOR_WAY_H: Record<string, string> = {
