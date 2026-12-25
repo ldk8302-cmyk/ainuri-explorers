@@ -975,7 +975,7 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 ## 4-61. 🐣 누리의 아기 목소리
 
 - 태어난 누리가 하는 말(톡! · 밥 · 간식 · 화장실 · 놀이 · 아플 때 · 자랐을 때)은 아기 목소리 녹음으로 나와요. 알일 때와 설명하는 말은 원래 읽어 주는 목소리예요.
-- 말 목록은 `src/game/nurisay.ts`, 녹음은 `public/voice/nuri/`, 만드는 법은 `scripts/voice/nuri.py`(무료 음성 Supertonic 3 F2를 아기처럼 바꿈). 목소리를 바꾸려면 그 폴더의 mp3를 지우고 `NU_VOICE`(F1~F5) · `NU_SMALL` · `NU_HIGH`를 바꿔 다시 만들어요.
+- 말 목록은 `src/game/nurisay.ts`, 녹음은 `public/voice/nuri/`, 만드는 법은 `scripts/voice/nuri.py`. 80단계부터 어른 목소리를 높인 것이 아니라, "아주 부드럽고 다정하게 웃으며 말하는 네 살 아기"이라는 설명으로 **새로 지은 목소리**예요(Qwen3-TTS, Apache 2.0). 기준 녹음 `scripts/voice/nuri-ref.mp3`를 두고 늘 같은 목소리로 만들어요.
 - 녹음을 못 받으면 기기 목소리를 높여서 읽어요. 말을 더하거나 바꾸고 녹음을 안 만들면 `tests/unit/nurisay.test.ts`가 알려 줘요.
 
 ## 4-62. 📖 그림책 크게 보기(가로): 읽기 말 고르기 · ⏸ 멈춤
