@@ -29,7 +29,7 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
     await shot(p, "0-놀이상자");
     for (const g of ["spot", "hidden", "memory", "shadow", "simon", "num", "dots", "balloon", "puzzle"]) {
       await open(p, g);
-      await expect(p.locator(`.g-${g} :is(svg, img.pic)`).first()).toBeVisible();
+      await expect(p.locator(`.g-${g} :is(svg, img.pic, img.pzthumb)`).first()).toBeVisible();
       if (g === "memory") { await p.locator('[data-arg="m:0"]').click(); await p.locator('[data-arg="m:1"]').click(); }
       if (g === "shadow") await expect(p.locator(".shbox .sil")).toBeVisible();
       if (g === "dots") { const n = (await G(p)).pts.length; for (let i = 1; i <= n; i++) await p.locator(`[data-arg="d:${i}"]`).click({ force: true }); await expect(p.locator(".dreveal :is(svg, img.pic)")).toBeVisible(); }

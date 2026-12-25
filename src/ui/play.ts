@@ -65,7 +65,7 @@ function note(e: unknown) { if (S) S.er = errText(e); try { console.warn("[아�
 function schedule(ms: number) {
   clearTimeout(timer);
   timer = setTimeout(advance, ms);
-  if (S) S.lockAt = Date.now();
+  if (S) S.lockAt = Date.now() + Math.max(0, ms - 2800); // 안내 말이 길면 감시 타이머도 그만큼 더 기다려요
 }
 
 /** 단계 연습 응원(시작할 때 · 맞혔을 때 가끔) */

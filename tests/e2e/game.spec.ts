@@ -151,14 +151,14 @@ test.describe("입장·꾸미기", () => {
       const m = await p.evaluate(() => {
         const g = document.querySelector(".g3")!.getBoundingClientRect();
         const items = [...document.querySelectorAll(".g3 .item")].map((e) => e.getBoundingClientRect());
-        return { l: g.left, r: window.innerWidth - g.right, over: items.filter((r) => r.right > g.right + 0.5 || r.left < g.left - 0.5).length, cols: new Set(items.map((r) => Math.round(r.left))).size, imgs: document.querySelectorAll(".g3 .thumb svg").length, n: items.length };
+        return { l: g.left, r: window.innerWidth - g.right, over: items.filter((r) => r.right > g.right + 0.5 || r.left < g.left - 0.5).length, cols: new Set(items.map((r) => Math.round(r.left))).size, imgs: [...document.querySelectorAll(".g3 .thumb")].filter((t) => t.querySelector("svg, img")).length, n: items.length };
       });
       expect(Math.abs(m.l - m.r)).toBeLessThanOrEqual(1);
       expect(m.over).toBe(0);
       expect(m.cols).toBe(Math.min(3, m.n));
       expect(m.imgs).toBe(m.n);
     }
-    await expect(p.locator(".g3 .thumb img, .g3 .thumb .emoji")).toHaveCount(0); // 썸네일은 SVG(이벤트 '한정' 꼬리표 아이콘은 예외)
+    await expect(p.locator(".g3 .thumb img.emo, .g3 .thumb .emoji")).toHaveCount(0); // 썸네일은 그린 그림(이모지로 때우지 않아요)
     // 옷: 미리보기 → 사기
     await p.locator("[data-act=cat][data-arg='1']").click();
     await p.locator("[data-act=preview][data-arg=o_gown]").click();
