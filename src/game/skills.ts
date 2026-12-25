@@ -1,5 +1,5 @@
 /**
- * 🧠 기술별 숙달 지도
+ * 🧠 기술별 숙달(이야기 모험 · 학습방에서 푼 문제 모두)
  * - 문제 유형(q.t)을 "받침", "더하기", "파닉스" 같은 기술로 묶어 처음 시도 정답을 모아요
  * - 이 기기에만 저장해요(kk-sk-<아이 id>) — 💾 백업에는 함께 들어가요
  * - 약한 기술은 문제 고를 때 조금 더 자주 나와요(자동 복습)
@@ -17,6 +17,7 @@ export const SKILLS: Skill[] = [
   { k: "hsent", s: "h", icon: "📖", name: "문장·이야기 이해", re: /hhw5|hhwhen|hhcause|hhdetail|hhord5|hhconn|hhjosa|hhhon|hhodd|hhmerge|hhfact|hhnote|hhear2|hhstory|hhox4|hhseq4|hhtitle|hhdsent|hsent|hsp\b|hps|hblank|hwho|hjosa|hmim|hhalf|hpun|hgreet|hox[34]|hstory|hnote|hsscene|hriddle|hseq|hdsent|hnot|trace:sent$/, x: /^(sen|ord)$/, tip: "그림책을 읽고 ‘누가? 무엇을? 왜?’를 물어봐 주세요." },
   { k: "hspeak", s: "h", icon: "🗣️", name: "소리 내어 읽기", re: /hsay|hpr|hssw/, tip: "그림책을 한 줄씩 번갈아 소리 내어 읽어 보세요." },
   { k: "hwrite", s: "h", icon: "✍️", name: "글자 쓰기", re: /^trace$|trace:word5/, tip: "모래·밀가루 위에 손가락으로 글자를 크게 써 보세요." },
+  { k: "hman", s: "h", icon: "🤝", name: "인사·바른 말", re: /^$/, tip: "‘고마워’, ‘미안해’, ‘안녕하세요’를 상황극으로 함께 말해 보세요." },
   // 수학
   { k: "mcnt", s: "m", icon: "🔢", name: "수 세기·읽기", re: /mcnt|mdots|mread|mscn|msay$|mhear|mframe|mpick|mzero$|msame|mteen|mox1|^trace$|trace:(count|mhear2?)$/, x: /^(dots|cnt|cntshape|numword|pic10)$/, tip: "계단·과일·장난감을 하나씩 짚으며 소리 내어 세어 보세요." },
   { k: "mord", s: "m", icon: "📶", name: "수의 순서", re: /mhdot2|mhdesc|mhback|mhskip|mhbetn|mhpair|mhrange|mhline|mhox1|mord|mup|mdn|mgap|mback|mtable|mdotg|trace:m(next|prev)/, x: /^(nxt|prv|sortn|weekday)$/, tip: "엘리베이터·달력에서 ‘바로 앞 수, 바로 뒤 수’를 찾아보세요." },
@@ -39,7 +40,9 @@ export const SKILLS: Skill[] = [
   { k: "smat", s: "s", icon: "🧲", name: "실험·힘·기계", re: /^[nu]\d[fr]|^[nu]\dox$/, tip: "목욕할 때 뜨는 것·가라앉는 것 실험을 해 보세요." },
   { k: "swx", s: "s", icon: "🌦️", name: "날씨·우주", re: /^[nu]\dw/, x: /^swx$/, tip: "날마다 하늘을 보고 날씨 그림일기를 그려 보세요." },
   { k: "sbody", s: "s", icon: "👂", name: "몸·감각", re: /^[nu]\db/, tip: "눈 감고 소리·냄새·촉감으로 물건 맞히기를 해 보세요." },
+  { k: "ssafe", s: "s", icon: "🚦", name: "안전·건강 습관", re: /^$/, tip: "길을 건널 때와 손을 씻을 때 순서를 아이가 직접 말해 보게 해 주세요." },
   // 예체능
+  { k: "acul", s: "a", icon: "🏘️", name: "우리 동네·문화", re: /^$/, tip: "산책하며 우체국·병원 같은 곳이 무슨 일을 하는지 이야기해 보세요." },
   { k: "acol", s: "a", icon: "🎨", name: "색·색 섞기", re: /^[bg]\dc/, x: /^(acol\w*|amix\w*|apat)$/, tip: "물감 두 가지를 섞어 새 색을 만들어 보세요." },
   { k: "amus", s: "a", icon: "🎵", name: "소리·리듬·음", re: /^[bg]\dm/, x: /^(ains\w*|anpos|anote\w*|aclap\w*|aplay|arhy\w*)$/, tip: "냄비·통을 두드리며 박자 따라 치기를 해 보세요." },
   { k: "aart", s: "a", icon: "✂️", name: "미술 도구·모양", re: /^[bg]\dt/, x: /^(atool\w*|ashape\w*)$/, tip: "안전 가위로 종이 오리기, 모양 붙이기를 해 보세요." },
@@ -53,9 +56,49 @@ export const SKILLS: Skill[] = [
 ];
 export const SKILL_BY: Record<string, Skill> = Object.fromEntries(SKILLS.map((x) => [x.k, x]));
 
+/** 📖 이야기 모험(탐험 지도) 문제 "q:…" → 기술. 새 이야기를 더하면 여기에도 더해요(tests/unit/report.test.ts 가 확인해요) */
+const QUEST_SK: Partial<Record<Subj, Record<string, string>>> = {
+  h: {
+    hsnd: "first rhyme same chain palin",
+    hword: "word name read mean mimic opp opposite position riddle season sign sound unit count-word week when use next baby family card time culture custom",
+    hsent: "because best cause end feel friend guess infer isle king left letter mail sentence seq story then think together trip what who why",
+    hman: "answer ask bow brave bye celebrate cheer digital emotion give greet guest heart help honest honor kind makeup manner miss msg photo play polite promise respect save say secret self sorry table tell thanks true two visit wait want wish"
+  },
+  m: {
+    mcnt: "count give letters read day",
+    mord: "big bigline between missing near order queue seq seq2 sort back",
+    mten: "bag digit ten teen tens tenline tenplus tenadd",
+    mcmp: "compare more size shade diff",
+    madd: "add age by2 count10 double group legs plates plus row sign step steps three times wing",
+    msub: "minus sub left5 need rest shard wait yut",
+    msplit: "make share same",
+    mshape: "corner shape halfpic mirror path shadow left position place",
+    mclk: "after before bell change clock coin half price swap week when",
+    mpat: "pattern stair skip skip5 fiveline clue2"
+  },
+  e: { eword: "en sound", esent: "hello polite", elisten: "hear" },
+  s: {
+    slife: "animal bug eight gill grow kind leaf milk plant print root sleep tree turtle walk winter wool",
+    smat: "cold color fast float guess heavy ice magnet make mix part poles shadow ship steam tool water wheel wind",
+    swx: "comet count day earth gravity jupiter meteor moon neptune night north planet rain rainbow riddle rocket saturn season sky space suit sun weather why",
+    sbody: "body eye feel listen nose sense",
+    ssafe: "119 belt call cross dish fire food friend germ green health helmet hurt order promise recycle red safe save secret slide smoke stairs steps stop stranger tooth trash warm wash when"
+  },
+  a: { amus: "high inst make scale", acul: "care drink food hanbok hello house job manner place play town use" },
+  c: {
+    cdir: "back dir path turn",
+    cseq: "between big land mean nth order same seq solve tall third",
+    cloop: "clap loop pattern short",
+    cif: "attr both clue2 heavy3 if infer pair",
+    cfix: "bug diff fix"
+  }
+};
+const QUEST_BY: Record<string, string> = Object.fromEntries(Object.entries(QUEST_SK).flatMap(([s, m]) => Object.entries(m!).flatMap(([k, w]) => w.split(" ").map((t) => [`${s}:${t}`, k]))));
+
 /** 문제 유형 → 기술 (못 찾으면 null) */
 export function skillOf(s: Subj, t: string | undefined): Skill | null {
   if (!t) return null;
+  if (t.startsWith("q:")) return SKILL_BY[QUEST_BY[`${s}:${t.slice(2)}`]] || null;
   if (!t.startsWith("lv:") && !t.startsWith("trace")) return SKILLS.find((x) => x.s === s && x.x?.test(t)) || SKILLS.find((x) => x.s === s && x.re.test(t)) || null;
   const n = t.replace(/^lv:/, "");
   return SKILLS.find((x) => x.s === s && x.re.test(n)) || null;

@@ -231,6 +231,7 @@ export async function openSettings(p: Page) {
 }
 /** 👨‍👩‍👧 부모님 메뉴 열기(어른 확인 곱셈 문제를 진짜로 풀어요) */
 export async function openParent(p: Page) {
+  if (await p.locator("#acctm .parm").count()) return;
   if (!(await p.locator("#aqIn").count())) {
     if (!(await p.locator("#acctm .setm").count())) await openSettings(p);
     await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
@@ -242,6 +243,12 @@ export async function openParent(p: Page) {
     await p.locator("[data-act=parGate]").click();
   }
   await expect(p.locator("#acctm .parm")).toBeVisible();
+}
+/** 부모님 메뉴의 안쪽 화면 열기: 백업은 바로, 나머지는 ⋯ 더 보기 안에 있어요 */
+export async function openParentStep(p: Page, step: string) {
+  await openParent(p);
+  if (step !== "bak") await p.locator("#acctm [data-act=acctStep][data-arg=more]").click();
+  if (step !== "more") await p.locator(`#acctm [data-act=acctStep][data-arg=${step}]`).click();
 }
 /** 내가 아니에요(설정 안에 있어요) */
 export async function notMe(p: Page) {
