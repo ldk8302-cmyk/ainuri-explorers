@@ -97,7 +97,7 @@ const ISLES: { q: Record<number, Quest>; dir: Record<number, string>; /** 다른
   { q: COMPASS, dir: COMPASS_DIR, also: { 10: ["clock"] } },
   { q: CRYSTAL, dir: CRYSTAL_DIR },
   { q: PACK, dir: PACK_DIR },
-  { q: LAVA, dir: LAVA_DIR, wait: true },
+  { q: LAVA, dir: LAVA_DIR },
   { q: STARLIGHT, dir: STAR_DIR, wait: true }
 ];
 const ART = new Set(Object.values(QUEST_ART));

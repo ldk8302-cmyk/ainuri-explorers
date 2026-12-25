@@ -273,7 +273,7 @@ const TALK: Quest = {
       { k: "pairs", part: 2, bg: "en-plaza", say: "강아지가 하는 일을 기억해요. 같은 그림을 찾아요!", pics: ["act-sleep", "act-eat", "act-run", "act-read"], hint: "어디에 있었는지 떠올려 봐요.", done: "움직이는 말을 모두 찾았어요!" },
       hear(3, "en-plaza", "영어를 듣고 알맞은 그림을 골라요.", "The dog is reading a book.", I("act-read"), [I("act-eat"), I("act-run")], "책을 펴고 있어요. 다시 들어 봐요."),
       hear(3, "en-plaza", MEAN, "Let's play!", T("같이 놀자!"), [T("같이 자자!"), T("이제 그만!")], "친구에게 신나게 하는 말이에요."),
-      ask(3, "en-plaza", "e", "sound", "영어 ‘런(run)’은 무슨 뜻일까요?", T("달리다"), [T("먹다"), T("읽다")], "강아지가 옆으로 씽씽 갔어요."),
+      ask(3, "en-plaza", "e", "sound", "영어 ‘런’은 무슨 뜻일까요?", T("달리다"), [T("먹다"), T("읽다")], "강아지가 옆으로 씽씽 갔어요."),
       end("en-plaza", "“런, 이트, 리드! 몸으로도 해 봐요.”", [["parr", 34, 5, 46, "joy"], ["act-run", 76, 6, 36, "hop"]])
     ] },
     { icon: "☕", name: "영어 카페", gift: "영어로 주문할 수 있어요", make: () => [
