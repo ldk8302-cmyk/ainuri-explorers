@@ -41,7 +41,7 @@ export function codeWhy(S: Stage): string {
   if (r.bump) return "🚧 쿵! 길이 막혔어요. 부딪히기 바로 앞의 명령을 살펴봐요";
   if (b.goal && same(r.at, b.goal) && r.got.length < b.get.length) return "⭐ 도착했지만 별을 다 못 모았어요";
   if (r.steps.some((s) => b.goal && s.x === b.goal[0] && s.y === b.goal[1])) return `${josa(H.gn, "을/를")} 지나쳤어요. 명령이 너무 많아요`;
-  return `아직 도착하지 못했어요. 지금 ${josa(H.n, "이/가")} 멈춘 칸에서 이어 생각해 봐요`;
+  return `아직 도착하지 못했어요. 놓은 명령을 손가락으로 하나씩 따라가 봐요`;
 }
 
 // ── 화면 ──
