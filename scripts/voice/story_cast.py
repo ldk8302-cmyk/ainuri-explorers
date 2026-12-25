@@ -9,14 +9,24 @@ import difflib, json, os, re, sys, zlib
 import numpy as np, soundfile as sf, librosa
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 from pu_cast import CAST, NARR, NARR_EN, VOICE
+ALL, TAG = (), {}
+if os.environ.get("BOOK", "pu") != "pu":  # 🐦 BOOK=ocean|dino|jungle|santa: 파랑새반 책(대본 blue_cast.py)
+    from blue_cast import ALL, CASTS, TAG, VOICE
+    CAST = CASTS[os.environ["BOOK"]]
 MODELS, TH, SR = os.environ.get("MODELS", "."), int(os.environ.get("THREADS", "2")), 24000
 LANG = {"ko": "Korean", "en": "English"}
 norm = lambda s: re.sub(r"[^0-9a-z가-힣]", "", s.lower())
-NAMES = {"Pu Unni": "푸언니", "Chae-eun": "채은", "Chaebin": "채빈", "Kongi": "콩이", "Mongi": "몽이", "Apple Pu": "애플 푸"}  # 영어 문장 속 이름은 우리말 소리로
+NAMES = {"Pu Unni": "푸언니", "Chae-eun": "채은", "Chaebin": "채빈", "Kongi": "콩이", "Mongi": "몽이", "Apple Pu": "애플 푸", "Gyeol": "결", "Saebom": "새봄", "Juhwan": "주환", "Hayul": "하율",
+         "Somin": "소민", "Jia": "지아", "Roun": "로운", "Siwoo": "시우", "Harin": "하린", "Yunsik": "윤식", "Hyangkyung": "향경", "Somi": "소미", "Yi Sun-sin": "이순신"}  # 영어 문장 속 이름은 우리말 소리로
 
 def parts(i, ko, en, l):
     """한 줄 → [(누구, 읽을 글, 연기)] · i 는 0부터(제목은 -1)"""
-    who, feel, mood = CAST.get(i, ("", "", "책 제목을 소개하듯 설레고 포근하게")); t = ko if l == "ko" else en
+    who, feel, mood = CAST.get(i, ("", "", "책 제목을 소개하듯 설레고 포근하게" if i < 0 else "퀴즈를 내듯 궁금하고 다정하게 물어보며")); t = ko if l == "ko" else en
+    if not t: return []
+    tag = re.match(r'([^:"“]{1,12}): ["“].*["”]$', ko)
+    if tag:  # "하율: “…”" — 이름표는 읽지 않고, 그 친구 목소리로만
+        w = TAG[tag[1]]; x = re.sub(r"[\"“”]", "", t.split(":", 1)[1]).strip(); return [(w, x, feel)]
+    if who and l == "en" and not re.search(r"[\"“]", t) and re.fullmatch(r"['\"“].*['\"”]", ko): return [(who.split(",")[0], t, feel.split("|")[0])]  # 마음속 말(영어에는 따옴표가 없어요)
     ps = re.split(r"[\"“”]", t) if re.search(r"[\"“]", t) else re.split(r"(?<!\w)'|'(?!\w)", t) if l == "ko" else [t]
     q = t[0] in "\"“"; ws, fs = who.split(","), feel.split("|"); out, k = [], 0
     if not who: return [("narr", t, mood)]
@@ -29,11 +39,12 @@ def parts(i, ko, en, l):
     return out
 
 def speak(x, l):
+    x = re.sub("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]", "", x).strip()
     x = x.replace("……", "...").replace("…", "...").replace("‘", "").replace("’", "'" if l == "en" else "")
     if l == "en":
-        x = re.sub(r"\b[A-Z]{3,}\b", lambda m: m.group().capitalize(), x); x = re.sub(r"([A-Za-z])\1{2,}", r"\1\1", x)
+        x = re.sub(r"\bT\. rex\b", "T-rex", x); x = re.sub(r"\b[A-Z]{3,}\b", lambda m: m.group().capitalize(), x); x = re.sub(r"([A-Za-z])\1{2,}", r"\1\1", x)
         if os.environ.get("NAMES", "1") == "1":
-            for a, b in NAMES.items(): x = x.replace(a, b)
+            for a, b in NAMES.items(): x = re.sub(rf"\b{a}(?![a-z])", b, x)
     return re.sub(r"'(?!\w)|(?<!\w)'", "", x)
 
 def tidy(y, sr):
@@ -57,10 +68,13 @@ def make(lines, out, l, kind):
         if who == "narr" and l == "ko": return m.generate_custom_voice(text=x, language="Korean", speaker="Sohee", instruct=NARR + (f" {mood}." if mood else ""))
         d = NARR_EN if who == "narr" else VOICE[who].format("Korean" if l == "ko" else "American")
         return m.generate_voice_design(text=x, language=LANG[l], instruct=d + (f" {mood}." if mood else ""))
-    todo = []
+    todo, seen = [], set()
     for n, (ko, en) in enumerate(lines):
+        t = ko if l == "ko" else en
+        if t in seen: continue  # 똑같은 문장은 녹음 파일도 하나예요
+        seen.add(t)
         for j, (who, x, mood) in enumerate(parts(n - 1, ko, en, l)):
-            if (who == "narr") == (kind == "narr"): todo.append((f"{l}{n - 1:03d}_{j}", who, speak(x, l), mood))
+            if (who == "narr") == (kind == "narr"): todo += [(f"{l}{n - 1:03d}_{j}" + (f"+{w}" if who == "all" else ""), w, speak(x, l), mood) for w in (ALL if who == "all" else (who,))]  # 다 같이 = 세 아이 목소리를 겹쳐요
     only = os.environ.get("ONLY"); todo = [t for t in todo if not only or t[0] in only.split(",")]
     for name, who, x, mood in todo:
         p = os.path.join(out, name + ".wav"); rp = os.path.join(out, f"ref-{l}-{who}.wav")
@@ -108,6 +122,18 @@ def starts(asr, text, y, l):
     for i in range(1, len(st)): st[i] = max(st[i], st[i - 1] + .08)
     return [min(v, dur - .05) for v in st]
 
+def level(y, who):
+    """사람마다 소리 크기를 같게"""
+    e = librosa.feature.rms(y=y)[0]; y = y * (.085 if who == "narr" else .095) / np.sqrt((e[e > e.max() * .1] ** 2).mean()); return y * min(1, .95 / np.abs(y).max())
+
+def together(ys):
+    """여러 목소리를 겹쳐 다 같이 말하는 소리로(길이를 가운데 사람에게 맞춰요)"""
+    if len(ys) == 1: return ys[0]
+    m = sorted(len(y) for y in ys)[len(ys) // 2]; out = np.zeros(int(m * 1.1) + 2000, np.float32)
+    for i, y in enumerate(ys):
+        y = librosa.effects.time_stretch(y, rate=float(np.clip(len(y) / m, .8, 1.3))); k = i * 500; y = y[:len(out) - k]; out[k:k + len(y)] += y * .7
+    return out * min(1, .95 / np.abs(out).max())
+
 def join(lines, src, dst, hashes):
     """hashes = {"ko": {글: 해시}, "en": {글: 해시}}"""
     from faster_whisper import WhisperModel
@@ -117,13 +143,15 @@ def join(lines, src, dst, hashes):
     for l in ("ko", "en"):
         d = os.path.join(dst, "ko") if l == "ko" else dst; new = set()
         for n, row in enumerate(lines):
-            t = row[l == "en"]; h = hashes[l][t]; ps = parts(n - 1, *row, l); out, tm, pos = [np.zeros(int(.05 * SR), np.float32)], [], .05
+            t = row[l == "en"]; h = hashes[l][t]
+            if not t or h in new: continue
+            ps = parts(n - 1, *row, l); out, tm, pos = [np.zeros(int(.05 * SR), np.float32)], [], .05
             for j, (who, x, _) in enumerate(ps):
-                y = sf.read(os.path.join(src, f"{l}{n - 1:03d}_{j}.wav"), dtype="float32")[0]
-                e = librosa.feature.rms(y=y)[0]; y = y * (.085 if who == "narr" else .095) / np.sqrt((e[e > e.max() * .1] ** 2).mean()); y *= min(1, .95 / np.abs(y).max())  # 사람마다 소리 크기를 같게
+                y = together([level(sf.read(os.path.join(src, k + ".wav"), dtype="float32")[0], who) for k in ([f"{l}{n - 1:03d}_{j}+{w}" for w in ALL] if who == "all" else [f"{l}{n - 1:03d}_{j}"])])
                 f = int(.02 * SR); y[:f // 2] *= np.linspace(0, 1, f // 2); y[-f:] *= np.linspace(1, 0, f)
                 tm += [pos + v for v in starts(asr, x, y, l)]; gap = 0 if j == len(ps) - 1 else .22 if who == "narr" else .4  # 지문 → 대사는 바로, 대사 → 지문은 한 숨 쉬고
                 out += [y, np.zeros(int(gap * SR), np.float32)]; pos += len(y) / SR + gap
+            if len(ps) == 1 and len(tm) < len(t.split()): tm = [round(.01 * k, 3) for k in range(len(t.split()) - len(tm))] + tm  # 이름표("하율:")는 소리 없이 지나가요
             assert len(tm) == len(t.split()), (t, len(tm))
             y = warm(np.concatenate(out + [np.zeros(int(.12 * SR), np.float32)])); y = y[:int((pos + .15) * SR)]; f = int(.03 * SR); y[-f:] *= np.linspace(1, 0, f)
             save(y, os.path.join(d, h + ".mp3")); TM[h] = [round(v * 1000) for v in tm]; new.add(h)
