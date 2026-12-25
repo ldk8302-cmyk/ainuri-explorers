@@ -7,7 +7,8 @@ import { today, N } from "../core/util";
 import { josa } from "../core/hangul";
 import type { Q } from "../quiz/types";
 import { groupDone, randomSticker, STK_BY, STK_GROUP, tierOf, TIER_NAME } from "../data/stickers";
-import { seasonOf, IT, ITEMS } from "../data/items";
+import { seasonOf, IT, ITEMS, RETIRED } from "../data/items";
+import { BOX_PT, DUP_STK_PT, GIFT_PT, GOAL_PT, STAMP, TOPIC_BADGE } from "./rewards";
 import { itemOpen } from "./unlock";
 import type { Player } from "./player";
 import { TK_MAX } from "../config";
@@ -48,9 +49,8 @@ export function takeStkNews(): string[] { const a = stkNews; stkNews = []; retur
 /** 스티커 이름(반짝 스티커는 ✨) */
 export const stkLabel = (id: string) => { const t = tierOf(id); return `${t >= 1 ? `[${TIER_NAME[t]}] ` : ""}${STK_BY[id]?.[1] ?? ""} ${STK_BY[id]?.[2] ?? ""}`; };
 /** 주제 연습 80점 이상 → 그 주제 박사 스티커(처음 한 번) */
-export const MASTER: Record<string, string> = { code: "xc", clock: "xt", shop: "xs", korea: "xj" };
 export function masterSticker(p: Player, grp: string | undefined, sc: number): string | null {
-  const id = grp ? MASTER[grp] : undefined;
+  const id = grp ? TOPIC_BADGE[grp] : undefined;
   if (!id || sc < 80 || !giveSticker(p, id)) return null;
   return `🏅 ${STK_BY[id][1]} ${STK_BY[id][2]} 스티커!`;
 }
@@ -65,16 +65,17 @@ export function surpriseBox(p: Player, t = today(), rnd = Math.random): string |
   if (left <= 0) return null;
   try { localStorage.setItem(BXK(p.id), JSON.stringify({ d: t, n: BOX_MAX - left + 1 })); } catch { /* */ }
   const r = rnd();
-  if (r < 0.25) { const id = luckySticker(p, 0, rnd); if (id) return `${stkLabel(id)} 스티커`; p.pt += 20; return "💰 20P"; }
+  if (r < 0.25) { const id = luckySticker(p, 0, rnd); if (id) return `${stkLabel(id)} 스티커`; p.pt += BOX_PT.small; return `💰 ${BOX_PT.small}P`; }
   if (r < 0.65) { addHints(p, 1); return "💡 힌트 +1"; }
-  if (r < 0.85) { p.pt += 30; return "💰 30P"; }
+  if (r < 0.85) { p.pt += BOX_PT.big; return `💰 ${BOX_PT.big}P`; }
   if (r < 0.95) { addBonusPlay(p.id); return "⚡ 놀이 기회 +1"; }
   return giftItem(p);
 }
 /** 스티커 하나 꼭 주기(큰 성취: 레벨 습득 · 도전 보스 · 도장판 완성) → 스티커 id */
 export function giveRandomSticker(p: Player, minTier = 0): string {
   const id = randomSticker(p.stk, Math.random, minTier);
-  giveSticker(p, id); countSticker(p.id);
+  if (giveSticker(p, id)) countSticker(p.id);
+  else { p.pt += DUP_STK_PT; stkNews.push(`🧸 이미 있는 스티커라서 +${DUP_STK_PT}P도 받았어요`); } // 스티커를 거의 다 모은 친구
   return id;
 }
 // ── 28단계: 스티커는 처음엔 자주, 모을수록 드물게(하루 개수도 정해져요) ──
@@ -97,9 +98,7 @@ export function luckySticker(p: Player, minTier = 0, rnd = Math.random, t = toda
 
 export interface Stamp { first: boolean; streak: number; lines: string[]; stk: string[]; slot?: number }
 /** 출석 도장판 7칸: 칸마다 선물이 달라요(왼쪽부터 채워요) */
-export const STAMP_GIFTS: [string, string][] = [
-  ["🧸", "스티커"], ["💡", "힌트 +1"], ["💰", "20P"], ["🧸", "스티커"], ["🎟️", "티켓"], ["💡", "힌트 +2"], ["🎁", "꾸미기 선물"]
-];
+export const STAMP_GIFTS: [string, string][] = STAMP.map((g) => [g.icon, g.name]);
 /** 도장판에서 지금 채워진 칸 수(0~7) */
 export const stampSlots = (ac: number) => (ac > 0 ? ((ac - 1) % 7) + 1 : 0);
 /** 오늘 처음 들어왔으면 출석 도장 */
@@ -112,14 +111,13 @@ export function stampToday(p: Player, t = today()): Stamp {
   const lines: string[] = [], stk: string[] = [];
   // 도장판 칸 선물
   const slot = stampSlots(p.ac);
-  const gi = STAMP_GIFTS[slot - 1][0];
-  if (slot === 1) { p.pt += 10; lines.push(`${gi} → +10P`); }
-  else if (slot === 4) { const s = luckySticker(p); if (s) { stk.push(s); lines.push(`${gi} → ${STK_BY[s][1]} 스티커`); } else { p.pt += 20; lines.push(`${gi} → +20P`); } }
-  else if (slot === 2) { addHints(p, 1); lines.push(`${gi} → 💡 힌트 +1`); }
-  else if (slot === 3) { p.pt += 20; lines.push(`${gi} → +20P`); }
-  else if (slot === 5) { addTicket(p); lines.push(`${gi} → 🎟️ 티켓 +1`); }
-  else if (slot === 6) { addHints(p, 2); lines.push(`${gi} → 💡 힌트 +2`); }
-  else { const g = giftItem(p); const s = giveRandomSticker(p, 1); stk.push(s); lines.push(`🎉 사탕 7개 완성! ${g} + ${stkLabel(s)} 스티커`); }
+  const g = STAMP[slot - 1], got: string[] = [];
+  if (g.pt) { p.pt += g.pt; got.push(`+${g.pt}P`); }
+  if (g.bh) { addHints(p, g.bh); got.push(`💡 힌트 +${g.bh}`); }
+  if (g.tk) { for (let i = 0; i < g.tk; i++) addTicket(p); got.push(`🎟️ 티켓 +${g.tk}`); }
+  if (g.item) got.push(giftItem(p));
+  if (g.stk) { const s = giveRandomSticker(p, g.item ? 1 : 0); stk.push(s); got.push(`${stkLabel(s)} 스티커`); }
+  lines.push(slot === STAMP.length ? `🎉 사탕 7개 완성! ${got.join(" + ")}` : `${g.icon} → ${got.join(" · ")}`);
   // 연속 출석: 꾸준함 배지 스티커 + 작은 선물
   if (streak === 3) { if (giveSticker(p, "x3")) stk.push("x3"); addHints(p, 1); lines.push("🏅 3일 연속! 배지 + 💡 +1"); }
   if (streak > 0 && streak % 7 === 0) { if (giveSticker(p, "x7")) stk.push("x7"); addTicket(p); lines.push(`🏆 ${streak}일 연속! 배지 + 🎟️ +1`); }
@@ -139,9 +137,9 @@ export function goalStep(p: Player, t = today(), noTk = false): string[] {
   // 2단계째: 응원 티켓 1장(하루 1번)
   if (p.dg === WARM && !p.gk && warmTicket(p, t)) return ["🎟️ 2단계 완료! 응원 티켓 +1 (한 단계 더 하면 오늘의 목표 달성!)"];
   if (p.dg >= GOAL && !p.gk) {
-    p.gk = 1; p.pt += 20; p.xp += 20; addTicket(p);
+    p.gk = 1; p.pt += GOAL_PT; p.xp += GOAL_PT; addTicket(p);
     const got = giveSticker(p, "xg") ? "xg" : luckySticker(p);
-    return [`🎯 오늘 목표 달성! +20P · 🎟️ +1${got ? ` · ${STK_BY[got][1]}` : ""}`];
+    return [`🎯 오늘 목표 달성! +${GOAL_PT}P · 🎟️ +1${got ? ` · ${STK_BY[got][1]}` : ""}`];
   }
   return [];
 }
@@ -187,8 +185,8 @@ export function addHints(p: Player, n: number) { p.bh = Math.min(BH_MAX, (p.bh |
 /** 꾸미기 선물: 지금 열려 있고 아직 없는 아이템 하나(값이 싼 것 위주). 없으면 포인트 */
 export function giftItem(p: Player, cap = 150): string {
   const pg = N(p.pg);
-  const L = ITEMS.filter((i) => !i.ss && !p.own.includes(i.id) && (cap > 150 || itemOpen(i, pg)) && i.price <= cap);
-  if (!L.length) { const v = cap > 150 ? 150 : 40; p.pt += v; return `💰 ${v}P`; }
+  const L = ITEMS.filter((i) => !i.ss && !RETIRED.has(i.id) && !p.own.includes(i.id) && (cap > 150 || itemOpen(i, pg)) && i.price <= cap);
+  if (!L.length) { const v = cap > 150 ? GIFT_PT.big : GIFT_PT.small; p.pt += v; return `💰 ${v}P`; }
   // 특별 선물(도전 섬)은 비싼 아이템 위주
   L.sort((a, b) => (cap > 150 ? b.price - a.price : a.price - b.price));
   const pick = L[Math.floor(Math.random() * Math.min(L.length, 6))];

@@ -7,6 +7,8 @@
 import { esc, rp, sh, R } from "../core/util";
 import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
+import { finishGame } from "../game/activity";
+import { GAME_PT } from "../game/rewards";
 import { music, sfx } from "../core/sound";
 import { say, hush } from "../core/speech";
 import { emojify } from "./emoji";
@@ -26,7 +28,7 @@ export { gamesMenu } from "./playMenu";
 
 import { GAMES, type GameKind } from "./gameList";
 export { GAMES, type GameKind };
-const REWARD = 20;
+const REWARD = GAME_PT;
 const isArc = (k: string): k is ArcKind => ARCS.includes(k as ArcKind);
 
 let G: any = null;
@@ -118,7 +120,7 @@ function win(extra = "") {
   G.done = true;
   clearTimers();
   const p = get(st.me!);
-  p.pt += REWARD; p.xp += REWARD; p.ts = Date.now();
+  finishGame(p);
   const sid = luckySticker(p), news = takeStkNews(), tr = sid ? tierOf(sid) : 0;
   saveLocal(); saveMe().catch(() => {});
   sfx("fanfare");

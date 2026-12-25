@@ -14,7 +14,9 @@ import { rp } from "../core/util";
 import { rollDay, type Player } from "./player";
 import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, masterSticker, surpriseBox, takeStkNews, stkLabel } from "./extras";
 import { STK_BY } from "../data/stickers";
-import { missionReward, todayMission, type MissionCtx } from "./missions";
+import type { MissionCtx } from "./missions";
+import { checkMissions } from "./activity";
+import { STAGE, STAGE_MUL } from "./rewards";
 import { PRAC_RATE, pracStamp, powersOf } from "./hub";
 
 /** 학습지형 문제 진행 상태 */
@@ -225,8 +227,8 @@ export function finishStage(S: Stage, p: Player): Result {
       a[S.ri] = Math.min(4, a[S.ri] + 1);
       setSteps(p, a);
       if (S.boss) {
-        bonus += hard ? 80 : 40;
-        lines.push(`👑 ${g.name} 보스 격파! +${hard ? 80 : 40}P`);
+        bonus += hard ? STAGE.bossHard : STAGE.boss;
+        lines.push(`👑 ${g.name} 보스 격파! +${hard ? STAGE.bossHard : STAGE.boss}P`);
         if (hard) {
           // 도전 섬 보스 특별 보상: 티켓 + 스티커(하루 제한 없음)
           tickets.push("👑 도전 보스 특별 티켓");
@@ -235,7 +237,7 @@ export function finishStage(S: Stage, p: Player): Result {
           lines.push(`🏅 도전 보스 선물 🎟️ + ${stkLabel(st)}`);
         }
       } else {
-        if (hard) { bonus += 15; lines.push("🔥 도전 섬 +15P"); }
+        if (hard) { bonus += STAGE.hard; lines.push(`🔥 도전 섬 +${STAGE.hard}P`); }
         lines.push(`🗺️ ${g.name} ${a[S.ri]}단계 통과!`);
       }
       if (!wasCh && chDone(a, g.ch)) {
@@ -252,16 +254,11 @@ export function finishStage(S: Stage, p: Player): Result {
   }
   // 오늘의 선생님 미션: 성과(점수)에 따라 티켓·스티커·힌트, 둘 다 하면 꾸미기 선물
   const mc: MissionCtx = { sub: S.sub, grp: S.grp, map: S.map, mapPass, sc, hu: S.hu, first: S.first };
-  (["th", "tm"] as const).forEach((k, t) => {
-    if (p[k] || !todayMission(t).ok(mc)) return;
-    p[k] = 1;
-    lines.push(`👩‍🏫 ${TEACHERS[t].n} 미션 성공! ${missionReward(p, sc, noTk)}`);
-  });
-  if (p.th && p.tm && !p.tj) { p.tj = 1; lines.push(`💞 두 미션 성공! ${giftItem(p)}`); }
+  lines.push(...checkMissions(p, mc, noTk));
   // 꼼꼼 보상: 찍지 않고 잘 생각해서 한 번에 맞힌 문제가 많으면
-  if (S.first >= 8) { bonus += 10; lines.push(`🧐 한 번에 ${S.first}개! +10P`); }
+  if (S.first >= 8) { bonus += STAGE.firstTry; lines.push(`🧐 한 번에 ${S.first}개! +${STAGE.firstTry}P`); }
   // 노력 보상: 점수가 낮아도 끝까지 한 친구에게
-  if (sc < 70) { bonus += 5; lines.push("💪 끝까지 해냈어요 +5P"); }
+  if (sc < 70) { bonus += STAGE.effort; lines.push(`💪 끝까지 해냈어요 +${STAGE.effort}P`); }
   let levelUp = false;
   if (sc >= 80) {
     const ks: ("hL" | "mL")[] = S.grp || S.lv ? [] : S.sub === "h" ? ["hL"] : S.sub === "m" ? ["mL"] : S.sub === "x" ? ["hL", "mL"] : [];
@@ -279,7 +276,7 @@ export function finishStage(S: Stage, p: Player): Result {
   }
   // 도전 섬은 1.5배, 다시 하기는 절반, 연습장(과목별·주제별)도 절반 — 큰 보상은 본게임(탐험 지도)에서
   const prac = !S.map;
-  const mul = (S.hard ? 1.5 : 1) * (S.re ? 0.5 : 1) * (prac && !(S.lh && sc >= 80) ? PRAC_RATE : 1); // 🔥 도전에서 80점을 넘으면 연습이라도 온전히 받아요
+  const mul = (S.hard ? STAGE_MUL.hard : 1) * (S.re ? STAGE_MUL.re : 1) * (prac && !(S.lh && sc >= 80) ? PRAC_RATE : 1); // 🔥 도전에서 80점을 넘으면 연습이라도 온전히 받아요
   // 과목별 단계 연습: 단계 기록 + 처음 습득하면 메달·스티커·힌트(포인트는 절반 규칙 없이 그대로)
   let lvg: LvGain | undefined;
   if (S.lv) { lvg = recordLv(p, S.sub as LvSubj, S.lv, sc, S.lh); lines.unshift(...lvg.lines); }

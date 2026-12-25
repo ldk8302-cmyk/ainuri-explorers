@@ -4,6 +4,8 @@ import { micOn, micPref, setMicPref } from "./core/listen";
 import { applyLite, litePref, setLite } from "./ui/fx";
 import { GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace, itemOpen, itemNeed } from "./game/unlock";
 import { todayMission } from "./game/missions";
+import { finishAloud, finishBook, finishPerson } from "./game/activity";
+import { TREAT_PT } from "./game/rewards";
 import "@fontsource/jua/400.css";
 import { FUN } from "./quiz/fun";
 import "./style.css";
@@ -781,13 +783,13 @@ const ACT: Record<string, (arg: string) => void> = {
     document.getElementById("lvm")?.remove();
     if (!studyGate()) return;
     const go = (g: string) => { if (studyGate()) play.start("x", false, g); };
-    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go); else go(k);
+    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (left) => { const g = finishPerson(get(st.me!), left); saveLocal(); saveMe(); return g; }); else go(k);
   },
   mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(`오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`); },
   mgo: (t) => {
     const g = todayMission(Number(t) === 1 ? 1 : 0).go;
     if (!studyGate()) return;
-    if (g.map) adventure(); else play.start(g.sub, false, g.grp);
+    if (g.book) ACT.stories(""); else if (g.map) adventure(); else play.start(g.sub, false, g.grp);
   },
   adventure: () => { ui.mapCh = -1; if (studyGate()) adventure(); },
   hint: () => play.hint(),
@@ -900,7 +902,7 @@ const ACT: Record<string, (arg: string) => void> = {
   stkGo: (v) => {
     document.getElementById("stkm")?.remove(); hush();
     const [a, x] = String(v).split(":");
-    if (a === "topic") { ACT.tab("learn"); ACT.topic(x); } else ACT.tab(x);
+    if (a === "topic") { ACT.tab("learn"); ACT.topic(x); } else if (a === "stories") ACT.stories(""); else ACT.tab(x);
   },
   /** 🖼️ 내 그림 크게 보기(◀ ▶로 넘겨 보기) */
   artZoom: (i) => {
@@ -943,7 +945,7 @@ const ACT: Record<string, (arg: string) => void> = {
     hush();
     import("./ui/stories").then((m) => m.openShelf({
       id: st.me!, name: get(st.me!).n,
-      reward: (pt) => { const p = get(st.me!); p.pt = N(p.pt) + pt; p.ts = Date.now(); saveLocal(); saveMe(); },
+      reward: (o) => { const g = finishBook(get(st.me!), o); saveLocal(); saveMe(); return g; },
       onClose: () => { if (ui.view === "home") render(); }
     })).catch(() => { st.msg = "📡 그림책을 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); });
   },
@@ -973,7 +975,7 @@ const ACT: Record<string, (arg: string) => void> = {
       sfx(k < got ? "pop" : "no"); say(t); hbubble(box, t); wiggle(box, "shake");
       return;
     }
-    if (k === 0) p.bh = Math.min(20, N(p.bh) + 1); else if (k === 1) addTicket(p); else p.pt = N(p.pt) + 50;
+    if (k === 0) p.bh = Math.min(20, N(p.bh) + 1); else if (k === 1) addTicket(p); else p.pt = N(p.pt) + TREAT_PT;
     markTreat(p, k + 1); p.ts = Date.now(); saveLocal(); saveMe(); sfx("fanfare");
     render();
     const t = `냠냠! 누리가 간식 상자를 열었어요! ${g.icon} ${g.name}를 받았어요!`;
@@ -1214,14 +1216,14 @@ function studyTick() {
 /** 새 공부·놀이를 시작해도 되는지 확인(쉬는 시간이면 쉬는 화면) */
 /** 🎤 국어 5단계 말하기 · 📖 영어 5단계 읽기: 동화책 문장을 먼저 읽고 확인하기(문제·점수 없음). 문장 10개를 읽으면 5단계를 습득해요 */
 function readAloud(s: "h" | "e" = "h") {
-  const nm = s === "e" ? "읽기" : "말하기", ic = s === "e" ? "📖" : "🎤";
+  const nm = s === "e" ? "읽기" : "말하기";
   hush();
   import("./ui/readAloud").then((m) => m.openReadAloud({
     lang: s === "e" ? "en" : "ko", long: hardOn(get(st.me!), s),
     done: () => {
-      const p = get(st.me!), k = (s === "e" ? "kk-rae-" : "kk-ra-") + p.id, first = LS.get(k) !== today();
+      const p = get(st.me!);
       const g = recordLv(p, s, 5, 100, hardOn(p, s)), out = [...g.lines];
-      if (first) { LS.set(k, today()); p.pt = N(p.pt) + 10; out.push(`${ic} 오늘의 ${nm} +10P`); }
+      out.push(...finishAloud(p, s).lines);
       p.ts = Date.now(); saveLocal(); saveMe();
       return { lines: out, stars: g.stars ?? 0, star: g.star };
     },

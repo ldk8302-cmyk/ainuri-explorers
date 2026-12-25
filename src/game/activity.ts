@@ -1,0 +1,61 @@
+/** 📖 책 · 🎤 말하기 · 👑 위인 카드 · 🎮 놀이: 문제 단계(stage.ts)가 아닌 활동을 끝냈을 때 보상 주기 */
+import { today, N } from "../core/util";
+import { TEACHERS } from "../data/regions";
+import { STK_BY } from "../data/stickers";
+import { giftItem, giveSticker, goalStep, takeStkNews } from "./extras";
+import { missionReward, todayMission, type MissionCtx } from "./missions";
+import { rollDay, type Player } from "./player";
+import { ALOUD, BOOK, GAME_PT, PERSON_ALL, PERSON_PT } from "./rewards";
+
+export interface Gain { pt: number; lines: string[] }
+/** 포인트와 경험치를 함께(이번 주 점수에도 세요) */
+function add(p: Player, n: number) { p.pt = N(p.pt) + n; p.xp = N(p.xp) + n; p.wx = N(p.wx) + n; p.ts = Date.now(); }
+/** 오늘 처음이면 true(기기마다 하루 한 번) */
+function firstToday(k: string): boolean {
+  try { if (localStorage.getItem(k) === today()) return false; localStorage.setItem(k, today()); } catch { /* */ }
+  return true;
+}
+/** 선생님 미션 확인: 성공한 것마다 선물, 둘 다 하면 꾸미기 선물 */
+export function checkMissions(p: Player, mc: MissionCtx, noTk = false): string[] {
+  const out: string[] = [];
+  (["th", "tm"] as const).forEach((k, t) => {
+    if (p[k] || !todayMission(t).ok(mc)) return;
+    p[k] = 1;
+    out.push(`👩‍🏫 ${TEACHERS[t].n} 미션 성공! ${missionReward(p, mc.sc, noTk)}`);
+  });
+  if (p.th && p.tm && !p.tj) { p.tj = 1; out.push(`💞 두 미션 성공! ${giftItem(p)}`); }
+  return out;
+}
+
+/** 책 한 권 끝 · first: 처음 다 읽음 · star: 질문 별(0~3) · full: 넘기지 않고 끝까지 들음 · count: 지금까지 다 읽은 책 수 */
+export function finishBook(p: Player, o: { first: boolean; star: number; full: boolean; count: number }): Gain {
+  rollDay(p);
+  const s = Math.max(0, Math.min(3, o.star)), again = !o.first && o.full && firstToday("kk-bd-" + p.id);
+  const pt = o.first ? BOOK.first + s * BOOK.firstStar : again ? BOOK.again + s * BOOK.againStar : BOOK.skim + s * BOOK.skimStar;
+  add(p, pt);
+  const lines: string[] = [];
+  if (o.count >= BOOK.badgeAt && giveSticker(p, "xo")) lines.push(`🏅 ${STK_BY.xo[1]} ${STK_BY.xo[2]} 배지!`);
+  if (o.first || o.full) { // 휙휙 넘긴 책은 오늘의 목표 · 미션으로 세지 않아요
+    lines.push(...checkMissions(p, { sub: "x", map: false, mapPass: null, sc: s >= 3 ? 100 : 90, hu: 0, first: 0, book: true }), ...goalStep(p));
+  }
+  return { pt, lines: [...lines, ...takeStkNews()] };
+}
+
+/** 문장 10개 말하기 · 읽기 끝: 하루 첫 번만 포인트와 오늘의 목표 */
+export function finishAloud(p: Player, lang: "h" | "e"): Gain {
+  rollDay(p);
+  if (!firstToday((lang === "e" ? "kk-rae-" : "kk-ra-") + p.id)) return { pt: 0, lines: takeStkNews() };
+  add(p, ALOUD);
+  return { pt: ALOUD, lines: [`${lang === "e" ? "📖 오늘의 영어 읽기" : "🎤 오늘의 말하기"} +${ALOUD}P`, ...goalStep(p), ...takeStkNews()] };
+}
+
+/** 위인 한 명의 이야기와 퀴즈를 처음 끝냈을 때(left: 아직 안 만난 위인 수) */
+export function finishPerson(p: Player, left: number): Gain {
+  rollDay(p);
+  const pt = PERSON_PT + (left <= 0 ? PERSON_ALL : 0);
+  add(p, pt);
+  return { pt, lines: left <= 0 ? [`👑 위인을 모두 만났어요! +${PERSON_ALL}P`] : [] };
+}
+
+/** 놀이 하나 완성 */
+export function finishGame(p: Player): number { p.pt = N(p.pt) + GAME_PT; p.xp = N(p.xp) + GAME_PT; p.ts = Date.now(); return GAME_PT; }
