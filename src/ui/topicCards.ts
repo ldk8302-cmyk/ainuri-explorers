@@ -9,12 +9,17 @@ import { sfx } from "../core/sound";
 import { sh } from "../core/util";
 import { josa } from "../core/hangul";
 import { emojify } from "./emoji";
-import { DRAWN, DRAWN_CAP, PEOPLE, PERSON, personPhoto, personPic } from "../data/people";
+import { DRAWN, DRAWN_CAP, PEOPLE, PERSON, personPhoto, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic } from "../data/flowers";
 import { PLACES, placePic } from "../data/places";
 
 /** 이름은 낱말만 뚝 읽지 않고 문장으로("수국이에요.") */
 export const nameSay = (n: string) => josa(n, "이에요/예요") + ".";
+/** 위인 카드에서 읽어 주는 글: 이름과 소개 → 한 일 → (상상 그림이면) 함께 보여 주는 진짜 사진 */
+export const introSay = (p: Person) => `${p.name}, ${josa(p.who, "이에요/예요")}.`;
+export const objSay = (p: Person) => `사진은 ${josa(p.cap, "이에요/예요")}.`;
+export const doneSay = (p: Person) => `${p.name} 이야기를 다 들었어요! 별을 받았어요!`;
+export const OK_SAY = "딩동댕! 맞았어요", NO_SAY = "다시 생각해 봐요";
 export type CardTopic = "great" | "flower" | "spot";
 const TITLE: Record<CardTopic, string> = { great: "👑 위인", flower: "🌸 꽃 이름", spot: "🏛️ 유명한 곳" };
 const HELLO: Record<CardTopic, string> = { great: "만나고 싶은 위인을 골라요!", flower: "꽃을 누르면 이름을 들려줘요!", spot: "가 보고 싶은 곳을 골라요!" };
@@ -71,7 +76,7 @@ function person() {
 function quiz() {
   const p = PERSON[C!.at], q = p.quiz[C!.qi];
   return `${X}<div class="tcdots">${p.quiz.map((_, i) => `<i class="${i < C!.qi ? "d" : i === C!.qi ? "c" : ""}"></i>`).join("")}</div>
-    ${pic(personPic(p.k), "mid")}<p class="tcq">${q[0]}</p>
+    ${pic(personPic(p.k), "mid")}<p class="tcq">${q[0]} <button class="tcear" data-tc="hear" aria-label="문제와 보기 다시 듣기">🔊</button></p>
     <div class="tcopts">${C!.opts.map((o, i) => `<button class="opt ${C!.ok && o === q[1] ? "right" : C!.wrong.has(o) ? "wrong" : ""}" data-tc="pick:${i}" ${C!.ok || C!.wrong.has(o) ? "disabled" : ""}>${o}</button>`).join("")}</div>
     ${C!.ok ? `<button class="pri big wide" data-tc="next">다음 ▶</button>` : `<button class="ghost" data-tc="card">◀ 다시 읽어 보기</button>`}`;
 }
@@ -86,18 +91,23 @@ function photo() {
     <div class="tcrow"><button class="ghost" data-tc="step:-1" aria-label="앞 사진">◀</button><button class="ghost" data-tc="list">목록</button><button class="ghost" data-tc="read">🔊 듣기</button><button class="ghost" data-tc="step:1" aria-label="다음 사진">▶</button></div>`;
 }
 /** 여러 줄을 차례로 읽으며 읽는 줄을 밝혀요 */
-function read(lines: string[], i = 0, run = ++C!.run) {
-  if (!C || C.run !== run || i >= lines.length) { if (C?.run === run) light(-1); return; }
-  light(i);
+function read(lines: string[], i = 0, run = ++C!.run, on: (i: number) => void = light) {
+  if (!C || C.run !== run || i >= lines.length) { if (C?.run === run) on(-1); return; }
+  on(i);
   if (lines[i + 1]) warmVoice(lines[i + 1], "ko");
-  say(lines[i], "ko-KR", () => read(lines, i + 1, run));
+  say(lines[i], "ko-KR", () => read(lines, i + 1, run, on));
 }
 const light = (i: number) => root()?.querySelectorAll<HTMLElement>(".tcdid li").forEach((e) => e.classList.toggle("on", Number(e.dataset.i) === i));
 const stop = () => { if (C) C.run++; hush(); };
 function ask() {
   const q = PERSON[C!.at].quiz[C!.qi];
   C!.opts = sh([q[1], ...q[2].split("|")]); C!.wrong = new Set(); C!.ok = false; C!.page = "quiz";
-  paint(); say(q[0]);
+  paint(); readQuiz();
+}
+/** 퀴즈: 질문 → 보기를 차례로 읽으며 읽는 보기를 밝혀요(읽는 중에도 고를 수 있어요) */
+function readQuiz() {
+  const left = C!.opts.map((_, i) => i).filter((i) => !C!.wrong.has(C!.opts[i]));
+  read([PERSON[C!.at].quiz[C!.qi][0], ...left.map((i) => C!.opts[i])], 0, undefined, (n) => root()?.querySelectorAll<HTMLElement>(".tcopts .opt").forEach((e, i) => e.classList.toggle("reading", n > 0 && left[n - 1] === i)));
 }
 function onClick(ev: Event) {
   const m = root(); if (!C || !m) return;
@@ -114,15 +124,17 @@ function onClick(ev: Event) {
   if (a === "card") { C.page = "card"; return paint(); }
   if (a === "read") return readNow();
   if (a === "line") { light(Number(x)); say(PERSON[C.at].did[Number(x)], "ko-KR", () => light(-1)); return; }
+  if (a === "hear") return readQuiz();
   if (a === "quiz") { C.qi = 0; return ask(); }
   if (a === "pick") {
     const o = C.opts[Number(x)], p = PERSON[C.at];
-    if (o === p.quiz[C.qi][1]) { C.ok = true; sfx("ok"); paint(); say("딩동댕! 맞았어요"); } else { C.wrong.add(o); sfx("no"); paint(); say("다시 생각해 봐요"); }
+    if (o === p.quiz[C.qi][1]) { C.ok = true; sfx("ok"); paint(); read([OK_SAY, o], 0, undefined, () => { /* */ }); } else { C.wrong.add(o); sfx("no"); paint(); say(NO_SAY); }
     return;
   }
-  if (a === "next") { if (++C.qi < PERSON[C.at].quiz.length) return ask(); mark(C.who, C.at); C.page = "done"; sfx("sparkle"); paint(); }
+  if (a === "next") { if (++C.qi < PERSON[C.at].quiz.length) return ask(); mark(C.who, C.at); C.page = "done"; sfx("sparkle"); paint(); say(doneSay(PERSON[C.at])); }
 }
 function show(k: string) { C!.at = k; C!.page = "card"; sfx("tap"); paint(); readNow(); }
 function readNow() {
-  if (C!.k !== "great") { const f = album().find((x) => x.k === C!.at)!; read([nameSay(f.name), f.tell]); } else read(PERSON[C!.at].did);
+  if (C!.k !== "great") { const f = album().find((x) => x.k === C!.at)!; read([nameSay(f.name), f.tell]); }
+  else { const p = PERSON[C!.at]; read([introSay(p), ...p.did, ...(DRAWN.includes(p.k) ? [objSay(p)] : [])], 0, undefined, (i) => light(i - 1)); }
 }

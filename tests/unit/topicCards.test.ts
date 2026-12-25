@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "fs";
-import { PEOPLE, personPhoto, personPic } from "../../src/data/people";
+import { DRAWN, PEOPLE, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
-import { nameSay } from "../../src/ui/topicCards";
+import { doneSay, introSay, nameSay, NO_SAY, objSay, OK_SAY } from "../../src/ui/topicCards";
+import { canSay, optText } from "../../src/ui/play";
 import { PLACES, placePic } from "../../src/data/places";
 import { PHOTO_KEYS, themeQ, themesOf } from "../../src/quiz/themes";
 import { finish, validate, voiceOf } from "../../src/quiz";
@@ -13,10 +14,11 @@ import { GROUPS, REG } from "../../src/data/regions";
 /** 위인 · 꽃에서 읽어 주는 모든 글. 녹음 새로 만들기: TOPIC_OUT=t.json npx vitest run topicCards → scripts/voice/story_ko.py t.json … */
 function corpus() {
   const S = new Set<string>(["만나고 싶은 위인을 골라요!", "꽃을 누르면 이름을 들려줘요!", "가 보고 싶은 곳을 골라요!"]);
-  for (const p of PEOPLE) { p.did.forEach((t) => S.add(t)); p.quiz.forEach((q) => S.add(q[0])); }
+  for (const p of PEOPLE) { for (const t of [introSay(p), ...(DRAWN.includes(p.k) ? [objSay(p)] : []), doneSay(p), ...p.did, ...p.quiz.flatMap((q) => [q[0], q[1], ...q[2].split("|")])]) S.add(t); }
+  S.add(OK_SAY); S.add(NO_SAY);
   for (const f of FLOWERS) { S.add(nameSay(f.name)); S.add(f.look); }
   for (const p of PLACES) { S.add(nameSay(p.name)); S.add(p.tell); }
-  for (const k of PHOTO_KEYS) for (let i = 0; i < 4000; i++) { const r = themeQ(k, 1 + (i % 5)); S.add(voiceOf(finish(r.s, r)).text); }
+  for (const k of PHOTO_KEYS) for (let i = 0; i < 4000; i++) { const r = themeQ(k, 1 + (i % 5)); const q = finish(r.s, r); S.add(voiceOf(q).text); if (canSay(q)) for (const o of q.opts) S.add(optText(o)); }
   return Object.fromEntries([...S].sort().map((t) => [voiceHash(t), t]));
 }
 describe("👑 위인 · 🌸 꽃 이름", () => {

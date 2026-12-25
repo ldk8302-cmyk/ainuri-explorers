@@ -3,6 +3,29 @@ import { LOCAL, enter, toTopics, noHorizontalOverflow } from "./helpers";
 const shot = (p: any, n: string) => p.screenshot({ path: `shots/topics/${n}.png` });
 
 test.describe("🌈 주제: 사진 카드(위인 · 꽃 이름 · 유명한 곳)", () => {
+  test("위인 카드와 퀴즈는 모두 녹음으로 읽어 줘요(소개 · 한 일 · 진짜 사진 · 질문 · 보기 · 끝)", async ({ page: p }) => {
+    test.setTimeout(60_000);
+    // 소리를 바로 끝난 것으로 쳐서 무엇을 차례로 읽는지 봐요
+    await p.addInitScript(() => {
+      localStorage.setItem("kk-vo", "1"); localStorage.setItem("kk-wa", "0");
+      const w = window as any; w.__v = []; w.__tts = [];
+      HTMLMediaElement.prototype.play = function () { const s = (this as HTMLMediaElement).src; if (/voice\//.test(s)) w.__v.push(s.split("/").pop()); setTimeout(() => this.dispatchEvent(new Event("ended")), 60); return Promise.resolve(); };
+      if (w.speechSynthesis) w.speechSynthesis.speak = (u: any) => { w.__tts.push(u.text); setTimeout(() => u.onend?.({}), 30); };
+    });
+    const { PERSON } = await import("../../src/data/people"); const { voiceHash } = await import("../../src/core/speech");
+    const { introSay, objSay, doneSay } = await import("../../src/ui/topicCards");
+    const P = PERSON.sejong, heard = () => p.evaluate(() => (window as any).__v as string[]), file = (t: string) => voiceHash(t) + ".mp3";
+    await p.goto(LOCAL); await enter(p, "듣는이"); await toTopics(p);
+    await p.locator("[data-act=topic][data-arg=great]").click(); await p.locator('[data-tc="open:sejong"]').click();
+    for (const t of [introSay(P), ...P.did, objSay(P)]) await expect.poll(heard, { message: t }).toContain(file(t));
+    await p.locator('[data-tc="quiz"]').click();
+    for (const q of P.quiz) {
+      for (const t of [q[0], q[1], ...q[2].split("|")]) await expect.poll(heard, { message: t }).toContain(file(t));
+      await p.locator(".tcopts .opt", { hasText: q[1] }).click(); await p.locator('[data-tc="next"]').click();
+    }
+    await expect.poll(heard).toContain(file(doneSay(P)));
+    expect(await p.evaluate(() => (window as any).__tts)).toEqual([]); // 기기 목소리는 쓰지 않아요
+  });
   test("위인: 사진 → 한 일 → 퀴즈 3문제 → ⭐", async ({ page: p }, ti) => {
     await p.goto(LOCAL); await enter(p, "위인왕"); await toTopics(p);
     const s = ti.project.name === "w390";

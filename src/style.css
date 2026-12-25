@@ -2999,3 +2999,4 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .rs2 .racts .rmain:has(.rpics) { font-size: clamp(18px, 5.4vw, 23px); gap: 8px; }
 .tcobj { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 8px; border-radius: 16px; background: #fff8e8; text-align: left; } .tcobj .tcpic { width: 92px; height: 92px; flex: none; }
 .tcobj span { font-size: 16px; line-height: 1.35; color: #3d3355; word-break: keep-all; } .tcobj b { display: block; font-size: 13px; color: #756a92; }
+.tcopts .opt.reading { box-shadow: 0 0 0 4px #ffcf3388, 0 5px 0 var(--btn-sh, #d6cbef); background: #fff3c4; } .tcear { display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; margin: 0 0 0 4px; border-radius: 50%; font-size: 20px; vertical-align: middle; }
