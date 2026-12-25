@@ -75,7 +75,7 @@ import type { Subj } from "./quiz/types";
 const app = () => document.getElementById("app")!;
 
 /** 휴대폰 맨 위 상태 줄 색: 저녁 하늘 화면(첫 화면 · 반 고르기)에서는 남색 */
-function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : document.querySelector(".v-home") ? "#5a4fa8" : "#ffb3d6"); }
+function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : "#5b579e"); }
 function render() {
   if (st.playing || st.hold) return;
   try {
@@ -113,7 +113,7 @@ function render() {
       html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
-    skyBar(); homeSky(!!document.querySelector(".v-home"));
+    skyBar(); homeSky();
     showStamp();
     showNews();
     showGrow();

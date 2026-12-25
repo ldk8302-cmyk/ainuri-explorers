@@ -2580,6 +2580,13 @@ html[data-g="m"] #sky.home .homebg::after { background: linear-gradient(180deg, 
 .v-home .mybag { background: #fffffff0; border: 3px solid #ffd75a; }
 .v-home .ribbon span::before, .v-home .ribbon span::after { content: "✦"; font-size: .6em; color: #fff; vertical-align: .22em; margin: 0 .35em; }
 
+/* 모든 화면이 같은 하늘: 제목은 홈보다 작은 로고, 문제 · 놀이 중에는 배경을 더 옅게 해서 눈이 문제로 가게 */
+.title:not(.slim), html[data-g] .title:not(.slim) { background: none; box-shadow: none; margin: 0 0 8px; padding: 4px 0 8px; } .title:not(.slim) .spark { display: none; }
+.title:not(.slim) .t1, .title:not(.slim) .t2 { font-size: clamp(28px, 8.6vw, 40px); line-height: 1.1; }
+body:has(.card.play, .game, .result) #sky.home .homebg::after { background: linear-gradient(180deg, #a99ce099, #e3d0f2cc 45%, #f8ebf7e6); }
+html[data-g="m"] body:has(.card.play, .game, .result) #sky.home .homebg::after { background: linear-gradient(180deg, #8fb2ec99, #c9def6cc 45%, #e8f2fce6); }
+.game p.gq { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 6px 16px; border-radius: 18px; background: #ffffffeb; }
+
 /* 🦖 「공룡 박사 주환이」: 별 일곱 개 · 오늘의 영어 (숲 초록 + 금빛 햇살) */
 .dstars { display: flex; justify-content: center; gap: 4px; margin: 0 0 6px; font-size: 20px; line-height: 1; }
 .dstars i { font-style: normal; color: #c9d3bd; text-shadow: 0 1px 0 #fff; transition: color .3s, transform .3s; }
