@@ -1,25 +1,5 @@
 # 🏮 「푸언니 마을의 노란 등불」 낭독 대본 — 누가 · 어떤 마음으로 말하는지 (story_cast.py 가 읽어요)
-# 설명(지문)은 다정한 엄마 목소리 한 사람, 대사는 등장인물마다 다른 목소리예요. 목소리는 모두 설명 글로 새로 만든 것이라 실제 사람을 따라 하지 않아요
-
-# 지문 읽는 사람의 기본 말투
-NARR = "아이를 무릎에 앉히고 잠자리 동화를 들려주는 다정한 엄마. 따뜻하고 포근한 목소리로, 천천히 말하듯이 자연스럽게, 말끝을 부드럽게 살려요."
-NARR_EN = "A loving American mother telling a bedtime story to her young child on her lap. Warm, cozy, soft voice, natural and unhurried, clear pronunciation, a gentle smile in her voice."
-
-# 등장인물 목소리 {이름: (한국어용 설명, 영어용 설명)}
-VOICE = {
-    "chaebin": "A sweet, gentle six-year-old {} girl with a clear, soft child voice.",
-    "chaeeun": "A chubby, energetic three-year-old {} girl with an adorable, high, bright toddler voice.",
-    "pu": "A tiny, cute teddy bear character with a small, bright, honeyed cartoon voice, friendly and lovable, {} speaker.",
-    "mom": "A warm, motherly mama bear, a mature {} woman with a low, soft, cozy voice.",
-    "dad": "A kind, gentle papa bear, a {} man with a warm, deep, friendly voice.",
-    "grandpa": "A jolly old grandpa bear, an elderly {} man with a low, husky, chuckling voice.",
-    "grandma": "A loving old grandma bear, an elderly {} woman with a soft, slightly shaky, tender voice.",
-    "baker": "A funny, plump baker bear, a cheerful middle-aged {} man with a round, comical voice.",
-    "baby": "A tiny baby bear, a {} infant with a very high baby voice.",
-    "kongi": "A lively, playful little boy bear, a seven-year-old {} boy with a bright, brave voice.",
-    "mongi": "A soft-spoken, dreamy little bear, a six-year-old {} child with a gentle, airy voice.",
-    "apple": "A cheerful, giggly little apple bear, a {} girl with a bubbly, sparkling voice.",
-}
+# 설명(지문)은 밝고 담백한 목소리 한 사람, 대사는 등장인물마다 다른 목소리예요. 목소리는 모두 설명 글로 새로 만든 것이라 실제 사람을 따라 하지 않아요
 
 # {줄 번호: (말하는 사람(들), 대사의 마음, 지문의 마음)}
 CAST = {

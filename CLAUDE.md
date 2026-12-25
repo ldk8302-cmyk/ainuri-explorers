@@ -50,8 +50,8 @@
 
 ### 낭독
 - 「푸언니 마을」부터 동화 구연 목소리(천천히 · 포근하게): `WARM=1 KO_SPEED=0.82` / `WARM=1 SPEED=0.72`(polish.py). 책 하나는 처음부터 끝까지 한 목소리로 맞춰요.
-- **영어 낭독은 기존 목소리(F1, `story_en.py`)를 그대로 써요.** 감정 연기 낭독은 한국어에만 써요(파랑새반 책: `BOOK=ocean|dino|jungle|santa`, 대본 `blue_cast.py`).
-- 감정 연기 낭독(인물마다 다른 목소리): 「푸언니 마을」 두 번째 녹음부터 `scripts/voice/story_cast.py` + 대본 `pu_cast.py`(누가 · 어떤 마음). 문장마다 똑같은 투로 읽지 않게 해요.
+- **영어 낭독은 기존 목소리(F1, `story_en.py`)를 그대로 써요.** 새 목소리(인물마다 다른 목소리)는 한국어에만 써요.
+- 한국어 낭독(파랑새반 책 다섯 권): `scripts/voice/story_cast.py`(`BOOK=pu|ocean|dino|jungle|santa`) + 대본 `pu_cast.py` · `blue_cast.py` + 목소리 `voices.py` · `cast/`. **지문은 밝고 담백하게, 과장 · 긴장감 없이. 아이들은 모두 여섯 살 목소리(280~370Hz쯤).** 정해진 목소리(`cast/narr.ogg`, `cast/gyeol.ogg` 등)는 사용자가 듣고 고른 것이라 바꾸지 않아요.
 - 그림 프롬프트 파일을 사용자에게 줄 때는 `prompts` 가지에 올리고 링크를 줘요(앱에 배포되지 않아요).
 - 한국어 · 영어 모두 녹음(`scripts/voice/story_ko.py`, `story_en.py`, 같은 목소리). 새 녹음도 `polish.py`로 다듬어요(한국어 3반음 · 앞뒤 빈 소리).
 - 녹음 뒤 **힌트 없이 다시 들어** 빠지거나 더 읽은 낱말이 없는지 확인하고, 낱말 시간표(tm.json) 수가 글과 맞는지 확인해요.

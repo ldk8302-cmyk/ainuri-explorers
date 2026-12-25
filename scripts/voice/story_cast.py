@@ -1,31 +1,22 @@
-# 🎭 그림책 낭독(연기) — 지문은 엄마 목소리, 대사는 등장인물마다 다른 목소리로. 누가 · 어떤 마음인지는 대본(pu_cast.py)에 적어요
-# 목소리: Qwen3-TTS 1.7B(Apache 2.0 — 만든 소리를 자유롭게 쓸 수 있어요). CustomVoice 의 기본 목소리 Sohee(한국어 지문) + VoiceDesign 으로 설명만 보고 새로 만든 목소리
-#   준비: pip install qwen-tts faster-whisper librosa pedalboard · huggingface 의 Qwen/Qwen3-TTS-12Hz-1.7B-{CustomVoice,VoiceDesign,Base} 를 MODELS 폴더의 cv · vd · base 로
-#   1) 줄 목록 lines.json = [[한국어, 영어], …](첫 줄은 제목)
-#   2) python3 story_cast.py make lines.json 저장폴더 ko narr   (ko talk · en narr · en talk 도) — 이미 만든 토막은 건너뛰어요
-#   3) python3 story_cast.py join lines.json 저장폴더 public/voice hashes.json — 토막을 이어 mp3 · 낱말 시간표(tm.json) · index.json 까지
-# 토막마다 다시 들어 보고(글자 맞음) 기준 목소리와 비교해(누구 목소리인지 · 높이) 가장 잘 된 것을 골라요
+# 🎭 그림책 한국어 낭독 — 지문은 밝고 담백한 목소리, 대사는 등장인물마다 다른 목소리로(아이들은 여섯 살 목소리). 누가 말하는지는 대본(pu_cast.py · blue_cast.py)에 적어요
+# 목소리: Qwen3-TTS 1.7B(Apache 2.0 — 만든 소리를 자유롭게 쓸 수 있어요). VoiceDesign 이 설명만 보고 목소리를 한 번 만들고(cast/), Base 가 그 목소리 그대로 모든 줄을 읽어요. 실제 사람 목소리는 쓰지 않아요
+#   준비: pip install qwen-tts faster-whisper librosa pedalboard · huggingface 의 Qwen/Qwen3-TTS-12Hz-1.7B-{VoiceDesign,Base} 를 MODELS 폴더의 vd · base 로
+#   1) 줄 목록 lines.json = [[한국어, 영어], …](첫 줄은 제목) · BOOK=pu|ocean|dino|jungle|santa
+#   2) python3 story_cast.py cast [이름,이름…] — 목소리 정하기(높이가 알맞은 것). 이미 있는 목소리는 그대로 둬요
+#   3) python3 story_cast.py make lines.json 저장폴더 0/2 (다른 창에서 1/2) — 이미 만든 토막은 건너뛰어요
+#   4) python3 story_cast.py join lines.json 저장폴더 public/voice hashes.json — 토막을 이어 mp3 · 낱말 시간표(tm.json) · index.json 까지
+# 토막마다 다시 들어 보고(글자 맞음) 기준 목소리와 비교해(누구 목소리인지 · 높이) 가장 잘 된 것을 골라요. 영어는 기존 목소리(story_en.py)예요
 import difflib, json, os, re, sys, zlib
 import numpy as np, soundfile as sf, librosa
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
-from pu_cast import CAST, NARR, NARR_EN, VOICE
+from pu_cast import CAST
+from voices import VOICES
 ALL, TAG = (), {}
 if os.environ.get("BOOK", "pu") != "pu":  # 🐦 BOOK=ocean|dino|jungle|santa: 파랑새반 책(대본 blue_cast.py)
-    from blue_cast import ALL, CASTS, TAG, VOICE
+    from blue_cast import ALL, CASTS, TAG
     CAST = CASTS[os.environ["BOOK"]]
-CALM = int(os.environ.get("CALM", "0"))  # 🍃 절제한 낭독: 1 = 조금 차분하게 · 2 = 더 담담하게(높낮이와 연기를 줄여요). 높낮이 폭이 좁은 녹음을 골라요
-if CALM:
-    NARR = ("아이에게 그림책을 읽어 주는 다정한 엄마. 차분하고 부드러운 목소리로, 높낮이를 크게 바꾸지 않고, 과장된 연기 없이 편안하게 말하듯이 읽어요." if CALM == 1 else
-            "아이에게 조용히 그림책을 읽어 주는 다정한 엄마. 잔잔하고 담담한 목소리로, 고르고 일정한 높이로, 연기하지 않고 편안하게 읽어요.")
-RANGE = {0: 99, 1: 8, 2: 6}[CALM]
-def mild(m):
-    """마음 설명에서 센 말을 덜어요"""
-    if CALM == 2: return ""
-    m = re.sub(r"'[^']*'[을를은는]? ?", "", m)
-    for a, b in (("소리쳐요", "말해요"), ("외쳐요", "말해요"), ("우스꽝스럽게", "재미있게"), ("웃기게", "재미있게"), ("깜짝 놀라", "살짝 놀라"), ("깜짝", "살짝")): m = m.replace(a, b)
-    m = re.sub(r"(아주아주|아주|너무|크게|크고|힘껏|온 힘을 다해|길고|길게|신나게 신나게|시끄럽게|깔깔|껄껄) ?", "", m).strip(" ,"); return m
 MODELS, TH, SR = os.environ.get("MODELS", "."), int(os.environ.get("THREADS", "2")), 24000
-LANG = {"ko": "Korean", "en": "English"}
+REFS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cast")
 norm = lambda s: re.sub(r"[^0-9a-z가-힣]", "", s.lower())
 NAMES = {"Pu Unni": "푸언니", "Chae-eun": "채은", "Chaebin": "채빈", "Kongi": "콩이", "Mongi": "몽이", "Apple Pu": "애플 푸", "Gyeol": "결", "Saebom": "새봄", "Juhwan": "주환", "Hayul": "하율",
          "Somin": "소민", "Jia": "지아", "Roun": "로운", "Siwoo": "시우", "Harin": "하린", "Yunsik": "윤식", "Hyangkyung": "향경", "Somi": "소미", "Yi Sun-sin": "이순신"}  # 영어 문장 속 이름은 우리말 소리로
@@ -63,57 +54,62 @@ def tidy(y, sr):
     e = librosa.feature.rms(y=y, frame_length=1024, hop_length=256)[0]; k = np.where(e > e.max() * .025)[0]
     return y[max(0, k[0] * 256 - 1000):k[-1] * 256 + 2600].copy()
 
-def make(lines, out, l, kind):
+def pitch(y):
+    """(높이 Hz, 높낮이 폭 반음)"""
+    f = librosa.yin(y, fmin=75, fmax=650, sr=SR); r = librosa.feature.rms(y=y, frame_length=2048, hop_length=512)[0]; n = min(len(f), len(r)); v = f[:n][r[:n] > r[:n].max() * .2]
+    return float(np.median(v)), float(12 * np.log2(np.percentile(v, 90) / np.percentile(v, 10)))
+
+def listen(asr, y, x):
+    h = "".join(s.text for s in asr.transcribe(librosa.resample(y, orig_sr=SR, target_sr=16000), language="ko", beam_size=3)[0])
+    a, b = re.sub("푸언니", "언니", norm(x)), re.sub("[푸후부투토포]언니", "언니", norm(h)); return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio(), h  # '푸'는 받아 적는 프로그램이 자주 헷갈려요
+
+def tools(model):
     import torch
     from faster_whisper import WhisperModel
     from qwen_tts import Qwen3TTSModel as Q
-    torch.set_num_threads(TH); load = lambda p: Q.from_pretrained(os.path.join(MODELS, p), device_map="cpu", dtype=torch.bfloat16)
-    base = load("base"); enc = base.model
-    asr = WhisperModel(os.environ.get("FW_MODEL", "/root/.cache/fw-small"), device="cpu", compute_type="int8", cpu_threads=TH)
-    m = load("cv" if (l, kind) == ("ko", "narr") else "vd"); ref = {}
-    enc.talker = None  # 목소리 비교기만 남겨 메모리를 아껴요
-    def emb(y): e = enc.extract_speaker_embedding(audio=y, sr=SR).float().numpy(); return e / np.linalg.norm(e)
-    def pitch(y):
-        f = librosa.yin(y, fmin=70, fmax=700, sr=SR); r = librosa.feature.rms(y=y, frame_length=2048, hop_length=512)[0]; n = min(len(f), len(r)); return float(np.median(f[:n][r[:n] > r[:n].max() * .2]))
-    def width(y):
-        """목소리 높낮이 폭(반음)"""
-        f = librosa.yin(y, fmin=80, fmax=600, sr=SR); r = librosa.feature.rms(y=y, frame_length=2048, hop_length=512)[0]; n = min(len(f), len(r)); v = 12 * np.log2(f[:n][r[:n] > r[:n].max() * .2]); return float(np.percentile(v, 90) - np.percentile(v, 10))
-    kw = dict(temperature=.6, subtalker_temperature=.7) if CALM else {}
-    def say(who, x, mood):
-        if CALM: mood = mild(mood)
-        kw["max_new_tokens"] = int(12.5 * (len(norm(x)) * (.45 if l == "ko" else .16) + 3))  # 말이 끝없이 이어지지 않게(1초 = 12.5)
-        if who == "narr" and l == "ko": return m.generate_custom_voice(text=x, language="Korean", speaker="Sohee", instruct=NARR + (f" {mood}." if mood else ""), **kw)
-        d = NARR_EN if who == "narr" else VOICE[who].format("Korean" if l == "ko" else "American") + (" Speaks in a natural, relaxed everyday tone with small pitch changes, not theatrical, not exaggerated." if CALM == 1 else " Speaks calmly and quietly in a plain, even, everyday tone, almost no acting." if CALM else "")
-        return m.generate_voice_design(text=x, language=LANG[l], instruct=d + (f" {mood}." if mood else ""), **kw)
+    torch.set_num_threads(TH)
+    return torch, WhisperModel(os.environ.get("FW_MODEL", "/root/.cache/fw-small"), device="cpu", compute_type="int8", cpu_threads=TH), Q.from_pretrained(os.path.join(MODELS, model), device_map="cpu", dtype=torch.bfloat16)
+
+def opts(x): return dict(temperature=.7, subtalker_temperature=.7, max_new_tokens=int(12.5 * (len(norm(x)) * .4 + 3)))  # 말이 끝없이 이어지지 않게(1초 = 12.5)
+
+def cast(names):
+    """목소리 정하기: 설명대로 여러 번 만들어 보고 높이 · 또렷함이 알맞은 것을 cast/ 에"""
+    names = [w for w in names if not os.path.exists(os.path.join(REFS, w + ".ogg"))]
+    if not names: return
+    torch, asr, m = tools("vd")
+    for w in names:
+        d, x, lo, hi = VOICES[w]; best = None
+        for k in range(int(os.environ.get("TAKES", "5"))):
+            torch.manual_seed(int(os.environ.get("SEED", "1")) * 100 + k + zlib.crc32(w.encode()) % 997); a, sr = m.generate_voice_design(text=x, language="Korean", instruct=d, **opts(x)); y = tidy(a[0], sr)
+            (f, wd), (q, h) = pitch(y), listen(asr, y, x); sc = q - max(0, lo - f, f - hi) / 60 - max(0, wd - 10) * .02; print(w, k, round(sc, 2), int(f), "Hz 폭", round(wd, 1), h, flush=True)
+            if best is None or sc > best[0]: best = (sc, y, f)
+            if sc >= .92: break
+        sf.write(os.path.join(REFS, w + ".ogg"), best[1], SR); print("정함", w, round(best[0], 2), int(best[2]), flush=True)
+
+def make(lines, out, part):
+    torch, asr, m = tools("base"); me, of = map(int, part.split("/")); ref = {}
+    def emb(y): e = m.model.extract_speaker_embedding(audio=y, sr=SR).float().numpy(); return e / np.linalg.norm(e)
     todo, seen = [], set()
     for n, (ko, en) in enumerate(lines):
-        t = ko if l == "ko" else en
-        if t in seen: continue  # 똑같은 문장은 녹음 파일도 하나예요
-        seen.add(t)
-        for j, (who, x, mood) in enumerate(parts(n - 1, ko, en, l)):
-            if (who == "narr") == (kind == "narr"): todo += [(f"{l}{n - 1:03d}_{j}" + (f"+{w}" if who == "all" else ""), w, speak(x, l), mood) for w in (ALL if who == "all" else (who,))]  # 다 같이 = 세 아이 목소리를 겹쳐요
-    only = os.environ.get("ONLY"); todo = [t for t in todo if not only or t[0] in only.split(",")]
-    for name, who, x, mood in todo:
-        p = os.path.join(out, name + ".wav"); rp = os.path.join(out, f"ref-{l}-{who}.wav")
-        if who not in ref and os.path.exists(rp): y = sf.read(rp, dtype="float32")[0]; ref[who] = (emb(y), pitch(y))
-        if os.path.exists(p): continue
-        best = None; want = norm(x); s0 = int(os.environ.get("SEED", "7"))
+        if ko in seen: continue  # 똑같은 문장은 녹음 파일도 하나예요
+        seen.add(ko)
+        for j, (who, x, _) in enumerate(parts(n - 1, ko, en, "ko")): todo += [(f"ko{n - 1:03d}_{j}" + (f"+{w}" if who == "all" else ""), w, speak(x, "ko")) for w in (ALL if who == "all" else (who,))]  # 다 같이 = 세 아이 목소리를 겹쳐요
+    only = os.environ.get("ONLY"); todo = [t for t in todo if (not only or t[0] in only.split(",")) and os.environ.get("WHO", "") in ("", "narr" if t[1] == "narr" else "talk")][me::of]  # WHO=narr|talk 로 나눠 돌릴 수도 있어요
+    for name, who, x in todo:
+        p = os.path.join(out, name)
+        if os.path.exists(p + ".json"): continue
+        if who not in ref: y = sf.read(os.path.join(REFS, who + ".ogg"), dtype="float32")[0]; ref[who] = (m.create_voice_clone_prompt(ref_audio=(y, SR), ref_text=VOICES[who][1]), emb(y), pitch(y)[0])
+        pr, e0, f0 = ref[who]; best = None; s0 = int(os.environ.get("SEED", "7"))
         for seed in range(s0, s0 + int(os.environ.get("TAKES", "4"))):
-            torch.manual_seed(seed * 1000 + zlib.crc32(name.encode()) % 997); w, sr = say(who, x, mood); y = tidy(w[0], sr)
-            h = "".join(s.text for s in asr.transcribe(librosa.resample(y, orig_sr=SR, target_sr=16000), language=l, beam_size=3)[0])
-            for a, b in NAMES.items() if l == "en" else []: want = want.replace(norm(b), norm(a))
-            hh = norm(h)
-            if l == "ko": want, hh = re.sub("푸언니", "언니", want), re.sub("[푸후부투토포]언니", "언니", hh)  # '푸'는 받아 적는 프로그램이 자주 헷갈려요
-            q = difflib.SequenceMatcher(None, want, hh, autojunk=False).ratio(); per = len(y) / SR / max(4, len(want)); slow = .5 if l == "ko" else .2
-            e, f = emb(y), pitch(y); sim, dp = (float(e @ ref[who][0]), abs(12 * np.log2(f / ref[who][1]))) if who in ref else (1, 0)
-            sc = q - max(0, .965 - sim) * 8 - max(0, dp - 3) * .04 - max(0, per - slow) * 2 - (max(0, width(y) - RANGE) * .03 if CALM else 0)
-            if best is None or sc > best[0]: best = (sc, y, h, q, sim, dp, per, e, f)
-            if sc >= (.8 if who == "baby" or (l == "en" and re.search("[가-힣]", x)) else .9): break
-        sc, y, h, q, sim, dp, per, e, f = best; sf.write(p, y, SR)
-        if who not in ref: ref[who] = (e, f); sf.write(rp, y, SR)
-        json.dump([who, x, round(sc, 2), round(q, 2), round(sim, 3), round(dp, 1), round(per, 2), h], open(p[:-4] + ".json", "w"), ensure_ascii=False)
-        print(name, who, round(sc, 2), "글자", round(q, 2), "목소리", round(sim, 3), "높이차", round(dp, 1), x, "→", h, flush=True)
-    print("끝", l, kind, flush=True)
+            torch.manual_seed(seed * 1000 + zlib.crc32(name.encode()) % 997); a, sr = m.generate_voice_clone(text=x, language="Korean", voice_clone_prompt=pr, **opts(x)); y = tidy(a[0], sr)
+            (f, wd), (q, h) = pitch(y), listen(asr, y, x); sim, dp, per = float(emb(y) @ e0), 12 * np.log2(f / f0), len(y) / SR / max(4, len(norm(x)))
+            sc = q - max(0, .95 - sim) * 6 - max(0, abs(dp) - 3) * .05 - max(0, per - .45) * 2 - max(0, wd - 11) * .015
+            if best is None or sc > best[0]: best = (sc, y, h, q, sim, dp, per, wd)
+            if sc >= .88: break
+        sc, y, h, q, sim, dp, per, wd = best; sf.write(p + ".wav", y, SR)
+        json.dump([who, x, round(sc, 2), round(q, 2), round(sim, 3), round(dp, 1), round(per, 2), h], open(p + ".json", "w"), ensure_ascii=False)
+        print(name, who, round(sc, 2), "글자", round(q, 2), "목소리", round(sim, 3), "높이차", round(dp, 1), "폭", round(wd, 1), x, "→", h, flush=True)
+    print("끝", part, flush=True)
 
 def starts(asr, text, y, l):
     """낱말마다 시작 시각(ms) — 녹음을 다시 들어 원래 글의 어절에 맞춰요. 못 찾은 어절은 앞뒤 사이를 나눠 채워요"""
@@ -157,7 +153,7 @@ def join(lines, src, dst, hashes):
     from polish import save, warm
     asr = WhisperModel(os.environ.get("FW_MODEL", "/root/.cache/fw-small"), device="cpu", compute_type="int8", cpu_threads=4)
     TM = json.load(open(os.path.join(dst, "tm.json")))
-    for l in ("ko", "en"):
+    for l in ("ko",):  # 영어는 기존 녹음 그대로
         d = os.path.join(dst, "ko") if l == "ko" else dst; new = set()
         for n, row in enumerate(lines):
             t = row[l == "en"]; h = hashes[l][t]
@@ -176,10 +172,9 @@ def join(lines, src, dst, hashes):
     json.dump(TM, open(os.path.join(dst, "tm.json"), "w"), separators=(",", ":"))
 
 if __name__ == "__main__":
-    lines = json.load(open(sys.argv[2])); os.makedirs(sys.argv[3], exist_ok=True)
-    if sys.argv[1] == "make": make(lines, sys.argv[3], sys.argv[4], sys.argv[5])
+    if sys.argv[1] == "cast": cast(sys.argv[2].split(",")); sys.exit()
+    lines = json.load(open(sys.argv[2]))
+    if sys.argv[1] == "make": os.makedirs(sys.argv[3], exist_ok=True); make(lines, sys.argv[3], sys.argv[4])
     elif sys.argv[1] == "join": join(lines, sys.argv[3], sys.argv[4], json.load(open(sys.argv[5])))
     elif sys.argv[1] == "list":
-        for l in ("ko", "en"):
-            for n, (ko, en) in enumerate(lines):
-                print(f"{l}{n - 1:03d}", " | ".join(f"[{w}] {speak(x, l)} ({m})" for w, x, m in parts(n - 1, ko, en, l)))
+        for n, (ko, en) in enumerate(lines): print(f"ko{n - 1:03d}", " | ".join(f"[{w}] {speak(x, 'ko')}" for w, x, _ in parts(n - 1, ko, en, "ko")))

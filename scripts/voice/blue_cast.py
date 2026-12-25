@@ -2,32 +2,7 @@
 # 줄 모양:  번호|말하는 사람(들)|대사의 마음|지문의 마음      (사람이 둘이면 a,b · 마음도 a|b 대신 a/b)
 # 「정글」 · 「산타」는 "하율: “…”"처럼 이름표가 있어서 사람을 안 적어도 돼요. 이름표는 소리 내어 읽지 않아요(화면에 얼굴이 나와요)
 # 목소리는 모두 설명 글로 새로 만든 것이에요. 실제 사람(아이들)의 목소리를 따라 한 것이 아니에요
-from pu_cast import VOICE as PU
 
-VOICE = {**PU,
-    "hayul": "A clever, curious six-year-old {} girl with a clear, bright, crisp voice.",
-    "somin": "A confident, cheerful six-year-old {} girl with a lively, slightly husky, spirited voice.",
-    "jia": "A kind, caring six-year-old {} girl with a warm, calm, soft voice.",
-    "roun": "A very energetic six-year-old {} boy with a loud, excited, bouncy voice.",
-    "siwoo": "A shy, gentle five-year-old {} boy with a small, soft, sweet voice.",
-    "juhwan": "A cool, laid-back six-year-old {} boy with a slightly low, calm, funny deadpan child voice.",
-    "harin": "A tiny four-year-old {} girl with a cute, high, lisping toddler voice.",
-    "yunsik": "A tiny four-year-old {} boy with a cute, whiny little voice.",
-    "gyeol": "A timid, thoughtful six-year-old {} boy with a soft, gentle voice.",
-    "saebom": "A brave, playful six-year-old {} girl with a bright, bouncy, cheerful voice.",
-    "divemom": "A warm, adventurous {} mother in her thirties with a clear, lively, loving voice.",
-    "somi": "A kind young {} kindergarten teacher in her twenties with a sweet, bright, gentle voice.",
-    "hyangkyung": "A cheerful {} kindergarten teacher in her thirties with a warm, encouraging voice.",
-    "mama": "A gentle {} mother in her thirties with a soft, warm, comforting voice.",
-    "santa": "A jolly old Santa Claus, a plump elderly {} man with a deep, round, warm, laughing voice.",
-    "frog": "A funny little frog, a {} cartoon character with a croaky, bouncy, comical voice.",
-    "elephant": "A friendly baby elephant, a {} child with a round, nasal, innocent voice.",
-    "monkey": "A mischievous little monkey, a {} cartoon character with a quick, squeaky, cheeky voice.",
-    "parrot": "A talking parrot, a {} cartoon bird with a shrill, squawking, funny voice.",
-    "sloth": "A very sleepy sloth, a {} cartoon character who speaks extremely slowly with a low, drowsy voice and long pauses.",
-    "tiger": "A big but gentle tiger, a {} male cartoon character with a deep, soft, shy voice.",
-    "book": "An old magic book, a mysterious {} storyteller with a deep, whispery, echoing, friendly voice.",
-}
 ALL = ("chaebin", "roun", "siwoo")  # "모두: …" 는 세 아이가 함께 말해요
 TAG = {"하율": "hayul", "소민": "somin", "로운": "roun", "시우": "siwoo", "채빈": "chaebin", "지아": "jia", "주환": "juhwan", "모두": "all", "하린": "harin", "윤식": "yunsik", "채은": "chaeeun",
        "개구리": "frog", "아기 코끼리": "elephant", "원숭이": "monkey", "앵무새": "parrot", "나무늘보": "sloth", "호랑이": "tiger", "엄마": "mama", "소미 선생님": "somi", "향경 선생님": "hyangkyung", "산타 할아버지": "santa"}
