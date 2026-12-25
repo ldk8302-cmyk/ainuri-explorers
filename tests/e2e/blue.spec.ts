@@ -45,7 +45,7 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   await q.locator("#cc").fill("blue"); await q.locator("[data-act=setCode]").click();
   await enter(q, "하준");
   await expect(q.locator(".clsname")).toContainText("파랑새반");
-  await expect(q.locator("[data-act=stories]").first()).toContainText("/ 29");
+  await expect(q.locator("[data-act=stories]").first()).toContainText("/ 17");
   await shelf(q);
   await expect(q.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   await q.screenshot({ path: "shots/blue/shelf.png" });
@@ -79,7 +79,7 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   await r.locator("#cc").fill("rabbit27"); await r.locator("[data-act=setCode]").click();
   await enter(r, "지우", "f");
   await expect(r.locator(".clsname")).toContainText("토끼반");
-  await expect(r.locator("[data-act=stories]").first()).toContainText("/ 29");
+  await expect(r.locator("[data-act=stories]").first()).toContainText("/ 17");
   await shelf(r);
   await expect(r.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   for (const k of ["jungle", "santa", "ocean", "dino", "pu"]) await expect(r.locator(`[data-s="o:${k}"]`)).toHaveCount(1);

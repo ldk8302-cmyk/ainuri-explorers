@@ -6,7 +6,7 @@ test("📖 읽던 책도 '처음부터'를 누르면 바로 첫 쪽 · 가로 �
   test.setTimeout(90_000); p.setDefaultTimeout(8000);
   const shot = (n: string) => p.screenshot({ path: `shots/phase82/${info.project.name}-${n}.png` });
   await p.goto(LOCAL + "?preview=on"); await enter(p, "표지");
-  await p.locator("[data-act=stories]").first().click(); await expect(p.locator(".shcase")).toHaveCount(4); await p.waitForTimeout(400); await shot("shelf");
+  await p.locator("[data-act=stories]").first().click(); await expect(p.locator(".shcase")).toHaveCount(3); await p.waitForTimeout(400); await shot("shelf");
   await openBook(p, "pu"); await expect(p.locator("#storym.big .bigv")).toBeVisible();
   const next = p.locator('#storym [data-s="next"]'), fx = p.locator(".pgfx");
   await expect(p.locator(".sresume.opening")).toHaveCount(0);
