@@ -119,7 +119,7 @@ TEXT = {
    "위로, 위로, 더 위로. 저 높은 곳에 얼굴이 있어요!",
    "\"브라키오사우루스!\" 세 번째 별!",
    "\"내가 제일 좋아하는 공룡이야!\" 겁 많던 채빈이가 제일 먼저 올라탔어요.",
-   "모두 긴 목을 타고 주르륵! 세상에서 제일 긴 미끄럼틀이에요!"
+   "채빈이와 소민이, 주환이가 긴 목을 타고 주르륵! 세상에서 제일 긴 미끄럼틀이에요!"
   ],
   [
    "\"I'm tired.\" Somin leaned on a big tree.",
@@ -127,7 +127,7 @@ TEXT = {
    "Up, up, up! There was a face at the top!",
    "\"Brachiosaurus!\" The third star!",
    "\"It's my favorite dinosaur!\" Chaebin was not scared now. She got on first!",
-   "They all slid down its long neck. Wheee! It was the longest slide in the world!"
+   "Chaebin, Somin and Juhwan slid down its long neck. Wheee! It was the longest slide in the world!"
   ]
  ],
  "8": [
@@ -171,17 +171,13 @@ TEXT = {
    "갑자기 숲이 조용해졌어요.",
    "풀숲에서 노란 눈이 번쩍! 번쩍! 번쩍!",
    "\"날카로운 발톱에, 깃털…… 벨로키랍토르다!\"",
-   "여섯 번째 별이 켜졌지만, 아무도 웃지 않았어요.",
-   "\"화랑 관창처럼, 나를 따르라!\" 로운이가 외쳤어요.",
-   "그러고는 제일 먼저 도망갔어요."
+   "여섯 번째 별이 켜졌지만, 아무도 웃지 않았어요."
   ],
   [
    "Suddenly, the forest was quiet.",
    "Yellow eyes in the grass! Two, four, six!",
    "\"Sharp claws and feathers... Velociraptor!\"",
-   "The sixth star lit up. But no one smiled.",
-   "\"Follow me, like Hwarang Gwanchang!\" shouted Roun.",
-   "Then he ran away first!"
+   "The sixth star lit up. But no one smiled."
   ]
  ],
  "11": [
@@ -294,17 +290,17 @@ TEXT = {
  ],
  "17": [
   [
-   "\"크앙!\" 티라노가 등을 낮췄어요. 타라는 뜻이에요!",
-   "쿵쾅쿵쾅! 일곱 친구는 티라노를 타고 달렸어요.",
-   "\"와, 람보르기니보다 빨라!\" 로운이가 소리쳤어요.",
-   "아기 트리케라톱스도, 브라키오사우루스도 따라왔어요.",
+   "\"크앙!\" 티라노가 숲을 향해 외쳤어요. 친구들을 부르는 소리예요!",
+   "아기 트리케라톱스도, 브라키오사우루스도 달려왔어요.",
+   "\"와, 공룡 친구들이 다 모였어!\" 로운이가 소리쳤어요.",
+   "티라노 발이 아직 아프니까, 모두 천천히 걸었어요.",
    "프테라노돈은 하늘에서 빙글빙글 춤을 추었어요."
   ],
   [
-   "\"Rawr!\" The T. rex put its back down. It meant, \"Get on!\"",
-   "Boom, boom! Seven friends rode on the T. rex.",
-   "\"Wow, it's faster than a Lamborghini!\" shouted Roun.",
+   "\"Rawr!\" The T. rex called out to the forest. It was calling its friends!",
    "The baby Triceratops came. The Brachiosaurus came, too.",
+   "\"Wow, all the dinosaur friends are here!\" shouted Roun.",
+   "The T. rex's foot still hurt. So they all walked slowly.",
    "The Pteranodon danced in the sky."
   ]
  ],
@@ -370,7 +366,7 @@ CHAPTERS = {"1": "1장. 이상한 공룡 책", "5": "2장. 이름을 맞혀라!"
 # ───────── 화면마다: 중간 그림 글자(cuts) · ⭐ 가장 중요한 그림 ─────────
 # cuts: 글 한 줄 = 글자 하나. a = 그 쪽 원래 그림(dino-pNN), b·c = 중간 그림(dino-pNNb …). 한 그림은 글 2줄까지만.
 CUTS = {p: "aabbcc" for p in range(1, 21)}
-CUTS.update({2: "aabbc", 4: "aabbc", 17: "aabcc"})  # 17쪽: 공룡 친구들이 따라오는 줄은 그 공룡들이 나오는 c 그림에서
+CUTS.update({2: "aabbc", 4: "aabbc", 10: "aabb", 17: "abbcc"})  # 10쪽: 로운이가 도망가는 줄은 뺐어요 · 17쪽: 티라노가 부름 → 공룡 친구들이 옴 → 천천히 함께 걸음
 STAR = {1: "c", 2: "b", 3: "c", 4: "c", 5: "b", 6: "c", 7: "c", 8: "c", 9: "c", 10: "c", 11: "c", 12: "b", 13: "c", 14: "c",
         15: "b", 16: "b", 17: "c", 18: "b", 19: "c", 20: "b"}
 
@@ -753,6 +749,50 @@ def lit(p, cut):
     n = sum(1 for q in STAR_AT if q < p)
     return n + (1 if p in STAR_AT and last >= STAR_AT[p] else 0)
 
+
+# ── 3차 고침(사용자 의견): 7쪽 미끄럼틀은 서 있는 공룡의 머리 → 등, 2~3명만 · 10쪽 도망 장면 빼기 · 17쪽 아픈 발로 달리지 않기 · 손수건은 늘 오른발
+del SC[10]["c"]
+STAR[10] = "b"  # 대표 그림: 벨로키랍토르가 나타나는 그림
+SC[7]["c"] = D("브라키오사우루스가 서 있고, 채빈 · 소민 · 주환이가 높이 든 머리에서 긴 목을 타고 등 쪽으로 주르륵 미끄러져 내려와요. 맨 앞은 채빈이에요.", ["chaebin", "somin", "juhwan", "pooh"], ["d-brachio"], ["hk"],
+   "Wheee! The whole Brachiosaurus STANDS on all four legs on the grass, side view, facing LEFT: its big body, back and tail are in the lower RIGHT half of the picture, and its long neck rises from its shoulders diagonally up toward the upper LEFT, where its small gentle head is held high and smiling. "
+   "The top of the neck is a long, smooth slide going DOWN from the head to the shoulders and the broad back. Exactly three children slide down it in a row, laughing with arms up: "
+   "Chaebin (hugging Pooh Unni) is in front — lowest, almost at the shoulders, about to land softly on the dinosaur's broad back; Somin right behind her in the middle of the neck; Juhwan last, still near the head. "
+   "The neck clearly grows out of the dinosaur's body (never a separate tube, never coming out of the ground). The children are tiny next to the dinosaur. The top-right corner shows only sky and leaves (the dinosaur's back stays below it).",
+   ["공룡은 네 다리로 서 있음", "머리(왼쪽 위) → 목 → 등(오른쪽)으로 미끄럼", "아이 3명: 맨 앞 채빈, 소민, 주환", "목이 몸통에 붙어 있음"])
+SC[14]["c"] = D("티라노(왼쪽, 오른쪽을 봄)의 커다란 콧구멍이 주환이 코앞까지 와서 킁킁 냄새를 맡고, 아픈 오른발(보는 사람 쪽 발)을 천천히 들어 보여요.", ["juhwan"], ["d-trex"], ["hk"],
+   "Side view, same direction as the picture before: the T. rex is on the LEFT side of the picture and faces RIGHT toward Juhwan, who stands on the right. It has lowered its giant head (longer than Juhwan is tall) right in front of him — its nostrils almost touch him: sniff, sniff! "
+   "Its warm breath only makes his bangs flutter a little; his hair stays normal (NOT standing up). At the same time the T. rex slowly lifts its RIGHT hind foot — the foot NEARER to the viewer — a little off the ground toward him, showing the sole with a big thorn stuck in it. Juhwan stands very still, holding his breath.",
+   ["티라노는 왼쪽에서 오른쪽을 봄", "들어 올린 발 = 오른발(보는 사람 쪽)", "주환이 머리는 보통"])
+SC[17] = {
+ "a": D("티라노가 숲을 향해 크앙! 친구들을 부르고, 일곱 친구는 옆 풀밭에 서서 바라봐요.", ALL + ["pooh"], ["d-trex"], ["tied", "spiky"],
+   "A sunny meadow at the edge of the forest. The T. rex stands with its head raised toward the trees and calls out 'Rawr!' — a friendly call, mouth open, eyes kind, not angry. "
+   "It stands with most of its weight on its LEFT foot; its RIGHT hind foot, tied with the light-blue handkerchief, rests lightly on the grass. The seven friends stand on the grass beside it (NOT on its back), looking toward the forest; Juhwan (spiky hair) covers his ears playfully. Nobody rides the T. rex.",
+   ["사람 7명, 모두 땅에 서 있음", "아무도 티라노를 타지 않음", "손수건 오른발"]),
+ "b": D("아기 트리케라톱스와 커다란 브라키오사우루스가 숲에서 다가오고, 로운이가 신나서 두 팔을 들고 소리쳐요.", ["roun", "juhwan", "siwoo"], ["d-trike", "d-brachio"], ["spiky"],
+   "The baby Triceratops trots happily out of the ferns toward the children, and behind it the huge Brachiosaurus steps out of the forest, its small head high above the treetops — the children reach only its ankle. "
+   "In front, Roun throws both arms up and shouts with joy ('All the dinosaur friends are here!'); Juhwan (spiky hair) and Siwoo smile and wave at the dinosaurs.",
+   ["사람 3명(로운 · 주환 · 시우)", "아기 트리케라톱스 + 브라키오사우루스", "크기: 브라키오 ≫ 아이"]),
+ "c": D("모두 함께 천천히 걸어요. 티라노는 손수건 묶은 오른발로 조심조심, 브라키오사우루스와 아기 트리케라톱스도 함께, 하늘에는 프테라노돈이 빙글빙글.", ALL + ["pooh"], ["d-trex", "d-trike", "d-brachio", "d-ptera"], ["tied", "spiky"],
+   "Wide, calm view across a golden meadow: everyone walks together slowly and gently. The T. rex walks carefully with small steps, its RIGHT hind foot tied with the light-blue handkerchief; the seven children walk on the grass beside it (nobody rides it), some holding hands. "
+   "The baby Triceratops trots next to the children, and the Brachiosaurus strolls behind — about three times taller than the T. rex, its head high in the sky. The Pteranodon circles and dances in the sky above. No running, no dust clouds.",
+   ["사람 7명, 모두 걸어감", "아무도 타지 않음 · 달리지 않음", "공룡 4종 · 브라키오 > 티라노 > 아기 트리케라톱스", "손수건 오른발"])}
+SC[13]["c"] = D("주환이는 아직 바위 뒤에 숨어 있고, 멀리 있는 티라노의 눈에 눈물이 그렁그렁해요. 주환이가 발이 아픈 거라고 깨달아요.", ["juhwan"], ["d-trex"], ["hk"],
+   "Juhwan is STILL hiding behind the big mossy rock — he has not moved toward the T. rex yet. Over-the-shoulder view: in the lower-left foreground, Juhwan crouches behind the rock, only his head and hands showing over the top, seen from behind and a little to the side so we see his face in profile. "
+   "FAR AWAY across the clearing, about twenty meters off, the gigantic T. rex stands on its left foot, holding its RIGHT hind foot up off the ground; its big golden-brown eye has a large tear rolling down. It is clearly far from Juhwan, with open ground between them. "
+   "Juhwan's face softens as he understands: 'It's not angry. Its foot hurts!'",
+   ["주환이는 아직 바위 뒤(가까이 가지 않음)", "티라노는 멀리, 사이에 빈 땅", "티라노 눈물 · 오른발을 들고 있음"])
+SC[2]["c"] = D("주환이가 자기 이불 위에 앉아 파란 손수건을 반바지 오른쪽 주머니에 쏙 넣어요. 둘레 이불에는 친구 여섯 명이 누워 있어요.", ALL + ["pooh"], [], [],
+   "Same nap room as the picture before, seen from a little above. In the front, Juhwan SITS UP on his own futon with the blanket still folded down at his feet (not covering him), so his light-grey shorts are clearly visible. "
+   "With his right hand he is pushing a small light-blue handkerchief into the RIGHT pocket of his shorts — the hand, the pocket and the handkerchief are all in plain view, ABOVE the blanket; a corner of the blue cloth still peeks out of the pocket. He is about to lie down. "
+   "Around him, on the neighboring futons, the other six friends are already lying down under their blankets, sleepy or asleep: Chaebin (hugging Pooh Unni) on the futon right next to him, glancing at him drowsily; Hayul, Jia, Somin, Roun and Siwoo further back. Everyone in socks, no shoes.",
+   ["사람 7명(주환이 앞 · 친구 6명 누워 있음)", "주환이는 앉아 있고 이불은 발 쪽에 접혀 있음", "손 · 주머니 · 손수건이 이불 밖에 다 보임", "신발 없음"])
+MOOD[(2, "c")] = "Juhwan: thoughtful, a small caring look as he tucks the handkerchief away (secretly he does worry about the toy). Friends: sleepy, eyes half closed or asleep. Chaebin: drowsy, still a little worried."
+MOOD.pop((10, "c"), None)
+MOOD.update({(7, "c"): "Chaebin: the happiest, brave now, laughing 'Wheee!'. Somin and Juhwan: thrilled, arms up.",
+             (17, "a"): "Everyone: curious and a little surprised by the loud friendly call; Juhwan: smiling, covering his ears.",
+             (17, "b"): "Roun: overjoyed, shouting. Juhwan and Siwoo: happy, waving.",
+             (17, "c"): "Everyone: calm and happy, gentle smiles. The T. rex: content, walking carefully."})
+
 # ───────── 검사 · 문서 ─────────
 TEXT = {int(k): v for k, v in TEXT.items()}
 NAMES = {k: v[0] for k, v in KIDS.items()}
@@ -803,7 +843,7 @@ def prompt(p, cut):
         if d == "d-pachy": s = s.replace("a Pachycephalosaurus:", "TWO Pachycephalosaurus, each:")
         if d == "d-raptor": s = s.replace("a Velociraptor,", "THREE Velociraptors, each")
         if d == "d-trex":
-            s += (" A light-blue handkerchief is tied around its RIGHT hind foot like a bandage." if "tied" in extra
+            s += (" A light-blue handkerchief is tied around its RIGHT hind foot like a bandage — its own right foot: when the T. rex faces the right side of the picture this is the foot NEARER to the viewer, when it faces left it is the farther foot. Never on the left foot." if "tied" in extra
                   else " Its RIGHT hind foot is the sore one." + ("" if p == 16 else " No handkerchief or bandage on its feet yet."))
         L.append(s)
         L.append(f"[SIZE] Each child is about 115 cm tall. {SIZE_NAME[d]} {SCALE[d]}")
@@ -849,7 +889,7 @@ def build():
     A("   - 티라노 앞발가락 **2개** · 벨로키랍토르는 **깃털**에 아이보다 작음 · 프테라노돈은 **이빨 없는 부리 + 뒤쪽 볏** · 트리케라톱스 뿔 **3개**.")
     A("   - 마법 책 표지의 **별 보석 수**: 5쪽 c부터 1개 → 6쪽 2개 → 7쪽 3개 → 8쪽 4개 → 9쪽 5개 → 10~15쪽 6개 → 16쪽 c부터 7개.")
     A("   - 채빈이 인형 **푸언니**는 앱의 P언니 그림(`ch-pu-basic`: 노란 곰 + 분홍 드레스)을 그대로. 곰돌이 푸가 아니에요.")
-    A("   - 17쪽 람보르기니: 대사로만 나와요. **자동차 · 로고를 그리지 않아요.** 그림 속 글자 · 숫자 없음, 피 · 상처 없음.")
+    A("   - 그림 속 글자 · 숫자 없음, 피 · 상처 없음.")
     A("6. **[확인]**: 사람 수 · 얼굴 · 티셔츠 색 · 공룡 생김새 · 글자 없음 · 오른쪽 위 모서리가 자연스러운 배경(앱 아이콘 자리). 틀리면 한 가지씩 고쳐 달라고 해 주세요(예: \"티라노 앞발가락을 두 개로\").")
     A("7. **파일 이름**: `dino-p00.png` … `dino-p20.png`, 중간 그림 `dino-p05b.png`처럼요. `00.png`, `05b.png`처럼 짧게 보내셔도 제가 맞춰요. **정사각형(1:1)** 으로 만들어 주세요(바다 책과 같은 화면). 정사각형이 아니어도 자르지 않고 어울리는 색으로 채워요.\n")
     A("## 1. 캐릭터 — 친구 일곱 명 · 소미 선생님\n")
@@ -908,7 +948,7 @@ if __name__ == "__main__":
 # 동그라미 그림(화면 구석): 그 줄의 주인공 — 산타 책 캐릭터 그림(ch-<이름>2)을 그대로 써요 · 공룡은 공룡 그림 친구
 KID_KO = {"주환": "juhwan2", "채빈": "chaebin2", "하율": "hayul2", "지아": "jia2", "소민": "somin2", "로운": "roun2", "시우": "siwoo2"}
 DINO_KO = ("콤프소그나투스", "트리케라톱스", "브라키오사우루스", "파키케팔로사우루스", "프테라노돈", "벨로키랍토르", "랍토르", "티라노", "공룡")
-CIRCLE_FIX = {(1, 1): 'sall', (1, 3): 'sall', (2, 1): 'chaebin2', (2, 3): 'juhwan2', (3, 1): 'juhwan2', (3, 2): 'juhwan2', (4, 4): 'juhwan2', (5, 3): 'chaebin2', (6, 2): 'juhwan2', (7, 2): 'dino', (7, 3): 'juhwan2', (8, 3): 'juhwan2', (9, 1): 'sall', (9, 4): 'juhwan2', (9, 5): 'sall', (10, 2): 'juhwan2', (10, 3): 'sall', (11, 4): 'juhwan2', (12, 3): 'juhwan2', (14, 0): 'sall', (19, 0): 'somi', (19, 2): 'juhwan2', (19, 3): 'juhwan2', (19, 4): 'somi', (20, 4): 'chaebin2'}  # (쪽, 줄): 손으로 고친 동그라미
+CIRCLE_FIX = {(8, 0): 'sall', (1, 1): 'sall', (1, 3): 'sall', (2, 1): 'chaebin2', (2, 3): 'juhwan2', (3, 1): 'juhwan2', (3, 2): 'juhwan2', (4, 4): 'juhwan2', (5, 3): 'chaebin2', (6, 2): 'juhwan2', (7, 2): 'dino', (7, 3): 'juhwan2', (8, 3): 'juhwan2', (9, 1): 'sall', (9, 4): 'juhwan2', (9, 5): 'sall', (10, 2): 'juhwan2', (10, 3): 'sall', (11, 4): 'juhwan2', (12, 3): 'juhwan2', (14, 0): 'sall', (19, 0): 'somi', (19, 2): 'juhwan2', (19, 3): 'juhwan2', (19, 4): 'somi', (20, 4): 'chaebin2'}  # (쪽, 줄): 손으로 고친 동그라미
 def circle(p, i, ko, prev):
     if (p, i) in CIRCLE_FIX: return CIRCLE_FIX[(p, i)]
     if "선생님" in ko: return "somi"

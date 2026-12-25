@@ -1334,7 +1334,7 @@ export const SEA: Story[] = [
   ] },
   /** 🦖 파랑새반 이야기 4권 「공룡 박사 주환이」: 낮잠 시간, 빛나는 공룡 책 속으로 들어간 일곱 친구(표지 + 20쪽).
    *  원고(최종본)는 scripts/story/dino.py 그대로(한 줄 = 한 화면) · 그림 프롬프트 docs/art/prompts/dino.md · 그림은 표지 dino-p00, 쪽 dino-p01~20 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabcc","aabbcc","aabbcc","aabbcc"], pages: [
+  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabb","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","abbcc","aabbcc","aabbcc","aabbcc"], pages: [
     ["주환이는 공룡 박사예요.", "juhwan2", "Juhwan is a dinosaur doctor. He knows all their names!", 0],
     ["\"주환아, 이 공룡은 뭐야?\"", "sall", "\"Juhwan, what is this dinosaur?\"", 0],
     ["\"스테고사우루스.\"", "sall", "\"Stegosaurus.\"", 0],
@@ -1374,7 +1374,7 @@ export const SEA: Story[] = [
     ["위로, 위로, 더 위로. 저 높은 곳에 얼굴이 있어요!", "dino", "Up, up, up! There was a face at the top!", 6],
     ["\"브라키오사우루스!\" 세 번째 별!", "juhwan2", "\"Brachiosaurus!\" The third star!", 6],
     ["\"내가 제일 좋아하는 공룡이야!\" 겁 많던 채빈이가 제일 먼저 올라탔어요.", "chaebin2", "\"It's my favorite dinosaur!\" Chaebin was not scared now. She got on first!", 6],
-    ["모두 긴 목을 타고 주르륵! 세상에서 제일 긴 미끄럼틀이에요!", "sall", "They all slid down its long neck. Wheee! It was the longest slide in the world!", 6],
+    ["채빈이와 소민이, 주환이가 긴 목을 타고 주르륵! 세상에서 제일 긴 미끄럼틀이에요!", "chaebin2", "Chaebin, Somin and Juhwan slid down its long neck. Wheee! It was the longest slide in the world!", 6],
     ["꽝! 꽝! 어디서 나는 소리일까요?", "sall", "Bonk! Bonk! What was that sound?", 7],
     ["공룡 두 마리가 머리로 박치기를 해요.", "dino", "Two dinosaurs were bumping heads.", 7],
     ["\"헬멧을 썼나 봐!\" 로운이가 말했어요.", "roun2", "\"Are they wearing helmets?\" said Roun.", 7],
@@ -1391,8 +1391,6 @@ export const SEA: Story[] = [
     ["풀숲에서 노란 눈이 번쩍! 번쩍! 번쩍!", "sall", "Yellow eyes in the grass! Two, four, six!", 9],
     ["\"날카로운 발톱에, 깃털…… 벨로키랍토르다!\"", "juhwan2", "\"Sharp claws and feathers... Velociraptor!\"", 9],
     ["여섯 번째 별이 켜졌지만, 아무도 웃지 않았어요.", "sall", "The sixth star lit up. But no one smiled.", 9],
-    ["\"화랑 관창처럼, 나를 따르라!\" 로운이가 외쳤어요.", "sall", "\"Follow me, like Hwarang Gwanchang!\" shouted Roun.", 9],
-    ["그러고는 제일 먼저 도망갔어요.", "roun2", "Then he ran away first!", 9],
     ["그런데 랍토르들이 우뚝 멈췄어요.", "dino", "But the raptors stopped.", 10],
     ["덜덜 떨더니, 꽁지 빠지게 달아났어요.", "dino", "They were shaking. Then they ran away!", 10],
     ["쿵. 쿵. 쿵! 땅이 흔들렸어요.", "dino", "Boom. Boom. BOOM! The ground shook.", 10],
@@ -1429,10 +1427,10 @@ export const SEA: Story[] = [
     ["주환이 머리가 하늘로 뾰족 솟았어요.", "juhwan2", "Juhwan's hair stood up!", 15],
     ["\"앗, 내 멋진 머리!\" 모두 깔깔 웃었어요.", "sall", "\"Oh no, my cool hair!\" They all laughed.", 15],
     ["딩동댕! 드디어 일곱 번째 별이 켜졌어요! ⭐", "sall", "Ding-dong! At last, the seventh star lit up! ⭐", 15],
-    ["\"크앙!\" 티라노가 등을 낮췄어요. 타라는 뜻이에요!", "dino", "\"Rawr!\" The T. rex put its back down. It meant, \"Get on!\"", 16],
-    ["쿵쾅쿵쾅! 일곱 친구는 티라노를 타고 달렸어요.", "dino", "Boom, boom! Seven friends rode on the T. rex.", 16],
-    ["\"와, 람보르기니보다 빨라!\" 로운이가 소리쳤어요.", "roun2", "\"Wow, it's faster than a Lamborghini!\" shouted Roun.", 16],
-    ["아기 트리케라톱스도, 브라키오사우루스도 따라왔어요.", "dino", "The baby Triceratops came. The Brachiosaurus came, too.", 16],
+    ["\"크앙!\" 티라노가 숲을 향해 외쳤어요. 친구들을 부르는 소리예요!", "dino", "\"Rawr!\" The T. rex called out to the forest. It was calling its friends!", 16],
+    ["아기 트리케라톱스도, 브라키오사우루스도 달려왔어요.", "dino", "The baby Triceratops came. The Brachiosaurus came, too.", 16],
+    ["\"와, 공룡 친구들이 다 모였어!\" 로운이가 소리쳤어요.", "roun2", "\"Wow, all the dinosaur friends are here!\" shouted Roun.", 16],
+    ["티라노 발이 아직 아프니까, 모두 천천히 걸었어요.", "dino", "The T. rex's foot still hurt. So they all walked slowly.", 16],
     ["프테라노돈은 하늘에서 빙글빙글 춤을 추었어요.", "dino", "The Pteranodon danced in the sky.", 16],
     ["일곱 개의 별이 하늘로 날아올랐어요.", "sall", "Seven stars flew up to the sky.", 17],
     ["집에 갈 시간이에요.", "sall", "It was time to go home.", 17],
