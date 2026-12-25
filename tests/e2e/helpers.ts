@@ -32,7 +32,7 @@ export const info = (p: Page) => p.evaluate((): QInfo | null => {
   if (!S || !S.q) return null;
   return { i: S.i, k: S.q.opts.indexOf(S.q.ans), n: S.q.opts.length, lock: S.lock, key: S.q.key, f: S.q.f || "mc", x: S.q.x || null, fill: S.ix.fill, ok: S.ok };
 });
-const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots", "paint", "play", "move"]);
+const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots", "paint", "play", "move", "code", "anim"]);
 const tap = (p: Page, arg: string) => p.locator(`[data-act=ix][data-arg="${arg}"]`).first().click();
 
 /** 따라 쓰기: 마우스로 안내선을 따라 그어요 */
@@ -99,6 +99,30 @@ export async function solveIx(p: Page, q: QInfo, wrong: boolean) {
       await tap(p, "mv:go");
       await tap(p, "mv:ok");
       break;
+    case "code": {
+      // 명령을 놓고 출발! 틀린 길로도 한 번 가 봐요
+      await p.evaluate(() => { (window as any).__kkMoveMs = 40; });
+      const c = (k: string) => tap(p, `c:${x.cards.indexOf(k)}`);
+      const go = async (ok: boolean) => { await tap(p, "cd:go"); if (ok) await expect(p.locator(".fb.good, .result").first()).toBeVisible(); else await expect(p.locator('[data-arg="cd:go"]')).toBeEnabled(); };
+      if (x.make) { // 나만의 게임: 빈칸을 차례로 골라 놓고, 힌트를 따라 풀어요
+        for (let i = 0, n = x.b.w * x.b.h; i < n && await p.locator(".mkask").count(); i++) await p.locator(`.mkc[data-arg="m:${i}"]`).dispatchEvent("click");
+        const plan = await p.evaluate(() => (window as any).__kk.play.codePlan());
+        for (const k of plan) await c(k);
+        await go(true); break;
+      }
+      const fill = async (sol: string[], from: string[] = []) => { for (let i = 0; i < sol.length; i++) { if (from[i] === sol[i]) continue; if (x.fix || x.rule) await tap(p, `q:${i}`); await c(sol[i]); } };
+      if (wrong && !x.rule) { if (!x.fix) await c(x.cards.find((k: string) => k !== x.sol[0])!); await go(false); if (!x.fix) await tap(p, "cd:clear"); }
+      await fill(x.sol, x.fix); await go(true);
+      break;
+    }
+    case "anim": {
+      await p.evaluate(() => { (window as any).__kkMoveMs = 40; });
+      if (x.free) { await tap(p, "h:1"); await tap(p, "g:2"); for (let i = 0; i < x.free; i++) await tap(p, `a:${i % x.acts.length}`); await tap(p, "an:ok"); break; }
+      await p.locator('[data-arg="an:see"]').dispatchEvent("click"); /* 콩닥콩닥 움직이는 단추 */ await expect(p.locator('[data-arg="an:see"]')).toContainText("다시 보기"); await expect(p.locator('[data-arg="a:0"]')).toBeEnabled();
+      if (wrong) await tap(p, `a:${x.acts.findIndex((a: string) => a !== x.need[0])}`);
+      for (const a of x.need) await tap(p, `a:${x.acts.indexOf(a)}`);
+      break;
+    }
     case "speak": {
       // 🎤 마이크 대신 들린 말을 정해 줘요(틀리기 → 정답)
       if (wrong) { await p.evaluate(() => { (window as any).__kkHear = "음음"; }); await tap(p, "sp:go"); await expect(p.locator(".spheard b")).toBeVisible(); }

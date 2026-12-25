@@ -53,11 +53,11 @@ export const LV_INFO: Record<LvSubj, { icon: string; title: string; desc: string
     { icon: "🌟", title: "예술가 도전", desc: "그림 완성하기 · 명화 감상 · 악기 연주 · 리듬 만들기 · 작품 소개하기" }
   ],
   c: [
-    { icon: "⬆️", title: "화살표와 순서", desc: "화살표 방향 · 한 칸 움직이기 · 순서대로 명령" },
-    { icon: "🤖", title: "명령대로 길 찾기", desc: "로봇 길 찾기 · 명령을 따라가면 어디에?" },
-    { icon: "🔁", title: "반복 블록", desc: "➡️➡️➡️ = 🔁 ➡️ 3번 · 규칙 반복" },
-    { icon: "❓", title: "만약 ~이면", desc: "조건에 맞게 행동하기 · 조건으로 나누기" },
-    { icon: "🛠️", title: "틀린 곳 고치기", desc: "디버깅 · 긴 길 찾기 · 종합" }
+    { icon: "👣", title: "코딩 첫걸음", desc: "코딩이 뭘까? · 방향 알기 · 순서대로 하기 · 명령 따라 하기 · 그림 순서" },
+    { icon: "🔢", title: "순서 놀이", desc: "여러 가지 명령 카드 · 순서대로 길 찾기 · 캐릭터 움직이기 · 그림과 행동 잇기" },
+    { icon: "🔁", title: "규칙과 반복", desc: "같은 명령 되풀이 · 색깔과 모양 규칙 · 패턴 만들기 · 되풀이로 도착하기" },
+    { icon: "🧩", title: "문제 해결", desc: "미로 탈출 · 잘못된 순서 찾기 · 명령 고치기 · 장애물 피하기 · 여러 방법" },
+    { icon: "🎓", title: "꼬마 코딩 박사", desc: "명령 섞어 쓰기 · 되풀이와 조건 · 나만의 게임 · 나만의 만화 영화" }
   ]
 };
 
@@ -70,11 +70,12 @@ import { SCI } from "./lvsci";
 import { SCI_H } from "./lvsciH";
 import { ART } from "./lvart";
 import { ART_H } from "./lvartH";
-import { C_LV } from "./lv20sac";
+import { COD } from "./lvcode";
+import { COD_H } from "./lvcodeH";
 
 /** 🔥 도전 문제 은행이 있는 과목(차례로 늘려요) */
-export const LV_HARD: Partial<Record<LvSubj, LRow[][]>> = { h: KOR_H, m: MATH_H, e: ENG_H, s: SCI_H, a: ART_H };
-export const LV: Record<LvSubj, LRow[][]> = { h: KOR, m: MATH, e: ENG, s: SCI, a: ART, c: C_LV };
+export const LV_HARD: Partial<Record<LvSubj, LRow[][]>> = { h: KOR_H, m: MATH_H, e: ENG_H, s: SCI_H, a: ART_H, c: COD_H };
+export const LV: Record<LvSubj, LRow[][]> = { h: KOR, m: MATH, e: ENG, s: SCI, a: ART, c: COD };
 
 /**
  * 단계 문제 하나(형식이 고루 섞이게 가중치로 골라요)

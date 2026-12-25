@@ -12,6 +12,8 @@ import { ENG_WAY } from "./lveng";
 import { ENG_WAY_H } from "./lvengH";
 import { ART_WAY } from "./lvart";
 import { ART_WAY_H } from "./lvartH";
+import { CODE_WAY } from "./lvcode";
+import { CODE_WAY_H } from "./lvcodeH";
 import { SCI_WAY } from "./lvsci";
 import { SCI_WAY_H } from "./lvsciH";
 import { cho, josa } from "../core/hangul";
@@ -269,7 +271,7 @@ const MATH_WAY: Record<string, string> = {
 export function wayOf(q: Q): string {
   if (typeof q.x?.hint === "string" && q.x.hint) return q.x.hint;
   const k = (q.t || "").replace(/^lv:/, "");
-  return !(q.t || "").startsWith("lv:") ? "" : (q.s === "h" ? KOR_WAY[k] || KOR_WAY_H[k] : q.s === "m" ? MATH_WAY[k] || MATH_WAY_H[k] : q.s === "e" ? ENG_WAY[k] || ENG_WAY_H[k] : q.s === "s" ? SCI_WAY[k] || SCI_WAY_H[k] : q.s === "a" ? ART_WAY[k] || ART_WAY_H[k] : "") || "";
+  return !(q.t || "").startsWith("lv:") ? "" : (q.s === "h" ? KOR_WAY[k] || KOR_WAY_H[k] : q.s === "m" ? MATH_WAY[k] || MATH_WAY_H[k] : q.s === "e" ? ENG_WAY[k] || ENG_WAY_H[k] : q.s === "s" ? SCI_WAY[k] || SCI_WAY_H[k] : q.s === "a" ? ART_WAY[k] || ART_WAY_H[k] : q.s === "c" ? CODE_WAY[k] || CODE_WAY_H[k] : "") || "";
 }
 
 /** 문제를 푸는 데 도움이 되는 힌트 한 줄 */

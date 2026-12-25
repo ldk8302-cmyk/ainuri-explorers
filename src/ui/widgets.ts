@@ -7,9 +7,42 @@ import type { Stage } from "../game/stage";
 import { ART_BASE, ART_FILL, scoreBlind, glyphOf, glyphCells, LOW_GLYPH, scoreTrace, type Pt } from "../data/strokes";
 import { heardOk } from "../core/listen";
 import { esc } from "../core/util";
+import { josa } from "../core/hangul";
+import { ACT, HERO, HEROES, SCN, TILE, boardPic, cmdKo, cmdPic, free as openCell, run, runRule, same, solve, stagePic, type Board, type HeroK, type Run, type V } from "../quiz/codeKit";
 
 type Res = "ok" | "bad" | "done" | "";
 const PAIR = ["#ff6fa5", "#4cc9f0", "#52b788", "#ff9f1c", "#9b6bff"];
+
+// ── 🤖 명령 놓기: 지금 놓은 명령 · 판 · 실행 ──
+/** 아이가 만드는 판(나만의 게임): I.put에 칸 번호 → 놓은 차례 */
+export function boardOf(S: Stage): Board {
+  const x = S.q!.x, I = S.ix; if (!x.make) return x.b;
+  const b: Board = { ...x.b, goal: null, wall: [], get: [] };
+  for (const c in I.put) { const p: V = [+c % b.w, Math.floor(+c / b.w)], m = x.make[I.put[c]]; if (m === "goal") b.goal = p; else (m === "get" ? b.get : b.wall).push(p); }
+  return b;
+}
+const making = (S: Stage) => !!S.q!.x.make && Object.keys(S.ix.put).length < S.q!.x.make.length;
+/** 칸을 골라 바꾸는 문제(고치기 · 색 발판)인가요? */
+const swap = (x: any) => !!(x.fix || x.rule);
+export function progOf(S: Stage): string[] {
+  const x = S.q!.x, I = S.ix;
+  if (x.fix) return x.fix.map((c: string, i: number) => (I.put[i] !== undefined ? x.cards[I.put[i]] : c));
+  if (x.rule) return x.rule.map((_: string, i: number) => (I.put[i] !== undefined ? x.cards[I.put[i]] : ""));
+  return I.fill.map((k) => x.cards[k]);
+}
+export function codeRun(S: Stage): Run {
+  const x = S.q!.x, p = progOf(S), b = boardOf(S);
+  return x.rule ? runRule(b, x.start, Object.fromEntries(x.rule.map((c: string, i: number) => [c, p[i]]))) : run(b, p, x.rep || 1);
+}
+export const codeReady = (S: Stage) => { const p = progOf(S); return !making(S) && p.length > 0 && p.every(Boolean); };
+/** 왜 안 됐는지 알려 줘요 */
+export function codeWhy(S: Stage): string {
+  const b = boardOf(S), r = codeRun(S), H = HERO[b.hero];
+  if (r.bump) return "🚧 쿵! 길이 막혔어요. 부딪히기 바로 앞의 명령을 살펴봐요";
+  if (b.goal && same(r.at, b.goal) && r.got.length < b.get.length) return "⭐ 도착했지만 별을 다 못 모았어요";
+  if (r.steps.some((s) => b.goal && s.x === b.goal[0] && s.y === b.goal[1])) return `${josa(H.gn, "을/를")} 지나쳤어요. 명령이 너무 많아요`;
+  return `아직 도착하지 못했어요. 지금 ${josa(H.n, "이/가")} 멈춘 칸에서 이어 생각해 봐요`;
+}
 
 // ── 화면 ──
 export function ixHtml(S: Stage): string {
@@ -92,6 +125,36 @@ export function ixHtml(S: Stage): string {
         <div class="${notes ? "xylo" : "pads"} n${pads.length}${shake("n:0")}">${pads.map((p, k) => `<button class="pad" style="--c:${p.c};--h:${(100 - k * (notes ? 5 : 0)).toFixed(0)}%" data-act="ix" data-arg="n:${k}" ${solved ? "disabled" : ""}>${p.e ? `<b>${p.e}</b>` : ""}<small>${p.l}</small></button>`).join("")}</div>
         ${solved ? "" : `<div class="trbtns">${x.free ? `<button class="ghost" data-act="ix" data-arg="n:undo">↩️ 하나 지우기</button><button class="pri" data-act="ix" data-arg="n:ok" ${I.fill.length >= N2 ? "" : 'disabled aria-disabled="true"'}>🎵 완성!</button>` : `<button class="ghost" data-act="ix" data-arg="n:hear">🔊 먼저 들어 보기</button>`}</div>`}
         <p class="ixhint">${solved ? "" : x.free ? "👆 마음에 드는 소리를 골라 칸을 채워요" : x.hide ? "👂 잘 듣고, 들은 차례대로 눌러요" : "👆 위에 있는 차례대로 눌러요"}</p>`;
+    }
+    case "code": {
+      const b = boardOf(S), P = progOf(S), mk = making(S), run_ = !!I.mic, H = HERO[b.hero as HeroK], cards = x.cards as string[], sw = swap(x);
+      const end = solved ? codeRun(S) : null;
+      const cells = mk ? [...Array(b.w * b.h)].map((_, i) => `<rect class="mkc${shake("m:" + i)}" x="${(i % b.w) * 60}" y="${Math.floor(i / b.w) * 60}" width="60" height="60" fill="transparent" data-act="ix" data-arg="m:${i}"/>`).join("") : "";
+      const board = `<div class="cbox">${boardPic(b, { me: end ? end.at : b.me, got: end ? end.got : [], tag: true, extra: cells })}</div>`;
+      if (mk) {
+        const w = x.make[Object.keys(I.put).length], nm = w === "goal" ? H.gn : w === "get" ? "별" : H.wn;
+        return `${board}<p class="mkask"><img src="${w === "goal" ? H.goal : w === "get" ? "art/items/it-star.webp" : H.wall}" alt=""><b>${nm}</b> 놓을 칸을 눌러요 <small>${Object.keys(I.put).length + 1}/${x.make.length}</small></p>${Object.keys(I.put).length ? `<div class="trbtns"><button class="ghost" data-act="ix" data-arg="cd:remake">↩️ 다시 놓기</button></div>` : ""}<p class="ixhint">👆 빈칸을 눌러 나만의 게임을 만들어요</p>`;
+      }
+      const sel = I.sel.startsWith("q:") ? +I.sel.slice(2) : sw ? P.findIndex((c) => !c) : -1;
+      const slot = (i: number) => {
+        const c = P[i], on = !!c;
+        return `<button class="cslot${on ? " on" : ""}${!run_ && !solved && (sw ? sel === i : i === P.length) ? " next" : ""}${x.fix && I.put[i] !== undefined ? " new" : ""}" data-k="${i}" data-act="ix" data-arg="q:${i}" ${run_ || solved || (!on && !sw) ? "disabled" : ""} aria-label="${i + 1}번째 명령 ${on ? cmdKo(c) : "빈칸"}">${on ? cmdPic(c, 42) : ""}</button>`;
+      };
+      const row = x.rule ? `<div class="crules">${(x.rule as string[]).map((c, i) => `<span class="crule"><i style="background:${TILE[c]}"></i><b>밟으면</b>${slot(i)}</span>`).join("")}</div>` : `<div class="cprog${x.rep ? " rep" : ""}">${x.rep ? `<b class="crep">${x.rep}번 되풀이</b>` : ""}${[...Array(x.fix ? P.length : x.max)].map((_, i) => slot(i)).join("")}</div>`;
+      const start = x.rule ? `<p class="cstart">${cmdPic(x.start, 30)} 쪽으로 스스로 걸어가요</p>` : "";
+      return `${board}${start}${row}${solved ? "" : `<div class="ccards n${cards.length}">${cards.map((c, k) => `<button class="ccard" data-act="ix" data-arg="c:${k}" ${run_ ? "disabled" : ""} aria-label="${cmdKo(c)}">${cmdPic(c, 50)}${/^J/.test(c) ? "<small>폴짝</small>" : ""}</button>`).join("")}</div>
+        <div class="trbtns">${x.make ? `<button class="ghost" data-act="ix" data-arg="cd:remake" ${run_ ? "disabled" : ""}>🧱 다시 만들기</button>` : sw ? "" : `<button class="ghost" data-act="ix" data-arg="cd:clear" ${run_ || !P.length ? "disabled" : ""}>🗑️ 지우기</button>`}<button class="pri" data-act="ix" data-arg="cd:go" ${run_ || !codeReady(S) ? 'disabled aria-disabled="true"' : ""}>▶ 출발!</button></div>`}
+        <p class="ixhint">${solved || run_ ? "" : x.rule ? "👆 색깔마다 어느 쪽으로 돌지 골라요" : x.fix ? "👆 틀린 명령을 누르고, 바꿀 카드를 눌러요" : P.length ? "놓은 카드를 누르면 뺄 수 있어요" : "👆 명령 카드를 차례대로 눌러요"}</p>`;
+    }
+    case "anim": {
+      const N2 = x.free || x.need.length, run_ = !!I.mic, pickd = I.fill.map((k) => x.acts[k] as string), show = solved && !x.free ? x.need as string[] : pickd;
+      const hero = (x.free ? HEROES[I.put[0] ?? HEROES.indexOf(x.hero)] : x.hero) as HeroK, scs = Object.keys(SCN), scn = x.free ? scs[I.put[1] ?? scs.indexOf(x.scn)] : x.scn;
+      const pickRow = x.free && !solved ? `<div class="apick">${HEROES.map((h, i) => `<button class="${h === hero ? "sel" : ""}" data-act="ix" data-arg="h:${i}" ${run_ ? "disabled" : ""} aria-label="${HERO[h].n}"><img src="${HERO[h].img}" alt=""></button>`).join("")}</div><div class="apick sc">${scs.map((s, i) => `<button class="${s === scn ? "sel" : ""}" data-act="ix" data-arg="g:${i}" ${run_ ? "disabled" : ""}>${s}</button>`).join("")}</div>` : "";
+      return `<div class="abox">${stagePic(hero, scn)}</div>${pickRow}
+        <div class="arow n${N2}">${[...Array(N2)].map((_, i) => `<span class="aslot${show[i] ? " on" : ""}${i === I.fill.length && !solved ? " next" : ""}" data-k="${i}">${show[i] ? ACT[show[i]][0] : i + 1}</span>`).join("")}</div>
+        ${solved ? "" : `<div class="acards">${(x.acts as string[]).map((a, k) => `<button class="acard${shake("a:" + k)}" data-act="ix" data-arg="a:${k}" ${run_ ? "disabled" : ""}><b>${ACT[a][0]}</b><small>${ACT[a][1]}</small></button>`).join("")}</div>
+        <div class="trbtns">${x.free ? `<button class="ghost" data-act="ix" data-arg="an:undo" ${run_ || !I.fill.length ? "disabled" : ""}>↩️ 하나 지우기</button><button class="ghost" data-act="ix" data-arg="an:see" ${run_ || !I.fill.length ? "disabled" : ""}>▶ 보기</button><button class="pri" data-act="ix" data-arg="an:ok" ${run_ || I.fill.length < N2 ? 'disabled aria-disabled="true"' : ""}>🎬 완성!</button>` : `<button class="pri${I.heard ? "" : " beat"}" data-act="ix" data-arg="an:see" ${run_ ? "disabled" : ""}>▶ ${I.heard ? "다시 보기" : "움직임 보기"}</button>`}</div>`}
+        <p class="ixhint">${solved || run_ ? "" : x.free ? "👆 주인공 · 무대 · 움직임을 마음껏 골라요" : I.heard ? "👆 본 차례대로 카드를 눌러요" : "👀 먼저 ▶ 을 눌러 잘 봐요"}</p>`;
     }
     case "move": {
       const st = x.steps as [string, string][], n = I.fill.length, run = !!I.mic, end = n >= st.length, k = Math.min(st.length - 1, run ? n - 1 : 0);
@@ -281,6 +344,50 @@ export function ixAct(S: Stage, arg: string): Res {
       I.fill.push(n);
       return I.fill.length === x.need.length ? finish(I) : "ok";
     }
+    case "code": {
+      if (v === "end") {
+        I.mic = 0;
+        if (codeRun(S).ok) return finish(I);
+        if (x.free) { S.fb = codeWhy(S); return ""; } // 내가 만든 게임은 될 때까지 마음껏 고쳐요
+        I.badK = "cd"; return "bad";
+      }
+      if (I.mic) return "";
+      if (v === "go") { if (codeReady(S)) { I.mic = 1; S.fb = ""; } return ""; }
+      if (v === "clear") { I.fill = []; return ""; }
+      if (v === "remake") { I.put = {}; I.fill = []; S.fb = ""; return ""; }
+      if (k === "m" && making(S)) {
+        const b = boardOf(S), p: V = [n % b.w, Math.floor(n / b.w)];
+        if (same(p, b.me) || I.put[n] !== undefined) return "";
+        I.put[n] = Object.keys(I.put).length;
+        const c = boardOf(S); // 돌·나무로 길을 다 막으면 갈 수 없는 게임이 되니까 되돌려요
+        if (c.goal && !solve(c).length) { delete I.put[n]; I.badK = "m:" + n; S.fb = "여기에 놓으면 갈 수 있는 길이 없어져요. 다른 칸에 놓아요"; } else S.fb = "";
+        return "";
+      }
+      if (making(S)) return "";
+      if (k === "q") { if (swap(x)) I.sel = I.sel === arg ? "" : arg; else if (n < I.fill.length) I.fill.splice(n, 1); return ""; }
+      if (k !== "c" || !x.cards[n]) return "";
+      if (swap(x)) {
+        const i = I.sel.startsWith("q:") ? +I.sel.slice(2) : x.rule ? progOf(S).findIndex((c) => !c) : -1;
+        if (i >= 0) { I.put[i] = n; I.sel = ""; } else S.fb = "바꿀 명령을 먼저 눌러요";
+        return "";
+      }
+      if (I.fill.length < x.max) I.fill.push(n); else S.fb = `명령은 ${x.max}장까지 놓을 수 있어요`;
+      return "";
+    }
+    case "anim": {
+      if (v === "end") { I.mic = 0; I.heard = "1"; return ""; }
+      if (I.mic) return "";
+      if (v === "see") { I.mic = 1; return ""; }
+      if (v === "undo") { I.fill.pop(); return ""; }
+      if (v === "ok") return x.free && I.fill.length >= x.free ? finish(I) : "";
+      if (x.free && k === "h") { I.put[0] = n; return ""; }
+      if (x.free && k === "g") { I.put[1] = n; return ""; }
+      if (k !== "a" || !x.acts[n]) return "";
+      if (x.free) { if (I.fill.length < x.free) I.fill.push(n); return ""; }
+      if (x.acts[n] !== x.need[I.fill.length]) { I.badK = arg; return "bad"; }
+      I.fill.push(n);
+      return I.fill.length === x.need.length ? finish(I) : "ok";
+    }
     case "move": {
       if (v === "go") { I.fill = [0]; I.mic = 1; return ""; }
       if (v === "next") { if (I.fill.length >= x.steps.length) I.mic = 0; else I.fill.push(I.fill.length); return ""; }
@@ -299,6 +406,20 @@ export function ixHint(S: Stage): Res {
   if (q.f !== "paint") I.sel = "";
   I.badK = "";
   switch (q.f) {
+    case "code": { // 맞는 앞부분은 그대로 두고, 다음 명령 하나를 놓아 줘요
+      if (making(S)) return "ok";
+      const P = progOf(S);
+      if (x.make) { const s = solve(boardOf(S))[0]; I.fill = s.slice(0, Math.min(s.length, P.length + 1)).map((c) => x.cards.indexOf(c)); return "ok"; }
+      if (swap(x)) { const i = x.sol.findIndex((c: string, j: number) => c !== P[j]); if (i >= 0) I.put[i] = x.cards.indexOf(x.sol[i]); return "ok"; }
+      let n = 0; while (n < P.length && P[n] === x.sol[n]) n++;
+      I.fill = (x.sol as string[]).slice(0, Math.min(x.sol.length, n + 1)).map((c) => x.cards.indexOf(c));
+      return "ok";
+    }
+    case "anim": {
+      if (x.free) { if (I.fill.length < x.free) I.fill.push(I.fill.length % x.acts.length); return "ok"; }
+      I.fill.push(x.acts.indexOf(x.need[I.fill.length]));
+      return I.fill.length === x.need.length ? finish(I) : "ok";
+    }
     case "paint": {
       const i = x.regs.findIndex((_: unknown, j: number) => I.put[j] === undefined);
       if (i < 0) return "";
@@ -366,6 +487,14 @@ export function ixReveal(S: Stage) {
     case "paint": x.regs.forEach((_: unknown, i: number) => { if (I.put[i] === undefined) I.put[i] = x.free ? i % x.pal.length : x.want[i]; }); break;
     case "play": I.fill = [...x.need]; break;
     case "move": I.mic = 0; break;
+    case "code": {
+      I.mic = 0;
+      if (x.make) { if (making(S)) { I.put = {}; x.make.forEach((_: string, i: number) => { for (let c = 0; c < x.b.w * x.b.h; c++) { const p: V = [c % x.b.w, Math.floor(c / x.b.w)]; if (same(p, x.b.me) || I.put[c] !== undefined) continue; I.put[c] = i; const b = boardOf(S); if (openCell(b, b.me) && (!b.goal || solve(b).length)) break; delete I.put[c]; } }); } I.fill = (solve(boardOf(S))[0] || []).map((c) => x.cards.indexOf(c)); break; }
+      if (swap(x)) x.sol.forEach((c: string, i: number) => { if (x.rule || c !== x.fix[i]) I.put[i] = x.cards.indexOf(c); else delete I.put[i]; });
+      else I.fill = x.sol.map((c: string) => x.cards.indexOf(c));
+      break;
+    }
+    case "anim": I.mic = 0; if (x.need) I.fill = x.need.map((a: string) => x.acts.indexOf(a)); break;
   }
 }
 

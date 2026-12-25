@@ -2468,3 +2468,60 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .plate .mst, .opt .mst { max-width: 100%; height: auto; border-radius: 4px; }
 .f-match svg.mst { width: auto; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .mvpic, .pnt.solved { animation: none; } }
+/* 71단계: 코딩 — 명령 놓기 · 애니메이션 */
+.cbox svg.cbd { display: block; width: min(100%, 264px); height: auto; margin: 0 auto; }
+.cbox svg.cbd.w5 { width: min(100%, 296px); }
+.cbox .mkc { cursor: pointer; }
+.cbox .mkc:hover { fill: #ff6fa522; }
+.plate.svg svg.cbd { max-width: 240px; } .plate.svg svg.cbd.w5 { max-width: 285px; }
+.card.play:has(.opts.svgs) .plate.svg svg.cbd { max-width: 212px; }
+.cprog { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 344px; margin: 10px auto 0; }
+.cprog.rep { padding: 34px 10px 10px; width: fit-content; min-width: 150px; border: 3px solid #7a4fd0; border-radius: 18px; background: #efe6ff; }
+.crep { position: absolute; left: 0; right: 0; top: 6px; text-align: center; font: normal 18px Jua, sans-serif; color: #5b34ad; }
+.cslot { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 2.5px dashed #c8bdf2; border-radius: 13px; background: #fff; box-shadow: none; }
+.cslot.on { border: 2.5px solid transparent; background: none; }
+.cslot.next { border: 3px solid #ff6fa5; background: #fff0f6; }
+.cslot.new { background: #d9f7ec; }
+.cslot.run { background: #ffe066; transform: scale(1.12); }
+.cslot:disabled { opacity: 1; }
+.cslot svg, .ccard svg { display: block; }
+.ccards { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px auto 0; max-width: 350px; }
+.ccard { min-width: 62px; min-height: 62px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; background: #f3efff; border: 3px solid #fff; box-shadow: 0 4px 0 #cfc3f3; touch-action: manipulation; }
+.ccard:active { transform: translateY(3px); box-shadow: none; }
+.ccard:disabled { opacity: .55; }
+.ccard small { font-size: 14px; color: #5b34ad; line-height: 1; }
+.ccards.n8 { max-width: 300px; }
+.crules { display: flex; flex-direction: column; align-items: center; gap: 7px; margin-top: 8px; }
+.crule { display: inline-flex; align-items: center; gap: 9px; font: 18px Jua, sans-serif; color: #3d3355; padding: 3px 12px; background: #f7f4ff; border-radius: 16px; }
+.crule b { font-weight: normal; } .crule i { width: 34px; height: 34px; border-radius: 10px; border: 2.5px solid #5b4636; }
+.cstart, .mkask { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 9px 0 0; font-size: 19px; color: #3d3355; }
+.mkask img { width: 42px; height: 42px; object-fit: contain; } .mkask b { font-weight: normal; color: #d6246e; font-size: 22px; } .mkask small { color: #75689a; }
+.f-code .trbtns, .f-anim .trbtns { margin-top: 13px; }
+.f-code .ghost:disabled, .f-anim .ghost:disabled { opacity: .45; }
+.abox svg.scene { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; }
+.anh { transform-box: fill-box; transform-origin: 50% 90%; }
+.arow { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px auto 0; }
+.aslot { width: 46px; height: 46px; display: grid; place-items: center; border: 2.5px dashed #c8bdf2; border-radius: 13px; background: #fff; font: 20px Jua, sans-serif; color: #75689a; }
+.aslot.on { border-style: solid; background: #f3efff; font-size: 26px; } .aslot.next { border-color: #ff6fa5; } .aslot.run { background: #ffe066; transform: scale(1.12); }
+.acards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 346px; margin: 11px auto 0; }
+.acard { min-height: 66px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 17px; background: #fff3e0; border: 3px solid #fff; box-shadow: 0 4px 0 #eecfa0; touch-action: manipulation; }
+.acard b { font-size: 25px; line-height: 1.1; } .acard small { font-size: 15px; line-height: 1.12; color: #3d3355; word-break: keep-all; }
+.acard:active { transform: translateY(3px); box-shadow: none; }
+.acard:disabled { opacity: .6; }
+.apick { display: flex; justify-content: center; gap: 6px; margin-top: 9px; }
+.apick button { flex: 0 1 62px; min-height: 52px; padding: 3px; display: grid; place-items: center; border-radius: 15px; background: #fff; border: 3px solid #e6def8; font-size: 16px; color: #3d3355; }
+.apick.sc button { flex: 0 1 80px; min-height: 44px; } .apick button.sel { border-color: #ff6fa5; background: #ffe6f1; }
+.apick img { width: 44px; height: 44px; object-fit: contain; }
+.pri.beat { animation: beat 1s infinite; }
+@keyframes beat { 50% { transform: scale(1.06); } }
+.stcap { display: block; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .pri.beat { animation: none; } }
+.stq { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.stq > span { position: relative; flex: 1 1 0; min-width: 0; display: grid; place-items: center; padding: 8px 3px; min-height: 92px; background: #fffaf0; border: 2.5px solid #e6d8c6; border-radius: 15px; }
+.stq .lab { font-size: 24px; } .stq .lab .lw { font-size: 16px; line-height: 1.18; word-break: keep-all; }
+.stq .q { flex: 0 0 58px; height: 70px; display: grid; place-items: center; border: 3px dashed #d6246e; border-radius: 15px; background: #fff; color: #d6246e; font: 32px Jua, sans-serif; }
+.stq.n { display: grid; grid-template-columns: 1fr 1fr; } .stq em { position: absolute; left: 5px; top: 5px; width: 24px; height: 24px; border-radius: 50%; background: #ff6fa5; color: #fff; font: normal 15px/24px Jua, sans-serif; text-align: center; }
+.cmdlist { display: block; margin-top: 7px; padding: 7px 12px; text-align: left; font-size: 17px; line-height: 1.5; background: #f3efff; border-radius: 14px; color: #3d3355; }
+.plate.html svg.cbd { max-width: 190px; } .plate.html:has(svg.cbd) { display: flex; flex-direction: column; gap: 8px; }
+.twop { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 8px; background: #f3efff; border-radius: 14px; } .twop img { width: 38px; height: 38px; object-fit: contain; }
+.qtext svg.cbd { display: block; width: min(100%, 210px); height: auto; margin: 8px auto 0; }
