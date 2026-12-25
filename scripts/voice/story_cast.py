@@ -13,6 +13,17 @@ ALL, TAG = (), {}
 if os.environ.get("BOOK", "pu") != "pu":  # 🐦 BOOK=ocean|dino|jungle|santa: 파랑새반 책(대본 blue_cast.py)
     from blue_cast import ALL, CASTS, TAG, VOICE
     CAST = CASTS[os.environ["BOOK"]]
+CALM = int(os.environ.get("CALM", "0"))  # 🍃 절제한 낭독: 1 = 조금 차분하게 · 2 = 더 담담하게(높낮이와 연기를 줄여요). 높낮이 폭이 좁은 녹음을 골라요
+if CALM:
+    NARR = ("아이에게 그림책을 읽어 주는 다정한 엄마. 차분하고 부드러운 목소리로, 높낮이를 크게 바꾸지 않고, 과장된 연기 없이 편안하게 말하듯이 읽어요." if CALM == 1 else
+            "아이에게 조용히 그림책을 읽어 주는 다정한 엄마. 잔잔하고 담담한 목소리로, 고르고 일정한 높이로, 연기하지 않고 편안하게 읽어요.")
+RANGE = {0: 99, 1: 8, 2: 6}[CALM]
+def mild(m):
+    """마음 설명에서 센 말을 덜어요"""
+    if CALM == 2: return ""
+    m = re.sub(r"'[^']*'[을를은는]? ?", "", m)
+    for a, b in (("소리쳐요", "말해요"), ("외쳐요", "말해요"), ("우스꽝스럽게", "재미있게"), ("웃기게", "재미있게"), ("깜짝 놀라", "살짝 놀라"), ("깜짝", "살짝")): m = m.replace(a, b)
+    m = re.sub(r"(아주아주|아주|너무|크게|크고|힘껏|온 힘을 다해|길고|길게|신나게 신나게|시끄럽게|깔깔|껄껄) ?", "", m).strip(" ,"); return m
 MODELS, TH, SR = os.environ.get("MODELS", "."), int(os.environ.get("THREADS", "2")), 24000
 LANG = {"ko": "Korean", "en": "English"}
 norm = lambda s: re.sub(r"[^0-9a-z가-힣]", "", s.lower())
@@ -64,10 +75,16 @@ def make(lines, out, l, kind):
     def emb(y): e = enc.extract_speaker_embedding(audio=y, sr=SR).float().numpy(); return e / np.linalg.norm(e)
     def pitch(y):
         f = librosa.yin(y, fmin=70, fmax=700, sr=SR); r = librosa.feature.rms(y=y, frame_length=2048, hop_length=512)[0]; n = min(len(f), len(r)); return float(np.median(f[:n][r[:n] > r[:n].max() * .2]))
+    def width(y):
+        """목소리 높낮이 폭(반음)"""
+        f = librosa.yin(y, fmin=80, fmax=600, sr=SR); r = librosa.feature.rms(y=y, frame_length=2048, hop_length=512)[0]; n = min(len(f), len(r)); v = 12 * np.log2(f[:n][r[:n] > r[:n].max() * .2]); return float(np.percentile(v, 90) - np.percentile(v, 10))
+    kw = dict(temperature=.6, subtalker_temperature=.7) if CALM else {}
     def say(who, x, mood):
-        if who == "narr" and l == "ko": return m.generate_custom_voice(text=x, language="Korean", speaker="Sohee", instruct=NARR + (f" {mood}." if mood else ""))
-        d = NARR_EN if who == "narr" else VOICE[who].format("Korean" if l == "ko" else "American")
-        return m.generate_voice_design(text=x, language=LANG[l], instruct=d + (f" {mood}." if mood else ""))
+        if CALM: mood = mild(mood)
+        kw["max_new_tokens"] = int(12.5 * (len(norm(x)) * (.45 if l == "ko" else .16) + 3))  # 말이 끝없이 이어지지 않게(1초 = 12.5)
+        if who == "narr" and l == "ko": return m.generate_custom_voice(text=x, language="Korean", speaker="Sohee", instruct=NARR + (f" {mood}." if mood else ""), **kw)
+        d = NARR_EN if who == "narr" else VOICE[who].format("Korean" if l == "ko" else "American") + (" Speaks in a natural, relaxed everyday tone with small pitch changes, not theatrical, not exaggerated." if CALM == 1 else " Speaks calmly and quietly in a plain, even, everyday tone, almost no acting." if CALM else "")
+        return m.generate_voice_design(text=x, language=LANG[l], instruct=d + (f" {mood}." if mood else ""), **kw)
     todo, seen = [], set()
     for n, (ko, en) in enumerate(lines):
         t = ko if l == "ko" else en
@@ -89,7 +106,7 @@ def make(lines, out, l, kind):
             if l == "ko": want, hh = re.sub("푸언니", "언니", want), re.sub("[푸후부투토포]언니", "언니", hh)  # '푸'는 받아 적는 프로그램이 자주 헷갈려요
             q = difflib.SequenceMatcher(None, want, hh, autojunk=False).ratio(); per = len(y) / SR / max(4, len(want)); slow = .5 if l == "ko" else .2
             e, f = emb(y), pitch(y); sim, dp = (float(e @ ref[who][0]), abs(12 * np.log2(f / ref[who][1]))) if who in ref else (1, 0)
-            sc = q - max(0, .965 - sim) * 8 - max(0, dp - 3) * .04 - max(0, per - slow) * 2
+            sc = q - max(0, .965 - sim) * 8 - max(0, dp - 3) * .04 - max(0, per - slow) * 2 - (max(0, width(y) - RANGE) * .03 if CALM else 0)
             if best is None or sc > best[0]: best = (sc, y, h, q, sim, dp, per, e, f)
             if sc >= (.8 if who == "baby" or (l == "en" and re.search("[가-힣]", x)) else .9): break
         sc, y, h, q, sim, dp, per, e, f = best; sf.write(p, y, SR)
