@@ -345,17 +345,13 @@ TEXT = {
    "주환이는 장난감 티라노에게 달려갔어요.",
    "\"아까는 미안해. 발 많이 아팠지?\"",
    "손수건을 꺼내려는데, 어? 주머니가 텅 비었어요.",
-   "티라노의 발에 파란 손수건이 꼭 묶여 있었거든요!",
-   "\"주환아, 이 공룡은 이름이 뭐야?\" 채빈이가 물었어요.",
-   "주환이가 씩 웃었어요. \"티라노사우루스. 내 친구야.\""
+   "티라노의 발에 파란 손수건이 꼭 묶여 있었거든요!"
   ],
   [
    "Juhwan ran to the toy T. rex.",
    "\"I'm sorry. Your foot hurt a lot, right?\"",
    "He looked for his handkerchief. But his pocket was empty!",
-   "The blue handkerchief was on the T. rex's foot!",
-   "\"Juhwan, what is this dinosaur?\" asked Chaebin.",
-   "Juhwan smiled. \"Tyrannosaurus. He is my friend.\""
+   "The blue handkerchief was on the T. rex's foot!"
   ]
  ]
 }

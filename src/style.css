@@ -2713,3 +2713,9 @@ button.den small { color: #6b6380; font-size: 13px; }
 .storym.big.rot .bv-text > .dstars { margin-top: auto; }
 .storym.big.rot .bv-text > .dstars + .stext { margin-top: 0; }
 .storym.bk-dino .bigv { background: radial-gradient(circle at 20% 15%, rgba(255,255,255,.55), transparent 55%), radial-gradient(circle at 85% 90%, rgba(240,200,90,.28), transparent 60%), #eef5da; }
+
+/* 🏮 푸언니 마을 이야기: 장 제목 · 끝 */
+.pchap { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #8a6a1e; letter-spacing: .02em; }
+.pend { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; color: #4a3a12; }
+.pend small { font-size: 14px; color: #7a6530; }
+.pEng { background: linear-gradient(180deg, #eef0fb, #fff6dc); }

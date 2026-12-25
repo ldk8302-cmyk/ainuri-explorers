@@ -15,6 +15,7 @@ import { confetti } from "./fx";
 import { sh } from "../core/util";
 import { isOp } from "../game/op";
 import { dinoStars, dinoEnglish, DINO_ADULT } from "./dinoExtra";
+import { puChap, puEnglish, PU_ADULT, PU_END, PU_SLOW } from "./puExtra";
 
 export interface StoryCtx { id: string; name: string; reward: (pt: number) => void; onClose: () => void }
 
@@ -87,7 +88,7 @@ function turnSoon(seq: number) {
     if (document.hidden || document.getElementById("slpick")) { setTimeout(turn, 500); return; } // 창을 고르거나 앱을 내려 둔 동안은 기다려요
     page++; showPage();
   };
-  setTimeout(turn, TURN);
+  setTimeout(turn, TURN + (B.k === "pu" && PU_SLOW.has((B.pages[page]?.[3] ?? -9) + 1) ? 1600 : 0)); // 🏮 아련한 쪽은 줄 사이를 더 쉬어요
 }
 function toggleAuto() {
   const on = !autoOn(); LS.set("kk-bkauto", on ? "1" : "0"); awake(on);
@@ -172,7 +173,7 @@ const shelves = (): [string, string][] => [...(isBlueClass() || isPreview() ? [[
 /** 이 반에서 볼 수 있는 책 */
 const shown = () => STORIES.filter((s) => (s.cat !== "blue" || isBlueClass() || isPreview()) && (!s.pre || isPreview())); // ?preview=on: 숨긴 책까지 미리 보기
 /** 표지·장면 그림 */
-const cover = (s: Story, size: number) => (s.k === "ocean" || s.k === "dino" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
+const cover = (s: Story, size: number) => (s.k === "ocean" || s.k === "dino" || s.k === "pu" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
 /** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
 const pic = (k: string, size: number) => {
   // 세계 명작·옛이야기는 새로 그린 그림(그림이 있는 친구·물건만)
@@ -184,7 +185,7 @@ const pic = (k: string, size: number) => {
 /** 🐦 파랑새반 이야기 친구들 이름 */
 const BLUE_N: Record<string, string> = { jall: "일곱 친구", chaebin: "채빈", hayul: "하율", jia: "지아", somin: "소민", roun: "로운", juhwan: "주환", siwoo: "시우", jfrog: "개구리", jelephant: "아기 코끼리", jmonkey: "원숭이", jparrot: "앵무새", jsloth: "나무늘보", jtiger: "호랑이", chaebin2: "채빈", hayul2: "하율", jia2: "지아", somin2: "소민", roun2: "로운", juhwan2: "주환", siwoo2: "시우", sall: "일곱 친구", chaeeun: "채은", harin: "하린", yunsik: "윤식", somi: "소미 선생님", hyangkyung: "향경 선생님", xsanta: "산타 할아버지", rudolph: "루돌프", rounmom: "로운이 엄마", jiamom: "지아 엄마", "pu-basic": "푸언니" };
 /** 🌊 바다 이야기 동그라미 이름 · 그림이 오기 전 대신 보일 그림 친구 */
-const SEA_N: Record<string, string> = { "o-gyeol": "결", "o-saebom": "새봄", "o-mom": "엄마", "o-twins": "결이와 새봄이", "o-trio": "엄마와 쌍둥이", "o-orca": "범고래", "o-turtle": "바다거북", "o-clown": "흰동가리", "o-seahorse": "분홍 해마", "o-puffer": "복어", "o-mandarin": "만다린피시", "o-frogfish": "씬벵이", "o-babyocto": "아기 문어", "o-redocto": "빨간 문어", "o-manta": "만타가오리", "o-babymanta": "아기 만타" };
+const SEA_N: Record<string, string> = { "p-mom": "푸언니 엄마", "p-dad": "푸언니 아빠", "p-kongi": "콩이", "p-mongi": "몽이", "p-folk": "마을 곰", chaeeun: "채은", "o-gyeol": "결", "o-saebom": "새봄", "o-mom": "엄마", "o-twins": "결이와 새봄이", "o-trio": "엄마와 쌍둥이", "o-orca": "범고래", "o-turtle": "바다거북", "o-clown": "흰동가리", "o-seahorse": "분홍 해마", "o-puffer": "복어", "o-mandarin": "만다린피시", "o-frogfish": "씬벵이", "o-babyocto": "아기 문어", "o-redocto": "빨간 문어", "o-manta": "만타가오리", "o-babymanta": "아기 만타" };
 const picN = (k: string) => BLUE_N[k] || SEA_N[k] || TOYS[k]?.n || picName(k) || k;
 
 /** 몇 번째 그림인지(0부터): 명작은 장면 번호, 그림책은 화면마다 하나 */
@@ -266,7 +267,7 @@ function showPage() {
           <button class="bv-x" data-s="small" aria-label="크게 보기 닫기">✕</button>
         </div>
         <div class="bv-text${L === "both" ? "" : " one"}" id="bvtext">
-          ${dinoStars(B, page)}
+          ${dinoStars(B, page)}${puChap(B, page)}
           ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
           ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}
         </div>
@@ -283,7 +284,7 @@ function showPage() {
     <div class="sart${B.cat ? " tale" : ""}">${art}<span class="spop">${pic(k, 96)}</span></div>
     <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한+영")}${chip("ko", "한국어")}${chip("en", "영어")}${autoBtn()}</div>
     <div class="stextw" id="stextw">
-    ${dinoStars(B, page)}
+    ${dinoStars(B, page)}${puChap(B, page)}
     ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
     ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}
     </div>
@@ -544,6 +545,7 @@ function finish() {
     <p>질문 ${B.quiz.length}개 중 <b>${okN}개</b>를 한 번에 맞혔어요 · <b>+${pt}P</b></p>
     <p class="tiny">읽은 책 ${n}/${shown().length}권${n >= shown().length ? " · 모든 명작을 읽었어요! 📚👑" : ""}</p>
     ${B.k === "dino" ? `<p><button class="pri dEngB" data-s="deng">📘 오늘의 영어</button></p><p class="tiny dadultS"><b>읽어 주는 어른께</b> · ${DINO_ADULT}</p>` : ""}
+    ${B.k === "pu" ? `<p class="pend"><b>${PU_END[0]}</b><small>${PU_END[1]}</small></p><p><button class="pri dEngB" data-s="deng">📘 오늘의 영어</button></p><p class="tiny dadultS"><b>읽어 주는 어른께</b> · ${PU_ADULT}</p>` : ""}
     <div class="snav"><button class="ghost" data-s="shelf">📚 다른 책</button><button class="pri" data-s="x">🏠 홈으로</button></div>
   </div>`);
   say(`${B.title}를 다 읽었어요! 정말 잘했어요`);
@@ -621,7 +623,7 @@ function onClick(e: Event) {
   if (a.startsWith("read:")) { const v = a.slice(5); return read(v === "en" ? "en" : v === "ko" ? "ko" : "both"); }
   if (a.startsWith("lang:")) { const v = a.slice(5); LS.set("kk-slang", v === "ko" || v === "en" ? v : "both"); hush(); hold = false; return showPage(); }
   // 🦖 공룡 이야기: 오늘의 영어(낱말·문장을 누르면 영어로 들려줘요)
-  if (a === "deng") { hush(); doneHtml = el()?.innerHTML || ""; mount(dinoEnglish()); return; }
+  if (a === "deng") { hush(); doneHtml = el()?.innerHTML || ""; mount(B?.k === "pu" ? puEnglish() : dinoEnglish()); return; }
   if (a === "dback") { hush(); if (doneHtml) { const m = el(); if (m) m.innerHTML = doneHtml; } return; }
   if (a.startsWith("den:")) { hush(); say(a.slice(4), "en-US"); return; }
   if (a === "qread") { if (B) say(B.quiz[qi].q); return; }
