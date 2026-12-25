@@ -5,7 +5,9 @@
 import { readOpts } from "../data/questKit";
 import { questOf, PARTS, type Actor, type Card, type Step } from "../data/quests";
 import { FARM_ART, QUEST_ART } from "../data/questArt";
-import { act as pAct, arcSvg, clockSvg, begin, init, isPlay, rate, view, type Api } from "./questPlay";
+import { NTH, act as pAct, arcSvg, clockSvg, begin, init, isPlay, rate, view, type Api } from "./questPlay";
+import { isPlay2, nowSay } from "./questPlay2";
+import { coins } from "../art/quizArt";
 import { REG } from "../data/regions";
 import { startStage, recordDone, gainFor, type Stage } from "../game/stage";
 import { steps } from "../game/map";
@@ -32,16 +34,35 @@ const OLD: Record<string, string> = {
   strawberry: "emoji/1f353", cherry: "emoji/1f352", tomato: "emoji/1f345", banana: "emoji/1f34c", lemon: "emoji/1f34b", cucumber: "emoji/1f952", grapes: "emoji/1f347", orange: "emoji/1f34a", broccoli: "emoji/1f966", cornear: "emoji/1f33d",
   donut: "emoji/1f369", candy: "emoji/1f36c", lolly: "emoji/1f36d", cookie: "emoji/1f36a", coin: "items/it-coins", soap: "emoji/1f9fc", ball: "items/it-ball", bed: "emoji/1f6cf", door: "emoji/1f6aa", house: "emoji/1f3e0", tree: "emoji/1f333",
   sun: "emoji/2600", cloud: "emoji/2601", rainbow: "emoji/1f308", fish: "emoji/1f41f", fish2: "emoji/1f420", car: "emoji/1f697", bus: "emoji/1f68c", bike: "emoji/1f6b2", firetruck: "emoji/1f692", ambul: "emoji/1f691",
+  ship: "emoji/1f6a2", friends: "emoji/1f91d",
+  schoolbag: "emoji/1f392", eyes: "emoji/1f440", foot: "emoji/1f9b6",
+  paper: "emoji/1f4c4", plane: "emoji/2708", umbrella: "emoji/2602", pizza: "emoji/1f355", ...Object.fromEntries(["eiffel", "pyramid", "wall", "opera", "liberty", "fuji", "bigben", "namsan"].map((x) => ["lm-" + x, "world/lm-" + x])), // 수정 섬
   janggu: "arts/in-janggu", biker: "emoji/1f6b4", swim: "emoji/1f3ca", skate: "emoji/26f8", drop: "emoji/1f4a7", paw: "quest/farm/print-dog", drum: "arts/in-drum", tambourine: "arts/in-tambourine", triangle: "arts/in-triangle", castanets: "arts/in-castanets", piano: "arts/in-piano", xylo: "arts/in-xylo",
   watermelon: "emoji/1f349", snowman: "emoji/26c4", scarf: "emoji/1f9e3", icecream: "emoji/1f366", snowflake: "emoji/2744", letter: "emoji/2709", mailbox: "emoji/1f4ee", bread: "emoji/1f35e", leaf: "emoji/1f343", "ck-clock": "emoji/23f0", acorn: "emoji/1f330",
   nuri: "start/st-nuri", hay: "items/it-sack", bush: "items/it-tree", crate: "emoji/1f4e6", basket: "items/it-basket"
 };
+/** 졸업 도장: 빨간 잉크로 찍은 별 도장 */
+const STAMP = '<svg class="qstamp" viewBox="0 0 100 100" role="img" aria-label="졸업 도장"><g fill="none" stroke="#d8443c"><circle cx="50" cy="50" r="44" stroke-width="6"/><circle cx="50" cy="50" r="35" stroke-width="2.5" stroke-dasharray="4 3"/></g><path d="m50 22 8.5 18 19.5 2.5-14.500 13.500 4 19.500-17.500-9.500-17.500 9.500 4-19.500L22 42.500 41.500 40z" fill="#d8443c"/></svg>';
 const PRINT: Record<string, string> = {
   hen: '<path d="M50 88V50M50 54L22 20M50 54V10M50 54l28-34" />',
   cow: '<path class="f" d="M44 88C14 88 14 40 42 12c6 22 6 52 2 76zM56 88c30 0 30-48 2-76-6 22-6 52-2 76z"/>',
   dog: '<path class="f" d="M50 48c18 0 30 18 26 30-4 11-16 8-26 8s-22 3-26-8c-4-12 8-30 26-30z"/><ellipse class="f" cx="18" cy="44" rx="9" ry="13" transform="rotate(-24 18 44)"/><ellipse class="f" cx="38" cy="24" rx="9" ry="14"/><ellipse class="f" cx="62" cy="24" rx="9" ry="14"/><ellipse class="f" cx="82" cy="44" rx="9" ry="13" transform="rotate(24 82 44)"/>'
 };
-const LABEL: Record<string, string> = { // 나침반 섬
+const LABEL: Record<string, string> = { // 수정 섬
+  star: "꼬마 별", "moon-new": "초승달", "moon-half": "반달", "moon-gib": "조금 덜 찬 달", "moon-full": "보름달", "sol-sun": "해", "sol-earth": "지구", "sol-moon": "달", "sol-saturn": "토성", polar: "아기 북극곰", "bin-paper": "종이 통", "bin-plastic": "플라스틱 통", "bin-glass": "유리 통", "bin-can": "캔 통",
+  "tap-on": "물이 나오는 꼭지", "tap-off": "잠긴 꼭지", "lamp-on": "켜진 불", "lamp-off": "꺼진 불", bat: "꼬마 박쥐", "cry-pink": "분홍 수정", "cry-yellow": "노란 수정", "cry-blue": "파란 수정", "cry-purple": "보라 수정", "cry-green": "초록 수정", mouse: "생쥐 사서", "book-red": "빨간 책", "book-blank": "빈 책", "book-pop": "이야기책", "book-page": "책 한 쪽",
+  goose: "기러기 조종사", "pal-panda": "판다", "pal-roo": "캥거루", "pal-lion": "사자", "pal-moose": "무스", "fd-sushi": "초밥", "fd-pasta": "스파게티", "fd-taco": "타코", "fd-baguette": "바게트", wise: "지혜왕", "wlamp-off": "꺼진 수정 등불", "wlamp-on": "켜진 수정 등불", wkey: "은빛 열쇠", wscroll: "두루마리",
+  // 별빛 섬
+  crane: "두루미 선비", "crane-bow": "인사하는 두루미", "crane-gift": "두 손으로 드리는 두루미", "fam-gpa": "할아버지", "fam-gma": "할머니", "fam-mom": "엄마", "fam-dad": "아빠", tea: "찻잔", bojagi: "보자기 선물", feast: "생신상", "ho-letter": "편지", monk: "우주인 원숭이", "rk-nose": "로켓 머리", "rk-body": "로켓 몸통", "rk-fin": "로켓 날개", "rk-fire": "로켓 불꽃", "pn-mars": "화성", "pn-jup": "목성", "pn-nep": "해왕성", comet: "혜성",
+  gira: "기린 박사", "gira-look": "망원경 보는 기린", onestar: "별", starbag: "별 주머니", starjar: "유리병", shoot: "별똥별", alien: "외계인", srock: "우주 돌", fuel: "연료", satel: "인공위성", ufo: "우주선", seal: "바다사자 선장", passport: "여권", suitcase: "여행 가방", ticket: "배표", camera: "사진기", uni: "유니콘", "bs-miss": "조각이 빠진 별", "bs-full": "큰 별", trophy: "트로피", firework: "불꽃놀이", ship: "배", friends: "친구",
+  // 용암 섬
+  badg: "오소리 할머니", "mit-1": "장갑을 떨어뜨려요", "mit-2": "손이 시려요", "mit-3": "곰이 주워요", "mit-4": "장갑을 찾았어요", "seed-1": "씨앗을 심어요", "seed-2": "물을 줘요", "seed-3": "싹이 났어요", "seed-4": "꽃이 피었어요", otter: "수달 탐정", "cat-wh": "모자 쓴 하얀 고양이", "cat-wg": "안경 쓴 하얀 고양이", "cat-bh": "모자 쓴 까만 고양이", "cat-bg": "안경 쓴 까만 고양이", "jar-full": "가득 찬 과자 단지", "jar-empty": "빈 과자 단지", redhat: "빨간 모자", scale: "저울",
+  mole: "두더지 광부", gold: "금덩이", goldbag: "금 자루", cart: "수레", lantern: "등불", frog: "개구리 박사", "ice-1": "얼음", "ice-2": "녹는 얼음", "ice-3": "물", "ice-4": "김", magnet: "자석", nail: "쇠못", block: "나무토막", rduck: "고무 오리", parr: "앵무새", "act-sleep": "자는 강아지", "act-eat": "먹는 강아지", "act-run": "달리는 강아지", "act-read": "책 읽는 강아지", drag: "아기 용", "em-red": "빨간 불씨", "em-yellow": "노란 불씨", "em-blue": "파란 불씨", "em-pink": "분홍 불씨", "em-white": "하얀 불씨",
+  // 배낭 섬
+  duck: "아기 오리", "sc-pencil": "필통", "sc-note": "공책", "sc-shoes": "실내화", "sc-bottle": "물통", rac: "너구리 아저씨", "mk-pig": "저금통", "mk-wallet": "지갑", "mk-basket": "장바구니", "mk-tag": "값표", ham: "햄스터", "sm-tablet": "태블릿", "sm-phone": "전화기", "sm-lock": "자물쇠", "sm-shield": "방패",
+  roo: "캥거루 코치", "hand-1": "물 묻히기", "hand-2": "비누칠하기", "hand-3": "헹구기", "hand-4": "닦기", bolt: "꼬마 로봇 볼트", "rb-power": "힘 공", "rb-arm": "로봇 팔", "rb-bug": "벌레", "rb-gift": "선물 상자", elep: "코끼리 교장 선생님", "gr-cap": "학사모", "gr-dip": "졸업장", "gr-flower": "꽃다발", "gr-medal": "메달", schoolbag: "책가방", eyes: "눈", foot: "발", stamp: "졸업 도장",
+  paper: "종이", plane: "비행기", umbrella: "우산", pizza: "피자", "lm-eiffel": "에펠탑", "lm-pyramid": "피라미드", "lm-wall": "만리장성", "lm-opera": "오페라 하우스", "lm-liberty": "자유의 여신상", "lm-fuji": "후지산", "lm-bigben": "빅 벤", "lm-namsan": "남산 타워",
+  // 나침반 섬
   rabbit: "토끼", hedge: "고슴도치", "flower-joy": "기쁜 꽃", "flower-sad": "슬픈 꽃", "flower-angry": "화난 꽃", "flower-scared": "무서운 꽃", owl: "부엉이", gear: "톱니바퀴", "spring-coil": "용수철", pendulum: "시계추", bell: "종",
   "sky-morning": "아침 하늘", "sky-noon": "낮 하늘", "sky-evening": "저녁 하늘", "sky-night": "밤하늘", "ck-clock": "시계", mail: "다람쥐 우체부", letter: "편지", mailbox: "우체통", bread: "빵",
   "pl-hosp": "병원", "pl-fire": "소방서", "pl-post": "우체국", "pl-bread": "빵집", "pl-police": "경찰서", "pl-lib": "도서관", "pl-hair": "미용실", "pl-school": "학교", "job-doc": "의사", "job-fire": "소방관", "job-baker": "제빵사", "job-police": "경찰관",
@@ -61,6 +82,9 @@ function pic(id: string, mood = ""): string {
   const f = nm.find((x) => FARM_ART.includes(x));
   if (f) return `<img src="${B}quest/farm/${f}.webp" alt="${LABEL[id] || ""}" draggable="false">`;
   if (id.startsWith("print-")) return `<svg class="qprint" viewBox="0 0 100 100" role="img" aria-label="${LABEL[id]}">${PRINT[id.slice(6)]}</svg>`;
+  if (id === "stamp") return STAMP;
+  if (id === "coin1") return `<span class="qcoin1">${coins([100])}</span>`;
+  if (id === "sm-phone-bad") return `<span class="qbad">${pic("sm-phone")}<em>!</em></span>`;
   if (!OLD[id]) return `<span class="qnone">${label(id)}</span>`; // 아직 그림이 없는 것(확인용)
   return `<img src="${B}${OLD[id]}.webp" alt="${LABEL[id] || ""}" draggable="false">`;
 }
@@ -73,7 +97,7 @@ function bg(s: Step) {
 /** cls: 표정(누리는 듣기 listen · 살피기 look · 신남 joy) */
 const act = ([id, x, y, w, mv]: Actor, cls = "") => `<span class="qa ${mv ? "m-" + mv : ""} " style="left:${x}%;bottom:${y}%;width:${w}%">${pic(id, cls || (mv === "sad" ? "sad" : mv ? "joy" : ""))}</span>`;
 const SHAPE: Record<string, string> = { tri: '<path d="M50 12 92 86H8z"/>', cir: '<circle cx="50" cy="50" r="40"/>', sq: '<rect x="13" y="13" width="74" height="74" rx="4"/>', half: '<path d="M8 74a42 42 0 0 1 84 0z"/>', star: '<path d="m50 7 13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 39l31-4z"/>' };
-const card = (c: Card) => `${c.shape ? `<svg class="qshape ${c.hole ? "hole" : ""}" viewBox="0 0 100 100" style="--c:${c.col || "#fff"}">${SHAPE[c.shape]}</svg>` : ""}${c.pic ? (c.off || c.gray ? `<span class="${c.off ? "coff" : "cgray"}">${pic(c.pic)}</span>` : pic(c.pic)) : ""}${c.clk ? clockSvg(...c.clk) : ""}${c.col && !c.shape ? `<i class="qcol" style="--c:${c.col}"></i>` : ""}${c.n !== undefined && !c.pic ? `<b class="qnum">${c.n}</b>` : ""}${c.txt ? `<b class="qtxt">${c.txt}</b>` : ""}${c.ani ? `<span class="qbox">${pic("crate")}<em>🔊</em></span>` : ""}`;
+const card = (c: Card) => `${c.shape ? `<svg class="qshape ${c.hole ? "hole" : ""}" viewBox="0 0 100 100" style="--c:${c.col || "#fff"}">${SHAPE[c.shape]}</svg>` : ""}${c.pic ? (c.off || c.gray || c.sil ? `<span class="${c.off ? "coff" : c.sil ? "csil" : "cgray"}">${pic(c.pic)}</span>` : pic(c.pic)) : ""}${c.clk ? clockSvg(...c.clk) : ""}${c.won ? `<span class="qwon n${c.won.length}${c.off ? " coff" : ""}">${c.won.map((v) => coins([v])).join("")}</span>` : ""}${c.col && !c.shape ? `<i class="qcol" style="--c:${c.col}"></i>` : ""}${c.n !== undefined && !c.pic ? `<b class="qnum">${c.n}</b>` : ""}${c.txt ? `<b class="qtxt">${c.txt}</b>` : ""}${c.ani ? `<span class="qbox">${pic("crate")}<em>🔊</em></span>` : ""}`;
 
 // ── 시작 · 끝 ──
 export function start(ri: number, ep = -1) {
@@ -137,6 +161,8 @@ function speak() {
     if (s.k === "tell" && s.inst) instrument(s.inst);
     if (s.k === "clock" && X.g) say(s.todo[X.g.i].say);
     if (s.k === "sort" && s.items[X.g?.i]?.txt) say(s.items[X.g.i].txt!);
+    if ((s.k === "place" || s.k === "pay") && s.todo[X.g?.i]) say(s.todo[X.g.i].say);
+    if (isPlay2(s) && X.g) { const w = nowSay(s, X.g); if (w) say(w[0], w[1] as "ko-KR"); }
     const l = readOpts(s), on = (i: number) => document.querySelectorAll(".quest .qopt").forEach((e, j) => e.classList.toggle("reading", i === j));
     const n0 = reads; // 보기를 하나씩 읽어 줘요(읽는 보기가 빛나고, 읽는 동안에도 고를 수 있어요)
     const one = (i: number) => {
@@ -183,7 +209,6 @@ function body(s: Step): string {
     case "band": return `<div class="qwork"><div class="qdots">${[2, 3, 4].map((n) => `<i class="${x.g.len > n || x.g.win ? "on" : ""}">💡</i>`).join("")}</div><p class="qturn">${x.g.busy ? "👂 잘 들어요" : "👆 똑같이 눌러요"}</p><div class="qband">${s.who.map((w, i) => `<button class="${x.g.show === i ? "sing" : ""} ${s.names ? "nm" : ""}" data-act="q" data-arg="b:${i}" aria-label="${s.names?.[i] || label(w)}">${pic(w, "joy")}${s.names ? `<b>${s.names[i]}</b>` : ""}</button>`).join("")}</div></div>`;
   }
 }
-const NTH = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구", "십", "십일", "십이", "십삼", "십사", "십오", "십육", "십칠", "십팔"];
 const TR: [number, number][] = [[22, 8], [42, 12], [63, 9], [80, 18], [62, 27], [42, 32], [24, 41], [42, 50], [62, 57]];
 
 function paint() {

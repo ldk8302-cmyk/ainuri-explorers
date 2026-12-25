@@ -5,7 +5,7 @@ import type { Subj } from "../quiz/types";
 /** 무대 위 그림: [그림 이름, 가운데 x%, 바닥에서 y%, 폭 %, 움직임] */
 export type Actor = [string, number, number, number, string?];
 /** pic 그림 · txt 글 · ani 소리 상자 · n 숫자 · col 색 동그라미 · shape 모양 · hole 모양 구멍 · off 써 버린 것(흐리게) · gray 색을 잃은 것 */
-export interface Card { pic?: string; txt?: string; ani?: string; n?: number; col?: string; shape?: Shape; hole?: boolean; off?: boolean; gray?: boolean; /** 시계: 시 · 분 */ clk?: [number, number] }
+export interface Card { pic?: string; txt?: string; ani?: string; n?: number; col?: string; shape?: Shape; hole?: boolean; off?: boolean; gray?: boolean; /** 시계: 시 · 분 */ clk?: [number, number]; /** 동전(원) */ won?: number[]; /** 까만 그림자 */ sil?: boolean; /** 짝 맞추기에서 같은 짝 이름 */ key?: string }
 export type Shape = "tri" | "cir" | "sq" | "half" | "star";
 /** bg2: 위에 겹치는 배경과 진하기(놀이에서는 해낸 만큼 진해져요) · rainbow: 하늘에 무지개 */
 interface Base { part: Part; bg?: string; bg2?: [string, number]; rainbow?: boolean; say: string; cast?: Actor[]; }
@@ -42,7 +42,43 @@ export type Step =
   /** 길 찾기: 화살표로 미로 지나가기(get 이 있으면 셋을 주워야 도착) */
   | (Base & { k: "maze"; who: string; goal: string; w: number; h: number; get: string; done: string })
   /** 짝 기억하기: 카드를 두 장씩 뒤집기 */
-  | (Base & { k: "pairs"; pics: string[]; hint: string; done: string });
+  | (Base & { k: "pairs"; pics: string[]; hint: string; done: string })
+  // ── 86단계: 수정 섬 놀이 ──
+  /** 별자리 잇기: 별을 수의 차례대로(by 씩 뛰어 세기) */
+  | (Base & { k: "stars"; pts: [number, number][]; by?: number; /** 다 이으면 더 그을 줄 */ more?: [number, number][]; done: string })
+  /** 끝말잇기 기차: 앞말의 끝 글자로 시작하는 말 고르기 */
+  | (Base & { k: "chain"; first: string; todo: { ans: string; no: string[] }[]; hint: string; done: string })
+  /** 새는 물 잠그기: 켜진 것만 얼른 눌러 끄기 */
+  | (Base & { k: "off"; on: string; off: string; n: number; hint: string; done: string })
+  /** 말한 자리에 놓기: 선반 칸(왼쪽 위부터 0) */
+  | (Base & { k: "place"; w: number; h: number; todo: { pic: string; say: string; at: number }[]; hint: string; done: string })
+  // ── 87단계: 배낭 섬 놀이 ──
+  /** 보고 기억하기: 넷을 보고 나서 여덟 가운데 찾기 */
+  | (Base & { k: "memo"; pics: string[]; no: string[]; hint: string; done: string })
+  /** 동전으로 딱 맞게 내기 */
+  | (Base & { k: "pay"; todo: { pic: string; won: number; say: string }[]; hint: string; done: string })
+  /** 로봇에게 명령하기: 화살표를 차례로 넣고 출발(칸은 왼쪽 위부터 0) */
+  | (Base & { k: "code"; who: string; goal: string; todo: { w: number; h: number; at: number; to: number; wall: number[] }[]; /** 명령 칸 수 */ slots?: number; /** 넣은 명령을 몇 번 되풀이할지 */ loop?: number; hint: string; done: string })
+  // ── 88단계: 용암 섬 놀이 ──
+  /** 저울 맞추기: 추를 올려 똑같게 */
+  | (Base & { k: "scale"; todo: { pic: string; n: number; say: string }[]; hint: string; done: string })
+  /** 열 개씩 묶기: 열 개를 누르면 자루 하나 → 모두 몇 개인지 고르기 */
+  | (Base & { k: "tens"; pic: string; bag: string; n: number; hint: string; done: string })
+  /** 직접 실험하기: 먼저 맞혀 보고 결과 보기 */
+  | (Base & { k: "test"; mode: "water" | "magnet"; items: { pic: string; y: boolean; say: string }[]; done: string })
+  /** 영어로 대화하기: 듣고 알맞은 대답 고르기(보기 맨 앞이 답) */
+  | (Base & { k: "talk"; who: string; todo: { en: string; ko: string; opts: [string, string][] }[]; done: string })
+  /** 그림자 크기 맞추기: 손전등 자리(1 가까이 ~ 5 멀리) */
+  | (Base & { k: "shadow"; pic: string; todo: number[]; hint: string; done: string })
+  /** 단서로 범인 찾기: 단서에 맞지 않는 친구 빼기 */
+  | (Base & { k: "clue"; who: string[]; todo: { say: string; out: string[] }[]; hint: string; done: string })
+  // ── 89단계: 별빛 섬 놀이 ──
+  /** 똑같이 나누기 */
+  | (Base & { k: "share"; pic: string; n: number; to: string[]; hint: string; done: string })
+  /** 숫자 암호 자물쇠: 십의 자리 · 일의 자리 돌리기 */
+  | (Base & { k: "dial"; todo: { say: string; n: number }[]; hint: string; done: string })
+  /** 조각 그림 맞추기: 두 조각을 눌러 자리 바꾸기 */
+  | (Base & { k: "jig"; pic: string; w: number; h: number; done: string });
 export interface Episode { icon: string; name: string; gift: string; make: () => Step[] }
 export interface Quest { intro: string; ep: Episode[] }
 
@@ -69,3 +105,20 @@ export function readOpts(s: Step): string[] {
   if ((s.k !== "pick" && s.k !== "order") || !s.opts.some((c) => c.txt) || /라고 쓴|이름을 붙여|이름표|바르게 읽어|글자를/.test(s.say) || s.opts.every((c) => !/[가-힣]/.test(c.txt || "") && !/^1\d\d$/.test(c.txt || ""))) return [];
   return s.opts.map((c) => (c.txt || PIC_SAY[c.pic || ""] || "").replace(/1\d\d/g, (n) => NUM_SAY[n] || n));
 }
+
+// ── 이야기 자료를 짧게 쓰는 도구(84단계부터 섬마다 함께 써요) ──
+type P = Extract<Step, { k: "pick" }>;
+export const ask = (part: Part, bg: string, s: Subj, t: string, say: string, ans: Card, no: Card[], hint: string, more: Partial<P> = {}): Step => ({ k: "pick", part, bg, s, t: "q:" + t, say, ...mix<Card>(ans, sh(no).slice(0, 2)), hint, ...more });
+export const num = (part: Part, bg: string, t: string, say: string, n: number, hint: string, show?: Card[]): Step => ({ k: "pick", part, bg, s: "m", t: "q:" + t, say, ...nums(n), hint, show });
+export const eng = (bg: string, en: string, pic: string, no: string[], hint: string): Step => ask(3, bg, "e", "en", "영어로 불러요. 잘 듣고 골라요.", { pic }, no.map((x) => ({ pic: x })), hint, { en });
+export const tell = (bg: string, say: string, cast: Actor[], more: object = {}): Step => ({ k: "tell", part: 0, bg, say, cast, ...more });
+export const end = (bg: string, say: string, cast: Actor[], more: object = {}): Step => ({ k: "tell", part: 4, bg, end: true, say, cast, ...more });
+export const word = (part: Part, bg: string, w: string, say: string, hint: string): Step => ({ k: "order", part, bg, s: "h", t: "q:word", say, opts: sh([...w].map((txt, i) => ({ txt, n: i + 1 }))), seq: [...w].map((_, i) => i + 1), hint });
+export const line = (part: Part, bg: string, s: Subj, t: string, say: string, l: Card[], hint: string): Step => ({ k: "order", part, bg, s, t: "q:" + t, say, opts: sh(l.map((c, i) => ({ ...c, n: i + 1 }))), seq: l.map((_, i) => i + 1), hint });
+export const T = (txt: string): Card => ({ txt }), I = (pic: string, txt?: string): Card => (txt ? { pic, txt } : { pic });
+/** 시계 그림: 시 · 분 */
+export const K = (h: number, m = 0): Card => ({ clk: [h, m] });
+/** 여덟보다 큰 수도 우리말로 */
+export const SETN = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+/** 영어 문장을 듣고 고르기 */
+export const hear = (part: Part, bg: string, say: string, en: string, ans: Card, no: Card[], hint: string): Step => ask(part, bg, "e", "hear", say, ans, no, hint, { en });

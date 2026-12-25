@@ -6,13 +6,15 @@ import type { Card, Step } from "../data/questKit";
 import { sh } from "../core/util";
 import { say } from "../core/speech";
 import { sfx } from "../core/sound";
+import { coins } from "../art/quizArt";
+import { act2, init2, isPlay2, PLAY2_SAY, view2 } from "./questPlay2";
 
 export interface Api {
   pic: (id: string, mood?: string) => string; card: (c: Card) => string; label: (id: string) => string;
   redraw: () => void; later: (f: () => void, ms: number) => void; done: (say: string) => void; tip: (t: string) => void;
 }
-export type PlayStep = Extract<Step, { k: "find" | "sort" | "mix" | "match" | "arc" | "light" | "rub" | "clock" | "maze" | "pairs" }>;
-export const isPlay = (s: Step): s is PlayStep => ["find", "sort", "mix", "match", "arc", "light", "rub", "clock", "maze", "pairs"].includes(s.k);
+export type PlayStep = Extract<Step, { k: "find" | "sort" | "mix" | "match" | "arc" | "light" | "rub" | "clock" | "maze" | "pairs" | "stars" | "chain" | "off" | "place" | "memo" | "pay" | "code" | "scale" | "tens" | "test" | "talk" | "shadow" | "clue" | "share" | "dial" | "jig" }>;
+export const isPlay = (s: Step): s is PlayStep => ["find", "sort", "mix", "match", "arc", "light", "rub", "clock", "maze", "pairs", "stars", "chain", "off", "place", "memo", "pay", "code", "scale", "tens", "test", "talk", "shadow", "clue", "share", "dial", "jig"].includes(s.k);
 
 export const ARC = [["빨강", "#e5483f"], ["주황", "#ff9a3c"], ["노랑", "#ffd84d"], ["초록", "#58b862"], ["파랑", "#4a98ee"], ["남색", "#3a4fa8"], ["보라", "#9a5cc9"]];
 const find = (n: string) => `${n}${n === "보라" ? "를" : "을"} 찾아봐요.`;
@@ -36,9 +38,17 @@ export function makeMaze(w: number, h: number, get: boolean) {
   return { wall, at: start, goal, get: get ? sh(Array.from({ length: w * h }, (_, i) => i).filter((i) => i !== start && i !== goal)).slice(0, 3) : [] as number[], bump: -1 };
 }
 export function init(s: PlayStep): any {
+  if (isPlay2(s)) return init2(s);
   switch (s.k) {
     case "clock": return { i: 0, h: 0, bad: 0, ok: false };
     case "maze": return { ...makeMaze(s.w, s.h, !!s.get), n: 0, win: false };
+    case "stars": return { n: 0, bad: -1 };
+    case "chain": return { i: 0, opt: sh([s.todo[0].ans, ...s.todo[0].no]), bad: -1 };
+    case "off": return { on: [0, 4], n: 0, last: -1 };
+    case "place": return { i: 0, put: [] as number[], bad: -1 };
+    case "memo": return { see: true, it: sh([...s.pics, ...s.no]), got: [] as string[], bad: -1 };
+    case "pay": return { i: 0, put: [] as number[], bad: 0, ok: false };
+    case "code": return { i: 0, prog: [] as number[], run: -1, at: s.todo[0].at, bad: false, ok: false };
     case "pairs": return { it: sh([...s.pics, ...s.pics]), open: [] as number[], got: [] as number[] };
     case "find": { const at = sh(SPOT); return { it: sh([...s.yes.map((p) => ({ p, y: 1 })), ...s.no.map((p) => ({ p, y: 0 }))]).map((x, i) => ({ ...x, at: at[i], got: 0 })), bad: -1 }; }
     case "sort": return { i: 0, bad: -1, got: s.bins.map(() => [] as string[]) };
@@ -55,15 +65,22 @@ export function rate(s: Step, g: any): number {
   if (s.k === "mix") return g.i / s.todo.length;
   if (s.k === "pairs") return g.got.length / g.it.length;
   if (s.k === "sort") return g.i / s.items.length;
+  if (s.k === "stars") return g.n / s.pts.length;
+  if (s.k === "off") return g.n / s.n;
   return 1;
 }
 /** 어떤 카드가 짝인지: 모양은 모양끼리, 그림은 이름 · 쓰임끼리 */
 const KEY: Record<string, string> = { "key-cir": "cir", "key-tri": "tri", "key-sq": "sq", "key-star": "star", bibim: "비빔밥", soup: "국", grill: "생선", fruit: "과일", helmet: "자전거", vest: "물놀이", pads: "스케이트",
   "job-doc": "병원", "pl-hosp": "병원", "job-fire": "소방서", "pl-fire": "소방서", "job-baker": "빵집", "pl-bread": "빵집", "job-police": "경찰서", "pl-police": "경찰서",
   "gem-red": "토끼", rabbit: "토끼", "gem-yellow": "부엉이", owl: "부엉이", "gem-blue": "다람쥐", mail: "다람쥐", "gem-purple": "호랑이", tiger: "호랑이", "pl-yut": "윷", "pl-kite": "연", "pl-top": "팽이", "pl-jegi": "제기" };
-export const pairOf = (c: Card) => c.shape || KEY[c.pic || ""] || c.txt || "";
+export const pairOf = (c: Card) => c.key || c.shape || KEY[c.pic || ""] || c.txt || "";
+/** 몇 번: 순서대로 누르는 놀이에서 읽어요 */
+export const NTH = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구", "십", "십일", "십이", "십삼", "십사", "십오", "십육", "십칠", "십팔"];
+/** 수도꼭지가 놓이는 자리 */
+const TAPS: [number, number][] = [[20, 46], [50, 48], [80, 46], [20, 16], [50, 18], [80, 16]];
 
 export function view(s: PlayStep, g: any, a: Api): string {
+  if (isPlay2(s)) return view2(s, g, a);
   const btn = (arg: string, cls: string, html: string, name: string, more = "") => `<button class="${cls}" data-act="q" data-arg="${arg}" aria-label="${name}" ${more}>${html}</button>`;
   switch (s.k) {
     case "find": return g.it.map((x: any, i: number) => btn("p:" + i, `qf y${Math.min(2, Math.floor(x.at[1] / 20))} ${x.got ? "got" : ""} ${g.bad === i ? "miss" : ""}`, a.pic(x.p), a.label(x.p), `style="left:${x.at[0]}%;bottom:${x.at[1]}%;--d:${(i * 0.31).toFixed(2)}s" ${x.got ? "disabled" : ""}`)).join("") + `<span class="qleft">${g.it.filter((x: any) => x.got).length} / ${s.yes.length}</span>`;
@@ -77,13 +94,30 @@ export function view(s: PlayStep, g: any, a: Api): string {
       return `<div class="qwork qmz"><div class="qmaze" style="--ar:${s.w}/${s.h}">${g.wall.map((x: boolean[], i: number) => `<i class="${x.map((on, d) => (on ? "w" + d : "")).join(" ")}" style="${c(i)}"></i>`).join("")}${g.get.map((i: number) => `<span class="mg" style="${c(i)}">${a.pic(s.get)}</span>`).join("")}<span class="mg goal" style="${c(g.goal)}">${a.pic(s.goal, g.win ? "joy" : "")}</span><span class="mg me ${g.bump >= 0 ? "bump" : ""}" style="${c(g.at)}">${a.pic(s.who, "joy")}</span></div>
         ${s.get ? `<p class="qleft">${[0, 1, 2].map((i) => `<span class="${i < 3 - g.get.length ? "" : "coff"}">${a.pic(s.get)}</span>`).join("")}</p>` : ""}<div class="qpad">${[0, 3, 2, 1].map((d) => btn("g:" + d, "k" + d, `<svg viewBox="0 0 24 24" style="transform:rotate(${d * 90}deg)"><path d="M12 4l8 9h-5v7H9v-7H4z"/></svg>`, N[d])).join("")}</div></div>`; }
     case "pairs": return `<div class="qwork"><div class="qmem n${g.it.length}">${g.it.map((p: string, i: number) => { const up = g.open.includes(i) || g.got.includes(i); return btn("f:" + i, `${up ? "up" : ""} ${g.got.includes(i) ? "got" : ""}`, `<span class="bk">⭐</span>${up ? `<span class="fr">${a.pic(p)}</span>` : ""}`, up ? a.label(p) : `${i + 1}번 카드`); }).join("")}</div></div>`;
+    case "stars": { const by = s.by || 1, L = (a: number, b: number, c = "") => `<line class="${c}" x1="${s.pts[a][0]}" y1="${100 - s.pts[a][1]}" x2="${s.pts[b][0]}" y2="${100 - s.pts[b][1]}"/>`, all = g.n >= s.pts.length;
+      return `<svg class="qsky" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${s.pts.map((_, i) => (i && i < g.n ? L(i - 1, i, i === g.n - 1 ? "new" : "") : "")).join("")}${all ? (s.more || []).map(([x, y]) => L(x, y, "new")).join("") : ""}</svg>${s.pts.map(([x, y], i) => btn("s:" + i, `qs ${i < g.n ? "on" : i === g.n ? "now" : ""} ${g.bad === i ? "miss" : ""}`, `<svg viewBox="0 0 100 100"><path d="m50 5 14 29 32 4-23 22 6 32-29-15-29 15 6-32L4 38l32-4z"/></svg><b>${(i + 1) * by}</b>`, `${(i + 1) * by}번 별`, `style="left:${x}%;bottom:${y}%"`)).join("")}`; }
+    case "chain": { const w = [s.first, ...s.todo.slice(0, g.i).map((t) => t.ans)], end = g.i >= s.todo.length, last = w[w.length - 1];
+      return `<div class="qwork qch"><div class="qtrain" aria-label="${w.join(", ")}">${w.map((x, i) => `<span class="car ${i === w.length - 1 && i ? "new" : ""}" style="--c:${ARC[i % 6][1]}"><b>${x.slice(0, -1)}<u>${x.slice(-1)}</u></b></span>`).join("")}${end ? "" : '<span class="car q"><b>?</b></span>'}</div>${end ? "" : `<p class="qturn"><i class="now">${last.slice(-1)}</i> 글자로 시작해요</p><div class="qopts">${(g.opt as string[]).map((x, i) => btn("w:" + i, `qopt tx ${g.bad === i ? "miss" : ""}`, `<b class="qtxt">${x}</b>`, x)).join("")}</div>`}</div>`; }
+    case "off": return TAPS.map(([x, y], i) => btn("x:" + i, `qtap ${g.on.includes(i) ? "on" : ""} ${g.last === i ? "ok" : ""}`, a.pic(g.on.includes(i) ? s.on : s.off), g.on.includes(i) ? "켜졌어요" : "잠겼어요", `style="left:${x}%;bottom:${y}%"`)).join("") + `<span class="qleft">${s.off.startsWith("tap") ? "💧" : "✅"} ${g.n} / ${s.n}</span>`;
+    case "place": { const t = s.todo[Math.min(g.i, s.todo.length - 1)], all = g.i >= s.todo.length;
+      return `<div class="qwork qpl"><div class="qgoal">${a.pic(t.pic)}<b>${all ? "다 놓았어요!" : t.say}</b></div><div class="qshelf w${s.w}" style="--w:${s.w}">${Array.from({ length: s.w * s.h }, (_, i) => { const j = s.todo.findIndex((x, k) => k < g.i && x.at === i); return btn("c:" + i, `${j >= 0 ? "full" : ""} ${g.bad === i ? "miss" : ""}`, j >= 0 ? a.pic(s.todo[j].pic) : "", `${Math.floor(i / s.w) + 1}번째 줄 ${(i % s.w) + 1}번째 칸`, j >= 0 ? "disabled" : ""); }).join("")}</div></div>`; }
+    case "memo": return `<div class="qwork qmm">${g.see ? `<div class="qsee">${s.pics.map((p) => `<span>${a.pic(p)}<b>${a.label(p)}</b></span>`).join("")}</div>${btn("ok", "pri big qok", "👀 다 외웠어요!", "다 외웠어요")}` : `<div class="qslots">${s.pics.map((_, i) => `<span class="${g.got[i] ? "in" : ""}">${g.got[i] ? a.pic(g.got[i]) : "?"}</span>`).join("")}</div><div class="qmem n8">${g.it.map((p: string, i: number) => btn("m:" + i, `up ${g.got.includes(p) ? "gone" : ""} ${g.bad === i ? "miss" : ""}`, `<span class="fr">${a.pic(p)}</span>`, a.label(p), g.got.includes(p) ? "disabled" : "")).join("")}</div>`}</div>`;
+    case "pay": { const t = s.todo[Math.min(g.i, s.todo.length - 1)], sum = g.put.reduce((x: number, y: number) => x + y, 0);
+      return `<div class="qwork qpay"><div class="qgoal">${a.pic(t.pic)}<b>${t.say}</b></div><button class="qtray ${g.bad ? "miss" : ""} ${g.ok ? "ok" : ""}" data-act="q" data-arg="back" aria-label="낸 돈 ${sum}원. 누르면 하나 빼요"><span>${g.put.map((v: number) => `<i>${coins([v])}</i>`).join("") || "<small>여기에 돈을 내요</small>"}</span><b>${sum}원</b></button><div class="qpurse">${[500, 100, 50].map((v) => btn("v:" + v, "", coins([v]), v + "원 내기")).join("")}</div>${btn("ok", "pri big qok", "✅ 딱 맞아요!", "딱 맞아요", g.put.length && !g.ok ? "" : "disabled")}</div>`; }
+    case "code": { const t = s.todo[Math.min(g.i, s.todo.length - 1)], c = (i: number) => `left:${((i % t.w) / t.w) * 100}%;top:${(Math.floor(i / t.w) / t.h) * 100}%;width:${100 / t.w}%;height:${100 / t.h}%`, AR = (d: number) => `<svg viewBox="0 0 24 24" style="transform:rotate(${d * 90}deg)"><path d="M12 4l8 9h-5v7H9v-7H4z"/></svg>`, N = ["위로", "오른쪽으로", "아래로", "왼쪽으로"];
+      return `<div class="qwork qcd"><div class="qgrid" style="--ar:${t.w}/${t.h}">${Array.from({ length: t.w * t.h }, (_, i) => `<i style="${c(i)}"></i>`).join("")}${t.wall.map((i) => `<span class="mg" style="${c(i)}">${a.pic(s.who === "ufo" ? "srock" : "rock")}</span>`).join("")}<span class="mg goal" style="${c(t.to)}">${a.pic(s.goal)}</span><span class="mg me ${g.bad ? "bump" : ""}" style="${c(g.at)}">${a.pic(s.who, "joy")}</span></div>
+        ${s.loop ? `<p class="qloop">🔁 ${s.loop}번 되풀이</p>` : ""}<div class="qprog" aria-label="명령 ${g.prog.length}개">${Array.from({ length: s.slots || 8 }, (_, i) => `<span class="${g.run === i ? "now" : ""} ${g.prog[i] !== undefined ? "in" : ""}">${g.prog[i] !== undefined ? AR(g.prog[i]) : ""}</span>`).join("")}</div>
+        <div class="qkeys">${[3, 0, 2, 1].map((d) => btn("a:" + d, "", AR(d), N[d])).join("")}${btn("del", "del", "⌫", "하나 지우기")}${btn("go", "go", `<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>출발`, "출발", g.prog.length && g.run < 0 ? "" : "disabled")}</div></div>`; }
     case "rub": { const one = s.items.length === 1; return s.items.map((p, i) => { const l = g.left[i], ok = l <= 0, k = 1 - Math.max(0, l) / s.hits, [x, y] = one ? [50, 26] : [[24, 45], [74, 47], [26, 16], [75, 18]][i]; return btn("r:" + i, `qr ${ok ? "ok" : ""} ${one ? "one" : ""}`, `<span class="from" style="opacity:${ok ? 0 : one ? 1 - k * .8 : 1}">${a.pic(p)}</span><span class="to" style="opacity:${ok ? 1 : one ? k * .8 : 0}">${a.pic(s.to)}</span><span class="foam" style="opacity:${ok || one ? 0 : k}"><i></i><i></i><i></i><i></i><i></i></span>`, "문지르기", `data-rub="${i}" style="left:${x}%;bottom:${y}%"`); }).join(""); }
   }
 }
 
+/** 명령 칸 수 */
+const RECALL = "무엇이 있었는지 찾아봐요!", MUCH = "돈이 너무 많아요. 다시 내 봐요.";
 const MORE = "아직 주울 것이 남았어요.";
 /** 눌렀을 때 */
 export function act(s: PlayStep, g: any, k: string, n: number, a: Api) {
+  if (isPlay2(s)) return act2(s, g, k, n, a);
   const no = (t: string, back: () => void) => { sfx("no"); a.tip("💡 " + t); a.redraw(); say(t); a.later(() => { back(); a.redraw(); }, 700); };
   if (s.k === "find" && k === "p") {
     const x = g.it[n]; if (!x || x.got) return;
@@ -142,6 +176,59 @@ export function act(s: PlayStep, g: any, k: string, n: number, a: Api) {
     if (g.at === g.goal) { if (g.get.length) { a.tip(MORE); say(MORE); } else { g.win = true; a.tip(""); a.later(() => a.done(s.done), 700); } }
     a.redraw();
   }
+  if (s.k === "stars" && k === "s") {
+    if (n < g.n || g.bad >= 0) return;
+    if (n !== g.n) { g.bad = n; return no(`${NTH[(g.n + 1) * (s.by || 1)]} 번은 어디 있을까요?`, () => { g.bad = -1; a.tip(""); }); }
+    g.n++; sfx(g.n >= s.pts.length ? "sparkle" : "pop"); a.redraw(); if (g.n >= s.pts.length) a.later(() => a.done(s.done), 1100);
+  }
+  if (s.k === "chain" && k === "w") {
+    const t = s.todo[g.i]; if (!t || g.bad >= 0) return;
+    if (g.opt[n] !== t.ans) { g.bad = n; return no(s.hint, () => { g.bad = -1; }); }
+    g.i++; sfx("sparkle"); a.tip(""); say(t.ans + "!"); const nx = s.todo[g.i]; if (nx) g.opt = sh([nx.ans, ...nx.no]); a.redraw();
+    if (!nx) a.later(() => a.done(s.done), 1300);
+  }
+  if (s.k === "off" && k === "x") {
+    if (g.n >= s.n) return;
+    if (!g.on.includes(n)) { sfx("tap"); a.tip("💡 " + s.hint); return a.redraw(); }
+    g.on = g.on.filter((x: number) => x !== n); g.last = n; g.n++; sfx("pop"); a.tip(""); if (g.n >= s.n) g.on = []; a.redraw();
+    if (g.n >= s.n) a.later(() => a.done(s.done), 700);
+  }
+  if (s.k === "place" && k === "c") {
+    const t = s.todo[g.i]; if (!t || g.bad >= 0) return;
+    if (n !== t.at) { g.bad = n; return no(s.hint, () => { g.bad = -1; }); }
+    g.i++; sfx("sparkle"); a.tip(""); a.redraw(); if (g.i >= s.todo.length) a.later(() => a.done(s.done), 1000); else a.later(() => say(s.todo[g.i].say), 500);
+  }
+  if (s.k === "memo") {
+    if (k === "ok" && g.see) { g.see = false; sfx("tap"); a.redraw(); return say(RECALL); }
+    const p = g.it[n]; if (k !== "m" || g.see || g.bad >= 0 || g.got.includes(p)) return;
+    if (!s.pics.includes(p)) { g.bad = n; return no(s.hint, () => { g.bad = -1; }); }
+    g.got.push(p); sfx("sparkle"); a.tip(""); a.redraw(); if (g.got.length === s.pics.length) a.later(() => a.done(s.done), 900);
+  }
+  if (s.k === "pay") {
+    const t = s.todo[g.i]; if (!t || g.ok || g.bad) return;
+    if (k === "v" && g.put.length < 8) { g.put.push(n); sfx("coin"); a.tip(""); return a.redraw(); }
+    if (k === "back" && g.put.length) { g.put.pop(); sfx("tap"); return a.redraw(); }
+    if (k !== "ok" || !g.put.length) return;
+    const sum = g.put.reduce((x: number, y: number) => x + y, 0);
+    if (sum !== t.won) { g.bad = 1; return no(sum > t.won ? MUCH : s.hint, () => { g.bad = 0; }); }
+    g.ok = true; sfx("sparkle"); a.tip(""); a.redraw();
+    a.later(() => { if (g.i + 1 >= s.todo.length) return a.done(s.done); g.i++; g.put = []; g.ok = false; a.redraw(); say(s.todo[g.i].say); }, 1200);
+  }
+  if (s.k === "code") {
+    const t = s.todo[g.i]; if (!t || g.run >= 0 || g.ok || g.bad) return;
+    if (k === "a" && g.prog.length < (s.slots || 8)) { g.prog.push(n); sfx("pop"); a.tip(""); return a.redraw(); }
+    if (k === "del" && g.prog.length) { g.prog.pop(); sfx("tap"); return a.redraw(); }
+    if (k !== "go" || !g.prog.length) return;
+    const fail = () => { g.run = -1; g.bad = true; no(s.hint, () => { g.bad = false; g.at = t.at; }); };
+    const walk = (i: number) => {
+      if (g.at === t.to) { g.run = -1; g.ok = true; sfx("sparkle"); a.redraw(); return a.later(() => { if (g.i + 1 >= s.todo.length) return a.done(s.done); g.i++; Object.assign(g, { prog: [], ok: false, at: s.todo[g.i].at }); a.redraw(); }, 1100); }
+      if (i >= g.prog.length * (s.loop || 1)) return fail();
+      const now = i % g.prog.length; g.run = now; const x = (g.at % t.w) + DIR[g.prog[now]][0], y = Math.floor(g.at / t.w) + DIR[g.prog[now]][1], to = y * t.w + x;
+      if (x < 0 || y < 0 || x >= t.w || y >= t.h || t.wall.includes(to)) { a.redraw(); return a.later(fail, 350); }
+      g.at = to; sfx("pop"); a.redraw(); a.later(() => walk(i + 1), 520);
+    };
+    a.tip(""); walk(0);
+  }
   if (s.k === "pairs" && k === "f") {
     if (g.open.length > 1 || g.open.includes(n) || g.got.includes(n)) return;
     g.open.push(n); sfx("tap"); a.redraw(); if (g.open.length < 2) return;
@@ -169,6 +256,10 @@ export function begin(s: PlayStep, g: any, a: Api, alive: () => boolean) {
     const turn = () => { if (!alive() || g.n >= s.n) return; g.on = L[i][0]; a.redraw(); const ms = L[i][1]; i = (i + 1) % 3; a.later(turn, ms); };
     turn();
   }
+  if (s.k === "off") { // 잠가도 다른 꼭지가 또 새요(한꺼번에 세 개까지)
+    const drip = () => { if (!alive() || g.n >= s.n) return; if (g.on.length < Math.min(3, s.n - g.n)) { g.on.push(sh([0, 1, 2, 3, 4, 5].filter((i) => !g.on.includes(i) && i !== g.last))[0]); a.redraw(); } a.later(drip, 1100); };
+    a.later(drip, 1100);
+  }
   if (s.k === "rub") {
     let lx = 0, ly = 0, sum = 0;
     const mv = (e: PointerEvent) => {
@@ -182,4 +273,4 @@ export function begin(s: PlayStep, g: any, a: Api, alive: () => boolean) {
   }
 }
 /** 놀이에서 읽어 주는 짧은 말(녹음 모으기 · tests/unit/quest.test.ts) */
-export const PLAY_SAY = [MORE, "위에서 하나를 먼저 골라요.", ...ARC.flatMap(([n]) => [n + "!", find(n)]), ...["주황색", "초록색", "보라색"].flatMap((n) => [n + "!", n + "을 만들어요."])];
+export const PLAY_SAY = [...PLAY2_SAY, MORE, RECALL, MUCH, "위에서 하나를 먼저 골라요.", ...ARC.flatMap(([n]) => [n + "!", find(n)]), ...["주황색", "초록색", "보라색"].flatMap((n) => [n + "!", n + "을 만들어요."])];
