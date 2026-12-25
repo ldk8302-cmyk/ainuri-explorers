@@ -18,6 +18,8 @@ import { LIFE_THEMES } from "./life";
 import { TIME_THEMES } from "./timecal";
 import { match } from "./interactive";
 import { PHOTO_THEMES } from "./photoq";
+import { WORLD_THEMES } from "./worldq";
+import { MONEY_THEMES } from "./moneyq";
 
 const C = (name: string, icon: string, q: string, nq: string, items: [string, string][]): Cat => ({ name, icon, q, nq, items });
 
@@ -128,14 +130,6 @@ const FOREST_B: BankRow[] = [
 ];
 
 // ── 우리나라(꼬마 박물관) ──
-const KOREA_B: BankRow[] = [
-  ["우리나라의 국기는?", "태극기", "일장기", "성조기", "🇰🇷"], ["우리나라의 꽃은?", "무궁화", "장미", "튤립", "🌺"], ["우리나라 전통 옷은?", "한복", "기모노", "청바지", "👘"],
-  ["한글을 만든 임금님은?", "세종대왕", "이순신 장군", "단군 할아버지", "📜"], ["설날에 먹는 음식은?", "떡국", "송편", "팥죽", "🥣"], ["추석에 먹는 음식은?", "송편", "떡국", "팥빙수", "🌕"],
-  ["설날에 웃어른께 큰절을 하는 것은?", "세배", "줄넘기", "숨바꼭질", "🙇"], ["설날에 하는 전통 놀이는?", "윷놀이", "물총 놀이", "눈썰매", "🎲"], ["제기를 발로 차서 떨어뜨리지 않는 전통 놀이는?", "제기차기", "윷놀이", "연날리기", "🦶"],
-  ["우리나라의 수도는?", "서울", "부산", "제주", "🏙️"], ["거북선을 만들어 나라를 지킨 장군은?", "이순신 장군", "세종대왕", "홍길동", "🐢"], ["배추로 만든 우리나라 대표 음식은?", "김치", "피자", "햄버거", "🥬"],
-  ["우리나라 말을 쓰는 글자는?", "한글", "알파벳", "숫자", "🇰🇷"], ["한복을 입을 때 신는 신발은?", "꽃신(고무신)", "장화", "축구화", "🥿"], ["10월 9일은 무슨 날일까요?", "한글날", "어린이날", "크리스마스", "📅"],
-  ["5월 5일은 무슨 날일까요?", "어린이날", "설날", "한글날", "🎈"]
-];
 
 // ── 하늘과 우주(별빛 하늘) ──
 const SKY_B: BankRow[] = [
@@ -164,42 +158,6 @@ const CHAIN: [string, string, string[]][] = [
 ];
 
 // ── 세계 여행(세계 인사·국기·여러 나라 문화) ──
-const HELLO: [string, string, string][] = [["🇺🇸", "미국·영국", "헬로(Hello)"], ["🇨🇳", "중국", "니하오"], ["🇯🇵", "일본", "곤니치와"], ["🇫🇷", "프랑스", "봉주르"], ["🇰🇷", "우리나라", "안녕하세요"]];
-/**
- * 세계의 명소: [파일 이름, 이름, 나라, 설명]
- * 그림(public/art/world/lm-<파일>.webp)이 있으면 그림을 보고 맞히고, 없으면 글로만 물어봐요(엉뚱한 이모지 그림은 쓰지 않아요)
- * 그림 프롬프트: docs/art/prompts/world.md — 그림을 넣으면 LM_PICS 에 이름을 더해요
- */
-const LANDMARK: [string, string, string, string][] = [
-  ["eiffel", "에펠탑", "프랑스", "파리에 있는 높고 뾰족한 쇠 탑"], ["pyramid", "피라미드", "이집트", "사막에 있는 커다란 세모 모양 돌 무덤"],
-  ["liberty", "자유의 여신상", "미국", "횃불을 높이 든 커다란 초록색 동상"], ["wall", "만리장성", "중국", "산을 따라 아주아주 길게 이어진 성벽"],
-  ["opera", "오페라 하우스", "호주", "바닷가에 있는 조개껍데기 모양 지붕의 공연장"], ["bigben", "빅벤", "영국", "런던에 있는 커다란 시계탑"],
-  ["fuji", "후지산", "일본", "꼭대기에 하얀 눈이 덮인 뾰족한 산"], ["namsan", "남산 서울타워", "우리나라(대한민국)", "서울 남산 위에 서 있는 높은 탑"]
-];
-const LM_PICS = new Set<string>(["eiffel", "pyramid", "liberty", "wall", "opera", "bigben", "fuji", "namsan"]);
-const LM_C = [...new Set(LANDMARK.map((x) => x[2]))];
-function landmarkQ() {
-  const a = rp(LANDMARK);
-  const withPic = LANDMARK.filter((x) => LM_PICS.has(x[0]));
-  if (withPic.length >= 3 && Math.random() < 0.25) {
-    // 명소 그림과 나라 잇기(줄 긋기)
-    const pick = sh(withPic).slice(0, 3);
-    return { ...match("t:lmmatch", "명소 그림과 나라를 알맞게 이어요", pick.map((x) => [`<img class="lmsm" src="art/world/lm-${x[0]}.webp" alt="세계의 명소">`, x[2]] as [string, string])), t: "t:lmmatch" };
-  }
-  if (LM_PICS.has(a[0])) {
-    const img = `<img class="lmpic" src="art/world/lm-${a[0]}.webp" alt="세계의 명소">`;
-    return Math.random() < 0.5
-      ? T("t:lmpic", { big: img, bk: "html", sub: "이 곳은 어느 나라에 있을까요?", opts: o4(a[2], LM_C), ans: a[2], long: true })
-      : T("t:lmname", { big: img, bk: "html", sub: "이 곳의 이름은 무엇일까요?", opts: o4(a[1], LANDMARK.map((x) => x[1])), ans: a[1], long: true });
-  }
-  return T("t:lm", { big: "🌍", sub: `${a[3]}, ${josa(a[1], "은/는")} 어느 나라에 있을까요?`, opts: o4(a[2], LM_C), ans: a[2], long: true });
-}
-const FLAG: [string, string][] = [["🇰🇷", "우리나라(대한민국)"], ["🇺🇸", "미국"], ["🇯🇵", "일본"], ["🇨🇳", "중국"], ["🇫🇷", "프랑스"], ["🇬🇧", "영국"], ["🇨🇦", "캐나다"], ["🇧🇷", "브라질"]];
-const WORLD_B: BankRow[] = [
-  ["판다가 많이 사는 나라는?", "중국", "호주", "미국", "🐼"], ["사막에서 짐을 나르는 동물은?", "낙타", "펭귄", "물개", "🐪"], ["펭귄이 사는 아주 추운 곳은?", "남극", "사막", "정글", "🐧"], ["다른 나라에 갈 때 꼭 챙기는 작은 수첩 모양 신분증은?", "여권", "통장", "일기장", "🛂"],
-  ["일본 사람들이 즐겨 먹는, 밥 위에 생선을 올린 음식은?", "초밥", "떡국", "피자", "🍣"], ["이탈리아에서 처음 만들어진 둥글고 납작한 음식은?", "피자", "김밥", "만두", "🍕"],
-  ["호주에 사는, 배 주머니에 아기를 넣고 다니는 동물은?", "캥거루", "판다", "펭귄", "🦘"]
-];
 
 // ── 위치·규칙·비교(퍼즐 동굴) ──
 const POS_ITEM = ["🐱", "🐶", "🐰", "🐥", "⚽", "🎈", "🍎", "⭐"];
@@ -227,14 +185,6 @@ const SCHOOL_B: BankRow[] = [
   ["새 친구를 사귀고 싶을 때 하는 말은?", "안녕, 나랑 같이 놀래?", "저리 가!", "너 싫어", "🤝"], ["다 쓴 책과 학용품은 어떻게 해요?", "제자리에 정리해요", "바닥에 던져요", "친구 책상에 둬요", "🗂️"], ["초등학교 1학년이 되면 배우는 것은?", "한글과 수학", "운전하기", "비행기 조종", "📝"]
 ];
 // ── 돈과 경제(꼬마 시장) ──
-const coin = (v: number) => `<span class="coin c${v}">${v}</span>`;
-const MONEY_B: BankRow[] = [
-  ["저금통이나 은행에 돈을 모아 두는 것을 무엇이라고 할까요?", "저금", "낭비", "청소", "🐷"], ["마트에서 물건값을 내는 곳은?", "계산대", "주차장", "화장실", "🛒"], ["꼭 필요한 것과 갖고 싶은 것 중 먼저 사야 하는 것은?", "꼭 필요한 것", "갖고 싶은 장난감", "사탕", "🤔"],
-  ["용돈을 받으면 어떻게 하면 좋을까요?", "조금은 저금하고 계획해서 써요", "한 번에 다 써요", "잃어버려요", "💰"], ["물건을 사고 돈을 낸 뒤 받는 종이는?", "영수증", "편지", "그림책", "🧾"], ["돈을 은행에 맡기면 어디에 적혀 있을까요?", "통장", "공책", "달력", "🏦"],
-  ["물건을 아껴 쓰면 어떻게 될까요?", "돈과 자원을 아낄 수 있어요", "물건이 많아져요", "아무 일도 없어요", "🌱"], ["농부가 기른 채소를 사고파는 곳은?", "시장", "도서관", "놀이터", "🥕"], ["가게에서 물건을 고르고 돈을 내는 사람은?", "손님", "의사", "소방관", "🛍️"],
-  ["친구가 갖고 싶은 장난감이 있어요. 돈이 모자라면?", "조금씩 저금해서 모아요", "울면서 떼써요", "몰래 가져와요", "🧸"], ["물건을 사고 거스름돈을 받으면?", "잘 세어 보고 지갑에 넣어요", "그냥 버려요", "세지 않고 아무 데나 둬요", "👛"],
-  ["돈으로 살 수 없는 소중한 것은?", "가족의 사랑", "과자", "연필", "💝"]
-];
 // ── 디지털 안전(스마트 마을) ──
 const DIGI_B: BankRow[] = [
   ["스마트폰이나 태블릿을 오래 보면 어디가 아플까요?", "눈", "손톱", "머리카락", "📱"], ["화면을 볼 때 알맞은 거리는?", "팔 길이만큼 떨어져서", "코에 닿을 만큼 가까이", "누워서 얼굴 위에", "📏"], ["영상을 볼 때 지킬 약속은?", "정한 시간만큼만 봐요", "졸릴 때까지 봐요", "밥 먹으면서 계속 봐요", "⏰"],
@@ -294,7 +244,6 @@ export const THEMES: Record<string, Theme> = {
     }
   },
   forest: { s: "s", name: "숲과 식물", g: () => T("t:forest", { ...bank(FOREST_B), long: true }) },
-  korea: { s: "a", name: "우리나라", g: () => T("t:korea", { ...bank(KOREA_B), long: true }) },
   sky: { s: "s", name: "하늘과 우주", g: () => T("t:sky", { ...bank(SKY_B), long: true }) },
   eco: {
     s: "s", name: "지구 지킴이", g: () => {
@@ -332,19 +281,6 @@ export const THEMES: Record<string, Theme> = {
     }
   },
   school: { s: "a", name: "학교 준비", g: () => T("t:school", { ...bank(SCHOOL_B), long: true }) },
-  money: {
-    s: "m", name: "돈과 경제", g: (d) => {
-      if (Math.random() < 0.6) {
-        const big = d >= 3 && Math.random() < 0.6;
-        const a = big ? R(1, 3) : 0, b = R(1, big ? 4 : 5), c = !big && d >= 2 && Math.random() < 0.5 ? R(1, 2) : 0;
-        const tot = a * 100 + c * 50 + b * 10;
-        const html = `<span class="coins">${[...Array(a)].map(() => coin(100)).join("")}${[...Array(c)].map(() => coin(50)).join("")}${[...Array(b)].map(() => coin(10)).join("")}</span>`;
-        const pool = [...new Set([tot, tot + 10, tot - 10, tot + 100, tot + 50, tot - 50].filter((x) => x > 0))];
-        return T("t:coin", { big: html, bk: "html", sub: "동전을 모두 세어 봐요. 모두 얼마일까요?", opts: o4(tot + "원", pool.map((x) => x + "원")), ans: tot + "원", voice: "동전을 모두 세어 봐요. 모두 얼마일까요?" });
-      }
-      return T("t:money", { ...bank(MONEY_B), long: true });
-    }
-  },
   digital: { s: "s", name: "디지털 안전", g: () => T("t:digital", { ...bank(DIGI_B), long: true }) },
   mybody: { s: "s", name: "내 몸 지키기", g: () => T("t:mybody", { ...bank(BODY_B), long: true }) },
   coding: {
@@ -367,18 +303,9 @@ export const THEMES: Record<string, Theme> = {
       }
       return T("t:steps", { ...bank(STEPS_B), long: true });
     }
-  },
-  world: {
-    s: "a", name: "세계 여행", g: () => {
-      const k = R(0, 3);
-      if (k === 0) { const a = rp(HELLO); return T("t:hello", { big: a[0], sub: `${a[1]}에서는 ‘안녕’을 어떻게 말할까요?`, opts: o4(a[2], HELLO.map((x) => x[2])), ans: a[2], long: true }); }
-      if (k === 3) return landmarkQ();
-      if (k === 1) { const a = rp(FLAG); return T("t:flag", { big: a[0], bk: "one", sub: "이 국기는 어느 나라의 국기일까요?", opts: o4(a[1], FLAG.map((x) => x[1])), ans: a[1] }); }
-      return T("t:world", { ...bank(WORLD_B), long: true });
-    }
   }
 };
-// 12단계: 코딩 놀이 · 시간·달력 · 돈·가게 놀이 · 직업 탐험
+// 12단계: 코딩 놀이 · 직업 탐험
 Object.assign(THEMES, LIFE_THEMES);
 // 시계 보기 · 달력 · 계절
 Object.assign(THEMES, TIME_THEMES);
@@ -387,9 +314,9 @@ Object.assign(THEMES, HARD_THEMES);
 /** 도전 섬에만 나오는 어려운 주제 */
 export const HARD_KEYS = Object.keys(HARD_THEMES);
 export const THEME_KEYS = Object.keys(THEMES);
-// 👑 위인 · 🌸 꽃 이름: 학습방 주제에서만 나와요(탐험 지도 · 과목 연습에는 섞지 않아서 THEME_KEYS 뒤에 더해요)
-Object.assign(THEMES, PHOTO_THEMES);
-export const PHOTO_KEYS = Object.keys(PHOTO_THEMES);
+// 👑 위인 · 🌸 꽃 이름 · 🏛️ 유명한 곳 · 🌏 지구촌 여행 · 💰 돈: 카드로 먼저 보고 푸는 주제(과목 연습에는 섞지 않아서 THEME_KEYS 뒤에 더해요)
+Object.assign(THEMES, PHOTO_THEMES, WORLD_THEMES, MONEY_THEMES);
+export const PHOTO_KEYS = Object.keys({ ...PHOTO_THEMES, ...WORLD_THEMES, ...MONEY_THEMES });
 
 /** 테마 문제 하나 */
 export function themeQ(k: string, d: number): QOut & { s: Subj } {

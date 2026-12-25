@@ -1,6 +1,6 @@
 /** 선생님 미션: 날마다 바뀌는 “성과” 미션 + 성과에 따라 달라지는 보상 */
 import { addTicket, addHints } from "./extras";
-import type { StageSub } from "../data/regions";
+import { topicOf, type StageSub } from "../data/regions";
 import type { Player } from "./player";
 import { today } from "../core/util";
 
@@ -22,8 +22,8 @@ export const MISSIONS: Mission[][] = [
     { id: "hnh", kid: "🔤 국어 · 힌트 🚫", text: "힌트 없이 국어 연습 70점", why: "혼자 끝까지 생각하는 힘을 길러요", go: { sub: "h" }, ok: (c) => pure(c, "h") && c.hu === 0 && c.sc >= 70 },
     { id: "e70", kid: "🔠 영어 70점", text: "영어 연습 70점 넘기", why: "영어 소리에 귀가 열리는 시간이에요", go: { sub: "e" }, ok: (c) => pure(c, "e") && c.sc >= 70 },
     { id: "f7", kid: "🎯 한 번에 7개!", text: "아무 단계에서나 한 번에 7문제 맞히기", why: "천천히 읽고 골라야 한 번에 맞힐 수 있어요", go: { sub: "h" }, ok: (c) => c.first >= 7 },
-    { id: "gw", kid: "🌍 세계 나라 70점", text: "‘세계 나라’ 주제 연습 70점", why: "여러 나라를 알면 세상이 넓어져요", go: { sub: "x", grp: "world" }, ok: (c) => c.grp === "world" && c.sc >= 70 },
-    { id: "gp", kid: "👑 위인 70점", text: "‘위인’ 주제 연습 70점", why: "꿈을 이룬 사람들의 이야기를 만나 봐요", go: { sub: "x", grp: "great" }, ok: (c) => c.grp === "great" && c.sc >= 70 }
+    { id: "gw", kid: "🌏 지구촌 여행 70점", text: "‘지구촌 여행’ 퀴즈 70점", why: "여러 나라를 알면 세상이 넓어져요", go: { sub: "x", grp: "world" }, ok: (c) => topicOf(c.grp) === "world" && c.sc >= 70 },
+    { id: "gp", kid: "👑 위인 70점", text: "‘위인’ 주제 연습 70점", why: "꿈을 이룬 사람들의 이야기를 만나 봐요", go: { sub: "x", grp: "great" }, ok: (c) => topicOf(c.grp) === "great" && c.sc >= 70 }
   ],
   // 향경 선생님(수학·과학·생각)
   [

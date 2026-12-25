@@ -53,12 +53,12 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     await p.goto(LOCAL);
     await enter(p, "학교준비");
     await toLearn(p);
-    await toTopics(p); await p.locator("[data-act=topic][data-arg=shop]").click();
-    await expect(p.locator(".psubj")).toContainText("돈 세기");
-    for (const [k, t, n] of [["money", "t:coin", "5-동전세기"], ["coding", "t:robot", "6-로봇길찾기"], ["mybody", "t:mybody", "7-내몸지키기"], ["digital", "t:digital", "8-디지털안전"]] as const) {
+    await toTopics(p); await p.locator("[data-act=topic][data-arg=shop]").click(); await p.locator('#tcm [data-tc="go"]').click();
+    await expect(p.locator(".psubj")).toContainText("동전과 지폐");
+    for (const [k, t, n] of [["shop-coin", "t:mcount", "5-돈세기"], ["coding", "t:robot", "6-로봇길찾기"], ["mybody", "t:mybody", "7-내몸지키기"], ["digital", "t:digital", "8-디지털안전"]] as const) {
       expect(await p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [k, t])).toBe(true);
       await expect(p.locator(".opt").first()).toBeVisible();
-      if (t === "t:coin") await expect(p.locator(".coin").first()).toBeVisible();
+      if (t === "t:mcount") await expect(p.locator(".mny").first()).toBeVisible();
       if (t === "t:robot") await expect(p.locator(".robo i.me")).toHaveCount(1);
       const fit = await p.evaluate(() => [...document.querySelectorAll(".opt")].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; }));
       expect(fit).toBe(true);
@@ -66,12 +66,12 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     }
   });
 
-  test("주제별 연습: 8개 묶음(+ 코딩 버튼), 문제는 모두 그 주제에서 나와요", async ({ page: p }) => {
+  test("주제별 연습: 7개 묶음(+ 코딩 버튼), 문제는 모두 그 주제에서 나와요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "주제왕");
-    await toTopics(p); await expect(p.locator(".topics [data-act=topic]")).toHaveCount(8);
-    await p.locator("[data-act=topic][data-arg=korea]").click();
-    await expect(p.locator(".psubj")).toContainText("우리나라");
+    await toTopics(p); await expect(p.locator(".topics [data-act=topic]")).toHaveCount(7);
+    await p.locator("[data-act=topic][data-arg=world]").click(); await p.locator('[data-tc="tab:flag"]').click(); await p.locator('#tcm [data-tc="go"]').click();
+    await expect(p.locator(".psubj")).toContainText("국기");
     const keys: string[] = [];
     await playStage(p, { keys });
     expect(keys.length).toBe(10);

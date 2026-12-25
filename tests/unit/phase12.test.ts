@@ -87,9 +87,10 @@ describe("12단계: 🤖 코딩 놀이", () => {
 describe("12단계: 📅 시간·달력 · 🛒 돈·가게 놀이 · 👩‍🚒 직업 탐험", () => {
   test("주제별 연습에 세 주제가 보이고, 그 주제 문제만 나와요", () => {
     const shown = GROUPS.filter((g) => !g.hide).map((g) => g.name);
-    for (const n of ["시계 읽기", "달력·날짜", "돈 세기", "세계 나라", "우리나라"]) expect(shown).toContain(n);
-    const want: Record<string, RegExp> = { clock: /^t:ck/, cal: /^t:c(?!k)/, shop: /^t:(s|coin|money)/, korea: /^t:(j|place|korea)/ };
-    for (const g of ["clock", "cal", "shop", "korea"]) {
+    for (const n of ["시계 읽기", "달력·날짜", "돈 세기", "지구촌 여행", "유명한 곳", "위인"]) expect(shown).toContain(n);
+    for (const n of ["세계 나라", "우리나라"]) expect(shown).not.toContain(n);
+    const want: Record<string, RegExp> = { clock: /^t:ck/, cal: /^t:c(?!k)/, shop: /^t:[mr]/, "shop-slip": /^t:r/, "world-money": /^t:wm/ };
+    for (const g of Object.keys(want)) {
       const p = quiet("p" + g); const S = startStage(p, "x", false, g);
       for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); expect(q.t, g).toMatch(want[g]); S.pts += 10; recordDone(S, p, true); }
     }
@@ -108,9 +109,12 @@ describe("12단계: 📅 시간·달력 · 🛒 돈·가게 놀이 · 👩‍�
       }
       if (q.t === "t:ccal2") { const [, n] = /(\d+)일\(동그라미\)/.exec(q.sub)!; const off = q.sub.includes("내일은") ? 1 : q.sub.includes("어제는") ? -1 : q.sub.includes("모레는") ? 2 : 7; expect(q.ans).toBe(Number(n) + off + "일"); }
     }
-    for (const q of gen("shop", 200)) {
-      if (q.t === "t:schange") { const [, price, pay] = /(\d+)원짜리 .* (\d+)원을 냈어요/.exec(q.sub)!; expect(q.ans).toBe(Number(pay) - Number(price) + "원"); }
-      if (q.t === "t:scan") { const money = Number(/지갑에 (\d+)원/.exec(q.sub)![1]); for (const o of q.opts) expect(Number(/(\d+)원$/.exec(o)![1]) <= money).toBe(o === q.ans); }
+    const W = (t: string) => Number(t.replace(/[^\d]/g, ""));
+    for (const q of gen("shop-mart", 300)) {
+      const tags = [...String(q.big).matchAll(/<small>([\d,]+)원<\/small>/g)].map((m) => W(m[1])), pay = [...String(q.big).matchAll(/art\/money\/(\d+)/g)].reduce((n, m) => n + Number(m[1]), 0);
+      if (q.t === "t:mchange") expect(W(q.ans)).toBe(pay - tags[0]);
+      if (q.t === "t:msum") expect(W(q.ans)).toBe(tags[0] + tags[1]);
+      if (q.t === "t:mcan") expect(tags.filter((t) => t <= pay).length).toBe(1);
     }
   });
   test("직업 탐험: 우리 반 친구가 주인공이고 조사가 자연스러워요", () => {

@@ -138,7 +138,7 @@ describe("11단계: 진짜 힌트", () => {
       expect(h.length, q.t).toBeGreaterThan(5);
       if (ansIn(h, q)) bad.push(`${q.t}: ${q.ans} ← ${h}`);
     }
-    for (const k of [...HARD_KEYS, "money", "coding", "puzzle", "time", "words", "safe"]) for (let i = 0; i < 80; i++) {
+    for (const k of [...HARD_KEYS, "shop", "coding", "puzzle", "time", "words", "safe"]) for (let i = 0; i < 80; i++) {
       const raw = themeQ(k, 4); const q = finish(raw.s, raw); const h = smartHint(q);
       expect(h.length).toBeGreaterThan(5);
       if (ansIn(h, q)) bad.push(`${q.t}: ${q.ans} ← ${h}`);

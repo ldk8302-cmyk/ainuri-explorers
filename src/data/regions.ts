@@ -30,20 +30,20 @@ export const REG: Region[] = [
   G(1, "⏰", "시계탑 마을", "#ffe08a", ["clock", "clock", "cal"], "바늘 시계 보고 몇 시 몇 분·요일·달력 보기"),
   G(1, "🏥", "우리 동네", "#a8e6cf", ["town", "job2"], "동네 장소 찾기·여러 직업 알기"),
   G(1, "tree", "숲속 탐험", "#9be37a", ["forest", "season"], "숲속 식물·나무·곤충·사계절"),
-  G(1, "🏯", "꼬마 박물관", "#ffcf9e", ["korea"], "한복·명절·우리나라 문화"),
-  G(1, "castle", "나침반 성", "#b5a8ff", ["heart", "clock", "town", "forest", "korea"], "나침반 섬 다섯 지역 총정리 보스전"),
+  G(1, "🏯", "꼬마 박물관", "#ffcf9e", ["spot-kr", "great-kr"], "우리나라의 유명한 곳과 위인"),
+  G(1, "castle", "나침반 성", "#b5a8ff", ["heart", "clock", "town", "forest", "spot-kr"], "나침반 섬 다섯 지역 총정리 보스전"),
   G(2, "🌙", "별빛 하늘", "#a9b8ff", ["sky"], "해·달·별·우주와 날씨"),
   G(2, "♻️", "지구 지킴이", "#8ee0b0", ["eco"], "분리수거·물 아끼기·환경"),
   G(2, "gem", "퍼즐 동굴", "#8fd9ff", ["puzzle"], "규칙 찾기·위아래 위치·크기 비교"),
   G(2, "📚", "이야기 도서관", "#ffd36e", ["words"], "반대말·흉내 내는 말·끝말잇기"),
-  G(2, "✈️", "세계 여행", "#9fd3ff", ["world"], "세계 인사말·국기·여러 나라 음식과 명소"),
+  G(2, "✈️", "세계 여행", "#9fd3ff", ["world"], "세계 인사말·국기·날씨·돈"),
   G(2, "crown", "지혜왕의 성", "#ff9ec7", ["sky", "eco", "puzzle", "words", "world"], "수정 섬 다섯 지역 총정리 보스전"),
   G(3, "🎒", "학교 가는 길", "#ffd36e", ["school"], "교실·급식실·수업 시간 약속"),
-  G(3, "🐷", "꼬마 시장", "#ffb3d1", ["money", "shop"], "동전 세기·물건 사기·거스름돈·저금"),
+  G(3, "🐷", "꼬마 시장", "#ffb3d1", ["shop"], "동전과 지폐·마트 장보기·영수증"),
   G(3, "📱", "스마트 마을", "#9fd3ff", ["digital"], "화면 시간 약속·개인정보 지키기"),
   G(3, "💪", "튼튼 몸 지킴이", "#9be37a", ["mybody"], "내 몸은 소중해·싫어요 말하기·건강 습관"),
   G(3, "🤖", "코딩 로봇 공장", "#b5a8ff", ["coding", "code2"], "로봇 길 찾기·반복·버그 고치기·일의 순서"),
-  G(3, "🎓", "졸업의 성", "#ff9ec7", ["school", "money", "digital", "mybody", "coding"], "초등학교 입학 준비 최종 보스전"),
+  G(3, "🎓", "졸업의 성", "#ff9ec7", ["school", "shop", "digital", "mybody", "coding"], "초등학교 입학 준비 최종 보스전"),
   G(4, "📖", "이야기 숲", "#ffb27a", ["story"], "짧은 이야기를 듣고 누가·무엇을·왜 답하기"),
   G(4, "🕵️", "추리 탐정 사무소", "#c9a0ff", ["logic"], "두 단서로 추리하기·줄 서기·저울·주머니 속 공"),
   G(4, "⛏️", "큰 수 광산", "#ffd36e", ["calc"], "10개씩 묶음·두 자리 셈·거스름돈·뛰어 세기"),
@@ -66,16 +66,21 @@ export const MAP_TOTAL = REG.length * 4;
 export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide?: boolean; cards?: boolean; /** 과목 버튼과 같은 모양: 색 · 짧은 말 */ color?: string; tag?: string }[] = [
   { k: "clock", icon: "⏰", name: "시계 읽기", th: ["clock"], color: "s-m", tag: "몇 시?" },
   { k: "cal", icon: "📅", name: "달력·날짜", th: ["cal"], color: "s-e", tag: "며칠?" },
-  { k: "shop", icon: "🛒", name: "돈 세기", th: ["shop", "shop", "money"], color: "s-h", tag: "얼마?" },
-  { k: "world", icon: "🌍", name: "세계 나라", th: ["world"], color: "s-c", tag: "어느 나라?" },
-  { k: "korea", icon: "🏘️", name: "우리나라", th: ["korea", "town", "job2"], color: "s-s", tag: "동네·직업" },
-  // 사진 카드를 먼저 보고 퀴즈를 풀어요(ui/topicCards.ts)
-  { k: "spot", icon: "🏛️", name: "유명한 곳", th: ["spot"], cards: true, color: "s-g", tag: "국내·세계" },
-  { k: "great", icon: "👑", name: "위인", th: ["great"], cards: true, color: "s-a", tag: "12명" },
+  // 카드를 먼저 보고 퀴즈를 풀어요(ui/topicCards.ts)
+  { k: "shop", icon: "💰", name: "돈 세기", th: ["shop"], cards: true, color: "s-h", tag: "얼마?" },
+  { k: "world", icon: "🌏", name: "지구촌 여행", th: ["world"], cards: true, color: "s-c", tag: "국기·인사말" },
+  { k: "spot", icon: "🏛️", name: "유명한 곳", th: ["spot"], cards: true, color: "s-g", tag: "국내·해외" },
+  { k: "great", icon: "👑", name: "위인", th: ["great"], cards: true, color: "s-a", tag: "이야기 가득" },
   { k: "flower", icon: "🌸", name: "꽃 이름", th: ["flower"], cards: true, color: "s-p", tag: "24가지" },
+  // 카드 안 탭마다 따로 푸는 퀴즈(주제 목록에는 안 보여요). 열쇠는 "주제-탭"
+  ...([["shop-coin", "🟡", "동전과 지폐"], ["shop-mart", "🛒", "마트 장보기"], ["shop-slip", "🧾", "영수증"],
+    ["world-all", "🧳", "나라 특징"], ["world-flag", "🚩", "국기"], ["world-hello", "👋", "인사말"], ["world-weather", "🌤️", "날씨"], ["world-money", "💱", "나라마다 다른 돈"],
+    ["spot-kr", "🏯", "국내 유명한 곳"], ["spot-w", "🗽", "해외 유명한 곳"], ["great-kr", "👑", "국내 위인"], ["great-w", "👑", "해외 위인"]] as const).map(([k, icon, name]) => ({ k, icon, name, th: [k], hide: true })),
   // 과목별 연습의 🤖 코딩 버튼(주제 목록에는 안 보여요)
   { k: "code", icon: "🤖", name: "코딩", th: ["code2", "code2", "coding"], hide: true }
 ];
+/** 탭 퀴즈의 큰 주제("world-flag" → "world") */
+export const topicOf = (g = "") => g.split("-")[0];
 export const GROUP_BY = Object.fromEntries(GROUPS.map((g) => [g.k, g]));
 export const SUBJ_INFO: Record<StageSub, { name: string; icon: string; hint: string }> = {
   h: { name: "국어", icon: "📖", hint: "가나다" },

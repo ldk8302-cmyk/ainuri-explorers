@@ -3049,3 +3049,33 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .storym.atsh ~ #rest, .storym.atsh ~ #brk { z-index: 90; }
 .bv-top .bv-s { flex: none; margin-left: auto; width: 46px; padding: 0; background: #fff; color: #6b5a8e; display: inline-flex; align-items: center; justify-content: center; } .bv-top .bv-s svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .bv-top .bv-s + .bv-x { margin-left: 0; }
 @container (max-width: 325px) { .bv-top .bv-lang { padding: 0 5px; margin-right: -4px; } .bv-top .bv-lang b { font-size: 16px; } .bv-top .sapair { gap: 4px; } .bv-top .sauto, .bv-top .sauto.rdt { padding: 0 3px; font-size: 10.5px; } .bv-top .bv-s { width: 34px; margin-right: -4px; } .bv-top .bv-x { width: 40px; margin-right: -4px; } }
+/* 🌏 지구촌 여행 · 💰 돈 세기 카드 */
+.tctabs { display: flex; gap: 6px; margin: 10px 0 4px; position: sticky; top: 0; z-index: 2; padding: 4px 0; background: inherit; }
+.tctabs button { flex: 1 1 0; min-width: 0; min-height: 52px; margin: 0; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 16px; background: #f1ebfb; color: #4b3d6e; font-size: 14px; line-height: 1.15; font-weight: 700; box-shadow: none; word-break: keep-all; }
+.tctabs button i { font-style: normal; font-size: 19px; line-height: 1; }
+.tctabs button.on { background: #7a5bd0; color: #fff; }
+.tch3 { margin: 16px 0 2px; font-size: 18px; text-align: left; color: #4b3d6e; }
+.tcgrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tcflag { width: 52px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px #0002; flex: none; }
+.tcflag.lg { width: 100%; border-radius: 10px; } .tcflag.sm { width: 20px; border-radius: 3px; vertical-align: -2px; }
+.tcls { display: grid; gap: 8px; margin-top: 8px; }
+.tcls.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tcl { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 10px; min-height: 60px; min-width: 0; border-radius: 16px; background: #fff; border: 2px solid #f0eaf8; box-shadow: none; text-align: left; color: #3d3355; }
+.tcl span { flex: 1; min-width: 0; } .tcl small { display: block; font-size: 13px; color: #6b6088; word-break: keep-all; } .tcl b { font-size: 17px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; } .tcl em { display: block; font-style: normal; font-weight: 400; font-size: 13px; color: #6b6088; } .tcl > i { font-style: normal; font-size: 16px; opacity: 0.6; }
+.tcls:not(.two) .tcl b { font-size: 16px; font-weight: 500; } .tcls.two .tcl > i { display: none; } .tcls.two .tcl { gap: 8px; padding: 8px; }
+.tcl.on, .tcc.on { background: #fff1b8; border-color: #ffcf33; }
+.tcdid.fact li { display: flex; align-items: center; gap: 12px; } .tcdid.fact li > i { font-style: normal; font-size: 26px; width: 44px; text-align: center; flex: none; } .tcdid.fact .tcflag { width: 44px; } .tcdid.fact small { display: block; font-size: 13px; color: #6b6088; } .tcdid.fact em { font-style: normal; color: #6b6088; font-size: 15px; }
+.mny { display: block; object-fit: contain; user-select: none; } .mny.coin { width: 62px; height: 62px; } .mny.coin.v10 { width: 48px; height: 48px; } .mny.coin.v50 { width: 54px; height: 54px; } .mny.coin.v500 { width: 68px; height: 68px; } .mny.bill { width: 132px; height: auto; border-radius: 4px; box-shadow: 0 1px 4px #0003; }
+.mny.sm.coin { width: 34px; height: 34px; } .mny.sm.bill { width: 74px; }
+.tcc .mny { margin: 6px auto; } .tcmny { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; margin: 10px 0; } .tcmny .mny.coin { width: 116px; height: 116px; } .tcmny .mny.bill { width: min(80vw, 320px); }
+.mrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: 320px; margin: 0 auto; } .mrow.sm { gap: 4px; max-width: 170px; }
+.mswap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: 26px; } .mswap i { font-style: normal; }
+.mshelf { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; } .ptag, .tcc.good { display: flex; flex-direction: column; align-items: center; } .ptag { min-width: 84px; padding: 8px 10px; border-radius: 16px; background: #fffaf0; border: 2px solid #ffe2a8; font-size: 16px; }
+.gi { font-size: 38px; line-height: 1.15; } .gi .emo { width: 42px; height: 42px; } .ptag small, .good small { margin-top: 4px; padding: 2px 10px; border-radius: 8px; background: #fff; border: 2px solid #e5484d; color: #b3262b; font-size: 16px; font-weight: 700; }
+.mbuy { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; font-size: 16px; }
+.slip { width: min(270px, 100%); margin: 0 auto; padding: 12px 14px; background: #fff; color: #2b2b33; font-size: 16px; line-height: 1.35; text-align: left; box-shadow: 0 2px 10px #0002; border-top: 3px dashed #cfcbd8; border-bottom: 3px dashed #cfcbd8; }
+.slip .rl { display: flex; justify-content: space-between; padding: 4px; border-radius: 6px; } .slip .rl.top { justify-content: center; font-size: 18px; } .slip .rl.sum { font-size: 18px; border-top: 1px dashed #aaa; } .slip .rit { padding: 6px 4px; border-top: 1px dashed #aaa; border-radius: 6px; } .slip .rit > div { display: grid; grid-template-columns: 1fr auto 72px; gap: 8px; } .slip .rit i { font-style: normal; } .slip .rit b { text-align: right; } .slip .on { background: #fff1b8; }
+.tcslip .slip { font-size: 18px; } .tcslip [data-r] { cursor: pointer; min-height: 40px; align-items: center; }
+.flq { width: min(56vw, 200px); aspect-ratio: 4 / 3; border-radius: 12px; box-shadow: 0 0 0 1px #0002, 0 4px 14px #0002; } .flsm { width: 72px; aspect-ratio: 4 / 3; border-radius: 6px; box-shadow: 0 0 0 1px #0002; display: block; margin: 0 auto; } .hiq { font-size: 34px; font-weight: 700; } .hiq small { display: block; font-size: 20px; font-weight: 400; color: #6b6088; }
+.flcap { display: flex; flex-direction: column; align-items: center; gap: 3px; } .flcap small { font-size: 14px; line-height: 1.15; word-break: keep-all; }
+.mone .mny.bill { width: 230px; } .mone .mny.coin { width: 104px; height: 104px; }

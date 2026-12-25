@@ -48,9 +48,9 @@ export function takeStkNews(): string[] { const a = stkNews; stkNews = []; retur
 /** 스티커 이름(반짝 스티커는 ✨) */
 export const stkLabel = (id: string) => { const t = tierOf(id); return `${t >= 1 ? `[${TIER_NAME[t]}] ` : ""}${STK_BY[id]?.[1] ?? ""} ${STK_BY[id]?.[2] ?? ""}`; };
 /** 주제 연습 80점 이상 → 그 주제 박사 스티커(처음 한 번) */
-export const MASTER: Record<string, string> = { code: "xc", clock: "xt", shop: "xs", korea: "xj" };
+export const MASTER: Record<string, string> = { code: "xc", clock: "xt", shop: "xs", "spot-kr": "xj" };
 export function masterSticker(p: Player, grp: string | undefined, sc: number): string | null {
-  const id = grp ? MASTER[grp] : undefined;
+  const id = grp ? MASTER[grp] ?? MASTER[grp.split("-")[0]] : undefined;
   if (!id || sc < 80 || !giveSticker(p, id)) return null;
   return `🏅 ${STK_BY[id][1]} ${STK_BY[id][2]} 스티커!`;
 }

@@ -6,7 +6,7 @@ import { rp, sh } from "../core/util";
 import { josa, topic } from "../core/hangul";
 import { o4 } from "./common";
 import { match, slots, sort } from "./interactive";
-import { PEOPLE, personPic } from "../data/people";
+import { PEOPLE, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic, type Flower } from "../data/flowers";
 import { PLACES, placePic } from "../data/places";
 import type { QIn, QOut } from "./types";
@@ -17,16 +17,21 @@ const img = (src: string, cls: string) => `<img class="${cls}" src="${src}" alt=
 /** 보기로 쓰는 사진(SVG 보기 칸을 그대로 써요) */
 const optPic = (src: string, nm = "꽃 사진") => `<svg class="scene phopt" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="${nm}"><image href="${src}" width="120" height="120" preserveAspectRatio="xMidYMid slice"/></svg>`;
 
-export function greatQ(): TQ {
-  const p = rp(PEOPLE), names = PEOPLE.map((x) => x.name);
+/** 하는 일이 닮아서 "누구일까요?" 보기에 함께 내면 헷갈리는 위인들 */
+const KIN = [["jisung", "son", "messi", "pele"], ["kimgu", "ahn", "yu"], ["gandhi", "mandela", "king", "lincoln"], ["mozart", "beet"], ["teresa", "schw", "night"], ["newton", "ein", "hawk", "curie"], ["jobs", "gates"], ["mj", "bts", "jo"], ["yundj", "han", "ander"], ["paik", "gogh", "vinci"], ["edison", "vinci", "jang"], ["bong", "chap", "disney"], ["sejong", "yi", "shin"]];
+const akin = (a: Person, b: Person) => a !== b && KIN.some((g) => g.includes(a.k) && g.includes(b.k));
+type Side = "kr" | "w" | undefined;
+const sideOf = <T extends { kr: boolean }>(L: T[], s: Side) => (s ? L.filter((x) => x.kr === (s === "kr")) : L);
+export function greatQ(sd?: Side): TQ {
+  const P = sideOf(PEOPLE, sd), p = rp(P), names = P.filter((x) => !akin(x, p)).map((x) => x.name);
   switch (rp(["ask", "ask", "face", "who", "do", "match"])) {
     case "face": {
-      const F = PEOPLE.filter((x) => x.face), a = rp(F);
-      return T("t:gface", { big: img(personPic(a.k), "phq"), bk: "html", sub: `${josa(a.who, "이에요/예요")}. 사진 속 이 사람은 누구일까요?`, opts: o4(a.name, F.map((x) => x.name)), ans: a.name });
+      const F = P.filter((x) => x.face), a = rp(F);
+      return T("t:gface", { big: img(personPic(a.k), "phq"), bk: "html", sub: `${josa(a.who, "이에요/예요")}. 사진 속 이 사람은 누구일까요?`, opts: o4(a.name, F.filter((x) => !akin(x, a)).map((x) => x.name)), ans: a.name });
     }
     case "who": return T("t:gwho", { big: "👑", sub: `‘${p.who}’, 누구일까요?`, opts: o4(p.name, names), ans: p.name });
-    case "do": return T("t:gdo", { big: img(personPic(p.k), "phq"), bk: "html", sub: `${topic(p.name)} 어떤 사람일까요?`, opts: o4(p.who, PEOPLE.map((x) => x.who), 3), ans: p.who, long: true });
-    case "match": return { ...match("t:gmatch", "위인과 어울리는 것을 이어요", sh([...PEOPLE]).slice(0, 3).map((x) => [x.name, x.thing] as [string, string])), t: "t:gmatch" };
+    case "do": return T("t:gdo", { big: img(personPic(p.k), "phq"), bk: "html", sub: `${topic(p.name)} 어떤 사람일까요?`, opts: o4(p.who, P.filter((x) => !akin(x, p)).map((x) => x.who), 3), ans: p.who, long: true });
+    case "match": return { ...match("t:gmatch", "위인과 어울리는 것을 이어요", sh([...P]).slice(0, 3).map((x) => [x.name, x.thing] as [string, string])), t: "t:gmatch" };
     default: { const q = rp(p.quiz); return T("t:gask", { big: img(personPic(p.k), "phq"), bk: "html", sub: q[0], opts: sh([q[1], ...q[2].split("|")]), ans: q[1], long: true }); }
   }
 }
@@ -53,22 +58,24 @@ export function flowerQ(d: number): TQ {
   }
 }
 /** 🏛️ 유명한 곳: 우리나라는 도시, 세계는 나라를 물어봐요(보기는 우리나라끼리 · 세계끼리) */
-export function placeQ(): TQ {
-  const a = rp(PLACES), side = PLACES.filter((x) => x.kr === a.kr), big = img(placePic(a.k), "phq");
+export function placeQ(sd?: Side): TQ {
+  const a = rp(sideOf(PLACES, sd)), side = PLACES.filter((x) => x.kr === a.kr), big = img(placePic(a.k), "phq");
   const names = side.map((x) => x.name);
-  let k = rp(["name", "name", "at", "tell", "pick", "match", "sort"]);
+  let k = rp(["name", "name", "at", "tell", "pick", "match", sd ? "old" : "sort"]);
   if (k === "at" && a.name.includes(a.at)) k = "name"; // 이름에 답이 들어 있는 곳(서울시청 · 수원 화성)은 묻지 않아요
   switch (k) {
     case "at": return T("t:pwhere", { big, bk: "html", sub: a.kr ? `${josa(a.name, "은/는")} 어디에 있을까요?` : `${josa(a.name, "은/는")} 어느 나라에 있을까요?`, opts: o4(a.at, side.map((x) => x.at)), ans: a.at });
     case "tell": return T("t:ptell", { big: a.kr ? "🏯" : "🌍", sub: `${a.tell} 어디일까요?`, opts: o4(a.name, names), ans: a.name });
     case "pick": return T("t:ppick", { big: "", sub: `${josa(a.name, "을/를")} 찾아봐요`, opts: sh([a, ...sh(side.filter((x) => x !== a)).slice(0, 3)]).map((x) => optPic(placePic(x.k), "장소 사진")), ans: optPic(placePic(a.k), "장소 사진") });
     case "match": return { ...match("t:pmatch", "사진과 이름을 이어요", sh([...side]).slice(0, 3).map((x) => [img(placePic(x.k), "lmsm"), x.name] as [string, string])), t: "t:pmatch" };
+    case "old": return { ...sort("t:pold", "옛날에 지은 곳과 멋진 새 건물로 나누어요", "옛날에 지은 곳", "멋진 새 건물", side.filter((x) => x.kind === "old").map((x) => x.name), side.filter((x) => x.kind === "new" && !["cityhall", "assembly", "empire", "opera", "b63"].includes(x.k)).map((x) => x.name), 4), t: "t:pold" };
     case "sort": return { ...sort("t:psort", "우리나라에 있는 곳과 다른 나라에 있는 곳으로 나누어요", "우리나라", "다른 나라", PLACES.filter((x) => x.kr).map((x) => x.name), PLACES.filter((x) => !x.kr).map((x) => x.name), 4), t: "t:psort" };
     default: return T("t:pname", { big, bk: "html", sub: "이곳의 이름은 무엇일까요?", opts: o4(a.name, names), ans: a.name });
   }
 }
+const th = (name: string, g: (d: number) => TQ, s: "a" | "s" = "a") => ({ s, name, g });
 export const PHOTO_THEMES = {
-  spot: { s: "a" as const, name: "유명한 곳", g: placeQ },
-  great: { s: "a" as const, name: "위인", g: greatQ },
-  flower: { s: "s" as const, name: "꽃 이름", g: flowerQ }
+  spot: th("유명한 곳", () => placeQ()), "spot-kr": th("국내 유명한 곳", () => placeQ("kr")), "spot-w": th("해외 유명한 곳", () => placeQ("w")),
+  great: th("위인", () => greatQ()), "great-kr": th("국내 위인", () => greatQ("kr")), "great-w": th("해외 위인", () => greatQ("w")),
+  flower: th("꽃 이름", flowerQ, "s")
 };
