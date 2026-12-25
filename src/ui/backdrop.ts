@@ -26,10 +26,10 @@ export function backdrop(g: string) {
   sky.appendChild(d);
 }
 
-/** 🌙 홈: 첫 화면과 같은 저녁 하늘(다시 그려도 깜빡이지 않게 #sky 에 한 번만 넣어요) */
-export function homeSky(on: boolean) {
+/** 🌙 모든 화면: 첫 화면과 같은 저녁 하늘(다시 그려도 깜빡이지 않게 #sky 에 한 번만 넣어요) */
+export function homeSky() {
   const sky = document.getElementById("sky");
   if (!sky) return;
-  if (on && !sky.querySelector(".homebg")) sky.insertAdjacentHTML("afterbegin", `<picture class="homebg"><source media="(min-aspect-ratio: 1/1)" srcset="art/start/st-wide.webp"><img src="art/start/st-tall.webp" alt="" draggable="false"></picture>`);
-  sky.classList.toggle("home", on);
+  if (!sky.querySelector(".homebg")) sky.insertAdjacentHTML("afterbegin", `<picture class="homebg"><source media="(min-aspect-ratio: 1/1)" srcset="art/start/st-wide.webp"><img src="art/start/st-tall.webp" alt="" draggable="false"></picture>`);
+  sky.classList.add("home");
 }

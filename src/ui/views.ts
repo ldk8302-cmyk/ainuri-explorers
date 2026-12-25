@@ -1,4 +1,5 @@
 import { eqOf, evOn, owns } from "../game/xmas";
+import { questOf } from "../data/quests";
 import { teacherPic } from "../art/teacher";
 import { esc, N } from "../core/util";
 import { PW_PICS, hasPw } from "../game/pw";
@@ -250,7 +251,7 @@ export function mapView() {
     const done = a[i], lock = !regOpen(a, i), cur = i === nx;
     const dots = [0, 1, 2, 3].map((k) => `<i class="${k < done ? "d" : ""} ${k === 3 ? "b" : ""}"></i>`).join("");
     const icon = g.icon.length > 2 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 44) : `<span class="rie">${g.icon}</span>`;
-    return `<div class="reg ${cur ? "cur" : ""} ${lock ? "lock" : ""} ${done >= 4 ? "clr" : ""}" style="--rc:${g.color}" data-act="reg" data-arg="${i}" role="button" aria-label="${g.name} 안내">${cur ? '<span class="here">다음 모험!</span>' : ""}${lock ? '<span class="rlock">🔒</span>' : ""}<div class="ri">${icon}</div><b>${g.name}</b><div class="rdots">${dots}</div></div>`;
+    return `<div class="reg ${cur ? "cur" : ""} ${lock ? "lock" : ""} ${done >= 4 ? "clr" : ""}" style="--rc:${g.color}" data-act="reg" data-arg="${i}" role="button" aria-label="${g.name} 안내">${cur ? '<span class="here">다음 모험!</span>' : ""}${lock ? '<span class="rlock">🔒</span>' : ""}<div class="ri">${icon}</div><b>${g.name}</b>${questOf(i) ? '<span class="rstory">📖 이야기</span>' : ""}<div class="rdots">${dots}</div></div>`;
   }).join("");
   const chpHtml = CHAPTERS.map((c, k) => {
     const ok = chDone(a, k), lk = !chOpen(a, k);
@@ -370,6 +371,14 @@ export function regionModal(i: number) {
   const a = steps(p), done = a[i], open = regOpen(a, i);
   const dots = [0, 1, 2, 3].map((k) => `<i class="${k < done ? "d" : ""} ${k === 3 ? "b" : ""} ${open && k === done ? "n" : ""}"></i>`).join("");
   const go = done >= 4 ? "🔁 다시 하기" : done === 3 ? "👑 보스 도전!" : "🚀 출발!";
+  const qu = questOf(i);
+  // 📖 이야기 모험: 네 편을 차례로 열고, 끝낸 이야기는 언제든 다시 볼 수 있어요
+  if (qu && open) return `<div class="mbox regbox qreg" style="--rc:${g.color}">
+    <button class="regx" data-act="regX" aria-label="닫기">✕</button>
+    <h2>${g.icon.length > 2 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 40) : g.icon} ${g.name}</h2><p class="qintro">${qu.intro}</p>
+    <ol class="qeps">${qu.ep.map((e, k) => `<li class="${k < done ? "d" : k === done ? "n" : "l"}">${k < done ? `<button data-act="questGo" data-arg="${i}:${k}"><i>${e.icon}</i><b>${e.name}</b><em>✅</em></button>` : `<span><i>${k === done ? e.icon : "🔒"}</i><b>${e.name}</b></span>`}</li>`).join("")}</ol>
+    <button class="pri big wide" data-act="regGo" data-arg="${i}">${done >= 4 ? "🔁 다시 하기" : `📖 ${done + 1}번째 이야기 출발!`}</button>
+  </div>`;
   return `<div class="mbox regbox" style="--rc:${g.color}">
     <button class="regx" data-act="regX" aria-label="닫기">✕</button>
     <div class="regtop">${REG_BG}<span class="regic">${g.icon.length > 2 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 112) : g.icon}</span></div>

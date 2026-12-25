@@ -1,0 +1,264 @@
+/**
+ * 📖 76단계: 이야기 모험 화면(무대 하나에 배경 · 동물 · 문제 · 놀이가 차례로 나와요)
+ * 끝나면 지도 한 단계를 깬 것으로 기록하고, 보상은 지금까지의 모험과 똑같이 받아요(game/stage.ts)
+ */
+import { questOf, PARTS, type Actor, type Card, type Step } from "../data/quests";
+import { FARM_ART } from "../data/questArt";
+import { REG } from "../data/regions";
+import { startStage, recordDone, gainFor, type Stage } from "../game/stage";
+import { steps } from "../game/map";
+import { st, get } from "../store";
+import { sh, rp } from "../core/util";
+import { say, hush } from "../core/speech";
+import { animal, music, prepAnimals, quietBgm, sfx, stopInstrument } from "../core/sound";
+import { emojify } from "./emoji";
+import { confetti, clearFx } from "./fx";
+import * as play from "./play";
+import type { Q } from "../quiz/types";
+
+interface Run { ri: number; ep: number; list: Step[]; i: number; S: Stage; w: number; sum: number; qs: number; bad: Set<number>; lock: boolean; sel: number; got: number[]; g: any; end: boolean; tip: string }
+let X: Run | null = null;
+let tok = 0;
+const B = import.meta.env.BASE_URL + "art/";
+const app = () => document.getElementById("app")!;
+const later = (f: () => void, ms: number) => { const t = tok; setTimeout(() => { if (t === tok && X && document.querySelector(".quest")) f(); }, ms); };
+
+// ── 그림: 새로 그린 농장 그림(fm-…)이 있으면 그것을, 없으면 지금 있는 그림책 그림을 써요 ──
+const OLD: Record<string, string> = {
+  hen: "emoji/1f414", chick: "emoji/1f425", cow: "chars/ch-cow", calf: "chars/ch-cow", sheep: "emoji/1f411", lamb: "emoji/1f411", pig: "emoji/1f437",
+  carrot: "emoji/1f955", grass: "emoji/1f33e", corn: "emoji/1f33d", milk: "emoji/1f95b", egg: "emoji/1f95a", honey: "emoji/1f36f", socks: "emoji/1f9e6", cap: "emoji/1f9e2", gloves: "emoji/1f9e4", apple: "emoji/1f34e",
+  nuri: "start/st-nuri", hay: "items/it-sack", bush: "items/it-tree", crate: "emoji/1f4e6", basket: "items/it-basket"
+};
+const PRINT: Record<string, string> = {
+  hen: '<path d="M50 88V50M50 54L22 20M50 54V10M50 54l28-34" />',
+  cow: '<path class="f" d="M44 88C14 88 14 40 42 12c6 22 6 52 2 76zM56 88c30 0 30-48 2-76-6 22-6 52-2 76z"/>',
+  dog: '<path class="f" d="M50 48c18 0 30 18 26 30-4 11-16 8-26 8s-22 3-26-8c-4-12 8-30 26-30z"/><ellipse class="f" cx="18" cy="44" rx="9" ry="13" transform="rotate(-24 18 44)"/><ellipse class="f" cx="38" cy="24" rx="9" ry="14"/><ellipse class="f" cx="62" cy="24" rx="9" ry="14"/><ellipse class="f" cx="82" cy="44" rx="9" ry="13" transform="rotate(24 82 44)"/>'
+};
+const LABEL: Record<string, string> = { hen: "닭", chick: "병아리", cow: "소", calf: "송아지", sheep: "양", lamb: "아기 양", pig: "돼지", carrot: "당근", corn: "옥수수 알", grass: "풀", "print-duck": "발자국 넷", milk: "우유", egg: "달걀", honey: "꿀", socks: "양말", cap: "모자", gloves: "장갑", apple: "사과", "print-hen": "발자국 하나", "print-cow": "발자국 둘", "print-dog": "발자국 셋", nuri: "누리" };
+function pic(id: string, mood = ""): string {
+  const f = [mood && `${id}-${mood}`, id].find((x) => x && FARM_ART.includes(x));
+  if (f) return `<img src="${B}quest/farm/${f}.webp" alt="${LABEL[id] || ""}" draggable="false">`;
+  if (id.startsWith("print-")) return `<svg class="qprint" viewBox="0 0 100 100" role="img" aria-label="${LABEL[id]}">${PRINT[id.slice(6)]}</svg>`;
+  return `<img src="${B}${OLD[id]}.webp" alt="${LABEL[id] || ""}" draggable="false">`;
+}
+const BGS: Record<string, string> = { yard: "yard", path: "path", hill: "hill", dusk: "dusk", party: "party" };
+function bg(k = "yard") {
+  const f = FARM_ART.includes(BGS[k]) ? `quest/farm/${BGS[k]}` : "scenes/sc-g_forest";
+  return `<div class="qbg b-${k}${f.startsWith("scenes") ? " tmp" : ""}" style="background-image:url(${B}${f}.webp)"></div>`;
+}
+/** cls: 표정(누리는 듣기 listen · 살피기 look · 신남 joy) */
+const act = ([id, x, y, w, mv]: Actor, cls = "") => `<span class="qa ${mv ? "m-" + mv : ""} " style="left:${x}%;bottom:${y}%;width:${w}%">${pic(id, cls || (mv === "sad" ? "sad" : mv ? "joy" : ""))}</span>`;
+const card = (c: Card) => `${c.pic ? pic(c.pic) : ""}${c.col ? `<i class="qcol" style="--c:${c.col}"></i>` : ""}${c.n !== undefined && !c.pic ? `<b class="qnum">${c.n}</b>` : ""}${c.txt ? `<b class="qtxt">${c.txt}</b>` : ""}${c.ani ? `<span class="qbox">${pic("crate")}<em>🔊</em></span>` : ""}`;
+
+// ── 시작 · 끝 ──
+export function start(ri: number, ep = -1) {
+  const Qs = questOf(ri), p = get(st.me!);
+  if (!Qs) return;
+  const done = steps(p)[ri], e = ep >= 0 && ep < 4 && ep <= done ? ep : done < 4 ? done : Math.floor(Math.random() * 4);
+  hush(); tok++;
+  const S = startStage(p, "x", true, undefined, ri);
+  S.re = e < done; S.boss = e === 3; S.need = 1; // 이야기는 끝까지 하면 통과예요(점수는 별로만)
+  X = { ri, ep: e, list: Qs.ep[e].make(), i: 0, S, w: 0, sum: 0, qs: 0, bad: new Set(), lock: false, sel: -1, got: [], g: null, end: false, tip: "" };
+  st.playing = true; st.hold = true;
+  music("advq"); prepAnimals(["hen", "cow", "sheep", "pig"]);
+  open();
+}
+export const questState = () => X;
+function close() { tok++; X = null; quietBgm(false); hush(); stopInstrument(); clearFx(); }
+function quit() { close(); st.hold = false; play.quit(); }
+function finish() {
+  if (!X) return;
+  const S = X.S;
+  S.pts = Math.round((X.sum / Math.max(1, X.qs * 10)) * 100);
+  close(); play.finishQuest(S);
+}
+
+/** 한 걸음 열기 */
+function open() {
+  if (!X) return;
+  tok++;
+  const s = X.list[X.i];
+  Object.assign(X, { w: 0, bad: new Set(), lock: false, sel: -1, got: [], g: null, tip: "", end: false });
+  quietBgm(s.k === "listen" || s.k === "band");
+  if (s.k === "hide") X.g = { at: hideAt(s.n), found: [], miss: [] };
+  if (s.k === "trail") X.g = { next: 1 };
+  if (s.k === "jump") X.g = { ok: 0, x: 0, up: false };
+  if (s.k === "band") X.g = { len: 2, seq: [], my: 0, show: -1, busy: true };
+  paint();
+  window.scrollTo(0, 0);
+  speak();
+  if (s.k === "jump") run();
+  if (s.k === "band") later(() => bandNew(), 3600);
+}
+/** 이야기 · 문제 읽어 주기(소리가 있으면 이어서) */
+function speak() {
+  if (!X) return;
+  const s = X.list[X.i], t = tok;
+  const then = () => {
+    if (t !== tok || !X) return;
+    if (s.k === "pick" && s.en) say(s.en, "en-US");
+    if (s.k === "tell" && s.snd) animal(s.snd);
+  };
+  say(s.say, "ko-KR", then);
+}
+
+const HIDE: [string, number, number, number][] = [["hay", 18, 30, 30], ["bush", 50, 34, 32], ["crate", 82, 30, 28], ["basket", 20, 4, 28], ["bush", 52, 4, 30], ["crate", 83, 3, 28]];
+function hideAt(n: number) { return sh([0, 1, 2, 3, 4, 5]).slice(0, n); }
+
+/** 문제를 풀 때 아래에서 함께 생각하는 누리(맞히면 신나요) */
+const guide = (m: string) => `<span class="qguide${X!.lock ? " m-joy" : ""}">${pic("nuri", X!.lock ? "joy" : m)}</span>`;
+function body(s: Step): string {
+  const x = X!;
+  const opt = (c: Card, i: number) => `<button class="qopt ${x.bad.has(i) ? "bad" : ""} ${x.sel === i ? "sel" : ""} ${x.lock && (s.k === "pick" || s.k === "listen") && s.ans === i ? "good" : ""} ${x.w > 1 && (s.k === "pick" || s.k === "listen") && s.ans === i ? "glow" : ""} ${c.txt && !c.pic ? "tx" : ""}" data-act="q" data-arg="o:${i}" ${x.bad.has(i) ? "disabled" : ""} aria-label="${c.ani ? `${i + 1}번 소리 상자` : c.txt || (c.n ?? (LABEL[c.pic || ""] || "색깔"))}">${card(c)}</button>`;
+  const show = (l?: Card[]) => (l?.length ? `<div class="qshow n${l.length > 6 ? "x" : l.length}">${l.map((c) => `<span class="${c.n !== undefined ? "plank" : ""}">${card(c)}</span>`).join("")}</div>` : "");
+  switch (s.k) {
+    case "tell": return (s.cast || []).map(([a, x, y, w, m]) => act([a, x, y + 15, w, m])).join("") + `<button class="pri big qnext" data-act="q" data-arg="next">${s.end ? "🎁 선물 받기" : "다음 ▶"}</button>`;
+    case "listen": return guide("listen") + `<div class="qwork"><div class="qopts">${s.opts.map(opt).join("")}</div><button class="pri big qok" data-act="q" data-arg="ok" ${x.sel < 0 || x.lock ? "disabled" : ""}>✅ 이 소리예요!</button></div>`;
+    case "pick": return guide("look") + `<div class="qwork">${show(s.show)}${s.en ? `<button class="qen" data-act="q" data-arg="en">🔊 다시 듣기</button>` : ""}<div class="qopts">${s.opts.map(opt).join("")}</div></div>`;
+    case "order": return guide("") + `<div class="qwork"><div class="qslots">${s.seq.map((_, i) => `<span>${x.got[i] !== undefined ? card({ ...s.opts[x.got[i]], ...(s.opts[x.got[i]].pic ? {} : { n: undefined }) }) : i + 1}</span>`).join("")}</div>
+      <div class="qopts">${s.opts.map((c, i) => `<button class="qopt sz${c.pic ? c.n : ""} ${c.txt ? "tx" : ""}" data-act="q" data-arg="o:${i}" ${x.got.includes(i) ? "disabled" : ""} aria-label="${c.txt || LABEL[c.pic || ""]}">${card({ ...c, n: undefined })}</button>`).join("")}</div></div>`;
+    case "give": { const g = x.got.length; return `<div class="qwork">${show(s.show)}<button class="qplate" data-act="q" data-arg="back" aria-label="접시. 누르면 하나 빼요">${Array.from({ length: g }, () => pic(s.food)).join("") || "<small>여기에 담아요</small>"}</button>
+      <div class="qpool">${Array.from({ length: s.pool }, (_, i) => `<button data-act="q" data-arg="f:${i}" ${x.got.includes(i) ? 'class="gone" disabled' : ""} aria-label="${LABEL[s.food]} 담기">${pic(s.food)}</button>`).join("")}</div>
+      <button class="pri big qok" data-act="q" data-arg="ok" ${!g || x.lock ? "disabled" : ""}>✅ 다 담았어요</button></div>`; }
+    case "hide": return HIDE.map(([p, a, b, w], i) => {
+      const has = x.g.at.includes(i), f = x.g.found.includes(i);
+      return `<button class="qh ${has ? "has" : ""} ${f ? "found" : ""} ${x.g.miss.includes(i) ? "miss" : ""}" style="left:${a}%;bottom:${b}%;width:${w}%;--d:${(i * 0.37).toFixed(2)}s" data-act="q" data-arg="h:${i}" aria-label="${i + 1}번 숨은 곳">${has ? `<span class="baby">${pic(s.baby, "joy")}</span>` : ""}<span class="prop">${pic(p)}</span></button>`;
+    }).join("");
+    case "trail": { const n = x.g.next; const pt = TR.slice(0, s.n); const c = pt[Math.max(0, n - 2)];
+      return pt.map(([a, b], i) => `<button class="qt ${i + 1 < n ? "on" : ""}" style="left:${a}%;bottom:${b}%" data-act="q" data-arg="t:${i + 1}">${pic("print-cow")}<b>${i + 1}</b></button>`).join("") + `<span class="qa walk" style="left:${n > 1 ? c[0] : 10}%;bottom:${n > 1 ? c[1] + 3 : 0}%;width:20%">${pic("nuri", "look")}</span>` + `<span class="qa ${n > s.n ? "m-hop" : "peek"}" style="left:80%;bottom:66%;width:24%">${pic(s.who, n > s.n ? "joy" : "sad")}</span>`; }
+    case "jump": return `<div class="fence"><i></i><i></i><i></i><i></i></div>${Array.from({ length: x.g.ok }, (_, i) => act([s.who, 62 + (i % 3) * 14, i > 2 ? 40 : 28, 17, "hop"])).join("")}${x.g.ok < s.n ? `<span class="qa runner" id="qrun" style="left:-10%;bottom:19%;width:24%"><span class="rj">${pic(s.who, "joy")}</span></span>` : ""}<button class="pri big qnext qj" data-act="q" data-arg="j">폴짝!</button>`;
+    case "band": return `<div class="qwork"><div class="qdots">${[2, 3, 4].map((n) => `<i class="${x.g.len > n || x.g.win ? "on" : ""}">💡</i>`).join("")}</div><p class="qturn">${x.g.busy ? "👂 잘 들어요" : "👆 똑같이 눌러요"}</p><div class="qband">${s.who.map((w, i) => `<button class="${x.g.show === i ? "sing" : ""}" data-act="q" data-arg="b:${i}" aria-label="${LABEL[w]}">${pic(w, "joy")}</button>`).join("")}</div></div>`;
+  }
+}
+const NTH = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+const TR: [number, number][] = [[22, 8], [42, 12], [63, 9], [80, 18], [62, 27], [42, 32], [24, 41], [42, 50], [62, 57]];
+
+function paint() {
+  if (!X) return;
+  const s = X.list[X.i], E = questOf(X.ri)!.ep[X.ep];
+  app().innerHTML = emojify(`<div class="quest" style="--rc:${REG[X.ri].color}">
+    <div class="qtop"><div class="qpath" role="img" aria-label="${PARTS[s.part]}">${PARTS.map((n, i) => `<span class="${i < s.part ? "d" : i === s.part ? "on" : ""}"><i>${["📖", "🔍", "🎈", "🧩", "🎁"][i]}</i><small>${n}</small></span>`).join("")}</div><button class="ghost qx" data-act="qquit" aria-label="그만하기">✕</button></div>
+    <div class="qstage k-${s.k}" aria-label="${E.name}">${bg(s.bg)}
+      <button class="qsay ${X.tip ? "tip" : ""}" data-act="q" data-arg="say" aria-label="다시 듣기"><span>${X.tip || s.say}</span><em>🔊</em></button>
+      ${body(s)}</div></div>`);
+}
+
+// ── 맞힘 · 틀림 ──
+function right() {
+  if (!X || X.lock) return;
+  const s = X.list[X.i] as Extract<Step, { s: string }>;
+  X.lock = true; X.tip = ""; X.qs++; X.sum += gainFor(X.w);
+  X.S.q = { key: "fb:quest", s: s.s, t: s.t } as unknown as Q; // 이야기 문제는 복습 상자에는 넣지 않고 과목 기록만 남겨요
+  recordDone(X.S, get(st.me!), X.w === 0);
+  sfx("ok"); paint();
+  document.querySelector(".qstage")?.insertAdjacentHTML("beforeend", emojify('<span class="qyes">⭐</span>'));
+  say(rp(["맞았어요!", "잘했어요!", "바로 그거예요!"]));
+  later(next, 1700);
+}
+function wrong(i = -1) {
+  if (!X || X.lock) return;
+  const s = X.list[X.i] as Extract<Step, { hint: string }>;
+  X.w++; if (i >= 0) X.bad.add(i); X.sel = -1; X.tip = "💡 " + s.hint;
+  hush(); sfx("no"); paint(); say(s.hint);
+}
+function next() { if (!X) return; if (++X.i >= X.list.length) return finish(); open(); }
+function played(done: string) {
+  if (!X || X.lock) return;
+  X.lock = true; X.tip = done; sfx("fanfare"); paint();
+  document.querySelector(".qstage")?.insertAdjacentHTML("beforeend", confetti(26));
+  say(done); later(next, 2800);
+}
+
+// ── 놀이 ──
+const PASS = 2100; // 양이 울타리까지 뛰어오는 시간
+function run() {
+  if (!X || X.list[X.i].k !== "jump") return;
+  const g = X.g; g.t0 = performance.now(); g.up = false;
+  const e = document.getElementById("qrun"); if (!e) return;
+  const t = tok;
+  const step = () => {
+    if (t !== tok || !X || !e.isConnected) return;
+    if (!g.up) {
+      const k = (performance.now() - g.t0) / PASS / 1.6;
+      g.x = -10 + k * 46;
+      if (g.x >= 36) { g.up = true; sfx("no"); e.classList.add("stop"); setTimeout(() => { if (t === tok && X) { e.classList.remove("stop"); run(); } }, 800); return; }
+      e.style.left = g.x + "%";
+      requestAnimationFrame(step);
+    }
+  };
+  requestAnimationFrame(step);
+}
+function jump() {
+  const s = X!.list[X!.i]; if (s.k !== "jump") return;
+  const g = X!.g, e = document.getElementById("qrun");
+  if (g.up || !e || X!.lock) return;
+  if (g.x < 12) { e.classList.remove("bop"); void e.offsetWidth; e.classList.add("bop"); return; } // 너무 멀면 제자리 콩
+  g.up = true; sfx("pop"); e.classList.add("fly"); e.style.left = "66%";
+  later(() => { g.ok++; sfx("sparkle"); paint(); if (g.ok >= s.n) played(s.done); else { say(["", "하나!", "둘!", "셋!", "넷!"][g.ok]); run(); } }, 900);
+}
+function bandNew() {
+  const s = X?.list[X.i]; if (!X || s?.k !== "band") return;
+  const g = X.g; g.seq = Array.from({ length: g.len }, () => 0); g.seq.forEach((_: number, i: number) => { do g.seq[i] = Math.floor(Math.random() * 4); while (i && g.seq[i] === g.seq[i - 1]); });
+  bandShow();
+}
+function bandShow() {
+  const s = X?.list[X.i]; if (!X || s?.k !== "band") return;
+  const g = X.g; g.busy = true; g.my = 0; let at = 300;
+  paint();
+  for (const i of g.seq as number[]) { later(() => { g.show = i; animal(s.who[i], 1.3); paint(); }, at); later(() => { g.show = -1; paint(); }, at + 1350); at += 1600; }
+  later(() => { g.busy = false; paint(); }, at);
+}
+function bandTap(i: number) {
+  const s = X?.list[X.i]; if (!X || s?.k !== "band" || X.g.busy || X.lock) return;
+  const g = X.g; animal(s.who[i], 1.3); g.show = i; const keep = (g.taps = (g.taps || 0) + 1);
+  if (g.seq[g.my] !== i) { g.busy = true; X.tip = "다시 들어 볼까요?"; paint(); later(() => { g.show = -1; X!.tip = ""; bandShow(); }, 1500); return; }
+  g.my++;
+  const full = g.my >= g.seq.length; if (full) g.busy = true;
+  paint();
+  later(() => {
+    if (g.taps === keep) { g.show = -1; paint(); }
+    if (!full) return;
+    sfx("ok");
+    if (g.len >= 4) { g.win = true; played(s.done); } else { g.len++; later(bandNew, 900); }
+  }, 1300);
+}
+
+/** 화면 동작(data-act="q") */
+export function qAct(arg: string) {
+  if (!X) return;
+  const s = X.list[X.i], [k, v] = arg.split(":"), n = Number(v);
+  if (k === "say") { if (X.tip && "hint" in s) say(s.hint); else speak(); return; }
+  if (X.lock) return;
+  if (k === "next" && s.k === "tell") {
+    if (s.end && !X.end) { X.end = true; X.lock = true; sfx("fanfare"); document.querySelector(".qstage")?.insertAdjacentHTML("beforeend", emojify(`<div class="qgift"><b>✨ ${questOf(X.ri)!.ep[X.ep].gift}</b></div>${confetti(40)}`)); say(questOf(X.ri)!.ep[X.ep].gift + "!"); later(finish, 2600); return; }
+    sfx("tap"); return next();
+  }
+  if (s.k === "pick") { if (k === "en") return say(s.en!, "en-US"); if (k === "o" && !X.bad.has(n)) return n === s.ans ? right() : wrong(n); }
+  if (s.k === "listen") {
+    if (k === "o" && !X.bad.has(n)) { X.sel = n; hush(); paint(); animal(s.opts[n].ani!); return; }
+    if (k === "ok" && X.sel >= 0) return X.sel === s.ans ? right() : wrong(X.sel);
+  }
+  if (s.k === "order" && k === "o" && !X.got.includes(n)) {
+    if (s.opts[n].n !== s.seq[X.got.length]) return wrong();
+    X.got.push(n); sfx("pop"); X.tip = ""; if (X.got.length === s.seq.length) return right(); return paint();
+  }
+  if (s.k === "give") {
+    if (k === "f" && !X.got.includes(n)) { X.got.push(n); sfx("pop"); return paint(); }
+    if (k === "back" && X.got.length) { X.got.pop(); sfx("tap"); return paint(); }
+    if (k === "ok" && X.got.length) return X.got.length === s.n ? right() : wrong();
+  }
+  if (s.k === "hide" && k === "h") {
+    const g = X.g; if (g.found.includes(n)) return;
+    if (!g.at.includes(n)) { g.miss = [n]; sfx("tap"); paint(); later(() => { g.miss = []; paint(); }, 700); return; }
+    g.found.push(n); sfx("pop"); paint();
+    if (g.found.length >= s.n) return later(() => played(s.done), 700);
+    return say(["", "하나!", "둘!", "셋!", "넷!"][g.found.length]);
+  }
+  if (s.k === "trail" && k === "t") {
+    const g = X.g; if (n !== g.next) { if (n > g.next) { sfx("no"); say(`${NTH[g.next]} 번은 어디 있을까요?`); } return; }
+    g.next++; sfx("pop"); paint(); if (g.next > s.n) later(() => played(s.done), 500); return;
+  }
+  if (s.k === "jump" && k === "j") return jump();
+  if (s.k === "band" && k === "b") return bandTap(n);
+}
+export { quit };

@@ -636,3 +636,21 @@ function instPlay(k: string, long: boolean) {
   if (!playWord(k, t, o)) solo(k, t, o);
 }
 export const lastInstrument = () => lastInst;
+/** 🐮 76단계: 진짜 동물 소리(실제 농장 녹음, docs/ani.md). 앞 소리는 멈추고 새로 들려줘요. max: 길어도 이만큼(초)만 */
+const aniPath = (k: string) => `audio/ani/${k}.mp3`;
+let lastAni = "";
+export const lastAnimal = () => lastAni;
+export function prepAnimals(l: string[]) { for (const k of l) try { if (ctx) loadBuf(aniPath(k)); else fetchRaw(aniPath(k)).catch(() => {}); } catch { /* */ } }
+export function animal(k: string, max = 0) {
+  lastAni = k;
+  try {
+    if (!unlocked) unlock();
+    if (!ctx) return;
+    stopInstrument(); const tok = instTok;
+    loadBuf(aniPath(k)).then((b) => {
+      if (b === "fail" || tok !== instTok || !ctx) return;
+      instG = ctx.createGain(); instG.connect(instOut());
+      playBuf(instG, b, ctx.currentTime + 0.02, 1, 0.9, max && b.duration > max ? max : 0, 0.15);
+    }).catch(() => {});
+  } catch { /* */ }
+}

@@ -13,6 +13,8 @@ import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
 import { clearFx, confetti, fx } from "./fx";
 import { ico } from "../art/icons";
+import { questOf } from "../data/quests";
+import { steps } from "../game/map";
 import { instrument, music, seqLen, sfx, stopInstrument, prepInst, quietBgm } from "../core/sound";
 import { tuneOf } from "../quiz/interactive";
 import { drawLines, ixAct, ixAnswerText, ixHtml, ixReveal, boardOf, codeReady, codeRun, codeWhy } from "./widgets";
@@ -617,6 +619,8 @@ function teaBar(S: Stage) {
 let result: Result | null = null;
 export const lastResult = () => result;
 
+/** 📖 76단계: 이야기 모험이 끝나면 같은 결과 화면과 보상으로 이어요 */
+export function finishQuest(stage: Stage) { S = stage; endStage(); }
 function endStage() {
   if (!S) return;
   clearTimeout(timer); clearInterval(watchdog); clearFx();
@@ -684,6 +688,7 @@ function resActs(p: Player, r: Result, nd: Nudge | null, LS: LvSubj | undefined,
   const add = (a: RAct, first = false) => { if (first && !main) main = a; else more.push(a); };
   const evGames = !!(r.ev && r.ev.length && !r.noTk && r.tk);
   if (r.mapPass === false && (r.ri ?? -1) >= 0) add({ act: "regGo", arg: String(r.ri), ic: "🔁", t: "다시 도전", sub: `🎯 ${r.need}점` }, true);
+  if (r.mapPass && (r.ri ?? -1) >= 0 && questOf(r.ri!) && steps(p)[r.ri!] < 4) add({ act: "regGo", arg: String(r.ri), ic: "📖", t: "다음 이야기" }, true);
   if (evGames) add({ act: "games", ic: "🎮", t: "놀이방 가기", sub: "🎟️ +1" }, true);
   if (LS) {
     const next: RAct | null = LL < 5 ? { act: "lvGo", arg: `${LS}:${LL + 1}`, ic: "▶️", t: `${LL + 1}단계 도전` } : null;

@@ -1,0 +1,2 @@
+/** 🐮 새로 그린 농장 그림(public/art/quest/farm/<이름>.webp) 목록 — scripts/art/farm_pack.py 가 만들어요 */
+export const FARM_ART: string[] = ["yard", "path", "hill", "dusk", "party", "hen-sad", "hen", "chick-sad", "chick", "cow-sad", "cow", "calf-sad", "calf", "sheep-sad", "sheep", "lamb-sad", "lamb", "pig-sad", "pig", "piglet-sad", "piglet", "nuri-listen", "nuri-look", "nuri", "nuri-joy", "print-hen", "print-cow", "print-dog", "print-duck", "hay", "bush", "crate", "basket", "corn", "grass", "carrot", "milk"];

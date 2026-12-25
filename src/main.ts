@@ -56,6 +56,7 @@ import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
 import { growPlay, addTicket, delDrawing, gallery, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
 import { seasonOf } from "./data/items";
+import { questOf } from "./data/quests";
 import * as play from "./ui/play";
 import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, unlockVoice } from "./core/speech";
 import { startHtml } from "./ui/start";
@@ -75,7 +76,7 @@ import type { Subj } from "./quiz/types";
 const app = () => document.getElementById("app")!;
 
 /** 휴대폰 맨 위 상태 줄 색: 저녁 하늘 화면(첫 화면 · 반 고르기)에서는 남색 */
-function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : document.querySelector(".v-home") ? "#5a4fa8" : "#ffb3d6"); }
+function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : "#5b579e"); }
 function render() {
   if (st.playing || st.hold) return;
   try {
@@ -113,7 +114,7 @@ function render() {
       html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
-    skyBar(); homeSky(!!document.querySelector(".v-home"));
+    skyBar(); homeSky();
     showStamp();
     showNews();
     showGrow();
@@ -671,12 +672,14 @@ function wear(id: string) {
 }
 
 /** 탐험 지도 모험: 고른 지역(reg) → 아니면 다음 갈 곳 → 모두 깼으면 아무 지역 다시 하기 */
-function adventure(reg = -1) {
+let qm: typeof import("./ui/quest") | null = null;
+function adventure(reg = -1, ep = -1) {
   const a = steps(get(st.me!));
   let i = reg >= 0 && regOpen(a, reg) ? reg : nextReg(a, ui.lastReg);
   if (i < 0) i = Math.floor(Math.random() * REG.length);
   ui.lastReg = i;
-  // 탐험 지도는 어느 지역이든 다섯 과목을 섞은 종합 퀴즈예요
+  // 📖 76단계: 이야기가 있는 지역은 이야기 모험, 아직 없는 지역은 다섯 과목을 섞은 종합 퀴즈예요
+  if (questOf(i)) { ui.view = "map"; return void import("./ui/quest").then((m) => { qm = m; m.start(i, ep); }).catch(() => play.start("x", true, undefined, i)); }
   play.start("x", true, undefined, i);
 }
 
@@ -820,6 +823,9 @@ const ACT: Record<string, (arg: string) => void> = {
     window.scrollTo(0, 0);
   },
   g: (a) => gm?.gAct(a),
+  q: (a) => qm?.qAct(a),
+  qquit: () => qm?.quit(),
+  questGo: (a) => { const [i, e] = a.split(":").map(Number); document.getElementById("regm")?.remove(); ui.mapCh = -1; if (studyGate()) adventure(i, e); },
   gRetry: () => { gmErr = false; render(); },
   glock: (k) => { st.msg = `🔒 탐험 지도 ${needPlace(GAME_NEED[k] || 0)}를 통과하면 열려요! 지도를 더 탐험해 봐요 🗺️`; render(); },
   buyTk: () => {
@@ -1049,8 +1055,8 @@ setInterval(() => {
 /** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
 /** 🔔 41단계: 닫기·뒤로는 '뒤로' 소리, 방에 들어가기·시작은 '선택' 소리, 나머지 버튼은 '톡' */
 const BACK_ACT = /(X|Close|close|quit|No|Back|cancel|Exit)$/;
-const SELECT_ACT = new Set(["games", "learn", "stories", "start", "gstart", "regGo", "adventure", "mgo", "seasonGo", "trialGo", "enter"]);
-const QUIET = new Set(["careMeal", "careSnack", "carePlay", "careToilet", "careShot", "careIll", "pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
+const SELECT_ACT = new Set(["games", "learn", "stories", "start", "gstart", "regGo", "questGo", "adventure", "mgo", "seasonGo", "trialGo", "enter"]);
+const QUIET = new Set(["careMeal", "careSnack", "carePlay", "careToilet", "careShot", "careIll", "pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "q", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
 /** 💾 백업 도우미 */
 let pendingBak: Backup | null = null;
 const bakMsg = (t: string) => { const e = document.getElementById("bakMsg"); if (e) e.textContent = t; };
@@ -1310,6 +1316,7 @@ setInterval(() => {
 
 // 테스트·디버그용
 (window as any).__kk = {
+  quest: () => qm?.questState() ?? null,
   install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, brk: () => { startBreak(); showBreak(); } }, games: { startGame: (k: GameKind) => gm?.startGame(k), gameState, sketches: () => gm?.sketches() ?? [], load: () => loadGames().then(() => true) }, streakOf, seasonOf, art: { av, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 테마 문제를 화면에 띄워요(디자인 확인용) */
   demoTheme(k: string, t?: string) {
