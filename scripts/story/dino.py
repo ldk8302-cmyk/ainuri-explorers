@@ -32,29 +32,29 @@ TEXT = {
    "\"어? 장난감 티라노 발이 덜렁거려. 아프겠다.\"",
    "채빈이가 걱정했어요.",
    "\"장난감은 안 아파.\"",
-   "주환이는 파란 손수건을 주머니에 쏙 넣고 누웠어요."
+   "그래도 주환이는 파란 손수건을 주머니에 쏙 넣고 누웠어요. '이따 발을 묶어 줘야지.'"
   ],
   [
    "It was nap time.",
    "\"Oh, the toy T. rex has a bad foot. Poor thing!\"",
    "Chaebin was worried.",
    "\"It's a toy. It doesn't hurt,\" said Juhwan.",
-   "He put his blue handkerchief in his pocket and lay down."
+   "But Juhwan put his blue handkerchief in his pocket and lay down. \"I'll tie up its foot later.\""
   ]
  ],
  "3": [
   [
-   "반짝! 베개 밑에서 빛이 났어요.",
-   "처음 보는 공룡 책이에요!",
-   "책장이 스르륵 넘어가고, 글자가 나타났어요.",
+   "스르르 잠이 들려는데, 반짝! 베개 밑에서 빛이 났어요.",
+   "처음 보는 공룡 책이에요! \"얘들아, 이것 봐!\"",
+   "친구들이 모여들자, 책장이 스르륵 넘어가고 글자가 나타났어요.",
    "'이름을 맞혀라! 별 일곱 개를 모으면 집에 갈 수 있다.'",
    "\"집에 간다고? 우린 아무 데도 안 갔는데?\"",
    "그 순간, 슈우우웅!"
   ],
   [
-   "Flash! There was a light under his pillow.",
-   "It was a dinosaur book. He had never seen it before!",
-   "The pages turned, and words came out.",
+   "He was falling asleep. Flash! There was a light under his pillow.",
+   "It was a dinosaur book he had never seen! \"Look, everyone!\"",
+   "The friends came over. The pages turned, and words came out.",
    "\"Say the names! Get seven stars, and you can go home.\"",
    "\"Go home? But we didn't go anywhere!\"",
    "Then, WHOOSH!"
@@ -172,16 +172,16 @@ TEXT = {
    "풀숲에서 노란 눈이 번쩍! 번쩍! 번쩍!",
    "\"날카로운 발톱에, 깃털…… 벨로키랍토르다!\"",
    "여섯 번째 별이 켜졌지만, 아무도 웃지 않았어요.",
-   "\"화랑 관창처럼, 나를 따르라!\"",
-   "로운이가 제일 먼저 도망갔어요."
+   "\"화랑 관창처럼, 나를 따르라!\" 로운이가 외쳤어요.",
+   "그러고는 제일 먼저 도망갔어요."
   ],
   [
    "Suddenly, the forest was quiet.",
    "Yellow eyes in the grass! Two, four, six!",
    "\"Sharp claws and feathers... Velociraptor!\"",
    "The sixth star lit up. But no one smiled.",
-   "\"Follow me, like Hwarang Gwanchang!\"",
-   "Roun ran away first."
+   "\"Follow me, like Hwarang Gwanchang!\" shouted Roun.",
+   "Then he ran away first!"
   ]
  ],
  "11": [
@@ -370,7 +370,7 @@ CHAPTERS = {"1": "1장. 이상한 공룡 책", "5": "2장. 이름을 맞혀라!"
 # ───────── 화면마다: 중간 그림 글자(cuts) · ⭐ 가장 중요한 그림 ─────────
 # cuts: 글 한 줄 = 글자 하나. a = 그 쪽 원래 그림(dino-pNN), b·c = 중간 그림(dino-pNNb …). 한 그림은 글 2줄까지만.
 CUTS = {p: "aabbcc" for p in range(1, 21)}
-CUTS.update({2: "aabbc", 4: "aabbc", 17: "aabbc"})
+CUTS.update({2: "aabbc", 4: "aabbc", 17: "aabcc"})  # 17쪽: 공룡 친구들이 따라오는 줄은 그 공룡들이 나오는 c 그림에서
 STAR = {1: "c", 2: "b", 3: "c", 4: "c", 5: "b", 6: "c", 7: "c", 8: "c", 9: "c", 10: "c", 11: "c", 12: "b", 13: "c", 14: "c",
         15: "b", 16: "b", 17: "c", 18: "b", 19: "c", 20: "b"}
 
@@ -378,13 +378,13 @@ STAR = {1: "c", 2: "b", 3: "c", 4: "c", 5: "b", 6: "c", 7: "c", 8: "c", 9: "c", 
 STYLE = ("[STYLE] A breathtaking, hyper-detailed cinematic fantasy picture-book illustration that looks MORE beautiful than a real photograph — the same art style as the attached "
  "\"Hello, Ocean!\" picture: soft glowing natural light, rich true-to-life colors and textures, deep cinematic depth, a gentle touch of fairy-tale magic. "
  "The prehistoric world is a dreamy dinosaur kingdom: trees as tall as skyscrapers, giant tree ferns and cycads, sunbeams (god rays) pouring down through the canopy, "
- "softly glowing flowers, tiny floating light particles sparkling like stardust, a distant smoking volcano under a clear sky. "
+ "softly glowing flowers, tiny floating light particles sparkling like stardust, a distant smoking volcano. "
  "Every dinosaur is anatomically accurate like a modern scientific reconstruction (correct body shape, skin, scales, feathers and colors) with clear, living, friendly eyes. "
  "People are warm, appealing, semi-realistic characters at the quality of a high-end animated feature film (natural skin, real hair and fabric texture) and look exactly like the attached character sheets. "
  "Safe, funny and wondrous for 6–7-year-olds: exciting but never gory — no blood, no wounds, no one gets hurt. "
  "Absolutely no text, letters, numbers, speech bubbles, logos, brand names, signatures or watermarks anywhere (also none on the book, toys or clothes).")
 STYLE_IN = STYLE.replace("The prehistoric world is a dreamy dinosaur kingdom: trees as tall as skyscrapers, giant tree ferns and cycads, sunbeams (god rays) pouring down through the canopy, "
- "softly glowing flowers, tiny floating light particles sparkling like stardust, a distant smoking volcano under a clear sky. "
+ "softly glowing flowers, tiny floating light particles sparkling like stardust, a distant smoking volcano. "
  "Every dinosaur is anatomically accurate like a modern scientific reconstruction (correct body shape, skin, scales, feathers and colors) with clear, living, friendly eyes. ",
  "This scene is in a cozy, sunlit Korean kindergarten (daycare) room: warm wooden floor, low shelves with picture books and toy dinosaurs, children's drawings of dinosaurs on the wall (no words), soft light from big windows. ")
 COMP = ("[COMPOSITION] Square 1:1, full-bleed: the image fills all four edges, no border, frame or white margin. "
@@ -441,10 +441,11 @@ SC = {
  2: {"a": D("이불이 깔린 낮잠 방에서 채빈이가 발이 덜렁거리는 장난감 티라노를 들어 보여요.", ALL + ["pooh"], [], ["toy"],
    "Nap time in the kindergarten nap room: soft futon mattresses and colorful blankets in rows on the floor, curtains half closed, warm dim light. The children are getting ready to lie down. "
    "Chaebin sits on her futon holding up the toy T. rex whose right foot dangles loosely.", ["사람 7명", "장난감 티라노의 오른발이 덜렁"]),
-     "b": D("걱정스러운 채빈이 옆에서 주환이가 장난감은 안 아프다고 말해요.", ["juhwan", "chaebin", "pooh"], [], ["toy"],
-   "Close-up: Chaebin cradles the toy T. rex with a worried face, Pooh Unni beside her on the blanket. Juhwan, sitting on the next futon, shrugs and says toys don't feel pain.", ["사람 2명", "장난감 오른발"]),
+     "b": D("걱정스러운 채빈이 옆에서 주환이가 장난감은 안 아프다고 말해요. 뒤에서는 친구들이 이불에 누워 있어요.", ALL + ["pooh"], [], ["toy"],
+   "Chaebin cradles the toy T. rex with a worried face, Pooh Unni beside her on the blanket. Juhwan, sitting on the next futon, shrugs and says toys don't feel pain. Chaebin and Juhwan are big in the front. "
+   "BEHIND them, on the neighboring futons in a row, the other five friends (Hayul, Jia, Somin, Roun, Siwoo) are already lying down under their blankets with heads on pillows, small and soft in the background, some yawning or with eyes closed.", ["사람 7명(앞 2명 크게, 뒤 5명 누워 있음)", "장난감 오른발", "신발 없음"]),
      "c": D("주환이가 파란 손수건을 주머니에 쏙 넣고 이불에 누워요.", ["juhwan"], [], [],
-   "Juhwan lies down on his futon under a blanket and tucks a small light-blue handkerchief into the right pocket of his shorts; a corner of the blue cloth peeks out. His pillow is under his head.", ["주환 1명", "파란 손수건 · 오른쪽 주머니"])},
+   "Juhwan lies down on his futon under a blanket and tucks a small light-blue handkerchief into the right pocket of his shorts; a corner of the blue cloth peeks out. His pillow is under his head.", ["주환이 크게", "파란 손수건 · 오른쪽 주머니", "신발 없음"])},
  3: {"a": D("어두운 낮잠 방에서 주환이 베개 밑으로 금빛이 반짝 새어 나와요.", ["juhwan"], [], ["hk"],
    "The dark nap room, everyone asleep in the background as soft shapes under blankets. A bright golden light shines out from under Juhwan's pillow; Juhwan lifts the pillow, eyes wide.", ["주환이만 또렷하게", "금빛"]),
      "b": D("처음 보는 공룡 책이 저절로 펼쳐지며 반짝이는 빛이 솟아올라요.", ["juhwan", "chaebin", "hayul", "pooh"], [], ["book", "hk"],
@@ -550,7 +551,7 @@ SC = {
  19: {"a": D("낮잠 방에서 소미 선생님이 웃으며 주환이를 깨워요.", ["juhwan", "somi"], [], ["spiky"],
    "The kindergarten nap room in soft afternoon light. Teacher Somi kneels by Juhwan's futon and gently wakes him with a smile.", ["사람 2명", "주환이 머리 뾰족"]),
      "b": D("주환이가 눈을 비비며 둘러보니 공룡도 빛나는 책도 없어요.", ["juhwan"], [], ["spiky", "toy"],
-   "Juhwan sits up rubbing his eyes and looks around: just the ordinary nap room, blankets and pillows — no dinosaurs, no magic book. The toy T. rex stands on a shelf in the background.", ["책 없음", "주환이 머리 뾰족"]),
+   "Juhwan sits up rubbing his eyes and looks around: just the ordinary nap room, blankets and pillows — no dinosaurs, no magic book. The toy T. rex stands on a shelf in the background. His legs are under the blanket or bare.", ["책 없음", "주환이 머리 뾰족", "신발 없음"]),
      "c": D("선생님과 친구들이 뾰족 솟은 주환이 머리를 보고 웃어요.", ["juhwan", "somi", "chaebin", "roun", "pooh"], [], ["spiky"],
    "Teacher Somi, Chaebin and Roun point at Juhwan's hair, standing straight up in a tall spike, and laugh warmly; Juhwan touches it, puzzled.", ["사람 4명", "머리 뾰족"])},
  20: {"a": D("주환이가 장난감 티라노에게 달려가 미안하다고 말해요.", ["juhwan"], [], ["toytied"],
@@ -560,6 +561,197 @@ SC = {
      "c": D("채빈이가 공룡 이름을 묻자, 장난감 티라노를 든 주환이가 씩 웃어요.", ["juhwan", "chaebin", "pooh"], [], ["toytied"],
    "Chaebin (holding Pooh Unni) asks the toy's name; Juhwan holds up the toy T. rex with the blue handkerchief on its right foot and smiles warmly: 'Tyrannosaurus. He is my friend.' Sunlight through the window.", ["사람 2명", "손수건 오른발"])},
 }
+
+# ───────── 다시 확인한 뒤 고친 장면(2차 검수) ─────────
+# 낮 → 밤이 뒤섞인 곳, 처음 온 곳에서 웃는 표정, 재채기 방향, 미끄럼틀, 공룡 크기를 바로잡아요.
+SC[2]["b"] = D("걱정스러운 채빈이 옆에서 주환이가 장난감은 안 아프다고 말해요. 뒤에서는 친구들이 이불에 누워 있어요.", ALL + ["pooh"], [], ["toy"],
+   "Chaebin sits on her pink futon in front, cradling the toy T. rex with a worried face, Pooh Unni beside her. Juhwan sits cross-legged on the next futon (blue blanket) and shrugs: toys don't feel pain. "
+   "Chaebin and Juhwan are big in the front. BEHIND them, on the neighboring futons in a row, the other five friends (Hayul, Jia, Somin, Roun, Siwoo) are already lying down under their blankets with heads on pillows, "
+   "smaller in the background, some yawning or with eyes closed.", ["사람 7명(앞 2명 크게, 뒤 5명 누워 있음)", "장난감 오른발", "신발 없음"])
+SC[3]["a"] = D("커튼을 친 낮잠 방에서 주환이 베개 밑으로 금빛이 반짝 새어 나와요.", ["juhwan"], [], ["hk", "bgsleep"],
+   "Juhwan, half asleep on his futon, lifts the corner of his pillow and a bright golden light shines out from under it, lighting up his surprised face. "
+   "Around him, the friends are asleep under their blankets on the other futons (only soft blanket shapes, no faces).", ["주환이만 또렷하게", "금빛", "낮(커튼 사이로 햇빛)"])
+SC[3]["b"] = D("처음 보는 공룡 책이 저절로 펼쳐지고, 채빈이와 하율이가 졸린 눈을 비비며 다가와요.", ["juhwan", "chaebin", "hayul", "pooh"], [], ["book", "hk"],
+   "The magic dinosaur book lies open on Juhwan's blanket; its pages turn by themselves and golden sparkles rise from them like floating stars (no letters). On the open page, seven empty star outlines glow faintly. "
+   "Juhwan kneels in front of it. Chaebin (with Pooh Unni) and Hayul have just crawled over from their futons, rubbing their sleepy eyes and leaning in.", ["사람 3명", "책에 글자 없음 · 별 모양 7개", "낮"])
+SC[3]["c"] = D("책에서 터져 나온 금빛 소용돌이에 일곱 친구가 깜짝 놀라며 빨려 들어가요.", ALL + ["pooh"], [], ["book", "hk"],
+   "WHOOSH! A swirling tunnel of golden light bursts out of the open book on the futon and sweeps the seven friends up into the air; hair and blankets fly. Chaebin clutches Pooh Unni. "
+   "The golden light is the brightest thing in the softly dimmed daytime nap room.", ["사람 7명", "놀란 얼굴(웃지 않음)", "낮"])
+SC[4]["a"] = D("빌딩만큼 큰 나무 숲 풀밭에 일곱 친구가 쿵 떨어져 어리둥절하고, 독수리만 한 잠자리가 날아요.", ALL + ["pooh"], [], ["book", "hk", "dragonfly"],
+   "BUMP! A huge prehistoric forest: trees as tall as skyscrapers, giant ferns, sunbeams. The seven friends have just tumbled onto soft grass in a messy heap and are sitting up, "
+   "rubbing their heads, blinking and staring around at this strange new place. A giant dragonfly hovers just above them — its wings are as wide as a child's open arms. "
+   "The magic book lies closed on the grass next to Juhwan.", ["사람 7명", "어리둥절한 얼굴(웃지 않음)", "잠자리 날개 = 아이 팔 벌린 만큼"])
+SC[4]["c"] = D("주환이가 허리에 손을 얹고 씩씩하게 말하지만, 뒤의 친구들은 아직 불안해요.", ALL + ["pooh"], [], ["book", "hk"],
+   "Juhwan steps forward with his hands on his hips and a brave grin: 'Don't worry, I'm a dinosaur doctor!' The magic book is tucked under his arm. "
+   "The six friends stand close together behind him, still uneasy — holding hands or each other's sleeves, glancing around; Chaebin hugs Pooh Unni. "
+   "Far away between the trees, the faint silhouette of a long-necked dinosaur and a smoking volcano.", ["사람 7명", "친구들은 아직 불안", "주환이가 앞쪽에 크게"])
+SC[5]["a"] = D("바스락거리는 풀숲에서 닭만 한 공룡이 톡 튀어나와 세 친구가 깜짝 놀라요.", ["juhwan", "chaebin", "jia", "pooh"], ["d-compy"], ["book", "hk"],
+   "Rustle, rustle! Low ferns shake and a tiny Compsognathus hops out onto a mossy log right in front of Juhwan, Chaebin and Jia, who were walking along a forest path. "
+   "They jump back in surprise — Chaebin gasps and hugs Pooh Unni, Jia leans back, Juhwan's eyes go wide.", ["사람 3명", "놀란 얼굴", "공룡은 닭만 함"])
+SC[6]["a"] = D("아기 트리케라톱스가 아장아장 걸어오고, 하율이가 손가락 세 개를 펴고 뿔을 세어요.", ["hayul", "juhwan", "siwoo"], ["d-trike"], ["book", "hk"],
+   "A baby Triceratops toddles out of the ferns toward the children. Hayul crouches in front, pointing at its horns one by one and holding up EXACTLY THREE fingers on her other hand "
+   "(index, middle and ring finger up, thumb holding down the little finger — clearly three, NOT a V sign). Juhwan and Siwoo bend down behind her.", ["사람 3명", "손가락 정확히 3개", "뿔 정확히 3개"])
+SC[6]["c"] = D("아기 공룡이 시우 얼굴 쪽으로 에취! 재채기를 해서 시우 얼굴이 젖어요.", ["siwoo", "juhwan", "hayul"], ["d-trike"], ["hk"],
+   "Funny moment, side view. Siwoo kneels on the LEFT facing right, his hand on the baby's head. The baby Triceratops stands on the RIGHT and FACES LEFT toward Siwoo, its nose close to his face. "
+   "It sneezes — ACHOO! — and a burst of clear, harmless droplets sprays out of its NOSE straight to the LEFT onto Siwoo's face: the spray clearly starts at the baby's nose and lands on Siwoo's face and bangs, nowhere else. "
+   "Siwoo's eyes are squeezed shut, face dripping. Juhwan and Hayul stand behind them, covering their mouths, trying not to laugh.", ["재채기: 아기 코 → 시우 얼굴(왼쪽)", "사람 3명", "더럽지 않게"])
+SC[7]["b"] = D("올려다보니 나무보다 높은 곳에 브라키오사우루스의 얼굴이 있어요. 세 친구는 공룡 발목에도 못 미쳐요.", ["somin", "juhwan", "chaebin", "pooh"], ["d-brachio"], ["book", "hk"],
+   "Dramatic low angle looking up. The Brachiosaurus's front leg, thicker than an old tree trunk, rises on the left; its neck goes up, up, up past the treetops to its small gentle face high above, looking down kindly. "
+   "At the bottom, Somin, Juhwan and Chaebin stand beside one of its huge round feet — they only reach its ankle — heads tilted far back, mouths open.", ["올려다본 구도", "아이 키 = 공룡 발목 높이", "별 3개"])
+SC[7]["c"] = D("브라키오사우루스가 긴 목을 땅까지 내려 주고, 친구들이 그 목을 미끄럼틀처럼 주르륵 타고 내려와요. 맨 앞은 채빈이에요.", ALL + ["pooh"], ["d-brachio"], ["hk"],
+   "Wheee! The WHOLE Brachiosaurus is shown, side view: its huge body and long front legs stand on the LEFT side of the picture, high above the children. "
+   "It has lowered its long neck in one smooth, gentle downward curve from its shoulders (upper left) all the way down to the grass on the RIGHT, where its head rests on the ground at the bottom right, chin on the grass, smiling. "
+   "The top of the neck is the slide: the children slide DOWN the neck from the shoulders toward the head, one behind another, laughing with arms up. "
+   "Chaebin (with Pooh Unni) is at the front — lowest, nearest the head, about to slide off onto the grass; Juhwan right behind her; the other five friends higher up the neck toward the shoulders. "
+   "The neck grows out of the dinosaur's shoulders as part of its body — never a separate tube, never coming out of the ground. Sunny late morning.", ["몸통 · 다리 · 목 · 머리가 한 몸", "머리가 오른쪽 아래 땅에", "맨 앞 채빈, 바로 뒤 주환", "사람 7명"])
+SC[9]["a"] = D("파란 하늘 아래 언덕에 커다란 날개 그림자가 휘익 지나가고, 친구들이 하늘을 가리켜요.", ALL + ["pooh"], ["d-ptera"], ["book", "hk"],
+   "An open grassy hilltop under a blue sky with white clouds. A huge winged shadow sweeps across the grass over the children — wider than all seven of them standing in a row — and the Pteranodon glides past above. "
+   "All seven friends look up and point, shouting excitedly.", ["사람 7명", "낮 · 파란 하늘", "그림자가 아이 7명보다 넓음"])
+SC[9]["b"] = D("책에서 삐 소리가 나고, 주환이가 쟤는 공룡이 아니라고 손가락을 저어요.", ["juhwan", "jia", "somin"], [], ["book", "hk"],
+   "Same sunny hilltop. Juhwan holds the magic book with both hands; it flashes a soft red warning glow (beep!) — no letters. He wags one finger: 'No, that's not a dinosaur!' Jia and Somin look surprised.", ["사람 3명", "낮", "손수건은 주머니(손에 들지 않음)"])
+SC[9]["c"] = D("파란 하늘을 나는 프테라노돈을 주환이가 자신 있게 가리키자 다섯 번째 별이 켜져요.", ["juhwan", "roun", "hayul"], ["d-ptera"], ["book", "hk"],
+   "Same sunny hilltop, blue sky. A magnificent Pteranodon soars overhead with its wings spread wide. Juhwan points up at it confidently, holding the magic book in his other arm; Roun and Hayul cheer with fists up: 'You're the best, Doctor!'", ["낮 · 파란 하늘", "프테라노돈: 이빨 없는 부리 · 뒤쪽 볏", "별 5개"])
+SC[10]["a"] = D("빽빽한 숲 그늘이 갑자기 조용해지고, 풀숲에서 노란 눈 세 쌍이 번쩍여요.", ALL + ["pooh"], [], ["book", "hk"],
+   "The deepest, shadiest part of the forest under a thick canopy. Suddenly everything is quiet. The seven friends huddle close together among tall ferns. "
+   "In the tall grass ahead, exactly three pairs of glowing yellow eyes shine out of the shadow. Tense but not horrifying.", ["사람 7명", "노란 눈 3쌍(6개)", "낮의 숲 그늘(밤 아님)"])
+SC[10]["b"] = D("칠면조만 한 깃털 공룡 벨로키랍토르 세 마리가 나타나고, 여섯 번째 별이 켜져도 아무도 웃지 않아요.", ["juhwan", "jia", "siwoo"], ["d-raptor"], ["book", "hk"],
+   "Same shady forest. Three feathered Velociraptors step out of the grass, heads tilted, watching. Juhwan whispers their name, holding the magic book; nobody smiles — Jia and Siwoo hold hands nervously.", ["랍토르 3마리 · 아이 허리 높이 · 깃털", "별 6개", "밤 아님"])
+SC[10]["c"] = D("로운이가 나를 따르라 외치더니 제일 먼저 도망가요.", ["roun", "juhwan", "chaebin", "pooh"], ["d-raptor"], ["hk"],
+   "Same shady forest, a path through the ferns. Funny: Roun raises one fist high like a brave young hero shouting 'Follow me!' — while already running away first toward the LEFT, legs a blur. "
+   "Juhwan and Chaebin (with Pooh Unni) stare after him in shock; the three raptors in the ferns behind blink.", ["로운이가 앞에서 달아남", "랍토르는 아이보다 작음", "밤 아님"])
+SC[11]["a"] = D("랍토르들이 우뚝 멈춰 덜덜 떨더니 꽁지 빠지게 달아나요.", ["juhwan", "roun"], ["d-raptor"], ["hk"],
+   "Same shady forest. The three feathered Velociraptors suddenly freeze, feathers puffed up, trembling — then they turn and run away into the ferns as fast as they can. Juhwan and Roun watch, puzzled.", ["랍토르 3마리 · 아이보다 작음", "밤 아님"])
+SC[11]["b"] = D("쿵! 쿵! 쿵! 땅이 흔들리고, 친구들이 서로 꼭 붙잡아요.", ALL + ["pooh"], [], ["book", "hk"],
+   "Same shady forest. BOOM. BOOM. BOOM! The ground shakes: a puddle ripples in rings, leaves rain down, tall trees sway. The seven friends cling to each other and look back toward the shadowy trees. "
+   "Beside them in the mud is one giant three-toed footprint — longer than a child is tall.", ["사람 7명", "발자국이 아이 키보다 김", "밤 아님"])
+SC[11]["c"] = D("나무 사이로 거대한 티라노사우루스가 햇빛 속으로 나와 울부짖고, 주환이는 티라노 무릎에도 못 미쳐요.", ["juhwan"], ["d-trex"], ["book", "hk"],
+   "ROAR! A gigantic Tyrannosaurus rex steps out between giant tree trunks into a shaft of sunlight, head raised high, roaring to the sky (mouth open, clean teeth). "
+   "Its RIGHT hind foot is lifted a little off the ground (it is hurt — subtle). Juhwan stands in the foreground at the bottom, holding the magic book, so small that he only reaches the T. rex's knee, looking up. "
+   "Low angle, epic scale; show the T. rex's full height — crop its tail if needed, never shrink it.", ["주환이 키 = 티라노 무릎 높이", "티라노 앞발가락 2개", "오른발이 살짝 들림"])
+SC[12]["a"] = D("일곱 친구가 커다란 바위 뒤에 몸을 낮추고 숨어서 겁먹은 얼굴로 속삭여요.", ALL + ["pooh"], ["d-trex"], ["book", "hk"],
+   "All seven friends crouch low behind a big mossy boulder, squeezed together, whispering with scared faces; Chaebin hugs Pooh Unni; Juhwan holds the magic book. "
+   "Beyond the rock, the T. rex's huge shadow falls across the path (only the shadow is visible).", ["사람 7명", "겁먹은 얼굴(웃지 않음)"])
+SC[13]["b"] = D("주환이가 바위 너머를 살짝 보니, 멀리서 거대한 티라노가 오른발을 들고 절뚝거려요.", ["juhwan"], ["d-trex"], ["hk"],
+   "Juhwan peeks over the top of a mossy boulder in the foreground (only his head and hands are visible). Across the clearing, the gigantic T. rex limps slowly past — BOOM... limp — holding its RIGHT hind foot up off the ground. "
+   "Even far away it is huge: its head is about four times higher than the boulder, as high as the lower tree branches.", ["오른발을 들고 절뚝", "멀리서도 거대함"])
+SC[14]["b"] = D("주환이가 떨리는 손을 내밀며 한 발, 또 한 발 거대한 티라노에게 다가가요.", ["juhwan"], ["d-trex"], ["hk"],
+   "Juhwan walks alone across the sunny clearing toward the T. rex, one small step at a time, his right hand stretched out and trembling. The gigantic T. rex stands in front of him and slowly lowers its huge head toward him. "
+   "Juhwan only reaches the T. rex's knee, and its head alone is bigger than Juhwan.", ["주환 1명", "떨리는 손", "주환이 키 = 티라노 무릎 높이"])
+SC[14]["c"] = D("티라노의 커다란 콧구멍이 코앞까지 와서 킁킁 냄새를 맡고, 티라노가 아픈 오른발을 천천히 내밀어요.", ["juhwan"], ["d-trex"], ["hk"],
+   "Side view. The T. rex has lowered its giant head (longer than Juhwan is tall) right in front of Juhwan — its nostrils almost touch him: sniff, sniff! Its warm breath only makes his bangs flutter a little; "
+   "his hair stays normal (NOT standing up). At the same time the T. rex slowly lifts its RIGHT hind foot forward off the ground toward him, showing the sole. Juhwan stands very still, holding his breath.", ["주환이 머리는 보통(아직 안 솟음)", "오른발을 내밂", "머리가 주환이보다 큼"])
+SC[15]["b"] = D("지아가 주환이 허리를 잡고, 친구들이 기차처럼 줄줄이 붙어 함께 가시를 당겨요.", ALL + ["pooh"], ["d-trex"], ["hk"],
+   "Wide view of the sunny clearing. The gigantic T. rex sits on the ground with its RIGHT hind foot stretched forward, the big wooden thorn sticking out of its sole; even sitting, its head is high above the children (about three times a child's height). "
+   "Juhwan grips the thorn with both hands; Jia holds Juhwan around the waist; behind her Siwoo, Somin, Roun, Hayul and Chaebin hold on to each other like a train, all leaning back and pulling together: 'One, two, three, pull!'", ["순서: 주환-지아-시우-소민-로운-하율-채빈", "사람 7명", "앉은 티라노 머리 = 아이 키 3배 높이"])
+SC[17]["c"] = D("아기 트리케라톱스와 브라키오사우루스가 따라오고, 하늘에서 프테라노돈이 빙글빙글 춤춰요.", ALL + ["pooh"], ["d-trex", "d-trike", "d-brachio", "d-ptera"], ["tied", "spiky"],
+   "Wide, joyful view across a sunny meadow: the gigantic T. rex carrying the seven friends on its back runs to the right; the baby Triceratops (big-dog size) trots beside its feet; "
+   "behind them the Brachiosaurus strides along — about three times taller than the T. rex, its head high in the sky; the Pteranodon circles and dances in the sky.", ["공룡 4종", "사람 7명", "크기: 브라키오 > 티라노 > 아기 트리케라톱스"])
+SC[18]["a"] = D("노을 진 하늘로 별 일곱 개가 반짝이며 날아올라요.", ALL + ["pooh"], ["d-trex"], ["book", "tied", "spiky"],
+   "The seven friends sit around the open magic book on the grass; seven glowing golden stars rise out of the book one after another and fly up into the sunset sky. "
+   "The gigantic T. rex sits behind them and watches.", ["별 7개", "노을(밤 아님)", "사람 7명"])
+SC[18]["b"] = D("티라노가 머리를 땅에 내려놓고, 주환이가 커다란 코를 꼭 안아 줘요.", ["juhwan"], ["d-trex"], ["tied", "spiky"],
+   "The T. rex lies down and rests its huge head on the grass; Juhwan hugs the end of its big nose with both arms, eyes closed, saying goodbye. The T. rex closes its eyes too. Its head is much bigger than Juhwan.", ["주환이 머리 뾰족", "손수건 오른발", "노을"])
+SC[18]["c"] = D("티라노가 짧은 앞발을 파닥파닥 흔들고, 친구들이 금빛 속으로 슈우웅 날아올라요.", ALL + ["pooh"], ["d-trex"], ["tied", "spiky"],
+   "The T. rex stands and waves its tiny two-fingered arms — flap, flap! — as a swirl of golden starlight lifts the seven friends up into the sky, waving goodbye. WHOOSH!", ["티라노 앞발가락 2개", "손수건 오른발", "노을"])
+
+# 시간 · 빛: 쪽마다 하나로 정해요(낮잠은 이른 오후 → 꿈속은 늦은 아침부터 노을까지 → 깨어나면 오후)
+DAY = "Bright late-morning sunshine in the dinosaur world: blue sky, sunbeams pouring through the canopy."
+TIME = {1: "Early afternoon in the kindergarten playroom: bright daylight through the big windows.",
+        2: "Early afternoon, nap time: the curtains are half drawn, so the room is softly dimmed but clearly DAYTIME — warm daylight glows through and around the curtains. Not night: no dark-blue colors, no moon, no stars outside.",
+        3: "The same early-afternoon nap time with the curtains drawn: a cozy, softly dimmed room in warm amber-beige tones, daylight glowing around the curtain edges. It is DAYTIME, not night — no deep-blue night colors, no moon, no stars, no lamps.",
+        4: DAY, 5: DAY, 6: DAY, 7: DAY, 8: DAY,
+        9: "Bright early-afternoon sunshine on an open grassy hill: clear blue sky with a few white clouds. NOT sunset — no orange or pink sky.",
+        10: "Still DAYTIME (early afternoon), but the children are in the deepest, shadiest part of the forest under a thick canopy: cool green shade, only thin sunbeams reach the ground. NOT night: no dark-blue night sky, no moon, no stars, no fireflies.",
+        11: "Still DAYTIME (early afternoon) in the deep, shady forest under a thick canopy: cool green shade with thin sunbeams. NOT night: no night sky, no moon, no stars, no fireflies.",
+        12: "Warm afternoon sunshine in a forest clearing: blue sky, sunbeams.", 13: "Warm afternoon sunshine in a forest clearing: blue sky, sunbeams.",
+        14: "Warm afternoon sunshine in a forest clearing: blue sky, sunbeams.", 15: "Warm afternoon sunshine in a forest clearing: blue sky, sunbeams.",
+        16: "Warm afternoon sunshine in a forest clearing: blue sky, sunbeams.",
+        17: "Late afternoon: warm golden sunlight across a wide meadow, blue sky.",
+        18: "Sunset over the valley: the sky glows orange, pink and lavender, warm golden light on everyone; not yet night (no dark-blue sky, no moon). The magic stars are the brightest lights.",
+        19: "Mid-afternoon right after nap time: the curtains are open and the room is bright with daylight.",
+        20: "Mid-afternoon: the classroom is bright with daylight."}
+# 크기: 아이 키(약 115cm)와 견줘서
+SCALE = {"d-compy": "as small as a chicken — its back is lower than a child's knee; small enough to sit on Pooh Unni's head like a little hat.",
+         "d-trike": "a BABY about as big as a large dog — the top of its frill is level with a child's chest; much smaller than a grown-up Triceratops.",
+         "d-brachio": "GIGANTIC — about 13 m tall, as tall as a four-story building. Each leg is as thick as a big old tree trunk and about three times taller than a child; a child beside its foot only reaches its ankle. Its head is high above the treetops.",
+         "d-pachy": "about as tall as a grown-up man — clearly taller than the children (its dome head is at about 1.6 m); about 4 m long with its tail.",
+         "d-ptera": "enormous wings — about 6 m from wingtip to wingtip, wider than a minibus; its shadow on the ground covers several children.",
+         "d-raptor": "only as big as a turkey — its head reaches a child's waist; clearly SMALLER than the children.",
+         "d-trex": "GIGANTIC — about 12 m long. Standing, its hips are about 3.5 m high and its head about 4 m above the ground, so a child (115 cm) only reaches the T. rex's knee. "
+                   "Its head alone is longer than a child is tall. Even lying down, its back is higher than a grown-up. Never draw it small."}
+# 얼굴 · 마음: 그림마다
+MOOD = {
+ (0, "a"): "Juhwan: confident, joyful. Friends: excited, curious.",
+ (1, "a"): "Juhwan: relaxed, proud little smile. Friends: curious, admiring, leaning in.",
+ (1, "b"): "Chaebin: curious, asking. Juhwan: answers instantly with a small confident smile.",
+ (1, "c"): "Juhwan: cool 'too easy' face, arms folded, shrugging. Hayul: cheerful. Siwoo: amazed, mouth open.",
+ (2, "a"): "Chaebin: worried, eyebrows raised, holding the toy carefully. Others: sleepy, getting under their blankets.",
+ (2, "b"): "Chaebin: worried, sad eyes. Juhwan: casual shrug, a bit dismissive. Background friends: sleepy, eyes closed or yawning.",
+ (2, "c"): "Juhwan: thoughtful — a small caring look as he tucks the handkerchief away (secretly he does worry about the toy); eyes getting heavy.",
+ (3, "a"): "Juhwan: sleepy eyes suddenly wide open in surprise and wonder.",
+ (3, "b"): "Juhwan: amazed, mouth open. Chaebin and Hayul: just woken up, rubbing their eyes, curious and a little puzzled.",
+ (3, "c"): "Everyone: startled and astonished — mouths open in an 'O', eyebrows up, arms flailing. NOT laughing, NOT grinning. Magical, not scary.",
+ (4, "a"): "Everyone: dazed and bewildered — they have just landed in a strange place for the first time: rubbing heads, blinking, mouths open, looking around; Chaebin clutches Pooh Unni, a little scared. Nobody laughs or grins.",
+ (4, "b"): "Chaebin: anxious, eyes darting around, hugging Pooh Unni tightly. Juhwan: eyes shining with excitement, amazed open smile.",
+ (4, "c"): "Juhwan: brave, confident grin. The six friends: still uneasy and unsure — worried eyebrows, glancing around; only one or two start to relax a little. Not everyone smiling.",
+ (5, "a"): "Juhwan, Chaebin, Jia: startled — jumping back a little, eyes wide; Chaebin gasps. No smiles yet.",
+ (5, "b"): "Chaebin: annoyed, frowning, shouting 'Get down!' (funny, not mean).",
+ (5, "c"): "Juhwan: knowing grin, pointing. Chaebin: still a little grumpy but curious.",
+ (6, "a"): "Hayul: delighted, counting carefully. Juhwan and Siwoo: charmed, gentle smiles. The baby: shy and cute.",
+ (6, "b"): "Juhwan: proud. Hayul: cheering.",
+ (6, "c"): "Siwoo: eyes squeezed shut, surprised 'ugh!' face, dripping — funny. Juhwan and Hayul: hands over their mouths, trying not to laugh.",
+ (7, "a"): "Somin: tired, eyes half closed. Juhwan: noticing the 'tree' move — eyes wide, mouth open, pointing up.",
+ (7, "b"): "All three: awe, mouths open, heads tilted far back. Chaebin: a little scared, holding Pooh Unni close.",
+ (7, "c"): "Everyone: thrilled, laughing 'Wheee!', arms up. Chaebin at the front: the happiest, brave now.",
+ (8, "a"): "Roun, Juhwan, Jia: wide-eyed, startled by the loud BONK, peeking.",
+ (8, "b"): "Roun: curious, asking. Juhwan: explaining like a little teacher, confident.",
+ (8, "c"): "Roun and Juhwan: laughing at the dizzy dinosaurs.",
+ (9, "a"): "Everyone: excited and amazed, shouting, pointing up.",
+ (9, "b"): "Juhwan: firm, wagging a finger, a little smug. Jia and Somin: surprised.",
+ (9, "c"): "Juhwan: confident, pointing up. Roun and Hayul: cheering, fists up.",
+ (10, "a"): "Everyone: frightened — huddled close, holding each other, eyes wide, lips pressed tight. Nobody smiles.",
+ (10, "b"): "Juhwan: whispering, worried. Jia and Siwoo: scared, holding hands. Nobody smiles.",
+ (10, "c"): "Roun: comically 'brave' — shouting, yet running away. Juhwan and Chaebin: shocked, mouths open.",
+ (11, "a"): "Juhwan and Roun: confused, puzzled.",
+ (11, "b"): "Everyone: scared, clinging to each other, looking toward the sound.",
+ (11, "c"): "Juhwan: awe — a dinosaur fan meeting his favorite dinosaur — mouth open, a little scared too.",
+ (12, "a"): "Everyone: scared and tense, whispering, crouched low. Nobody laughs or grins.",
+ (12, "b"): "Juhwan: frustrated, shouting, eyebrows pinched.",
+ (12, "c"): "Juhwan: puzzled, embarrassed, scratching his head. Hayul and Somin: worried.",
+ (13, "a"): "Juhwan and Chaebin: wondering, thoughtful, gentle.",
+ (13, "b"): "Juhwan: careful, curious, peeking.",
+ (13, "c"): "T. rex: sad, teary. Juhwan: understanding, compassionate.",
+ (14, "a"): "Jia, Roun, Chaebin: very scared, pleading. Juhwan: scared but determined.",
+ (14, "b"): "Juhwan: brave but nervous — trembling hand, careful steps, gentle face. T. rex: calm, curious.",
+ (14, "c"): "Juhwan: holding his breath, standing very still, brave; NOT laughing. T. rex: gentle, trusting.",
+ (15, "a"): "Juhwan: straining with all his strength, cheeks puffed, teeth gritted.",
+ (15, "b"): "Everyone: determined, pulling hard together. T. rex: patient.",
+ (15, "c"): "Everyone: laughing with relief. T. rex: relieved.",
+ (16, "a"): "Juhwan: kind, careful, gentle smile. T. rex: calm, grateful.",
+ (16, "b"): "Juhwan: surprised, eyes squeezed shut, starting to laugh. T. rex: affectionate.",
+ (16, "c"): "Everyone: laughing out loud. Juhwan: touching his spiky hair, embarrassed but happy. T. rex: happy.",
+ (17, "a"): "Everyone: excited, helping each other climb.",
+ (17, "b"): "Everyone: joyful, wind in their hair; Roun: shouting with joy.",
+ (17, "c"): "Everyone: joyful.",
+ (18, "a"): "Everyone: amazed, and a little sad that it is time to go.",
+ (18, "b"): "Juhwan: a tender goodbye, eyes closed. T. rex: eyes closed, peaceful.",
+ (18, "c"): "Friends: happy, waving goodbye. T. rex: waving.",
+ (19, "a"): "Juhwan: just waking up, sleepy blink, confused. Teacher Somi: warm smile.",
+ (19, "b"): "Juhwan: sleepy, rubbing his eyes, a little disappointed it was only a dream.",
+ (19, "c"): "Teacher Somi, Chaebin, Roun: laughing kindly. Juhwan: puzzled, touching his hair.",
+ (20, "a"): "Juhwan: sorry, gentle.",
+ (20, "b"): "Juhwan: surprised, amazed.",
+ (20, "c"): "Juhwan: warm smile. Chaebin: curious.",
+}
+SIZE_NAME = {"d-compy": "The Compsognathus is", "d-trike": "The baby Triceratops is", "d-brachio": "The Brachiosaurus is", "d-pachy": "Each Pachycephalosaurus is",
+             "d-ptera": "The Pteranodon has", "d-raptor": "Each Velociraptor is", "d-trex": "The Tyrannosaurus rex is"}
+STAR_AT = {5: 5, 6: 3, 7: 3, 8: 4, 9: 5, 10: 3, 16: 5}  # 그 쪽에서 별이 켜지는 줄(0부터)
+
+def lit(p, cut):
+    """그 그림이 맡은 마지막 줄까지 켜진 별 수"""
+    last = max(i for i, c in enumerate(CUTS[p]) if c == cut) if p else 0
+    n = sum(1 for q in STAR_AT if q < p)
+    return n + (1 if p in STAR_AT and last >= STAR_AT[p] else 0)
 
 # ───────── 검사 · 문서 ─────────
 TEXT = {int(k): v for k, v in TEXT.items()}
@@ -581,18 +773,28 @@ def kid(k, extra):
     s = f"[CHARACTER] {en}: a 6–7-year-old Korean {g}, exactly the same face, eyes, nose, mouth and hairstyle as the attached character sheet ch-d-{k} ({hair}). Wearing: {outfit}."
     if k == "juhwan":
         if "spiky" in extra: s += " His hair is pushed straight UP into one tall, funny spike (licked by the T. rex)."
-        if "hk" in extra: s += " A corner of a small light-blue handkerchief peeks out of the right pocket of his shorts."
+        else: s += " His hair is his normal neat hair."
+        if "hk" in extra: s += " A corner of a small light-blue handkerchief peeks out of the RIGHT pocket of his shorts (in the pocket, NOT in his hand)."
+    if INSIDE: s = s.replace(f", {outfit.split(', ')[-1]}.", ", white socks and NO shoes (children never wear shoes indoors in a Korean kindergarten).")
     return s
 
+INSIDE = False
+
 def prompt(p, cut):
+    global INSIDE
     alt, who, dinos, extra, en, chk = SC[p][cut]
+    INSIDE = p in INDOOR
     L = [STYLE_IN if p in INDOOR else STYLE, COMP]
+    if p in TIME: L.append(f"[TIME & LIGHT] {TIME[p]} Keep exactly this time of day.")
     people = [k for k in who if k in KIDS or k == "somi"]
     for k in who:
         if k in KIDS: L.append(kid(k, extra))
         elif k == "somi": L.append(f"[CHARACTER] {SOMI[1]}: {SOMI[2]}.")
         elif k == "pooh": L.append(f"[TOY] {POOH}.")
-    if "book" in extra: L.append(BOOK)
+    if "book" in extra:
+        n = lit(p, cut)
+        L.append(BOOK + (f" Right now exactly {n} of the 7 star gems {'glows' if n == 1 else 'glow'} gold and the other {7 - n} {'is' if 7 - n == 1 else 'are'} dark grey." if 4 <= p <= 17 else
+                         " Right now all 7 star gems are dark grey (none lit)." if p < 4 else ""))
     if "toy" in extra: L.append(f"[TOY] {TOY}.")
     if "toytied" in extra: L.append(f"[TOY] {TOY.replace('its RIGHT foot is loose and dangles from the leg', 'a light-blue handkerchief is tied around its RIGHT foot like a bandage')}.")
     if "dragonfly" in extra: L.append(f"[ANIMAL] {DRAGONFLY}.")
@@ -604,12 +806,17 @@ def prompt(p, cut):
             s += (" A light-blue handkerchief is tied around its RIGHT hind foot like a bandage." if "tied" in extra
                   else " Its RIGHT hind foot is the sore one." + ("" if p == 16 else " No handkerchief or bandage on its feet yet."))
         L.append(s)
+        L.append(f"[SIZE] Each child is about 115 cm tall. {SIZE_NAME[d]} {SCALE[d]}")
+    if (p, cut) in MOOD: L.append(f"[FACES] {MOOD[(p, cut)]}")
     L.append(f"[SCENE] Picture book \"Juhwan, the Dinosaur Doctor\": {en}")
     n = len(people)
     names = ", ".join(KIDS[k][1] if k in KIDS else SOMI[1] for k in people)
-    L.append(f"[CHECK] Exactly {n} {'person' if n == 1 else 'people'} ({names}). No extra people. Each child keeps their own face and T-shirt color "
+    L.append(f"[CHECK] Exactly {n} {'person' if n == 1 else 'people'} ({names})" + (" clearly shown; the sleeping friends are only soft blanket shapes with no faces" if "bgsleep" in extra else "")
+             + ". No extra people. Each child keeps their own face and T-shirt color "
              "(Juhwan navy, Chaebin pink, Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green). Five fingers on each hand. "
-             + ("T. rex arms have exactly two fingers. " if "d-trex" in dinos else "") + "No text anywhere. The top-right corner is natural background.")
+             + ("T. rex arms have exactly two fingers. " if "d-trex" in dinos else "") + "No text anywhere. The top-right corner is natural background."
+             + (" Indoors: NO shoes anywhere — not on feet, not beside the futons." if INSIDE else "")
+             + (f" Time of day must match [TIME & LIGHT]." if p in TIME else ""))
     return L
 
 def atts(p, cut):

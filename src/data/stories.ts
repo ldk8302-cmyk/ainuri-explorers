@@ -1334,7 +1334,7 @@ export const SEA: Story[] = [
   ] },
   /** 🦖 파랑새반 이야기 4권 「공룡 박사 주환이」: 낮잠 시간, 빛나는 공룡 책 속으로 들어간 일곱 친구(표지 + 20쪽).
    *  원고(최종본)는 scripts/story/dino.py 그대로(한 줄 = 한 화면) · 그림 프롬프트 docs/art/prompts/dino.md · 그림은 표지 dino-p00, 쪽 dino-p01~20 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc"], pages: [
+  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabcc","aabbcc","aabbcc","aabbcc"], pages: [
     ["주환이는 공룡 박사예요.", "juhwan2", "Juhwan is a dinosaur doctor. He knows all their names!", 0],
     ["\"주환아, 이 공룡은 뭐야?\"", "sall", "\"Juhwan, what is this dinosaur?\"", 0],
     ["\"스테고사우루스.\"", "sall", "\"Stegosaurus.\"", 0],
@@ -1345,10 +1345,10 @@ export const SEA: Story[] = [
     ["\"어? 장난감 티라노 발이 덜렁거려. 아프겠다.\"", "chaebin2", "\"Oh, the toy T. rex has a bad foot. Poor thing!\"", 1],
     ["채빈이가 걱정했어요.", "chaebin2", "Chaebin was worried.", 1],
     ["\"장난감은 안 아파.\"", "juhwan2", "\"It's a toy. It doesn't hurt,\" said Juhwan.", 1],
-    ["주환이는 파란 손수건을 주머니에 쏙 넣고 누웠어요.", "juhwan2", "He put his blue handkerchief in his pocket and lay down.", 1],
-    ["반짝! 베개 밑에서 빛이 났어요.", "juhwan2", "Flash! There was a light under his pillow.", 2],
-    ["처음 보는 공룡 책이에요!", "juhwan2", "It was a dinosaur book. He had never seen it before!", 2],
-    ["책장이 스르륵 넘어가고, 글자가 나타났어요.", "juhwan2", "The pages turned, and words came out.", 2],
+    ["그래도 주환이는 파란 손수건을 주머니에 쏙 넣고 누웠어요. '이따 발을 묶어 줘야지.'", "juhwan2", "But Juhwan put his blue handkerchief in his pocket and lay down. \"I'll tie up its foot later.\"", 1],
+    ["스르르 잠이 들려는데, 반짝! 베개 밑에서 빛이 났어요.", "juhwan2", "He was falling asleep. Flash! There was a light under his pillow.", 2],
+    ["처음 보는 공룡 책이에요! \"얘들아, 이것 봐!\"", "juhwan2", "It was a dinosaur book he had never seen! \"Look, everyone!\"", 2],
+    ["친구들이 모여들자, 책장이 스르륵 넘어가고 글자가 나타났어요.", "juhwan2", "The friends came over. The pages turned, and words came out.", 2],
     ["'이름을 맞혀라! 별 일곱 개를 모으면 집에 갈 수 있다.'", "sall", "\"Say the names! Get seven stars, and you can go home.\"", 2],
     ["\"집에 간다고? 우린 아무 데도 안 갔는데?\"", "sall", "\"Go home? But we didn't go anywhere!\"", 2],
     ["그 순간, 슈우우웅!", "sall", "Then, WHOOSH!", 2],
@@ -1391,8 +1391,8 @@ export const SEA: Story[] = [
     ["풀숲에서 노란 눈이 번쩍! 번쩍! 번쩍!", "sall", "Yellow eyes in the grass! Two, four, six!", 9],
     ["\"날카로운 발톱에, 깃털…… 벨로키랍토르다!\"", "juhwan2", "\"Sharp claws and feathers... Velociraptor!\"", 9],
     ["여섯 번째 별이 켜졌지만, 아무도 웃지 않았어요.", "sall", "The sixth star lit up. But no one smiled.", 9],
-    ["\"화랑 관창처럼, 나를 따르라!\"", "sall", "\"Follow me, like Hwarang Gwanchang!\"", 9],
-    ["로운이가 제일 먼저 도망갔어요.", "roun2", "Roun ran away first.", 9],
+    ["\"화랑 관창처럼, 나를 따르라!\" 로운이가 외쳤어요.", "sall", "\"Follow me, like Hwarang Gwanchang!\" shouted Roun.", 9],
+    ["그러고는 제일 먼저 도망갔어요.", "roun2", "Then he ran away first!", 9],
     ["그런데 랍토르들이 우뚝 멈췄어요.", "dino", "But the raptors stopped.", 10],
     ["덜덜 떨더니, 꽁지 빠지게 달아났어요.", "dino", "They were shaking. Then they ran away!", 10],
     ["쿵. 쿵. 쿵! 땅이 흔들렸어요.", "dino", "Boom. Boom. BOOM! The ground shook.", 10],
