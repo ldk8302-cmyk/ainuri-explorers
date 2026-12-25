@@ -6,7 +6,7 @@ import { smartHint } from "../../src/quiz/hint";
 import type { Q } from "../../src/quiz/types";
 
 const mk = (s: Q["s"], o: Partial<Q>): Q => finish(s, { t: "x", big: "", sub: "", opts: [], ans: "", ...o } as any);
-describe("82단계: 누리가 보여 주는 힌트", () => {
+describe("83단계: 누리가 보여 주는 힌트", () => {
   it("계산은 구슬로, 큰 수는 십 막대로", () => {
     expect(showOf(mk("m", { big: "3 + 6 = ?", ans: "9" }))).toEqual({ k: "dots", op: "+", a: 6, b: 3 });
     expect(showOf(mk("m", { big: "9 − 4 = ?", ans: "5" }))).toEqual({ k: "dots", op: "-", a: 9, b: 4 });

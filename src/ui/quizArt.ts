@@ -1,0 +1,90 @@
+/** 🎈 이야기 질문 꾸미기: 질문마다 보여 줄 장면 그림과, 글을 아직 못 읽는 아이도 고를 수 있는 보기 그림 */
+import { paintedScene } from "../art/painted";
+import type { Story } from "../data/stories";
+
+/**
+ * [묻는 동안 장면, 맞힌 뒤 장면, 보기 그림(글로 된 보기만 · 데이터의 보기 순서 그대로)]
+ * - 장면: 그림 파일 이름 뒤쪽("08c" → <책>-p08c.webp). 묻는 동안 그림에는 정답이 보이지 않게 골라요.
+ * - 보기 그림: 이모지, 또는 "@그림 친구 키". 보기마다 모두 넣거나 모두 비워요(비우면 색 번호).
+ */
+type QA = [string, string, string[]?];
+export const QUIZ_ART: Record<string, QA[]> = {
+  pu: [
+    ["03", "04b", ["🛏️", "🍽️", "🚪"]],
+    ["05", "08c", ["@button", "🎀", "⭐"]],
+    ["13", "13", ["☁️", "😴", "🍞"]],
+    ["15", "16", ["💛", "🔥", "🍞"]],
+    ["09", "18", ["🏠🏠", "🏠", "🏠🏠🏠"]]
+  ],
+  dino: [["05", "06"], ["07", "07b"], ["04", "09c"], ["12", "15", ["🍖", "🦶", "😴"]], ["19", "20b", ["🎩", "⭐", "🧣"]]],
+  ocean: [
+    ["15", "16b", ["🐙", "🐢", "🐠"]],
+    ["11b", "11c"],
+    ["19", "20", ["🕸️", "👜", "⛵"]],
+    ["18", "20", ["👦", "👩", "👧"]],
+    ["22", "23b", ["🐳", "🐙", "🐧"]]
+  ],
+  jungle: [
+    ["04", "11e", ["🐯", "🦁", "⛈️"]],
+    ["07e", "07f", ["🩹", "🌷", "🍃"]],
+    ["14", "13", ["@juhwan", "@jtiger", "@jfrog"]]
+  ],
+  santa: [
+    ["05", "06", ["😌", "📢", "🙈"]],
+    ["16b", "16", ["🧭", "🖍️", "🥚"]],
+    ["08b", "08", ["🍪🍪", "😋", "🗑️"]]
+  ],
+  cinderella: [["05", "06", ["@coach", "🚂", "⛵"]], ["07", "09", ["🕛", "🕖", "🕒"]], ["08", "09"]],
+  snowwhite: [["01", "02"], ["05", "09"], ["05", "06", ["@dwarf", "@pig1", "@turtle"]]],
+  aladdin: [["04", "05"], ["02", "03"], ["08", "10", ["@magician", "@princessA", "@fairygm"]]],
+  pigs: [["01", "07"], ["02", "05"], ["04", "08", ["♨️", "🥛", "🧃"]]],
+  redhood: [["01", "02"], ["04", "05"], ["07", "09", ["@hunter", "@prince", "@woodcutter"]]],
+  jack: [["01", "03"], ["06", "08"], ["06", "07", ["@giant", "@fairygm", "@princessA"]]],
+  race: [["03", "08"], ["04", "05", ["😴", "🍚", "💃"]], ["04", "09", ["🏁", "💨", "🛌"]]],
+  sunmoon: [["01", "02"], ["07", "09", ["@rope", "@ladder", "🎈"]], ["09", "11"]],
+  heungbu: [["02", "03"], ["04", "05", ["💰", "@goblin", "💧"]], ["08", "09"]],
+  axe: [["01", "06"], ["03", "04", ["@spirit", "@dragonking", "@magistrate"]], ["04", "07", ["@axegold", "@goldegg", "@kshoe"]]],
+  kongjwi: [["03", "04"], ["07", "08"], ["02", "06", ["🐦", "🐰", "🐟"]]],
+  jara: [["01", "03"], ["03", "01", ["🌊", "☁️", "🌳"]], ["05", "06", ["@rock", "🌳", "🏠"]]],
+  // 그림책(그림 한 장): 장면은 늘 그 책 그림
+  picnic: [["", "", ["🐻", "🐷", "🐱"]], ["", ""], ["", "", ["🤝", "😋", "🗑️"]]],
+  sea: [["", ""], ["", "", ["↔️", "🕊️", "🐇"]], ["", "", ["🌊", "🚀", "🏔️"]]],
+  party: [["", ""], ["", ""], ["", "", ["🥰", "😤", "😴"]]],
+  space: [["", ""], ["", "", ["🌕", "🌊", "🚜"]], ["", "", ["🌍", "😴", "🌊"]]],
+  rain: [["", ""], ["", ""], ["", "", ["💧", "🌳", "🚀"]]],
+  farm: [["", ""], ["", "", ["🐑", "🐷", "🐶"]], ["", ""]],
+  garden: [["", ""], ["", "", ["💃", "😴", "🎤"]], ["", ""]],
+  beach: [["", ""], ["", ""], ["", "", ["☀️", "❄️", "🍁"]]],
+  winter: [["", ""], ["", ""], ["", "", ["❄️", "☀️", "🌷"]]],
+  town: [["", ""], ["", "", ["🚦", "🌊", "🌕"]], ["", "", ["🟢", "🔴", "❓"]]],
+  castle: [["", ""], ["", ""], ["", "", ["🌷", "🏊", "🚀"]]],
+  pond: [["", ""], ["", "", ["@rock", "🌳", "☁️"]], ["", ""]]
+};
+
+/** 그림이 따로 없는 보기: 파란 단추(구멍 네 개) · 나무 사다리 */
+export const DRAWN: Record<string, string> = { "@button": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><circle cx="24" cy="25.5" r="19" fill="#1f5fae"/><circle cx="24" cy="23.5" r="19" fill="#3f8fe6"/><circle cx="24" cy="23.5" r="13.5" fill="#5aa7f2" stroke="#2f78cc" stroke-width="2"/><path d="M10 16a17 17 0 0 1 11-9" fill="none" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round"/><g fill="#1d4f94"><circle cx="19.5" cy="19" r="2.7"/><circle cx="28.5" cy="19" r="2.7"/><circle cx="19.5" cy="28" r="2.7"/><circle cx="28.5" cy="28" r="2.7"/></g></svg>`,
+  "@ladder": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><g transform="rotate(12 24 24)" stroke-linecap="round" fill="none"><path d="M17 5v38M31 5v38" stroke="#8a5a2b" stroke-width="5.5"/><path d="M17 5v38M31 5v38" stroke="#c98f4e" stroke-width="3"/><path d="M17 12h14M17 20h14M17 28h14M17 36h14" stroke="#8a5a2b" stroke-width="5"/><path d="M18 11.6h12M18 19.6h12M18 27.6h12M18 35.6h12" stroke="#e2b176" stroke-width="2.6"/></g></svg>` };
+
+/** 질문 장면 그림 주소(when: 묻는 동안 · 맞힌 뒤) · 없으면 "" */
+export function quizScene(s: Story, qi: number, when: "ask" | "yes"): string {
+  const f = QUIZ_ART[s.k]?.[qi]?.[when === "ask" ? 0 : 1];
+  return f ? paintedScene(s.k, Number(f.slice(0, 2)) - 1, f.slice(2)) : "";
+}
+export const quizIcon = (s: Story, qi: number, opt: string): string =>
+  QUIZ_ART[s.k]?.[qi]?.[2]?.[s.quiz[qi].opts.indexOf(opt)] || "";
+
+/** "Under the table (식탁 밑)" → 영어와 한국어로 나눠요. 한국어만 있으면 ko만 */
+export function twoLang(t: string): { en: string; ko: string } {
+  const m = /^([^가-힣]+?)\s*\(([^()]*[가-힣][^()]*)\)$/.exec(t);
+  return m ? { en: m[1], ko: m[2] } : { en: "", ko: t };
+}
+
+/** 책마다 다른 배경: 밤하늘 마을 · 바다 · 정글 · 공룡 숲 · 눈 · 명작 · 옛이야기 · 그림책 */
+export const quizTheme = (s: Story): string =>
+  ["pu", "dino", "ocean", "jungle", "santa"].includes(s.k) ? s.k : s.cat === "korea" ? "korea" : s.cat === "world" ? "world" : "pic";
+
+/** 화면 맨 뒤 배경(언덕 두 겹 + 별 · 물방울 · 눈) */
+export function quizBg(s: Story | null): string {
+  const dots = Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 37 + 6) % 97}%;top:${(i * 23 + 3) % 78}%;--s:${4 + ((i * 7) % 5) * 1.6}px;animation-delay:${-((i * 13) % 40) / 10}s"></i>`).join("");
+  return `<div class="sqbg sq-${s ? quizTheme(s) : "shelf"}" aria-hidden="true">${dots}<svg viewBox="0 0 400 120" preserveAspectRatio="none"><path class="h1" d="M0 52 C60 14 120 20 190 48 S330 78 400 30 V120 H0Z"/><path class="h2" d="M0 86 C70 58 150 62 220 84 S350 96 400 68 V120 H0Z"/></svg></div>`;
+}

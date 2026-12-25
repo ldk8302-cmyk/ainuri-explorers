@@ -1,4 +1,4 @@
-/** 🐲 82단계: 누리 자리(얼굴 = 힌트 버튼 · 말풍선 · 그림 힌트) — 무엇을 보여 줄지는 src/quiz/nurihint.ts 가 골라요 */
+/** 🐲 83단계: 누리 자리(얼굴 = 힌트 버튼 · 말풍선 · 그림 힌트) — 무엇을 보여 줄지는 src/quiz/nurihint.ts 가 골라요 */
 import type { Show } from "../quiz/nurihint";
 import { COUNT, HELP } from "../game/nurisay";
 import { NURI, say } from "../core/speech";

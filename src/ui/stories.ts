@@ -6,6 +6,8 @@ import { STORIES, SEA_FB, cutAt, type Story } from "../data/stories";
 import { bookPainted, bookPaintUrl } from "../art/bookPainted";
 import { toyArt, TOYS } from "../art/toy";
 import { taleArt, picArt, picName, seaCover } from "../art/tales";
+import { ghost, openCover, turnArt, turnPage } from "./pageTurn";
+import { DRAWN, quizBg, quizIcon, quizScene, twoLang } from "./quizArt";
 import { paintedPic, paintedScene, imgSvg } from "../art/painted";
 import { say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
 import { sfx, music, holdStory } from "../core/sound";
@@ -160,16 +162,33 @@ export function openShelf(ctx: StoryCtx) {
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice(); preloadVoice("ko");
   holdStory(true); music("story"); // 📖 47단계: 명작방 곡(책장에서는 보통) · 49단계: 열려 있는 동안 다른 곡이 끼어들지 않게
   const done = readBooks(ctx.id), pos = allPos();
-  mount(`<div class="sbox shelf">
-    <div class="shead"><h2>📚 영어 명작 읽기</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
-    <div class="bcase">${shelves().map(([c, h]) => `<h3 class="shelfh">${h}</h3><div class="shelfg">${onShelf(c).map((s) => {
+  const nDone = shown().filter((s) => done[s.k] !== undefined).length;
+  mount(`${quizBg(null)}<div class="sbox shelf">
+    <div class="shead"><h2><span class="shname">📚 영어 명작 읽기</span><span class="shcnt">다 읽은 책 <b>${nDone}</b>권</span></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
+    <div class="bcase">${shelves().map(([c, h]) => `<section class="shcase sc-${c || "pic"}"><div class="shroof" aria-hidden="true"></div><h3 class="shelfh">${h}</h3><div class="shlights" aria-hidden="true">${"<i></i>".repeat(9)}</div><div class="shelfg">${onShelf(c).map((s) => {
       const st = done[s.k], at = pos[s.k]?.[0] || 0, fresh = st === undefined && !at && isNew(s);
-      const tag = st !== undefined ? "⭐".repeat(st) + "☆".repeat(3 - st) : at ? "📖 읽는 중" : "";
+      const tag = st !== undefined ? `<span class="shst">${"⭐".repeat(st)}${"☆".repeat(3 - st)}</span>` : at ? `<span class="shst rd" style="--p:${Math.max(8, Math.round((at / s.pages.length) * 100))}%">읽는 중</span>` : "";
       const say = st !== undefined ? ` · 다 읽었어요, 별 ${st}개` : at ? " · 읽는 중" : fresh ? " · 새 책" : "";
       return `<button class="sbook" data-s="o:${s.k}" aria-label="${s.title}${say}">${bookFace(s, 120)}${fresh ? `<span class="bknew">새 책</span>` : ""}<small>${tag}</small></button>`;
-    }).join("")}</div>`).join("")}</div>
+    }).join("")}</div></section>`).join("")}</div>
   </div>`);
+  shelfDeco();
 }
+/** 책장 빈칸에는 인형 · 화분 같은 장식을 놓아요(줄마다 책이 몇 권 들어가는지는 화면 너비에 따라 달라요) */
+const DECO = ["art/chars/ch-pu-wave.webp", "art/chars/ch-bunny.webp", "🌻", "art/chars/ch-bear.webp", "art/start/st-nuri.webp", "🌍", "🧸"];
+function shelfDeco() {
+  let n = 0;
+  document.querySelectorAll<HTMLElement>("#storym .shelfg").forEach((g) => {
+    g.querySelectorAll(".shdeco").forEach((x) => x.remove());
+    const cols = getComputedStyle(g).gridTemplateColumns.split(" ").length, left = (cols - (g.children.length % cols)) % cols;
+    for (let i = 0; i < left; i++) {
+      const d = DECO[n++ % DECO.length], e = document.createElement("span"); e.className = "shdeco"; e.setAttribute("aria-hidden", "true");
+      e.innerHTML = d.includes(".webp") ? `<img src="${d}" alt="" draggable="false">` : emojify(d, true);
+      g.appendChild(e);
+    }
+  });
+}
+window.addEventListener("resize", () => { if (document.querySelector("#storym .shelfg")) shelfDeco(); });
 
 /** 책장 칸: 세계 명작 → 우리 옛이야기 → 그림책 */
 const SHELVES: [string, string][] = [["world", "🏰 세계 명작"], ["korea", "🏯 우리 옛이야기"], ["", "🌈 그림책"]];
@@ -186,9 +205,11 @@ export const onShelf = (c: string) => {
 const isNew = (s: Story) => !!s.on && Date.now() - Date.parse(s.on) < 14 * 864e5;
 /** 📕 진짜 책처럼: 책등 · 표지 그림 · 제목 */
 const CLOTH = ["#b5483d", "#2f6f73", "#7a4f9a", "#3c6aa8", "#a8632a", "#4d7a3a", "#a63f6b", "#4a5a8c"];
+/** 파랑새반 책은 그림에 어울리는 색 */
+const CLOTH_OF: Record<string, string> = { pu: "#3b4590", dino: "#4c8a3c", ocean: "#1c7bb0", santa: "#b9403d", jungle: "#38865a" };
 function bookFace(s: Story, size: number, en = false) {
   const wide = s.k === "pu", art = cover(s, size); // 푸언니 책은 그림이 4:3
-  return `<span class="bk${wide ? " wide" : ""}" style="--bc:${CLOTH[STORIES.indexOf(s) % CLOTH.length]}"><span class="bkart">${art}</span><span class="bkt"><b>${s.title}</b>${en ? `<i lang="en">${s.en}</i>` : ""}</span></span>`;
+  return `<span class="bk${wide ? " wide" : ""}" style="--bc:${CLOTH_OF[s.k] || CLOTH[STORIES.indexOf(s) % CLOTH.length]}"><span class="bkart">${art}</span><span class="bkt"><b>${s.title}</b>${en ? `<i lang="en">${s.en}</i>` : ""}</span></span>`;
 }
 /** 표지·장면 그림 */
 const cover = (s: Story, size: number) => (s.k === "ocean" || s.k === "dino" || s.k === "pu" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
@@ -210,10 +231,11 @@ const picN = (k: string) => BLUE_N[k] || SEA_N[k] || TOYS[k]?.n || picName(k) ||
 const sceneOf = (s: Story, i: number) => (s.cat ? s.pages[i][3] ?? 0 : i);
 
 /** 📖 책을 누르면: 큰 표지를 먼저 보여 줘요. 처음 보는 책은 "읽기 시작", 읽은 적이 있으면 어디부터 읽을지도 골라요 */
-function pickBook(k: string) {
+function pickBook(k: string, cov = false) {
   const s = shown().find((x) => x.k === k); if (!s || !C) return;
   const [at, f] = posOf(s);
-  const again = at > 0 || f >= s.pages.length; // 읽은 적이 있는 책
+  const again = !cov && (at > 0 || f >= s.pages.length); // 읽은 적이 있는 책 · cov: 처음부터 읽기를 골라서 표지를 보여 줄 때
+  if (!big && LS.get("kk-bk") !== "s") setBig(true); // 82단계: 책을 고르면 바로 가로로 — 첫 화면은 표지
   B = s; // 그림 고르기(pic)가 이 책의 그림을 쓰게
   const reach = Math.max(at, Math.min(f, s.pages.length - 1)); // 여기까지는 골라서 갈 수 있어요
   const first = s.pages.map((_, i) => i).filter((i) => !i || sceneOf(s, i) !== sceneOf(s, i - 1));
@@ -227,20 +249,26 @@ function pickBook(k: string) {
   }).join("");
   const ask = at ? "이전에 읽던 곳부터 읽을까요?" : "어디부터 읽을까요?";
   const d = document.createElement("div");
-  d.className = "sresume"; d.id = "sresume"; d.dataset.k = s.k; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", `${s.title} 표지`);
-  d.innerHTML = emojify(`<button class="sx" data-s="rx" aria-label="책장으로 돌아가기">✕</button>
+  d.className = "sresume" + (again ? "" : " cov"); d.id = "sresume"; d.dataset.k = s.k; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", `${s.title} 표지`);
+  d.innerHTML = emojify(`${quizBg(s)}<button class="sx" data-s="rx" aria-label="책장으로 돌아가기">✕</button>
   <div class="srbox${again ? "" : " first"}">
-    <div class="srcov">${bookFace(s, 320, true)}</div>
+    <div class="srcov"${again ? "" : ` data-s="open"`}>${bookFace(s, 320, true)}</div>
     <div class="srside">
       ${again ? `<h2>${ask}</h2>` : ""}
-      ${at ? `<button class="pri srgo" data-s="from:${at}">${thumb(at)}<span>▶ 이어서 읽기<small>${sceneOf(s, at) + 1}쪽 · ${s.pages[at][0]}</small></span></button>` : ""}
-      <button class="${at ? "ghost" : "pri"} srfirst" data-s="from:0">${again ? "⏮ 처음부터 읽기" : "📖 읽기 시작"}</button>
+      ${again && at ? `<button class="pri srgo" data-s="from:${at}">${thumb(at)}<span>▶ 이어서 읽기<small>${sceneOf(s, at) + 1}쪽 · ${s.pages[at][0]}</small></span></button>` : ""}
+      ${again ? "" : `<p class="srname"><b>${s.title}</b><i lang="en">${s.en}</i></p>`}
+      <button class="${again && at ? "ghost" : "pri"} srfirst" data-s="${again ? "cover" : "open"}">${again ? "⏮ 처음부터 읽기" : "📖 책 펼치기"}</button>
       ${again ? `<p class="srh">그림을 눌러서 골라도 돼요</p><div class="srg">${cells}</div>` : ""}
     </div>
   </div>`);
   B = null;
-  document.getElementById("sresume")?.remove(); el()?.appendChild(d);
-  say(s.title, "ko-KR", () => { if (document.getElementById("sresume") !== d) return; if (again) say(ask); else say(s.en, "en-US"); }); // 처음 보는 책은 제목을 한국어 → 영어로, 읽던 책은 어디부터 읽을지 물어봐요
+  document.getElementById("sresume")?.remove(); el()?.appendChild(d); fitRot();
+  const here = () => document.getElementById("sresume") === d;
+  say(s.title, "ko-KR", () => {
+    if (!here()) return;
+    if (again) say(ask);
+    else say(s.en, "en-US", () => { if (autoOn() && here()) setTimeout(() => { if (autoOn() && here()) startBook(s, 0); }, 1200); }); // ▶▶ 자동 재생이면 표지도 저절로 펼쳐요
+  }); // 처음 보는 책은 제목을 한국어 → 영어로, 읽던 책은 어디부터 읽을지 물어봐요
 }
 /** 📖 책이 다 펼쳐질 때까지(그림이 보이고, 전체 화면 · 가로 돌리기가 끝날 때까지) 기다렸다가 읽어요 → 첫 문장을 놓치지 않게 */
 let opening = false;
@@ -259,14 +287,17 @@ function settled(url: string): Promise<void> {
   });
 }
 function startBook(s: Story, at: number) {
-  hush(); document.getElementById("sresume")?.remove();
+  hush(); const cov = document.getElementById("sresume");
   far = posOf(s)[1]; hold = false; awake(autoOn()); B = s; page = at; qi = 0; okN = 0;
   if (LS.get("kk-bk") !== "s") setBig(true); else big = false; // 40단계: 책은 바로 크게(가로로)
   opening = true; showPage();
+  if (cov) { el()?.appendChild(cov); openCover(cov); } // 표지가 열리면서 첫 쪽이 나와요
 }
 
 function words(t: string) { return t.split(/(\s+)/).map((w) => (/\s+/.test(w) ? w : `<span class="rw">${w}</span>`)).join(""); }
 
+/** 바로 앞에 보여 준 쪽(그림이 바뀌었는지 · 앞으로 갔는지 뒤로 갔는지) */
+let shot: { k: string; key: string; page: number } | null = null;
 function showPage() {
   if (!B) return;
   music("storyread"); // 책을 펼쳐 읽는 동안은 읽어 주는 목소리에 거슬리지 않게 아주 작게
@@ -293,6 +324,11 @@ function showPage() {
   const dots = Array.from({ length: scN }, (_, i) => `<i class="${i === scNow ? "on" : i < scNow ? "d" : ""}"></i>`).join("")
     + `<b class="spg">${gNow + 1} / ${gN}</b>`
     + (inSc.length > 1 ? `<span class="ssub">${inSc.map((_, j) => `<b class="${j === sub ? "on" : j < sub ? "d" : ""}"></b>`).join("")}</span>` : "");
+  // 📖 그림이 바뀌면 책장이 넘어가요(글만 바뀔 때는 그대로)
+  const key1 = picOf(page), turn = !opening && !!shot && shot.k === B.k && shot.key !== key1;
+  const wasBack = !!shot && page < shot.page, oldBig = turn && big ? document.getElementById("bigv") : null, oldArt = turn && !big ? document.querySelector<HTMLElement>(".reader .sart > svg, .reader .sart > img") : null;
+  const g0 = oldBig && ghost(oldBig), a0 = oldArt && (oldArt.cloneNode(true) as HTMLElement);
+  shot = { k: B.k, key: key1, page };
   const pos = `그림 ${gNow + 1} / ${gN}` + (inSc.length > 1 ? ` · ${sub + 1}번째 글` : "");
   if (big) {
     // 📖 크게 보기: 그림 + 글(한글 · 영어 중 고른 말)을 한 화면에(세로: 위 그림·아래 글 / 가로: 왼쪽 그림·오른쪽 글)
@@ -336,10 +372,14 @@ function showPage() {
   </div>`);
   el()?.classList.toggle("bk-pu", B.k === "pu"); // 🏮 푸언니 이야기: 그림 칸이 4:3
   el()?.classList.toggle("bk-dino", B.k === "dino"); // 🦖 공룡 이야기: 숲 초록 + 금빛 바탕
+  const wait = big ? turnPage(g0, document.getElementById("bigv"), wasBack) : turnArt(a0, document.querySelector(".reader .sart"), wasBack);
   if (hold) { readSeq++; at0 = null; where = () => null; paintPlay("off"); }
   else if (opening) {
     const seq = ++readSeq; at0 = null; where = () => null; paintPlay("on");
     void settled(B.cat ? paintedScene(B.k, sc ?? 0, cutAt(B, page)) : "").then(() => { if (seq === readSeq && B && !hold) read(L); });
+  } else if (wait) { // 책장이 거의 넘어간 다음에 읽어요
+    const seq = ++readSeq; at0 = null; where = () => null; paintPlay("on");
+    setTimeout(() => { if (seq === readSeq && B && !hold) read(L); }, wait * 0.7);
   } else read(L);
   opening = false;
   // 다음 쪽 녹음을 미리 받아 두어요(넘기자마자 끊김 없이)
@@ -537,17 +577,29 @@ function read(which: Lang, at?: At | null) {
   } else run(which, fin, at?.from);
 }
 
+const confettiQ = Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;animation-delay:${(i % 3) * 0.05}s">${i % 2 ? "⭐" : "✨"}</i>`).join("");
 function showQ() {
   if (!B) return;
   stopHl(); hush(); readSeq++; awake(false);
   const q = B.quiz[qi];
   tried = false;
   opts = sh([...q.opts]);
-  mount(`<div class="sbox squiz">
-    <div class="shead"><h2>${B.title} · 질문 ${qi + 1}/${B.quiz.length}</h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
-    <p class="sq">${q.q} <button class="sread mini" data-s="qread" aria-label="질문 듣기">🔊</button></p>
-    <div class="sopts ${q.pic ? "pic" : ""}">${opts.map((o, i) => `<button class="sopt" data-s="a:${i}">${q.pic ? `${pic(o, 84)}<small>${picN(o)}</small>` : o}</button>`).join("")}</div>
-    <p class="sfb" id="sfb" role="status"></p>
+  const T = twoLang(q.q), yes = quizScene(B, qi, "yes"), ask = quizScene(B, qi, "ask");
+  if (yes) new Image().src = yes; // 맞혔을 때 바로 바뀌게 미리 받아 둬요
+  const scene = ask ? `<img class="qpic" id="qpic" src="${ask}" alt="" draggable="false">` : B.cat ? cover(B, 300) : bookPainted(B.k, 300, "book");
+  const icon = (o: string, i: number) => {
+    const k = quizIcon(B!, qi, o);
+    return `<span class="qic${k ? "" : " num"}${[...k.replace(/\uFE0F/g, "")].length > 1 && !k.startsWith("@") ? " many" : ""}" aria-hidden="true">${!k ? i + 1 : k.startsWith("@") ? (DRAWN[k] || pic(k.slice(1), 56)) : emojify(k, true)}</span>`;
+  };
+  mount(`${quizBg(B)}<div class="sbox squiz">
+    <div class="shead"><h2><span class="qbook">${B.title}</span> <span class="sqno">질문 ${qi + 1}/${B.quiz.length}</span></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
+    <div class="qstep" aria-hidden="true">${B.quiz.map((_, i) => `<i class="${i < qi ? "d" : i === qi ? "on" : ""}">${i < qi ? "⭐" : i + 1}</i>`).join("")}</div>
+    <div class="qframe">${scene}<span class="sqyes" id="sqyes" hidden>${confettiQ}</span></div>
+    <div class="qside">
+      <div class="sq"><p>${T.en ? `<b lang="en">${T.en}</b><span>${T.ko}</span>` : `<b>${T.ko}</b>`}</p><button class="sread mini" data-s="qread" aria-label="질문 듣기">🔊</button></div>
+      <div class="sopts ${q.pic ? "pic" : ""}">${opts.map((o, i) => { const t = twoLang(o); return `<button class="sopt c${i}" data-s="a:${i}">${q.pic ? `${pic(o, 92)}<small>${picN(o)}</small>` : `${icon(o, i)}<span class="qtx">${t.en ? `<b lang="en">${t.en}</b><small>${t.ko}</small>` : `<b>${t.ko}</b>`}</span>`}</button>`; }).join("")}</div>
+      <p class="sfb" id="sfb" role="status"></p>
+    </div>
   </div>`);
   say(q.q);
 }
@@ -560,9 +612,13 @@ function answer(i: number) {
   if (o === q.a) {
     if (!tried) okN++;
     btn.classList.add("yes"); sfx("ok");
+    // 🎬 정답 장면이 짠! 하고 나와요
+    const im = document.getElementById("qpic") as HTMLImageElement | null, u = quizScene(B, qi, "yes");
+    if (im && u) { im.src = u; im.classList.add("pop"); }
+    document.getElementById("sqyes")?.removeAttribute("hidden");
     const fb = document.getElementById("sfb"); if (fb) fb.textContent = "딩동댕! 맞았어요 🎉";
     say("딩동댕! 맞았어요");
-    setTimeout(() => { qi++; if (qi < B!.quiz.length) showQ(); else finish(); }, 1300);
+    setTimeout(() => { qi++; if (qi < B!.quiz.length) showQ(); else finish(); }, 2200); // 정답 장면을 볼 틈
   } else {
     tried = true;
     btn.classList.add("no"); sfx("no");
@@ -582,7 +638,7 @@ function finish() {
   C.reward(pt);
   sfx("fanfare"); music("story");
   const n = Object.keys(all).length;
-  mount(`<div class="sbox sdone">${confetti(24)}
+  mount(`${quizBg(B)}<div class="sbox sdone">${confetti(24)}
     <h2>📖 『${B.title}』 다 읽었어요!</h2>
     ${cover(B, 200)}
     <p class="sstars">${"⭐".repeat(star)}${"☆".repeat(3 - star)}</p>
@@ -626,13 +682,18 @@ function landscape() {
 }
 const portrait = () => window.innerHeight > window.innerWidth;
 /** 세로로 들고 있으면 책을 90° 돌려 가로로 보여 줘요 */
-function fitRot() { const m = el(); if (m) m.classList.toggle("rot", big && !!B && portrait()); }
+function fitRot() {
+  const m = el(); if (m) m.classList.toggle("rot", big && !!B && portrait());
+  const d = document.getElementById("sresume"); if (d) { d.classList.toggle("rot", big && portrait()); d.classList.toggle("land", big || !portrait()); }
+}
 window.addEventListener("resize", () => setTimeout(fitRot, 60));
 /** 좌우로 밀어서 쪽 넘기기(크게 보기) */
 function swipe(m: HTMLElement) {
   let x0 = 0, y0 = 0, t0 = 0;
   m.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
   m.addEventListener("touchend", (e) => {
+    const cv = document.querySelector<HTMLElement>("#sresume.cov");
+    if (cv) { const t = e.changedTouches[0], d = cv.classList.contains("rot") ? t.clientY - y0 : t.clientX - x0; if (d < -50 && Date.now() - t0 < 800) cv.querySelector<HTMLElement>(".srfirst")?.click(); return; }
     if (!big || !B || (e.target as HTMLElement).closest("button, .slpick")) return;
     const t = e.changedTouches[0], rot = m.classList.contains("rot");
     // 화면을 돌려 보여 줄 때는 화면의 아래·위가 책의 오른쪽·왼쪽이에요
@@ -651,7 +712,9 @@ function onClick(e: Event) {
   if (a === "x") return close();
   if (a === "shelf") return C && openShelf(C);
   if (a.startsWith("o:")) return pickBook(a.slice(2));
-  if (a === "rx") { hush(); document.getElementById("sresume")?.remove(); return; }
+  if (a === "rx") { hush(); document.getElementById("sresume")?.remove(); if (big) setBig(false); return; }
+  if (a === "cover") { const k = document.getElementById("sresume")?.dataset.k; if (k) pickBook(k, true); return; }
+  if (a === "open") { const k = document.getElementById("sresume")?.dataset.k, s = shown().find((v) => v.k === k); if (s) startBook(s, 0); return; }
   if (a.startsWith("from:")) { const k = document.getElementById("sresume")?.dataset.k, s = shown().find((v) => v.k === k); if (s) startBook(s, Number(a.slice(5)) || 0); return; }
   if (a === "prev") { if (page > 0) { page--; showPage(); } return; }
   if (a === "next") { if (!B) return; if (locked()) return lockedHint(); if (page < B.pages.length - 1) { page++; showPage(); } else { if (big) setBig(false, false); qi = 0; okN = 0; showQ(); } return; }

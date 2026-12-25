@@ -124,7 +124,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     }
   });
 
-  test("💡 힌트는 보기를 지우지 않고 푸는 방법을 알려 줘요", async ({ page: p }, ti) => {
+  test("💡 첫 힌트는 그림으로 보여 주고 보기는 그대로 둬요(그림이 없으면 하나만 지워요 · 정답은 늘 남아요)", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "힌트왕");
     await subj(p, "m");
@@ -136,9 +136,9 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
         const before = await p.locator(".tbar .tmsg").textContent();
         await p.locator("[data-act=hint]").click();
         await expect(p.locator(".tbar .tmsg")).not.toHaveText(before || "");
-        expect(((await p.locator(".tbar .tmsg").textContent()) || "").trim().length).toBeGreaterThan(8);
-        await expect(p.locator(".opt.hoff")).toHaveCount(0);
-        expect((await stage(p))!.hid.length).toBe(0);
+        const pic = await p.locator(".nhelp .hpic, .plate .hdim, .plate .hglow, .plate .hu, .hspot").count();
+        const hid = await p.evaluate(() => { const S = (window as any).__kk.play.currentStage(); return [...S.hid].map((i: any) => S.q.opts[i] === S.q.ans); });
+        expect(hid.length).toBeLessThanOrEqual(pic ? 0 : 1); expect(hid).not.toContain(true);
         if (ti.project.name === "w390") await shot(p, "8-진짜힌트");
         done = true;
       } else await p.evaluate(() => (window as any).__kk.play.advance());

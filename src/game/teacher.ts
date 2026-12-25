@@ -1,7 +1,7 @@
 import type { Fmt } from "../quiz/types";
 import { TEACHERS } from "../data/regions";
 
-/** 두 선생님(반마다 그 반 선생님 이름)은 홈의 오늘의 미션에서 만나요. 문제를 풀 때는 누리가 도와줘요(82단계 · ui/nurihelp.ts) */
+/** 두 선생님(반마다 그 반 선생님 이름)은 홈의 오늘의 미션에서 만나요. 문제를 풀 때는 누리가 도와줘요(83단계 · ui/nurihelp.ts) */
 export const HINTS_PER_STAGE = 3;
 export const teacherName = (t: number) => TEACHERS[t]?.n ?? "선생님";
 
