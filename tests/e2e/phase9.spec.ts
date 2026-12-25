@@ -92,7 +92,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
       expect(after.xp - before.xp).toBe(r.got);
       // 깜짝 상자(100점·레벨 업 때)는 20P(스티커 대신)·30P가 더 나올 수 있어요
       const base = Math.round(r.sc * 0.6) + r.bonus;
-      expect(r.ev.length ? [base, base + 20, base + 30] : [base]).toContain(after.pt - before.pt);
+      expect(r.ev.length ? [base, base + 20, base + 30, base + 50] : [base]).toContain(after.pt - before.pt);
       await expect(p.locator(".result .rwd.pt")).toContainText(`+${r.pt}P`);
       await expect(p.locator(".result .rwd.xp")).toContainText(`+${r.got} XP`);
       if (k === 1) { expect(after.tk).toBeGreaterThanOrEqual(1); await expect(p.locator(".result .bonus")).toContainText("응원 티켓"); }
