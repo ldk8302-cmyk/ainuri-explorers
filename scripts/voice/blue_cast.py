@@ -631,4 +631,34 @@ RAPUNZEL = """
 87|rwitch||
 """
 
-CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL)}
+# ❄️ 세계 명작 「눈의 여왕」(줄 번호는 scripts/story/snowqueen.py 의 화면 차례, 0부터)
+SNOWQUEEN = """
+3|saebom||
+7|grandma||
+8|saebom||
+13|gyeol||
+16|gyeol||
+17|saebom||
+24|squeen||
+26|saebom||
+32|gardenw||
+36|saebom||
+37|saebom||
+41|frog||
+42|saebom||
+46|jia||
+48|siwoo||
+51|somin||
+56|mongi||
+58|somin||
+59|saebom||
+63|tiger||
+64|grandma||
+72|gyeol||
+75|saebom||
+79|gyeol||
+83|squeen||
+87|saebom||
+"""
+
+CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN)}

@@ -40,4 +40,7 @@ VOICES = {
     "rapunzel": ("A kind sixteen-year-old Korean girl with a clear, sweet, bright and gentle voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕? 오늘은 날씨가 참 좋아요. 우리 같이 노래하면서 재미있게 놀아요!", 235, 300),
     "rprince": ("A friendly seventeen-year-old Korean boy with a warm, clear, gentle young voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕하세요? 오늘은 날씨가 참 좋아요. 우리 같이 재미있는 이야기를 나눠 볼까요?", 125, 195),
     "rwitch": ("A grumpy but funny old Korean woman in her sixties with a slightly husky, firm voice. Clear and not scary, not too exaggerated.", "흠, 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 150, 225),
+    # ❄️ 눈의 여왕(세계 명작) · 게르다 = saebom, 카이 = gyeol 처럼 나머지는 이미 있는 목소리를 같이 써요
+    "squeen": ("A calm, elegant Korean woman in her thirties with a cool, soft, low, quiet voice. Clear and mysterious but not scary, not theatrical.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 170, 235),
+    "gardenw": ("A cheerful, kind old Korean woman in her sixties with a warm, bright, slightly husky voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 175, 240),
 }
