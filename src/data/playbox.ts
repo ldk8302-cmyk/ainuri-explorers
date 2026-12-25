@@ -211,7 +211,7 @@ export const DIAL: [string, number][][] = [
 ];
 const dial = (lv: Lv): Step[] => [{ ...base("문제를 풀어 숫자 자물쇠를 열어요!", ["ob-dome", "fi-gate"]), k: "dial", todo: pick(DIAL[lv], [3, 4, 4][lv]).map(([say, n]) => ({ say, n })), hint: "왼쪽은 열 묶음, 오른쪽은 낱개예요." }];
 
-const SCENES = ["color", "feast", "party", "parade", "ck-day", "tw-street", "fr-autumn", "fr-winter", "ms-yard", "sk-hill", "wd-plaza", "mk-street", "sm-town", "rb-yard", "tl-wood", "en-plaza", "ho-yard", "sp-base", "ob-hill", "cs-home", "ha-port", "fi-light"];
+const SCENES = ["color", "party", "parade", "ck-day", "tw-street", "fr-autumn", "fr-winter", "ms-yard", "sk-hill", "wd-plaza", "mk-street", "sm-town", "rb-yard", "tl-wood", "ho-yard", "sp-base", "ob-hill", "cs-home", "ha-port", "fi-light"];
 const jig = (lv: Lv) => pick(SCENES, lv === 2 ? 1 : 2).map((pic, i): Step => { const [w, h] = lv === 0 ? [2, 2] : lv === 1 ? (i ? [2, 3] : [2, 2]) : [3, 3]; return { ...base("두 조각을 눌러 자리를 바꿔 그림을 맞춰요!", "fi-dark"), k: "jig", pic, full: true, w, h }; });
 
 const MAKE: Record<string, (lv: Lv) => Step[]> = { find, mix: mixs, match, sort, trail, jump, band, light, pairs, maze, clock, stars, off, place, chain, memo, pay, code, scale, clue, tens, test, shadow, talk, share, dial, jig };

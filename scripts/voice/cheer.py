@@ -43,12 +43,13 @@ def make(src, out, path):
         p = os.path.join(out, h)
         if i % n != k or os.path.exists(p + ".json"): continue
         best = None
-        for s in range(int(os.environ.get("TAKES", "5"))):
+        for s in range(int(os.environ.get("SEED", "0")), int(os.environ.get("SEED", "0")) + int(os.environ.get("TAKES", "5"))):
             torch.manual_seed(s * 1000 + zlib.crc32(t.encode()) % 997); a, sr = m.generate_voice_clone(text=speak(t, "ko"), language="Korean", voice_clone_prompt=P, **opts(t, .8)); y = tidy(a[0], sr)
             f, wd = pitch(y); q, got = listen(asr, y, t.replace('백 점', '100점')); q = max(q, same(got, t)); per = len(y) / SR / max(4, len(norm(t))); dp = 12 * np.log2(f / f0)
             sc = q + min(wd, 14) * .012 - max(0, -dp - 1.5) * .06 - max(0, dp - 5) * .05 - max(0, per - .3) * 1.5  # 또렷하고 · 높낮이가 살아 있고 · 처지지 않게
             print("  ", t, round(sc, 2), round(q, 2), int(f), round(wd, 1), round(per, 2), got, flush=True)
             if best is None or sc > best[0]: best = (sc, y, q, f, wd, got)
+            if sc >= 1.08: break
         sc, y, q, f, wd, got = best; sf.write(p + ".wav", y, SR); json.dump([t, round(sc, 2), round(q, 2), int(f), round(wd, 1), got], open(p + ".json", "w"), ensure_ascii=False); print("골랐어요", t, round(sc, 2), "글자", round(q, 2), int(f), "Hz 폭", round(wd, 1), flush=True)
 
 def join(src, out, dst):

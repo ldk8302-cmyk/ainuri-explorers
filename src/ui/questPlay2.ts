@@ -20,7 +20,7 @@ export const PLAY2_SAY = [HOWMANY, ...RES.water, ...RES.magnet];
 export const nowSay = (s: Play2, g: any): [string, string] | null =>
   s.k === "test" && s.items[g.i] ? [s.items[g.i].say, "ko-KR"] : s.k === "clue" && s.todo[g.i] ? [s.todo[g.i].say, "ko-KR"] : s.k === "dial" && s.todo[g.i] ? [s.todo[g.i].say, "ko-KR"] : s.k === "talk" && s.todo[g.i] ? [s.todo[g.i].en, "en-US"] : null;
 
-const mixUp = (n: number) => { let l = sh([...Array(n).keys()]); while (l.every((x, i) => x === i)) l = sh(l); return l; };
+const mixUp = (n: number) => { let l = sh([...Array(n).keys()]); while (l.some((x, i) => x === i)) l = sh(l); /* 조각마다 모두 제자리가 아니에요 */ return l; };
 export function init2(s: Play2): any {
   switch (s.k) {
     case "scale": return { i: 0, put: 0, bad: 0, ok: false };
