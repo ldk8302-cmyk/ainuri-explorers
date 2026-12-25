@@ -116,7 +116,8 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await expect(p.locator('.sstars img[alt="⭐"]')).toHaveCount(3);
     await shot(p, "5-다읽음");
     const pt1 = await K(p, `window.__kk.st.P[window.__kk.st.me].pt`) as number;
-    expect(pt1 - pt0).toBe(30);
+    // 처음 다 읽음 40P + 별 3개 × 10P(오늘 미션이 책 읽기면 100점 미션 20P 더)
+    expect(pt1 - pt0).toBe(70 + ((await K(p, `window.__kk.missions.today(0)`)) === "bk" ? 20 : 0));
     await p.locator('.sdone [data-s="x"]').click();
     await expect(p.locator("#storym")).toHaveCount(0);
     await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*12/);

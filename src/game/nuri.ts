@@ -7,6 +7,7 @@ import { N } from "../core/util";
 import type { Mood } from "./care";
 import type { Player } from "./player";
 import { GROW_AT, stageAt } from "./grow";
+import { GROW_PT, TREAT_PT } from "./rewards";
 import { PAINTED_NURI } from "../art/painted-list";
 const NU = new Set(PAINTED_NURI);
 
@@ -79,10 +80,10 @@ export function nuriArt(stage: number, size = 90, mood: Mood = "ok"): string {
 export const NURI_TREATS = [
   { at: 0.25, icon: "💡", name: "힌트 1개" },
   { at: 0.5, icon: "🎟️", name: "티켓 1장" },
-  { at: 0.75, icon: "💰", name: "50포인트" }
+  { at: 0.75, icon: "💰", name: `${TREAT_PT}포인트` }
 ];
 /** 누리가 자랄 때 받는 선물: 🎟️ 티켓 1장 + 💰 (단계 × 50)포인트 */
-export const growGift = (stage: number) => ({ tk: 1, pt: stage * 50 });
+export const growGift = (stage: number) => ({ tk: 1, pt: stage * GROW_PT });
 const ntKey = (id: string) => "kk-nt-" + id;
 /** 지금 단계에서 연 간식 상자 수 */
 export function treatsGot(p: Player): number {

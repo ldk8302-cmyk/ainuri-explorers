@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage, goHome, subj, toMap, toLearn, toTopics, storyDone } from "./helpers";
+import { readRace, LOCAL, enter, closeStamp, playStage, goHome, subj, toMap, toLearn, toTopics, storyDone } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase10/${name}.png`, fullPage: false }); };
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
@@ -101,9 +101,10 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     const before = await me(p);
     for (const t of [0, 1]) {
       await p.locator(`[data-act=mgo][data-arg="${t}"]`).click();
-      await playStage(p, { wrong: 0 });
+      const book = await p.evaluate((n) => (window as any).__kk.missions.today(n) === "bk", t); // 📖 책 읽기 미션인 날
+      if (book) await readRace(p); else await playStage(p, { wrong: 0 });
       await expect(p.locator(".bonus")).toContainText("선생님 미션 성공");
-      await goHome(p);
+      if (book) await p.locator('.sdone [data-s="x"]').click(); else await goHome(p);
     }
     const after = await me(p);
     expect(after.th).toBe(1); expect(after.tm).toBe(1); expect(after.tj).toBe(1);

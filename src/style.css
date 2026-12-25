@@ -2997,6 +2997,9 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .tcfoot { position: sticky; bottom: 0; padding-top: 12px; }
 .mbox.tcbox p.tcwhen, .mbox.tcbox p.tccap { font-size: 14px; color: #756a92; margin: 2px 0; }
 .mbox.tcbox p.tcwho { font-size: 19px; color: #7a4bc9; margin: 8px 0; }
+.mbox.tcbox p.tcgain { font-size: 18px; font-weight: 800; color: #b26a00; margin: 4px 0 8px; }
+.rwguide { margin: 4px 0 12px; text-align: left; }
+.rwguide summary { cursor: pointer; font-weight: 800; padding: 12px 14px; border-radius: 14px; background: #fff4d6; color: #7a4a00; }
 .tcdid { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; text-align: left; }
 .tcdid li { padding: 10px 12px; border-radius: 14px; background: #fbf8ff; font-size: 18px; line-height: 1.4; word-break: keep-all; cursor: pointer; }
 .tcdid li.on { background: #fff1b8; }
