@@ -2,8 +2,8 @@ import { test, expect } from "@playwright/test";
 import { LOCAL, enter, openBook } from "./helpers";
 
 /** 🦖 「공룡 박사 주환이」(미리 보기): 별 일곱 개 · 퀴즈 5개 · 오늘의 영어 · 어른 안내, 휴대폰 · 태블릿 세로 · 가로에서 글이 잘리지 않아요 */
-const lit = (p: import("@playwright/test").Page) => p.locator("#storym .dstars i.on").count();
-const stars = (p: import("@playwright/test").Page) => p.locator("#storym .dstars").count();
+const lit = (p: import("@playwright/test").Page) => p.locator("#bvtext .dstars i.on").count();
+const stars = (p: import("@playwright/test").Page) => p.locator("#bvtext .dstars").count();
 // 쪽마다 첫 화면 번호(0부터): 4쪽 17 · 5쪽 22 · 11쪽 56 · 15쪽 80 · 16쪽 86 · 19쪽 103
 test("🦖 공룡 이야기: 별 · 퀴즈 · 오늘의 영어", async ({ page: p }) => {
   test.setTimeout(240_000); p.setDefaultTimeout(10000);
@@ -21,7 +21,7 @@ test("🦖 공룡 이야기: 별 · 퀴즈 · 오늘의 영어", async ({ page: 
     await next.click();
   }
   for (const a of ["Three (세 개)", "Brachiosaurus (브라키오사우루스)", "Pteranodon (프테라노돈)", "Its foot hurt. (발이 아파서)", "A blue handkerchief (파란 손수건)"]) {
-    await p.locator("#storym button", { hasText: a }).first().click(); await p.waitForTimeout(2600);
+    await p.locator("#storym button", { hasText: a.split(" (")[0] }).first().click(); await p.waitForTimeout(2600);
   }
   await expect(p.locator(".sdone")).toBeVisible({ timeout: 15000 });
   await expect(p.locator(".sdone")).toContainText("5개를 한 번에");

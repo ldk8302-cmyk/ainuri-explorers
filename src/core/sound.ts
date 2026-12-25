@@ -417,11 +417,12 @@ export function toggleBgm() {
 export function toggleSfx() { pref.sfx = !pref.sfx; LS.set("kk-sfx", pref.sfx ? "1" : "0"); return pref.sfx; }
 
 /** 효과음 */
-export type Sfx = "tap" | "ok" | "no" | "coin" | "fanfare" | "pop" | "sparkle" | "select" | "back";
+export type Sfx = "tap" | "ok" | "no" | "coin" | "fanfare" | "pop" | "sparkle" | "select" | "back" | "page";
 /** 🔔 41단계: 효과음 파일과 크기 — 파일마다 음량(LUFS)을 재서, 배경음악보다 조금 크게 · 자주 나는 소리(톡)는 작게 맞췄어요 */
 const SFX_FILE: Record<Sfx, [string, number]> = {
   // 53단계: 효과음마다 가장 큰 0.4초 크기를 재서 맞췄어요 — 배경음악(-24)과 같거나 조금 크게: 톡 -24 · 선택·뒤로·오답 -22 · 정답 -19 · 보상 -18
   tap: ["tap", 0.33], pop: ["tap", 0.42], select: ["select", 0.3], sparkle: ["select", 0.3], back: ["back", 0.33],
+  page: ["page", 0.4], // 📖 책장 넘기는 소리(진짜 녹음 · Kenney RPG Audio, CC0)
   ok: ["success", 0.5], no: ["wrong", 0.33], coin: ["reward", 0.42], fanfare: ["reward", 0.5]
 };
 const SFX_FILES = [...new Set(Object.values(SFX_FILE).map((v) => v[0]))];
@@ -440,6 +441,7 @@ export function sfx(name: Sfx) {
     const t = ctx.currentTime + 0.01, o = sfxG;
     if (name === "select") name = "sparkle";
     if (name === "back") name = "tap";
+    if (name === "page") return;
     switch (name) {
       case "tap": tone(o, 880, t, 0.07, 0.12, "sine", 1250); break;
       case "pop": tone(o, 320, t, 0.14, 0.3, "sine", 760); break;

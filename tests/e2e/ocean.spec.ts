@@ -80,8 +80,8 @@ test("🌊 바다 이야기: 휴대폰 · 태블릿, 세로 · 가로 모두 잘
   const ans = ["An octopus (문어)", "Sea turtle (바다거북)", "In a net (그물)", "Gyeol (결이)", "An orca (범고래)"];
   for (let i = 0; i < 5; i++) {
     await expect(p.locator(".squiz h2")).toContainText(`질문 ${i + 1}/5`);
-    if (i === 1) { await p.locator(".sopt", { hasNotText: ans[i] }).first().click(); await expect(p.locator(".sopt.no")).toHaveCount(1); await expect(p.locator(".sopt.yes")).toHaveCount(0); }
-    await p.locator(".sopt", { hasText: ans[i] }).click(); await expect(p.locator(".sopt.yes")).toHaveCount(1);
+    if (i === 1) { await p.locator(".sopt", { hasNotText: ans[i].split(" (")[0] }).first().click(); await expect(p.locator(".sopt.no")).toHaveCount(1); await expect(p.locator(".sopt.yes")).toHaveCount(0); }
+    await p.locator(".sopt", { hasText: ans[i].split(" (")[0] }).click(); await expect(p.locator(".sopt.yes")).toHaveCount(1);
     await expect(p.locator(".squiz h2, .sdone h2").first()).not.toContainText(`질문 ${i + 1}/5`, { timeout: 8000 });
   }
   await expect(p.locator(".sdone")).toContainText("질문 5개 중 4개");

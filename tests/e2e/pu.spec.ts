@@ -20,7 +20,7 @@ test("🏮 푸언니 마을: 장 제목 · 퀴즈 · 끝 · 오늘의 영어", a
   expect(Object.values(chap)).toEqual(["1장 · 창문에 온 노란 불빛", "2장 · 모두 푸언니를 닮은 마을", "3장 · 깜깜바람이 부는 밤", "4장 · 집이 두 개라서"]);
   expect(Object.keys(chap)[0]).toBe("0");
   for (const a of ["Under the blanket (이불 속)", "A blue button (파란 단추)", "Kongi is cotton. (솜이라서)", "With love for someone they miss (보고 싶은 마음)", "Two (두 개)"]) {
-    await p.locator("#storym button", { hasText: a }).first().click(); await p.waitForTimeout(2600);
+    await p.locator("#storym button", { hasText: a.split(" (")[0] }).first().click(); await p.waitForTimeout(2600);
   }
   await expect(p.locator(".sdone")).toBeVisible({ timeout: 15000 });
   await expect(p.locator(".sdone")).toContainText("5개를 한 번에");

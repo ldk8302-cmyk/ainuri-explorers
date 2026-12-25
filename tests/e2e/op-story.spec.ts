@@ -12,7 +12,7 @@ test("운영자 모드는 끝까지 듣지 않아도 모든 쪽을 넘겨 볼 �
   const next = p.locator('#storym [data-s="next"]');
   if (await p.locator("#sresume").count()) {
     await expect(p.locator("#sresume .srp:not([disabled])")).toHaveCount(12); // 모든 그림을 고를 수 있어요
-    await p.locator("#sresume .srfirst").click();
+    await p.locator("#sresume .srfirst").click(); await p.locator("#sresume.cov .srfirst").click(); // 표지 → 책 펼치기
   }
   await expect(p.locator("#stext")).toContainText("옛날 옛날에");
   for (let i = 0; i < 3; i++) { await expect(next).not.toHaveClass(/locked/); await next.click(); }
