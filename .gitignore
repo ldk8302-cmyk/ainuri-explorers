@@ -4,3 +4,5 @@ dist-server
 test-results
 playwright-report
 public/emoji
+
+__pycache__/
