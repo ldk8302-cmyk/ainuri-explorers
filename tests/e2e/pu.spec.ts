@@ -17,15 +17,15 @@ test("🏮 푸언니 마을: 장 제목 · 퀴즈 · 끝 · 오늘의 영어", a
     if (await c.count()) chap[i] = (await c.first().innerText()).trim();
     await next.click();
   }
-  expect(Object.values(chap)).toEqual(["1장 · 창문에 온 노란 불빛", "2장 · 모두 푸언니를 닮은 마을", "3장 · 깜깜바람이 부는 밤", "4장 · 집이 두 개라서"]);
+  expect(Object.values(chap)).toEqual(["1장 · 창문에 온 노란 불빛", "2장 · 모두 푸언니를 닮은 마을", "3장 · 깜깜바람이 부는 밤", "4장 · 집이 두 개라서 좋아"]);
   expect(Object.keys(chap)[0]).toBe("0");
-  for (const a of ["Under the blanket (이불 속)", "A blue button (파란 단추)", "Kongi is cotton. (솜이라서)", "With love for someone they miss (보고 싶은 마음)", "Two (두 개)"]) {
+  for (const a of ["Under the blanket (이불 속)", "A blue button (파란 단추)", "Kongi is cotton. (솜이라서)", "With love (사랑하는 마음)", "Two (두 개)"]) {
     await p.locator("#storym button", { hasText: a.split(" (")[0] }).first().click(); await p.waitForTimeout(2600);
   }
   await expect(p.locator(".sdone")).toBeVisible({ timeout: 15000 });
   await expect(p.locator(".sdone")).toContainText("5개를 한 번에");
   await expect(p.locator(".sdone .pend")).toContainText("끝 · The End");
-  await expect(p.locator(".dadultS")).toContainText("54~56쪽(집으로 돌아가는 길)은 천천히");
+  await expect(p.locator(".dadultS")).toContainText("너는 언제 가장 행복했어?");
   await p.locator('[data-s="deng"]').click();
   await expect(p.locator(".pEng .dwords > *")).toHaveCount(12);
   await expect(p.locator(".pEng button.den")).toHaveCount(12 + 4);

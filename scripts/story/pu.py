@@ -42,18 +42,18 @@ TEXT = {
  ],
  "3": [
   [
-   "푸언니가 말했어요. \"나, 집에 다녀오고 싶어.\"",
+   "푸언니가 말했어요. \"나, 집에 놀러 갈 거야. 같이 갈래?\"",
    "채빈이가 물었어요. \"집? 여기가 푸언니 집이잖아.\"",
-   "푸언니가 대답했어요. \"집이 하나 더 있어. 엄마 아빠가 기다리는 집.\"",
+   "푸언니가 대답했어요. \"집이 하나 더 있어. 엄마 아빠가 사는 포근한 마을이야!\"",
    "푸언니에게도 엄마 아빠가 있다니! 채빈이는 한 번도 생각해 본 적이 없었어요.",
-   "푸언니가 창밖을 보며 말했어요. \"오늘은 노란 등불의 밤이야. 일 년에 딱 한 번, 길이 열려.\""
+   "푸언니가 창밖을 보며 말했어요. \"오늘은 노란 등불의 밤이야. 신나는 잔치가 열려!\""
   ],
   [
-   "Pu Unni said, “I want to go home for a visit.”",
+   "Pu Unni said, “I’m going to visit my home. Do you want to come?”",
    "Chaebin asked, “Home? Isn’t this your home?”",
-   "Pu Unni said, “I have one more home. My mom and dad are waiting there.”",
+   "Pu Unni said, “I have one more home. My mom and dad live there!”",
    "Pu Unni had a mom and dad! Chaebin never knew that.",
-   "Pu Unni looked out the window and said, “Tonight is Yellow Lantern Night. The road opens only once a year.”"
+   "Pu Unni looked out the window and said, “Tonight is Yellow Lantern Night. There is a big party!”"
   ]
  ],
  "4": [
@@ -151,7 +151,7 @@ TEXT = {
    "채은이는 수프를 세 그릇째 먹으며 말했어요. \"냠냠! 더 주세요!\"",
    "푸언니가 작은 의자를 보고 외쳤어요. \"내 의자다! 그대로 있네!\"",
    "의자는 먼지 하나 없이 반짝반짝했어요.",
-   "푸언니 아빠가 웃으며 말했어요. \"매일 닦았단다. 네가 언제 올지 모르니까.\""
+   "푸언니 아빠가 웃으며 말했어요. \"우리 아가가 온다고 해서, 반짝반짝 닦아 놓았지!\""
   ],
   [
    "They had warm star bread and purple soup for dinner.",
@@ -159,23 +159,23 @@ TEXT = {
    "Chae-eun had her third bowl of soup. She said, “Yum! More, please!”",
    "Pu Unni saw a little chair and shouted, “My chair! It’s still here!”",
    "The chair was so clean and shiny.",
-   "Pu Unni’s dad smiled and said, “I clean it every day. You can come home any day.”"
+   "Pu Unni’s dad smiled and said, “You were coming, so I made it shine!”"
   ]
  ],
  "10": [
   [
    "채빈이가 창가를 보며 물었어요. \"이 등불은 왜 켜 놓은 거예요?\"",
-   "푸언니 엄마가 대답했어요. \"우리 아가가 너를 만나러 떠난 날 켰단다.\"",
-   "\"깜깜한 밤에도 집을 찾아올 수 있게. 그날부터 하루도 끄지 않았어.”",
+   "푸언니 엄마가 대답했어요. \"오늘은 신나는 잔칫날이거든!\"",
+   "\"노란 등불은 '어서 와, 사랑해!' 하는 인사란다.”",
    "그런데 앞집 창문만 깜깜했어요.",
-   "푸언니 엄마가 작게 말했어요. \"저긴 파랑이네 집이야. 멀리 떠났는데, 아직 소식이 없단다.\""
+   "푸언니 엄마가 말했어요. \"저긴 파랑이네 집이야. 파랑이는 신나는 여행 중이란다.\""
   ],
   [
    "Chaebin looked at the window and asked, “Why is this lantern on?”",
-   "Pu Unni’s mom said, “I turned it on the day Pu Unni left to meet you.”",
-   "“Now she can find her way home in the dark. I never turn it off.”",
+   "Pu Unni’s mom said, “It’s a party day!”",
+   "“A yellow lantern says, ‘Welcome! I love you!’”",
    "But one house was dark.",
-   "Pu Unni’s mom said softly, “That is Blue’s house. Blue went far away. We are still waiting.”"
+   "Pu Unni’s mom said, “That is Blue’s house. Blue is on a fun trip.”"
   ]
  ],
  "11": [
@@ -184,18 +184,18 @@ TEXT = {
    "채은이는 제일 신나게 춤을 추었어요.",
    "채빈이는 용기 내어 보라색 수프를 한 입 먹고 말했어요. \"어? 맛있다!\"",
    "사과푸가 웃으며 말했어요. \"사실 이건 달콤한 꿀이었어! 푸언니가 제일 좋아하는 꿀!\"",
-   "그때, 푸언니 엄마가 혼자 작게 말했어요. \"하루만 더 있다 가면 좋을 텐데…….\"",
-   "채빈이의 가슴이 쿵 내려앉았어요.",
-   "채빈이는 속으로 생각했어요. '푸언니가 여기서 살고 싶으면 어떡하지?'"
+   "그때, 푸언니 엄마가 웃으며 말했어요. \"다 같이 노니까 정말 좋다!\"",
+   "채빈이는 푸언니를 가만히 바라보았어요.",
+   "채빈이는 속으로 생각했어요. '푸언니는 우리 집도 좋아할까?'"
   ],
   [
    "At night, there was a party on the hill.",
    "Chae-eun was the best dancer.",
    "Chaebin was brave. She tried the purple soup and said, “Oh? It’s good!”",
    "Apple Pu laughed and said, “It was sweet honey! Pu Unni loves honey!”",
-   "Then Pu Unni’s mom said softly, “I wish she could stay one more day...”",
-   "Chaebin’s heart went thump.",
-   "Chaebin thought, “What if Pu Unni wants to live here?”"
+   "Then Pu Unni’s mom smiled and said, “It’s so fun to play together!”",
+   "Chaebin looked at Pu Unni.",
+   "Chaebin thought, “Does Pu Unni like my home, too?”"
   ]
  ],
  "12": [
@@ -203,17 +203,17 @@ TEXT = {
    "그때였어요. 휘이이이잉!",
    "콩이가 소리쳤어요. \"깜깜바람이다!\"",
    "후! 후! 후! 등불이 하나씩 꺼졌어요.",
-   "푸언니 아빠가 외쳤어요. \"큰일이야! 등불이 꺼지면 길도 사라져!\"",
-   "집으로 가는 이불 길이 보이지 않았어요.",
-   "채은이가 울먹였어요. \"언니, 나 집에 갈래…….\""
+   "푸언니 아빠가 외쳤어요. \"이런! 등불이 꺼지면 길이 숨어 버려!\"",
+   "이불 길이 꼭꼭 숨어 버렸어요.",
+   "채은이가 말했어요. \"언니, 깜깜해.\" 채빈이가 꼭 안아 주었어요. \"괜찮아. 언니 여기 있어.\""
   ],
   [
    "Then it came. WHOOOOSH!",
    "Kongi shouted, “It’s the Dark Wind!”",
    "Puff! Puff! Puff! The lanterns went out one by one.",
-   "Pu Unni’s dad shouted, “Oh no! No lanterns, no road!”",
-   "They could not see the blanket road home.",
-   "Chae-eun was almost crying. She said, “I want to go home...”"
+   "Pu Unni’s dad shouted, “Oh no! When the lanterns go out, the road hides!”",
+   "The blanket road was hiding.",
+   "Chae-eun said, “It’s dark.” Chaebin hugged her and said, “It’s OK. I’m here.”"
   ]
  ],
  "13": [
@@ -221,15 +221,15 @@ TEXT = {
    "푸언니가 말했어요. \"언덕 꼭대기의 큰 등불을 켜야 해!\"",
    "콩이가 용감하게 달려갔어요. 그런데, 휘잉!",
    "콩이가 데굴데굴 굴러 내려오며 외쳤어요. \"으아아! 우리는 솜이라서 날아가!\"",
-   "채빈이는 깜깜한 언덕을 올려다보았어요. 다리가 덜덜 떨렸어요.",
-   "채빈이가 떨리는 목소리로 말했어요. \"내가…… 내가 갈게.\""
+   "채빈이는 깜깜한 언덕을 올려다보았어요. 가슴이 콩닥콩닥 뛰었어요.",
+   "채빈이가 푸언니를 꼭 안고 말했어요. \"좋아, 내가 갈게!\""
   ],
   [
    "Pu Unni said, “We must light the big lantern on top of the hill!”",
    "Kongi ran up the hill. But, whoosh!",
    "Kongi rolled all the way down and shouted, “Aaah! We are cotton! We fly away!”",
-   "Chaebin looked up at the dark hill. Her legs were shaking.",
-   "Chaebin said in a small voice, “I... I will go.”"
+   "Chaebin looked up at the dark hill. Her heart went thump, thump.",
+   "Chaebin hugged Pu Unni and said, “OK. I will go!”"
   ]
  ],
  "14": [
@@ -253,30 +253,30 @@ TEXT = {
  "15": [
   [
    "채빈이가 물었어요. \"성냥이 없는데 어떻게 켜?\"",
-   "푸언니가 대답했어요. \"불로 켜는 게 아니야. 보고 싶은 마음으로 켜는 거야.\"",
-   "채빈이는 눈을 감고 말했어요. \"어린이집에 처음 간 날, 엄마가 보고 싶어서 울었어.\"",
-   "\"그때 푸언니가 있어서 괜찮았어.”",
+   "푸언니가 대답했어요. \"사랑하는 마음으로 켜는 거야. 좋았던 일을 생각해 봐!\"",
+   "채빈이는 눈을 감고 말했어요. \"어린이집에 처음 간 날, 조금 떨렸어.\"",
+   "\"그런데 푸언니를 꼭 안으니까, 금방 웃음이 났어.”",
    "반짝! 작은 불빛이 켜졌어요.",
-   "하지만 금방 꺼질 것 같았어요."
+   "하지만 아직 아주 작았어요."
   ],
   [
    "Chaebin asked, “We have no fire. How can we light it?”",
-   "Pu Unni said, “We don’t need fire. Think of someone you miss.”",
-   "Chaebin closed her eyes and said, “On my first day of school, I missed Mom. I cried.”",
-   "“But I was OK, because Pu Unni was with me.”",
+   "Pu Unni said, “We light it with love. Think of a happy time!”",
+   "Chaebin closed her eyes and said, “On my first day of school, I was a little nervous.”",
+   "“But I hugged Pu Unni, and soon I smiled.”",
    "Blink! A little light came on.",
-   "But it was very weak."
+   "But it was still very small."
   ]
  ],
  "16": [
   [
-   "채은이가 작게 말했어요. \"나도 있어. 언니 없을 때, 푸언니한테 말했어. 언니 보고 싶다고.”",
+   "채은이가 작게 말했어요. \"나도 있어. 푸언니랑 놀 때 말했어. 우리 언니가 최고라고.”",
    "채빈이의 눈이 동그래졌어요.",
    "채빈이는 채은이와 푸언니를 함께 꼭 안고, 자장노래를 불렀어요.",
    "화아아악! 큰 등불이 환하게 켜졌어요!"
   ],
   [
-   "Chae-eun said softly, “I have one, too. When you were not home, I talked to Pu Unni. I said, ‘I miss my sister.’”",
+   "Chae-eun said softly, “I have one, too. When I played with Pu Unni, I said, ‘My sister is the best!’”",
    "Chaebin’s eyes got big.",
    "She hugged Chae-eun and Pu Unni together and sang the sleepy song.",
    "FLASH! The big lantern was bright again!"
@@ -284,15 +284,15 @@ TEXT = {
  ],
  "17": [
   [
-   "할머니 곰이 하늘을 보며 외쳤어요. \"보고 싶다, 우리 아들!\" 반짝!",
-   "몽이도 외쳤어요. \"보고 싶어, 내 친구야!\" 반짝!",
+   "할머니 곰이 하늘을 보며 외쳤어요. \"사랑한다, 우리 아들!\" 반짝!",
+   "몽이도 외쳤어요. \"네가 최고야, 내 친구야!\" 반짝!",
    "노란 등불이 모두 켜지고, 이불 길도 다시 나타났어요.",
    "마을이 밤하늘처럼 반짝였어요.",
    "그런데 파랑이네 등불만 아직 깜깜했어요."
   ],
   [
-   "A grandma bear looked up and shouted, “I miss you, my son!” Blink!",
-   "Mongi shouted, too, “I miss you, my friend!” Blink!",
+   "A grandma bear looked up and shouted, “I love you, my son!” Blink!",
+   "Mongi shouted, too, “You are the best, my friend!” Blink!",
    "All the yellow lanterns came on. The blanket road came back!",
    "The village was shining like the night sky.",
    "But Blue’s lantern was still dark."
@@ -301,52 +301,52 @@ TEXT = {
  "18": [
   [
    "뎅, 뎅. 돌아갈 시간이에요.",
-   "채빈이는 한참 동안 발끝만 보다가 말했어요. \"푸언니……. 엄마랑 있고 싶으면, 여기 있어도 돼.\"",
-   "채빈이의 눈물이 톡 떨어졌어요.",
-   "푸언니가 눈물을 닦아 주며 말했어요. \"채빈아, 너희 옆도 내 집이야. 나는 집이 두 개야.\""
+   "채빈이가 발끝을 보며 물었어요. \"푸언니, 우리 집도 좋아?\"",
+   "푸언니가 활짝 웃으며 말했어요. \"그럼! 너희 옆도 내 집이야. 나는 집이 두 개야!\"",
+   "채빈이는 너무 기뻐서 눈물이 찔끔 났어요. 푸언니가 톡톡 닦아 주었어요."
   ],
   [
    "Ding, dong. It was time to go.",
-   "Chaebin looked down for a long time. Then she said, “Pu Unni... You can stay here with your mom.”",
-   "A tear fell down.",
-   "Pu Unni wiped her tear and said, “Chaebin, my home is with you, too. I have two homes.”"
+   "Chaebin looked down and asked, “Pu Unni, do you like my home, too?”",
+   "Pu Unni smiled and said, “Of course! My home is with you, too. I have two homes!”",
+   "Chaebin was so happy that a tear came out. Pu Unni wiped it away."
   ]
  ],
  "19": [
   [
-   "푸언니 엄마가 푸언니 발에 노란 단추를 달아 주며 말했어요. \"보고 싶을 때마다 반짝일 거야.\"",
-   "푸언니 엄마는 채빈이와 채은이도 꼭 안고 말했어요. \"우리 아가를 잘 부탁해.\"",
-   "채빈이가 대답했어요. \"네! 매일매일 안아 줄게요.\"",
-   "채은이도 대답했어요. \"우리 둘이요!\""
+   "푸언니 엄마가 푸언니 발에 노란 단추를 달아 주며 말했어요. \"놀러 오고 싶을 때 꾹 눌러 봐. 언제든 길이 열릴 거야!\"",
+   "푸언니 엄마는 채빈이와 채은이도 꼭 안고 말했어요. \"또 놀러 오렴. 별빵을 잔뜩 구워 놓을게!\"",
+   "채빈이가 대답했어요. \"네! 푸언니랑 또 올게요!\"",
+   "채은이도 대답했어요. \"저는 별빵 열 개 먹을래요!\""
   ],
   [
-   "Pu Unni’s mom put a yellow button on Pu Unni’s foot and said, “It will shine when we miss you.”",
-   "She hugged Chaebin and Chae-eun, too. She said, “Please take care of my baby.”",
-   "Chaebin said, “Yes! I will hug her every day.”",
-   "Chae-eun said, “We both will!”"
+   "Pu Unni’s mom put a yellow button on Pu Unni’s foot and said, “Push it when you want to visit. The road will open any time!”",
+   "She hugged Chaebin and Chae-eun, too. She said, “Come again! I will make lots of star bread!”",
+   "Chaebin said, “Yes! We will come again with Pu Unni!”",
+   "Chae-eun said, “I want ten star breads!”"
   ]
  ],
  "20": [
   [
    "이불 길을 걷다가, 푸언니가 뒤를 돌아보았어요.",
-   "엄마 아빠가 아직도 손을 흔들고 있었어요.",
-   "한참을 걷고 또 돌아보았어요.",
-   "아직도 손을 흔들고 있었어요.",
+   "엄마 아빠가 웃으며 손을 흔들고 있었어요.",
+   "푸언니도 손을 흔들며 외쳤어요. \"또 올게요!\"",
+   "엄마 아빠도 크게 대답했어요. \"그래, 또 만나자!\"",
    "노란 등불은 작아지고, 또 작아지더니",
-   "밤하늘의 별 하나가 되었어요."
+   "밤하늘의 별이 되어 반짝반짝 인사했어요."
   ],
   [
    "On the blanket road, Pu Unni looked back.",
-   "Mom and Dad were still waving.",
-   "She walked and walked, and looked back again.",
-   "They were still waving.",
+   "Mom and Dad were smiling and waving.",
+   "Pu Unni waved, too. She shouted, “See you soon!”",
+   "Mom and Dad shouted, “Yes! See you soon!”",
    "The yellow lantern got smaller and smaller.",
-   "Then it was a star in the night sky."
+   "Then it was a star. Twinkle, twinkle, good night!"
   ]
  ],
  "21": [
   [
-   "아침이에요. 푸언니는 다시 말이 없었어요.",
+   "아침이에요. 푸언니는 다시 방긋 웃는 인형이 되었어요.",
    "채빈이가 눈을 비비며 말했어요. \"꿈이었나?\"",
    "채은이가 소리쳤어요. \"언니, 푸언니 발 좀 봐!\" 노란 단추가 반짝였어요.",
    "채빈이가 푸언니를 채은이에게 안겨 주며 말했어요. \"오늘은 네가 안아.\"",
@@ -354,7 +354,7 @@ TEXT = {
    "채빈이가 웃으며 말했어요. \"아니야. 이제 우리 푸언니야.\""
   ],
   [
-   "It was morning. Pu Unni did not talk anymore.",
+   "It was morning. Pu Unni was a smiling doll again.",
    "Chaebin rubbed her eyes and said, “Was it a dream?”",
    "Chae-eun shouted, “Look at Pu Unni’s foot!” The yellow button was shining.",
    "Chaebin gave Pu Unni to Chae-eun and said, “You can hug her today.”",
@@ -364,14 +364,14 @@ TEXT = {
  ],
  "22": [
   [
-   "그날 밤, 채빈이가 창밖의 노란 별을 보며 말했어요. \"푸언니 엄마, 안녕히 주무세요.\"",
+   "그날 밤, 채빈이가 창밖의 노란 별을 보며 말했어요. \"푸언니 엄마, 안녕히 주무세요. 또 놀러 갈게요!\"",
    "그때, 채은이의 주머니에서 파란 단추가 깜빡, 깜빡!",
    "채은이가 말했어요. \"나 기억나! 파랑이네 집만 깜깜했어. 언니, 파랑이가 우리를 부르나 봐. 가자!\"",
    "채빈이는 조금 무서웠지만, 채은이 손을 꼭 잡았어요.",
    "푸언니가 한쪽 눈을 찡긋했어요."
   ],
   [
-   "That night, Chaebin looked at the yellow star and said, “Good night, Pu Unni’s mom.”",
+   "That night, Chaebin looked at the yellow star and said, “Good night, Pu Unni’s mom. See you soon!”",
    "Then the blue button in Chae-eun’s pocket went blink, blink!",
    "Chae-eun said, “I remember! Only Blue’s house was dark. I think Blue is calling us. Let’s go!”",
    "Chaebin was a little scared. But she held Chae-eun’s hand.",
@@ -381,25 +381,25 @@ TEXT = {
 }
 TEXT = {int(k): v for k, v in TEXT.items()}
 # 장 제목(화면에 작게 보이고 읽지 않아요)
-CHAP = {"1": [1, "창문에 온 노란 불빛"], "6": [2, "모두 푸언니를 닮은 마을"], "11": [3, "깜깜바람이 부는 밤"], "17": [4, "집이 두 개라서"]}
+CHAP = {"1": [1, "창문에 온 노란 불빛"], "6": [2, "모두 푸언니를 닮은 마을"], "11": [3, "깜깜바람이 부는 밤"], "17": [4, "집이 두 개라서 좋아"]}
 CHAP = {int(k): tuple(v) for k, v in CHAP.items()}
 END = ("끝 · The End", "……아니, 어쩌면 시작 · Or maybe, the beginning...")
 
 # 오늘의 영어
 WORDS = [("hug", "안다", 1), ("window", "창문", 2), ("home", "집", 3), ("blanket", "이불", 4), ("cloud", "구름", 5), ("button", "단추", 8),
          ("chair", "의자", 9), ("lantern", "등불", 10), ("wind", "바람", 12), ("hill", "언덕", 13), ("tear", "눈물", 18), ("star", "별", 20)]
-SAY = [("I’m scared.", "나 무서워."), ("I miss you.", "보고 싶어."), ("I’ll go, too!", "나도 갈래!"), ("She is ours now.", "이제 우리 푸언니야.")]
+SAY = [("I’m scared.", "나 무서워."), ("See you soon!", "또 만나자!"), ("I’ll go, too!", "나도 갈래!"), ("She is ours now.", "이제 우리 푸언니야.")]
 # 퀴즈(첫 보기가 정답 — 앱에서는 정답 표시 없이 보기 순서를 섞어요)
 QUIZ = [
     ("Where was the road? (푸언니 마을로 가는 길은 어디에 있었나요?)", ["Under the blanket (이불 속)", "Under the table (식탁 밑)", "Behind the door (문 뒤)"]),
     ("What did Chae-eun find on the grass? (채은이가 풀밭에서 주운 것은?)", ["A blue button (파란 단추)", "A red ribbon (빨간 리본)", "A yellow star (노란 별)"]),
     ("Why did Kongi roll down the hill? (콩이는 왜 언덕에서 굴러 내려왔나요?)", ["Kongi is cotton. (솜이라서)", "Kongi was sleepy. (졸려서)", "Kongi was hungry. (배가 고파서)"]),
-    ("How did they light the big lantern? (큰 등불은 무엇으로 켰나요?)", ["With love for someone they miss (보고 싶은 마음)", "With fire (불)", "With star bread (별빵)"]),
+    ("How did they light the big lantern? (큰 등불은 무엇으로 켰나요?)", ["With love (사랑하는 마음)", "With fire (불)", "With star bread (별빵)"]),
     ("How many homes does Pu Unni have? (푸언니의 집은 몇 개인가요?)", ["Two (두 개)", "One (한 개)", "Three (세 개)"]),
 ]
-ADULT = ["54~56쪽(집으로 돌아가는 길)은 천천히 읽어 주세요. 다 읽고 나서 \"너는 누가 보고 싶어?\" 하고 물어보면 좋아요.",
+ADULT = ["다 읽고 나서 \"너는 언제 가장 행복했어?\" 하고 물어보면 좋아요.",
          "책 속 단추는 쿠키만큼 커요. 진짜 작은 단추는 어린 동생이 삼킬 수 있으니 손이 닿지 않는 곳에 두세요."]
-SLOW = {20}  # 아련한 쪽: 자동 재생에서 줄과 줄 사이를 더 쉬어요
+SLOW = set()  # 자동 재생에서 줄과 줄 사이를 더 쉬는 쪽(지금은 없어요)
 
 # 동그라미 그림(화면 구석): 그 줄에서 말하거나 움직이는 사람 · 곰
 #   채빈 · 채은은 산타 책 캐릭터 그림(chaebin2 · chaeeun), 곰들은 기준 그림이 오기 전까지 곰 그림 친구로 대신해요(기존 푸언니 그림은 쓰지 않아요)
@@ -451,7 +451,7 @@ SCENE_KO = {
  15: "커다란 등불 앞에서 눈을 감은 채빈이, 등불 속에 켜진 콩알만 한 불빛",
  16: "푸언니를 사이에 두고 꼭 안은 두 자매, 뒤에서 환하게 터져 나오는 노란 빛",
  17: "다시 등불이 켜진 마을과 빛나는 이불 길, 환호하는 마을 사람들, 한쪽에 깜깜한 파랑이네 집",
- 18: "고개 숙여 우는 채빈이의 눈물을 작은 손으로 닦아 주는 푸언니, 은은한 등불빛",
+ 18: "기뻐서 눈물이 찔끔 난 채빈이의 볼을 작은 손으로 닦아 주는 푸언니, 은은한 등불빛",
  19: "푸언니의 오른발에 노란 단추를 달아 주는 엄마 곰, 옆에 나란히 선 두 자매와 아빠 곰",
  20: "이불 길 위에서 돌아보는 푸언니와 두 자매, 저 멀리 작게 손을 흔드는 엄마 아빠와 노란 등불 하나",
  21: "아침 햇살 드는 침대, 푸언니를 받아 안고 활짝 웃는 채은이와 다정하게 바라보는 채빈이, 오른발의 노란 단추",
