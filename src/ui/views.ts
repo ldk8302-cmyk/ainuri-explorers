@@ -37,7 +37,8 @@ import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, par
 import type { Fmt } from "../quiz/types";
 import { SET_POWER, powersOf, buyable, newGames, gamesOpenCount, pracStamps, PRAC_GOAL, PRAC_PASS } from "../game/hub";
 import { LV_INFO, type LvSubj } from "../quiz/levels";
-import { hardOn, hardStk, HARD_STK, HARD_REWARD, hasHard, gradeOf, lvOf, masteredCount, LV_PASS, LV_STK } from "../game/levels";
+import { starRow } from "./result";
+import { hardOn, hardStk, HARD_STK, HARD_REWARD, hasHard, gradeOf, lvOf, masteredCount, LV_PASS, LV_STK, starsOf } from "../game/levels";
 
 export type PwState = { id: string; n: string; g: "" | "m" | "f"; mode: "set" | "again" | "check"; picks: number[]; first: number[]; tries: number; msg: string; busy: boolean; late: boolean };
 export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastReg: -1, view: "home", lt: "s" as "s" | "t", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null, cv: "" as "" | "make" | "made", cvMsg: "", made: null as { code: string; name: string } | null };
@@ -290,7 +291,7 @@ export function learnView() {
   return `<div class="roomhead r1"><span class="ric">✏️</span><div><b>학습방</b></div>${pracCard(p)}</div>
     <div class="lseg" role="tablist"><button class="${tp ? "" : "on"}" data-act="ltab" data-arg="s" role="tab" aria-selected="${!tp}">📚 과목</button><button class="${tp ? "on" : ""}" data-act="ltab" data-arg="t" role="tab" aria-selected="${tp}">🌈 주제</button></div>
     <div class="zone zprac">
-    ${tp ? `<div class="topics">${GROUPS.filter((g) => !g.hide).map((g) => `<button class="topic" data-act="topic" data-arg="${g.k}"><span>${g.icon}</span><b>${g.name}</b></button>`).join("")}</div>`
+    ${tp ? `<div class="topics">${GROUPS.filter((g) => !g.hide).map((g) => `<button class="subj lvsub tpb ${g.color ?? ""}" data-act="topic" data-arg="${g.k}"><span class="si">${g.icon}</span><b>${g.name}</b><small class="lvtag">${g.tag ?? ""}</small></button>`).join("")}</div>`
       : `<div class="subjs">${lvBtn("h")}${lvBtn("m")}${lvBtn("e")}${lvBtn("s")}${lvBtn("a")}${lvBtn("c")}</div>`}
     </div>`;
 }
@@ -344,7 +345,7 @@ export function lvModal(s: LvSubj) {
     const l = i + 1, g = gradeOf(p, s, l, H);
     return `<button class="lvc g${g}${l === cur ? " cur" : ""}" data-act="lvGo" data-arg="${s}:${l}">
       <span class="lvn">${l}<small>단계</small></span>
-      <span class="lvt"><b>${x.icon} ${x.title}</b></span>
+      <span class="lvt"><b>${x.icon} ${x.title}</b>${starRow(starsOf(p, s, l, H))}</span>
       <span class="lvm"><i>${H && g >= 2 ? (g === 3 ? "👑" : "🔥") : MEDAL[g] || "⭐"}</i><small>${l === cur ? "지금 단계" : MEDAL_T[g]}</small></span>
     </button>`;
   }).join("");
@@ -452,7 +453,7 @@ export function stkHow(id: string): [string, string, string] {
     x3: ["3일 연속 출석!", "", ""], x7: ["7일 연속 출석!", "", ""], xg: ["오늘의 목표 해내기!", "tab", "home"],
     xm: ["크리스마스에 와요!", "", ""], xn: ["설날에 와요!", "", ""], xk: ["어린이날에 와요!", "", ""],
     xl: ["레벨 업 하기!", "tab", "map"], xb: ["도전 보스 이기기!", "tab", "map"], xi: ["섬 하나 다 깨기!", "tab", "map"],
-    xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시간·달력 주제 80점!", "topic", "cal"], xs: ["돈·가게 주제 80점!", "topic", "shop"], xj: ["직업 탐험 주제 80점!", "topic", "job"],
+    xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시계 읽기 주제 80점!", "topic", "clock"], xs: ["돈 세기 주제 80점!", "topic", "shop"], xj: ["우리나라 주제 80점!", "topic", "korea"],
     xh: ["국어 5단계 끝!", "tab", "learn"], xq: ["수학 5단계 끝!", "tab", "learn"], xe: ["영어 5단계 끝!", "tab", "learn"],
     xz: ["과학 5단계 끝!", "tab", "learn"], xa: ["예체능 5단계 끝!", "tab", "learn"], xr: ["코딩 5단계 끝!", "tab", "learn"]
   };

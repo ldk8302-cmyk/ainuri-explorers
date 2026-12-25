@@ -6,7 +6,7 @@
  * 서버(앱스 스크립트)를 아직 새로 배포하지 않았어도 기록이 사라지지 않게 이 기기에도 함께 적어 둬요.
  */
 import { N } from "../core/util";
-import { LH0, LH_RE, LP0, LP_RE, LQ0, LQ_RE, type Player } from "./player";
+import { LH0, LH_RE, LS0, LS_RE, LP0, LP_RE, LQ0, LQ_RE, type Player } from "./player";
 import { LV_MAX, LV_SUBJ, type LvSubj } from "../quiz/levels";
 import { LV_HARD } from "../quiz/levels";
 import { addBonusPlay, giftItem, giveRandomSticker, giveSticker, stkLabel } from "./extras";
@@ -77,6 +77,33 @@ export const hardStk = (p: Player, s: LvSubj): boolean[] => { const a = [1, 2, 3
 /** 도전 보상: 기본보다 두 배 넘게 커요 */
 export const HARD_REWARD = 70, HARD_PERFECT = 50, HARD_ALL = 300;
 
+// ── ⭐ 별 다섯 개: 한 판(10문제)에서 80점을 넘을 때마다 하나 — 같은 단계에 새 문제가 많이 남아 있다는 걸 보여 줘요 ──
+export const STAR_MAX = 5;
+/** 별 다섯 개를 다 모았을 때 받는 포인트(기본 · 도전) — 희귀한 스티커도 함께 줘요 */
+export const STAR_REWARD = 50, STAR_REWARD_H = 80;
+const SKEY = (id: string) => "kk-ls-" + id;
+const sIdx = (s: LvSubj, lv: number, hard: boolean) => (hard ? 30 : 0) + H_SUBJ.indexOf(s) * LV_MAX + (lv - 1);
+function lsOf(p: Player): string {
+  const a = LS_RE.test(p.ls || "") ? p.ls : LS0;
+  let b = LS0;
+  try { const v = localStorage.getItem(SKEY(p.id)) || ""; if (LS_RE.test(v)) b = v; } catch { /* */ }
+  return (p.ls = [...a].map((c, i) => String(Math.max(+c, +b[i]))).join(""));
+}
+/** 이 단계에서 모은 별(0~5). 별이 생기기 전에 메달을 받은 단계는 별 1개부터 */
+export const starsOf = (p: Player, s: LvSubj, lv: number, hard = false) => Math.max(+lsOf(p)[sIdx(s, clampLv(lv), hard)], gradeOf(p, s, lv, hard) >= 2 ? 1 : 0);
+function addStar(p: Player, s: LvSubj, l: number, hard: boolean, had: number, sc: number, out: LvGain) {
+  out.stars = had;
+  if (sc < LV_PASS || had >= STAR_MAX) return;
+  const n = had + 1, v = lsOf(p), i = sIdx(s, l, hard);
+  p.ls = v.slice(0, i) + n + v.slice(i + 1);
+  try { localStorage.setItem(SKEY(p.id), p.ls); } catch { /* */ }
+  out.stars = n; out.star = true;
+  if (n < STAR_MAX) { out.lines.push(`⭐ ${l}단계 별 ${n}/${STAR_MAX}`); return; }
+  const pt = hard ? STAR_REWARD_H : STAR_REWARD;
+  out.full = true; out.pt += pt; p.pt += pt;
+  out.lines.push(`🌟 ${l}단계 별 다섯 개 완성! +${pt}P · ${stkLabel(giveRandomSticker(p, hard ? 2 : 1))}`);
+}
+
 /** 이 과목의 기록 문자열 · 저장 */
 const recOf = (p: Player, s: LvSubj) => (isQ(s) ? lqOf(p) : lpOf(p));
 const saveRec = (p: Player, s: LvSubj, v: string) => (isQ(s) ? saveQ(p, v) : save(p, v));
@@ -101,10 +128,14 @@ export function setLv(p: Player, s: LvSubj, lv: number) {
 export const gradeOf = (p: Player, s: LvSubj, lv: number, hard = false) => +(hard ? lhOf(p)[hIdx(s, clampLv(lv))] : recOf(p, s)[idx(s, clampLv(lv))]);
 export const masteredCount = (p: Player, s: LvSubj, hard = false) => [1, 2, 3, 4, 5].filter((l) => gradeOf(p, s, l, hard) >= 2).length;
 
-export interface LvGain { lines: string[]; first: boolean; perfect: boolean; all: boolean; grade: number; pt: number }
+export interface LvGain { lines: string[]; first: boolean; perfect: boolean; all: boolean; grade: number; pt: number; /** 모은 별 · 이번에 하나 더 받았는지 · 방금 다섯 개를 다 모았는지 */ stars?: number; star?: boolean; full?: boolean }
 /** 단계 연습을 끝냈을 때: 기록 올리기 + 처음 습득 보상 */
 export function recordLv(p: Player, s: LvSubj, lv: number, sc: number, hard = false): LvGain {
-  if (hard && hasHard(s)) return recordHard(p, s, clampLv(lv), sc);
+  const h = hard && hasHard(s), l = clampLv(lv), had = starsOf(p, s, l, h), out = h ? recordHard(p, s, l, sc) : recordBase(p, s, l, sc);
+  addStar(p, s, l, h, had, sc, out);
+  return out;
+}
+function recordBase(p: Player, s: LvSubj, lv: number, sc: number): LvGain {
   const l = clampLv(lv), lp = recOf(p, s), i = idx(s, l), old = +lp[i];
   const g = sc >= 100 ? 3 : sc >= LV_PASS ? 2 : 1;
   const out: LvGain = { lines: [], first: false, perfect: false, all: false, grade: Math.max(old, g), pt: 0 };
@@ -124,7 +155,7 @@ export function recordLv(p: Player, s: LvSubj, lv: number, sc: number, hard = fa
   }
   if (g === 3 && old < 3) { out.perfect = true; out.pt += LV_PERFECT; out.lines.push(`👑 ${l}단계 만점 왕관! +${LV_PERFECT}P`); }
   if (!out.first && !out.perfect) {
-    if (g >= 2) out.lines.push(`⭐ ${l}단계 복습 완료!`);
+    if (g >= 2) out.lines.push(`👏 ${l}단계 새 문제도 잘 풀었어요!`);
     else out.lines.push(old >= 2 ? `🌱 ${l}단계는 이미 습득했어요. 천천히 다시 해 봐도 좋아요` : `🌱 ${LV_PASS}점을 넘으면 ${l}단계 메달을 받아요. 조금만 더 힘내요!`);
   }
   p.pt += out.pt;

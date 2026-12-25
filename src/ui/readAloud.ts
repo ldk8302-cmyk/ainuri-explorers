@@ -12,10 +12,11 @@ import { say, hush, hasVoice, voiceHash, preloadVoice, warmVoice } from "../core
 import { holdStory, music, sfx } from "../core/sound";
 import { isBlueClass } from "../store";
 import { sh } from "../core/util";
+import { starRow } from "./result";
 import { emojify } from "./emoji";
 import { confetti } from "./fx";
 
-export interface ReadCtx { /** 국어 = ko(기본) · 영어 = en */ lang?: "ko" | "en"; /** 🔥 도전: 더 긴 문장을 읽어요 */ long?: boolean; /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => string[]; onClose: (fin: boolean) => void }
+export interface ReadCtx { /** 국어 = ko(기본) · 영어 = en */ lang?: "ko" | "en"; /** 🔥 도전: 더 긴 문장을 읽어요 */ long?: boolean; /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => { lines: string[]; stars: number; star?: boolean }; onClose: (fin: boolean) => void }
 export interface Line { b: Story; i: number; t: string; ko?: string }
 export const READ_GOAL = 10;
 const ASK = "먼저 큰소리로 읽어 보세요", CHECK = "맞게 읽었나요? 한 번 더 읽어 봐요";
@@ -149,8 +150,9 @@ function finish() {
   m.innerHTML = emojify(`<div class="sbox sdone ra">${confetti(36)}
     <h2>🎉 ${en() ? "영어 " : ""}문장 ${READ_GOAL}개를 큰소리로 읽었어요!</h2>
     <div class="rastars big">${"<i class=\"on\">★</i>".repeat(READ_GOAL)}</div>
-    ${got.length ? `<ul class="bonus">${got.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
-    <div class="snav"><button class="ghost" data-r="x">🏠 홈으로</button><button class="pri" data-r="more">${name().slice(0, 2)} 더 읽기</button></div>
+    ${starRow(got.stars, got.star)}
+    ${got.lines.length ? `<ul class="bonus">${got.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
+    <div class="snav"><button class="ghost" data-r="x">🏠 홈으로</button><button class="pri" data-r="more">✨ 새 문장 10개 더</button></div>
   </div>`);
   say(`${en() ? "영어 " : ""}문장 열 개를 큰소리로 읽었어요! 목소리가 정말 멋져요!`);
 }

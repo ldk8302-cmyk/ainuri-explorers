@@ -15,7 +15,7 @@ function readClock(svgS: string): [number, number] {
 
 describe("⏰ 시계 보기 · 📅 달력 · 🍂 계절", () => {
   test("시간·달력 주제에는 시계와 달력만 나와요(계절·생활 습관 없음)", () => {
-    expect(GROUP_BY.cal.th.every((k) => k === "clock" || k === "cal")).toBe(true);
+    expect(GROUP_BY.clock.th.concat(GROUP_BY.cal.th)).toEqual(["clock", "cal"]);
     for (const d of [1, 3, 5]) for (const q of [...gen("clock", d), ...gen("cal", d)]) {
       expect(validate(q), `${q.t} ${q.sub}`).toBeNull();
       expect(q.t).toMatch(/^t:(ck|c)/);

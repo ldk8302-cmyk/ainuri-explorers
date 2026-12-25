@@ -28,12 +28,13 @@ import { ixTip } from "../game/teacher";
 import { HELP } from "../game/nurisay";
 import { firstOf, short, showOf, type Show } from "../quiz/nurihint";
 import { countWith, countables, lineOf, mark, nuriBar, stopHelp } from "./nurihelp";
-import { againOf, resultHtml } from "./result";
+import { againOf, resultHtml, starRow } from "./result";
+import { pickLevel } from "../quiz";
 import { smartHint, wayOf } from "../quiz/hint";
 import { jo } from "../core/hangul";
 import { GUESS_MAX } from "../game/stage";
 import type { Q, Subj } from "../quiz/types";
-import { gradeOf, HARD_STK, hasHard } from "../game/levels";
+import { HARD_STK, STAR_MAX } from "../game/levels";
 import type { LvSubj } from "../quiz/levels";
 
 let S: Stage | null = null;
@@ -675,12 +676,12 @@ function endStage(ep = -1) {
   const lg = r.lvg, LS = r.lsub as LvSubj | undefined, LL = r.lv || 0;
   const lvWin = lg && LS ? `<div class="lvwin ${lg.first || lg.perfect ? "big" : ""}">
       <div class="lvmedal">${lg.all ? "🎓" : lg.perfect ? "👑" : lg.first ? (r.lh ? HARD_STK[LS]?.[LL - 1][0] ?? "🔥" : "🏅") : lg.grade >= 2 ? "⭐" : "🌱"}</div>
-      <b>${SUBJ_INFO[LS].name} ${r.lh ? "🔥 도전 " : ""}${LL}단계 ${lg.all ? "· 모든 단계 습득!" : lg.first && r.lh ? `성공! ${HARD_STK[LS]?.[LL - 1][1] ?? "도전"} 스티커!` : lg.first ? (lg.perfect ? "습득! 만점 왕관까지!" : "습득! 메달 획득!") : lg.perfect ? "만점 왕관!" : lg.grade >= 2 ? "복습 완료!" : "연습 완료!"}</b>
-      <div class="lvdots">${[1, 2, 3, 4, 5].map((l) => { const g = gradeOf(p, LS, l, r.lh); return `<i class="g${g}${l === LL ? " cur" : ""}">${g >= 3 ? "👑" : g >= 2 ? (r.lh ? "🔥" : "🏅") : l}</i>`; }).join("")}</div>
+      <b>${SUBJ_INFO[LS].name} ${r.lh ? "🔥 도전 " : ""}${LL}단계 ${lg.all ? "· 모든 단계 습득!" : lg.first && r.lh ? `성공! ${HARD_STK[LS]?.[LL - 1][1] ?? "도전"} 스티커!` : lg.first ? (lg.perfect ? "습득! 만점 왕관까지!" : "습득! 메달 획득!") : lg.perfect ? "만점 왕관!" : lg.full ? "별 다섯 개 완성!" : lg.star ? "별 하나 더!" : "연습 완료!"}</b>
+      ${starRow(lg.stars ?? 0, lg.star)}
     </div>` : "";
   const stars = [0, 1, 2].map((i) => `<span class="${i < r.stars ? "on" : "off"}" style="animation-delay:${(0.5 + i * 0.4).toFixed(2)}s">${starSvg(i < r.stars)}</span>`).join("");
   const canPlay = boxOpen(N(p.pg)) && newGames(p) > 0;
-  app().innerHTML = emojify((r.sc >= 50 || lg?.first ? confetti(lg?.first || lg?.perfect ? 90 : r.sc === 100 ? 60 : 36) : "") + resultHtml({ p, r, nd, ag, lvWin, stars, er, canPlay: canPlay || !!r.tk, LS, LL }));
+  app().innerHTML = emojify((r.sc >= 50 || lg?.first ? confetti(lg?.first || lg?.perfect ? 90 : r.sc === 100 ? 60 : 36) : "") + resultHtml({ p, r, nd, ag, lvWin, stars, er, canPlay: canPlay || !!r.tk, LS, LL, pics: LS && (lg?.stars ?? 0) < STAR_MAX ? nextPics(p, LS, LL, r.lh) : [] }));
   try { window.scrollTo(0, 0); } catch { /* */ }
   const el = () => document.getElementById("sc");
   let n = 0;
@@ -691,8 +692,29 @@ function endStage(ep = -1) {
     if (e) e.innerHTML = `${n}<small>점</small>`;
     if (n >= r.sc || !e) clearInterval(iv);
   }, 28);
-  if (lg?.first || lg?.perfect) { try { setTimeout(() => sfx("fanfare"), 900); } catch { /* */ } say(lg.all ? `우와! ${SUBJ_INFO[LS!].name} 다섯 단계를 모두 습득했어요! 정말 대단해요!` : lg.first ? `축하해요! ${LL}단계를 습득해서 메달을 받았어요! 정말 멋져요!` : `우와! ${LL}단계 만점 왕관이에요!`); return; }
-  say(r.sc === 100 ? "축하해요! 백 점이에요!" : r.win ? `축하해요! ${r.sc}점이에요!` : `${r.sc}점이에요. 끝까지 해내서 멋져요!`);
+  // ⭐ 점수를 말한 다음: 별을 몇 개 모았는지 · 새 문제가 더 있다고 알려 줘요(그사이 다른 화면으로 가면 말하지 않아요)
+  const more = lg && LS ? () => { if (result === r && !S && document.getElementById("sc")) say(starSay(lg)); } : undefined;
+  if (lg?.first || lg?.perfect || lg?.full) { try { setTimeout(() => sfx("fanfare"), 900); } catch { /* */ } if (lg.full && !lg.first && !lg.perfect) { more!(); return; } say(lg.all ? `우와! ${SUBJ_INFO[LS!].name} 다섯 단계를 모두 습득했어요! 정말 대단해요!` : lg.first ? `축하해요! ${LL}단계를 습득해서 메달을 받았어요! 정말 멋져요!` : `우와! ${LL}단계 만점 왕관이에요!`, "ko-KR", more); return; }
+  say(r.sc === 100 ? "축하해요! 백 점이에요!" : r.win ? `축하해요! ${r.sc}점이에요!` : `${r.sc}점이에요. 끝까지 해내서 멋져요!`, "ko-KR", more);
+}
+
+/** 끝 화면에서 누리가 하는 말 */
+export const starSay = (lg: { stars?: number; star?: boolean; full?: boolean }) => lg.full ? "별 다섯 개를 모두 모았어요! 정말 대단해요!"
+  : (lg.stars ?? 0) >= STAR_MAX ? "별 다섯 개를 모두 모은 단계예요. 다음 단계에도 가 볼까요?"
+  : lg.star ? `별을 ${["", "한", "두", "세", "네"][lg.stars!]} 개 모았어요! 새로운 문제가 더 기다리고 있어요.` : "새로운 문제가 더 기다리고 있어요. 한 번 더 해 볼까요?";
+const NOPIC = new Set(["🎧", "🎤", "🔊", "❓", "👂", "🙋", "👉", "👇", "⭐", "✅", "❌", "➡", "➕", "➖"]);
+/** ✨ 다음 판에 나올 만한, 아직 안 풀어 본 문제의 그림 세 개 — 실제로 문제를 고르는 방법(pickLevel)과 똑같이 골라 봐요 */
+export function nextPics(p: Player, s: LvSubj, lv: number, hard = false): string[] {
+  const out: string[] = [], used = new Set<string>(), seenAt = new Map(p.seen.map((k, i) => [k, i] as const));
+  try {
+    for (let i = 0; i < 12 && out.length < 3; i++) {
+      const q = pickLevel(s, lv, { used, seenAt }, 60, (i % 10) / 9, hard); used.add(q.key);
+      if (seenAt.has(q.key)) continue;
+      const e = (`${q.big} ${q.opts.join(" ")}`.replace(/<[^>]*>/g, " ").match(/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu) || []).find((x) => !NOPIC.has(x.replace("\uFE0F", "")) && !out.includes(x));
+      if (e) out.push(e);
+    }
+  } catch (e) { note(e); }
+  return out;
 }
 
 function starSvg(on: boolean) {

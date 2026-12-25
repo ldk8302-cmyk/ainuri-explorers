@@ -6,7 +6,7 @@ import { REG, isCastle } from "../data/regions";
 import { questOf } from "../data/quests";
 import { nextReg, steps } from "../game/map";
 import { buyable, type Nudge } from "../game/hub";
-import { hasHard } from "../game/levels";
+import { hasHard, STAR_MAX } from "../game/levels";
 import type { LvSubj } from "../quiz/levels";
 import type { Result, Stage } from "../game/stage";
 import { N } from "../core/util";
@@ -21,8 +21,10 @@ const SCENE: [string, string][] = [["rainbow/color", "rainbow/cat"], ["yum/feast
 export interface Again { act: string; arg: string }
 export const againOf = (S: Stage, ep = -1): Again => S.map ? (questOf(S.ri) && ep >= 0 ? { act: "questGo", arg: `${S.ri}:${ep}` } : { act: "regGo", arg: String(S.ri) }) : S.grp ? { act: "topic", arg: S.grp } : { act: "start", arg: S.sub };
 
-interface Btn { act: string; arg?: string; ic: string; t: string }
-const btn = (b: Btn, cls: string) => `<button class="${cls}" data-act="${b.act}"${b.arg !== undefined ? ` data-arg="${b.arg}"` : ""}><span class="ri">${b.ic}</span><b>${b.t}</b></button>`;
+interface Btn { act: string; arg?: string; ic: string; t: string; pics?: string[] }
+/** ⭐ 이 단계에서 모은 별 다섯 칸 */
+export const starRow = (n: number, now = false) => `<div class="lvstars" role="img" aria-label="별 ${STAR_MAX}개 중 ${n}개">${Array.from({ length: STAR_MAX }, (_, i) => `<i class="${i < n ? "on" : ""}${now && i === n - 1 ? " now" : ""}">★</i>`).join("")}</div>`;
+const btn = (b: Btn, cls: string) => `<button class="${cls}" data-act="${b.act}"${b.arg !== undefined ? ` data-arg="${b.arg}"` : ""}><span class="ri">${b.ic}</span><b>${b.t}</b>${b.pics && b.pics.length > 1 ? `<span class="rpics" aria-hidden="true">${b.pics.map((x) => `<i>${x}</i>`).join("")}</span>` : ""}</button>`;
 
 /** 무대: 배경 + 누리와 친구 */
 function stage(r: Result) {
@@ -44,7 +46,7 @@ function note(r: Result, p: Player) {
 }
 
 /** 큰 버튼 하나(다음으로 가기) + 작은 버튼 줄(지도 · 다시 · 놀이방 · 홈) */
-function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | undefined, LL: number, canPlay: boolean) {
+function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | undefined, LL: number, canPlay: boolean, pics: string[]) {
   const ri = r.ri ?? -1, sub: Btn[] = [];
   let main: Btn;
   const again: Btn = { ...ag, ic: "🔁", t: "다시 하기" };
@@ -58,9 +60,10 @@ function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | un
     if (nd?.k === "s" && buyable(p) > 0) sub.push({ act: "tab", arg: "shop", ic: "👗", t: "꾸미기" });
     else if (canPlay) sub.push({ act: "games", ic: "🎮", t: "놀이방" });
   } else if (LS) {
-    const next: Btn | null = LL < 5 ? { act: "lvGo", arg: `${LS}:${LL + 1}`, ic: "▶️", t: `${LL + 1}단계 도전` } : null, re: Btn = { act: "lvGo", arg: `${LS}:${LL}`, ic: "🔁", t: `${LL}단계 다시` };
-    main = r.sc >= 80 && next ? next : re;
-    if (main === re) { if (next) sub.push({ ...next, t: `${LL + 1}단계` }); } else sub.push(re);
+    const next: Btn | null = LL < 5 ? { act: "lvGo", arg: `${LS}:${LL + 1}`, ic: "▶️", t: `${LL + 1}단계 도전` } : null, re: Btn = { act: "lvGo", arg: `${LS}:${LL}`, ic: "✨", t: "새 문제 10개 더", pics };
+    // 별 다섯 개를 모을 때까지는 같은 단계의 새 문제를 먼저 권해요(다음 단계도 언제든 갈 수 있어요)
+    main = (r.lvg?.stars ?? 0) >= STAR_MAX && next ? next : re;
+    if (main === re) { if (next) sub.push({ ...next, t: `${LL + 1}단계` }); } else sub.push({ ...re, t: "더 풀기", pics: undefined });
     // 기본에서 90점을 넘으면 🔥 도전을 권하고, 도전이 많이 어려웠으면 🌱 기본으로 돌아갈 길을 보여 줘요
     if (!r.lh && r.sc >= 90 && hasHard(LS)) sub.push({ act: "lvTry", arg: `${LS}:${LL}:1`, ic: "🔥", t: "도전" });
     if (r.lh && r.sc < 60) sub.push({ act: "lvTry", arg: `${LS}:${LL}:0`, ic: "🌱", t: "기본으로" });
@@ -73,7 +76,7 @@ function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | un
   return `<div class="racts">${btn(main, "rmain")}<div class="rgrid">${sub.map((b) => btn(b, "rsub")).join("")}</div></div>`;
 }
 
-export function resultHtml(o: { p: Player; r: Result; nd: Nudge | null; ag: Again; lvWin: string; stars: string; er: string; canPlay: boolean; LS?: LvSubj; LL: number }) {
+export function resultHtml(o: { p: Player; r: Result; nd: Nudge | null; ag: Again; lvWin: string; stars: string; er: string; canPlay: boolean; LS?: LvSubj; LL: number; pics?: string[] }) {
   const { p, r } = o, ev = !!(r.ev && r.ev.length && !r.noTk);
   const head = r.sc === 100 ? "만점이에요!" : r.win ? "축하해요!" : r.sc >= 50 ? "잘했어요!" : "끝까지 해냈어요!", nt = note(r, p);
   const gifts = `${ev && r.tk ? `<span class="rwd">🎟️ +1</span>` : ""}${ev && r.box ? `<span class="rwd">${r.box}</span>` : ""}`;
@@ -95,6 +98,6 @@ export function resultHtml(o: { p: Player; r: Result; nd: Nudge | null; ag: Agai
         ${r.levelUp ? `<button data-act="cert">📜 인증서 보기</button>` : ""}
         <button class="pri" data-act="rgift">닫기</button></div>` : ""}
     </div>
-    ${acts(p, r, o.nd, o.ag, o.LS, o.LL, o.canPlay || N(p.tk) > 0)}
+    ${acts(p, r, o.nd, o.ag, o.LS, o.LL, o.canPlay || N(p.tk) > 0, o.pics || [])}
   </div>`;
 }

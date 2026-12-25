@@ -1,0 +1,561 @@
+{
+ "art/flowers/mugung.webp": {
+  "name": "무궁화",
+  "by": "Gianni Del Bufalo bygdb",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/136713786",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/233371538/large.jpeg"
+ },
+ "art/flowers/rose.webp": {
+  "name": "장미",
+  "by": "Henry Taylor",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/35511844",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/56002185/large.jpeg",
+  "crop": [
+   0.45,
+   0.3,
+   0.62
+  ]
+ },
+ "art/flowers/tulip.webp": {
+  "name": "튤립",
+  "by": "no rights reserved",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/111434318",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/188114030/large.jpeg"
+ },
+ "art/flowers/sun.webp": {
+  "name": "해바라기",
+  "by": "Sandy Wolkenberg",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/310670887",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/560729804/large.jpg"
+ },
+ "art/flowers/dande.webp": {
+  "name": "민들레",
+  "by": "Kieran Roy Powell",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/187897604",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/328702177/large.jpg"
+ },
+ "art/flowers/gaenari.webp": {
+  "name": "개나리",
+  "by": "Sandy Wolkenberg",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/347955051",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/634513203/large.jpg"
+ },
+ "art/flowers/jindal.webp": {
+  "name": "진달래",
+  "by": "Kim",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/22402621",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/34698814/large.jpg"
+ },
+ "art/flowers/cherry.webp": {
+  "name": "벚꽃",
+  "by": "harum.koh",
+  "lic": "CC BY-SA 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/1366038",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1689801/large.jpg"
+ },
+ "art/flowers/cosmos.webp": {
+  "name": "코스모스",
+  "by": "Sandy Wolkenberg",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/138198476",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/236163083/large.jpg"
+ },
+ "art/flowers/morning.webp": {
+  "name": "나팔꽃",
+  "by": "Rodolfo Salinas Villarreal",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/141844255",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/243087308/large.jpg"
+ },
+ "art/flowers/carn.webp": {
+  "name": "카네이션",
+  "by": "Guillaume Clin",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/105946192",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/177881847/large.jpg"
+ },
+ "art/flowers/daff.webp": {
+  "name": "수선화",
+  "by": "Kieran Roy Powell",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/199898029",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/352587773/large.jpg"
+ },
+ "art/flowers/lily.webp": {
+  "name": "백합",
+  "by": "Guillaume Clin",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/104992126",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/176055238/large.jpg"
+ },
+ "art/flowers/lotus.webp": {
+  "name": "연꽃",
+  "by": "Marco Mussita",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/174572969",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/303293568/large.jpeg"
+ },
+ "art/flowers/hyd.webp": {
+  "name": "수국",
+  "by": "Rui Ribeiro",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/328637493",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/595558277/large.jpg"
+ },
+ "art/flowers/bong.webp": {
+  "name": "봉숭아",
+  "by": "no rights reserved",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/391746840",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/717854083/large.jpg",
+  "crop": [
+   0.55,
+   0.5,
+   0.6
+  ]
+ },
+ "art/flowers/camel.webp": {
+  "name": "동백꽃",
+  "by": "Sandy Wolkenberg",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/147918811",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/254621220/large.jpg",
+  "crop": [
+   0.42,
+   0.45,
+   0.8
+  ]
+ },
+ "art/flowers/magn.webp": {
+  "name": "목련",
+  "by": "Andrew Conboy",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/109181420",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/183968062/large.jpg"
+ },
+ "art/flowers/lav.webp": {
+  "name": "라벤더",
+  "by": "olmagon",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/369737298",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/675395922/large.jpg"
+ },
+ "art/flowers/viol.webp": {
+  "name": "제비꽃",
+  "by": "engagenosey",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/207183915",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/366447177/large.jpeg"
+ },
+ "art/flowers/lov.webp": {
+  "name": "은방울꽃",
+  "by": "Sandy Wolkenberg",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/77360076",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/126510111/large.jpg"
+ },
+ "art/flowers/pansy.webp": {
+  "name": "팬지",
+  "by": "northerly",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/42894122",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/68112621/large.jpg"
+ },
+ "art/flowers/daisy.webp": {
+  "name": "데이지",
+  "by": "no rights reserved",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/12714687",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/18411584/large.jpg"
+ },
+ "art/flowers/chry.webp": {
+  "name": "국화",
+  "by": "songbird82894",
+  "lic": "CC BY-SA 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/248632064",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/444268960/large.jpg"
+ },
+ "art/people/sejong.webp": {
+  "name": "세종대왕",
+  "by": "조선 세종 때 책(사진: Wikimedia Commons)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Hunminjeongum.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Hunminjeongum.jpg/960px-Hunminjeongum.jpg"
+ },
+ "art/people/yi.webp": {
+  "name": "이순신",
+  "by": "PHGCOM",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:TurtleShip1795.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/TurtleShip1795.jpg/960px-TurtleShip1795.jpg",
+  "fit": 1
+ },
+ "art/people/jang.webp": {
+  "name": "장영실",
+  "by": "by Bernat",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Seoul-Gyeongbokgung-Sundial-02.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Seoul-Gyeongbokgung-Sundial-02.jpg/960px-Seoul-Gyeongbokgung-Sundial-02.jpg"
+ },
+ "art/people/shin.webp": {
+  "name": "신사임당",
+  "by": "신사임당(申師任堂)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Shin.Saimdang-Chochungdo-01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Shin.Saimdang-Chochungdo-01.jpg/960px-Shin.Saimdang-Chochungdo-01.jpg"
+ },
+ "art/people/yu.webp": {
+  "name": "유관순",
+  "by": "모름",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Ryu_Gwan-sun.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Ryu_Gwan-sun.jpg/960px-Ryu_Gwan-sun.jpg",
+  "crop": [
+   0.5,
+   0.38,
+   0.74
+  ]
+ },
+ "art/people/keller.webp": {
+  "name": "헬렌 켈러",
+  "by": "Los Angeles Times; restored by User:Rhododendrites",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Helen_Keller_circa_1920_-_restored.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Helen_Keller_circa_1920_-_restored.jpg/960px-Helen_Keller_circa_1920_-_restored.jpg",
+  "crop": [
+   0.45,
+   0.36,
+   0.72
+  ]
+ },
+ "art/people/curie.webp": {
+  "name": "마리 퀴리",
+  "by": "Henri Manuel (1874–1947)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Marie_Curie_c._1920s.jpg/960px-Marie_Curie_c._1920s.jpg",
+  "crop": [
+   0.47,
+   0.42,
+   0.85
+  ]
+ },
+ "art/people/night.webp": {
+  "name": "나이팅게일",
+  "by": "Henry Hering (1814-1893)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Florence_Nightingale_%28H_Hering_NPG_x82368%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Florence_Nightingale_%28H_Hering_NPG_x82368%29.jpg/960px-Florence_Nightingale_%28H_Hering_NPG_x82368%29.jpg",
+  "crop": [
+   0.5,
+   0.48,
+   0.95
+  ]
+ },
+ "art/people/edison.webp": {
+  "name": "에디슨",
+  "by": "Louis Bachrach, Bachrach Studios",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Thomas_Edison2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Thomas_Edison2.jpg/960px-Thomas_Edison2.jpg",
+  "crop": [
+   0.55,
+   0.33,
+   0.8
+  ]
+ },
+ "art/people/ein.webp": {
+  "name": "아인슈타인",
+  "by": "Oren Jack Turner",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Albert_Einstein_Head_cleaned.jpg/960px-Albert_Einstein_Head_cleaned.jpg",
+  "crop": [
+   0.53,
+   0.48,
+   0.96
+  ]
+ },
+ "art/places/seokgul.webp": {
+  "name": "석굴암",
+  "by": "한석홍",
+  "lic": "공공누리 1유형(출처 표시)",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EC%84%9D%EA%B5%B4%EC%95%94_%EB%B3%B8%EC%A1%B4%EB%B6%882.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/%EC%84%9D%EA%B5%B4%EC%95%94_%EB%B3%B8%EC%A1%B4%EB%B6%882.jpg/960px-%EC%84%9D%EA%B5%B4%EC%95%94_%EB%B3%B8%EC%A1%B4%EB%B6%882.jpg"
+ },
+ "art/places/cityhall.webp": {
+  "name": "서울시청",
+  "by": "Mobius6",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Seoul_City_Hall_20190608_001.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Seoul_City_Hall_20190608_001.jpg/960px-Seoul_City_Hall_20190608_001.jpg",
+  "crop": [
+   1.15,
+   0.5,
+   1
+  ]
+ },
+ "art/places/assembly.webp": {
+  "name": "국회의사당",
+  "by": "clumsyforeigner",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:National_Assembly_Building_of_the_Republic_of_Korea.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/National_Assembly_Building_of_the_Republic_of_Korea.png/960px-National_Assembly_Building_of_the_Republic_of_Korea.png"
+ },
+ "art/places/sungnye.webp": {
+  "name": "숭례문",
+  "by": "levork (a flickr user)",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Seoul-Namdaemun.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Seoul-Namdaemun.jpg/960px-Seoul-Namdaemun.jpg"
+ },
+ "art/places/cheom.webp": {
+  "name": "첨성대",
+  "by": "Zsinj",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheomseongdae-1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Cheomseongdae-1.jpg/960px-Cheomseongdae-1.jpg",
+  "fit": 1
+ },
+ "art/places/bulguk.webp": {
+  "name": "불국사",
+  "by": "모름",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Lotus_Flower_Bridge_and_Seven_Treasure_Bridge_at_Bulguksa_in_Gyeongju%2C_Korea.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Lotus_Flower_Bridge_and_Seven_Treasure_Bridge_at_Bulguksa_in_Gyeongju%2C_Korea.jpg/960px-Lotus_Flower_Bridge_and_Seven_Treasure_Bridge_at_Bulguksa_in_Gyeongju%2C_Korea.jpg",
+  "crop": [
+   0.75,
+   0.5,
+   1
+  ]
+ },
+ "art/places/namsan.webp": {
+  "name": "남산서울타워",
+  "by": "Christopher from Shanghai, China",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Seoul_Tower_%284394893276%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Seoul_Tower_%284394893276%29.jpg/960px-Seoul_Tower_%284394893276%29.jpg",
+  "crop": [
+   0.55,
+   0.5,
+   1
+  ]
+ },
+ "art/places/lotte.webp": {
+  "name": "롯데월드타워",
+  "by": "Ox1997cow",
+  "lic": "CC BY 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Lotte_World_Tower_near_Cheongdam_Bridge_2022.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Lotte_World_Tower_near_Cheongdam_Bridge_2022.jpg/960px-Lotte_World_Tower_near_Cheongdam_Bridge_2022.jpg"
+ },
+ "art/places/hwaseong.webp": {
+  "name": "수원 화성",
+  "by": "잉여빵",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EC%88%98%EC%9B%90_%ED%99%94%EC%84%B1_%EC%9E%A5%EC%95%88%EB%AC%B8.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/%EC%88%98%EC%9B%90_%ED%99%94%EC%84%B1_%EC%9E%A5%EC%95%88%EB%AC%B8.jpg/960px-%EC%88%98%EC%9B%90_%ED%99%94%EC%84%B1_%EC%9E%A5%EC%95%88%EB%AC%B8.jpg"
+ },
+ "art/places/dokdo.webp": {
+  "name": "독도",
+  "by": "Rachouette, teacher in Seoul, SOUTH KOREA at en:Windows Live",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Dokdo_Photo.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Dokdo_Photo.jpg/960px-Dokdo_Photo.jpg"
+ },
+ "art/places/ilchul.webp": {
+  "name": "성산일출봉",
+  "by": "국가유산청(문화재청 대변인실)",
+  "lic": "공공누리 1유형(출처 표시)",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89_%EC%B2%9C%EC%97%B0%EB%B3%B4%ED%98%B8%EA%B5%AC%EC%97%AD_2019%EB%85%84_%EC%B4%AC%EC%98%81%28%EC%B6%9C%EC%B2%98_%EB%AC%B8%ED%99%94%EC%9E%AC%EC%B2%AD_%EB%8C%80%EB%B3%80%EC%9D%B8%EC%8B%A4%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89_%EC%B2%9C%EC%97%B0%EB%B3%B4%ED%98%B8%EA%B5%AC%EC%97%AD_2019%EB%85%84_%EC%B4%AC%EC%98%81%28%EC%B6%9C%EC%B2%98_%EB%AC%B8%ED%99%94%EC%9E%AC%EC%B2%AD_%EB%8C%80%EB%B3%80%EC%9D%B8%EC%8B%A4%29.jpg/960px-%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89_%EC%B2%9C%EC%97%B0%EB%B3%B4%ED%98%B8%EA%B5%AC%EC%97%AD_2019%EB%85%84_%EC%B4%AC%EC%98%81%28%EC%B6%9C%EC%B2%98_%EB%AC%B8%ED%99%94%EC%9E%AC%EC%B2%AD_%EB%8C%80%EB%B3%80%EC%9D%B8%EC%8B%A4%29.jpg"
+ },
+ "art/places/eiffel.webp": {
+  "name": "에펠탑",
+  "by": "Benh LIEU SONG",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/960px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg",
+  "fit": 1
+ },
+ "art/places/pyramid.webp": {
+  "name": "피라미드",
+  "by": "Berthold Werner",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Gizeh_Cheops_BW_1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Gizeh_Cheops_BW_1.jpg/960px-Gizeh_Cheops_BW_1.jpg"
+ },
+ "art/places/liberty.webp": {
+  "name": "자유의 여신상",
+  "by": "Mcj1800",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Lady_Liberty_under_a_blue_sky_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Lady_Liberty_under_a_blue_sky_%28cropped%29.jpg/960px-Lady_Liberty_under_a_blue_sky_%28cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.72,
+   1
+  ]
+ },
+ "art/places/wall.webp": {
+  "name": "만리장성",
+  "by": "Hao Wei from China",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Great_wall_-_by_Hao_Wei.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/The_Great_wall_-_by_Hao_Wei.jpg/960px-The_Great_wall_-_by_Hao_Wei.jpg"
+ },
+ "art/places/opera.webp": {
+  "name": "오페라 하우스",
+  "by": "Diliff",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_-_Dec_2008.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_Dec_2008.jpg/960px-Sydney_Opera_House_-_Dec_2008.jpg"
+ },
+ "art/places/bigben.webp": {
+  "name": "빅벤",
+  "by": "Diliff",
+  "lic": "CC BY 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Clock_Tower_-_Palace_of_Westminster%2C_London_-_September_2006-2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Clock_Tower_-_Palace_of_Westminster%2C_London_-_September_2006-2.jpg/960px-Clock_Tower_-_Palace_of_Westminster%2C_London_-_September_2006-2.jpg",
+  "crop": [
+   0.5,
+   0.64,
+   1
+  ]
+ },
+ "art/places/fuji.webp": {
+  "name": "후지산",
+  "by": "Wikimedia Commons (사진 설명 페이지 참고)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:FujiWestView2157.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/FujiWestView2157.jpg/960px-FujiWestView2157.jpg"
+ },
+ "art/places/colos.webp": {
+  "name": "콜로세움",
+  "by": "FeaturedPics",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/960px-Colosseo_2020.jpg"
+ },
+ "art/places/taj.webp": {
+  "name": "타지마할",
+  "by": "Vyacheslav Argenberg",
+  "lic": "CC BY 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_Mausoleum%2C_Agra%2C_India.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Taj_Mahal_Mausoleum%2C_Agra%2C_India.jpg/960px-Taj_Mahal_Mausoleum%2C_Agra%2C_India.jpg"
+ },
+ "art/places/pisa.webp": {
+  "name": "피사의 사탑",
+  "by": "Arne Müseler",
+  "lic": "CC BY-SA 3.0 de",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Italy_-_Pisa_-_Leaning_Tower.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Italy_-_Pisa_-_Leaning_Tower.jpg/960px-Italy_-_Pisa_-_Leaning_Tower.jpg",
+  "fit": 1
+ },
+ "art/places/machu.webp": {
+  "name": "마추픽추",
+  "by": "Martin St-Amant ( S23678 )",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg/960px-80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg"
+ },
+ "art/places/gbg.webp": {
+  "name": "경복궁",
+  "by": "Basile Morin",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg/960px-Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg"
+ },
+ "art/people/bang.webp": {
+  "name": "방정환",
+  "by": "모름",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EB%B0%A9%EC%A0%95%ED%99%98.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/%EB%B0%A9%EC%A0%95%ED%99%98.JPG/960px-%EB%B0%A9%EC%A0%95%ED%99%98.JPG"
+ },
+ "art/people/wright.webp": {
+  "name": "라이트 형제",
+  "by": "John T. Daniels",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:First_flight2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/First_flight2.jpg/960px-First_flight2.jpg",
+  "crop": [
+   0.86,
+   0.5,
+   1
+  ]
+ },
+ "art/places/basil.webp": {
+  "name": "성 바실리 대성당",
+  "by": "Alvesgaspar",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Moscow_July_2011-4a.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Moscow_July_2011-4a.jpg/960px-Moscow_July_2011-4a.jpg"
+ }
+}

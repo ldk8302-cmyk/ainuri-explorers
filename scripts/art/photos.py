@@ -1,0 +1,37 @@
+# 📷 주제(위인 · 꽃 이름 · 유명한 곳) 사진 다듬기: 원본을 받아 정사각형 480px webp 로 저장하고 docs/photos.md 를 만들어요
+#   python3 scripts/art/photos.py   (목록: scripts/art/photos.json — 받은 곳 · 만든 이 · 허가 · 자르는 자리)
+# crop: [가운데 x, 가운데 y, 크기] — 그림의 짧은 변을 1로 본 비율(없으면 한가운데 정사각형)
+import json, os, re, subprocess, sys, tempfile
+from PIL import Image, ImageOps
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+M = json.load(open(os.path.join(ROOT, "scripts/art/photos.json"), encoding="utf-8"))
+only = set(sys.argv[1:])
+for p, m in M.items():
+    dst = os.path.join(ROOT, "public", p)
+    if (only and p not in only) or (not only and os.path.exists(dst)): continue
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with tempfile.NamedTemporaryFile() as f:
+        have = os.path.join(os.environ.get("PHOTO_DIR", ""), os.path.basename(os.path.dirname(p)) + "-" + os.path.basename(p)[:-5])  # 미리 받아 둔 원본
+        if os.environ.get("PHOTO_DIR") and os.path.exists(have): f.write(open(have, "rb").read()); f.flush()
+        else: subprocess.run(["curl", "-sfL", "-m", "60", "-A", "kids-learning-app-asset-fetch/1.0", "-o", f.name, m["url"]], check=True)
+        im = ImageOps.exif_transpose(Image.open(f.name)).convert("RGB")
+    w, h = im.size; s = min(w, h); cx, cy, k = m.get("crop") or [w / s / 2, h / s / 2, 1]
+    if m.get("fit"):  # 잘리면 안 되는 그림: 크림색 바탕에 통째로
+        c = Image.new("RGB", (480, 480), (251, 246, 234)); im.thumbnail((480, 480), Image.LANCZOS); c.paste(im, ((480 - im.width) // 2, (480 - im.height) // 2)); im = c
+    else:
+        r = s * k / 2; x = min(max(cx * s, r), w - r); y = min(max(cy * s, r), h - r)
+        im = im.crop((round(x - r), round(y - r), round(x + r), round(y + r))).resize((480, 480), Image.LANCZOS)
+    im.save(dst, "WEBP", quality=82, method=6); print(p)
+clean = lambda t: re.sub(r"\s+", " ", re.sub(r"<[^>]*>", "", t or "")).replace("|", "/").strip()
+rows = [f"| `{p}` | {m['name']} | {clean(m['by'])} | {m['lic']} | [{m['src']}]({m['page']}) |" for p, m in M.items()]
+open(os.path.join(ROOT, "docs/photos.md"), "w", encoding="utf-8").write("""# 📷 주제 사진 출처
+
+학습방 주제 「위인」 · 「꽃 이름」 · 「유명한 곳」의 사진은 모두 진짜 사진이고, 누구나 쓸 수 있게 허가된 것(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA · 공공누리 1유형)만 써요.
+이 표는 `scripts/art/photos.py`가 `scripts/art/photos.json`으로 만들어요.
+
+- 고친 점: 정사각형으로 자르기 · 480px로 줄이기 · webp로 바꾸기. CC BY-SA 사진은 고친 것도 같은 허가로 나누어요.
+- 얼굴 사진이 없는 옛 위인은 상상해서 그린 초상화 대신 그 사람이 남긴 물건이나 그림의 사진을 써요.
+
+| 파일 | 이름 | 만든 이 | 허가 | 받은 곳 |
+|---|---|---|---|---|
+""" + "\n".join(rows) + "\n")

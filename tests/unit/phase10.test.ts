@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { REG, GROUPS, CHAPTERS } from "../../src/data/regions";
-import { THEME_KEYS, themeQ } from "../../src/quiz/themes";
+import { PHOTO_KEYS, THEME_KEYS, themeQ } from "../../src/quiz/themes";
 import { finish, validate } from "../../src/quiz";
 import { blank, normalize } from "../../src/game/player";
 import { finishStage, nextQuestion, recordDone, startStage } from "../../src/game/stage";
@@ -38,11 +38,11 @@ describe("10단계: 배낭 섬 · 주제 연습", () => {
     }
   });
   test("주제 연습: 10문제 모두 그 묶음 주제에서 나오고, 레벨은 오르지 않아요", () => {
-    expect(GROUPS.filter((g) => !g.hide).map((g) => g.k)).toEqual(["safe", "heart", "town", "school", "cal", "shop", "job"]);
-    for (const g of GROUPS) for (const k of g.th) expect(THEME_KEYS).toContain(k);
+    expect(GROUPS.filter((g) => !g.hide).map((g) => g.k)).toEqual(["clock", "cal", "shop", "world", "korea", "spot", "great", "flower"]);
+    for (const g of GROUPS) for (const k of g.th) expect([...THEME_KEYS, ...PHOTO_KEYS]).toContain(k);
     const p = blank("pg1", "주제");
-    const S = startStage(p, "x", false, "safe");
-    for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); expect(q.t).toMatch(/^t:(safe|food|mybody)/); S.pts += 10; recordDone(S, p, true); }
+    const S = startStage(p, "x", false, "korea");
+    for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); expect(q.t).toMatch(/^t:(korea|place|j)/); S.pts += 10; recordDone(S, p, true); }
     const hL = p.hL; finishStage(S, p); expect(p.hL).toBe(hL);
   });
 });

@@ -6,6 +6,8 @@
  * - 생활 지식: 생각하는 길잡이 + 첫소리
  * 정답을 그대로 말하지는 않아요.
  */
+import { PLACES, placePic } from "../data/places";
+import { FLOWERS, flowerPic } from "../data/flowers";
 import { KOR_WAY_H } from "./lvkorH";
 import { MATH_WAY_H } from "./lvmathH";
 import { ENG_WAY } from "./lveng";
@@ -70,6 +72,9 @@ const COUNT = "손가락으로 하나씩 짚으면서 ‘하나, 둘, 셋…’ 
 const WORD = "문장에서 ‘더 주었어요·더 받았어요’는 더하기, ‘주었어요·먹었어요·남았어요’는 빼기예요. 그림을 세어 봐도 좋아요!";
 
 /** 문제 유형별 푸는 방법 */
+const placeHint = (name: string) => { const p = PLACES.find((x) => x.name === name); return p ? p.tell : null; };
+/** 꽃 생김새로 힌트(이름은 말하지 않아요) */
+const flowerHint = (name: string) => { const f = FLOWERS.find((x) => x.name === name); return f ? `${f.look} 피는 때는 ${f.when}이에요.` : null; };
 const BY_T: Record<string, (q: Q) => string | null> = {
   cnt: () => COUNT, cntshape: () => "찾는 모양에만 손가락을 대고 하나씩 세어 봐요!", aclap: () => "손뼉을 하나씩 짚으면서 같이 쳐 봐요. 짝, 짝, 짝!",
   more: () => "양쪽을 하나씩 짝지어 봐요. 짝이 없이 남는 쪽이 더 많아요!",
@@ -131,6 +136,14 @@ const BY_T: Record<string, (q: Q) => string | null> = {
   "t:ccal2": () => "달력에서 내일은 오른쪽 한 칸, 어제는 왼쪽 한 칸, 일주일 뒤는 바로 아래 칸이에요!",
   "t:ccal3": () => "달력에서 가장 마지막에 쓰인 숫자를 찾아봐요!", "t:ccal4": () => "그 요일 줄을 위에서 아래로 따라가며 숫자를 하나씩 세어 봐요!",
   "t:seasons": () => "계절은 봄 → 여름 → 가을 → 겨울 순서로 돌아요. 그다음은 다시 봄!",
+  "t:pname": (q) => placeHint(q.ans), "t:ppick": (q) => { const f = PLACES.find((x) => q.ans.includes(placePic(x.k))); return f ? placeHint(f.name) : null; },
+  "t:pwhere": () => "사진을 자세히 봐요. 이곳을 소개한 사진 카드를 떠올려 봐요!", "t:ptell": () => "어떤 모습일지 머릿속에 그려 봐요. 사진 카드에서 본 곳을 떠올려 봐요!",
+  "t:pmatch": () => "가장 잘 아는 곳부터 이어 봐요. 지붕 모양과 둘레 풍경을 잘 봐요!", "t:psort": () => "서울 · 경주 · 제주도처럼 우리나라 도시에서 본 곳인지 떠올려 봐요!",
+  "t:gface": () => "얼굴 사진을 자세히 봐요. 어떤 일을 한 사람인지 질문을 다시 들어 봐요!", "t:gwho": () => "그 일을 한 사람의 카드를 떠올려 봐요. 위인 카드를 다시 읽고 와도 좋아요!",
+  "t:gdo": () => "사진 속 사람이나 물건을 잘 봐요. 무엇을 했는지 떠올려 봐요!", "t:gask": () => "위인 카드에서 읽은 이야기를 떠올려 봐요. 어울리지 않는 보기부터 하나씩 빼요!",
+  "t:gmatch": () => "가장 잘 아는 사람부터 이어 봐요. 남은 것은 저절로 짝이 돼요!",
+  "t:fname": (q) => flowerHint(q.ans), "t:ftile": (q) => flowerHint(q.ans.replace(/ /g, "")), "t:fpick": (q) => { const f = FLOWERS.find((x) => q.ans.includes(flowerPic(x.k))); return f ? flowerHint(f.name) : null; },
+  "t:flook": () => "꽃잎의 색과 모양을 하나씩 살펴봐요. 언제 어디에서 본 꽃인지 떠올려 봐요!", "t:fmatch": () => "가장 잘 아는 꽃부터 이어 봐요. 색과 꽃잎 모양을 잘 봐요!",
   "t:flag": () => "국기의 색과 무늬를 잘 봐요. 우리나라 태극기는 흰 바탕에 빨강·파랑 태극과 검은 괘가 있어요!",
   "t:placed": () => "그곳에 가면 무엇을 하는지 떠올려 봐요!",
   "t:ckdraw": () => "긴 바늘은 숫자 한 칸마다 다섯 분씩 가요. 정각이면 맨 위, 반이면 맨 아래! 다섯, 열, 열다섯… 하고 세어 봐요.",
