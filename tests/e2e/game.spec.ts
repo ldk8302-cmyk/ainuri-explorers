@@ -137,7 +137,7 @@ test.describe("입장·꾸미기", () => {
     await expect(p.locator(".chips")).toHaveText(xp);
   });
 
-  test("상점: 미리보기 → 사기 → 착용/해제, 옷 색깔, 가로 넘침 없음·좌우 여백 같음", async ({ page: p }) => {
+  test("상점: 미리보기 → 사기 → 착용/해제, 가로 넘침 없음·좌우 여백 같음", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "멋쟁이", "f");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 5000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
@@ -151,14 +151,14 @@ test.describe("입장·꾸미기", () => {
       const m = await p.evaluate(() => {
         const g = document.querySelector(".g3")!.getBoundingClientRect();
         const items = [...document.querySelectorAll(".g3 .item")].map((e) => e.getBoundingClientRect());
-        return { l: g.left, r: window.innerWidth - g.right, over: items.filter((r) => r.right > g.right + 0.5 || r.left < g.left - 0.5).length, cols: new Set(items.map((r) => Math.round(r.left))).size, imgs: document.querySelectorAll(".g3 .thumb svg").length, n: items.length };
+        return { l: g.left, r: window.innerWidth - g.right, over: items.filter((r) => r.right > g.right + 0.5 || r.left < g.left - 0.5).length, cols: new Set(items.map((r) => Math.round(r.left))).size, imgs: [...document.querySelectorAll(".g3 .thumb")].filter((t) => t.querySelector("svg, img")).length, n: items.length };
       });
       expect(Math.abs(m.l - m.r)).toBeLessThanOrEqual(1);
       expect(m.over).toBe(0);
       expect(m.cols).toBe(Math.min(3, m.n));
       expect(m.imgs).toBe(m.n);
     }
-    await expect(p.locator(".g3 .thumb img, .g3 .thumb .emoji")).toHaveCount(0); // 썸네일은 SVG(이벤트 '한정' 꼬리표 아이콘은 예외)
+    await expect(p.locator(".g3 .thumb img.emo, .g3 .thumb .emoji")).toHaveCount(0); // 썸네일은 그린 그림(이모지로 때우지 않아요)
     // 옷: 미리보기 → 사기
     await p.locator("[data-act=cat][data-arg='1']").click();
     await p.locator("[data-act=preview][data-arg=o_gown]").click();
@@ -169,9 +169,7 @@ test.describe("입장·꾸미기", () => {
     expect(pt).toBe(4700);
     await p.locator("[data-act=wear]").click();
     await expect(p.locator("[data-act=preview][data-arg=o_gown] .tag.own")).toBeVisible();
-    await p.locator("[data-act=color]").nth(5).click();
-    const col = await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].ocol; });
-    expect(col).toMatch(/^#/);
+    await expect(p.locator("[data-act=color]")).toHaveCount(0); // 40단계: 옷이 그린 그림이 되면서 색깔 바꾸기는 없앴어요
   });
 
   test("순위·선생님 화면", async ({ page: p }) => {

@@ -44,6 +44,9 @@ export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastRe
 /** 선생님 얼굴 액자: 소미 선생님(민트·단발), 향경 선생님(라벤더·웨이브) */
 export const teaAv = (t: number, size = 52) => teacherPic(t, size);
 
+/** 제목 글자를 한 자씩 통통 튀게(테두리는 뒤쪽 글자가 앞 글자를 덮지 않게 따로 그려요) */
+const bounce = (t: string) => [...t].map((c) => `<i data-c="${c}">${c}</i>`).join("");
+
 export function header(gear = false, slim = false) {
   const notes: string[] = [];
   if (st.me === "__op") notes.push((window as any).__kkTrial
@@ -56,41 +59,33 @@ export function header(gear = false, slim = false) {
   const cn = serverMode() && st.code && st.cls ? `🏫 ${esc(st.cls)}` : "";
   const cls = cn && !slim ? `<div class="clsname">${cn}</div>` : "";
   const tag = slim ? `<small class="ttag${cn ? " clsname" : ""}">${cn || "📱 이 기기에 저장"}</small>` : "";
-  return `<header class="title${slim ? " slim" : ""}" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span>${tag}<span class="spark s1">✦</span><span class="spark s2">✦</span></header>${cls}${notes.join("")}`;
+  return `<header class="title${slim ? " slim" : ""}" data-act="titleTap"><span class="t1">${bounce("아이누리")}</span><span class="t2">${bounce("탐험대")}</span>${tag}<span class="spark s1">✦</span><span class="spark s2">✦</span></header>${cls}${notes.join("")}`;
 }
 
 export const OPEN_CODE = "together";
+/** 반 고르기 화면(74단계): 첫 화면과 같은 저녁 하늘 위에 꼭 필요한 것만 가운데에 두어요 */
+const cvWrap = (body: string) => {
+  const note = [st.msg, serverMode() && st.net].filter(Boolean).map((x) => `<div class="note">${esc(String(x))}</div>`).join("");
+  return `<div class="cvpage"><picture class="cvbg" aria-hidden="true"><source media="(min-aspect-ratio: 1/1)" srcset="art/start/st-wide.webp"><img src="art/start/st-tall.webp" alt="" draggable="false"></picture>
+    <header class="cvlogo" data-act="titleTap"><span>아이누리</span> <span class="t2">탐험대</span></header>${note}<div class="cvcard">${body}</div></div>`;
+};
 export function codeView() {
   const msg = ui.cvMsg ? `<p class="cvmsg" role="status">${esc(ui.cvMsg)}</p>` : "";
-  if (ui.cv === "made" && ui.made) return `${header()}<div class="card center cvcard">
-    <div class="keyart">🎉</div>
-    <p class="lead">${esc(ui.made.name)}을 만들었어요!</p>
-    <p class="tiny">이 코드를 친구들에게 알려 주세요.<br>선생님 화면은 방금 정한 비밀번호로 열어요.</p>
-    <div class="cvcode" id="cvCode">${esc(ui.made.code)}</div>
-    <button class="ghost wide" data-act="cvCopy">📋 코드 복사하기</button>
-    <button class="pri big wide" data-act="cvJoin">우리 반으로 들어가기 ▶</button>
-  </div>`;
-  if (ui.cv === "make") return `${header()}<div class="card center cvcard">
-    <div class="keyart">🏫</div>
-    <p class="lead">새 반 만들기</p>
-    <p class="tiny">반 이름 + 비밀번호를 정하면 학급 코드가 생겨요.<br>(선생님 · 부모님이 해 주세요)</p>
-    <label class="cvl">반 이름 <small>(2~12글자, 예: 햇살반)</small><input id="cvName" class="inp" maxlength="12" autocomplete="off" placeholder="반 이름"></label>
-    <label class="cvl">선생님 비밀번호 <small>(숫자 4~8자리)</small><input id="cvPin" class="inp" maxlength="8" inputmode="numeric" type="password" autocomplete="new-password" placeholder="숫자 4~8자리"></label>
+  if (ui.cv === "made" && ui.made) return cvWrap(`<h2>${esc(ui.made.name)}이 생겼어요!</h2>
+    <button class="cvcode" data-act="cvCopy" aria-label="학급 코드 복사하기"><b id="cvCode">${esc(ui.made.code)}</b><small>눌러서 복사하기</small></button>
+    <p class="cvhint">친구들에게 이 코드를 알려 주세요</p>
+    <button class="cvmain" data-act="cvJoin">우리 반으로 들어가기</button>`);
+  if (ui.cv === "make") return cvWrap(`<h2>새 반 만들기</h2>
+    <label class="cvl">반 이름<input id="cvName" class="inp" maxlength="12" autocomplete="off" placeholder="예: 햇살반"></label>
+    <label class="cvl">관리자 비밀번호<input id="cvPin" class="inp" maxlength="8" inputmode="numeric" type="password" autocomplete="new-password" placeholder="숫자 4~8자리"></label>
     ${msg}
-    <button class="pri big wide" data-act="cvMake">반 만들기 ✨</button>
-    <button class="ghost wide" data-act="cvBack">◀ 처음으로</button>
-  </div>`;
-  return `${header()}<div class="card center cvcard">
-    <p class="lead">어느 반에서 놀까요?</p>
-    <button class="cvopen" data-act="cvOpen"><span class="cvi">🌈</span><span><b>모두의반</b><small>코드 없이 바로! 누구나 함께</small></span><span class="cvgo">▶</span></button>
-    <div class="cvor"><span>우리 반이 있어요</span></div>
-    <div class="cvrow"><input id="cc" class="inp" autocomplete="off" autocapitalize="off" inputmode="text" maxlength="30" placeholder="학급 코드"><button class="pri" data-act="setCode">들어가기</button></div>
-    <p class="tiny">반마다 코드가 달라요. 선생님께 우리 반 코드를 여쭤봐요</p>
+    <button class="cvmain" data-act="cvMake">반 만들기</button>
+    <button class="cvlink" data-act="cvBack">돌아가기</button>`);
+  return cvWrap(`<h2>어느 반에서 놀까요?</h2>
+    <button class="cvopen" data-act="cvOpen"><img src="art/start/st-nuri.webp" alt="" draggable="false"><span><b>모두의반</b><small>누구나 바로 시작</small></span><i class="cvgo" aria-hidden="true"></i></button>
+    <div class="cvrow"><input id="cc" class="inp" autocomplete="off" autocapitalize="off" inputmode="text" maxlength="30" placeholder="우리 반 코드" aria-label="우리 반 코드"><button data-act="setCode">들어가기</button></div>
     ${msg}
-    <div class="cvor"><span>반이 없어요</span></div>
-    <button class="wide" data-act="cvNew">➕ 새 반 만들기 <small>(선생님·부모님)</small></button>
-    <p class="tiny cvnote">친구 목록에 이름이 보여요.<br>진짜 이름 대신 <b>별명</b>을 써 주세요.</p>
-  </div>`;
+    <button class="cvlink" data-act="cvNew">새 반 만들기</button>`);
 }
 
 /** 🛡️ 개인정보 처리 안내(부모님용) */
@@ -99,11 +94,11 @@ export function privacyBox(foot: string) {
     <h2>🛡️ 개인정보 처리 안내</h2>
     <ul class="privl">
       <li><b>모으는 정보</b> 아이가 입력한 <b>별명</b>, 고른 성별(캐릭터 모양), 학습 기록(정답률·점수·진행 단계), 꾸미기·스티커·그림, 🔑 그림 비밀번호의 확인 값. 실명·생년월일·연락처·사진·위치는 묻지 않아요.</li>
-      <li><b>저장 위치</b> 기본은 <b>이 기기(브라우저)</b>에만 저장돼요. 학급 코드로 들어오면 같은 반 기록을 모아 보도록 <b>반 선생님이 운영하는 구글 시트</b>에도 저장돼요.</li>
-      <li><b>쓰는 곳</b> 이어서 공부하기, 부모님·선생님 성장 리포트, 같은 반 친구 목록·우수상에만 써요. 광고·외부 판매·추적 도구는 쓰지 않아요.</li>
+      <li><b>저장 위치</b> 기본은 <b>이 기기(브라우저)</b>에만 저장돼요. 학급 코드로 들어오면 같은 반 기록을 모아 보도록 <b>반 관리자가 운영하는 구글 시트</b>에도 저장돼요.</li>
+      <li><b>쓰는 곳</b> 이어서 공부하기, 부모님 성장 리포트, 같은 반 친구 목록·우수상에만 써요. 광고·외부 판매·추적 도구는 쓰지 않아요.</li>
       <li><b>음성</b> 🎤 말하기 문제는 브라우저의 음성 인식을 써요(브라우저에 따라 음성 인식 회사의 서버를 거칠 수 있어요). 이 앱은 녹음 파일을 저장하지 않아요. 원하지 않으면 ⚙️ 설정에서 끌 수 있어요.</li>
       <li><b>지우기</b> 👨‍👩‍👧 부모님 메뉴 → 🗑️ 캐릭터 지우기로 언제든 지울 수 있어요(학급 기록 포함). 브라우저 데이터를 지워도 이 기기 기록은 사라져요.</li>
-      <li><b>보관 기간</b> 직접 지울 때까지예요. 학급 기록은 선생님이 학기가 끝나면 정리할 수 있어요.</li>
+      <li><b>보관 기간</b> 직접 지울 때까지예요. 학급 기록은 관리자가 학기가 끝나면 정리할 수 있어요.</li>
       <li><b>만 14세 미만</b> 아이의 이용은 보호자가 확인하고 함께 정해 주세요.</li>
     </ul>
     ${foot}</div>`;
@@ -116,7 +111,7 @@ export function consentBox() {
     <p>아이누리 탐험대는 5~7세 아이를 위한 학습 놀이예요.</p>
     <ul class="privl short">
       <li>✏️ 이름 칸에는 <b>실명 대신 별명</b>을 써도 좋아요.</li>
-      <li>💾 기록은 이 기기에 저장돼요(학급 코드를 쓰면 반 선생님 시트에도).</li>
+      <li>💾 기록은 이 기기에 저장돼요(학급 코드를 쓰면 반 관리자 시트에도).</li>
       <li>⏱️ 공부·쉬는 시간과 놀이 횟수는 부모님 메뉴에서 정해요.</li>
       <li>🚫 광고와 결제가 없어요.</li>
     </ul>
@@ -151,7 +146,7 @@ export function pwView(w: PwState) {
     ${w.msg ? `<p class="pwmsg">${esc(w.msg)}</p>` : ""}
     <div class="pwgrid">${PW_PICS.map((e, i) => `<button class="pwpic" data-act="pwPick" data-arg="${i}" ${w.busy ? "disabled" : ""} aria-label="그림 ${i + 1}">${e}</button>`).join("")}</div>
     <div class="grid2"><button class="ghost" data-act="pwUndo" ${w.picks.length && !w.busy ? "" : "disabled"}>⬅️ 하나 지우기</button>${w.late ? `<button class="ghost" data-act="pwSkip">다음에 할게요</button>` : `<button class="ghost" data-act="pwBack">🔙 다른 이름</button>`}</div>
-    <p class="tiny">🔒 내 기록을 지켜 줘요. 이 기기에선 다음부터 안 물어요.<br>잊어버리면 선생님께 말해요.</p>
+    <p class="tiny">🔒 내 기록을 지켜 줘요. 이 기기에선 다음부터 안 물어요.<br>잊어버리면 부모님께 말해요.</p>
   </div>`;
 }
 
@@ -161,7 +156,7 @@ export function tabs() {
   // 빨간 알림 숫자: 지금 살 수 있는 꾸미기 수
   const nb = p ? buyable(p) : 0;
   // 탐험지도는 홈의 🚀 모험 카드(🗺️ 지도 버튼)에서 열어요. ⚙️ 설정은 맨 오른쪽
-  const T: [string, string, string, number, string][] = [["home", "🏠", "홈", 0, "#ffd6e8"], ["shop", "🛍️", "상점", nb, "#fff1b8"], ["book", "🌟", "스티커북", 0, "#ece0ff"], ["board", "🤝", "친구", 0, "#d6f7e9"], ...(teacherOpen() ? [["admin", "📋", "선생님", 0, "#ffe2cc"] as [string, string, string, number, string]] : [])];
+  const T: [string, string, string, number, string][] = [["home", "🏠", "홈", 0, "#ffd6e8"], ["shop", "🛍️", "상점", nb, "#fff1b8"], ["book", "🌟", "스티커북", 0, "#ece0ff"], ["board", "🤝", "친구", 0, "#d6f7e9"], ...(teacherOpen() ? [["admin", "📋", "관리자", 0, "#ffe2cc"] as [string, string, string, number, string]] : [])];
   const cur = ui.view === "learn" || ui.view === "map" ? "home" : ui.view;
   return `<nav class="tabs btabs">${T.map((t) => `<button class="${cur === t[0] ? "on" : ""}" data-act="tab" data-arg="${t[0]}"><span class="ti" style="--c:${t[4]}">${t[1]}</span><span class="tl">${t[2]}</span>${t[3] && ui.view !== t[0] ? `<i class="tbadge">${t[3] > 9 ? "9+" : t[3]}</i>` : ""}</button>`).join("")}<button class="tset" data-act="settings" aria-label="설정"><span class="ti" style="--c:#e8ecf3">⚙️</span><span class="tl">설정</span></button></nav>`;
 }
@@ -667,7 +662,7 @@ export function boardView() {
 export function adminView() {
   const pc = (v: number) => (v < 0 ? "–" : `<span class="pct ${v >= 80 ? "hi" : v < 50 ? "lo" : ""}">${v}%</span>`);
   const L = players().sort((a, b) => a.n.localeCompare(b.n, "ko"));
-  return `<h2 class="adminh admtop">📋 선생님 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
+  return `<h2 class="adminh admtop">📋 관리자 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
     <div class="card opcard"><h2>🛠️ 운영자 모드</h2><p class="sub">모든 지역·놀이·아이템·스티커가 열리고 티켓이 넉넉해요.<br><b>기록은 남지 않고</b> 친구 목록에도 안 보여요.</p>
       <div class="row2"><button class="pri" data-act="opEnter" data-arg="f">👧 여자 캐릭터로</button><button class="pri" data-act="opEnter" data-arg="m">👦 남자 캐릭터로</button></div></div>
     ${manageCard(L)}
@@ -686,8 +681,8 @@ export function adminView() {
 /** 우리 반 선생님 이름(게임 속 선생님·미션·인증서에 나와요) */
 function teaCard() {
   const v = (i: number) => esc(TEACHERS[i].n.replace(/ 선생님$/, ""));
-  return `<div class="card teac"><h2>👩‍🏫 우리 반 선생님 이름</h2>
-    <p class="tiny">게임 속 선생님 말·미션·인증서에 이 이름이 나와요. ${st.cls ? `<b>${esc(st.cls)}</b>에만` : "이 반에만"} 적용돼요.</p>
+  return `<div class="card teac"><h2>👩‍🏫 게임 속 두 선생님 이름</h2>
+    <p class="tiny">두 선생님의 말·미션·인증서에 이 이름이 나와요. ${st.cls ? `<b>${esc(st.cls)}</b>에만` : "이 반에만"} 적용돼요.</p>
     <div class="teain">
       <label>${teaAv(0, 40)}<span>국어·영어 선생님</span><input id="tn0" maxlength="10" value="${v(0)}" placeholder="예) 소미"></label>
       <label>${teaAv(1, 40)}<span>수학·과학 선생님</span><input id="tn1" maxlength="10" value="${v(1)}" placeholder="예) 향경"></label>
@@ -1009,8 +1004,8 @@ export function tlockView(msg = "") {
   const first = !serverMode() && !hasLocalPin();
   return `<div class="card center tlock">
     <div class="tlockic">🔒</div>
-    <h2>선생님 화면</h2>
-    <p class="tiny">${first ? "이 기기에서 처음 열어요. 선생님(어른)만 아는 비밀번호를 정해 주세요. (4~12자)" : "선생님 비밀번호를 입력해 주세요."}</p>
+    <h2>관리자 화면</h2>
+    <p class="tiny">${first ? "이 기기에서 처음 열어요. 어른만 아는 비밀번호를 정해 주세요. (4~12자)" : "관리자 비밀번호를 입력해 주세요."}</p>
     <input id="tpin" class="inp" type="password" autocomplete="off" placeholder="${first ? "새 비밀번호" : "비밀번호"}" maxlength="12">
     ${first ? '<input id="tpin2" class="inp" type="password" autocomplete="off" placeholder="한 번 더" maxlength="12">' : ""}
     ${msg ? `<p class="tmsgx">${esc(msg)}</p>` : ""}

@@ -130,7 +130,7 @@ export function ixHtml(S: Stage): string {
       const b = boardOf(S), P = progOf(S), mk = making(S), run_ = !!I.mic, H = HERO[b.hero as HeroK], cards = x.cards as string[], sw = swap(x);
       const end = solved ? codeRun(S) : null;
       const cells = mk ? [...Array(b.w * b.h)].map((_, i) => `<rect class="mkc${shake("m:" + i)}" x="${(i % b.w) * 60}" y="${Math.floor(i / b.w) * 60}" width="60" height="60" fill="transparent" data-act="ix" data-arg="m:${i}"/>`).join("") : "";
-      const board = `<div class="cbox">${boardPic(b, { me: end ? end.at : b.me, got: end ? end.got : [], tag: true, extra: cells })}</div>`;
+      const board = `<div class="cbox">${boardPic(b, { me: end ? end.at : b.me, got: end ? end.got : [], tag: true, pose: end ? (end.ok ? "cheer" : "D") : undefined, extra: cells })}</div>`;
       if (mk) {
         const w = x.make[Object.keys(I.put).length], nm = w === "goal" ? H.gn : w === "get" ? "별" : H.wn;
         return `${board}<p class="mkask"><img src="${w === "goal" ? H.goal : w === "get" ? "art/items/it-star.webp" : H.wall}" alt=""><b>${nm}</b> 놓을 칸을 눌러요 <small>${Object.keys(I.put).length + 1}/${x.make.length}</small></p>${Object.keys(I.put).length ? `<div class="trbtns"><button class="ghost" data-act="ix" data-arg="cd:remake">↩️ 다시 놓기</button></div>` : ""}<p class="ixhint">👆 빈칸을 눌러 나만의 게임을 만들어요</p>`;

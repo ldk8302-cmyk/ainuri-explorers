@@ -1,4 +1,5 @@
 import { TUNES } from "../data/tunes";
+import { HIT_SAMPLES, INST_SAMPLES } from "../data/instSamples";
 import { vlog } from "./vlog";
 /**
  * 배경음악·효과음 — 41단계부터 편곡한 mp3(public/audio, docs/bgm.md)를 WebAudio로 틀고, 못 받으면 직접 합성한 곡으로
@@ -223,7 +224,11 @@ const chan: Record<Ch, { n: AudioBufferSourceNode; g: GainNode } | null> = { mai
 const lvNow: Record<Ch | Room, number> = { main: 0, adv: 0, learn: 0, play: 0, story: 0 };
 let fileFail = false;
 /** 이 화면에서 어떤 곡을 얼마나 크게 */
-function target(kind: string | null): [Ch | Room | null, number] {
+/** 🎻 72단계: 소리를 듣거나 연주하는 문제에서는 배경음악이 완전히 쉬어요(곡은 이어지고 소리만 0) */
+let quietOn = false;
+export function quietBgm(on: boolean) { if (quietOn === on) return; quietOn = on; startLoop(); }
+function target(kind: string | null): [Ch | Room | null, number] { const [c, v] = target0(kind); return [c, quietOn ? 0 : v]; }
+function target0(kind: string | null): [Ch | Room | null, number] {
   if (!kind) return [null, 0];
   const q = QUIET[kind];
   if (q) return [q[0], base(q[0]) * q[1]];
@@ -306,6 +311,7 @@ function startLoop() {
   if (!ctx || !pref.bgm || !unlocked) return;
   const [c, v] = target(kindNow);
   if (fileFail) { // 홈 곡 파일을 못 받으면 예전 합성 곡으로
+    if (quietOn) return synthStop();
     want = c ? (c === "adv" ? "adventure" : c === "learn" ? "study" : c === "play" ? "playroom" : c === "story" ? "story" : "home1") : null;
     if (!want) return synthStop();
     if (playing !== want) synthStop();
@@ -392,6 +398,7 @@ export function music(name: string | null) {
     if (document.getElementById("storym") || document.getElementById("readm")) return; // 명작방이 열려 있으면 다른 곡은 무시
     storyHold = false; // 명작방 창이 없어졌으면 풀어요
   }
+  if (name !== kindNow) quietOn = false; // 다른 곳으로 가면 음악이 다시 나와요
   kindNow = name; want = name;
   applyLevel();
   if (!name) return stopLoop();
@@ -459,9 +466,53 @@ export function sfx(name: Sfx) {
 }
 
 /** 테스트·디버그용 상태 */
-export const soundState = () => ({ storyHold, unlocked, want, playing, file: playing, lv: { ...lvNow }, main: !!chan.main, room: room && room.on ? room.key : null, adv: !!room?.on && room.key === "adv", learn: !!room?.on && room.key === "learn", levels: LEVELS(), loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
+export const soundState = () => ({ storyHold, unlocked, want, playing, file: playing, lv: { ...lvNow }, main: !!chan.main, room: room && room.on ? room.key : null, adv: !!room?.on && room.key === "adv", learn: !!room?.on && room.key === "learn", levels: LEVELS(), loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, quiet: quietOn, inst: Object.keys(buf).filter((k) => k.includes("/inst/") && buf[k] instanceof AudioBuffer).length, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
 
-/** 악기 소리 흉내(듣고 고르기 문제용) */
+// ── 🎻 72단계: 실제 악기 녹음(public/audio/inst, docs/inst.md). 아직 못 받았거나 받기 실패하면 아래의 만든 소리로 대신해요 ──
+const instPath = (f: string) => `audio/inst/${f}.mp3`;
+const ready = (f: string): AudioBuffer | null => { const b = buf[instPath(f)]; return b && b !== "fail" && !(b instanceof Promise) ? b : null; };
+/** 실제로 나는 높이: 실로폰 · 리코더는 악보보다 한 옥타브 높고, 기타는 한 옥타브 낮아요 */
+const OCT: Record<string, number> = { xylo: 12, recorder: 12, guitar: -12 };
+const HIT_OF: Record<string, string> = { drum: "kung", castanets: "ttak", triangle: "ching", tambourine: "chal", maraca: "chik" };
+/** 소리 말에 필요한 녹음 파일들 */
+export function instFiles(k: string): string[] {
+  const out = new Set<string>();
+  for (const w of (k.startsWith("then:") ? k.slice(5) : k).split(";")) {
+    const p = w.split(":"), names = p[0] === "multi" ? p[1].split(",") : p[0] === "hit" ? [p[1]] : p[0] === "hits" ? p[2].split(",") : p[0] === "mel" ? [p[2] || "piano"] : p[0] === "rhy" ? ["recorder"] : p.length > 1 ? [p[1]] : [p[0]];
+    for (const n of names) { const h = HIT_OF[n] || n; if (HIT_SAMPLES.includes(h)) out.add("hit-" + h); for (const [f] of INST_SAMPLES[n] || []) out.add(f); }
+  }
+  return [...out];
+}
+/** 문제가 나올 때 미리 받아 둬요(소리를 푸는 건 첫 터치 뒤) */
+export function prepInst(words: string[]) { try { for (const w of words) for (const f of instFiles(w)) if (ctx) loadBuf(instPath(f)); else fetchRaw(instPath(f)).catch(() => {}); } catch { /* */ } }
+let instBus: AudioNode | null = null;
+/** 악기 소리는 효과음 길을 거치지 않고 크고 또렷하게(여러 음이 겹쳐도 찌그러지지 않게 살짝 눌러요) */
+export function instOut(): AudioNode {
+  if (instBus || !ctx) return instBus!;
+  const c = ctx.createDynamicsCompressor(); c.threshold.value = -8; c.ratio.value = 5; c.attack.value = 0.003; c.release.value = 0.15;
+  c.connect(ctx.destination);
+  // 작은 연주실의 울림을 살짝(0.9초) 더해요
+  const n = Math.floor(ctx.sampleRate * 0.9), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let h = 0; h < 2; h++) { const d = ir.getChannelData(h); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * 0.35; d[i] = y * Math.pow(1 - i / n, 3); } }
+  const rv = ctx.createConvolver(), wet = ctx.createGain(), inn = ctx.createGain(); rv.buffer = ir; wet.gain.value = 0.16;
+  inn.connect(c); inn.connect(rv); rv.connect(wet); wet.connect(c); return (instBus = inn);
+}
+function playBuf(o: AudioNode, b: AudioBuffer, t: number, rate: number, v: number, dur = 0, rel = 0.1) {
+  const s = ctx!.createBufferSource(), g = ctx!.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.setValueAtTime(v, t); s.connect(g); g.connect(o); s.start(t);
+  if (dur) { g.gain.setValueAtTime(v, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + rel); s.stop(t + dur + rel + 0.02); }
+}
+/** 가장 가까운 음의 녹음을 살짝 빠르게 · 느리게 틀어 음을 맞춰요. 녹음이 없으면 false */
+function real1(o: AudioNode, i: string, m: number, t: number, dur: number, v: number): boolean {
+  const set = INST_SAMPLES[i], want = m + (OCT[i] || 0); if (!set || !ctx) return false;
+  let best: [AudioBuffer, number] | null = null;
+  for (const [f, n] of set) { const b = ready(f); if (b && (!best || Math.abs(n - want) < Math.abs(best[1] - want))) best = [b, n]; }
+  if (!best || Math.abs(best[1] - want) > 4) return false;
+  const blown = i === "violin" || i === "recorder" || i === "trumpet";
+  playBuf(o, best[0], t, Math.pow(2, (want - best[1]) / 12), v * 0.8, i === "xylo" ? 0 : blown ? dur : dur + 0.15, blown ? 0.07 : 0.3);
+  return true;
+}
+
+/** 악기 소리(듣고 고르기 문제용) */
 export type Inst = "piano" | "drum" | "xylo" | "triangle" | "tambourine" | "trumpet" | "guitar" | "violin" | "recorder" | "castanets" | "maraca";
 export const INSTS: Inst[] = ["piano", "drum", "xylo", "triangle", "tambourine", "trumpet", "guitar", "violin", "recorder", "castanets", "maraca"];
 let lastInst = "";
@@ -493,6 +544,7 @@ function pluck(out: AudioNode, f: number, t: number, dur: number, vol: number) {
 }
 /** 악기 하나로 음 하나 */
 function note1(o: AudioNode, i: string, m: number, t: number, dur: number, v = 1) {
+  if (real1(o, i, m, t, dur, v)) return;
   const f = hz(m);
   switch (i) {
     case "xylo": tone(o, f * 2, t, 0.35, 0.28 * v, "sine"); tone(o, f * 8, t, 0.08, 0.05 * v, "sine"); break;
@@ -505,6 +557,7 @@ function note1(o: AudioNode, i: string, m: number, t: number, dur: number, v = 1
 }
 /** 두드리는 소리 하나: 쿵(북) · 짝(손뼉) · 딱(캐스터네츠) · 칭(트라이앵글) · 찰(탬버린) · 칙(마라카스) */
 function hit1(o: AudioNode, k: string, t: number, v = 1) {
+  const b = ready("hit-" + k); if (b) return playBuf(o, b, t, 1, v * 0.9);
   switch (k) {
     case "kung": tone(o, 150, t, 0.3, 0.55 * v, "sine", 50); noise(o, t, 0.05, 0.1 * v, 800); break;
     case "jjak": [0, 0.012, 0.026].forEach((d) => noise(o, t + d, 0.07, 0.3 * v, 1300)); break;
@@ -553,22 +606,33 @@ function solo(k: string, t: number, o: AudioNode, short = false) {
 }
 let instG: GainNode | null = null;
 /** 들려주던 악기 소리를 멈춰요(다시 듣기 · 다음 문제) */
-export function stopInstrument() { try { if (instG && ctx) { const g = instG; g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => { try { g.disconnect(); } catch { /* */ } }, 200); } } catch { /* */ } instG = null; }
+export function stopInstrument() { instTok++; try { if (instG && ctx) { const g = instG; g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => { try { g.disconnect(); } catch { /* */ } }, 200); } } catch { /* */ } instG = null; }
+let instTok = 0;
 export function instrument(k: string) {
   lastInst = k;
   try {
     if (!unlocked) unlock();
-    if (!ctx || !sfxG) return;
+    if (!ctx) return;
     const long = !/^(hit|note):/.test(k); // 톡톡 치는 소리는 겹쳐도 되고, 긴 가락은 앞의 것을 멈추고 새로 들려줘요
-    if (long) { stopInstrument(); instG = ctx.createGain(); instG.connect(sfxG); }
-    const t = ctx.currentTime + 0.02, o: AudioNode = long ? instG! : sfxG;
-    // 리듬 문제: rhy:LSS → L 길게(손뼉 뒤 쉬어요) · S 짧게
-    if (k.startsWith("rhy:")) {
-      let d = 0;
-      for (const c of k.slice(4)) { tone(o, 190, t + d, c === "L" ? 0.5 : 0.16, 0.5, "triangle", 90); noise(o, t + d, 0.05, 0.18, 1500); d += c === "L" ? 0.8 : 0.36; }
-      return;
-    }
-    if (!playWord(k, t, o)) solo(k, t, o);
+    if (long) stopInstrument();
+    const tok = instTok, files = instFiles(k);
+    if (files.every(ready)) return instPlay(k, long);
+    // 녹음을 받는 중이면 조금 기다렸다가(긴 소리 3초 · 톡 치는 소리 0.6초까지) 들려줘요
+    let went = false;
+    const go = () => { if (went || (long && tok !== instTok)) return; went = true; try { instPlay(k, long); } catch { /* */ } };
+    Promise.all(files.map((f) => loadBuf(instPath(f)))).then(go); setTimeout(go, long ? 3000 : 600);
   } catch { /* */ }
+}
+function instPlay(k: string, long: boolean) {
+  if (!ctx) return;
+  if (long) { instG = ctx.createGain(); instG.connect(instOut()); }
+  const t = ctx.currentTime + 0.02, o: AudioNode = long ? instG! : instOut();
+  // 리듬 문제: rhy:LSS → 리코더로 L 길게 · S 짧게
+  if (k.startsWith("rhy:")) {
+    let d = 0;
+    for (const c of k.slice(4)) { note1(o, "recorder", 67, t + d, c === "L" ? 0.62 : 0.16); d += c === "L" ? 0.82 : 0.38; }
+    return;
+  }
+  if (!playWord(k, t, o)) solo(k, t, o);
 }
 export const lastInstrument = () => lastInst;

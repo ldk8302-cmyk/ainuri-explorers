@@ -1530,28 +1530,27 @@ svg.toy { display: block; overflow: visible; }
 @media (max-width: 380px) { .nurirow { grid-template-columns: 1fr; } }
 
 /* 23단계: 처음 반 고르기 · 모두의반 · 반 만들기 */
-.cvcard { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
-.cvcard .lead, .cvcard .keyart { text-align: center; margin: 2px 0; }
-.cvcard .tiny { margin: 0; text-align: center; }
-.cvopen { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 12px 16px; border-radius: 20px; border: 0; text-align: left;
-  background: linear-gradient(135deg, #ffd86b, #ff9ec7 55%, #9ad8ff); color: #4a2c5a; box-shadow: 0 5px 0 rgba(120, 60, 120, .25); font: inherit; cursor: pointer; }
-.cvopen .cvi { font-size: 38px; line-height: 1; }
-.cvopen b { display: block; font-size: 22px; }
-.cvopen small { display: block; font-size: 14px; opacity: .85; }
-.cvopen > span:nth-child(2) { flex: 1; }
-.cvopen .cvgo { font-size: 22px; }
-.cvopen:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(120, 60, 120, .25); }
-.cvor { display: flex; align-items: center; gap: 8px; color: #8a7a9a; font-size: 13px; margin-top: 4px; }
-.cvor::before, .cvor::after { content: ""; flex: 1; height: 1px; background: #e6dcef; }
-.cvrow { display: flex; gap: 8px; }
-.cvrow .inp { flex: 1; min-width: 0; margin: 0; }
-.cvrow .pri { flex: none; padding: 0 18px; min-height: 52px; }
-.cvl { display: flex; flex-direction: column; gap: 4px; text-align: left; font-weight: 700; }
-.cvl small { font-weight: 400; color: #8a7a9a; }
-.cvl .inp { margin: 0; width: 100%; box-sizing: border-box; }
-.cvmsg { margin: 0; padding: 8px 12px; border-radius: 12px; background: #fff1e6; color: #b4532a; font-size: 14px; text-align: center; }
-.cvnote { color: #8a7a9a; }
-.cvcode { font-size: 34px; font-weight: 800; letter-spacing: 2px; text-align: center; padding: 12px; border-radius: 16px; background: #f3edff; color: #5b3fa0; border: 2px dashed #b9a2f0; user-select: all; }
+/* 74단계 반 고르기: 저녁 하늘 + 가운데 유리 카드 하나 */
+#app:has(.cvpage) { padding-top: 0; padding-bottom: 0; }
+.cvpage { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 20px 6px 7vh; box-sizing: border-box; }
+.cvbg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #4a43a8; } .cvbg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; } .cvbg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #2b2a7533, #2b2a7566); }
+.cvpage > :not(.cvbg) { position: relative; z-index: 1; } .cvpage .note { width: min(100%, 400px); box-sizing: border-box; margin: 0; }
+.cvlogo { font: normal clamp(38px, 11.4vw, 60px)/1.1 Jua, sans-serif; color: #fff; text-align: center; paint-order: stroke fill; -webkit-text-stroke: 9px #3b2a86; filter: drop-shadow(0 4px 0 #241a5c); } .cvlogo .t2 { color: #ffd75a; }
+.cvcard { width: min(100%, 400px); box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 28px 22px 16px; border-radius: 34px; background: #fffffff2; box-shadow: 0 18px 50px #1c15558c, inset 0 0 0 2px #fff; animation: stup 0.45s both; }
+.cvcard h2 { display: block; margin: 0 0 4px; font: normal 27px/1.25 Jua, sans-serif; color: #33277c; text-align: center; }
+.cvcard button { font-family: Jua, sans-serif; font-weight: normal; cursor: pointer; }
+.cvopen, .cvmain { width: 100%; border: 0; border-radius: 24px; background: linear-gradient(180deg, #ffe07a, #ffbb3d); color: #5d3200; box-shadow: 0 5px 0 #e08f1b; } .cvopen:active, .cvmain:active { transform: translateY(3px); box-shadow: 0 2px 0 #e08f1b; }
+.cvopen { display: flex; align-items: center; gap: 12px; min-height: 96px; padding: 8px 20px 8px 12px; text-align: left; } .cvopen img { width: 88px; margin: -14px 0 0; flex: none; filter: drop-shadow(0 4px 4px #a8620055); } .cvopen span { flex: 1; } .cvopen b { display: block; font-weight: normal; font-size: 27px; line-height: 1.2; } .cvopen small { font-size: 16px; opacity: 0.8; }
+.cvgo { width: 13px; height: 13px; border: solid #5d3200; border-width: 4px 4px 0 0; border-radius: 3px; transform: rotate(45deg); }
+.cvmain { min-height: 62px; font-size: 23px; }
+.cvrow { display: flex; align-items: stretch; border-radius: 22px; background: #f1eefb; box-shadow: inset 0 0 0 2px #d9d2f3; } .cvrow:focus-within { box-shadow: inset 0 0 0 3px #8b78dd; }
+.cvrow .inp { flex: 1; min-width: 0; margin: 0; min-height: 60px; border: 0; background: none; box-shadow: none; outline: none; text-align: left; padding: 0 6px 0 20px; font-size: 20px; } .cvrow button { flex: none; margin: 6px; padding: 0 18px; min-height: 48px; border: 0; border-radius: 17px; background: #5f4bc4; color: #fff; font-size: 18px; box-shadow: none; }
+.cvcard .inp::placeholder { color: #74699f; opacity: 1; }
+.cvlink { align-self: center; min-height: 46px; padding: 0 18px; border: 0; background: none; box-shadow: none; color: #5f4bc4; font-size: 17px; }
+.cvl { display: grid; gap: 6px; text-align: left; color: #33277c; font: normal 17px/1.2 Jua, sans-serif; } .cvl .inp { margin: 0; width: 100%; box-sizing: border-box; min-height: 58px; border: 2px solid #d9d2f3; border-radius: 20px; background: #f6f4fd; font-size: 20px; text-align: left; padding: 0 18px; }
+.cvmsg { margin: 0; padding: 10px 14px; border-radius: 16px; background: #fff0e6; color: #a8441b; font-size: 16px; text-align: center; } .cvhint { margin: 0; text-align: center; color: #5b5088; font-size: 16px; }
+.cvcode { display: grid; gap: 4px; justify-items: center; padding: 18px 12px; border: 2px dashed #a596e6; border-radius: 24px; background: #f1eefb; box-shadow: none; color: #4a36ab; } .cvcode b { font-size: 34px; letter-spacing: 2px; font-weight: normal; user-select: all; } .cvcode small { font-size: 15px; }
+@media (max-height: 560px) and (orientation: landscape) { .cvpage { flex-direction: row; gap: 40px; padding: 10px; } .cvlogo span { display: block; white-space: nowrap; } .cvcard { gap: 10px; padding: 16px 18px 6px; } .cvcard h2 { font-size: 22px; } .cvopen { min-height: 74px; } .cvopen img { width: 66px; } }
 
 /* 23단계: 그림책 한·영 함께 읽기 */
 .shead h2 .sen { display: block; font-size: 13px; font-weight: 600; color: #8a7aa8; }
@@ -2164,15 +2163,28 @@ svg.scn { border-radius: 16px; }
 .zprac .subj b { font-size: 24px; }
 
 /* 👆 45단계: 켜자마자 '눌러서 시작' 화면(소리가 막혀 있을 때만) */
-#tapgo { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #fff4fb 0%, #ffd6ea 55%, #e9c8ff 100%); cursor: pointer; transition: opacity 0.35s; -webkit-user-select: none; user-select: none; }
-#tapgo.bye { opacity: 0; pointer-events: none; }
-#tapgo .tapbox { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; color: #7a3d8f; }
-#tapgo .tapt { font-size: 40px; font-weight: bold; color: #ff4f8b; text-shadow: 0 3px 0 #fff, 0 6px 12px rgba(217, 75, 134, 0.3); }
-#tapgo .tapt .t2 { color: #ffb300; }
-#tapgo .taphand { font-size: 72px; animation: tapbob 1s ease-in-out infinite; }
-#tapgo .taphand .emo { width: 84px; height: 84px; }
-#tapgo b { font-size: 26px; background: #fff; padding: 12px 26px; border-radius: 999px; box-shadow: 0 5px 0 #ff9cc6; color: #ff4f8b; }
-#tapgo small { font-size: 16px; }
+/* 🌟 73단계 첫 화면 */
+#tapgo { position: fixed; inset: 0; z-index: 200; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(7vh, env(safe-area-inset-top)) 16px max(4.5vh, env(safe-area-inset-bottom)); background: linear-gradient(180deg, #2b2a75 0%, #4a43a8 26%, #7a68d6 48%, #6d7fd0 60%, #33508f 74%, #1e3267 100%); transition: opacity 0.6s ease-in, transform 0.6s ease-in; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#tapgo.bye { opacity: 0; transform: scale(1.35); }
+#tapgo > * { position: relative; } #tapgo .stsky, #tapgo .stbg { position: absolute; inset: 0; pointer-events: none; }
+.stsky i { position: absolute; background: #fff6c9; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: sttw 2.8s ease-in-out infinite; }
+.stsky u { position: absolute; left: 108%; top: 9%; width: 110px; height: 2.5px; border-radius: 9px; background: linear-gradient(90deg, #fff, #fff0); transform: rotate(-24deg); animation: stshoot 7s 2s ease-in infinite; opacity: 0; }
+.stbg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; animation: stzoom 24s ease-in-out infinite alternate; transform-origin: 80% 20%; } @keyframes stzoom { to { transform: scale(1.09); } }
+.stt { margin: 0; text-align: center; font: normal clamp(44px, min(14.5vw, 9.5vh), 104px)/1.04 Jua, sans-serif; letter-spacing: 1px; paint-order: stroke fill; -webkit-text-stroke: 11px #3b2a86; filter: drop-shadow(0 5px 0 #241a5c) drop-shadow(0 0 22px #ffe9a077); animation: stdrop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.stt span { display: block; } .stt .t1 { color: #fff; } .stt .t2 { color: #ffd75a; font-size: 1.22em; }
+.stsub { margin: 10px 0 0; color: #fff; font: normal clamp(18px, min(5.2vw, 3.4vh), 30px)/1.3 Jua, sans-serif; text-align: center; paint-order: stroke fill; -webkit-text-stroke: 5px #33277c; text-shadow: 0 3px 10px #241a5c; animation: stup 0.6s 0.35s both; }
+.stcast { flex: 1 1 0; min-height: 0; width: min(100%, 72vh, 620px); }
+.stcast img { position: absolute; } .stglow { position: absolute; left: 50%; top: 40%; width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(circle, #fff3b8cc 0%, #ffe08a55 34%, #ffe08a00 66%); animation: stglow 3.4s ease-in-out infinite; }
+.stnuri { left: 0; right: 0; margin: auto; top: 0; height: 82%; width: 100%; object-fit: contain; filter: drop-shadow(0 14px 16px #2b2a7577); animation: stfly 3.4s ease-in-out infinite; }
+.stf { bottom: 0; height: 40%; filter: drop-shadow(0 9px 9px #2b2a7566); } .stf.f1 { left: 0; animation: strun 2.2s ease-in-out infinite; } .stf.f3 { right: 1%; animation: stfly 2.9s 0.6s ease-in-out infinite; }
+.stgo { width: min(100%, 440px); display: grid; gap: 16px; justify-items: center; animation: stup 0.6s 0.55s both; }
+.stfeat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; } .stfeat span { display: grid; justify-items: center; gap: 3px; padding: 8px 2px 7px; border-radius: 18px; background: #33277cc9; border: 2px solid #cbbcff88; font-size: 30px; line-height: 1; } .stfeat .emo { width: 38px; height: 38px; } .stfeat b { color: #fff; font: normal 16px/1.2 Jua, sans-serif; white-space: nowrap; text-shadow: 0 1px 3px #241a5c; }
+.stbtn { width: 100%; min-height: 70px; border: 4px solid #fff; border-radius: 999px; background: linear-gradient(180deg, #ffe27a, #ffb52e); color: #6b3500; font: normal 30px/1 Jua, sans-serif; box-shadow: 0 7px 0 #d97f0c, 0 0 34px #ffe08a99; animation: stbeat 1.7s ease-in-out infinite; cursor: pointer; } .stbtn:active { translate: 0 5px; } .stbtn:focus { outline: none; } .stbtn:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+@keyframes sttw { 50% { opacity: 0.25; transform: scale(0.6); } } @keyframes stshoot { 0% { opacity: 0; transform: rotate(-24deg) translateX(0); } 2% { opacity: 1; } 11%, 100% { opacity: 0; transform: rotate(-24deg) translateX(-130vw); } }
+@keyframes stdrop { from { opacity: 0; transform: translateY(-40px) scale(0.8); } } @keyframes stup { from { opacity: 0; transform: translateY(20px); } }
+@keyframes stglow { 50% { opacity: 0.65; scale: 1.08; } } @keyframes strun { 50% { transform: translate(7px, -16px) rotate(-5deg); } } @keyframes stfly { 50% { transform: translateY(-14px) rotate(1.5deg); } } @keyframes sthop { 0%, 60%, 100% { transform: none; } 72% { transform: scale(1.05, 0.93); } 84% { transform: translateY(-9%) scale(0.98, 1.03); } } @keyframes stbeat { 50% { transform: scale(1.035); } }
+@media (max-height: 620px) and (orientation: landscape) { #tapgo { display: grid; grid-template: auto auto 1fr / 1fr 1fr; padding: 14px 28px; column-gap: 20px; align-content: center; } .stt { grid-area: 1 / 1; font-size: min(17vh, 66px); } .stsub { grid-area: 2 / 1; } .stgo { grid-area: 3 / 1; align-self: center; gap: 10px; } .stfeat span { padding: 5px 2px; } .stfeat .emo { width: 28px; height: 28px; } .stbtn { min-height: 56px; font-size: 25px; } .stcast { grid-area: 1 / 2 / 4 / 3; width: 100%; height: 100%; } }
+@media (prefers-reduced-motion: reduce) { #tapgo * { animation: none !important; } }
 @keyframes tapbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 /* 54단계: 스티커 얻는 법 */
 .book h2 .stkq { margin-left: auto; min-width: 44px; min-height: 44px; border-radius: 50%; padding: 0; font-size: 22px; background: #fff4d6; box-shadow: 0 3px 0 #ffd98a; }
@@ -2537,6 +2549,36 @@ h1, h2, h3, .sub, .tiny, .note, .gq, .qtext, .sq, button, .lvt b, figcaption { t
 .plate.html svg.cbd { max-width: 190px; } .plate.html:has(svg.cbd) { display: flex; flex-direction: column; gap: 8px; }
 .twop { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 8px; background: #f3efff; border-radius: 14px; } .twop img { width: 38px; height: 38px; object-fit: contain; }
 .qtext svg.cbd { display: block; width: min(100%, 210px); height: auto; margin: 8px auto 0; }
+
+/* 🎨 72단계: 코딩 이야기 그림(정사각형) — 여섯 살이 장면을 알아볼 만큼 크게 */
+.lab .le svg.csp { display: block; width: 118px; height: 118px; border-radius: 14px; }
+.stq > span:has(svg.csp) { padding: 4px; } .stq .lab:has(svg.csp), .stq .lab .le:has(svg.csp) { width: 100%; } .stq .lab .le svg.csp { width: 100%; height: auto; aspect-ratio: 1; }
+.f-order:has(svg.csp) .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .f-order:has(svg.csp) .slot { min-width: 0; min-height: 0; aspect-ratio: 1; padding: 3px; }
+.f-order .slot .lab:has(svg.csp), .f-order .slot .le:has(svg.csp) { width: 100%; } .f-order .slot .lab .le svg.csp { width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; }
+.f-order .tiles:has(svg.csp) { display: grid; grid-template-columns: repeat(2, minmax(0, 132px)); gap: 10px; } .f-order .tile:has(svg.csp) { padding: 6px; } .f-order:has(svg.csp) .tile.used { min-width: 0; min-height: 0; }
+.f-order .tile .lab, .f-sort .lab { max-width: 100%; } .f-order .tile .lab .le svg.csp { width: 100%; max-width: 118px; height: auto; aspect-ratio: 1; }
+.f-sort .sortpool:has(svg.csp) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .f-sort .sortpool > :has(svg.csp) { min-width: 0; padding: 5px; } .f-sort .sortpool .lab .le svg.csp { width: 100%; height: auto; aspect-ratio: 1; }
+.f-sort .chipi:has(svg.csp) { padding: 3px; } .f-sort .chipi .lab .le svg.csp { width: 54px; height: 54px; border-radius: 9px; }
+
+/* ── 75단계: 첫 화면과 이어지는 홈(저녁 하늘 · 통통 로고) ── */
+.title, html[data-g] .title { border: 0; border-radius: 26px; background: linear-gradient(100deg, #2f2f86, #6a55c4 55%, #c38be0); box-shadow: inset 0 0 0 2px #ffffff40, 0 5px 0 #2a2468, 0 10px 18px #3b2a8640; text-shadow: none; color: #fff; }
+.title .t1, .title .t2 { isolation: isolate; white-space: nowrap; letter-spacing: 0; }
+.title i { position: relative; font-style: normal; display: inline-block; margin: 0 .025em; }
+.title i::before { content: attr(data-c); position: absolute; left: 0; top: 0; z-index: -1; color: #3b2a86; -webkit-text-stroke: .24em #3b2a86; stroke-linejoin: round; text-shadow: 0 .09em 0 #241a5c; }
+.title i:nth-child(odd) { top: -.05em; } .title i:nth-child(even) { top: .05em; }
+.title .t2 { color: #ffd75a; } .title .spark { color: #ffe9a0; }
+#sky .homebg { display: none; position: absolute; inset: 0; } #sky .homebg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;  filter: saturate(.72) brightness(1.04); }
+#sky.home .homebg { display: block; } #sky.home .homebg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #a99ce04d, #dcc3ee66 55%, #f6e3f499); }
+html[data-g="m"] #sky.home .homebg::after { background: linear-gradient(180deg, #8fb2ec4d, #b9d4f466 55%, #e0eefb99); }
+#sky.home .deco, #sky.home .cl { display: none; }
+.title.slim { background: none !important; box-shadow: none !important; margin: 4px 0 20px; padding: 6px 0 12px !important; gap: .18em; }
+.title.slim .t1, .title.slim .t2 { font-size: clamp(34px, 11vw, 50px); line-height: 1.1; }
+.title.slim .spark { font-size: 20px; filter: drop-shadow(0 0 6px #ffe27a); } .title.slim .s1 { left: 2px; top: 0; } .title.slim .s2 { right: 4px; top: 4px; }
+.title.slim .ttag { bottom: -12px; font-size: 13px; padding: 3px 14px; color: #5b46b8; background: #fffdf4; border: 2px solid #ffd75a; box-shadow: 0 3px 0 #2a246866; }
+.v-home .stage { box-shadow: 0 0 0 5px #fff, 0 0 0 8px #f3d98a, 0 14px 24px 4px #3b2a8640; }
+.v-home .hero { margin-bottom: 20px; }
+.v-home .mybag { background: #fffffff0; border: 3px solid #ffd75a; }
+.v-home .ribbon span::before, .v-home .ribbon span::after { content: "✦"; font-size: .6em; color: #fff; vertical-align: .22em; margin: 0 .35em; }
 
 /* 🦖 「공룡 박사 주환이」: 별 일곱 개 · 오늘의 영어 (숲 초록 + 금빛 햇살) */
 .dstars { display: flex; justify-content: center; gap: 4px; margin: 0 0 6px; font-size: 20px; line-height: 1; }

@@ -1045,7 +1045,7 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 ## 4-70. 🎨 학습방 예체능 새 다섯 단계 · 🔥 도전
 - **색깔 놀이 → 음악 놀이 → 미술 탐험 → 몸으로 표현하기 → 예술가 도전**. 예전 예체능 단계 문제는 모두 빼고 `src/quiz/lvart.ts`(기본)와 `src/quiz/lvartH.ts`(도전)에 새로 만들었어요. 기본도 도전도 모든 주제에 문제가 있어요(`ART_TOPICS`).
 - **손으로 하는 새 문제 세 가지**(`src/quiz/interactive.ts` · `src/ui/widgets.ts`): 🖍️ 색칠하기(`paint` — 보기대로 · 숫자대로 · 규칙대로 · 마음대로), 🎹 연주하기(`play` — 색 건반과 북 · 손뼉, 차례를 숨기고 귀로 듣고 연주하기, 나만의 곡), 🤸 몸으로 해요(`move` — 시작을 누르면 동작이 음악에 맞춰 하나씩 나와요. 넘어가기도 돼요). 따라 쓰기 칸으로 그림도 따라 그려요(`@이름`, 반쪽 그리기는 `ART_BASE`).
-- **소리**는 녹음 없이 기기에서 만들어요(`src/core/sound.ts` · 가락은 `src/data/tunes.ts`). 보호 기간이 끝난 옛 가락만 써요.
+- **소리**는 실제 악기 녹음이에요(4-72 · 가락은 `src/data/tunes.ts`). 보호 기간이 끝난 옛 가락만 써요.
 - **그림**: 악기 · 장면 · 표정 · 몸동작은 `public/art/arts/`(받은 PNG를 `python3 scripts/art/arts_quiz.py <폴더>`로 넣어요. 몸동작은 옷 색 다섯 가지와 그림자도 저절로 만들어요). 프롬프트는 `docs/art/prompts/arts-quiz.md`.
 - **명화**: `src/quiz/masters.ts` + `public/art/masters/`. 시카고 미술관 공개 자료(CC0)와 위키미디어 공용의 퍼블릭 도메인 그림만 써요. 새 그림을 더하면 "그림에서 답을 찾을 수 있는 질문"을 함께 적어요.
 - 접어서 오리기 · 구멍 뚫기 · 겹친 색종이 · 리듬 막대 · 색 섞기는 `src/art/artArt.ts`가 계산해서 그려서 그림과 답이 어긋나지 않아요.
@@ -1059,3 +1059,18 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - **이야기 순서 그림**: `public/art/code/cs-<이야기>-<1~4>.webp`를 넣고 `lvcode.ts`의 `STORY_PIC`에 이름을 적으면 이모지 대신 그림이 나와요. 프롬프트는 `docs/art/prompts/code-quiz.md`(만드는 곳: `scripts/art/code_quiz_prompts.py`).
 - 문제 이름: 기본 `c<단계><갈래>…`, 도전 `x<단계><갈래>…`. 갈래는 d 방향 · s 순서 · l 반복 · i 조건 · f 고치기(`src/game/skills.ts`).
 - 테스트: `tests/unit/phase71.test.ts`, `tests/e2e/phase71.spec.ts`.
+
+## 4-72. 🎻 실제 악기 소리
+- 예체능의 악기 소리를 만든 소리에서 **실제 악기 녹음**으로 바꿨어요(`public/audio/inst/`, 받은 곳과 허가는 `docs/inst.md`). 문제에 나오는 악기만 미리 받아 둬요.
+- 소리를 듣거나 연주하는 문제에서는 **배경음악이 완전히 쉬고**, 다음 문제로 가면 다시 나와요(`quietBgm`). 악기 소리는 효과음보다 크게 따로 나가요.
+- 🤖 **코딩 그림**: 이야기 열 가지의 장면 40장과 로봇 동작 12장(`public/art/code/`, 자르기 `scripts/art/code_quiz.py`). 로봇은 가는 쪽을 보고 걷고, 뛰고, 부딪히면 어질어질, 도착하면 만세 해요(`poseImg`).
+- 테스트: `tests/unit/phase72.test.ts`, `tests/e2e/phase72.spec.ts`.
+
+## 4-73. 🌟 첫 화면
+- 아직 들어오지 않은 친구에게는 **늘 첫 화면이 먼저** 나오고, 누르면 반 고르기로 가요(배경음악을 꺼 두어도 나와요). 들어와 있는 친구는 예전과 같아요(소리가 막혀 있을 때만 나와요).
+- 화면은 `src/ui/start.ts`, 켜는 곳은 `src/main.ts`의 `tapStart`. 그림은 `public/art/start/`(배경 세로 · 가로, 누리 · 강아지 · 로봇을 따로 움직여요. 자르기 `scripts/art/start_art.py`, 프롬프트 `docs/art/prompts/start.md`).
+- **홈**은 첫 화면과 같은 섬 하늘(`homeSky()`)을 톤만 살짝 낮춰 써요. 통통 로고(`bounce()`)와 금빛 테두리까지만 두고, 캐릭터 옆에 다른 친구 그림은 넣지 않아요(산만해요).
+- **앱 아이콘**(`public/icons`)도 첫 화면 그림(큰 별 · 누리)으로 만들어요: `python3 -I scripts/art/app_icon.py`. 바꾸면 주소 뒤 `?v=` 숫자도 올려요.
+- **반 고르기**(`codeView`)도 같은 저녁 하늘이에요. 모두의반 · 우리 반 코드 · 새 반 만들기 세 가지만 가운데에 두어요.
+- 운영하는 사람은 “선생님”이 아니라 **관리자 · 부모님**이라고 불러요. 게임 속 소미 · 향경 선생님과 퀴즈 속 문장은 그대로예요.
+- 테스트: `tests/e2e/phase73.spec.ts`(다른 자동 시험에서는 첫 화면을 건너뛰어요).

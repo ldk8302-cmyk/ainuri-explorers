@@ -58,9 +58,10 @@ import { growPlay, addTicket, delDrawing, gallery, playLeft, playWait, stampToda
 import { seasonOf } from "./data/items";
 import * as play from "./ui/play";
 import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, unlockVoice } from "./core/speech";
+import { startHtml } from "./ui/start";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref, tryAutoStart, soundReady } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
-import { backdrop } from "./ui/backdrop";
+import { backdrop, homeSky } from "./ui/backdrop";
 import { emojify } from "./ui/emoji";
 import { initInstall, installModal, platform, promptInstall, showInstall as canInstall } from "./ui/install";
 import { themeQ } from "./quiz/themes";
@@ -73,6 +74,8 @@ import type { Subj } from "./quiz/types";
 
 const app = () => document.getElementById("app")!;
 
+/** 휴대폰 맨 위 상태 줄 색: 저녁 하늘 화면(첫 화면 · 반 고르기)에서는 남색 */
+function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : document.querySelector(".v-home") ? "#5a4fa8" : "#ffb3d6"); }
 function render() {
   if (st.playing || st.hold) return;
   try {
@@ -110,6 +113,7 @@ function render() {
       html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
+    skyBar(); homeSky(!!document.querySelector(".v-home"));
     showStamp();
     showNews();
     showGrow();
@@ -141,8 +145,8 @@ async function tryPin() {
   const r = await checkPin(pin);
   tlockMsg = r === "bad" ? "비밀번호가 달라요."
     : r === "wait" ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요."
-    : r === "unset" ? "Apps Script의 스크립트 속성에 TEACHER_PIN(선생님 비밀번호)을 먼저 넣어 주세요."
-    : r === "old" ? "Apps Script를 새 버전으로 다시 배포해야 선생님 화면을 열 수 있어요."
+    : r === "unset" ? "Apps Script의 스크립트 속성에 TEACHER_PIN(관리자 비밀번호)을 먼저 넣어 주세요."
+    : r === "old" ? "Apps Script를 새 버전으로 다시 배포해야 관리자 화면을 열 수 있어요."
     : r === "neterr" ? "인터넷 연결을 확인하고 다시 해 주세요." : "";
   if (r === "ok") return ok();
   render();
@@ -195,7 +199,7 @@ async function admGo(step: "gift" | "ren" | "del" | "pwr", id: string) {
     if (!teacherPin()) { document.getElementById("admm")?.remove(); lockTeacher(); tlockMsg = "친구 관리를 하려면 비밀번호를 한 번 더 입력해 주세요."; ui.view = "admin"; return render(); }
     const r = await adminCall(teacherPin(), op);
     if (!r.ok) {
-      if (r.error === "pin") { document.getElementById("admm")?.remove(); lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "선생님 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
+      if (r.error === "pin") { document.getElementById("admm")?.remove(); lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "관리자 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
       const why = r.error === "old" ? "Apps Script를 새 버전으로 다시 배포해야 친구 관리를 쓸 수 있어요."
         : r.error === "exists" ? "그 이름의 친구가 이미 있어요. 다른 이름을 써 주세요."
         : r.error === "none" ? "서버에 이 친구 기록이 아직 없어요. 친구가 한 번 들어온 뒤에 해 주세요."
@@ -220,7 +224,7 @@ async function teaSave() {
     st.msg = "저장하는 중… ⏳"; render();
     const r = await adminCall(teacherPin(), { op: "tea", id: "*", t0: t[0], t1: t[1] });
     if (!r.ok) {
-      if (r.error === "pin") { lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "선생님 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
+      if (r.error === "pin") { lockTeacher(); tlockMsg = r.wait ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." : "관리자 비밀번호가 바뀌었어요. 다시 입력해 주세요."; ui.view = "admin"; return render(); }
       st.msg = r.error === "old" ? "Apps Script를 새 버전으로 다시 배포해야 반마다 선생님 이름을 저장할 수 있어요." : r.error === "neterr" ? "인터넷 연결을 확인하고 다시 해 주세요." : "잘 안 됐어요. 다시 해 주세요.";
       return render();
     }
@@ -342,26 +346,26 @@ async function acctGo(k: "reset" | "del") {
   saveLocal();
   document.getElementById("acctm")?.remove();
   st.msg = r === "old"
-    ? "이 기기에서는 지웠어요. 친구 목록에서도 지우려면 선생님이 Apps Script를 새 버전으로 바꿔야 해요."
+    ? "이 기기에서는 지웠어요. 친구 목록에서도 지우려면 관리자가 Apps Script를 새 버전으로 바꿔야 해요."
     : "🗑️ 캐릭터를 지웠어요. 이름을 쓰고 새로 시작할 수 있어요.";
   ui.view = "home"; render();
 }
 
-/** 🎵 45단계: 켜자마자 음악 — ① 소리가 바로 허락되면(설치한 앱 등) 그냥 시작 ② 막혀 있으면 첫 화면에 '눌러서 시작' 화면을 한 번 보여 줘요
- *  (아무 곳이나 누르면 그 터치로 음악이 켜지고 화면이 사라져요. 게임 앱들이 처음에 'TAP TO START'를 두는 것과 같은 방법) */
+/** 🌟 첫 화면(73단계): 아직 들어오지 않은 친구에게는 늘 이 화면이 먼저 나오고, 누르면 반 고르기로 가요.
+ *  들어와 있는 친구는 예전처럼 ① 소리가 바로 허락되면(설치한 앱 등) 그냥 시작 ② 막혀 있을 때만 한 번 나와요(누른 터치로 음악이 켜져요) */
 function tapStart() {
-  if (!soundPref().bgm) return;
   try { if ((navigator as any).webdriver && !(window as any).__tapStart) return; } catch { /* */ }
-  tryAutoStart().then((ok) => {
-    if (ok || soundReady() || document.getElementById("tapgo")) return;
-    const d = document.createElement("div");
-    d.id = "tapgo";
-    d.innerHTML = emojify(`<div class="tapbox"><div class="tapt"><span class="t1">아이누리</span> <span class="t2">탐험대</span></div><div class="taphand">👆</div><b>화면을 눌러서 시작해요!</b><small>🎵 음악과 함께 출발</small></div>`);
-    const go = () => { d.classList.add("bye"); setTimeout(() => d.remove(), 350); };
-    d.addEventListener("pointerdown", go, { once: true });
-    d.addEventListener("keydown", go, { once: true });
-    document.body.appendChild(d);
-  });
+  if (!st.me && !LS.get("kk-me") && !location.hash) { showStart(); if (soundPref().bgm) tryAutoStart(); return; }
+  if (soundPref().bgm) tryAutoStart().then((ok) => { if (!ok && !soundReady()) showStart(); });
+}
+function showStart() {
+  if (document.getElementById("tapgo")) return;
+  const d = document.createElement("div");
+  d.id = "tapgo"; d.innerHTML = emojify(startHtml(), true);
+  let done = false;
+  const go = () => { if (done) return; done = true; try { sfx("sparkle"); } catch { /* */ } d.classList.add("bye"); skyBar(); setTimeout(() => d.remove(), 620); };
+  d.addEventListener("click", go); // 손을 뗄 때 넘어가야 뒤 화면의 버튼이 함께 눌리지 않아요
+  document.body.appendChild(d); skyBar();
 }
 /** 바탕화면에 추가하는 방법 창 */
 function showInstall() {
@@ -541,7 +545,7 @@ function askInstall() {
     LS.set("kk-instask", "1");
     const m = document.createElement("div");
     m.id = "instq"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "앱 설치");
-    m.innerHTML = emojify(`<div class="mbox inst"><img class="instico" src="icons/icon-192.png" alt="" width="72" height="72"><h2>📲 앱을 설치할까요?</h2><p class="sub"><b>바탕화면 아이콘</b>으로 바로 들어와요!</p><button class="pri wide" data-act="instYes">네, 설치할래요</button><button class="ghost wide" data-act="instNo">다음에 할게요</button></div>`);
+    m.innerHTML = emojify(`<div class="mbox inst"><img class="instico" src="icons/icon-192.png?v=2" alt="" width="72" height="72"><h2>📲 앱을 설치할까요?</h2><p class="sub"><b>바탕화면 아이콘</b>으로 바로 들어와요!</p><button class="pri wide" data-act="instYes">네, 설치할래요</button><button class="ghost wide" data-act="instNo">다음에 할게요</button></div>`);
     document.body.appendChild(m);
   });
 }
@@ -640,10 +644,10 @@ async function pwPick(i: number) {
   const h = pwHash(w.id, picks);
   const r = serverMode() ? await pwCall(w.id, "pwc", h) : localPw()[w.id] === h ? "ok" : localPw()[w.id] ? "bad" : "none";
   if (r === "ok") { sfx("coin"); return done(); }
-  if (r === "none") { st.pwk = st.pwk.filter((x) => x !== w.id); Object.assign(w, { mode: "set", first: [], picks: [], busy: false, msg: "선생님이 그림 비밀번호를 지웠어요. 새로 정해요!" }); return render(); }
+  if (r === "none") { st.pwk = st.pwk.filter((x) => x !== w.id); Object.assign(w, { mode: "set", first: [], picks: [], busy: false, msg: "그림 비밀번호가 지워졌어요. 새로 정해요!" }); return render(); }
   w.picks = []; w.busy = false;
-  if (r === "bad") { w.tries++; w.msg = w.tries >= 3 ? "그림이 달라요. 기억이 안 나면 선생님께 말해요!" : "그림이 달라요. 다시 해 볼까요?"; sfx("no"); }
-  else if (r === "wait") w.msg = "여러 번 틀렸어요. 5분 뒤에 다시 해 주세요. 기억이 안 나면 선생님께 말해요!";
+  if (r === "bad") { w.tries++; w.msg = w.tries >= 3 ? "그림이 달라요. 기억이 안 나면 부모님께 말해요!" : "그림이 달라요. 다시 해 볼까요?"; sfx("no"); }
+  else if (r === "wait") w.msg = "여러 번 틀렸어요. 5분 뒤에 다시 해 주세요. 기억이 안 나면 부모님께 말해요!";
   else w.msg = "인터넷 연결을 확인하고 다시 눌러 주세요.";
   render();
 }
@@ -681,7 +685,7 @@ function joinClass(code: string) {
   useClass(code); st.msg = ""; ui.cvMsg = "";
   render();
   loadAll().then((r) => {
-    if (r === "badcode") { ui.cvMsg = code === OPEN_CODE ? "모두의반이 아직 열리지 않았어요(관리자가 Apps Script를 새로 배포해야 해요)" : "학급 코드가 달라요. 선생님께 여쭤보고 다시 써 주세요"; st.msg = ""; }
+    if (r === "badcode") { ui.cvMsg = code === OPEN_CODE ? "모두의반이 아직 열리지 않았어요(관리자가 Apps Script를 새로 배포해야 해요)" : "학급 코드가 달라요. 다시 한 번 확인해 주세요"; st.msg = ""; }
     else { ui.cv = ""; ui.made = null; }
     render();
   });
@@ -742,7 +746,7 @@ const ACT: Record<string, (arg: string) => void> = {
   titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
-  tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 선생님 화면을 잠갔어요"; render(); },
+  tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 관리자 화면을 잠갔어요"; render(); },
   tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false, undefined, -1, 0, !!st.me && (LV_ALL as string[]).includes(s) && hardOn(get(st.me), s as LvSubj)); },
   lvMode: (a) => { const [s, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); saveMe().catch(() => {}); showLevels(s as LvSubj, on === "1" ? "🔥 도전! 두 번 생각해야 풀리는 문제예요. 도전 스티커를 모아 봐요!" : "🌱 기본! 차근차근 배워요."); },
@@ -1272,7 +1276,6 @@ for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEv
 
 // 시작
 initSound();
-tapStart();
 setOnTalk(duck);
 // 아이폰·아이패드: 처음 누를 때 녹음 오디오를 열어 둬야 이어 읽기가 막히지 않아요
 for (const ev of ["pointerdown", "touchend", "click"]) window.addEventListener(ev, unlockVoice, { capture: true, passive: true });
@@ -1286,6 +1289,7 @@ loadLocal();
 if (location.hash === "#teacher") ui.view = "tlock";
 applyLite();
 render();
+tapStart(); // 저장된 친구를 불러온 다음이라야 들어와 있는지 알 수 있어요
 // 👨‍👩‍👧 처음 켰을 때 부모님 확인(자동 테스트에서는 kk-cf 가 있을 때만)
 if (!LS.get("kk-ok") && (!navigator.webdriver || LS.get("kk-cf"))) {
   const m = document.createElement("div");

@@ -21,12 +21,17 @@ export type HeroK = "robot" | "puppy" | "koro" | "bunny" | "dino";
 interface Hero { n: string; img: string; goal: string; gn: string; wall: string; wn: string; bg: [string, string]; e: string }
 const I = (f: string) => `art/items/it-${f}.webp`;
 export const HERO: Record<HeroK, Hero> = {
-  robot: { n: "로봇", img: I("shop-d_robot"), goal: I("flag"), gn: "깃발", wall: I("rock"), wn: "바위", bg: ["#dfe3fb", "#cfd5f7"], e: "🤖" },
+  robot: { n: "로봇", img: "art/code/cr-D.webp", goal: I("flag"), gn: "깃발", wall: I("rock"), wn: "바위", bg: ["#dfe3fb", "#cfd5f7"], e: "🤖" },
   puppy: { n: "강아지", img: I("shop-e_puppy"), goal: I("house"), gn: "집", wall: I("tree"), wn: "나무", bg: ["#dff3cf", "#cdeab8"], e: "🐶" },
   koro: { n: "코로", img: "art/stickers/r1.webp", goal: I("fish"), gn: "물고기", wall: I("rock"), wn: "바위", bg: ["#fdf0d3", "#f8e4b8"], e: "🐱" },
   bunny: { n: "토끼", img: "art/chars/ch-bunny.webp", goal: I("carrot"), gn: "당근", wall: I("tree"), wn: "나무", bg: ["#e6f5dc", "#d5edc6"], e: "🐰" },
   dino: { n: "아기 공룡", img: I("shop-d_dino"), goal: I("goldegg"), gn: "황금알", wall: I("rock"), wn: "바위", bg: ["#fbe9d4", "#f5dcbc"], e: "🦖" }
 };
+/** 로봇은 가는 쪽을 보고 걷고, 움직임마다 다른 모습이에요(다른 주인공은 늘 같은 그림) */
+export type Pose = "R" | "L" | "U" | "D" | "jump" | "sit" | "wave" | "dance" | "sleep" | "cheer" | "wow" | "dizzy";
+export const poseImg = (h: HeroK, p: Pose) => (h === "robot" ? `art/code/cr-${p}.webp` : HERO[h].img);
+/** 애니메이션 움직임 → 로봇 모습 */
+export const ACT_POSE: Record<string, Pose> = { go: "R", jump: "jump", hi: "wave", nap: "sleep", shake: "dance", hide: "wow", wow: "cheer" };
 export const HEROES = Object.keys(HERO) as HeroK[];
 export interface Board { w: number; h: number; hero: HeroK; me: V; goal: V | null; wall: V[]; get: V[]; /** 놓인 그림 [x, y, 이모지] */ things?: [number, number, string][]; /** 색 발판 [x, y, 색 이름] */ tile?: [number, number, string][] }
 export const same = (a: V, b: V) => a[0] === b[0] && a[1] === b[1];
@@ -146,7 +151,7 @@ export function progPic(p: string[], rep = 0): string {
   return sm((rep ? `<rect x="6" y="6" width="148" height="108" rx="16" fill="#efe6ff" stroke="#7a4fd0" stroke-width="3"/><text x="80" y="27" font-size="18" text-anchor="middle" fill="#5b34ad" font-family="Jua,sans-serif">${rep}번 되풀이</text>` : "") + inner, (rep ? `${rep}번 되풀이: ` : "") + p.map(cmdKo).join(", "), "#fffaf0");
 }
 /** 판 그림(속만). me: 주인공을 그릴 자리 · tag: 주인공을 움직일 수 있게 묶어요 */
-export function boardIn(b: Board, o: { me?: V | null; got?: V[]; tag?: boolean; face?: string } = {}): string {
+export function boardIn(b: Board, o: { me?: V | null; got?: V[]; tag?: boolean; pose?: Pose } = {}): string {
   const H = HERO[b.hero], im = (f: string, p: V, s: number, y = 0) => `<image href="${f}" x="${p[0] * Z + (Z - s) / 2}" y="${p[1] * Z + (Z - s) / 2 + y}" width="${s}" height="${s}"/>`;
   const me = o.me === undefined ? b.me : o.me;
   return allCells(b.w, b.h).map(([x, y]) => `<rect x="${x * Z}" y="${y * Z}" width="${Z}" height="${Z}" fill="${H.bg[(x + y) % 2]}" stroke="#fff" stroke-width="2"/>`).join("")
@@ -154,9 +159,9 @@ export function boardIn(b: Board, o: { me?: V | null; got?: V[]; tag?: boolean; 
     + (b.goal ? im(H.goal, b.goal, 48) : "") + b.wall.map((p) => im(H.wall, p, 54)).join("")
     + b.get.map((p, i) => `<g class="cget" data-k="${i}" ${(o.got || []).some((q) => same(q, p)) ? 'opacity="0"' : ""}>${im(I("star"), p, 38)}</g>`).join("")
     + (b.things || []).map(([x, y, e]) => part({ e, x: x * Z + Z / 2, y: y * Z + Z / 2, s: 40 })).join("")
-    + (me ? `<g ${o.tag ? 'class="cme"' : ""} style="transform:translate(${me[0] * Z}px,${me[1] * Z}px)"><circle cx="30" cy="31" r="27" fill="#fff" opacity=".6"/><image href="${H.img}" x="4" y="4" width="52" height="52"/></g>` : "");
+    + (me ? `<g ${o.tag ? 'class="cme"' : ""} style="transform:translate(${me[0] * Z}px,${me[1] * Z}px)"><circle cx="30" cy="31" r="27" fill="#fff" opacity=".6"/><image href="${o.pose ? poseImg(b.hero, o.pose) : H.img}" x="${b.hero === "robot" ? 1 : 4}" y="${b.hero === "robot" ? 0 : 4}" width="${b.hero === "robot" ? 58 : 52}" height="${b.hero === "robot" ? 58 : 52}"/></g>` : "");
 }
-export const boardPic = (b: Board, o: { me?: V | null; got?: V[]; tag?: boolean; extra?: string; label?: string } = {}) =>
+export const boardPic = (b: Board, o: { me?: V | null; got?: V[]; tag?: boolean; pose?: Pose; extra?: string; label?: string } = {}) =>
   `<svg class="scene cbd${b.w >= 5 ? " w5" : ""}" viewBox="-4 -4 ${b.w * Z + 8} ${b.h * Z + 8}" width="${b.w * Z}" height="${b.h * Z}" role="img" aria-label="${o.label || `${HERO[b.hero].n}과 길`}">${DEFS}<rect x="-3" y="-3" width="${b.w * Z + 6}" height="${b.h * Z + 6}" rx="12" fill="#fff" stroke="${INK}" stroke-width="3"/>${boardIn(b, o)}${o.extra || ""}</svg>`;
 /** 판 아래에 명령 줄을 붙인 큰 그림. num: 카드 밑에 번호 · rep: 묶음 되풀이 */
 export function boardProg(b: Board, p: string[], o: { me?: V | null; num?: boolean; rep?: number } = {}): string {

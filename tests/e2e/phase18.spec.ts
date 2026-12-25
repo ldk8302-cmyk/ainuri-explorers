@@ -115,7 +115,13 @@ test.describe("18단계: 쓰기 판정 · 쓰기 문제 · 말하기 문제 · �
   });
 
   test("찍기 경고는 끝까지 들려줘요: 말하는 동안 다음 문제로 넘어가지 않아요", async ({ page: p }) => {
-    await p.addInitScript(() => { (window as any).__kkThink = true; (window as any).__kkGuessX = 3; });
+    await p.addInitScript(() => { (window as any).__kkThink = true; (window as any).__kkGuessX = 3;
+      // 시험용 브라우저에는 목소리가 없어 말이 바로 끝나요 → 경고를 5초 동안 말하는 기기를 흉내 내요
+      class U { lang = ""; onend: any; onerror: any; constructor(public text: string) {} }
+      let t: any = 0; const ss: any = { speaking: false, pending: false, getVoices: () => [{ name: "Yuna", lang: "ko-KR" }], addEventListener() {}, resume() {}, pause() {},
+        cancel() { clearTimeout(t); ss.speaking = false; }, speak(u: any) { clearTimeout(t); ss.speaking = true; t = setTimeout(() => { ss.speaking = false; u.onend?.(); }, /찍/.test(u.text) ? 5000 : 30); } };
+      Object.defineProperty(window, "SpeechSynthesisUtterance", { value: U, configurable: true }); Object.defineProperty(window, "speechSynthesis", { value: ss, configurable: true });
+    });
     await p.goto(LOCAL);
     await enter(p, "끝까지들어");
     await subj(p, "h");
@@ -136,6 +142,7 @@ test.describe("18단계: 쓰기 판정 · 쓰기 문제 · 말하기 문제 · �
         // 예전에는 2.8초 뒤 넘어가서 경고가 잘렸어요 → 지금은 말이 끝날 때까지 기다려요
         await p.waitForTimeout(3500);
         expect((await stageQ(p))!.key).toBe(after.key);
+        await expect.poll(async () => (await stageQ(p))!.key, { timeout: 6000 }).not.toBe(after.key); // 말이 끝나면 넘어가요
         return;
       }
       await p.evaluate(() => (window as any).__kk.play.advance());
