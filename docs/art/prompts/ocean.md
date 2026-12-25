@@ -1081,7 +1081,7 @@
 | 4 | c | 엄마는 아무것도 몰라요. | Mom did not know. |
 | 5 | c | 쌍둥이는 배를 잡고 웃었어요. 뽀글뽀글뽀글! | The twins laughed and laughed. Bubble, bubble, bubble! |
 
-#### 커다란 빨간 문어가 스르륵 엄마 뒤로 다가와요. — `ocean-p16.png`
+#### 작은 빨간 문어가 스르륵 엄마 쪽으로 다가오고, 쌍둥이가 손가락으로 가리켜요. — `ocean-p16.png`
 
 이 그림에서 읽는 글: 이번에는 커다란 빨간 문어가 나타났어요!  
 첨부: `ch-o-mom.png`, `ch-o-gyeol.png`, `ch-o-saebom.png`, `ch-o-redocto.png`, `ocean-p00.png(표지 · 그림체)`, `ocean-p15.png(앞 쪽 · 이어지게)`  
@@ -1099,7 +1099,7 @@
 [CHECK] Exactly 3 people (Mom, Gyeol, Saebom). No extra people or divers. The twins' faces are clearly different. No text anywhere. The top-right corner is natural background.
 ```
 
-#### ⭐ 빨간 문어가 엄마 머리 위에 철퍼덕 앉아 우스꽝스러운 모자 같아요. — `ocean-p16b.png`
+#### ⭐ 작은 빨간 문어가 엄마 머리 위에 철퍼덕 앉아 우스꽝스러운 모자 같아요. — `ocean-p16b.png`
 
 이 그림에서 읽는 글: 스르륵, 철퍼덕! 엄마 머리 위에 앉았어요. / 꼭 우스꽝스러운 빨간 모자를 쓴 것 같아요!  
 첨부: `ch-o-mom.png`, `ch-o-redocto.png`, `ocean-p00.png(표지 · 그림체)`, `ocean-p16.png(이 쪽 원래 그림 · 같은 장소)`  
