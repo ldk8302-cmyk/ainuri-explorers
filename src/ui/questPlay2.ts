@@ -56,12 +56,12 @@ export function view2(s: Play2, g: any, a: Api): string {
       return `<div class="qwork qsh"><div class="qwall ${g.bad ? "miss" : ""} ${g.ok ? "ok" : ""}"><span class="want" style="--z:${want}">${a.pic(s.pic)}</span><span class="now" style="--z:${now}">${a.pic(s.pic)}</span></div><div class="qtorch"><span class="obj">${a.pic(s.pic)}</span><i class="ray" style="left:${10 + g.d * 14}%"></i><span class="lamp" style="left:${10 + g.d * 14}%">🔦</span></div>
         <div class="qrow">${btn("n", "qpm", "⬅️", "손전등 가까이", g.d > 1 && !g.ok ? "" : "disabled")}${btn("ok", "pri big qok", "✅ 똑같아요!", "똑같아요", g.ok ? "disabled" : "")}${btn("f", "qpm", "➡️", "손전등 멀리", g.d < 5 && !g.ok ? "" : "disabled")}</div></div>`; }
     case "clue": { const t = s.todo[Math.min(g.i, s.todo.length - 1)];
-      return `<div class="qwork qcl"><button class="qgoal" data-act="q" data-arg="say"><i>🔎</i><b>${t.say}</b></button><div class="qsus">${s.who.map((w) => btn("w:" + s.who.indexOf(w), `${g.out.includes(w) ? "gone" : ""} ${g.bad === w ? "miss" : ""} ${g.ok && !g.out.includes(w) ? "good" : ""}`, a.pic(w) + (g.out.includes(w) ? "<em>✕</em>" : ""), a.label(w), g.out.includes(w) ? "disabled" : "")).join("")}</div></div>`; }
+      return `<div class="qwork qcl"><button class="qgoal" data-act="q" data-arg="say"><i>🔎</i><b>${t.say}</b></button><div class="qsus n${s.who.length}">${s.who.map((w) => btn("w:" + s.who.indexOf(w), `${g.out.includes(w) ? "gone" : ""} ${g.bad === w ? "miss" : ""} ${g.ok && !g.out.includes(w) ? "good" : ""}`, a.pic(w) + (g.out.includes(w) ? "<em>✕</em>" : ""), a.label(w), g.out.includes(w) ? "disabled" : "")).join("")}</div></div>`; }
     case "share": { const left = s.n - g.put.reduce((x: number, y: number) => x + y, 0);
-      return `<div class="qwork qhr"><div class="qpile">${a.pic(s.pic).repeat(left) || `<b>다 나눴어요!</b>`}</div><div class="qfr">${s.to.map((w, i) => btn("t:" + i, `${g.bad ? "miss" : ""} ${g.ok ? "good" : ""}`, `<span class="who">${a.pic(w, g.ok ? "joy" : "")}</span><span class="got">${a.pic(s.pic).repeat(g.put[i])}</span>`, `${a.label(w)}에게 하나 주기`)).join("")}</div>${left ? "" : `<div class="qrow">${btn("re", "ghost qre", "↩ 다시 나누기", "다시 나누기", g.ok ? "disabled" : "")}${btn("ok", "pri big qok", "✅ 똑같아요!", "똑같아요", g.ok ? "disabled" : "")}</div>`}</div>`; }
+      return `<div class="qwork qhr"><div class="qpile">${a.pic(s.pic).repeat(left) || `<b>다 나눴어요!</b>`}</div><div class="qfr n${s.to.length}">${s.to.map((w, i) => btn("t:" + i, `${g.bad ? "miss" : ""} ${g.ok ? "good" : ""}`, `<span class="who">${a.pic(w, g.ok ? "joy" : "")}</span><span class="got">${a.pic(s.pic).repeat(g.put[i])}</span>`, `${a.label(w)}에게 하나 주기`)).join("")}</div>${left ? "" : `<div class="qrow">${btn("re", "ghost qre", "↩ 다시 나누기", "다시 나누기", g.ok ? "disabled" : "")}${btn("ok", "pri big qok", "✅ 똑같아요!", "똑같아요", g.ok ? "disabled" : "")}</div>`}</div>`; }
     case "dial": { const t = s.todo[Math.min(g.i, s.todo.length - 1)], w = (k: string, v: number, n: string) => `<div class="wh">${btn(k + ":1", "", "▲", n + " 올리기")}<b>${v}</b>${btn(k + ":-1", "", "▼", n + " 내리기")}</div>`;
       return `<div class="qwork qdl"><button class="qgoal" data-act="q" data-arg="say"><b>${t.say}</b></button><div class="qlock ${g.bad ? "miss" : ""} ${g.ok ? "ok" : ""}"><i class="arch"></i><div>${w("a", g.a, "십의 자리")}${w("b", g.b, "일의 자리")}</div></div>${btn("ok", "pri big qok", "🔓 열기", "열기", g.ok ? "disabled" : "")}</div>`; }
-    case "jig": return `<div class="qwork qjg"><div class="qjig ${g.ok ? "ok" : ""}" style="--w:${s.w};--h:${s.h}">${g.l.map((x: number, i: number) => btn("j:" + i, `${g.sel === i ? "sel" : ""} ${x === i ? "fit" : ""}`, `<span style="left:${-(x % s.w) * 100}%;top:${-Math.floor(x / s.w) * 100}%">${a.pic(s.pic)}</span>`, `조각 ${i + 1}`)).join("")}</div></div>`;
+    case "jig": return `<div class="qwork qjg">${s.full && !g.ok ? `<span class="qjsee">${a.pic(s.pic)}</span>` : ""}<div class="qjig ${s.full ? "full" : ""} ${g.ok ? "ok" : ""}" style="--w:${s.w};--h:${s.h}">${g.l.map((x: number, i: number) => btn("j:" + i, `${g.sel === i ? "sel" : ""} ${x === i ? "fit" : ""}`, `<span style="left:${-(x % s.w) * 100}%;top:${-Math.floor(x / s.w) * 100}%">${a.pic(s.pic)}</span>`, `조각 ${i + 1}`)).join("")}</div></div>`;
   }
 }
 
@@ -86,7 +86,7 @@ export function act2(s: Play2, g: any, k: string, n: number, a: Api) {
     }
     case "test": {
       const t = s.items[g.i]; if (!t || k !== "a" || g.res) return;
-      g.res = n + 1; if ((n === 0) === t.y) g.hit++; return step(s.items.length, { res: 0 }, RES[s.mode][t.y ? 0 : 1], 2600);
+      g.res = n + 1; if ((n === 0) === t.y) g.hit++; else a.miss?.(); return step(s.items.length, { res: 0 }, RES[s.mode][t.y ? 0 : 1], 2600);
     }
     case "talk": {
       const t = s.todo[g.i]; if (!t || g.ok >= 0 || g.bad >= 0) return;

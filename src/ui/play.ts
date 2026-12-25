@@ -1,4 +1,5 @@
 import { PT_RATE } from "../config";
+import { cheer } from "../data/cheer";
 import { errText, fault, rp, N } from "../core/util";
 import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
 import { playLeft } from "../game/extras";
@@ -15,6 +16,7 @@ import { clearFx, confetti, fx } from "./fx";
 import { ico } from "../art/icons";
 import { questOf } from "../data/quests";
 import { steps } from "../game/map";
+import { toyFrom } from "../game/toybox";
 import { instrument, music, seqLen, sfx, stopInstrument, prepInst, quietBgm } from "../core/sound";
 import { tuneOf } from "../quiz/interactive";
 import { drawLines, ixAct, ixAnswerText, ixHtml, ixReveal, boardOf, codeReady, codeRun, codeWhy } from "./widgets";
@@ -169,7 +171,7 @@ function right() {
   try { saveLocal(); } catch { /* */ }
   draw();
   try { if (q.en) say(q.en, "en-US"); else if (q.f === "speak") say(q.x.say, q.x.lang); // 내가 말한 게 맞는지 바로 들려줘요
-    else if (!tune) say(q.x?.free ? "멋진 작품이에요!" : q.f === "move" ? "멋져요!" : "정답!"); } catch { /* */ }
+    else if (!tune) say(cheer(q.x?.free ? "art" : q.f === "move" ? "move" : "ok")); } catch { /* */ }
 }
 
 /** 틀림(고르기·학습지형 공통): 기회를 다 쓰면(고르기 2번·학습지형 3번) 정답을 보여 주고 넘어가요 */
@@ -442,7 +444,7 @@ function moveGo() {
     if (!S || S.q !== q || S.lock) return;
     draw();
     const k = S.ix.fill.length - 1;
-    if (!S.ix.mic) { try { sfx("sparkle"); say("와, 끝까지 했어요!"); } catch { /* */ } return; }
+    if (!S.ix.mic) { try { sfx("sparkle"); say(cheer("tried")); } catch { /* */ } return; }
     try { hush(); let on = false; const go = () => { if (!on && S?.q === q && S.ix.mic && S.ix.fill.length - 1 === k) { on = true; if (x.beat) instrument(x.beat); } }; say(plain(x.steps[k][1]), "ko-KR", go); setTimeout(go, 2600); } catch { /* */ }
     moveT = setTimeout(() => { if (S && S.q === q && !S.lock) { ixAct(S, "mv:next"); show(); } }, ms);
   };
@@ -664,6 +666,8 @@ function endStage(ep = -1) {
     r = { sc, stars: sc >= 90 ? 3 : sc >= 70 ? 2 : sc >= 50 ? 1 : 0, bonus: 0, got: sc, lines: [], win: sc >= 70, levelUp: false, mapPass: null, msg: "잘했어요!" };
     try { p.xp += sc; p.pt += Math.round(sc * PT_RATE); p.done++; } catch { /* */ }
   }
+  // 🎁 이야기를 처음 끝내면 그 놀이가 장난감으로 놀이 상자에 들어가요
+  const ty = ep >= 0 && S.map && !S.re && r.mapPass ? toyFrom(S.ri, ep) : undefined; if (ty) { r.lines.push(`🎁 새 장난감: ${ty.name}`); r.toy = ty.name; }
   result = r;
   try { addReview(st.me!, S.wrongs); } catch { /* */ }
   let nd: Nudge | null = null;
@@ -694,8 +698,8 @@ function endStage(ep = -1) {
   }, 28);
   // ⭐ 점수를 말한 다음: 별을 몇 개 모았는지 · 새 문제가 더 있다고 알려 줘요(그사이 다른 화면으로 가면 말하지 않아요)
   const more = lg && LS ? () => { if (result === r && !S && document.getElementById("sc")) say(starSay(lg)); } : undefined;
-  if (lg?.first || lg?.perfect || lg?.full) { try { setTimeout(() => sfx("fanfare"), 900); } catch { /* */ } if (lg.full && !lg.first && !lg.perfect) { more!(); return; } say(lg.all ? `우와! ${SUBJ_INFO[LS!].name} 다섯 단계를 모두 습득했어요! 정말 대단해요!` : lg.first ? `축하해요! ${LL}단계를 습득해서 메달을 받았어요! 정말 멋져요!` : `우와! ${LL}단계 만점 왕관이에요!`, "ko-KR", more); return; }
-  say(r.sc === 100 ? "축하해요! 백 점이에요!" : r.win ? `축하해요! ${r.sc}점이에요!` : `${r.sc}점이에요. 끝까지 해내서 멋져요!`, "ko-KR", more);
+  if (lg?.first || lg?.perfect || lg?.full) { try { setTimeout(() => sfx("fanfare"), 900); } catch { /* */ } if (lg.full && !lg.first && !lg.perfect) { more!(); return; } say(cheer(lg.all ? "master" : lg.first ? "medal" : "crown"), "ko-KR", more); return; }
+  say(cheer(r.sc === 100 ? "full" : r.win ? "win" : "done"), "ko-KR", more);
 }
 
 /** 끝 화면에서 누리가 하는 말 */

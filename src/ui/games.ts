@@ -4,6 +4,7 @@
  * · 숫자 징검다리 · 따라 하기 · 그림자 짝 찾기
  * 놀이마다 탐험 지도를 일정 단계 깨야 열려요(game/unlock.ts)
  */
+import { cheer } from "../data/cheer";
 import { evOn } from "../game/xmas";
 import { esc, rp, sh, R } from "../core/util";
 import { st, get, saveLocal } from "../store";
@@ -68,6 +69,7 @@ export function gamesMenu(tk: number, left = playMax(), wait = 0, pg = 99, pt = 
       : tk || EV ? "" : `<p class="sub gnotk">🎟️ 0 · 📚 공부하면 🎟️ 받아요!</p>`}
     ${!unl && PM && refillMin() ? `<p class="tiny">⚡ ${refillMin()}분마다 1번 채워져요</p>` : ""}
     ${EV ? "" : buy}
+    <button class="tbgo" data-act="toys"><span aria-hidden="true">🎁</span><b>놀이 상자</b><em>이야기 놀이</em></button>
     <div class="glist">${[...GAMES].sort((a, b) => Number(!gameOpen(a[0], pg)) - Number(!gameOpen(b[0], pg)) || (GAME_NEED[a[0]] - GAME_NEED[b[0]]) * Number(!gameOpen(a[0], pg))).map(([k, ic, nm, d]) => {
       if (!gameOpen(k, pg)) return `<button class="gbtn off lockd" data-act="glock" data-arg="${k}" aria-disabled="true"><span class="gi art">${GICON[k]()}</span><b>${nm}</b><small>🔒 ${needPlace(GAME_NEED[k])}</small></button>`;
       const free = k === "draw", off = left <= 0 || (!free && !EV && tk <= 0);
@@ -174,7 +176,7 @@ function win(extra = "") {
       <button class="wide" data-act="games">🎮 다른 놀이 하기</button>
       <button class="ghost wide" data-act="gquit">🏠 홈으로</button>
     </div>`);
-    say(s ? `우와! ${tn}${s[2]} 스티커를 받았어요!` : `놀이 완성! ${REWARD}포인트를 받았어요!`);
+    say(cheer(s ? "sticker" : "game"));
   }, 700);
 }
 
@@ -284,7 +286,7 @@ function hiddenTap(i: number) {
   const it = G.items[i];
   if (!it) return;
   if (!G.found.includes(it.t)) {
-    G.found.push(it.t); sfx("pop"); say(`${TOYS[it.k].n} 찾았다!`);
+    G.found.push(it.t); sfx("pop"); say(cheer("found"));
     if (G.hint === i) G.hint = -1;
     paint();
     if (G.found.length === G.targets.length) { G.zoom = false; paint(); } if (G.found.length === G.targets.length) win("숨은 그림을 모두 찾았어요! 명탐정이에요!");
@@ -311,7 +313,7 @@ function memoryTap(i: number) {
     G.moves++;
     const [a, b] = G.open;
     if (G.cards[a] === G.cards[b]) {
-      G.matched.push(a, b); G.open = []; sfx("pop"); say(`${TOYS[G.cards[a]].n} 짝!`);
+      G.matched.push(a, b); G.open = []; sfx("pop"); say(cheer("pair"));
       paint(); setStatus();
       if (G.matched.length === G.cards.length) win(`${G.moves}번 만에 모두 찾았어요!`);
       return;
@@ -396,7 +398,7 @@ function dotsHtml() {
 function dotsTap(n: number) {
   if (n !== G.next) { sfx("tap"); return; }
   G.next++; sfx("pop");
-  if (G.next > G.pts.length) { paint(); say(`${G.nm}${josa(G.nm, "이/가").slice(G.nm.length)} 나타났어요!`); later(() => win(`${G.nm} 그림을 완성했어요!`), 1400); return; }
+  if (G.next > G.pts.length) { paint(); say(cheer("draw")); later(() => win(`${G.nm} 그림을 완성했어요!`), 1400); return; }
   paint();
 }
 
@@ -580,7 +582,7 @@ function guessTap(i: number) {
   if (G.busy || G.bad.includes(i)) return;
   const a = G.rounds[G.r] as Card;
   if (G.opts[i] === a.n) {
-    G.busy = true; sfx("pop"); say(`딩동댕! ${a.n}!`);
+    G.busy = true; sfx("pop"); say(cheer("ok"));
     paint();
     later(() => {
       if (!G) return;
@@ -590,7 +592,7 @@ function guessTap(i: number) {
     }, 1100);
     return;
   }
-  G.bad.push(i); sfx("tap"); say("다시 골라 봐!");
+  G.bad.push(i); sfx("tap"); say(cheer("again"));
   paint();
 }
 
@@ -607,7 +609,7 @@ function numHtml() {
     <div class="nfield"><span class="nbank">${toyPic("flower", 26)} 출발</span><div class="ngrid">${G.order.map((v: number) => `<button class="nstone${v < G.next ? " on" : ""}${v === G.next - 1 ? " frog" : ""}${v === G.miss ? " nope" : ""}" data-act="g" data-arg="n:${v}">${PAD(v < G.next)}${v === G.next - 1 ? `<span class="nfrog">${toyPic("frog", 46)}</span>` : ""}<b>${v}</b></button>`).join("")}</div><span class="nbank">${toyPic("house", 26)} 도착</span></div>`;
 }
 function numTap(v: number) {
-  if (v !== G.next) { G.miss = v; sfx("tap"); paint(); later(() => { if (G) { G.miss = -1; paint(); } }, 400); say(`${G.next}번 연잎을 찾아봐!`); return; }
+  if (v !== G.next) { G.miss = v; sfx("tap"); paint(); later(() => { if (G) { G.miss = -1; paint(); } }, 400); say(cheer("next")); return; }
   G.next++; sfx("pop"); paint();
   if (G.next > G.n) later(() => win(`1부터 ${G.n}까지 차례로 건넜어요! 숫자 박사!`), 600);
 }
@@ -636,11 +638,11 @@ function simonHtml() {
 function simonTap(k: number) {
   if (G.showing) return;
   G.lit = k; paint(); later(() => { if (G && G.lit === k) { G.lit = -1; paint(); } }, 250);
-  if (G.seq[G.pos] !== k) { sfx("tap"); say("괜찮아! 다시 보여 줄게!"); G.showing = true; later(showSeq, 900); return; }
+  if (G.seq[G.pos] !== k) { sfx("tap"); say(cheer("look")); G.showing = true; later(showSeq, 900); return; }
   sfx("pop"); G.pos++;
   if (G.pos < G.len) return;
   if (G.len >= SIMON_MAX) { G.showing = true; later(() => win(`${SIMON_MAX}개 순서를 모두 기억했어요! 기억력 대장!`), 500); return; }
-  G.len++; G.seq.push(R(0, 3)); G.showing = true; say("딩동댕! 하나 더!");
+  G.len++; G.seq.push(R(0, 3)); G.showing = true; say(cheer("more"));
   later(showSeq, 1000);
 }
 
@@ -663,7 +665,7 @@ function shadowHtml() {
 function shadowTap(i: number) {
   if (G.busy || G.bad.includes(i)) return;
   if (G.opts[i] === G.rounds[G.r]) {
-    G.busy = true; sfx("pop"); say(`딩동댕! ${TOYS[G.rounds[G.r]].n}!`); paint();
+    G.busy = true; sfx("pop"); say(cheer("ok")); paint();
     later(() => {
       if (!G) return;
       G.r++; G.busy = false;
@@ -672,7 +674,7 @@ function shadowTap(i: number) {
     }, 1000);
     return;
   }
-  G.bad.push(i); sfx("tap"); say("다시 골라 봐!"); paint();
+  G.bad.push(i); sfx("tap"); say(cheer("again")); paint();
 }
 
 // ───────── 그림 퍼즐 (조각 두 개를 눌러 자리 바꾸기) ─────────
@@ -703,5 +705,5 @@ function puzzleTap(p: number) {
   G.sel = -1; G.moves++;
   sfx(o[p] === p ? "pop" : "tap");
   paint(); setStatus();
-  if (puzzleDone()) { say(`${scName(G.key)} 그림을 완성했어요!`); later(() => win(`${G.moves}번 만에 그림 퍼즐 완성!`), 1100); }
+  if (puzzleDone()) { say(cheer("draw")); later(() => win(`${G.moves}번 만에 그림 퍼즐 완성!`), 1100); }
 }

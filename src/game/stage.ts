@@ -202,7 +202,7 @@ export function recordDone(S: Stage, p: Player, first: boolean) {
 /** 맞히면 10점, 틀릴 때마다 −3점 */
 export const gainFor = (w: number) => Math.max(0, 10 - 3 * w);
 
-export interface Result { lh?: boolean; sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[]; tk?: boolean; pt?: number; noTk?: boolean; need?: number; re?: boolean; play?: boolean; ri?: number; box?: string; prac?: boolean; lvg?: LvGain; lv?: number; lsub?: string }
+export interface Result { /** 새로 생긴 장난감(놀이 상자) */ toy?: string; lh?: boolean; sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[]; tk?: boolean; pt?: number; noTk?: boolean; need?: number; re?: boolean; play?: boolean; ri?: number; box?: string; prac?: boolean; lvg?: LvGain; lv?: number; lsub?: string }
 
 export function finishStage(S: Stage, p: Player): Result {
   rollDay(p);
