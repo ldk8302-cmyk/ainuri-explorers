@@ -1457,7 +1457,7 @@ export const SEA: Story[] = [
   ] },
   /** 🏮 파랑새반 이야기 5권 「푸언니 마을의 노란 등불」: 채빈이와 동생 채은이가 푸언니의 엄마 아빠가 사는 천 인형 마을에 다녀와요(표지 + 22쪽).
    *  원고(최종본)는 scripts/story/pu.py 그대로(한 줄 = 한 화면) · 그림은 표지 pu-p00, 쪽 pu-p01~22 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "pu", cat: "blue", pre: true, title: "푸언니 마을의 노란 등불", en: "The Yellow Lantern of Pu Unni’s Village", pages: [
+  { k: "pu", cat: "blue", title: "푸언니 마을의 노란 등불", en: "The Yellow Lantern of Pu Unni’s Village", pages: [
     ["잠잘 시간이에요.", "chaebin2", "It was bedtime.", 0],
     ["채빈이가 고운 목소리로 노래를 불렀어요. \"자장자장, 푸언니.\"", "chaebin2", "Chaebin sang in a sweet voice, “Sleep, sleep, Pu Unni.”", 0],
     ["동생 채은이가 엉덩이춤을 추며 말했어요. \"나도! 나도 푸언니 안을래!\"", "chaeeun", "Her little sister Chae-eun danced and said, “Me too! I want to hug Pu Unni!”", 0],
