@@ -4,43 +4,52 @@
 > 지금 그림을 **첫 번째로** 올리고, 그 뒤에 언니 그림과 푸언니 인형 그림을 올려 주세요.
 
 ## 1. 11쪽 (저장 이름: pu-p11)
-함께 올릴 그림: ① 지금 11쪽 그림 ② 언니 ③ 푸언니 인형
+- 요약: 잔치에서 걱정하던 언니가 푸언니를 보며 **미소 지어요**. 언니 표정만 바꿔요.
+- 읽는 글: 채빈이는 속으로 생각했어요. '푸언니는 우리 집도 좋아할까?'
+- 함께 올릴 그림: ① 지금 11쪽 그림 ② 언니 ③ 푸언니 인형
 
 ```text
-첫 번째 그림을 고쳐 줘. 앞쪽 왼편에 크게 있는 여섯 살 언니의 표정만 바꾸고, 나머지는 모두 첫 번째 그림과 똑같이 그려 줘.
+Edit the first image. Change ONLY the facial expression of the big six-year-old girl in the front left. Keep everything else exactly the same as the first image.
 
-바꿀 것: 언니가 걱정하는 얼굴이 아니라 행복한 얼굴이에요. 입꼬리를 올려 부드럽게 미소 짓고, 눈썹은 편안하게 펴고, 볼은 발그레해요. 반짝이는 눈으로 오른쪽 끝에 있는 분홍 머리띠와 분홍 원피스의 작은 곰 인형을 다정하게 바라봐요. 웃는 입이 옆얼굴에서 잘 보여요.
+CHANGE: The girl is happy, not worried. She has a soft, warm smile with the corners of her mouth turned up. Her eyebrows are relaxed and her cheeks are rosy. With bright eyes she looks lovingly at the small teddy bear with the pink headband and pink dress on the far right. Her smiling mouth is easy to see from the side.
 
-그대로 둘 것: 언니의 얼굴 생김새와 양옆으로 묶은 땋은 머리, 별무늬 연분홍 잠옷, 두 손에 든 보라색 수프 그릇. 손을 잡고 춤추는 어린 여동생과 곰들, 하얀 앞치마의 엄마 곰, 엄마 곰 앞의 작은 곰 인형, 천 등불, 긴 상, 조각 천 집, 밤하늘. 인물의 수와 자리와 크기도 그대로예요.
+KEEP: the girl's face shape, two braided pigtails, light pink star pajamas, and the bowl of purple soup in her hands. The toddler girl in yellow pajamas dancing hand in hand with the bears, the mother bear in a white apron, the small teddy bear in front of her, the fabric lanterns, the long table, the patchwork houses and the night sky. Keep the same number, position and size of all characters.
 
-그림체: 첫 번째 그림과 똑같은 따뜻한 색연필 그림책 그림. 천과 털실의 촉감, 남색 밤과 노란 등불빛.
-가로 4:3. 글자, 숫자, 로고 없음. 손가락은 다섯 개. 사람은 정확히 2명. 눈물 없음.
+STYLE: exactly the same as the first image. Warm colored-pencil picture book art, fabric and yarn textures, navy blue night with golden lantern light.
+FORMAT: landscape 4:3. No text, no numbers, no logos. Five fingers on each hand. No tears.
+CHECK: exactly 2 children and exactly 6 bears. Everyone is smiling.
 ```
 
 ## 2. 18쪽 b (저장 이름: pu-p18b)
-함께 올릴 그림: ① 지금 18쪽 b 그림 ② 언니 ③ 푸언니 인형
+- 요약: 고개를 푹 숙인 언니가 얼굴을 들고 **수줍게 웃으며** 물어봐요.
+- 읽는 글: 채빈이가 발끝을 보며 물었어요. "푸언니, 우리 집도 좋아?"
+- 함께 올릴 그림: ① 지금 18쪽 b 그림 ② 언니 ③ 푸언니 인형
 
 ```text
-첫 번째 그림을 고쳐 줘. 왼쪽에 선 여섯 살 언니의 표정과 자세만 바꾸고, 나머지는 모두 첫 번째 그림과 똑같이 그려 줘.
+Edit the first image. Change ONLY the expression and pose of the six-year-old girl on the left, and make the small teddy bear smile. Keep everything else exactly the same as the first image.
 
-바꿀 것: 언니가 고개를 푹 숙인 슬픈 모습이 아니라, 수줍게 웃으며 물어보는 모습이에요. 얼굴을 들어 앞에 있는 작은 곰 인형을 바라보고, 입꼬리를 올려 부끄러운 듯 미소 지어요. 볼은 발그레하고 눈은 반짝여요. 두 손을 앞에 모으고 한쪽 발끝을 살짝 세웠어요. 작은 곰 인형 쪽으로 한 걸음 더 가까이 서 있어요. 작은 곰 인형은 언니를 올려다보며 활짝 웃어요.
+CHANGE: The girl is not sad. She is shy and sweet, asking her teddy bear a question. Her head is only slightly lowered so her face is easy to see, and she looks at the small teddy bear with bright eyes and a shy smile. Her cheeks are rosy. Her hands are held together in front of her, and one foot is up on its toes. She stands one step closer to the teddy bear. The small teddy bear looks up at her with a big, happy smile.
 
-그대로 둘 것: 언니의 얼굴 생김새와 양옆으로 묶은 땋은 머리, 별무늬 연분홍 잠옷, 흰 양말. 작은 곰 인형의 분홍 머리띠와 분홍 원피스와 작은 크기. 천 계단, 노란 등불, 단추 꽃, 밧줄 울타리, 숫자 없는 시계탑, 종, 밤하늘.
+KEEP: the girl's face shape, two braided pigtails, light pink star pajamas and white socks. The teddy bear's pink headband, pink dress and small size. The fabric steps, golden lantern, button flowers, rope fence, clock tower with a blank face, bell and night sky.
 
-그림체: 첫 번째 그림과 똑같은 따뜻한 색연필 그림책 그림. 천과 털실의 촉감, 남색 밤과 노란 등불빛.
-가로 4:3. 글자, 숫자, 로고 없음. 손가락은 다섯 개. 사람은 정확히 1명, 곰은 정확히 1. 눈물 없음.
+STYLE: exactly the same as the first image. Warm colored-pencil picture book art, fabric and yarn textures, navy blue night with golden lantern light.
+FORMAT: landscape 4:3. No text, no numbers, no logos. Five fingers on each hand. No tears.
+CHECK: exactly 1 child and exactly 1 bear.
 ```
 
 ## 3. 18쪽 (저장 이름: pu-p18)
-함께 올릴 그림: ① 지금 18쪽 그림 ② 언니 ③ 푸언니 인형
+- 요약: 울던 언니가 너무 기뻐서 **활짝 웃어요**. 눈물은 눈가에 딱 한 방울만.
+- 읽는 글: 채빈이는 너무 기뻐서 눈물이 찔끔 났어요. 푸언니가 톡톡 닦아 주었어요.
+- 함께 올릴 그림: ① 지금 18쪽 그림 ② 언니 ③ 푸언니 인형
 
 ```text
-첫 번째 그림을 고쳐 줘. 계단에 앉은 여섯 살 언니의 표정만 바꾸고, 나머지는 모두 첫 번째 그림과 똑같이 그려 줘.
+Edit the first image. Change ONLY the facial expression of the six-year-old girl sitting on the steps, and make the small teddy bear smile. Keep everything else exactly the same as the first image.
 
-바꿀 것: 언니가 슬퍼서 우는 것이 아니라, 너무 기뻐서 활짝 웃어요. 고개를 조금 들어 얼굴이 잘 보이고, 입을 벌려 환하게 웃고, 눈은 웃어서 반달 모양이에요. 볼은 발그레해요. 볼을 타고 흐르는 눈물은 모두 지우고, 한쪽 눈가에 아주 작은 기쁨의 눈물 한 방울만 반짝여요. 작은 곰 인형도 언니 볼을 톡톡 닦아 주며 활짝 웃어요.
+CHANGE: The girl is not crying from sadness. She is so happy that she is laughing. Her head is raised a little so her whole face is easy to see. She has a big, open, joyful smile, her eyes are curved like half-moons, and her cheeks are rosy. Remove all the tears running down her cheeks. Leave only one very tiny happy tear sparkling at the corner of one eye. The small teddy bear gently pats her cheek dry and smiles a big, happy smile.
 
-그대로 둘 것: 언니의 얼굴 생김새와 양옆으로 묶은 땋은 머리, 별무늬 연분홍 잠옷, 흰 양말, 계단에 앉은 자리. 언니 옆에 서서 손을 뻗은 작은 곰 인형의 분홍 머리띠와 분홍 원피스와 작은 크기. 천 계단, 노란 등불, 단추 꽃, 밧줄 울타리, 종, 밤하늘.
+KEEP: the girl's face shape, two braided pigtails, light pink star pajamas, white socks and her place on the steps. The teddy bear standing beside her with its arm reaching up, its pink headband, pink dress and small size. The fabric steps, golden lantern, button flowers, rope fence, bell and night sky.
 
-그림체: 첫 번째 그림과 똑같은 따뜻한 색연필 그림책 그림. 천과 털실의 촉감, 남색 밤과 노란 등불빛.
-가로 4:3. 글자, 숫자, 로고 없음. 손가락은 다섯 개. 사람은 정확히 1명, 곰은 정확히 1.
+STYLE: exactly the same as the first image. Warm colored-pencil picture book art, fabric and yarn textures, navy blue night with golden lantern light.
+FORMAT: landscape 4:3. No text, no numbers, no logos. Five fingers on each hand.
+CHECK: exactly 1 child and exactly 1 bear. Both are smiling.
 ```
