@@ -545,7 +545,7 @@ function askInstall() {
     LS.set("kk-instask", "1");
     const m = document.createElement("div");
     m.id = "instq"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "앱 설치");
-    m.innerHTML = emojify(`<div class="mbox inst"><img class="instico" src="icons/icon-192.png" alt="" width="72" height="72"><h2>📲 앱을 설치할까요?</h2><p class="sub"><b>바탕화면 아이콘</b>으로 바로 들어와요!</p><button class="pri wide" data-act="instYes">네, 설치할래요</button><button class="ghost wide" data-act="instNo">다음에 할게요</button></div>`);
+    m.innerHTML = emojify(`<div class="mbox inst"><img class="instico" src="icons/icon-192.png?v=2" alt="" width="72" height="72"><h2>📲 앱을 설치할까요?</h2><p class="sub"><b>바탕화면 아이콘</b>으로 바로 들어와요!</p><button class="pri wide" data-act="instYes">네, 설치할래요</button><button class="ghost wide" data-act="instNo">다음에 할게요</button></div>`);
     document.body.appendChild(m);
   });
 }
