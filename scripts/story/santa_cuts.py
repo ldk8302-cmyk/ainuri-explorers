@@ -31,8 +31,8 @@ CUTS = [
    "close-up of Roun sitting on the rug with eyes sparkling, both fists up with excitement. Above Roun floats one big soft dream cloud showing a shiny red toy car and a small Korean turtle ship (geobukseon, a round wooden warship with a turtle-shell roof) side by side. Pictures only, no letters.", False),
   ("c", "공룡 알을 꿈꾸는 주환이와 보물 상자를 꿈꾸는 하율이", ["juhwan", "hayul"], ["harin"],
    "Juhwan and Hayul sit side by side on the rug, each with a dream cloud above: Juhwan's cloud shows a big speckled dinosaur egg; Hayul's cloud shows a wooden treasure chest with a big lock and little Harin pulling at the lid but unable to open it (Hayul giggles). Pictures only.", False),
-  ("d", "색연필 · 요리 놀이 · 손가락 인형을 꿈꾸는 채빈 · 소민 · 시우", ["chaebin", "somin", "siwoo"], ["poounnie"],
-   "Chaebin, Somin and Siwoo sit in a row on the rug, each with a small dream cloud above: Chaebin — a box of colored pencils and a drawing of the teddy bear Pooh Unnie; Somin — a toy pot and frying pan with a toy egg; Siwoo — three cute finger puppets (a bunny, a chick, a bear) and two little children laughing. Pictures only, no letters.", False),
+  ("d", "색연필 · 요리 놀이 · 손가락 인형을 꿈꾸는 채빈 · 소민 · 시우", ["chaebin", "somin", "siwoo"], ["puunni"],
+   "Chaebin, Somin and Siwoo sit in a row on the rug, each with a small dream cloud above: Chaebin — a box of colored pencils and a drawing of the teddy bear Pu Unni; Somin — a toy pot and frying pan with a toy egg; Siwoo — three cute finger puppets (a bunny, a chick, a bear) and two little children laughing. Pictures only, no letters.", False),
   ("e", "\"비밀이야!\" 입에 손가락을 대고 웃는 지아", ["jia", "somin"], [],
    "close-up of Jia smiling mischievously with one finger on the lips (\"it's a secret!\"), eyes sparkling. Somin, beside Jia, leans in very curiously, trying to guess. Behind Jia, a tiny closed gift box with a ribbon floats in a small dream cloud.", True),
  ]),
@@ -101,14 +101,14 @@ CUTS = [
    "close-up of Siwoo at the lunch table holding a carrot slice on a fork, chewing, eyes wide with happy surprise (\"Huh? It's good!\"), a small sparkle beside the face.", True),
  ]),
  ("bbbccdaae", [
-  ("b", "깜깜한 밤, 푸언니를 꼭 안고 누운 채빈이", ["chaebin"], ["poounnie"],
-   "a cozy bedroom at night, a warm star-shaped night light, a moon in the dark-blue window. Chaebin, in yellow pajamas, lies in bed under a starry quilt hugging the teddy bear Pooh Unnie tight, smiling softly.", False),
+  ("b", "깜깜한 밤, 푸언니를 꼭 안고 누운 채빈이", ["chaebin"], ["puunni"],
+   "a cozy bedroom at night, a warm star-shaped night light, a moon in the dark-blue window. Chaebin, in yellow pajamas, lies in bed under a starry quilt hugging the teddy bear Pu Unni tight, smiling softly.", False),
   ("c", "문가에서 \"무서워\" 하는 채은이와 조금 무서운 채빈이", ["chaebin"], ["chaeeun"],
-   "the dark bedroom. Little Chaeeun, in yellow moon pajamas, peeks in at the doorway, scared, holding the door frame. Chaebin sits up in bed hugging Pooh Unnie, also a little scared of the dark shadows (soft, not scary).", False),
-  ("d", "푸언니를 안고 눈을 감고 숨을 쉬는 채빈이", ["chaebin"], ["poounnie"],
-   "close-up of Chaebin sitting in bed in the night-light glow, eyes closed, taking a brave deep breath (a small soft breath swirl), hugging Pooh Unnie.", False),
-  ("e", "푸언니를 사이에 두고 꼭 붙어 잠든 자매", ["chaebin"], ["chaeeun", "poounnie"],
-   "the bedroom at night, soft moonlight. Chaebin and little Chaeeun sleep peacefully side by side under the starry quilt, Pooh Unnie snuggled between them. Tiny stars on the ceiling from the night light.", True),
+   "the dark bedroom. Little Chaeeun, in yellow moon pajamas, peeks in at the doorway, scared, holding the door frame. Chaebin sits up in bed hugging Pu Unni, also a little scared of the dark shadows (soft, not scary).", False),
+  ("d", "푸언니를 안고 눈을 감고 숨을 쉬는 채빈이", ["chaebin"], ["puunni"],
+   "close-up of Chaebin sitting in bed in the night-light glow, eyes closed, taking a brave deep breath (a small soft breath swirl), hugging Pu Unni.", False),
+  ("e", "푸언니를 사이에 두고 꼭 붙어 잠든 자매", ["chaebin"], ["chaeeun", "puunni"],
+   "the bedroom at night, soft moonlight. Chaebin and little Chaeeun sleep peacefully side by side under the starry quilt, Pu Unni snuggled between them. Tiny stars on the ceiling from the night light.", True),
  ]),
  ("bbccddaaa", [
   ("b", "잠이 오지 않아 눈을 뜨고 누운 지아", ["jia"], [],
@@ -194,7 +194,7 @@ def build():
     A("1. **⭐ 17장부터** 만들어요(쪽마다 1장, 가장 중요한 순간). 나머지는 시간 날 때 이어서 하면 돼요.")
     A("2. 상자 안 글을 **통째로** 복사하고, 적힌 그림을 함께 올려요. 그 쪽의 원래 그림(`santa-pNN`)은 **장소와 화풍**을, 캐릭터 그림(`ch-…`)은 **얼굴과 옷**을 맞추는 데 써요. 올릴 수 있는 장수가 모자라면 캐릭터 그림을 먼저 넣어요.")
     A("3. 뮤즈가 사람 수를 자주 틀려서, 중간 그림은 대부분 **1~3명만 크게** 나와요. 일곱 명이 다 나오는 그림에는 `ch-sall`을 올려요.")
-    A("4. 푸언니가 나오는 그림에는 상점 P언니 그림(`ch-pu-basic`)을 올려요(노란 곰 · 분홍 원피스).")
+    A("4. 푸언니가 나오는 그림에는 상점 Pu언니 그림(`ch-pu-basic`)을 올려요(노란 곰 · 분홍 원피스).")
     A("5. 저장 이름은 제목 옆 이름 그대로(예: `santa-p01b.png`). 만든 만큼만 보내 주시면 Claude가 확인하고 다듬어서 넣어요.")
     A("6. **확인할 것**: 글자 · 숫자가 없나요? 오른쪽 위 모서리가 자연스러운 배경인가요(덧칠한 네모 없음)? 적힌 사람만 나오나요? 옷 색이 맞나요?\n")
     A("## 한눈에 보기\n\n`원래`는 이미 있는 그림이에요.\n")
@@ -212,7 +212,7 @@ def build():
         A(f"## {i}쪽. {ko}\n")
         for (c, title, kids, news, desc, star) in cs:
             said = [lines[j][1] for j in range(len(seq)) if seq[j] == c]
-            att = [f"santa-p{i:02d}"] + (["ch-sall"] if len(kids) == 7 else [f"ch-{k}2" for k in kids]) + [("ch-pu-basic" if k == "poounnie" else f"ch-{'xsanta' if k == 'santa' else k}") for k in news]
+            att = [f"santa-p{i:02d}"] + (["ch-sall"] if len(kids) == 7 else [f"ch-{k}2" for k in kids]) + [("ch-pu-basic" if k == "puunni" else f"ch-{'xsanta' if k == 'santa' else k}") for k in news]
             A(f"### {'⭐ ' if star else ''}{title} — `santa-p{i:02d}{c}.png`\n")
             A(f"함께 올릴 그림: {' · '.join('`' + a + '`' for a in att)}  ")
             A(f"이 그림에서 읽는 글: {' / '.join(said)}\n")
@@ -220,11 +220,11 @@ def build():
                    "Match its colors, light and way of painting, but draw a NEW moment with a new camera view; do not copy its layout.")
             nw = []
             for k in news:
-                if k == "poounnie": nw.append("[CHARACTER] Pooh Unnie: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.")
+                if k == "puunni": nw.append("[CHARACTER] Pu Unni: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.")
                 else: nw.append(f"[CHARACTER] {M.new_line(k)}")
             who = [M.KIDS[k][1] for k in kids] + [M.NEW[k][1] for k in news]
             cnt = (f"exactly {len(kids)} child{'ren' if len(kids) != 1 else ''} from our class ({', '.join(M.KIDS[k][1] + ' in ' + M.KIDS[k][2] for k in kids)})" if kids else "no children from our class")
-            extra = [M.NEW[k][1] for k in news if k not in ("poounnie", "rudolph")]
+            extra = [M.NEW[k][1] for k in news if k not in ("puunni", "rudolph")]
             cnt += (" plus " + ", ".join(extra) if extra else "") + ". No extra people."
             A(blk(M.STYLE.replace('the attached style reference picture (a page from our earlier book "A Walk in the Jungle")', f"the attached picture santa-p{i:02d} (a page from this same book)"), M.COMP.replace("All characters stay inside the lower two-thirds of the picture, whole bodies visible, nothing cut off at the edges.",
                   "Close-ups may show the characters from the waist up; faces are never cut off at the edges."),

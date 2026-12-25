@@ -122,8 +122,8 @@ export const ITEMS: Item[] = [
   it("d_dino", "dl", "공룡 장난감", 150, "dino"), it("d_car", "dl", "자동차 장난감", 120, "car"),
   it("d_fairy", "dl", "요정 인형", 160, "fairy"), it("d_princess", "dl", "공주 인형", 180, "princess"),
   it("d_cat", "dl", "고양이 인형", 120, "cat"), it("d_rocket", "dl", "우주선 장난감", 150, "rocket"),
-  // 39단계: P언니(딸의 애착인형으로 만든 오리지널 캐릭터) — 인형 칸의 P언니 묶음
-  it("d_pu_basic", "dl", "P언니", 100, "pu-basic"), it("d_pu_wave", "dl", "인사하는 P언니", 110, "pu-wave"), it("d_pu_laugh", "dl", "깔깔 P언니", 120, "pu-laugh"), it("d_pu_surprise", "dl", "깜짝 P언니", 120, "pu-surprise"), it("d_pu_heart", "dl", "하트 P언니", 130, "pu-heart"), it("d_pu_rain", "dl", "비 오는 날 P언니", 150, "pu-rain"), it("d_pu_flower", "dl", "꽃밭 P언니", 150, "pu-flower"), it("d_pu_swim", "dl", "물놀이 P언니", 150, "pu-swim"), it("d_pu_cook", "dl", "요리사 P언니", 160, "pu-cook"), it("d_pu_sleepy", "dl", "잠꾸러기 P언니", 160, "pu-sleepy"), it("d_pu_birthday", "dl", "생일 P언니", 200, "pu-birthday"), it("d_pu_ballet", "dl", "발레리나 P언니", 220, "pu-ballet"), it("d_pu_dancer", "dl", "댄서 P언니", 240, "pu-dancer"),
+  // 39단계: Pu언니(애착인형으로 만든 오리지널 캐릭터) — 인형 칸의 Pu언니 묶음
+  it("d_pu_basic", "dl", "Pu언니", 100, "pu-basic"), it("d_pu_wave", "dl", "인사하는 Pu언니", 110, "pu-wave"), it("d_pu_laugh", "dl", "깔깔 Pu언니", 120, "pu-laugh"), it("d_pu_surprise", "dl", "깜짝 Pu언니", 120, "pu-surprise"), it("d_pu_heart", "dl", "하트 Pu언니", 130, "pu-heart"), it("d_pu_rain", "dl", "비 오는 날 Pu언니", 150, "pu-rain"), it("d_pu_flower", "dl", "꽃밭 Pu언니", 150, "pu-flower"), it("d_pu_swim", "dl", "물놀이 Pu언니", 150, "pu-swim"), it("d_pu_cook", "dl", "요리사 Pu언니", 160, "pu-cook"), it("d_pu_sleepy", "dl", "잠꾸러기 Pu언니", 160, "pu-sleepy"), it("d_pu_birthday", "dl", "생일 Pu언니", 200, "pu-birthday"), it("d_pu_ballet", "dl", "발레리나 Pu언니", 220, "pu-ballet"), it("d_pu_dancer", "dl", "댄서 Pu언니", 240, "pu-dancer"),
   // 동물 친구 5
   it("e_puppy", "pe", "강아지", 200, "puppy"), it("e_kitty", "pe", "고양이", 200, "kitty"),
   it("e_bunny", "pe", "토끼", 200, "bunny"), it("e_chick", "pe", "병아리", 150, "chick"),
