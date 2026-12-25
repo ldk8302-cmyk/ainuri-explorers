@@ -4,43 +4,9 @@
  * 여기에는 이야기 · 문제 자료만 있어요. 화면과 움직임은 ui/quest.ts
  */
 import { R, rp, sh } from "../core/util";
-import type { Subj } from "../quiz/types";
-
-/** 무대 위 그림: [그림 이름, 가운데 x%, 바닥에서 y%, 폭 %, 움직임] */
-export type Actor = [string, number, number, number, string?];
-export interface Card { pic?: string; txt?: string; ani?: string; n?: number; col?: string }
-interface Base { part: Part; bg?: string; say: string; cast?: Actor[]; }
-export type Part = 0 | 1 | 2 | 3 | 4;
-export const PARTS = ["만나기", "단서", "놀이", "해결", "선물"];
-export type Step =
-  | (Base & { k: "tell"; snd?: string; end?: boolean })
-  | (Base & { k: "pick"; s: Subj; t: string; opts: Card[]; ans: number; show?: Card[]; hint: string; en?: string })
-  | (Base & { k: "listen"; s: Subj; t: string; opts: Card[]; ans: number; hint: string })
-  | (Base & { k: "give"; s: Subj; t: string; food: string; n: number; pool: number; show?: Card[]; hint: string })
-  | (Base & { k: "order"; s: Subj; t: string; opts: Card[]; seq: number[]; hint: string })
-  | (Base & { k: "hide"; baby: string; snd: string; n: number; done: string })
-  | (Base & { k: "trail"; who: string; n: number; done: string })
-  | (Base & { k: "jump"; who: string; n: number; done: string })
-  | (Base & { k: "band"; who: string[]; done: string });
-export interface Episode { icon: string; name: string; gift: string; make: () => Step[] }
-export interface Quest { intro: string; ep: Episode[] }
-
-/** 답 하나와 다른 보기로 섞은 카드 */
-function mix<T>(ans: T, others: T[]): { opts: T[]; ans: number } {
-  const o = sh([ans, ...others]);
-  return { opts: o, ans: o.indexOf(ans) };
-}
-const nums = (a: number) => mix<Card>({ n: a }, sh([a - 2, a - 1, a + 1, a + 2].filter((x) => x > 0)).slice(0, 2).map((n) => ({ n })));
-/** 읽을 때 “사개”가 되지 않게 우리말로: 세 개 · 네 개 */
-const GAE = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟"], SET = ["", "하나", "둘", "셋", "넷", "다섯", "여섯"];
-const rep = (pic: string, n: number): Card[] => Array.from({ length: n }, () => ({ pic }));
-const SND = ["hen", "cow", "sheep", "pig"];
-const KO: Record<string, string> = { hen: "닭", cow: "소", sheep: "양", pig: "돼지" };
-/** 소리를 듣고 상자 고르기 */
-const listen = (a: string, say: string, part: Part, bg: string): Step => {
-  const m = mix<Card>({ ani: a }, sh(SND.filter((x) => x !== a)).slice(0, 2).map((ani) => ({ ani })));
-  return { k: "listen", part, bg, s: "s", t: "q:listen", say, ...m, hint: `상자를 눌러 끝까지 들어 봐요. ${KO[a]} 소리는 어떤 소리였나요?` };
-};
+import { mix, nums, rep, listen, GAE, SET, type Card, type Quest } from "./questKit";
+import { SPROUT } from "./questSprout";
+export * from "./questKit";
 
 const FARM: Quest = {
   intro: "큰바람이 불어 아기 동물들이 흩어졌어요",
@@ -118,5 +84,5 @@ const FARM: Quest = {
 };
 
 /** 지역 번호 → 이야기(없는 지역은 예전처럼 10문제 퀴즈) */
-export const QUESTS: Record<number, Quest> = { 2: FARM };
+export const QUESTS: Record<number, Quest> = { 2: FARM, ...SPROUT };
 export const questOf = (i: number): Quest | undefined => QUESTS[i];

@@ -299,3 +299,7 @@ export async function nextPic(p: Page, n = 1) {
 export async function toQuiz(p: Page) {
   for (let i = 0; i < 80 && !(await p.locator(".squiz").count()); i++) await p.locator('[data-s="next"]').first().click();
 }
+/** 새싹 섬(이야기 모험)을 모두 끝낸 친구로 — 78단계부터 지도 퀴즈는 나침반 섬에서 시작해요 */
+export async function sproutDone(p: Page) {
+  await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; P.rg = "4".repeat(6) + "0".repeat(30); P.pg = 24; k.render(); });
+}

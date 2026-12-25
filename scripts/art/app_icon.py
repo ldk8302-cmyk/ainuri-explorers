@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys
 import numpy as np
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 ROOT = Path(__file__).resolve().parents[2]; ART = ROOT / "public/art/start"; N = 1024
 def make(k: float, nx: float, ny: float, nw: float, crop: tuple):
     """k: 전체 여백 비율(maskable 은 조금 작게), nx·ny: 누리 가운데, nw: 누리 너비"""
@@ -23,9 +23,17 @@ def make(k: float, nx: float, ny: float, nw: float, crop: tuple):
     im.paste((40, 30, 110, 255), (0, 0), sh)
     im.paste(nu, p, nu)
     return im.convert("RGB")
+NIGHT = (0x1d, 0x21, 0x60)  # manifest 의 background_color · 앱이 열릴 때 휴대폰이 보여 주는 화면의 배경
+def melt(im):
+    """가장자리가 밤하늘 색으로 스며들어, 앱이 열릴 때 네모 테두리 없이 누리만 떠 보여요(바탕화면에서는 거의 잘려 나가는 자리)"""
+    y, x = np.mgrid[0:N, 0:N] / N * 2 - 1
+    m = np.clip((0.99 - np.sqrt(x * x + y * y)) / 0.24, 0, 1); m = (m * m * (3 - 2 * m))[..., None]
+    return Image.fromarray((np.asarray(im) * m + np.array(NIGHT) * (1 - m)).astype("uint8"))
+def rounded(im):
+    m = Image.new("L", (N, N)); ImageDraw.Draw(m).rounded_rectangle((0, 0, N - 1, N - 1), int(N * .23), fill=255); im = im.convert("RGBA"); im.putalpha(m); return im
 if __name__ == "__main__":
     OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "public/icons"
     full, mask = make(1, .57, .73, 1.12, (530, 232, 460)), make(.84, .57, .73, 1.12, (570, 192, 460))  # maskable: 동그랗게 잘려도 얼굴 · 별이 남게
-    for name, im, px in (("icon-192", full, 192), ("icon-512", full, 512), ("apple-touch-icon", full, 180), ("maskable-512", mask, 512)):
+    for name, im, px in (("icon-192", rounded(full), 192), ("icon-512", rounded(full), 512), ("apple-touch-icon", full, 180), ("maskable-512", melt(mask), 512)):
         im.resize((px, px), Image.LANCZOS).save(OUT / f"{name}.png", optimize=True)
     full.resize((64, 64), Image.LANCZOS).save(OUT / "favicon.png", optimize=True)
