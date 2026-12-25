@@ -781,6 +781,12 @@ SC[13]["c"] = D("주환이는 아직 바위 뒤에 숨어 있고, 멀리 있는 
    "FAR AWAY across the clearing, about twenty meters off, the gigantic T. rex stands on its left foot, holding its RIGHT hind foot up off the ground; its big golden-brown eye has a large tear rolling down. It is clearly far from Juhwan, with open ground between them. "
    "Juhwan's face softens as he understands: 'It's not angry. Its foot hurts!'",
    ["주환이는 아직 바위 뒤(가까이 가지 않음)", "티라노는 멀리, 사이에 빈 땅", "티라노 눈물 · 오른발을 들고 있음"])
+SC[2]["c"] = D("주환이가 자기 이불 위에 앉아 파란 손수건을 반바지 오른쪽 주머니에 쏙 넣어요. 둘레 이불에는 친구 여섯 명이 누워 있어요.", ALL + ["pooh"], [], [],
+   "Same nap room as the picture before, seen from a little above. In the front, Juhwan SITS UP on his own futon with the blanket still folded down at his feet (not covering him), so his light-grey shorts are clearly visible. "
+   "With his right hand he is pushing a small light-blue handkerchief into the RIGHT pocket of his shorts — the hand, the pocket and the handkerchief are all in plain view, ABOVE the blanket; a corner of the blue cloth still peeks out of the pocket. He is about to lie down. "
+   "Around him, on the neighboring futons, the other six friends are already lying down under their blankets, sleepy or asleep: Chaebin (hugging Pooh Unni) on the futon right next to him, glancing at him drowsily; Hayul, Jia, Somin, Roun and Siwoo further back. Everyone in socks, no shoes.",
+   ["사람 7명(주환이 앞 · 친구 6명 누워 있음)", "주환이는 앉아 있고 이불은 발 쪽에 접혀 있음", "손 · 주머니 · 손수건이 이불 밖에 다 보임", "신발 없음"])
+MOOD[(2, "c")] = "Juhwan: thoughtful, a small caring look as he tucks the handkerchief away (secretly he does worry about the toy). Friends: sleepy, eyes half closed or asleep. Chaebin: drowsy, still a little worried."
 MOOD.pop((10, "c"), None)
 MOOD.update({(7, "c"): "Chaebin: the happiest, brave now, laughing 'Wheee!'. Somin and Juhwan: thrilled, arms up.",
              (17, "a"): "Everyone: curious and a little surprised by the loud friendly call; Juhwan: smiling, covering his ears.",
