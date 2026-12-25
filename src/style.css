@@ -2586,6 +2586,9 @@ html[data-g="m"] #sky.home .homebg::after { background: linear-gradient(180deg, 
 body:has(.card.play, .game, .result) #sky.home .homebg::after { background: linear-gradient(180deg, #a99ce099, #e3d0f2cc 45%, #f8ebf7e6); }
 html[data-g="m"] body:has(.card.play, .game, .result) #sky.home .homebg::after { background: linear-gradient(180deg, #8fb2ec99, #c9def6cc 45%, #e8f2fce6); }
 .game p.gq { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 6px 16px; border-radius: 18px; background: #ffffffeb; }
+/* 결과 화면은 글과 별이 배경 위에 바로 놓여서 하늘을 아주 옅게 */
+body:has(.result) #sky.home .homebg::after { background: linear-gradient(180deg, #ebe2ffd9, #fbeef9e6) !important; }
+html[data-g="m"] body:has(.result) #sky.home .homebg::after { background: linear-gradient(180deg, #dbe8ffd9, #eef5ffe6) !important; }
 
 /* 🦖 「공룡 박사 주환이」: 별 일곱 개 · 오늘의 영어 (숲 초록 + 금빛 햇살) */
 .dstars { display: flex; justify-content: center; gap: 4px; margin: 0 0 6px; font-size: 20px; line-height: 1; }
