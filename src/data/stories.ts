@@ -1334,7 +1334,7 @@ export const SEA: Story[] = [
   ] },
   /** 🦖 파랑새반 이야기 4권 「공룡 박사 주환이」: 낮잠 시간, 빛나는 공룡 책 속으로 들어간 일곱 친구(표지 + 20쪽).
    *  원고(최종본)는 scripts/story/dino.py 그대로(한 줄 = 한 화면) · 그림 프롬프트 docs/art/prompts/dino.md · 그림은 표지 dino-p00, 쪽 dino-p01~20 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc"], pages: [
+  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabcc","aabbcc","aabbcc","aabbcc"], pages: [
     ["주환이는 공룡 박사예요.", "juhwan2", "Juhwan is a dinosaur doctor. He knows all their names!", 0],
     ["\"주환아, 이 공룡은 뭐야?\"", "sall", "\"Juhwan, what is this dinosaur?\"", 0],
     ["\"스테고사우루스.\"", "sall", "\"Stegosaurus.\"", 0],
@@ -1391,8 +1391,8 @@ export const SEA: Story[] = [
     ["풀숲에서 노란 눈이 번쩍! 번쩍! 번쩍!", "sall", "Yellow eyes in the grass! Two, four, six!", 9],
     ["\"날카로운 발톱에, 깃털…… 벨로키랍토르다!\"", "juhwan2", "\"Sharp claws and feathers... Velociraptor!\"", 9],
     ["여섯 번째 별이 켜졌지만, 아무도 웃지 않았어요.", "sall", "The sixth star lit up. But no one smiled.", 9],
-    ["\"화랑 관창처럼, 나를 따르라!\"", "sall", "\"Follow me, like Hwarang Gwanchang!\"", 9],
-    ["로운이가 제일 먼저 도망갔어요.", "roun2", "Roun ran away first.", 9],
+    ["\"화랑 관창처럼, 나를 따르라!\" 로운이가 외쳤어요.", "sall", "\"Follow me, like Hwarang Gwanchang!\" shouted Roun.", 9],
+    ["그러고는 제일 먼저 도망갔어요.", "roun2", "Then he ran away first!", 9],
     ["그런데 랍토르들이 우뚝 멈췄어요.", "dino", "But the raptors stopped.", 10],
     ["덜덜 떨더니, 꽁지 빠지게 달아났어요.", "dino", "They were shaking. Then they ran away!", 10],
     ["쿵. 쿵. 쿵! 땅이 흔들렸어요.", "dino", "Boom. Boom. BOOM! The ground shook.", 10],
