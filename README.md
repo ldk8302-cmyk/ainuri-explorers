@@ -1068,5 +1068,5 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 
 ## 4-73. 🌟 첫 화면
 - 아직 들어오지 않은 친구에게는 **늘 첫 화면이 먼저** 나오고, 누르면 반 고르기로 가요(배경음악을 꺼 두어도 나와요). 들어와 있는 친구는 예전과 같아요(소리가 막혀 있을 때만 나와요).
-- 화면은 `src/ui/start.ts`, 켜는 곳은 `src/main.ts`의 `tapStart`. 전용 그림 프롬프트는 `docs/art/prompts/start.md`.
+- 화면은 `src/ui/start.ts`, 켜는 곳은 `src/main.ts`의 `tapStart`. 그림은 `public/art/start/`(배경 세로 · 가로, 누리 · 강아지 · 로봇을 따로 움직여요. 자르기 `scripts/art/start_art.py`, 프롬프트 `docs/art/prompts/start.md`).
 - 테스트: `tests/e2e/phase73.spec.ts`(다른 자동 시험에서는 첫 화면을 건너뛰어요).
