@@ -53,7 +53,7 @@
 | 2 | 로운 | 로운: “나는 빨간 자동차! 거북선도 좋아!” | Roun: "A red car! A turtle ship, too!" |
 | 3 | 주환 | 주환: “나는 공룡 알.” | Juhwan: "A dinosaur egg." |
 | 4 | 하율 | 하율: “나는 보물 상자. 하린이가 못 여는 걸로!” | Hayul: "A treasure box. One Harin can't open!" |
-| 5 | 채빈 | 채빈: “나는 색연필. 푸언니를 그려 줄 거야.” | Chaebin: "Colored pencils. I'll draw Pooh Unnie!" |
+| 5 | 채빈 | 채빈: “나는 색연필. 푸언니를 그려 줄 거야.” | Chaebin: "Colored pencils. I'll draw Pu Unni!" |
 | 6 | 소민 | 소민: “나는 요리 놀이 세트!” | Somin: "A toy cooking set!" |
 | 7 | 시우 | 시우: “나는 손가락 인형. 동생들이랑 놀 거야.” | Siwoo: "Finger puppets. I'll play with the little kids." |
 | 8 | 소민 | 소민: “지아야, 너는?” | Somin: "Jia, what about you?" |
@@ -156,17 +156,17 @@
 | 9 | 시우 | 시우: “나는 당근이 싫어.” | Siwoo: "I don't like carrots." |
 | 10 | 시우 | 시우: “꾹! 후! 냠! 어? 맛있네!” | Siwoo: "Stop! Breathe! Yum! Huh? It's good!" |
 
-### 11쪽. 채은이와 푸언니 — Chaeeun and Pooh Unnie  ·  그림 `santa-p11.png`
+### 11쪽. 채은이와 푸언니 — Chaeeun and Pu Unni  ·  그림 `santa-p11.png`
 
 | # | 동그라미 | 한글 | English |
 |---|---|---|---|
 | 1 | 채빈 | 밤이 되었어요. | Now it is night. |
-| 2 | 푸언니 | 채빈이는 푸언니를 꼭 안고 있어요. | Chaebin is hugging Pooh Unnie tight. |
-| 3 | 푸언니 | 푸언니는 채빈이가 제일 좋아하는 곰 인형이에요. | Pooh Unnie is Chaebin's favorite teddy bear. |
+| 2 | 푸언니 | 채빈이는 푸언니를 꼭 안고 있어요. | Chaebin is hugging Pu Unni tight. |
+| 3 | 푸언니 | 푸언니는 채빈이가 제일 좋아하는 곰 인형이에요. | Pu Unni is Chaebin's favorite teddy bear. |
 | 4 | 채은 | 채은: “언니, 나 무서워.” | Chaeeun: "Chaebin, I'm scared." |
 | 5 | 채빈 | 채빈이도 깜깜한 밤이 조금 무서워요. | Chaebin is scared of the dark, too. |
 | 6 | 채빈 | 채빈: “꾹! 후! 나는 할 수 있어!” | Chaebin: "Stop! Breathe! I can do it!" |
-| 7 | 채빈 | 채빈: “채은아, 오늘은 푸언니랑 자.” | Chaebin: "Chaeeun, sleep with Pooh Unnie tonight." |
+| 7 | 채빈 | 채빈: “채은아, 오늘은 푸언니랑 자.” | Chaebin: "Chaeeun, sleep with Pu Unni tonight." |
 | 8 | 채은 | 채은: “언니는 안 무서워?” | Chaeeun: "Aren't you scared, Chaebin?" |
 | 9 | 채빈 | 채빈: “괜찮아. 네가 옆에 있잖아.” | Chaebin: "I'm okay. You're right here with me." |
 
@@ -492,13 +492,13 @@
 [BACKGROUND] Flat, pure chroma-key green (#00FF00) only, perfectly even, no paper texture, no gradient, no floor, no cast shadow, no glow or outline halo. Exactly one subject, centered, whole body visible from head to feet with 10% empty margin on every side. Do not use this bright green anywhere on the subject. Square 1:1.
 ```
 
-### 푸언니 (채빈이 곰 인형) — `ch-poounnie.png`
+### 푸언니 (채빈이 곰 인형) — `ch-puunni.png`
 
 첨부: — + 그림체 참고 `jungle-p01.png`
 
 ```text
 [STYLE] Match the art style of the attached style reference picture (a page from our earlier book "A Walk in the Jungle") exactly: a warm children's picture-book illustration in soft colored pencil and watercolor-gouache, gentle paper grain, thin warm-brown pencil outlines (never black ink). Cute, rounded children about 3 heads tall with big round heads, large glossy dark-brown eyes with white highlights, rosy pink cheeks, small noses and small smiling mouths, small rounded hands. Warm, cozy, calm pastel colors with medium saturation; soft light; short lavender-brown shadows. Gentle and never scary, made for 5–7 year olds. Absolutely no text, letters, numbers, speech bubbles, signs, logos, signatures or watermarks anywhere in the image.
-[CHARACTER] Pooh Unnie: Chaebin's favorite teddy bear: an original, soft, slightly worn cream-pink plush bear, about the size of a 5-year-old's torso, round ears, small black button eyes, a stitched smile, a big pink ribbon around the neck, one small heart patch on the tummy. NOT Winnie-the-Pooh: not yellow, no red shirt, no honey pot.
+[CHARACTER] Pu Unni: Chaebin's favorite teddy bear: an original, soft, slightly worn cream-pink plush bear, about the size of a 5-year-old's torso, round ears, small black button eyes, a stitched smile, a big pink ribbon around the neck, one small heart patch on the tummy. an original design: not yellow, no red shirt, no honey pot.
 [POSE] Facing the viewer, a warm friendly expression, whole body visible.
 [BACKGROUND] Flat, pure chroma-key green (#00FF00) only, perfectly even, no paper texture, no gradient, no floor, no cast shadow, no glow or outline halo. Exactly one subject, centered, whole body visible from head to feet with 10% empty margin on every side. Do not use this bright green anywhere on the subject. Square 1:1.
 ```
@@ -681,7 +681,7 @@
 
 ### 11쪽. 채은이와 푸언니 — `santa-p11.png`
 
-첨부: `ch-chaebin2.png`, `ch-chaeeun.png`, `ch-poounnie.png` + `jungle-p01.png`(그림체)  
+첨부: `ch-chaebin2.png`, `ch-chaeeun.png`, `ch-puunni.png` + `jungle-p01.png`(그림체)  
 [확인] 채빈 + 채은 + 곰 인형 푸언니 · 곰 인형은 분홍빛 크림색(노란 곰 아님)
 
 ```text
@@ -689,9 +689,9 @@
 [COMPOSITION] Square 1:1, full-bleed: the painting fills all four edges, no border, frame or white margin. The TOP-RIGHT corner area (right quarter of the width × top quarter of the height) shows only simple background such as wall, window frame, sky or leaves — no faces, no characters, no important objects there (an app icon will cover it). Keep that corner painted naturally as part of the scene: never paste a flat patch of color there. All characters stay inside the lower two-thirds of the picture, whole bodies visible, nothing cut off at the edges.
 [CHARACTER] Chaebin: the child from the attached sheet ch-chaebin2 (same face, two high pigtails tied with a sky-blue bow and a small hair clip, same hair color), about 6–7 years old, wearing pajamas in the same color (long sleeves, long pants), bare feet.
 [CHARACTER] Chaeeun: a 4-year-old little girl, Chaebin's younger sister: same face shape and eyes as Chaebin but smaller and chubbier, one short ponytail on top with a small yellow bow. Butter-yellow pajamas with little white moons, bare feet.
-[CHARACTER] Pooh Unnie: Chaebin's favorite teddy bear: an original, soft, slightly worn cream-pink plush bear, about the size of a 5-year-old's torso, round ears, small black button eyes, a stitched smile, a big pink ribbon around the neck, one small heart patch on the tummy. NOT Winnie-the-Pooh: not yellow, no red shirt, no honey pot.
-[SCENE] Picture book "Will Santa Come?", Page 11, a cozy bedroom at night, lit by a warm star-shaped night light; the window shows a dark-blue night sky with a moon. Chaebin, in yellow pajamas, sits up in bed and gently hands the teddy bear Pooh Unnie to little sister Chaeeun, who hugs it happily. Both are tucked under a quilt. Chaebin wears pajamas here instead of the sweater.
-[CHECK] Count the people: exactly 1 child from our class plus Chaeeun, Pooh Unnie. No extra people. No text anywhere. The top-right corner is natural background.
+[CHARACTER] Pu Unni: Chaebin's favorite teddy bear: an original, soft, slightly worn cream-pink plush bear, about the size of a 5-year-old's torso, round ears, small black button eyes, a stitched smile, a big pink ribbon around the neck, one small heart patch on the tummy. an original design: not yellow, no red shirt, no honey pot.
+[SCENE] Picture book "Will Santa Come?", Page 11, a cozy bedroom at night, lit by a warm star-shaped night light; the window shows a dark-blue night sky with a moon. Chaebin, in yellow pajamas, sits up in bed and gently hands the teddy bear Pu Unni to little sister Chaeeun, who hugs it happily. Both are tucked under a quilt. Chaebin wears pajamas here instead of the sweater.
+[CHECK] Count the people: exactly 1 child from our class plus Chaeeun, Pu Unni. No extra people. No text anywhere. The top-right corner is natural background.
 ```
 
 ### 12쪽. 이제 한 밤 — `santa-p12.png`

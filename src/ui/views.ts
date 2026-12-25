@@ -587,7 +587,7 @@ export function shopView() {
     const ssTab = ui.cat === SEASON_TAB;
     const slots = ssTab ? [] : (CATS[ui.cat] ?? CATS[0])[1];
     const list = ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, EV ? [i.id] : p.own));
-    // 39단계: 인형 칸은 💗 P언니 묶음을 먼저 보여 줘요
+    // 39단계: 인형 칸은 💗 Pu언니 묶음을 먼저 보여 줘요
     // 40단계: 지금 살 수 있는 것 먼저(값 순), 그다음 🔒 열리는 단계 순으로 묶어 보여 줘요
     const pg = N(p.pg);
     const byOpen = (xs: typeof list) => {
@@ -603,7 +603,7 @@ export function shopView() {
     const accG = (i: (typeof list)[number]) => (i.slot === "pn" ? 0 : i.slot === "ac" ? 1 : i.slot === "ht" && i.name.includes("머리띠") ? 2 : 3);
     const ACC_H = ["📌 핀", "👓 안경", "🎀 머리띠", "🎩 모자·왕관"];
     grid = pu.length
-      ? `<h3 class="subcat pu">💗 P언니</h3>${byOpen(pu)}<h3 class="subcat">🧸 인형·장난감</h3>${byOpen(list.filter((i) => !isPu(i.id)))}`
+      ? `<h3 class="subcat pu">💗 Pu언니</h3>${byOpen(pu)}<h3 class="subcat">🧸 인형·장난감</h3>${byOpen(list.filter((i) => !isPu(i.id)))}`
       : ko.length
       ? `<h3 class="subcat pu">🐱 코로</h3>${byOpen(ko)}<h3 class="subcat">🐾 동물 친구들</h3>${byOpen(list.filter((i) => !isKo(i.id)))}`
       : slots.includes("pn") && slots.includes("ac")

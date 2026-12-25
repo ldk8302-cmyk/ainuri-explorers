@@ -8,7 +8,7 @@
 1. **⭐ 17장부터** 만들어요(쪽마다 1장, 가장 중요한 순간). 나머지는 시간 날 때 이어서 하면 돼요.
 2. 상자 안 글을 **통째로** 복사하고, 적힌 그림을 함께 올려요. 그 쪽의 원래 그림(`santa-pNN`)은 **장소와 화풍**을, 캐릭터 그림(`ch-…`)은 **얼굴과 옷**을 맞추는 데 써요. 올릴 수 있는 장수가 모자라면 캐릭터 그림을 먼저 넣어요.
 3. 뮤즈가 사람 수를 자주 틀려서, 중간 그림은 대부분 **1~3명만 크게** 나와요. 일곱 명이 다 나오는 그림에는 `ch-sall`을 올려요.
-4. 푸언니가 나오는 그림에는 상점 P언니 그림(`ch-pu-basic`)을 올려요(노란 곰 · 분홍 원피스).
+4. 푸언니가 나오는 그림에는 상점 Pu언니 그림(`ch-pu-basic`)을 올려요(노란 곰 · 분홍 원피스).
 5. 저장 이름은 제목 옆 이름 그대로(예: `santa-p01b.png`). 만든 만큼만 보내 주시면 Claude가 확인하고 다듬어서 넣어요.
 6. **확인할 것**: 글자 · 숫자가 없나요? 오른쪽 위 모서리가 자연스러운 배경인가요(덧칠한 네모 없음)? 적힌 사람만 나오나요? 옷 색이 맞나요?
 
@@ -179,8 +179,8 @@
 [CHARACTER] Chaebin: the child from the attached sheet ch-chaebin2 (same face, two high pigtails tied with a sky-blue bow and a small hair clip, same hair color), about 6–7 years old, wearing a sunflower-yellow knit sweater with a few small white stars, khaki long pants, yellow sneakers.
 [CHARACTER] Somin: the child from the attached sheet ch-somin2 (same face, two round buns on top of the head with pink ribbons, same hair color), about 6–7 years old, wearing a tangerine-orange knit sweater, denim long pants, orange sneakers.
 [CHARACTER] Siwoo: the child from the attached sheet ch-siwoo2 (same face, short hair and a round face, same hair color), about 6–7 years old, wearing a lavender knit sweater, khaki long pants, lavender sneakers.
-[CHARACTER] Pooh Unnie: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.
-[SCENE] Picture book "Will Santa Come?", Chaebin, Somin and Siwoo sit in a row on the rug, each with a small dream cloud above: Chaebin — a box of colored pencils and a drawing of the teddy bear Pooh Unnie; Somin — a toy pot and frying pan with a toy egg; Siwoo — three cute finger puppets (a bunny, a chick, a bear) and two little children laughing. Pictures only, no letters.
+[CHARACTER] Pu Unni: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.
+[SCENE] Picture book "Will Santa Come?", Chaebin, Somin and Siwoo sit in a row on the rug, each with a small dream cloud above: Chaebin — a box of colored pencils and a drawing of the teddy bear Pu Unni; Somin — a toy pot and frying pan with a toy egg; Siwoo — three cute finger puppets (a bunny, a chick, a bear) and two little children laughing. Pictures only, no letters.
 [CHECK] Count the people: exactly 3 children from our class (Chaebin in yellow, Somin in orange, Siwoo in lavender). No extra people. No text, letters or numbers anywhere. The top-right corner is natural background.
 ```
 
@@ -604,8 +604,8 @@
 [COMPOSITION] Square 1:1, full-bleed: the painting fills all four edges, no border, frame or white margin. The TOP-RIGHT corner area (right quarter of the width × top quarter of the height) shows only simple background such as wall, window frame, sky or leaves — no faces, no characters, no important objects there (an app icon will cover it). Keep that corner painted naturally as part of the scene: never paste a flat patch of color there. Close-ups may show the characters from the waist up; faces are never cut off at the edges.
 [REFERENCE] The attached picture santa-p11 shows the same place, the same characters and the same painting style. Match its colors, light and way of painting, but draw a NEW moment with a new camera view; do not copy its layout.
 [CHARACTER] Chaebin: the child from the attached sheet ch-chaebin2 (same face, two high pigtails tied with a sky-blue bow and a small hair clip, same hair color), about 6–7 years old, wearing yellow pajamas (long sleeves, long pants), bare feet.
-[CHARACTER] Pooh Unnie: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.
-[SCENE] Picture book "Will Santa Come?", a cozy bedroom at night, a warm star-shaped night light, a moon in the dark-blue window. Chaebin, in yellow pajamas, lies in bed under a starry quilt hugging the teddy bear Pooh Unnie tight, smiling softly.
+[CHARACTER] Pu Unni: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.
+[SCENE] Picture book "Will Santa Come?", a cozy bedroom at night, a warm star-shaped night light, a moon in the dark-blue window. Chaebin, in yellow pajamas, lies in bed under a starry quilt hugging the teddy bear Pu Unni tight, smiling softly.
 [CHECK] Count the people: exactly 1 child from our class (Chaebin in yellow). No extra people. No text, letters or numbers anywhere. The top-right corner is natural background.
 ```
 
@@ -620,7 +620,7 @@
 [REFERENCE] The attached picture santa-p11 shows the same place, the same characters and the same painting style. Match its colors, light and way of painting, but draw a NEW moment with a new camera view; do not copy its layout.
 [CHARACTER] Chaebin: the child from the attached sheet ch-chaebin2 (same face, two high pigtails tied with a sky-blue bow and a small hair clip, same hair color), about 6–7 years old, wearing yellow pajamas (long sleeves, long pants), bare feet.
 [CHARACTER] Chaeeun: a 4-year-old little girl, Chaebin's younger sister: same face shape and eyes as Chaebin but smaller and chubbier, one short ponytail on top with a small yellow bow. Butter-yellow pajamas with little white moons, bare feet.
-[SCENE] Picture book "Will Santa Come?", the dark bedroom. Little Chaeeun, in yellow moon pajamas, peeks in at the doorway, scared, holding the door frame. Chaebin sits up in bed hugging Pooh Unnie, also a little scared of the dark shadows (soft, not scary).
+[SCENE] Picture book "Will Santa Come?", the dark bedroom. Little Chaeeun, in yellow moon pajamas, peeks in at the doorway, scared, holding the door frame. Chaebin sits up in bed hugging Pu Unni, also a little scared of the dark shadows (soft, not scary).
 [CHECK] Count the people: exactly 1 child from our class (Chaebin in yellow) plus Chaeeun. No extra people. No text, letters or numbers anywhere. The top-right corner is natural background.
 ```
 
@@ -634,8 +634,8 @@
 [COMPOSITION] Square 1:1, full-bleed: the painting fills all four edges, no border, frame or white margin. The TOP-RIGHT corner area (right quarter of the width × top quarter of the height) shows only simple background such as wall, window frame, sky or leaves — no faces, no characters, no important objects there (an app icon will cover it). Keep that corner painted naturally as part of the scene: never paste a flat patch of color there. Close-ups may show the characters from the waist up; faces are never cut off at the edges.
 [REFERENCE] The attached picture santa-p11 shows the same place, the same characters and the same painting style. Match its colors, light and way of painting, but draw a NEW moment with a new camera view; do not copy its layout.
 [CHARACTER] Chaebin: the child from the attached sheet ch-chaebin2 (same face, two high pigtails tied with a sky-blue bow and a small hair clip, same hair color), about 6–7 years old, wearing yellow pajamas (long sleeves, long pants), bare feet.
-[CHARACTER] Pooh Unnie: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.
-[SCENE] Picture book "Will Santa Come?", close-up of Chaebin sitting in bed in the night-light glow, eyes closed, taking a brave deep breath (a small soft breath swirl), hugging Pooh Unnie.
+[CHARACTER] Pu Unni: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.
+[SCENE] Picture book "Will Santa Come?", close-up of Chaebin sitting in bed in the night-light glow, eyes closed, taking a brave deep breath (a small soft breath swirl), hugging Pu Unni.
 [CHECK] Count the people: exactly 1 child from our class (Chaebin in yellow). No extra people. No text, letters or numbers anywhere. The top-right corner is natural background.
 ```
 
@@ -650,8 +650,8 @@
 [REFERENCE] The attached picture santa-p11 shows the same place, the same characters and the same painting style. Match its colors, light and way of painting, but draw a NEW moment with a new camera view; do not copy its layout.
 [CHARACTER] Chaebin: the child from the attached sheet ch-chaebin2 (same face, two high pigtails tied with a sky-blue bow and a small hair clip, same hair color), about 6–7 years old, wearing yellow pajamas (long sleeves, long pants), bare feet.
 [CHARACTER] Chaeeun: a 4-year-old little girl, Chaebin's younger sister: same face shape and eyes as Chaebin but smaller and chubbier, one short ponytail on top with a small yellow bow. Butter-yellow pajamas with little white moons, bare feet.
-[CHARACTER] Pooh Unnie: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.
-[SCENE] Picture book "Will Santa Come?", the bedroom at night, soft moonlight. Chaebin and little Chaeeun sleep peacefully side by side under the starry quilt, Pooh Unnie snuggled between them. Tiny stars on the ceiling from the night light.
+[CHARACTER] Pu Unni: Chaebin's teddy bear, exactly as in the attached picture ch-pu-basic: a soft butter-yellow plush bear with round ears, pink cheeks, a happy smile, wearing a pink dress with a green leaf collar and a pink headband.
+[SCENE] Picture book "Will Santa Come?", the bedroom at night, soft moonlight. Chaebin and little Chaeeun sleep peacefully side by side under the starry quilt, Pu Unni snuggled between them. Tiny stars on the ceiling from the night light.
 [CHECK] Count the people: exactly 1 child from our class (Chaebin in yellow) plus Chaeeun. No extra people. No text, letters or numbers anywhere. The top-right corner is natural background.
 ```
 
