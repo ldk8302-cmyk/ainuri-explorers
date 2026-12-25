@@ -57,8 +57,11 @@ def timings(text, wav16):
 
 # 🌊 바다 이야기의 한국 이름(Gyeol · Saebom)은 영어 목소리로 읽으면 '다이올 · 사이범'처럼 들려요.
 #    그 이름만 같은 목소리(F1)의 한국어로 읽어 이어 붙여요(화면 글자는 그대로 · 낱말 시간표는 다시 들어 맞춰요)
-NAME_KO = {"Gyeol's": "결즈", "Saebom's": "새봄즈", "Gyeol": "결", "Saebom": "새봄"}
-NAME_RE = re.compile(r"\b(Gyeol's|Saebom's|Gyeol|Saebom)\b")
+#    🦖 「공룡 박사 주환이」의 친구 이름(Juhwan · Chaebin …)도 같은 방법으로 우리말로 읽어요
+NAME_KO = {"Gyeol's": "결즈", "Saebom's": "새봄즈", "Gyeol": "결", "Saebom": "새봄",
+           "Juhwan's": "주환즈", "Juhwan": "주환", "Chaebin": "채빈", "Hayul": "하율", "Jia": "지아", "Somin": "소민", "Roun": "로운",
+           "Siwoo's": "시우즈", "Siwoo": "시우", "Somi": "소미", "Pooh Unni's": "푸언니즈", "Pooh Unni": "푸언니", "Hwarang Gwanchang": "화랑 관창"}
+NAME_RE = re.compile(r"\b(" + "|".join(sorted(map(re.escape, NAME_KO), key=len, reverse=True)) + r")(?![A-Za-z])")
 SR = 44100
 def _trim(w):
     w = np.asarray(w).reshape(-1); a = np.abs(w); nz = np.where(a > a.max() * 0.02)[0]
@@ -81,6 +84,7 @@ def synth(say, steps, speed):
 bad = []
 for n, (h, t) in enumerate(M.items()):
     say = t.replace("“", "").replace("”", "").replace("‘", "").replace("’", "")
+    say = re.sub(r"\bT\. rex\b", "tee rex", say)  # 🦖 T. rex는 점에서 끊지 않고 "티 렉스"로
     wp = os.path.join(KO, h + ".wav")
     # 다시 들어 본 글이 원래 글과 많이 다르면(발음이 뭉개짐) 설정을 바꿔 다시 만들어요 — 가장 잘 들린 것을 골라요
     best = None

@@ -11,6 +11,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 Image.open(SRC / "st-tall.png").convert("RGB").resize((1080, 1920), Image.LANCZOS).save(OUT / "st-tall.webp", quality=84, method=6)
 Image.open(SRC / "st-wide.png").convert("RGB").resize((1920, 1080), Image.LANCZOS).save(OUT / "st-wide.webp", quality=84, method=6)
 
+# 홈 배경: 가로 그림에서 섬이 없는 가운데 하늘만 잘라, 별길이 안 보이게 부드럽게
+W0 = Image.open(OUT / "st-wide.webp").convert("RGB").crop((655, 0, 1165, 1080)).filter(ImageFilter.GaussianBlur(9)).resize((765, 1620), Image.LANCZOS)
+W0.save(OUT / "home-sky.webp", quality=86, method=6)
+
 im = Image.open(SRC / "st-hero.png").convert("RGBA"); W = im.width
 flat = Image.new("RGBA", im.size, "white"); flat.alpha_composite(im); rgb = np.asarray(flat)[..., :3].astype(int)
 m = np.asarray(im)[..., 3] > 110

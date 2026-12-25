@@ -14,6 +14,7 @@ import { LS, isBlueClass, isPreview } from "../store";
 import { confetti } from "./fx";
 import { sh } from "../core/util";
 import { isOp } from "../game/op";
+import { dinoStars, dinoEnglish, DINO_ADULT } from "./dinoExtra";
 
 export interface StoryCtx { id: string; name: string; reward: (pt: number) => void; onClose: () => void }
 
@@ -171,7 +172,7 @@ const shelves = (): [string, string][] => [...(isBlueClass() || isPreview() ? [[
 /** 이 반에서 볼 수 있는 책 */
 const shown = () => STORIES.filter((s) => (s.cat !== "blue" || isBlueClass() || isPreview()) && (!s.pre || isPreview())); // ?preview=on: 숨긴 책까지 미리 보기
 /** 표지·장면 그림 */
-const cover = (s: Story, size: number) => (s.k === "ocean" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
+const cover = (s: Story, size: number) => (s.k === "ocean" || s.k === "dino" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
 /** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
 const pic = (k: string, size: number) => {
   // 세계 명작·옛이야기는 새로 그린 그림(그림이 있는 친구·물건만)
@@ -265,6 +266,7 @@ function showPage() {
           <button class="bv-x" data-s="small" aria-label="크게 보기 닫기">✕</button>
         </div>
         <div class="bv-text${L === "both" ? "" : " one"}" id="bvtext">
+          ${dinoStars(B, page)}
           ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
           ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}
         </div>
@@ -281,6 +283,7 @@ function showPage() {
     <div class="sart${B.cat ? " tale" : ""}">${art}<span class="spop">${pic(k, 96)}</span></div>
     <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한+영")}${chip("ko", "한국어")}${chip("en", "영어")}${autoBtn()}</div>
     <div class="stextw" id="stextw">
+    ${dinoStars(B, page)}
     ${L !== "en" ? `<p class="stext" id="stext">${words(txt)}</p>` : ""}
     ${L !== "ko" ? `<p class="stext en" id="stextEn" lang="en">${words(en)}</p>` : ""}
     </div>
@@ -292,6 +295,7 @@ function showPage() {
       <button class="pri${lk}" data-s="next"${lk ? ' aria-disabled="true"' : ""}>${nextT}</button>
     </div>
   </div>`);
+  el()?.classList.toggle("bk-dino", B.k === "dino"); // 🦖 공룡 이야기: 숲 초록 + 금빛 바탕
   if (hold) { readSeq++; at0 = null; where = () => null; paintPlay("off"); } else read(L);
   // 다음 쪽 녹음을 미리 받아 두어요(넘기자마자 끊김 없이)
   const nx = B.pages[page + 1];
@@ -539,6 +543,7 @@ function finish() {
     <p class="sstars">${"⭐".repeat(star)}${"☆".repeat(3 - star)}</p>
     <p>질문 ${B.quiz.length}개 중 <b>${okN}개</b>를 한 번에 맞혔어요 · <b>+${pt}P</b></p>
     <p class="tiny">읽은 책 ${n}/${shown().length}권${n >= shown().length ? " · 모든 명작을 읽었어요! 📚👑" : ""}</p>
+    ${B.k === "dino" ? `<p><button class="pri dEngB" data-s="deng">📘 오늘의 영어</button></p><p class="tiny dadultS"><b>읽어 주는 어른께</b> · ${DINO_ADULT}</p>` : ""}
     <div class="snav"><button class="ghost" data-s="shelf">📚 다른 책</button><button class="pri" data-s="x">🏠 홈으로</button></div>
   </div>`);
   say(`${B.title}를 다 읽었어요! 정말 잘했어요`);
@@ -615,6 +620,10 @@ function onClick(e: Event) {
   if (a.startsWith("read:") && resumeFn) { const f = resumeFn; resumeFn = null; return f(); }
   if (a.startsWith("read:")) { const v = a.slice(5); return read(v === "en" ? "en" : v === "ko" ? "ko" : "both"); }
   if (a.startsWith("lang:")) { const v = a.slice(5); LS.set("kk-slang", v === "ko" || v === "en" ? v : "both"); hush(); hold = false; return showPage(); }
+  // 🦖 공룡 이야기: 오늘의 영어(낱말·문장을 누르면 영어로 들려줘요)
+  if (a === "deng") { hush(); doneHtml = el()?.innerHTML || ""; mount(dinoEnglish()); return; }
+  if (a === "dback") { hush(); if (doneHtml) { const m = el(); if (m) m.innerHTML = doneHtml; } return; }
+  if (a.startsWith("den:")) { hush(); say(a.slice(4), "en-US"); return; }
   if (a === "qread") { if (B) say(B.quiz[qi].q); return; }
   if (a.startsWith("a:")) return answer(Number(a.slice(2)));
 }
@@ -635,5 +644,6 @@ function dbg() {
   box.appendChild(d);
 }
 
+let doneHtml = "";
 /** 테스트용 */
 export const storyState = () => ({ book: B?.k ?? null, page, qi, okN });

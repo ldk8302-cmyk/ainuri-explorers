@@ -19,10 +19,10 @@ test("반 고르기: 밀리지 않고 가운데에 있고, 선생님이라는 �
   expect(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
   await expect(p.locator("#app")).not.toContainText("선생님"); await p.locator("[data-act=cvNew]").click(); await expect(p.locator("#app")).not.toContainText("선생님"); await expect(p.locator("#cvPin")).toBeVisible();
 });
-test("홈: 첫 화면과 같은 하늘 · 통통 로고 · 친구들, 다른 탭에서는 원래 배경", async ({ page: p }) => {
+test("홈: 첫 화면과 같은 하늘 · 통통 로고, 다른 탭에서는 원래 배경", async ({ page: p }) => {
   await p.goto(LOCAL); await p.locator("#tapgo").click(); await enter(p, "하늘이", "f");
   await expect(p.locator("header.title")).toContainText("아이누리탐험대"); await expect(p.locator("#sky.home .homebg img")).toBeVisible();
-  expect(await p.locator(".hpals img").evaluateAll((l) => Promise.all(l.map((e) => (e as HTMLImageElement).decode().then(() => 1))).then((x) => x.length))).toBe(3);
+  expect(await p.locator("#sky .homebg img").evaluate((e) => (e as HTMLImageElement).decode().then(() => 1))).toBe(1);
   expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await p.locator(".tabs [data-arg=shop]").click(); await expect(p.locator("#sky .homebg")).toBeHidden(); await expect(p.locator("#sky .deco")).toBeVisible();
 });

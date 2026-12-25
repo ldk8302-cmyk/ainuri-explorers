@@ -187,7 +187,6 @@ export function homeView() {
     return `<div class="npc ${ok ? "ok" : ""}" style="--b:${c[0]};--o:${c[1]};--t:${c[2]}"><button class="npcav" data-act="mread" data-arg="${i}" aria-label="${t.n} 미션 듣기">${teaAv(i, 54)}<i class="mspk">🔊</i></button><div class="bubble"><span class="mtext">${m.kid}</span><small class="mwho">${t.n}</small></div>${ok ? '<span class="check">✅</span>' : `<button class="mgo" data-act="mgo" data-arg="${i}">하기 ▶</button>`}</div>`;
   }).join("");
   return `${ttsWarn()}<section class="hero">
-      <div class="hpals" aria-hidden="true"><img class="hp1" src="art/start/st-nuri.webp" alt=""><img class="hp2" src="art/start/st-puppy.webp" alt=""><img class="hp3" src="art/start/st-robot.webp" alt=""></div>
       <div class="sndbar">
         ${installSnd()}
       </div>
@@ -317,7 +316,7 @@ export function illModal(stage: number, ill: Ill, shotDone: boolean): string {
 }
 export const STORY_N = 24;
 /** 🐦 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 더해요) */
-export const BLUE_N = 3;
+export const BLUE_N = 4;
 const readCount = (id: string) => { try { return Object.keys(JSON.parse(LS.get("kk-bk-" + id) || "{}") || {}).length; } catch { return 0; } };
 /** 연습 도장판: 연습장 보상은 포인트 절반 + 도장 */
 function pracCard(p: Player) {
