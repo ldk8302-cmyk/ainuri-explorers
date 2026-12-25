@@ -96,7 +96,7 @@ const FARM: Quest = {
 const ISLES: { q: Record<number, Quest>; dir: Record<number, string>; /** 다른 곳 그림도 쓰는 곳 */ also?: Record<number, string[]>; /** 아직 녹음하는 중이라 닫아 둔 섬 */ wait?: boolean }[] = [
   { q: COMPASS, dir: COMPASS_DIR, also: { 10: ["clock"] } },
   { q: CRYSTAL, dir: CRYSTAL_DIR },
-  { q: PACK, dir: PACK_DIR, wait: true },
+  { q: PACK, dir: PACK_DIR },
   { q: LAVA, dir: LAVA_DIR, wait: true },
   { q: STARLIGHT, dir: STAR_DIR, wait: true }
 ];
