@@ -7,5 +7,5 @@ export const startHtml = () => `<picture class="stbg" aria-hidden="true"><source
   <h1 class="stt"><span class="t1">아이누리</span> <span class="t2">탐험대</span></h1>
   <p class="stsub">별빛 섬으로 떠나는 신비한 모험!</p>
   <div class="stcast" aria-hidden="true"><b class="stglow"></b>${im("stnuri", "start/st-nuri")}${im("stf f1", "start/st-puppy")}${im("stf f3", "start/st-robot")}</div>
-  <div class="stgo"><div class="stfeat"><span>🏝️<b>여섯 섬 탐험</b></span><span>🥚<b>누리 키우기</b></span><span>📚<b>그림책 놀이</b></span></div>
+  <div class="stgo"><div class="stfeat"><span>🏝️<b>여섯 섬 탐험</b></span><span>🧩<b>신나는 퀴즈</b></span><span>📚<b>그림책 놀이</b></span></div>
   <button type="button" class="stbtn">모험 시작하기!</button></div>`;
