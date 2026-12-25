@@ -1,3 +1,4 @@
+import { today } from "../../src/core/util";
 import { describe, expect, test } from "vitest";
 import { finish, validate, pickQuestion, FUN_RATE_MAP } from "../../src/quiz";
 import { FUN, funQ, FRIENDS, DINO, VEH, PRINCESS, PING } from "../../src/quiz/fun";
@@ -102,6 +103,7 @@ describe("놀이 상자 조절(공부가 먼저)", () => {
     const { finishStage } = await import("../../src/game/stage");
     const { stampToday } = await import("../../src/game/extras");
     const p = blank("ptk1", "티켓");
+    p.day = today(); p.th = p.tm = p.tj = 1; // 오늘의 선생님 미션(날짜마다 바뀌어요)은 이미 했다고 두고 시험해요 — 미션 날이면 티켓이 더 나와요
     stampToday(p);
     expect(p.tk).toBe(0);
     for (let i = 0; i < 8; i++) { const S = startStage(p, "x", true, undefined, 0); S.pts = 100; finishStage(S, p); }

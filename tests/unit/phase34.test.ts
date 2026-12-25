@@ -1,3 +1,4 @@
+import { today } from "../../src/core/util";
 import { describe, expect, test, beforeEach } from "vitest";
 import { finish, validate, pickIx } from "../../src/quiz";
 import { GENX, genIx } from "../../src/quiz/interactive";
@@ -240,6 +241,7 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
   });
   test("이벤트: 100점·레벨 업이면 미니게임 티켓(하루 1장), 90점은 티켓 없음", () => {
     const p = blank("p6");
+    p.day = today(); p.th = p.tm = p.tj = 1; // 오늘의 선생님 미션(날짜마다 바뀌어요)은 이미 했다고 두고 시험해요 — 미션 날이면 티켓이 더 나와요
     const S = startStage(p, "x", true, undefined, 0); // 이벤트는 본게임(탐험 지도)에서만
     S.pts = 100;
     const r = finishStage(S, p);
