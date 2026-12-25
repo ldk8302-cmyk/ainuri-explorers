@@ -54,7 +54,7 @@ TEXT = {
   [
    "He was falling asleep. Flash! There was a light under his pillow.",
    "It was a dinosaur book he had never seen! \"Look, everyone!\"",
-   "The friends came over. The pages turned, and words came out.",
+   "The friends came over. The pages turned, and words appeared.",
    "\"Say the names! Get seven stars, and you can go home.\"",
    "\"Go home? But we didn't go anywhere!\"",
    "Then, WHOOSH!"
@@ -71,9 +71,9 @@ TEXT = {
   [
    "Bump! Seven friends fell on the grass.",
    "The trees were as tall as buildings. The dragonflies were as big as eagles!",
-   "\"Where are we?\" Chaebin hugged Pooh Unni.",
+   "\"Where are we?\" Chaebin hugged Pu Unni.",
    "Juhwan's eyes were shining.",
-   "\"This is dinosaur time! Don't worry. I'm a dinosaur doctor.\""
+   "\"It's the time of the dinosaurs! Don't worry. I'm a dinosaur doctor.\""
   ]
  ],
  "5": [
@@ -88,8 +88,8 @@ TEXT = {
   [
    "Rustle, rustle! Something jumped out of the grass.",
    "It was a dinosaur as small as a chicken!",
-   "Hop! It sat on Pooh Unni's head.",
-   "\"That's my Pooh Unni! Get down!\"",
+   "Hop! It sat on Pu Unni's head.",
+   "\"That's my Pu Unni! Get down!\"",
    "Juhwan smiled. \"Compsognathus!\"",
    "Ding-dong! The first star lit up. ⭐"
   ]
@@ -104,7 +104,7 @@ TEXT = {
    "에, 에, 에취! 시우 얼굴이 콧물 범벅이 됐어요."
   ],
   [
-   "A baby dinosaur came walking.",
+   "A baby dinosaur walked up to them.",
    "\"One, two, three horns!\" said Hayul.",
    "\"Three horns? Triceratops!\"",
    "Ding-dong! The second star!",
@@ -126,7 +126,7 @@ TEXT = {
    "Oh! The tree is moving!",
    "Up, up, up! There was a face at the top!",
    "\"Brachiosaurus!\" The third star!",
-   "\"It's my favorite dinosaur!\" Chaebin was not scared now. She got on first!",
+   "\"It's my favorite dinosaur!\" Chaebin was not scared anymore. She got on first!",
    "Chaebin, Somin and Juhwan slid down its long neck. Wheee! It was the longest slide in the world!"
   ]
  ],
@@ -226,7 +226,7 @@ TEXT = {
    "\"화난 게 아니야. 발이 아픈 거야!\""
   ],
   [
-   "Then new words came out in the book.",
+   "Then new words appeared in the book.",
    "\"Don't just look at the name. Look at the heart.\"",
    "\"The heart?\" Juhwan looked over the rock.",
    "Boom... limp. Boom... limp.",
@@ -333,7 +333,7 @@ TEXT = {
   ],
   [
    "\"Juhwan, time to wake up.\"",
-   "He opened his eyes. Teacher Somi was smiling.",
+   "He opened his eyes. Ms. Somi was smiling.",
    "No dinosaurs. No magic book.",
    "\"Oh, it was just a dream.\"",
    "\"But Juhwan, what happened to your hair?\"",
