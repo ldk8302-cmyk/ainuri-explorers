@@ -43,6 +43,17 @@ test.describe("2단계: 일러스트·아이템", () => {
     expect(eq.ht).toBe("t_bunny"); expect(eq.cr).toBe("a_crown");
   });
 
+  test("동물 친구: 코로 8가지를 묶음으로 보여 주고, 데려오면 놀이터에 나와요", async ({ page: p }) => {
+    await p.goto(LOCAL); await enter(p, "코로친구", "m"); await rich(p);
+    await p.locator(".tabs [data-arg=shop]").click(); await p.locator("[data-act=cat][data-arg='7']").click();
+    await expect(p.locator("h3.subcat").first()).toContainText("코로");
+    await expect(p.locator("[data-act=preview][data-arg^=e_ko]")).toHaveCount(8);
+    await p.locator("[data-act=preview][data-arg=e_ko1]").click();
+    await expect(p.locator(".shopstage .petwrap svg.pet image")).toHaveAttribute("href", "art/stickers/r1.webp");
+    await p.locator("[data-act=buy]").click(); await noHorizontalOverflow(p);
+    await p.locator(".tabs [data-arg=home]").click();
+    await p.locator("[data-act=petpoke]").dispatchEvent("click"); await expect(p.locator("body")).toContainText("코로: 야옹!");
+  });
   test("동물 친구·배경·세트: 사고 입으면 놀이터에 보이고 반짝여요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "세트친구", "m");

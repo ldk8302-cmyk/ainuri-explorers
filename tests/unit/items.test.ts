@@ -13,7 +13,7 @@ describe("아이템", () => {
   test("예전 아이템 id 72개가 모두 그대로 있어요(기존 기록 호환)", () => {
     const old = ["h_short", "h_bob", "h_long", "h_pig", "h_bun", "h_pony", "h_curly", "h_spike", "c_black", "c_brown", "c_pink", "c_blue", "c_gold", "c_purple", "c_red", "c_mint", "o_tee", "o_dino", "o_car", "o_robot", "o_ball", "o_sport", "o_hood", "o_rain", "o_bear", "o_dress", "o_heart", "o_flower", "o_gown", "o_ice", "o_star", "m_blush", "m_lip", "m_shadow", "m_shpink", "m_shblue", "m_glitter", "t_cap", "t_magic", "t_straw", "t_grad", "p_ribbon", "p_flower", "p_star", "p_heart", "p_bfly", "p_berry", "p_rainbow", "a_glass", "a_sun", "a_heart", "a_crown", "b_pack", "b_bag", "s_white", "s_red", "s_blue", "s_pink", "s_boot", "k_red", "k_blue", "k_purple", "d_bear", "d_bunny", "d_uni", "d_robot", "d_dino", "d_car", "d_fairy", "d_princess", "d_cat", "d_rocket"];
     expect(old.filter((id) => !IT[id])).toEqual([]);
-    expect(ITEMS.length).toBe(131); // 39단계: P언니 인형 13가지
+    expect(ITEMS.length).toBe(139); // P언니 인형 13가지 · 코로 동물 친구 8가지
     expect(ITEMS.filter((i) => i.ss).length).toBe(7);
   });
   test("세트 아이템은 모두 있는 아이템이고, 세트를 다 입으면 세트로 인식돼요", () => {
@@ -25,7 +25,7 @@ describe("아이템", () => {
     }
   });
   test("펫·배경 그림이 모두 있어요", () => {
-    for (const i of ITEMS.filter((x) => x.slot === "pe")) expect(PETS[i.v], i.id).toBeTruthy();
+    for (const i of ITEMS.filter((x) => x.slot === "pe" && !x.id.startsWith("e_ko"))) expect(PETS[i.v], i.id).toBeTruthy();
     for (const i of ITEMS.filter((x) => x.slot === "sc")) expect(sceneBody(i.v), i.id).not.toBe("");
   });
   test("등급: 가격에 따라 기본·특별·전설", () => {
@@ -58,6 +58,20 @@ describe("아이템", () => {
       expect(s).not.toContain("undefined");
       expect(s).not.toContain("NaN");
     }
+  });
+});
+
+describe("코로 동물 친구", () => {
+  test("코로 8가지는 동물 친구 칸에 있고, 코로 스티커 그림과 이름을 그대로 써요", async () => {
+    const { shopPicUrl, petUrl } = await import("../../src/art/shopPics");
+    const { STK_BY } = await import("../../src/data/stickers");
+    const fs = await import("node:fs");
+    const ko = ITEMS.filter((i) => i.id.startsWith("e_ko"));
+    expect(ko.length).toBe(8);
+    ko.forEach((i, k) => {
+      expect(i.slot).toBe("pe"); expect(i.name).toBe(STK_BY[`r${k + 1}`][2]);
+      expect(petUrl(i.v)).toBe(shopPicUrl(i.id)); expect(fs.existsSync("public/" + shopPicUrl(i.id)), i.id).toBe(true);
+    });
   });
 });
 

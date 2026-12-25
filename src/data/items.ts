@@ -128,6 +128,9 @@ export const ITEMS: Item[] = [
   it("e_puppy", "pe", "강아지", 200, "puppy"), it("e_kitty", "pe", "고양이", 200, "kitty"),
   it("e_bunny", "pe", "토끼", 200, "bunny"), it("e_chick", "pe", "병아리", 150, "chick"),
   it("e_dragon", "pe", "아기 용", 300, "dragon"),
+  // 🐱 코로(우리 집 고양이): 스티커 그림(art/stickers/r1~r8)을 그대로 써요
+  it("e_ko1", "pe", "코로", 100, "ko1"), it("e_ko2", "pe", "안녕 코로", 160, "ko2"), it("e_ko3", "pe", "깔깔 코로", 170, "ko3"), it("e_ko4", "pe", "하트 코로", 180, "ko4"),
+  it("e_ko5", "pe", "잠꾸러기 코로", 200, "ko5"), it("e_ko6", "pe", "생선 코로", 200, "ko6"), it("e_ko7", "pe", "박스 코로", 230, "ko7"), it("e_ko8", "pe", "생일 코로", 250, "ko8"),
   // 배경 5
   it("g_class", "sc", "교실", 100, "class"), it("g_forest", "sc", "숲속", 120, "forest"),
   it("g_sea", "sc", "바닷가", 150, "sea"), it("g_space", "sc", "우주", 200, "space"),

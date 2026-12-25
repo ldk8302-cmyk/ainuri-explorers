@@ -20,7 +20,7 @@ import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treat
 import { loadCare, mood, wish, restHours, ILL_TXT, MEAL, SNACK, LOVE_GOAL, type Ill } from "../game/care";
 import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
-import { isPu, shopPicUrl } from "../art/shopPics";
+import { isKo, isPu, shopPicUrl } from "../art/shopPics";
 import { soundPref } from "../core/sound";
 import { getSpeed, SPEEDS, TONES, getTone, getVoiceName, voiceList, inAppBrowser, ttsNotice } from "../core/speech";
 import { GOAL, gallery, reviewCount, streakOf, prevDay, playLeft, stampSlots, STAMP_GIFTS, type Stamp } from "../game/extras";
@@ -584,12 +584,14 @@ export function shopView() {
       return (open.length ? `<div class="g3">${open.map(tile).join("")}</div>` : "") +
         groups.map((n) => `<h4 class="lockh">🔒 🗺️ ${needPlace(n)} 통과하면 열려요 <small>(지금 ${Math.min(pg, n)}/${n})</small></h4><div class="g3">${lock.filter((i) => itemNeed(i) === n).map(tile).join("")}</div>`).join("");
     };
-    const pu = list.filter((i) => isPu(i.id));
+    const pu = list.filter((i) => isPu(i.id)), ko = list.filter((i) => isKo(i.id));
     // 42단계: 악세사리는 핀 → 안경 → 머리띠 → 모자 순으로 묶어서
     const accG = (i: (typeof list)[number]) => (i.slot === "pn" ? 0 : i.slot === "ac" ? 1 : i.slot === "ht" && i.name.includes("머리띠") ? 2 : 3);
     const ACC_H = ["📌 핀", "👓 안경", "🎀 머리띠", "🎩 모자·왕관"];
     grid = pu.length
       ? `<h3 class="subcat pu">💗 P언니</h3>${byOpen(pu)}<h3 class="subcat">🧸 인형·장난감</h3>${byOpen(list.filter((i) => !isPu(i.id)))}`
+      : ko.length
+      ? `<h3 class="subcat pu">🐱 코로</h3>${byOpen(ko)}<h3 class="subcat">🐾 동물 친구들</h3>${byOpen(list.filter((i) => !isKo(i.id)))}`
       : slots.includes("pn") && slots.includes("ac")
         ? ACC_H.map((h, g) => { const xs = list.filter((i) => accG(i) === g); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
         : byOpen(list);
