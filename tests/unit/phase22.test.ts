@@ -43,10 +43,10 @@ describe("22단계", () => {
     expect(CH_STORY.length).toBe(CHAPTERS.length);
     CH_STORY.forEach((c, i) => { expect(c.lines.length).toBe(3); expect(existsSync(`public/art/islands/is-${i + 1}.webp`)).toBe(true); });
   });
-  it("그림책 24권(세계 명작 7 · 옛이야기 5 · 그림책 12): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
+  it("책 12권(세계 명작 7 · 전래동화 5): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
     // 🐦 파랑새반 이야기는 파랑새반 코드로 들어왔을 때만 보여요(맨 뒤에 따로)
     const pub = STORIES.filter((s) => s.cat !== "blue" && !s.pre); // 🔒 미리 보기 책(pre)은 따로
-    expect(pub.length).toBe(24);
+    expect(pub.length).toBe(12);
     expect(pub.length).toBe(STORY_N);
     expect(STORIES.filter((s) => s.cat === "blue").map((s) => s.k)).toEqual(["jungle", "santa", "ocean", "dino", "pu"]);
     expect(STORIES.slice(0, 7).every((s) => s.cat === "world")).toBe(true); // 새 이야기가 맨 앞
