@@ -13,10 +13,10 @@ import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
 import { clearFx, confetti, fx } from "./fx";
 import { ico } from "../art/icons";
-import { instrument, music, seqLen, sfx, stopInstrument } from "../core/sound";
+import { instrument, music, seqLen, sfx, stopInstrument, prepInst, quietBgm } from "../core/sound";
 import { tuneOf } from "../quiz/interactive";
 import { drawLines, ixAct, ixAnswerText, ixHtml, ixReveal, boardOf, codeReady, codeRun, codeWhy } from "./widgets";
-import { ACT, DIR, solve as solveBoard } from "../quiz/codeKit";
+import { ACT, ACT_POSE, DIR, poseImg, type Pose, solve as solveBoard } from "../quiz/codeKit";
 import { addReview, doneReview, dueReview } from "../game/extras";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { emojify } from "./emoji";
@@ -90,7 +90,7 @@ export function stop() {
   // 퀴즈를 하던 중일 때만 읽기를 멈춰요(화면을 다시 그릴 때마다 불려서, 그림책 읽기까지 끊기던 원인이었어요)
   const had = !!S || st.playing;
   clearTimeout(timer); clearInterval(watchdog); if (had) { hush(); stopInstrument(); } clearTimeout(moveT); clearFx();
-  S = null; st.playing = false;
+  S = null; st.playing = false; quietBgm(false);
 }
 
 /** 다음 문제로(자동·“다음 ▶” 버튼·감시 타이머 모두 여기로) */
@@ -424,14 +424,17 @@ function codeGo() {
   try { readSeq++; hush(); } catch { /* */ }
   draw();
   const live = () => S?.q === q && !S.lock && !!S.ix.mic;
+  const b0 = boardOf(S); if (b0.hero === "robot") (["R", "L", "U", "D", "jump", "dizzy", "wow", "cheer"] as Pose[]).forEach((p) => { new Image().src = poseImg("robot", p); }); // 움직일 때 깜빡이지 않게
   let i = 0;
   const step = () => {
     if (!live()) return;
     const me = document.querySelector<SVGGElement>(".cbox .cme"), s = r.steps[i++];
     document.querySelectorAll(".cslot.run").forEach((e) => e.classList.remove("run"));
-    if (!s || !me) { setTimeout(() => { if (live()) ix("cd:end"); }, ms * 0.6); return; }
+    const img = me?.querySelector("image"), look = (p: Pose) => { if (img && b0.hero === "robot") img.setAttribute("href", poseImg("robot", p)); };
+    if (!s && !r.bump) look(r.ok ? "cheer" : "wow");
+    if (!s || !me) { setTimeout(() => { if (live()) ix("cd:end"); }, ms * (b0.hero === "robot" ? 1.6 : 0.6)); return; }
     if (!rule) document.querySelector(`.cslot[data-k="${s.k}"]`)?.classList.add("run");
-    const X = s.x * 60, Y = s.y * 60, to = `translate(${X}px,${Y}px)`, v = DIR[s.d], from = getComputedStyle(me).transform;
+    const X = s.x * 60, Y = s.y * 60, to = `translate(${X}px,${Y}px)`, v = DIR[s.d], from = getComputedStyle(me).transform; look(s.ev === "jump" ? "jump" : (s.d as Pose)); if (s.ev === "bump") setTimeout(() => look("dizzy"), ms * 0.45);
     try {
       if (s.ev === "bump") me.animate([{ transform: to }, { transform: `translate(${X + v[0] * 16}px,${Y + v[1] * 16}px)` }, { transform: `translate(${X - v[0] * 5}px,${Y - v[1] * 5}px)` }, { transform: to }], { duration: ms });
       else if (s.ev === "jump") { const m = new DOMMatrixReadOnly(from); me.animate([{ transform: from }, { transform: `translate(${(m.e + X) / 2}px,${(m.f + Y) / 2 - 26}px)` }, { transform: to }], { duration: ms, easing: "ease-in-out" }); }
@@ -463,8 +466,11 @@ function animShow(acts: string[], sp = 1, done?: () => void) {
     document.querySelectorAll(".aslot.run").forEach((e) => e.classList.remove("run"));
     if (!p || !h || !b || !a) return done?.();
     if (q!.x.free || S.lock) document.querySelector(`.aslot[data-k="${i}"]`)?.classList.add("run");
+    const im = h.querySelector("image")!, bot = /\/cr-/.test(im.getAttribute("href") || "");
+    if (bot) { im.setAttribute("href", poseImg("robot", ACT_POSE[a] || "D")); setTimeout(() => im.setAttribute("href", poseImg("robot", "D")), ms * 0.92); }
     try {
       if (a === "go") { const nx = at > 230 ? 60 : at + 50; p.animate([{ transform: `translate(${at}px,132px)` }, { transform: `translate(${(at + nx) / 2}px,124px)` }, { transform: `translate(${nx}px,132px)` }], { duration: ms * 0.8 }); p.style.transform = `translate(${nx}px,132px)`; at = nx; }
+      else if (bot && a === "nap") h.animate([{ transform: "none" }, { transform: "translateY(3px) scale(1.03,.97)" }, { transform: "none" }, { transform: "translateY(3px) scale(1.03,.97)" }, { transform: "none" }], { duration: ms * 0.85, easing: "ease-in-out" });
       else h.animate(AN[a], { duration: ms * 0.85, easing: "ease-in-out" });
       const say_ = ACT[a][2]; b.querySelector("text")!.textContent = say_; if (say_) b.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 1 }, { opacity: 0 }], { duration: ms * 0.9 });
       sfx(a === "jump" ? "pop" : "tap");
@@ -538,8 +544,16 @@ function bigHtml(q: NonNullable<Stage["q"]>, revealed: boolean) {
   return `<div class="plate ${cls}">${inner}</div>`;
 }
 
+/** 이 문제에서 나는 악기 소리들(있으면 배경음악이 쉬고, 녹음을 미리 받아 둬요) */
+const sounds = (q: any): string[] => [q.x?.inst, q.x?.beat, ...(q.f === "play" ? (q.x?.pads || []).map((p: any) => p.s) : [])].filter(Boolean);
+let prepped = "";
+function ears() {
+  const q = S!.q!, w = sounds(q); quietBgm(w.length > 0);
+  if (w.length && prepped !== q.key) { prepped = q.key; prepInst(w); }
+}
 export function draw() {
   if (!S || !S.q) return;
+  try { ears(); } catch { /* */ }
   try {
     fault("draw");
     app().innerHTML = emojify(playHtml(S), true);

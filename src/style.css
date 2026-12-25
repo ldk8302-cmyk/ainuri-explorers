@@ -2537,3 +2537,13 @@ h1, h2, h3, .sub, .tiny, .note, .gq, .qtext, .sq, button, .lvt b, figcaption { t
 .plate.html svg.cbd { max-width: 190px; } .plate.html:has(svg.cbd) { display: flex; flex-direction: column; gap: 8px; }
 .twop { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 8px; background: #f3efff; border-radius: 14px; } .twop img { width: 38px; height: 38px; object-fit: contain; }
 .qtext svg.cbd { display: block; width: min(100%, 210px); height: auto; margin: 8px auto 0; }
+
+/* 🎨 72단계: 코딩 이야기 그림(정사각형) — 여섯 살이 장면을 알아볼 만큼 크게 */
+.lab .le svg.csp { display: block; width: 118px; height: 118px; border-radius: 14px; }
+.stq > span:has(svg.csp) { padding: 4px; } .stq .lab:has(svg.csp), .stq .lab .le:has(svg.csp) { width: 100%; } .stq .lab .le svg.csp { width: 100%; height: auto; aspect-ratio: 1; }
+.f-order:has(svg.csp) .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .f-order:has(svg.csp) .slot { min-width: 0; min-height: 0; aspect-ratio: 1; padding: 3px; }
+.f-order .slot .lab:has(svg.csp), .f-order .slot .le:has(svg.csp) { width: 100%; } .f-order .slot .lab .le svg.csp { width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; }
+.f-order .tiles:has(svg.csp) { display: grid; grid-template-columns: repeat(2, minmax(0, 132px)); gap: 10px; } .f-order .tile:has(svg.csp) { padding: 6px; } .f-order:has(svg.csp) .tile.used { min-width: 0; min-height: 0; }
+.f-order .tile .lab, .f-sort .lab { max-width: 100%; } .f-order .tile .lab .le svg.csp { width: 100%; max-width: 118px; height: auto; aspect-ratio: 1; }
+.f-sort .sortpool:has(svg.csp) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .f-sort .sortpool > :has(svg.csp) { min-width: 0; padding: 5px; } .f-sort .sortpool .lab .le svg.csp { width: 100%; height: auto; aspect-ratio: 1; }
+.f-sort .chipi:has(svg.csp) { padding: 3px; } .f-sort .chipi .lab .le svg.csp { width: 54px; height: 54px; border-radius: 9px; }

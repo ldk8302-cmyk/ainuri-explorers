@@ -45,8 +45,8 @@ export const STORY: Record<string, [string, P[]]> = {
 };
 export const SK = Object.keys(STORY);
 /** 그림 파일이 들어온 이야기(넣으면 여기에 적어요) */
-export const STORY_PIC: string[] = [];
-export const card = (k: string, i: number) => { const [e, w] = STORY[k][1][i]; return STORY_PIC.includes(k) ? lab(sm(`<image href="art/code/cs-${k}-${i + 1}.webp" width="160" height="120" preserveAspectRatio="xMidYMid slice"/>`, w), "") : lab(e, w); };
+export const STORY_PIC: string[] = ["snow", "seed", "sand", "wash", "puppy", "mail", "egg", "paint", "cake", "rain"];
+export const card = (k: string, i: number) => { const [e, w] = STORY[k][1][i]; return STORY_PIC.includes(k) ? lab(`<svg class="scene csp" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="${w}"><image href="art/code/cs-${k}-${i + 1}.webp" width="120" height="120"/></svg>`, "") : lab(e, w); };
 export const Hn = (b: K.Board, p: string) => josa(HERO[b.hero].n, p);
 export const CLEAR = (b: K.Board) => `<b>${Hn(b, "이/가")}</b> ${HERO[b.hero].gn}까지 가게 명령을 놓아요`;
 /** 명령 놓기 */
