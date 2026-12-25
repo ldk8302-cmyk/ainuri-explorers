@@ -312,6 +312,12 @@ export async function openBook(p: Page, k: string) {
   await p.locator("#sresume .srfirst").click(); // 처음 보는 책: 책 펼치기 · 읽던 책: 처음부터 읽기 → 바로 첫 쪽
   await p.evaluate(() => { const w = window as any; if ("__wa" in w) w.__wa = 0; if (w.__vlog) w.__vlog.length = 0; }); // 표지에서 읽어 준 제목은 세지 않아요(읽기는 책이 펼쳐진 뒤에 시작해요)
 }
+/** 📖 열린 책장에서 토끼와 거북이를 끝까지 읽고 질문 3개를 모두 맞혀요 */
+export async function readRace(p: Page) {
+  await openBook(p, "race"); await toQuiz(p);
+  for (const a of ["거북", "낮잠을 잤어요", "끝까지 포기하지 않기"]) { await p.locator(".sopt", { hasText: a }).click(); await expect(p.locator(".sopt.yes")).toBeVisible(); await expect(p.locator(".sopt.yes")).toHaveCount(0, { timeout: 6000 }); }
+  await expect(p.locator(".sdone")).toBeVisible();
+}
 /** 새싹 섬 · 나침반 섬을 모두 끝낸 친구로, 수정 섬부터는 예전 10문제 퀴즈로(90단계부터 지도는 모두 이야기 모험이라 퀴즈 틀은 이렇게 시험해요) */
 export async function storyDone(p: Page) {
   await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; localStorage.setItem("kk-oldquiz", "1"); P.rg = "4".repeat(12) + "0".repeat(24); P.pg = 48; k.render(); });

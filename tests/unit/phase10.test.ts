@@ -5,6 +5,7 @@ import { finish, validate } from "../../src/quiz";
 import { blank, normalize } from "../../src/game/player";
 import { finishStage, nextQuestion, recordDone, startStage } from "../../src/game/stage";
 import { stampToday, stampSlots, STAMP_GIFTS, giftItem } from "../../src/game/extras";
+import { finishBook } from "../../src/game/activity";
 import { MISSIONS, todayMission, missionReward } from "../../src/game/missions";
 import { itemNeed, itemOpen, gameOpen, GAME_NEED, needPlace } from "../../src/game/unlock";
 import { GAMES } from "../../src/ui/games";
@@ -66,8 +67,8 @@ describe("10단계: 출석 도장판 · 선생님 미션", () => {
     const p = normalize("p1", { n: "가", bh: 3, ac: 12 }); expect(p.bh).toBe(3); expect(p.ac).toBe(12);
     expect(normalize("p1", { n: "가", bh: 999 }).bh).toBe(20);
   });
-  test("오늘의 미션은 날짜마다 정해지고, 두 선생님 모두 6가지 중 하나", () => {
-    expect(MISSIONS[0].length).toBe(6); expect(MISSIONS[1].length).toBe(6);
+  test("오늘의 미션은 날짜마다 정해지고, 두 선생님 모두 여러 가지 중 하나", () => {
+    expect(MISSIONS[0].length).toBeGreaterThanOrEqual(6); expect(MISSIONS[1].length).toBeGreaterThanOrEqual(6);
     expect(todayMission(0, "2026-12-01").id).toBe(todayMission(0, "2026-12-01").id);
     const ids = new Set(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"].map((d) => todayMission(1, d).id));
     expect(ids.size).toBeGreaterThan(1);
@@ -82,6 +83,7 @@ describe("10단계: 출석 도장판 · 선생님 미션", () => {
     let boxItems = 0;
     for (const t of [0, 1]) {
       const g = todayMission(t).go;
+      if (g.book) { finishBook(p, { first: true, star: 3, full: true, count: 1 }); continue; } // 📖 책 읽기 미션
       const S = startStage(p, g.sub, !!g.map, g.grp);
       for (let i = 0; i < 10; i++) { nextQuestion(S, p); S.pts += 10; recordDone(S, p, true); }
       const r = finishStage(S, p);

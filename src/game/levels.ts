@@ -11,11 +11,12 @@ import { LV_MAX, LV_SUBJ, type LvSubj } from "../quiz/levels";
 import { LV_HARD } from "../quiz/levels";
 import { addBonusPlay, giftItem, giveRandomSticker, giveSticker, stkLabel } from "./extras";
 import { STK_BY } from "../data/stickers";
+import { LV, SUBJ_BADGE } from "./rewards";
 
 export const LV_PASS = 80;
 /** 처음 습득했을 때 받는 포인트(연습장 절반 규칙과 상관없이 그대로) · 만점 더하기 · 과목 박사 */
-export const LV_REWARD = 30, LV_PERFECT = 20, LV_ALL = 100;
-export const LV_STK: Record<LvSubj, string> = { h: "xh", m: "xq", e: "xe", s: "xz", a: "xa", c: "xr" };
+export const LV_REWARD = LV.first, LV_PERFECT = LV.perfect, LV_ALL = LV.all;
+export const LV_STK = SUBJ_BADGE;
 /** 과학·예체능·코딩 단계 기록(lq): 앞 3칸은 고른 단계, 뒤 15칸은 단계별 기록 */
 const Q_SUBJ: LvSubj[] = ["s", "a", "c"];
 const isQ = (s: LvSubj) => Q_SUBJ.includes(s);
@@ -75,12 +76,12 @@ export const HARD_STK: Partial<Record<LvSubj, [string, string][]>> = {
 /** 이 과목에서 얻은 도전 스티커(여섯 칸) */
 export const hardStk = (p: Player, s: LvSubj): boolean[] => { const a = [1, 2, 3, 4, 5].map((l) => gradeOf(p, s, l, true) >= 2); return [...a, a.every(Boolean)]; };
 /** 도전 보상: 기본보다 두 배 넘게 커요 */
-export const HARD_REWARD = 70, HARD_PERFECT = 50, HARD_ALL = 300;
+export const HARD_REWARD = LV.hardFirst, HARD_PERFECT = LV.hardPerfect, HARD_ALL = LV.hardAll;
 
 // ── ⭐ 별 다섯 개: 한 판(10문제)에서 80점을 넘을 때마다 하나 — 같은 단계에 새 문제가 많이 남아 있다는 걸 보여 줘요 ──
 export const STAR_MAX = 5;
 /** 별 다섯 개를 다 모았을 때 받는 포인트(기본 · 도전) — 희귀한 스티커도 함께 줘요 */
-export const STAR_REWARD = 50, STAR_REWARD_H = 80;
+export const STAR_REWARD = LV.stars, STAR_REWARD_H = LV.hardStars;
 const SKEY = (id: string) => "kk-ls-" + id;
 const sIdx = (s: LvSubj, lv: number, hard: boolean) => (hard ? 30 : 0) + H_SUBJ.indexOf(s) * LV_MAX + (lv - 1);
 function lsOf(p: Player): string {

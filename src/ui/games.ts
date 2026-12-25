@@ -8,6 +8,8 @@ import { evOn } from "../game/xmas";
 import { esc, rp, sh, R } from "../core/util";
 import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
+import { finishGame } from "../game/activity";
+import { GAME_PT } from "../game/rewards";
 import { music, sfx } from "../core/sound";
 import { say, hush } from "../core/speech";
 import { emojify } from "./emoji";
@@ -27,7 +29,7 @@ import { initMaze, mazeHtml, mountMaze, mazeAct, leaveMaze, mazeState, mazeIcon,
 
 import { GAMES, type GameKind } from "./gameList";
 export { GAMES, type GameKind };
-const REWARD = 20;
+const REWARD = GAME_PT;
 /** 놀이 고르기 화면의 그림(그림책 그림) */
 const GICON: Record<GameKind, () => string> = {
   spot: () => toyPic("owl", 50), hidden: () => toyPic("fox", 50), memory: () => toyPic("bunny", 50),
@@ -158,7 +160,7 @@ function win(extra = "") {
   G.done = true;
   clearTimers();
   const p = get(st.me!);
-  p.pt += REWARD; p.xp += REWARD; p.ts = Date.now();
+  finishGame(p);
   const sid = luckySticker(p), news = takeStkNews(), tr = sid ? tierOf(sid) : 0;
   saveLocal(); saveMe().catch(() => {});
   sfx("fanfare");

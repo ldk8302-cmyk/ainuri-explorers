@@ -3,11 +3,12 @@ import { evOn } from "./xmas";
 import { ITEMS, SETS, inShop } from "../data/items";
 import { GAME_NEED, gameOpen, itemOpen, boxOpen } from "./unlock";
 import { addHints } from "./extras";
+import { PRAC_GIFT, STAGE_MUL } from "./rewards";
 import { N } from "../core/util";
 import type { Player } from "./player";
 
 /** 연습장 보상 비율: 본게임(탐험 지도)보다 포인트·경험치가 적어요 */
-export const PRAC_RATE = 0.5;
+export const PRAC_RATE = STAGE_MUL.prac;
 /** 연습 도장: 연습에서 70점을 넘으면 1개, 다 모으면 선물 */
 export const PRAC_GOAL = 5;
 export const PRAC_PASS = 70;
@@ -22,8 +23,8 @@ export function pracStamp(p: Player, sc: number): string[] {
   const n = pracStamps(p.id) + 1;
   if (n >= PRAC_GOAL) {
     try { localStorage.setItem(PRK(p.id), "0"); } catch { /* */ }
-    addHints(p, 2); p.pt = N(p.pt) + 20;
-    return [`✏️ 연습 도장 ${PRAC_GOAL}개 완성! 💡 +2 · 💰 +20P`];
+    addHints(p, PRAC_GIFT.bh); p.pt = N(p.pt) + PRAC_GIFT.pt;
+    return [`✏️ 연습 도장 ${PRAC_GOAL}개 완성! 💡 +${PRAC_GIFT.bh} · 💰 +${PRAC_GIFT.pt}P`];
   }
   try { localStorage.setItem(PRK(p.id), String(n)); } catch { /* */ }
   return [`✏️ 연습 도장 ${n}/${PRAC_GOAL}`];
