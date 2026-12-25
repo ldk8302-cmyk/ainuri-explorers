@@ -36,3 +36,20 @@ test("영어 질문은 영어 목소리로, 한국어 뜻은 한국어 목소리
   await expect.poll(q, { timeout: 15_000 }).toEqual([["en-US", "Where was the road?"], ["ko-KR", "푸언니 마을로 가는 길은 어디에 있었나요?"]]);
   await p.locator('[data-s="qread"]').click(); await expect.poll(async () => (await q()).length, { timeout: 15_000 }).toBe(4);
 });
+
+test("보기도 하나씩 읽어 줘요: 읽는 보기가 반짝이고, 고르면 읽기를 멈춰요", async ({ page: p }) => {
+  test.setTimeout(90_000);
+  await p.addInitScript(fakeSpeech);
+  await p.goto(LOCAL + "?preview=on"); await enter(p, "보기"); await closeStamp(p);
+  await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:cinderella"]').click(); await p.locator("#sresume .srfirst").click(); await expect(p.locator("#stext")).toBeVisible();
+  await toQuiz(p); await p.evaluate(() => { (window as any).__said.length = 0; }); await p.locator('[data-s="qread"]').click();
+  await expect(p.locator(".sopt.reading")).toHaveCount(1, { timeout: 15_000 });
+  const names = (await p.locator(".sopts .sopt small, .sopts .sopt .qtx b").allTextContents()).map((x) => x.trim());
+  const said = () => p.evaluate(() => (window as any).__said.map((x: any) => x.text));
+  await expect.poll(async () => (await said()).slice(1), { timeout: 15_000 }).toEqual(names); // 화면에 놓인 차례대로
+  await expect(p.locator(".sopt.reading")).toHaveCount(0);
+  // 읽는 중에 고르면 나머지 보기는 읽지 않아요
+  await p.evaluate(() => { (window as any).__said.length = 0; }); await p.locator('[data-s="qread"]').click(); await expect(p.locator(".sopt.c0.reading")).toHaveCount(1, { timeout: 15_000 });
+  await p.locator(".sopt.c0").click(); await expect(p.locator(".sopt.reading")).toHaveCount(0); await p.waitForTimeout(1200);
+  expect((await said()).filter((x: string) => names.slice(1).includes(x))).toEqual([]);
+});
