@@ -137,7 +137,7 @@ test.describe("입장·꾸미기", () => {
     await expect(p.locator(".chips")).toHaveText(xp);
   });
 
-  test("상점: 미리보기 → 사기 → 착용/해제, 옷 색깔, 가로 넘침 없음·좌우 여백 같음", async ({ page: p }) => {
+  test("상점: 미리보기 → 사기 → 착용/해제, 가로 넘침 없음·좌우 여백 같음", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "멋쟁이", "f");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 5000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
@@ -169,9 +169,7 @@ test.describe("입장·꾸미기", () => {
     expect(pt).toBe(4700);
     await p.locator("[data-act=wear]").click();
     await expect(p.locator("[data-act=preview][data-arg=o_gown] .tag.own")).toBeVisible();
-    await p.locator("[data-act=color]").nth(5).click();
-    const col = await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].ocol; });
-    expect(col).toMatch(/^#/);
+    await expect(p.locator("[data-act=color]")).toHaveCount(0); // 40단계: 옷이 그린 그림이 되면서 색깔 바꾸기는 없앴어요
   });
 
   test("순위·선생님 화면", async ({ page: p }) => {

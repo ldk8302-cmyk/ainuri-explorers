@@ -44,6 +44,9 @@ export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastRe
 /** 선생님 얼굴 액자: 소미 선생님(민트·단발), 향경 선생님(라벤더·웨이브) */
 export const teaAv = (t: number, size = 52) => teacherPic(t, size);
 
+/** 제목 글자를 한 자씩 통통 튀게(테두리는 뒤쪽 글자가 앞 글자를 덮지 않게 따로 그려요) */
+const bounce = (t: string) => [...t].map((c) => `<i data-c="${c}">${c}</i>`).join("");
+
 export function header(gear = false, slim = false) {
   const notes: string[] = [];
   if (st.me === "__op") notes.push((window as any).__kkTrial
@@ -56,7 +59,7 @@ export function header(gear = false, slim = false) {
   const cn = serverMode() && st.code && st.cls ? `🏫 ${esc(st.cls)}` : "";
   const cls = cn && !slim ? `<div class="clsname">${cn}</div>` : "";
   const tag = slim ? `<small class="ttag${cn ? " clsname" : ""}">${cn || "📱 이 기기에 저장"}</small>` : "";
-  return `<header class="title${slim ? " slim" : ""}" data-act="titleTap"><span class="t1">아이누리</span><span class="t2">탐험대</span>${tag}<span class="spark s1">✦</span><span class="spark s2">✦</span></header>${cls}${notes.join("")}`;
+  return `<header class="title${slim ? " slim" : ""}" data-act="titleTap"><span class="t1">${bounce("아이누리")}</span><span class="t2">${bounce("탐험대")}</span>${tag}<span class="spark s1">✦</span><span class="spark s2">✦</span></header>${cls}${notes.join("")}`;
 }
 
 export const OPEN_CODE = "together";
@@ -184,6 +187,7 @@ export function homeView() {
     return `<div class="npc ${ok ? "ok" : ""}" style="--b:${c[0]};--o:${c[1]};--t:${c[2]}"><button class="npcav" data-act="mread" data-arg="${i}" aria-label="${t.n} 미션 듣기">${teaAv(i, 54)}<i class="mspk">🔊</i></button><div class="bubble"><span class="mtext">${m.kid}</span><small class="mwho">${t.n}</small></div>${ok ? '<span class="check">✅</span>' : `<button class="mgo" data-act="mgo" data-arg="${i}">하기 ▶</button>`}</div>`;
   }).join("");
   return `${ttsWarn()}<section class="hero">
+      <div class="hpals" aria-hidden="true"><img class="hp1" src="art/start/st-nuri.webp" alt=""><img class="hp2" src="art/start/st-puppy.webp" alt=""><img class="hp3" src="art/start/st-robot.webp" alt=""></div>
       <div class="sndbar">
         ${installSnd()}
       </div>

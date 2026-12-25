@@ -76,6 +76,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
         expect(await p.evaluate(() => (window as any).__kk.demo("h", 1, "first"))).toBeTruthy();
         continue;
       }
+      const n0 = await p.evaluate(() => (window as any).__said.length);
       await p.locator(".hintb").click();
       used++;
       const s = await stage(p);
@@ -85,7 +86,7 @@ test.describe("6단계: 공부 시간 한도 · 영어 보기 듣기 · 선생�
       expect(s!.tmsg.length).toBeGreaterThan(8);
       if (used < 3) await expect(p.locator(".hintb")).toBeEnabled(); // 같은 문제에 두 번째 힌트(같이 풀기)도 돼요
       else await expect(p.locator(".hintb")).toBeDisabled(); // 힌트를 다 썼어요
-      expect((await lastSaid(p)).text.length).toBeGreaterThan(3);
+      expect(await p.evaluate((n) => Math.max(0, ...(window as any).__said.slice(n).map((x: any) => x.text.length)), n0)).toBeGreaterThan(3); // 힌트 말(뒤에 낱글자를 이어 읽기도 해요)
       if (used === 1 && ti.project.name === "w360") await shot(p, "힌트-푸는방법");
       await p.locator(`[data-act=pick][data-arg="${q.k}"]`).click();
       await expect(p.locator(".fb.good")).toBeVisible();

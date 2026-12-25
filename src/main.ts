@@ -61,7 +61,7 @@ import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, s
 import { startHtml } from "./ui/start";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref, tryAutoStart, soundReady } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
-import { backdrop } from "./ui/backdrop";
+import { backdrop, homeSky } from "./ui/backdrop";
 import { emojify } from "./ui/emoji";
 import { initInstall, installModal, platform, promptInstall, showInstall as canInstall } from "./ui/install";
 import { themeQ } from "./quiz/themes";
@@ -75,7 +75,7 @@ import type { Subj } from "./quiz/types";
 const app = () => document.getElementById("app")!;
 
 /** 휴대폰 맨 위 상태 줄 색: 저녁 하늘 화면(첫 화면 · 반 고르기)에서는 남색 */
-function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : "#ffb3d6"); }
+function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage, .v-home") ? "#1d2160" : "#ffb3d6"); }
 function render() {
   if (st.playing || st.hold) return;
   try {
@@ -113,7 +113,7 @@ function render() {
       html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
-    skyBar();
+    skyBar(); homeSky(!!document.querySelector(".v-home"));
     showStamp();
     showNews();
     showGrow();
