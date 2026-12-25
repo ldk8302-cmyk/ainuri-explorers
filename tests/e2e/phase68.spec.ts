@@ -38,7 +38,7 @@ test("5단계 읽기: 영어 문장과 작은 한국어 뜻 → 다음, 열 개�
   await p.locator('[data-r="more"]').click(); await p.locator('[data-r="x"]').first().click();
   await expect(p.locator("#lvm h2")).toHaveText("영어");
   await p.locator('[data-act=lvMode][data-arg="e:1"]').click(); await p.locator('[data-act=lvGo][data-arg="e:5"]').click();
-  expect((await words(p)).length).toBeGreaterThanOrEqual(8);
+  await expect.poll(async () => (await words(p)).length).toBeGreaterThanOrEqual(8); // 창이 열릴 때까지 기다려요
 });
 
 test("🔊 통째 녹음이 없는 말은 문장 녹음을 차례로 이어서 들려줘요 · 나가면 멈춰요", async ({ page: p }) => {

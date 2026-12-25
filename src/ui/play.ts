@@ -4,7 +4,7 @@ import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
 import { playLeft } from "../game/extras";
 import { boxOpen } from "../game/unlock";
 import type { Player } from "../game/player";
-import { say, hush, letterSay, ttsNotice, talking } from "../core/speech";
+import { say, hush, letterSay, koRead, optLang, ttsNotice, talking } from "../core/speech";
 import { listen, stopListen } from "../core/listen";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
@@ -305,18 +305,21 @@ function markReading(i: number) {
 }
 /** 보기 하나 읽기 → 다 읽으면 done(onend가 안 오는 기기도 있어서 시간이 지나면 넘어가요) */
 function readOne(i: number, text: string, seq: number, done: () => void) {
-  const ko = /[가-힣]/.test(text) || /^[\d\s]+$/.test(text);
+  const ko = optLang(text, S?.q?.s || "") === "ko-KR";
   let over = false;
   const fin = () => { if (over) return; over = true; clearTimeout(fb); if (seq === readSeq) done(); };
   const fb = setTimeout(fin, 2200 + text.length * (ko ? 260 : 150));
   markReading(i);
-  say(ko ? text : letterSay(text), ko ? "ko-KR" : "en-US", fin);
+  say(ko ? koRead(text) : letterSay(text), ko ? "ko-KR" : "en-US", fin);
 }
+const ARROW_KO: [RegExp, string][] = [[/➡️?/gu, "오른쪽"], [/⬅️?/gu, "왼쪽"], [/⬆️?/gu, "위로"], [/⬇️?/gu, "아래로"]];
+/** 소리로 읽을 보기 글: 반복 명령(➡️×2)은 화살표도 말로 읽어요 */
+const optText = (o: string) => plain(o.includes("×") ? ARROW_KO.reduce((t, [r, w]) => t.replace(r, ` ${w} `), o) : o);
 /** 영어 보기 읽어 주기(🔊 버튼) */
 export function sayOpt(k: number) {
   const o = S?.q?.opts[k];
   if (!o) return;
-  const t = plain(o);
+  const t = optText(o);
   const seq = ++readSeq;
   if (t) readOne(k, t, seq, () => markReading(-1));
 }
@@ -331,7 +334,7 @@ export function sayAll() {
   const next = () => {
     if (seq !== readSeq || !S || S.q !== q || S.lock || n >= idx.length) { markReading(-1); return; }
     const i = idx[n++];
-    readOne(i, plain(q.opts[i]), seq, next);
+    readOne(i, optText(q.opts[i]), seq, next);
   };
   next();
 }

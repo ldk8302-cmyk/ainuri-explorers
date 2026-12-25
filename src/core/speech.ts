@@ -418,6 +418,20 @@ export const PHONICS: Record<string, string> = {
   a: "apple", b: "ball", c: "cat", d: "dog", e: "egg", f: "fish", g: "goat", h: "hat", i: "igloo", j: "jam", k: "kite", l: "lion", m: "moon",
   n: "nest", o: "octopus", p: "pig", q: "queen", r: "rabbit", s: "sun", t: "tiger", u: "umbrella", v: "van", w: "water", x: "fox", y: "yo-yo", z: "zebra"
 };
+/** 낱자 이름(한국어 목소리가 낱자를 그대로는 잘 못 읽어요) */
+const JAMO: Record<string, string> = { ㄱ: "기역", ㄴ: "니은", ㄷ: "디귿", ㄹ: "리을", ㅁ: "미음", ㅂ: "비읍", ㅅ: "시옷", ㅇ: "이응", ㅈ: "지읒", ㅊ: "치읓", ㅋ: "키읔", ㅌ: "티읕", ㅍ: "피읖", ㅎ: "히읗", ㄲ: "쌍기역", ㄸ: "쌍디귿", ㅃ: "쌍비읍", ㅆ: "쌍시옷", ㅉ: "쌍지읒", ㅏ: "아", ㅑ: "야", ㅓ: "어", ㅕ: "여", ㅗ: "오", ㅛ: "요", ㅜ: "우", ㅠ: "유", ㅡ: "으", ㅣ: "이", ㅐ: "애", ㅔ: "에" };
+const TIMES = ["영", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+/** 한국어로 읽을 글: 식의 기호(+ − = → ×)와 낱자를 우리말로 바꿔요 */
+export function koRead(t: string): string {
+  t = t.replace(/\s*×\s*(\d+)/g, (_, n) => ` ${TIMES[+n] || n} 번,`).replace(/,\s*$/, "").trim();
+  if (/[가-힣]/.test(t)) return t;
+  return t.replace(/[ㄱ-ㅣ]/g, (c) => JAMO[c] || c)
+    .replace(/\+/g, " 더하기 ").replace(/[−–-]/g, " 빼기 ").replace(/=/g, " 은 ").replace(/→/g, ", ").replace(/>/g, " 크다 ").replace(/</g, " 작다 ")
+    .replace(/(\d),(?=\d{3})/g, "$1").replace(/\s+/g, " ").replace(/ ,/g, ",").replace(/,\s*$/, "").trim();
+}
+/** 보기를 어느 나라 말로 읽을까요? 영어 과목에서 한글 없이 알파벳이 있을 때만 영어, 나머지는 언제나 한국어 */
+export const optLang = (t: string, subj: string): "ko-KR" | "en-US" => (subj === "e" && /[a-z]/i.test(t) && !/[가-힣]/.test(t) ? "en-US" : "ko-KR");
+
 /** 한 글자 알파벳이면 낱말을 붙여 읽을 글로 바꿔요 */
 export function letterSay(t: string): string {
   const s = t.trim();
