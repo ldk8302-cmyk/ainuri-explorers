@@ -1334,7 +1334,7 @@ export const SEA: Story[] = [
   ] },
   /** 🦖 파랑새반 이야기 4권 「공룡 박사 주환이」: 낮잠 시간, 빛나는 공룡 책 속으로 들어간 일곱 친구(표지 + 20쪽).
    *  원고(최종본)는 scripts/story/dino.py 그대로(한 줄 = 한 화면) · 그림 프롬프트 docs/art/prompts/dino.md · 그림은 표지 dino-p00, 쪽 dino-p01~20 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabb","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","abbcc","aabbcc","aabbcc","aabbcc"], pages: [
+  { k: "dino", cat: "blue", title: "공룡 박사 주환이", en: "Juhwan, the Dinosaur Doctor", cuts: ["aabbcc","aabbc","aabbcc","aabbc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabb","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","aabbcc","abbcc","aabbcc","aabbcc","aabb"], pages: [
     ["주환이는 공룡 박사예요.", "juhwan2", "Juhwan is a dinosaur doctor. He knows all their names!", 0],
     ["\"주환아, 이 공룡은 뭐야?\"", "sall", "\"Juhwan, what is this dinosaur?\"", 0],
     ["\"스테고사우루스.\"", "sall", "\"Stegosaurus.\"", 0],
@@ -1447,9 +1447,7 @@ export const SEA: Story[] = [
     ["주환이는 장난감 티라노에게 달려갔어요.", "juhwan2", "Juhwan ran to the toy T. rex.", 19],
     ["\"아까는 미안해. 발 많이 아팠지?\"", "juhwan2", "\"I'm sorry. Your foot hurt a lot, right?\"", 19],
     ["손수건을 꺼내려는데, 어? 주머니가 텅 비었어요.", "juhwan2", "He looked for his handkerchief. But his pocket was empty!", 19],
-    ["티라노의 발에 파란 손수건이 꼭 묶여 있었거든요!", "dino", "The blue handkerchief was on the T. rex's foot!", 19],
-    ["\"주환아, 이 공룡은 이름이 뭐야?\" 채빈이가 물었어요.", "chaebin2", "\"Juhwan, what is this dinosaur?\" asked Chaebin.", 19],
-    ["주환이가 씩 웃었어요. \"티라노사우루스. 내 친구야.\"", "juhwan2", "Juhwan smiled. \"Tyrannosaurus. He is my friend.\"", 19],
+    ["티라노의 발에 파란 손수건이 꼭 묶여 있었거든요!", "dino", "The blue handkerchief was on the T. rex's foot!", 19]
   ], quiz: [
     { q: "How many horns does Triceratops have? (트리케라톱스의 뿔은 몇 개인가요?)", opts: ["One (한 개)", "Three (세 개)", "Five (다섯 개)"], a: "Three (세 개)" },
     { q: "What was the big tree? (소민이가 기댄 나무는 사실 무엇이었나요?)", opts: ["Brachiosaurus (브라키오사우루스)", "Triceratops (트리케라톱스)", "Velociraptor (벨로키랍토르)"], a: "Brachiosaurus (브라키오사우루스)" },

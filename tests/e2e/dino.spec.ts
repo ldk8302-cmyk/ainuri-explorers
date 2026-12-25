@@ -11,7 +11,7 @@ test("🦖 공룡 이야기: 별 · 퀴즈 · 오늘의 영어", async ({ page: 
   await p.locator("[data-act=stories]").first().click();
   await p.locator('[data-s="o:dino"]').click();
   const next = p.locator('#storym [data-s="next"]');
-  for (let i = 0; i < 115; i++) {
+  for (let i = 0; i < 113; i++) {
     if (i === 0 || i === 16) expect(await stars(p), `${i}`).toBe(0);  // 1~3쪽: 별 없음
     if (i === 17) expect(await lit(p)).toBe(0);                       // 4쪽: 빈 별 7개
     if (i === 56 || i === 85) expect(await lit(p), `${i}`).toBe(6);   // 11~15쪽: 6개
@@ -42,7 +42,7 @@ for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["휴대폰 가로", 8
     await p.locator("[data-act=stories]").first().click();
     await p.locator('[data-s="o:dino"]').click();
     const next = p.locator('#storym [data-s="next"]');
-    for (let i = 0; i < 115; i++) {
+    for (let i = 0; i < 113; i++) {
       const r = await p.evaluate(() => {
         const a = document.querySelector(".bv-art svg, .sart svg")!.getBoundingClientRect();
         const t = document.querySelector("#bvtext, #stextw") as HTMLElement; const tr = t.getBoundingClientRect();
