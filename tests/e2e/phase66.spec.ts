@@ -58,7 +58,7 @@ test("🎄 이벤트: 모든 옷 · 스티커 · 놀이가 열렸다가 26일 0�
   await p.evaluate(() => { const b = document.createElement("button"); b.dataset.act = "book"; b.id = "tb"; b.textContent = "b"; document.querySelector(".cats")!.append(b); }); await p.locator("#tb").click();
   await expect(p.locator(".card.book h2").first()).toContainText(/(\d+)\/\1/); await expect(p.locator(".hst.on")).toHaveCount(36); await shot(p, "x2", true);
   await p.locator("[data-act=home], [data-act=tab][data-arg=home]").first().click();
-  await p.locator('.evcard [data-act="games"]').click(); await expect(p.locator(".gbtn")).toHaveCount(13); await expect(p.locator(".gbtn.off")).toHaveCount(0); await shot(p, "x3");
+  await p.locator('.evcard [data-act="games"]').click(); await expect(p.locator(".gbtn")).toHaveCount(11); await expect(p.locator(".gbtn.off")).toHaveCount(0); await shot(p, "x3");
   for (const k of ["shadow", "memory", "dots"]) { if (k !== "shadow") await p.locator('.evcard [data-act="games"]').click(); await p.locator(`[data-act=gstart][data-arg="${k}"]`).click(); await expect(p.locator(".gbtn")).toHaveCount(0); await p.locator("[data-act=gquit]").first().click(); }
   expect(await rec()).toBe(before);
   // 켜 둔 채로 자정이 지나요

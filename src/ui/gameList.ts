@@ -1,8 +1,6 @@
 /** 놀이방 목록(가벼운 부분) — 놀이 화면과 그림은 games.ts 에서 필요할 때 불러와요 */
-export type GameKind = "spot" | "hidden" | "draw" | "memory" | "balloon" | "dots" | "dino" | "car" | "num" | "simon" | "shadow" | "puzzle" | "maze";
+export type GameKind = "spot" | "hidden" | "draw" | "memory" | "balloon" | "dots" | "num" | "simon" | "shadow" | "puzzle" | "maze";
 export const GAMES: [GameKind, string, string, string][] = [
-  ["dino", "🦖", "공룡 박사", "공룡 이름을 맞혀요"],
-  ["car", "🚒", "탈것 박사", "자동차·탈것 이름을 맞혀요"],
   ["spot", "🔍", "다른 그림 찾기", "두 그림에서 다른 곳을 찾아요"],
   ["hidden", "🕵️", "숨은 그림 찾기", "숨어 있는 그림 5개를 찾아요"],
   ["memory", "🃏", "카드 짝 맞추기", "같은 그림 카드를 찾아요"],

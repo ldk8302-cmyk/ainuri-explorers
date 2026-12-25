@@ -708,7 +708,7 @@ td.lt { text-align: left; font-size: 14px; }
   .evbox, .slot.empty.next, .plate.listen .lsp { animation: none; }
 }
 
-/* ───────── 5단계: 종합 퀴즈 · 친구/캐릭터 문제 · 공룡/탈것 박사 · 친구 캐릭터 보기 ───────── */
+/* ───────── 5단계: 종합 퀴즈 · 친구/캐릭터 문제 · 친구 캐릭터 보기 ───────── */
 .adv { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .adv .advsub { font-size: 14px; font-weight: normal; opacity: 0.92; }
 .lab .le svg.dino, .lab .le svg.veh { width: 2.7em; height: 2.05em; }
@@ -719,19 +719,6 @@ td.lt { text-align: left; font-size: 14px; }
 .kline b { background: #ff6fa5; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 16px; }
 .kline span { background: var(--card2); border: 2.5px solid #ffd3e6; border-radius: 14px; padding: 4px 9px; }
 .kline span::before { content: "🙂"; margin-right: 2px; }
-/* 공룡 박사 · 탈것 박사 */
-.gpicbox { background: var(--card); border-radius: 24px; border: 4px solid #ffe2ee; margin: 6px auto 12px; display: flex; justify-content: center; align-items: center; min-height: 190px; max-width: 360px; }
-.gpicbox svg { max-width: 100%; height: auto; }
-.gbig { font-size: 120px; line-height: 1.2; }
-.gbig img.emo { width: 140px; height: 140px; }
-.gopts { display: grid; gap: 10px; max-width: 380px; margin: 0 auto; }
-.gopt { font-size: 23px; min-height: 60px; border-radius: 20px; background: var(--card); border: 3px solid #ffd3e6; color: var(--ink); }
-.gopt.no { opacity: 0.35; text-decoration: line-through; animation: shake 0.35s; }
-.gopt.yes { background: #b8f2c9; border-color: #52b788; transform: scale(1.04); }
-.gcol { display: flex; justify-content: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
-.gslot { width: 52px; height: 44px; border-radius: 12px; border: 2.5px dashed #e0c8ff; display: flex; align-items: center; justify-content: center; color: #b9a3d9; font-size: 20px; }
-.gslot.on { border-style: solid; border-color: #ffd23f; background: #fff8dd; animation: popin 0.4s; }
-.gmini img.emo { width: 34px; height: 34px; }
 /* 순위 → 친구 캐릭터 보기 */
 .board .row, .row[data-act="friend"] { cursor: pointer; }
 .row[data-act="friend"]:active { transform: scale(0.98); }
