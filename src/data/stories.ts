@@ -1194,7 +1194,7 @@ export function cutAt(s: Story, i: number): string {
 /** 🌊 파랑새반 이야기 3권 「바다야, 안녕!」(파랑새반 코드로 들어왔을 때만 보여요): 쌍둥이 결이와 새봄이가 엄마와 함께 떠나는 첫 바닷속 탐험(표지 + 24쪽).
  *  원고(최종본)는 scripts/story/ocean.py 그대로(한 줄 = 한 화면) · 그림 프롬프트 docs/art/prompts/ocean.md · 그림은 표지 ocean-p00, 쪽 ocean-p01~24 */
 /** 동그라미 그림이 오기 전에는 비슷한 그림 친구로 보여요 */
-export const SEA_FB: Record<string, string> = {"o-gyeol": "wave", "o-saebom": "wave", "o-mom": "boat", "o-twins": "wave", "o-trio": "boat", "o-orca": "whale", "o-turtle": "turtle", "o-clown": "fish", "o-seahorse": "fish", "o-puffer": "fish", "o-mandarin": "fish", "o-frogfish": "fish", "o-babyocto": "octopus", "o-redocto": "octopus", "o-manta": "fish", "o-babymanta": "fish", "p-folk": "bear"}; // 🏮 푸언니 마을: 할아버지 · 빵집 · 마을 곰은 따로 그린 그림이 없어 곰 그림 친구로
+export const SEA_FB: Record<string, string> = {"o-gyeol": "wave", "o-saebom": "wave", "o-mom": "boat", "o-twins": "wave", "o-trio": "boat", "o-orca": "whale", "o-turtle": "turtle", "o-clown": "fish", "o-seahorse": "fish", "o-puffer": "fish", "o-mandarin": "fish", "o-frogfish": "fish", "o-babyocto": "octopus", "o-redocto": "octopus", "o-manta": "fish", "o-babymanta": "fish", "p-folk": "bear", "p-apple": "bear"}; // 🏮 푸언니 마을: 할아버지 · 빵집 · 마을 곰은 따로 그린 그림이 없어 곰 그림 친구로
 export const SEA: Story[] = [
   { k: "ocean", cat: "blue", on: "2026-12-24", title: "바다야, 안녕!", en: "Hello, Ocean!", cuts: ["aabbcc","aabb","aabbcc","abbc","aabbcc","aabbcc","aabbc","abbcc","aabbcc","aabbc","aabbc","aabbc","aabbc","abbcc","aabbc","abbcc","aabbcc","aabb","aabbc","aabbcc","aabbcc","aabbc","aabbcc","aabbccd"], pages: [
     ["결이와 새봄이는 쌍둥이예요. 하지만 얼굴은 완전히 달라요!", "o-twins", "Gyeol and Saebom are twins. But they look very different!", 0],
@@ -1457,7 +1457,7 @@ export const SEA: Story[] = [
   ] },
   /** 🏮 파랑새반 이야기 5권 「푸언니 마을의 노란 등불」: 채빈이와 동생 채은이가 푸언니의 엄마 아빠가 사는 천 인형 마을에 다녀와요(표지 + 22쪽).
    *  원고(최종본)는 scripts/story/pu.py 그대로(한 줄 = 한 화면) · 그림은 표지 pu-p00, 쪽 pu-p01~22 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "pu", cat: "blue", on: "2026-12-25", title: "푸언니 마을의 노란 등불", en: "The Yellow Lantern of Pu Unni’s Village", pages: [
+  { k: "pu", cat: "blue", on: "2026-12-25", title: "푸언니 마을의 노란 등불", en: "The Yellow Lantern of Pu Unni’s Village", cuts: ["bbaac","bbaaa","bbbaa","bbaac","bbbaac","aabbcc","bbacc","bbbaacc","aaabbb","aaabb","bbccaaa","bbaacc","bbaac","aabcdd","bbccaa","bcaa","bbaac","bbaa","abcc","aabbcc","bbcaaa","bccaa"], pages: [
     ["잠잘 시간이에요.", "chaebin2", "It was bedtime.", 0],
     ["채빈이가 고운 목소리로 노래를 불렀어요. \"자장자장, 푸언니.\"", "chaebin2", "Chaebin sang in a sweet voice, “Sleep, sleep, Pu Unni.”", 0],
     ["동생 채은이가 엉덩이춤을 추며 말했어요. \"나도! 나도 푸언니 안을래!\"", "chaeeun", "Her little sister Chae-eun danced and said, “Me too! I want to hug Pu Unni!”", 0],
@@ -1496,6 +1496,7 @@ export const SEA: Story[] = [
     ["채은이가 고개를 갸웃했어요. \"언니, 푸언니가 아기야?\"", "chaeeun", "Chae-eun asked, “Is Pu Unni a baby?”", 6],
     ["채빈이가 웃으며 말했어요. \"응. 엄마한테는 아기인가 봐.\"", "chaebin2", "Chaebin smiled and said, “Yes. I think she is her mom’s baby.”", 6],
     ["푸언니의 친구 콩이와 몽이도 왔어요. 콩이가 말했어요. \"베개 언덕에서 놀자!\"", "pu-basic", "Pu Unni’s friends, Kongi and Mongi, came too. Kongi said, “Let’s play on Pillow Hill!”", 7],
+    ["사과 모자를 쓴 친구 사과푸도 깡충깡충 뛰어왔어요.", "p-apple", "Apple Pu came hopping, too. She had an apple hat!", 7],
     ["채은이가 먼저 달려가며 외쳤어요. \"내가 일등!\"", "chaeeun", "Chae-eun ran ahead and shouted, “Me first!”", 7],
     ["데굴데굴, 콩! 채은이가 머리를 문지르며 웃었어요. \"아야! 헤헤, 괜찮아.\"", "chaeeun", "Roll, roll, bump! Chae-eun laughed and said, “Ouch! Hee hee, I’m OK.”", 7],
     ["채은이가 금세 일어나 말했어요. \"이제 그만할래. 어? 이게 뭐지?\"", "chaeeun", "Soon Chae-eun got up and said, “I’m done now. Oh? What’s this?”", 7],
@@ -1515,6 +1516,7 @@ export const SEA: Story[] = [
     ["밤이 되자, 언덕에서 잔치가 열렸어요.", "p-mom", "At night, there was a party on the hill.", 10],
     ["채은이는 제일 신나게 춤을 추었어요.", "chaeeun", "Chae-eun was the best dancer.", 10],
     ["채빈이는 용기 내어 보라색 수프를 한 입 먹고 말했어요. \"어? 맛있다!\"", "chaebin2", "Chaebin was brave. She tried the purple soup and said, “Oh? It’s good!”", 10],
+    ["사과푸가 웃으며 말했어요. \"사실 이건 달콤한 꿀이었어! 푸언니가 제일 좋아하는 꿀!\"", "p-apple", "Apple Pu laughed and said, “It was sweet honey! Pu Unni loves honey!”", 10],
     ["그때, 푸언니 엄마가 혼자 작게 말했어요. \"하루만 더 있다 가면 좋을 텐데…….\"", "p-mom", "Then Pu Unni’s mom said softly, “I wish she could stay one more day...”", 10],
     ["채빈이의 가슴이 쿵 내려앉았어요.", "chaebin2", "Chaebin’s heart went thump.", 10],
     ["채빈이는 속으로 생각했어요. '푸언니가 여기서 살고 싶으면 어떡하지?'", "chaebin2", "Chaebin thought, “What if Pu Unni wants to live here?”", 10],

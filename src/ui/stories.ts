@@ -203,7 +203,7 @@ const pic = (k: string, size: number) => {
 /** 🐦 파랑새반 이야기 친구들 이름 */
 const BLUE_N: Record<string, string> = { jall: "일곱 친구", chaebin: "채빈", hayul: "하율", jia: "지아", somin: "소민", roun: "로운", juhwan: "주환", siwoo: "시우", jfrog: "개구리", jelephant: "아기 코끼리", jmonkey: "원숭이", jparrot: "앵무새", jsloth: "나무늘보", jtiger: "호랑이", chaebin2: "채빈", hayul2: "하율", jia2: "지아", somin2: "소민", roun2: "로운", juhwan2: "주환", siwoo2: "시우", sall: "일곱 친구", chaeeun: "채은", harin: "하린", yunsik: "윤식", somi: "소미 선생님", hyangkyung: "향경 선생님", xsanta: "산타 할아버지", rudolph: "루돌프", rounmom: "로운이 엄마", jiamom: "지아 엄마", "pu-basic": "푸언니" };
 /** 🌊 바다 이야기 동그라미 이름 · 그림이 오기 전 대신 보일 그림 친구 */
-const SEA_N: Record<string, string> = { "p-mom": "푸언니 엄마", "p-dad": "푸언니 아빠", "p-kongi": "콩이", "p-mongi": "몽이", "p-folk": "마을 곰", chaeeun: "채은", "o-gyeol": "결", "o-saebom": "새봄", "o-mom": "엄마", "o-twins": "결이와 새봄이", "o-trio": "엄마와 쌍둥이", "o-orca": "범고래", "o-turtle": "바다거북", "o-clown": "흰동가리", "o-seahorse": "분홍 해마", "o-puffer": "복어", "o-mandarin": "만다린피시", "o-frogfish": "씬벵이", "o-babyocto": "아기 문어", "o-redocto": "빨간 문어", "o-manta": "만타가오리", "o-babymanta": "아기 만타" };
+const SEA_N: Record<string, string> = { "p-mom": "푸언니 엄마", "p-dad": "푸언니 아빠", "p-kongi": "콩이", "p-mongi": "몽이", "p-apple": "사과푸", "p-folk": "마을 곰", chaeeun: "채은", "o-gyeol": "결", "o-saebom": "새봄", "o-mom": "엄마", "o-twins": "결이와 새봄이", "o-trio": "엄마와 쌍둥이", "o-orca": "범고래", "o-turtle": "바다거북", "o-clown": "흰동가리", "o-seahorse": "분홍 해마", "o-puffer": "복어", "o-mandarin": "만다린피시", "o-frogfish": "씬벵이", "o-babyocto": "아기 문어", "o-redocto": "빨간 문어", "o-manta": "만타가오리", "o-babymanta": "아기 만타" };
 const picN = (k: string) => BLUE_N[k] || SEA_N[k] || TOYS[k]?.n || picName(k) || k;
 
 /** 몇 번째 그림인지(0부터): 명작은 장면 번호, 그림책은 화면마다 하나 */

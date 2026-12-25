@@ -12,7 +12,7 @@ test("🏮 푸언니 마을: 장 제목 · 퀴즈 · 끝 · 오늘의 영어", a
   await open(p);
   const next = p.locator('#storym [data-s="next"]');
   const chap: Record<number, string> = {};
-  for (let i = 0; i < 117; i++) {
+  for (let i = 0; i < 119; i++) {
     const c = p.locator("#storym .pchap");
     if (await c.count()) chap[i] = (await c.first().innerText()).trim();
     await next.click();
@@ -39,7 +39,7 @@ for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["휴대폰 가로", 8
     await p.setViewportSize({ width: w, height: h });
     await open(p);
     const next = p.locator('#storym [data-s="next"]');
-    for (let i = 0; i < 117; i++) {
+    for (let i = 0; i < 119; i++) {
       const r = await p.evaluate(() => {
         const a = document.querySelector(".bv-art svg, .sart svg")!.getBoundingClientRect();
         const t = document.querySelector("#bvtext, #stextw") as HTMLElement; const tr = t.getBoundingClientRect();

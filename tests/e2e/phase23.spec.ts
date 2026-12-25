@@ -160,7 +160,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await toMap(p); await p.locator(".reg[data-act=reg]").first().click();
     await expect(p.locator("#csm")).toBeVisible();
     await expect(p.locator("#csm .cslines p")).toHaveCount(3);
-    await expect(p.locator("#csm svg").first()).toBeVisible();
+    await expect(p.locator("#csm .csart img").first()).toBeVisible(); // 섬 그림(webp)
     await p.waitForTimeout(2600);
     await shot(p, "8-섬이야기");
     await p.locator("[data-act=csGo]").click();

@@ -62,7 +62,7 @@ NAME_KO = {"Gyeol's": "결즈", "Saebom's": "새봄즈", "Gyeol": "결", "Saebom
            "Juhwan's": "주환즈", "Juhwan": "주환", "Chaebin": "채빈", "Hayul": "하율", "Jia": "지아", "Somin": "소민", "Roun": "로운",
            "Siwoo's": "시우즈", "Siwoo": "시우", "Somi": "소미", "Pooh Unni's": "푸언니즈", "Pooh Unni": "푸언니", "Hwarang Gwanchang": "화랑 관창",
            # 🏮 「푸언니 마을의 노란 등불」: 화면 글자는 그대로, 읽는 소리만 우리말로
-           "Pu Unni's": "푸언니즈", "Pu Unni": "푸언니", "Chaebin's": "채빈즈", "Chae-eun's": "채은즈", "Chae-eun": "채은", "Kongi": "콩이", "Mongi": "몽이"}
+           "Pu Unni's": "푸언니즈", "Pu Unni": "푸언니", "Chaebin's": "채빈즈", "Chae-eun's": "채은즈", "Chae-eun": "채은", "Kongi": "콩이", "Mongi": "몽이", "Apple Pu": "애플푸"}
 NAME_RE = re.compile(r"\b(" + "|".join(sorted(map(re.escape, NAME_KO), key=len, reverse=True)) + r")(?![A-Za-z])")
 SR = 44100
 def _trim(w):
