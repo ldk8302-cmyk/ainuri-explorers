@@ -21,7 +21,7 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
     if (ti.project.name === "w390") { await p.locator(".card", { hasText: "탐험 지도" }).scrollIntoViewIfNeeded(); await shot(p, "1-지도-새싹섬"); }
     // 예전에 24단계를 모두 끝낸 친구
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 24; k.render(); });
-    await expect(p.locator(".chname")).toContainText("모험 섬");
+    await expect(p.locator(".chname")).toContainText("나침반 섬");
     await toMap(p); await expect(p.locator(".chp.ok")).toHaveCount(1);
     await toMap(p); await expect(p.locator(".map .reg.cur b")).toHaveText("마음 정원");
     await toMap(p); await expect(p.locator("[data-act=adventure]")).toContainText("마음 정원 1단계 출발");

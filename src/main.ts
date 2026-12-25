@@ -421,17 +421,17 @@ function showChStory(ch: number, then: () => void) {
   if (!S || !st.me) return then();
   markCh(st.me, ch);
   csThen = then;
-  import("./art/storybook").then(({ bookArt }) => {
-    document.getElementById("csm")?.remove();
-    const m = document.createElement("div");
-    m.id = "csm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "섬 이야기");
-    m.innerHTML = emojify(`<div class="mbox csbox"><h2>${CHAPTERS[ch].icon} ${CHAPTERS[ch].name} 이야기</h2>
-      <div class="csart">${bookArt(S.art, 300, "book big")}<span class="csnuri">${nuriArt(nuriStage(N(get(st.me!).nu)), 70)}</span></div>
-      <div class="cslines">${S.lines.map((l, i) => `<p style="animation-delay:${i * 0.9}s">${l}</p>`).join("")}</div>
-      <button class="pri big wide" data-act="csGo">🧭 탐험 시작!</button></div>`);
-    document.body.appendChild(m);
-    say(S.lines.join(" "));
-  }).catch(() => then());
+  document.getElementById("csm")?.remove();
+  const m = document.createElement("div");
+  m.id = "csm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "섬 이야기");
+  m.innerHTML = emojify(`<div class="mbox csbox"><h2>${CHAPTERS[ch].icon} ${CHAPTERS[ch].name} 이야기</h2>
+    <div class="csart"><img class="csisl ${ch ? "" : "off"}" src="art/islands/is-${ch ? ch + 1 : 6}.webp?v=3" alt="" draggable="false"><span class="csnuri">${nuriArt(nuriStage(N(get(st.me!).nu)), 70)}</span></div>
+    <div class="cslines">${S.lines.map((l, i) => `<p style="animation-delay:${i * 0.9}s">${l}</p>`).join("")}</div>
+    <button class="pri big wide" data-act="csGo">🧭 탐험 시작!</button></div>`);
+  document.body.appendChild(m);
+  // 문장마다 녹음을 이어 들려줘요(창을 닫으면 멈춰요)
+  const read = (i: number) => { if (i < S.lines.length && m.isConnected) say(S.lines[i], "ko-KR", () => read(i + 1)); };
+  read(0);
 }
 function showRegion(i: number) {
   if (st.me && REG[i] && fxOk() && !chSeen(st.me, REG[i].ch)) return showChStory(REG[i].ch, () => showRegion(i));

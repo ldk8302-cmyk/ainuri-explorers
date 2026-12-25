@@ -3,17 +3,18 @@ export type StageSub = Subj | "x";
 export interface Region { icon: string; name: string; sub: StageSub; color: string; th: string[]; ch: number; desc: string }
 /**
  * 탐험 지도: 6개의 섬 × 6개 지역 × 4단계(4번째는 보스) = 144단계
- * - 열린 섬(새싹·모험·지혜): 처음부터 아무 지역이나 골라서 풀어요. 75점 이상이면 단계 통과
- * - 도전 섬(학교·용암·별빛): 잠겨 있다가 하나씩 열려요. 어려운 문제 · 큰 보상 · 85점 이상이면 통과
+ * - 열린 섬(새싹·나침반·수정): 처음부터 아무 지역이나 골라서 풀어요. 75점 이상이면 단계 통과
+ * - 도전 섬(배낭·용암·별빛): 잠겨 있다가 하나씩 열려요. 어려운 문제 · 큰 보상 · 85점 이상이면 통과
  */
-export interface Chapter { name: string; icon: string; hard: boolean; pass: number }
+/** say: 섬마다 하는 일(어려움 ★ 은 섬 차례와 같아요) */
+export interface Chapter { say: string; name: string; icon: string; hard: boolean; pass: number }
 export const CHAPTERS: Chapter[] = [
-  { name: "새싹 섬", icon: "🌱", hard: false, pass: 75 },
-  { name: "모험 섬", icon: "🧭", hard: false, pass: 75 },
-  { name: "지혜 섬", icon: "💎", hard: false, pass: 75 },
-  { name: "학교 섬", icon: "🏫", hard: true, pass: 85 },
-  { name: "용암 도전 섬", icon: "🌋", hard: true, pass: 85 },
-  { name: "별빛 도전 섬", icon: "🌌", hard: true, pass: 85 }
+  { name: "새싹 섬", say: "첫걸음 떼기", icon: "🌱", hard: false, pass: 75 },
+  { name: "나침반 섬", say: "길 찾기", icon: "🧭", hard: false, pass: 75 },
+  { name: "수정 섬", say: "곰곰이 생각하기", icon: "💎", hard: false, pass: 75 },
+  { name: "배낭 섬", say: "학교 갈 준비하기", icon: "🎒", hard: true, pass: 85 },
+  { name: "용암 섬", say: "용기 내기", icon: "🌋", hard: true, pass: 85 },
+  { name: "별빛 섬", say: "마지막 모험", icon: "⭐", hard: true, pass: 85 }
 ];
 /** 열린 섬 수(처음부터 모두 열려 있어요) */
 export const OPEN_CH = CHAPTERS.filter((c) => !c.hard).length;
@@ -30,13 +31,13 @@ export const REG: Region[] = [
   G(1, "🏥", "우리 동네", "#a8e6cf", ["town", "job2"], "동네 장소 찾기·여러 직업 알기"),
   G(1, "tree", "숲속 탐험", "#9be37a", ["forest", "season"], "숲속 식물·나무·곤충·사계절"),
   G(1, "🏯", "꼬마 박물관", "#ffcf9e", ["korea"], "한복·명절·우리나라 문화"),
-  G(1, "castle", "모험의 성", "#b5a8ff", ["heart", "clock", "town", "forest", "korea"], "모험 섬 다섯 지역 총정리 보스전"),
+  G(1, "castle", "나침반 성", "#b5a8ff", ["heart", "clock", "town", "forest", "korea"], "나침반 섬 다섯 지역 총정리 보스전"),
   G(2, "🌙", "별빛 하늘", "#a9b8ff", ["sky"], "해·달·별·우주와 날씨"),
   G(2, "♻️", "지구 지킴이", "#8ee0b0", ["eco"], "분리수거·물 아끼기·환경"),
   G(2, "gem", "퍼즐 동굴", "#8fd9ff", ["puzzle"], "규칙 찾기·위아래 위치·크기 비교"),
   G(2, "📚", "이야기 도서관", "#ffd36e", ["words"], "반대말·흉내 내는 말·끝말잇기"),
   G(2, "✈️", "세계 여행", "#9fd3ff", ["world"], "세계 인사말·국기·여러 나라 음식과 명소"),
-  G(2, "crown", "지혜왕의 성", "#ff9ec7", ["sky", "eco", "puzzle", "words", "world"], "지혜 섬 다섯 지역 총정리 보스전"),
+  G(2, "crown", "지혜왕의 성", "#ff9ec7", ["sky", "eco", "puzzle", "words", "world"], "수정 섬 다섯 지역 총정리 보스전"),
   G(3, "🎒", "학교 가는 길", "#ffd36e", ["school"], "교실·급식실·수업 시간 약속"),
   G(3, "🐷", "꼬마 시장", "#ffb3d1", ["money", "shop"], "동전 세기·물건 사기·거스름돈·저금"),
   G(3, "📱", "스마트 마을", "#9fd3ff", ["digital"], "화면 시간 약속·개인정보 지키기"),
@@ -48,7 +49,7 @@ export const REG: Region[] = [
   G(4, "⛏️", "큰 수 광산", "#ffd36e", ["calc"], "10개씩 묶음·두 자리 셈·거스름돈·뛰어 세기"),
   G(4, "🧪", "꼬마 실험실", "#8ee0b0", ["lab"], "녹기·얼기·자석·뜨고 가라앉기·그림자"),
   G(4, "💬", "영어 대화 마을", "#9fd3ff", ["eng2"], "쉬운 영어 문장 듣고 뜻 알기"),
-  G(4, "🌋", "용암 성", "#ff8a7a", ["story", "logic", "calc", "lab", "eng2"], "용암 도전 섬 총정리 보스전"),
+  G(4, "🌋", "용암 성", "#ff8a7a", ["story", "logic", "calc", "lab", "eng2"], "용암 섬 총정리 보스전"),
   G(5, "🙇", "예절 궁궐", "#ffc2d9", ["honor"], "높임말·바른 말로 마음 전하기"),
   G(5, "🚀", "우주 기지", "#a9b8ff", ["sky", "lab"], "하늘과 우주 + 꼬마 실험"),
   G(5, "🔭", "셈쟁이 천문대", "#ffe08a", ["calc", "logic"], "큰 수 계산과 추리 섞어 풀기"),

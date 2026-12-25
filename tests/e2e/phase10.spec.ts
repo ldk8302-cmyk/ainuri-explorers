@@ -5,7 +5,7 @@ const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); ret
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
 const setMe = (p: Page, o: Record<string, unknown>) => p.evaluate((o) => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], o); k.render(); }, o);
 
-test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주제 연습 · 보상 · 잠금 · 새 놀이", () => {
+test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주제 연습 · 보상 · 잠금 · 새 놀이", () => {
   test("홈 화면 순서(24단계): 캐릭터 → 오늘의 모험 → 세 방 → 출석 → 선생님 미션 · 아래 탭 5개, 앱 설치 버튼은 설정 아래", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "배치왕");
@@ -23,8 +23,8 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await p.goto(LOCAL);
     await enter(p, "섬구경");
     await toMap(p); await expect(p.locator(".chp")).toHaveCount(6);
-    await toMap(p); await p.locator(".chp", { hasText: "학교 섬" }).click();
-    await expect(p.locator(".chname")).toContainText("학교 섬");
+    await toMap(p); await p.locator(".chp", { hasText: "배낭 섬" }).click();
+    await expect(p.locator(".chname")).toContainText("배낭 섬");
     await expect(p.locator(".chname .chlock")).toBeVisible();
     await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(6);
     await toMap(p); expect(await p.locator(".map .reg b").allTextContents()).toEqual(["학교 가는 길", "꼬마 시장", "스마트 마을", "튼튼 몸 지킴이", "코딩 로봇 공장", "졸업의 성"]);
@@ -45,7 +45,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 학교 섬 · 주
     await p.locator("[data-act=regX]").click();
   });
 
-  test("학교 섬 문제 화면: 동전 세기 · 로봇 길 찾기 · 내 몸 지키기", async ({ page: p }, ti) => {
+  test("배낭 섬 문제 화면: 동전 세기 · 로봇 길 찾기 · 내 몸 지키기", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "학교준비");
     await toLearn(p);

@@ -59,7 +59,7 @@ describe("17단계: 탐험 지도 섬별 수준", () => {
     expect(CORE_RATE[0]).toBe(0.5);
     for (let i = 1; i < CORE_RATE.length; i++) expect(CORE_RATE[i]).toBeGreaterThanOrEqual(CORE_RATE[i - 1]);
   });
-  it("새싹 섬 1단계 · 모험 섬 2단계 · 지혜 섬 3단계 · 그 뒤 4~5단계", () => {
+  it("새싹 섬 1단계 · 나침반 섬 2단계 · 수정 섬 3단계 · 그 뒤 4~5단계", () => {
     expect(MAP_LV.slice(0, 3)).toEqual([[1, 1], [2, 2], [3, 3]]);
     for (const ch of [0, 1, 2, 3]) {
       const p = blank("m" + ch); p.hL = 5; p.mL = 5;

@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { QUESTS, type Step } from "../../src/data/quests";
 import { REG } from "../../src/data/regions";
+import { CH_STORY } from "../../src/game/nuri";
 import { voiceHash } from "../../src/core/speech";
 
 /** 이야기 모험에서 읽어 주는 말 모두(문제 수가 바뀌는 말도 여러 번 만들어 모아요) */
@@ -9,6 +10,7 @@ const LINES = () => {
   const S = new Set(["맞았어요!", "잘했어요!", "바로 그거예요!", "하나!", "둘!", "셋!", "넷!"]);
   for (const i of "일이삼사오육칠팔구") S.add(`${i} 번은 어디 있을까요?`);
   for (const q of Object.values(QUESTS)) for (const e of q.ep) { S.add(e.gift + "!"); for (let i = 0; i < 300; i++) for (const s of e.make()) { S.add(s.say); if ("hint" in s) S.add(s.hint); if ("done" in s) S.add(s.done); } }
+  for (const c of CH_STORY) for (const l of c.lines) S.add(l); // ⭐ 섬 이야기(77단계)
   return [...S];
 };
 

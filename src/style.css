@@ -1523,7 +1523,7 @@ svg.toy { display: block; overflow: visible; }
 .growart { animation: popin 0.6s; }
 .csbox { text-align: center; }
 .csart { position: relative; }
-.csart > svg { width: 100%; height: auto; border-radius: 18px; }
+.csisl { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 18px; display: block; } .csisl.off { filter: saturate(.35) brightness(.8); }
 .csnuri { position: absolute; left: 6px; bottom: -10px; }
 .cslines p { font-size: 18px; line-height: 1.5; margin: 6px 0; opacity: 0; animation: csin 0.6s forwards; word-break: keep-all; }
 @keyframes csin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -2660,6 +2660,12 @@ html[data-g="m"] body:has(.result) #sky.home .homebg::after { background: linear
   .quest .qplate { width: 250px; min-height: 52px; padding: 4px 14px; } .qplate img { width: 24px; } .qpool { max-width: none; flex-wrap: nowrap; } .quest .qpool button { width: 44px; height: 44px; } .quest .k-give .qok { padding: 8px 22px; } .qslots span { width: 58px; height: 58px; } .qslots img { width: 46px; } .qdots i { font-size: 26px; } }
 body:has(.quest) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .m-hop > *, .m-hop2 > *, .m-joy > *, .m-sad > * { animation: none; } }
+
+/* ⭐ 77단계: 큰 별과 섬 어려움 표시 */
+.bigstar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 8px 14px; border-radius: 20px; background: linear-gradient(120deg, #3b3478, #6a55a8); color: #fff; }
+.bigstar svg { width: 62px; height: 62px; flex: none; } .bigstar path { fill: #8f86bd; stroke: #51478c; stroke-width: 2.5; stroke-linejoin: round; } .bigstar .on { fill: #ffd54a; stroke: #e0a21c; } .bigstar.all svg { filter: drop-shadow(0 0 9px #ffe27a); }
+.bigstar p { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; word-break: keep-all; } .bigstar small { display: block; font-size: 14px; font-weight: 600; color: #e6defa; }
+.chp em { font-style: normal; font-size: 12px; opacity: .85; } .chstar { color: #f0a400; letter-spacing: 1px; font-size: 16px; } .chstar i { font-style: normal; color: #dcd4ea; } .chname .chsay { display: block; font-size: 15px; font-weight: 700; color: var(--sub); margin-top: 2px; }
 
 /* 🦖 「공룡 박사 주환이」: 별 일곱 개 · 오늘의 영어 (숲 초록 + 금빛 햇살) */
 .dstars { display: flex; justify-content: center; gap: 4px; margin: 0 0 6px; font-size: 20px; line-height: 1; }

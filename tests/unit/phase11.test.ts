@@ -21,7 +21,7 @@ const quiet = (id: string) => { const p = blank(id); p.n = "테스트"; p.day = 
 
 describe("11단계: 열린 섬 · 도전 섬", () => {
   test("6개 섬: 앞 3개는 열린 섬(75점), 뒤 3개는 도전 섬(85점)", () => {
-    expect(CHAPTERS.map((c) => c.name)).toEqual(["새싹 섬", "모험 섬", "지혜 섬", "학교 섬", "용암 도전 섬", "별빛 도전 섬"]);
+    expect(CHAPTERS.map((c) => c.name)).toEqual(["새싹 섬", "나침반 섬", "수정 섬", "배낭 섬", "용암 섬", "별빛 섬"]);
     expect(CHAPTERS.map((c) => c.pass)).toEqual([75, 75, 75, 85, 85, 85]);
     expect(MAP_TOTAL).toBe(144);
     for (const k of HARD_KEYS) expect(REG.some((r) => r.th.includes(k))).toBe(true);
@@ -31,14 +31,14 @@ describe("11단계: 열린 섬 · 도전 섬", () => {
     REG.forEach((r, i) => expect(regOpen(a, i)).toBe(r.ch < 3));
     expect(passOf(0)).toBe(75); expect(passOf(18)).toBe(85);
   });
-  test("도전 섬은 하나씩 열려요: 열린 섬 3개 → 학교 섬 → 용암 → 별빛, 섬 안에서는 앞 지역부터", () => {
+  test("도전 섬은 하나씩 열려요: 열린 섬 3개 → 배낭 섬 → 용암 → 별빛, 섬 안에서는 앞 지역부터", () => {
     let a = full(3);
     expect(chOpen(a, 3)).toBe(true); expect(chOpen(a, 4)).toBe(false);
     expect(regOpen(a, 18)).toBe(true); expect(regOpen(a, 19)).toBe(false);
     a[18] = 4; expect(regOpen(a, 19)).toBe(true);
     a = full(4); expect(chOpen(a, 4)).toBe(true); expect(chOpen(a, 5)).toBe(false);
     a = full(5); expect(chOpen(a, 5)).toBe(true);
-    // 열린 섬 하나라도 남으면 학교 섬은 잠겨요
+    // 열린 섬 하나라도 남으면 배낭 섬은 잠겨요
     a = full(3); a[7] = 3; expect(chOpen(a, 3)).toBe(false);
   });
   test("75점 미만이면 통과 못 해요 · 75점이면 고른 지역 다음 단계가 열려요", () => {
@@ -219,4 +219,9 @@ test("도전 섬 단계에서 나오는 문제도 올바르게 만들어져요",
     const S = startStage(p, "x", true, undefined, ri);
     for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); expect(validate(q)).toBeNull(); S.i++; }
   }
+});
+
+test("77단계: 섬마다 하는 일이 있고, 지도에 어려움 ★과 별 조각이 보여요", () => {
+  for (const c of CHAPTERS) expect(c.say.length).toBeGreaterThan(3);
+  expect(new Set(CHAPTERS.map((c) => c.say)).size).toBe(6);
 });

@@ -1085,3 +1085,9 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 다른 지역은 아직 예전 종합 퀴즈예요. 새 이야기는 `src/data/quests.ts`의 `QUESTS`에 지역 번호로 더해요(화면은 `src/ui/quest.ts`).
 - 동물 소리는 실제 농장 녹음이에요(`docs/ani.md`). 읽어 주는 말은 모두 녹음이에요: `QUEST_OUT=q.json npx vitest run quest` → `scripts/voice/story_ko.py`.
 - 그림은 부모님이 뮤즈로 만든 13장이에요(배경 5 · 동물 가족 4 · 누리 · 발자국 · 숨는 곳 · 먹이). 넣는 법: `python3 -I scripts/art/farm_pack.py <폴더>` → `public/art/quest/farm/` · `src/data/questArt.ts`. 프롬프트: `docs/art/prompts/farm.md`.
+
+## 4-77. ⭐ 섬 이름 · 어려움 표시 · 큰 별 이야기
+
+- 큰 이야기: *별빛 섬의 큰 별이 빛을 잃었어요. 여섯 섬에서 별 조각을 하나씩 모아 다시 밝혀요.* 섬 하나를 모두 깨면 별 조각 하나를 받아 지도 위 큰 별이 한 조각씩 켜져요.
+- 섬 이름을 섬 그림과 맞췄어요: 모험 섬 → 🧭 나침반 섬 · 지혜 섬 → 💎 수정 섬 · 학교 섬 → 🎒 배낭 섬 · 용암 도전 섬 → 🌋 용암 섬 · 별빛 도전 섬 → ⭐ 별빛 섬(위쪽 옛 설명에는 예전 이름이 남아 있어요).
+- 섬마다 어려움을 ★1~★6으로 보여 줘요. 문제 수준 · 통과 점수 · 아이들 기록은 그대로예요.

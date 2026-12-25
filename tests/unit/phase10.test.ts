@@ -11,9 +11,9 @@ import { GAMES } from "../../src/ui/games";
 import { ITEMS } from "../../src/data/items";
 import { today } from "../../src/core/util";
 
-describe("10단계: 학교 섬 · 주제 연습", () => {
-  test("4번째 섬 ‘학교 섬’과 새 주제 5개", () => {
-    expect(CHAPTERS[3].name).toBe("학교 섬");
+describe("10단계: 배낭 섬 · 주제 연습", () => {
+  test("4번째 섬 ‘배낭 섬’과 새 주제 5개", () => {
+    expect(CHAPTERS[3].name).toBe("배낭 섬");
     for (const k of ["school", "money", "digital", "mybody", "coding"]) expect(THEME_KEYS).toContain(k);
     expect(REG.filter((r) => r.ch === 3).map((r) => r.th[0])).toEqual(["school", "money", "digital", "mybody", "coding", "school"]);
   });
