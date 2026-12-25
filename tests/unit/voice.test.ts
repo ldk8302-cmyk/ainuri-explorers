@@ -8,6 +8,8 @@ import { GEN, finish, voiceOf } from "../../src/quiz";
 import { genLevel } from "../../src/quiz/levels";
 import { letterSay, voiceHash, voiceParts } from "../../src/core/speech";
 import { STORIES } from "../../src/data/stories";
+import { puEnglish } from "../../src/ui/puExtra";
+import { dinoEnglish } from "../../src/ui/dinoExtra";
 const plain = (t: string) => t.replace(/<[^>]*>/g, " ").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
 /** 책 질문의 보기를 읽는 말(그림 보기는 이름) */
 const optLines = (b: (typeof STORIES)[number], lang: string) => b.quiz.flatMap((q) => q.opts.flatMap((o) => optSays(q, o))).filter((x) => x[1] === lang).map((x) => x[0]);
@@ -33,6 +35,13 @@ test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () =
   if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const x of [b.en, ...b.pages.map((pg) => pg[2]), ...b.quiz.map((q) => twoLang(q.q).en).filter(Boolean), ...optLines(b, "en-US")]) { const p = plain(x); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
   // 그림책 한국어 낭독(모든 그림책 · 28단계부터 처음 그림책도): STORY_OUT_KO=ko.json → scripts/voice/story_ko.py
   if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const x of ["이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", "딩동댕! 맞았어요", "다시 생각해 봐요", ...STORIES.flatMap((b) => [b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")])]) SK[voiceHash(x)] = x; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
+  // 🔊 책 한 권이 내는 소리 모두(글 · 퀴즈 · 보기 · 오늘의 영어): BOOK_OUT=책이름.json BOOK=ocean → scripts/voice/level.py 로 소리 크기를 맞춰요
+  if (process.env.BOOK_OUT) {
+    const b = STORIES.find((x) => x.k === process.env.BOOK)!, den = b.k === "pu" ? puEnglish() : b.k === "dino" ? dinoEnglish() : "";
+    const en = [b.en, ...b.pages.map((pg) => pg[2]), ...b.quiz.map((q) => twoLang(q.q).en), ...optLines(b, "en-US"), ...[...den.matchAll(/data-s="den:([^"]*)"/g)].map((m) => m[1])].map(plain).filter(Boolean);
+    const ko = ["딩동댕! 맞았어요", "다시 생각해 봐요", "이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", `${b.title}를 다 읽었어요! 정말 잘했어요`, b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")];
+    writeFileSync(process.env.BOOK_OUT, JSON.stringify({ ko: [...new Set(ko.filter(Boolean).map(voiceHash))], en: [...new Set(en.flatMap((t) => have.has(voiceHash(t)) ? [t] : voiceParts(t)).map(voiceHash))] }));
+  }
   const keys = Object.keys(M), hit = keys.filter((h) => have.has(h)).length;
   expect(keys.length).toBeGreaterThan(1000);
   expect(hit / keys.length).toBeGreaterThan(0.9);

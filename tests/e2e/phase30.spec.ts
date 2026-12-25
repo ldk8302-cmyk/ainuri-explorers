@@ -46,8 +46,7 @@ test.describe("30단계: 세계 명작 새 그림", () => {
         await nextPic(p); // 33단계: 그림마다 한 번씩(같은 그림의 글 화면은 건너뛰어요)
         if (await p.locator(".squiz").count()) break;
       }
-      await p.locator('[data-s="x"]').click();
-      await p.locator("[data-act=stories]").click().catch(() => {});
+      await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible();
     }
   });
 

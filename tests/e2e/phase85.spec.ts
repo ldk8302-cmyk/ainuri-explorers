@@ -14,8 +14,9 @@ test("읽던 책은 표지가 한 번만 나오고, 자동 재생 옆에 같은 
   await p.locator('[data-s="auto"]').click(); await expect(p.locator('[data-s="auto"]')).toHaveAttribute("aria-pressed", "true"); await expect(p.locator(".rdt")).toHaveCount(1);
   await p.locator('[data-s="auto"]').click(); await p.locator('#storym [data-s="next"]').click(); await p.clock.runFor(130_000); await expect(t).toHaveText("2분 지남");
   await p.locator('[data-s="small"]').click(); await expect(t).toHaveText("2분 지남"); expect(await same()).toBe(true);
-  await p.locator('#storym [data-s="x"]').click();
-  await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:cinderella"]').click(); await expect(p.locator("#sresume .srgo")).toBeVisible();
+  // ✕ 책 닫기 → 책 고르는 화면(작게 보기 · 크게 보기 모두)
+  await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible();
+  await p.locator('[data-s="o:cinderella"]').click(); await expect(p.locator("#sresume .srgo")).toBeVisible();
   await p.locator("#sresume .srfirst").click(); await expect(p.locator("#sresume")).toHaveCount(0); await expect(p.locator("#stext")).toContainText("옛날 옛날에");
 });
 test("책을 읽는 동안에는 눈 쉬기도 쉬는 시간도 뜨지 않고, 책을 닫으면 알려요", async ({ page: p }) => {
@@ -25,8 +26,12 @@ test("책을 읽는 동안에는 눈 쉬기도 쉬는 시간도 뜨지 않고, �
   await p.evaluate(() => (window as any).__kk.study.eyes()); await tick(); await expect(p.locator("#rest")).toHaveCount(0);
   await p.evaluate(() => (window as any).__kk.study.set(60)); await tick(); await expect(p.locator("#brk")).toHaveCount(0);
   await p.evaluate(() => (window as any).__kk.study.clear());
-  await p.locator('[data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator("#storym")).toHaveCount(0);
+  await p.locator('#bigv [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible(); await expect(p.locator("#storym.big, #storym.rot, #bigv")).toHaveCount(0);
   await tick(); await expect(p.locator("#rest")).toBeVisible();
+  // 알림이 책장 위에 떠요
+  expect(await p.locator("#rest button").first().evaluate((b) => { const c = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2)); })).toBe(true);
+  await p.locator("#rest").evaluate((e) => e.remove());
+  await p.locator('#storym [data-s="x"]').click(); await expect(p.locator("#storym")).toHaveCount(0); // 책장의 ✕는 홈으로
 });
 test("영어 질문은 영어 목소리로, 한국어 뜻은 한국어 목소리로 읽어요", async ({ page: p }) => {
   test.setTimeout(90_000);

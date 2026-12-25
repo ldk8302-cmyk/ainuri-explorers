@@ -163,6 +163,7 @@ function mount(html: string) {
   }
   m.classList.toggle("big", big && !!B);
   m.classList.toggle("rot", big && !!B && portrait());
+  m.classList.toggle("atsh", html.includes("sbox shelf")); // 책 고르는 화면(쉬는 시간 알림은 여기서 떠요)
   m.innerHTML = emojify(html);
   m.scrollTop = 0;
 }
@@ -347,7 +348,8 @@ function showPage() {
         <div class="bv-top">
           <button class="bv-lang" data-s="langs" aria-haspopup="dialog" aria-label="읽기 말 바꾸기 · 지금은 ${LANG_N[L][1]}"><b>${LANG_N[L][0]}</b><small>${LANG_N[L][1].replace(/ /g, "")}</small></button>
           ${autoBtn()}
-          <button class="bv-x" data-s="small" aria-label="크게 보기 닫기">✕</button>
+          <button class="bv-s" data-s="small" aria-label="작게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4v6H4M14 20v-6h6M10 10 3.5 3.5M14 14l6.5 6.5"/></svg></button>
+          <button class="bv-x" data-s="x" aria-label="책 닫기">✕</button>
         </div>
         <div class="bv-text${L === "both" ? "" : " one"}" id="bvtext">
           ${dinoStars(B, page)}${puChap(B, page)}
@@ -363,7 +365,7 @@ function showPage() {
       </div>
     </div>`);
   } else mount(`<div class="sbox reader">
-    <div class="shead"><h2 data-s="dbg">${B.title}<small class="sen">${B.en}</small></h2><button class="sbig" data-s="big" aria-label="크게 보기">⛶ 크게 보기</button><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
+    <div class="shead"><h2 data-s="dbg">${B.title}<small class="sen">${B.en}</small></h2><button class="sbig" data-s="big" aria-label="크게 보기">⛶ 크게 보기</button><button class="sx" data-s="x" aria-label="책 닫기">✕</button></div>
     <div class="sart${B.cat ? " tale" : ""}">${art}<span class="spop">${pic(k, 96)}</span></div>
     <div class="slang" role="group" aria-label="읽기 말">${chip("both", "한+영")}${chip("ko", "한국어")}${chip("en", "영어")}${autoBtn()}</div>
     <div class="stextw" id="stextw">
@@ -680,6 +682,15 @@ function finish() {
   say(`${B.title}를 다 읽었어요! 정말 잘했어요`);
 }
 
+/** ✕ 책 닫기: 책 고르는 화면으로 돌아가요(읽던 책이 보이는 자리로) */
+function toShelf() {
+  if (!C) return close();
+  const k = B?.k;
+  if (big) setBig(false);
+  hush(); readSeq++; awake(false); openShelf(C);
+  if (k) document.querySelector(`#storym [data-s="o:${k}"]`)?.scrollIntoView({ block: "center" });
+}
+
 function close() {
   if (big) setBig(false);
   stopHl(); hush(); readSeq++; awake(false);
@@ -738,7 +749,7 @@ function onClick(e: Event) {
   const t = (e.target as HTMLElement).closest<HTMLElement>("[data-s]");
   if (!t) return;
   const a = t.dataset.s!;
-  if (a === "x") return close();
+  if (a === "x") return document.querySelector("#storym .shelf, #storym .sdone") ? close() : toShelf(); // 책장의 ✕ · 다 읽은 뒤 "홈으로"만 홈으로 가요
   if (a === "shelf") return C && openShelf(C);
   if (a.startsWith("o:")) return pickBook(a.slice(2));
   if (a === "rx") { hush(); document.getElementById("sresume")?.remove(); if (big) setBig(false); return; }

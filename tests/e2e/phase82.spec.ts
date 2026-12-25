@@ -18,14 +18,14 @@ test("📖 읽던 책도 '처음부터'를 누르면 바로 첫 쪽 · 가로 �
     if (n) { for (const [k, t] of [["a", 180], ["b", 200], ["c", 200]] as const) { if (flips > 1) break; await p.waitForTimeout(t); await shot("flip-" + k); } await expect(fx).toHaveCount(0); }
   }
   expect(flips).toBeGreaterThan(1);
-  await p.locator('#storym [data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click();
-  await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:pu"]').click();
+  await p.locator('#storym [data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible();
+  await p.locator('[data-s="o:pu"]').click();
   const d = p.locator("#sresume"), land = async () => { const r = (await d.boundingBox())!; const rot = await d.evaluate((e) => e.classList.contains("rot")); return rot ? r.height > r.width : r.width > r.height; };
   await expect(d.locator(".srp").first()).toBeVisible(); expect(await land()).toBe(true); await p.waitForTimeout(500); await shot("pick");
   await d.locator(".srfirst").click(); await expect(d).toHaveCount(0); await shot("open"); // 표지는 한 번만: 바로 첫 쪽
   await expect(p.locator("#stext")).toBeVisible();
   // 표지에서 ✕ → 책장으로
-  await p.locator('#storym [data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click();
-  await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:picnic"]').click(); await p.locator('[data-s="rx"]').click();
+  await p.locator('#storym [data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible();
+  await p.locator('[data-s="o:picnic"]').click(); await p.locator('[data-s="rx"]').click();
   await expect(d).toHaveCount(0); await expect(p.locator("#storym.rot, #storym.big")).toHaveCount(0); await expect(p.locator(".shcase").first()).toBeVisible();
 });

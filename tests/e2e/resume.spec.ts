@@ -8,7 +8,7 @@ test("책을 나갔다 오면 읽던 곳부터 · 처음부터 · 그림 고르�
   await p.goto(LOCAL); await enter(p, "이어서");
   const id = await p.evaluate(() => { for (let i = 0; i < localStorage.length; i++) { const m = /^kk-play-(.+)$/.exec(localStorage.key(i)!); if (m) return m[1]; } return ""; });
   const next = p.locator('#storym [data-s="next"]'), pop = p.locator("#sresume");
-  const leave = async () => { if (await p.locator('[data-s="small"]').count()) await p.locator('[data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); };
+  const leave = async () => { if (await p.locator('[data-s="small"]').count()) await p.locator('[data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator("#storym")).toHaveCount(0); };
   const open = async () => { await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:cinderella"]').click(); };
   // 처음 보는 책은 큰 표지가 먼저 나오고(어디부터 읽을지는 묻지 않아요), "읽기 시작"을 누르면 읽어요
   await open(); await expect(pop.locator(".srcov")).toBeVisible(); await expect(pop.locator(".srp")).toHaveCount(0); await expect(p.locator("#stext")).toHaveCount(0);

@@ -1179,7 +1179,7 @@ installPad(() => play.ixState(), () => play.ix("tr:up"));
 const REST_MS = 20 * 60 * 1000;
 let active = 0, lastTick = Date.now();
 setInterval(studyTick, 5000);
-const reading = () => !!document.getElementById("storym");
+const reading = () => { const m = document.getElementById("storym"); return !!m && !(m.classList.contains("atsh") && !document.getElementById("sresume")); }; // 책 고르는 화면은 읽는 중이 아니에요
 function studyTick() {
   const now = Date.now();
   const dt = Math.min(now - lastTick, 6000);
