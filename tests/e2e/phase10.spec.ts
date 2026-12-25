@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage, goHome, subj, toMap, toLearn, toTopics, sproutDone } from "./helpers";
+import { LOCAL, enter, closeStamp, playStage, goHome, subj, toMap, toLearn, toTopics, storyDone } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase10/${name}.png`, fullPage: false }); };
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
@@ -36,11 +36,11 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     await p.locator("[data-act=regX]").click();
     await expect(p.locator("#regm")).toHaveCount(0);
     // 지금 지역: 그림 · 이름 · 단계 점 · 출발 버튼만(글을 줄였어요)
-    // 새싹 섬은 이야기 네 편(78단계), 나침반 섬부터는 퀴즈예요
+    // 새싹 섬 · 나침반 섬은 이야기 네 편(78 · 84단계), 수정 섬부터는 퀴즈예요
     await toMap(p); await p.locator(".chp", { hasText: "새싹 섬" }).click();
     await toMap(p); await p.locator(".map .reg.cur").click();
     await expect(p.locator("#regm .qeps li")).toHaveCount(4); await p.locator("[data-act=regX]").click();
-    await sproutDone(p); await toMap(p); await p.locator(".chp", { hasText: "나침반 섬" }).click();
+    await storyDone(p); await toMap(p); await p.locator(".chp", { hasText: "수정 섬" }).click();
     await toMap(p); await p.locator(".map .reg.cur").click();
     await expect(p.locator("#regm .rdots i")).toHaveCount(4);
     await expect(p.locator("#regm [data-act=regGo]")).toContainText("출발");
@@ -94,7 +94,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
 
   test("선생님 미션: 날마다 바뀌고, ‘바로 하기’로 시작해 성공하면 보상(티켓·힌트·선물)", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
-    await enter(p, "미션왕"); await sproutDone(p);
+    await enter(p, "미션왕"); await storyDone(p);
     await expect(p.locator("[data-act=mgo]")).toHaveCount(2);
     await expect(p.locator(".mgift")).toBeVisible();
     if (ti.project.name === "w390") { await p.locator(".npc").first().scrollIntoViewIfNeeded(); await shot(p, "10-선생님미션"); }

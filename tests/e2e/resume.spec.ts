@@ -32,7 +32,7 @@ test("책을 나갔다 오면 읽던 곳부터 · 처음부터 · 그림 고르�
   await expect(p.locator("#stext")).toContainText("할 일이 정말 많네");
   await leave();
   // 처음부터
-  await open(); await pop.locator(".srfirst").click(); await expect(p.locator("#stext")).toHaveCount(0); await p.locator("#sresume.cov .srfirst").click(); await expect(p.locator("#stext")).toContainText("옛날 옛날에"); await expect(next).not.toHaveClass(/locked/);
+  await open(); await pop.locator(".srfirst").click(); await expect(pop).toHaveCount(0); await expect(p.locator("#stext")).toContainText("옛날 옛날에"); await expect(next).not.toHaveClass(/locked/);
   await leave();
   // 다 읽은 책: 모든 그림을 고를 수 있고 어디서나 바로 넘겨요
   await p.evaluate((k) => { localStorage.setItem(k.replace("kk-bp-", "kk-bk-"), JSON.stringify({ cinderella: 3 })); localStorage.removeItem(k); }, key);

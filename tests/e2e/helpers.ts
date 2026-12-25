@@ -299,17 +299,15 @@ export async function nextPic(p: Page, n = 1) {
 export async function toQuiz(p: Page) {
   for (let i = 0; i < 80 && !(await p.locator(".squiz").count()); i++) await p.locator('[data-s="next"]').first().click();
 }
-/** 📚 책장에서 책을 꺼내 처음부터 읽기: 책 → 큰 표지 → 읽기 시작 */
+/** 📚 책장에서 책을 꺼내 처음부터 읽기: 책 → 표지 → 읽기 시작 */
 export async function openBook(p: Page, k: string) {
   await p.locator(`[data-s="o:${k}"]`).click();
-  const cover = p.locator('#sresume.cov .srfirst');
-  if (!(await cover.count())) await p.locator("#sresume .srfirst").click(); // 읽던 책: 처음부터 읽기 → 표지
-  await cover.click();
+  await p.locator("#sresume .srfirst").click(); // 처음 보는 책: 책 펼치기 · 읽던 책: 처음부터 읽기 → 바로 첫 쪽
   await p.evaluate(() => { const w = window as any; if ("__wa" in w) w.__wa = 0; if (w.__vlog) w.__vlog.length = 0; }); // 표지에서 읽어 준 제목은 세지 않아요(읽기는 책이 펼쳐진 뒤에 시작해요)
 }
-/** 새싹 섬(이야기 모험)을 모두 끝낸 친구로 — 78단계부터 지도 퀴즈는 나침반 섬에서 시작해요 */
-export async function sproutDone(p: Page) {
-  await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; P.rg = "4".repeat(6) + "0".repeat(30); P.pg = 24; k.render(); });
+/** 새싹 섬 · 나침반 섬(이야기 모험)을 모두 끝낸 친구로 — 84단계부터 지도 퀴즈는 수정 섬에서 시작해요 */
+export async function storyDone(p: Page) {
+  await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; P.rg = "4".repeat(12) + "0".repeat(24); P.pg = 48; k.render(); });
 }
 
 /** 읽어 주는 말을 __said 에 모아요 */

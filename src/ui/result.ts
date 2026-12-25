@@ -15,7 +15,8 @@ import { ico } from "../art/icons";
 
 const B = import.meta.env.BASE_URL + "art/";
 /** 이야기 지역마다: 끝났을 때 배경 · 함께 기뻐하는 친구 */
-const SCENE: [string, string][] = [["rainbow/color", "rainbow/cat"], ["yum/feast", "yum/bear"], ["farm/party", "farm/chick"], ["sea/under", "sea/bturtle"], ["safe/parade", "safe/dog"], ["castle/hall", "castle/king-wow"]];
+const SCENE: [string, string][] = [["rainbow/color", "rainbow/cat"], ["yum/feast", "yum/bear"], ["farm/party", "farm/chick"], ["sea/under", "sea/bturtle"], ["safe/parade", "safe/dog"], ["castle/hall", "castle/king-wow"], // 나침반 섬
+  ["heart/ht-bloom", "heart/rabbit"], ["clock/ck-day", "clock/owl"], ["town/tw-street", "town/mail"], ["season/fr-spring", "season/deer"], ["museum/ms-hall", "museum/tiger"], ["compass/cp-hall", "compass/fox"]];
 /** 끝난 놀이 정보(다시 하기에 써요) */
 export interface Again { act: string; arg: string }
 export const againOf = (S: Stage, ep = -1): Again => S.map ? (questOf(S.ri) && ep >= 0 ? { act: "questGo", arg: `${S.ri}:${ep}` } : { act: "regGo", arg: String(S.ri) }) : S.grp ? { act: "topic", arg: S.grp } : { act: "start", arg: S.sub };

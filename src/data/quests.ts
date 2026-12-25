@@ -6,6 +6,8 @@
 import { R, rp, sh } from "../core/util";
 import { mix, nums, rep, listen, GAE, SET, type Card, type Quest } from "./questKit";
 import { SPROUT } from "./questSprout";
+import { COMPASS, COMPASS_DIR } from "./questCompass";
+import { QUEST_ART } from "./questArt";
 export * from "./questKit";
 
 const FARM: Quest = {
@@ -84,5 +86,9 @@ const FARM: Quest = {
 };
 
 /** 지역 번호 → 이야기(없는 지역은 예전처럼 10문제 퀴즈) */
-export const QUESTS: Record<number, Quest> = { 2: FARM, ...SPROUT };
+const ART = new Set(Object.values(QUEST_ART)), READY = Object.values(COMPASS_DIR).filter((d) => ART.has(d));
+/** 나침반 성은 앞 마을 친구들이 모두 나와서, 여섯 곳 그림이 다 있어야 열려요 */
+/** VITE_COMPASS=1 로 빌드하면 그림이 없어도 미리 볼 수 있어요(확인용) */
+export const compassReady = (i: number) => import.meta.env?.VITE_COMPASS === "1" || (i === 11 ? READY.length === 6 : ART.has(COMPASS_DIR[i]) && (i !== 10 || ART.has("clock"))); // 박물관은 시계 마을의 하늘 그림도 써요
+export const QUESTS: Record<number, Quest> = { 2: FARM, ...SPROUT, ...Object.fromEntries(Object.entries(COMPASS).filter(([i]) => compassReady(Number(i)))) };
 export const questOf = (i: number): Quest | undefined => QUESTS[i];
