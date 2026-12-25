@@ -2396,3 +2396,12 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
   .sbox.reader > .stextw { min-height: 0; overflow-y: auto; }
   .reader .stext { font-size: 20px; margin: 4px; } .reader .stext.en { font-size: 16px; }
 }
+
+/* 69단계: 과학 실험 그림(보기 두 칸 · 카드 속 작은 그림) */
+.lab .le svg.sci { width: 3.1em; height: 2.33em; border-radius: 8px; }
+.chipi .lab .le svg.sci { width: 2.7em; height: 2.03em; }
+.lab .lw:empty { display: none; }
+.f-match .lab .le svg.sci, .f-match svg.sci { width: 100%; max-width: 112px; height: auto; }
+.opts.svgs:has(svg.scene) > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5.5px); }
+.f-order .slot .lab .le svg.sci { width: 2.2em; height: 1.65em; }
+@media (max-width: 380px) { .f-order .tile .lab .le svg.sci { width: 2.5em; height: 1.88em; } .f-order .tile:has(svg.sci) { padding-left: 8px; padding-right: 8px; } }

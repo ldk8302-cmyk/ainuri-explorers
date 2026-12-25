@@ -39,11 +39,11 @@ export const LV_INFO: Record<LvSubj, { icon: string; title: string; desc: string
     { icon: "📖", title: "읽기", desc: "영어 동화책 문장을 큰소리로 따라 읽기" }
   ],
   s: [
-    { icon: "👀", title: "몸과 감각", desc: "눈·귀·코·혀·손 · 동물 소리 듣기 · 사는 곳" },
-    { icon: "🌦️", title: "계절과 날씨", desc: "봄·여름·가을·겨울 장면 · 날씨와 준비물" },
-    { icon: "🐣", title: "동식물 한살이", desc: "알→병아리→닭 · 씨앗→싹→꽃 · 알을 낳는 동물" },
-    { icon: "💧", title: "물과 뜨고 가라앉기", desc: "얼음·물·김 · 물통 속 뜨는 것·가라앉는 것" },
-    { icon: "🧲", title: "자석·빛·그림자", desc: "자석에 붙는 것 · 스스로 빛나는 것 · 그림자" }
+    { icon: "🌿", title: "자연 탐험", desc: "동물과 식물 · 꽃과 나무 · 우리 몸 · 날씨와 계절 · 바다와 숲속 친구들" },
+    { icon: "🧲", title: "신기한 과학", desc: "물과 얼음 · 빛과 그림자 · 자석 · 소리와 진동 · 낮과 밤 · 뜨고 가라앉기" },
+    { icon: "🌈", title: "과학 원리", desc: "식물이 자라는 까닭 · 동물의 움직임 · 바람 · 무지개 · 힘과 움직임" },
+    { icon: "🧪", title: "재미있는 실험", desc: "물에 넣기 · 색깔 섞기 · 얼음 녹이기 · 자석 낚시 · 그림자 크기 · 화산" },
+    { icon: "🚀", title: "꼬마 과학자", desc: "태양과 달 · 행성 · 몸속 · 공룡과 화석 · 전기 · 로봇 · 자연 지키기 · 과학 퀴즈" }
   ],
   a: [
     { icon: "🎨", title: "색과 악기", desc: "색 이름 · 악기 소리 듣고 맞히기" },
@@ -66,11 +66,13 @@ import { MATH } from "./lvmath";
 import { KOR } from "./lvkor";
 import { ENG } from "./lveng";
 import { ENG_H } from "./lvengH";
-import { S_LV, A_LV, C_LV } from "./lv20sac";
+import { SCI } from "./lvsci";
+import { SCI_H } from "./lvsciH";
+import { A_LV, C_LV } from "./lv20sac";
 
 /** 🔥 도전 문제 은행이 있는 과목(차례로 늘려요) */
-export const LV_HARD: Partial<Record<LvSubj, LRow[][]>> = { h: KOR_H, m: MATH_H, e: ENG_H };
-export const LV: Record<LvSubj, LRow[][]> = { h: KOR, m: MATH, e: ENG, s: S_LV, a: A_LV, c: C_LV };
+export const LV_HARD: Partial<Record<LvSubj, LRow[][]>> = { h: KOR_H, m: MATH_H, e: ENG_H, s: SCI_H };
+export const LV: Record<LvSubj, LRow[][]> = { h: KOR, m: MATH, e: ENG, s: SCI, a: A_LV, c: C_LV };
 
 /**
  * 단계 문제 하나(형식이 고루 섞이게 가중치로 골라요)

@@ -1,18 +1,17 @@
 /**
- * 20단계: 과학 · 예체능 · 코딩 1~5단계(누리과정 자연탐구·예술경험 + 언플러그드 코딩)
- * 과학: 1 몸과 감각·동물 → 2 계절과 날씨 → 3 동식물 한살이 → 4 물의 상태·뜨고 가라앉기 → 5 자석·빛·그림자
+ * 20단계: 예체능 · 코딩 1~5단계(누리과정 예술경험 + 언플러그드 코딩) — 과학은 lvsci.ts · lvsciH.ts
  * 예체능: 1 색·악기 → 2 색 섞기·리듬 → 3 악기 소리·음 → 4 모양으로 그림 만들기·도구 → 5 운동·몸 표현
  * 코딩: 1 화살표·순서 → 2 명령대로 길 찾기 → 3 반복 블록 → 4 만약 ~이면 → 5 디버깅·종합
  */
 import { R, rp, sh } from "../core/util";
 import { josa, jo, topic } from "../core/hangul";
 import { swatch, mix, countRows, INSTR } from "../art/quizArt";
-import { crowd, qpic, scene, SHAPE_PICS, rhythmCard, INK, type Item } from "../art/scene";
+import { SHAPE_PICS, rhythmCard } from "../art/scene";
 import { lab, match, slots, sort, findall, keypad, sortCats } from "./interactive";
-import { HABIT, BIRTH, PLANT, SEASON, FLOAT, MAG, LIGHT, LIVE, GROW, FOOD as SFOOD, HOME, SENSE, WEATHER, TEMPDAY, apartRows } from "./science";
+import { PLANT, FOOD as SFOOD, HOME, SENSE, apartRows } from "./science";
 import { INSTRS, PLAY, KCOL, NOTES, TEMPC, COLCAT, SAFE, SPN } from "./arts";
 import { ANIM } from "./hangul";
-import { bank, classify, nums, o4, type BankRow } from "./common";
+import { bank, nums, o4, type BankRow } from "./common";
 import { type LRow, pick, opt, ox } from "./lvkit";
 import type { QOut } from "./types";
 
@@ -21,120 +20,8 @@ const OXB = (t: string, B: [string, boolean, string][]) => () => { const b = rp(
 const bk = (t: string, B: readonly BankRow[]) => () => ({ ...bank(B), long: true, t });
 const growLab = (x: string) => { const [e, ...w] = x.split(" "); return lab(e, w.join(" ")); };
 
-// ═════════════ 과학 ═════════════
-const SENSE_Q: [string, string, string][] = [["소리를 들어요", "👂", "귀"], ["냄새를 맡아요", "👃", "코"], ["맛을 봐요", "👅", "혀"], ["색깔과 모양을 봐요", "👀", "눈"], ["말랑한지 만져 봐요", "✋", "손"]];
-const S1_OX: [string, boolean, string][] = [
-  ["물고기는 물속에서 살아요.", true, "🐟"], ["새는 날개가 있어요.", true, "🐦"], ["코끼리는 코가 길어요.", true, "🐘"], ["혀로 맛을 봐요.", true, "👅"], ["귀로 소리를 들어요.", true, "👂"],
-  ["토끼는 알을 낳아요.", false, "🐰"], ["개구리는 하늘을 날아요.", false, "🐸"], ["눈으로 냄새를 맡아요.", false, "👀"], ["뱀은 다리가 네 개예요.", false, "🐍"], ["거북이는 아주 빨리 달려요.", false, "🐢"],
-  ["코로 냄새를 맡아요.", true, "👃"], ["기린은 목이 길어요.", true, "🦒"], ["오리는 물에서 헤엄칠 수 있어요.", true, "🦆"], ["박쥐는 날개가 있어요.", true, "🦇"], ["고래는 땅 위에서 걸어 다녀요.", false, "🐳"], ["물고기는 하늘을 날아요.", false, "🐟"], ["귀로 맛을 봐요.", false, "👂"], ["사자는 물속에서만 살아요.", false, "🦁"], ["달팽이는 아주 빨리 달려요.", false, "🐌"]
-];
-const S2_OX: [string, boolean, string][] = [
-  ["여름에는 날씨가 더워요.", true, "☀️"], ["겨울에는 눈이 내려요.", true, "❄️"], ["봄에는 꽃이 피어요.", true, "🌸"], ["가을에는 나뭇잎이 알록달록 물들어요.", true, "🍁"], ["비 오는 날에는 우산을 써요.", true, "☂️"],
-  ["겨울에는 수영복을 입고 바다에 가요.", false, "🩱"], ["여름에는 두꺼운 외투를 입어요.", false, "🧥"], ["가을 다음은 봄이에요.", false, "🍂"], ["눈사람은 여름에 만들어요.", false, "⛄"], ["해가 쨍쨍하면 장화를 꼭 신어요.", false, "👢"],
-  ["여름에는 시원한 수박을 먹어요.", true, "🍉"], ["겨울에는 장갑과 목도리를 해요.", true, "🧤"], ["가을에는 도토리와 밤이 열려요.", true, "🌰"], ["봄 다음은 여름이에요.", true, "🌱"], ["천둥이 치면 번개가 번쩍해요.", true, "⛈️"], ["겨울에는 나무에 꽃이 가득 피어요.", false, "🌸"], ["봄에는 눈이 펑펑 쏟아져요.", false, "🌷"], ["비가 오면 해가 쨍쨍해요.", false, "🌧️"], ["가을에는 얼음 위에서 썰매를 타요.", false, "🛷"], ["여름 다음은 겨울이에요.", false, "☀️"]
-];
-const S3_OX: [string, boolean, string][] = [
-  ["올챙이가 자라면 개구리가 돼요.", true, "🐸"], ["병아리가 자라면 닭이 돼요.", true, "🐔"], ["씨앗을 심으면 싹이 나요.", true, "🌱"], ["식물이 자라려면 물과 햇빛이 필요해요.", true, "🌻"], ["애벌레가 자라면 나비가 돼요.", true, "🦋"],
-  ["애벌레가 자라면 새가 돼요.", false, "🐛"], ["강아지는 알에서 태어나요.", false, "🐶"], ["꽃은 물을 주지 않아도 쑥쑥 자라요.", false, "🍂"], ["닭이 자라면 병아리가 돼요.", false, "🐣"], ["씨앗은 하늘에서 자라요.", false, "☁️"],
-  ["새는 알을 낳아요.", true, "🐦"], ["강아지는 엄마 배 속에서 태어나요.", true, "🐶"], ["사과 속에는 씨가 있어요.", true, "🍎"], ["꽃이 지면 열매가 생겨요.", true, "🌸"], ["송아지가 자라면 소가 돼요.", true, "🐮"], ["올챙이가 자라면 물고기가 돼요.", false, "🐟"], ["고양이는 알에서 태어나요.", false, "🐱"], ["나무는 하루 만에 다 자라요.", false, "🌳"], ["병아리는 나무에서 열려요.", false, "🐥"], ["식물은 깜깜한 곳에서 더 잘 자라요.", false, "🌙"]
-];
-const S4_OX: [string, boolean, string][] = [
-  ["얼음이 녹으면 물이 돼요.", true, "🧊"], ["물을 얼리면 얼음이 돼요.", true, "❄️"], ["물을 끓이면 김이 나요.", true, "♨️"], ["나뭇잎은 물에 둥둥 떠요.", true, "🍃"], ["쇠못은 물에 가라앉아요.", true, "🔩"],
-  ["돌멩이는 물에 둥둥 떠요.", false, "🌊"], ["얼음은 뜨거운 곳에서 더 단단해져요.", false, "🧊"], ["고무 오리는 물에 가라앉아요.", false, "🦆"], ["젖은 빨래는 햇볕에 두어도 안 말라요.", false, "👕"],
-  ["눈사람은 따뜻해지면 녹아요.", true, "⛄"], ["물은 담는 그릇에 따라 모양이 달라져요.", true, "🥛"], ["풍선은 물에 둥둥 떠요.", true, "🎈"], ["열쇠는 물에 가라앉아요.", true, "🔑"], ["물이 얼면 단단해져요.", true, "🧊"], ["종이배는 물에 바로 가라앉아요.", false, "⛵"], ["얼음은 뜨거운 물에 넣어도 안 녹아요.", false, "🧊"], ["닻은 물에 둥둥 떠요.", false, "⚓"], ["김은 아래로 내려가요.", false, "♨️"], ["물은 손으로 꽉 잡을 수 있어요.", false, "💧"]
-];
-const S5_OX: [string, boolean, string][] = [
-  ["자석은 쇠로 된 클립을 끌어당겨요.", true, "📎"], ["빛을 가리면 그림자가 생겨요.", true, "🔦"], ["해는 스스로 빛을 내요.", true, "☀️"], ["돋보기로 보면 작은 것이 크게 보여요.", true, "🔍"],
-  ["자석은 종이를 끌어당겨요.", false, "📄"], ["자석은 나무 연필을 끌어당겨요.", false, "✏️"], ["깜깜한 방에서도 그림자가 잘 보여요.", false, "🔦"], 
-  ["자석은 쇠숟가락을 끌어당겨요.", true, "🥄"], ["거울에 내 모습이 비쳐요.", true, "✨"], ["밤에는 손전등으로 길을 밝혀요.", true, "🔦"], ["자석은 고무지우개를 끌어당겨요.", false, "🧽"], ["자석은 유리컵을 끌어당겨요.", false, "🥛"], ["그림자는 무지개 색이에요.", false, "🌈"], ["돋보기로 보면 큰 것이 작게 보여요.", false, "🔍"], 
-];
-const WATER_B: BankRow[] = [
-  ["얼음을 따뜻한 곳에 두면 어떻게 될까요?", "녹아서 물이 돼요", "돌이 돼요", "더 커져요", "🧊"], ["물을 냉동실에 넣으면 무엇이 될까요?", "얼음", "모래", "구름", "❄️"],
-  ["물을 끓이면 위로 올라가는 것은?", "김(수증기)", "얼음", "모래", "♨️"], ["젖은 빨래를 햇볕에 말리면 물은 어디로 갈까요?", "공기 중으로 날아가요", "옷 속에 그대로 있어요", "얼음이 돼요", "👕"],
-  ["눈사람이 녹으면 무엇이 될까요?", "물", "모래", "나무", "⛄"], ["물을 컵에 담으면 물은 어떤 모양이 될까요?", "컵 모양", "별 모양", "세모 모양", "🥛"],
-  ["비가 그친 뒤 웅덩이 물이 사라졌어요. 왜 그럴까요?", "햇볕에 말랐어요", "얼음이 됐어요", "땅이 먹었어요", "☀️"], ["추운 겨울 연못 물은 어떻게 될까요?", "꽁꽁 얼어요", "끓어요", "사라져요", "🧊"], ["주전자 물을 끓이면 뚜껑 위로 나오는 것은?", "김(수증기)", "모래", "얼음", "♨️"], ["얼음을 빨리 녹이려면 어디에 둘까요?", "햇볕이 드는 곳", "냉동실", "얼음 상자", "🌞"], ["물에 넣으면 둥둥 뜨는 것은?", "나뭇잎", "돌멩이", "쇠못", "🍃"], ["물에 넣으면 가라앉는 것은?", "돌멩이", "종이배", "고무 오리", "💧"]
-];
-const SHADOW_B: BankRow[] = [
-  ["그림자는 언제 생길까요?", "빛을 가릴 때", "비가 올 때", "바람이 불 때", "🔦"], 
-  ["작은 것을 크게 보고 싶을 때 쓰는 도구는?", "돋보기", "자석", "온도계", "🔍"],
-  ["쇠로 된 클립을 모을 때 쓰면 좋은 것은?", "자석", "거울", "돋보기", "📎"],
-  ["깜깜한 방에서 무엇을 켜면 잘 보일까요?", "전등", "자석", "선풍기", "💡"], ["내 모습을 비춰 볼 수 있는 것은?", "거울", "돌멩이", "종이", "✨"], ["자석에 붙는 것은?", "쇠못", "나무젓가락", "종이컵", "🧲"], ["스스로 빛을 내는 것은?", "해", "거울", "돌멩이", "☀️"], 
-];
-const PLANT_NEED_B: BankRow[] = [
-  ["식물이 자라려면 꼭 필요한 것은?", "물과 햇빛", "사탕과 과자", "장난감", "🌱"], ["씨앗에서 가장 먼저 나오는 것은?", "싹", "열매", "꽃", "🌰"],
-  ["꽃이 진 뒤에 생기는 것은?", "열매와 씨앗", "알", "얼음", "🌸"], ["알을 낳는 동물은?", "닭", "강아지", "고양이", "🥚"],
-  ["화분의 식물이 시들었어요. 무엇을 해 줄까요?", "물을 줘요", "깜깜한 곳에 숨겨요", "흔들어요", "🍂"], ["나비가 되기 전 모습은?", "애벌레", "올챙이", "병아리", "🦋"], ["개구리가 되기 전 모습은?", "올챙이", "애벌레", "송아지", "🐸"], ["엄마 배 속에서 태어나는 동물은?", "강아지", "닭", "거북이", "🐶"], ["해바라기 씨앗을 심으면 무엇이 자랄까요?", "해바라기", "사과나무", "장미", "🌻"]
-];
-/** 계절 장면: 그림 속 물건으로 계절 맞히기 */
-const SEASON_SC: Record<string, [string, number][]> = {
-  봄: [["🌷", 3], ["🦋", 2], ["🐣", 1]], 여름: [["🍉", 2], ["🌻", 2], ["🍦", 1]], 가을: [["🍁", 3], ["🍂", 2], ["🌰", 1]], 겨울: [["⛄", 1], ["❄️", 4], ["🧤", 1]]
-};
-/** 물통 장면: 뜨는 것은 물 위, 가라앉는 것은 바닥 */
-/** 56단계: 그린 물통 그림 — 가라앉은 것마다 뜬 것 두 개가 정해져 있어요 */
-const TANK: Record<string, [string, string, string]> = { "⚓": ["anchor", "🍃", "⛵"], "🔑": ["key", "🦆", "🏐"], "🔩": ["nail", "🎈", "🍃"], "💍": ["ring", "⛵", "🦆"], "🔨": ["hammer", "🏐", "🎈"] };
-/** 56단계: 그린 '하늘을 나는 동물' 그림 — 나는 동물 하나 + 땅 동물 셋 */
-const FLY_PIC: [string, string, string[]][] = [["bird", "🐦", ["🦁", "🐘", "🐰"]], ["butterfly", "🦋", ["🦒", "🐷", "🐿️"]], ["bee", "🐝", ["🐮", "🦓", "🐯"]], ["eagle", "🦅", ["🐴", "🐰", "🐘"]]];
-const SEASON_PIC: Record<string, string> = { 봄: "spring", 여름: "summer", 가을: "autumn", 겨울: "winter" };
-function tank(fl: [string, string][], sk: [string, string]) {
-  const water = `<path d="M26 70q24-8 48 0t48 0t48 0t48 0t48 0t30 0v116h-270z" fill="#a8dcf5" stroke="${INK}" stroke-width="3"/>`;
-  const all = sh([...fl.map((x) => ({ x, sink: false })), { x: sk, sink: true }]);
-  const items: Item[] = all.map((o, i) => ({ e: o.x[0], x: 60 + i * (200 / Math.max(1, all.length - 1)), y: o.sink ? 162 : 62, s: 44 }));
-  return scene("plain", items, "물통 속 물건", water);
-}
-const FLOATS = FLOAT[0].items as [string, string][], SINKS = FLOAT[1].items as [string, string][];
 /** 동물 소리(흉내 말을 들려줘요) */
 const SOUND = ANIM.filter((x) => ["🐶", "🐱", "🐷", "🐮", "🐔", "🐸", "🦆", "🐑", "🐴", "🐭", "🦁", "🐦"].includes(x[0]));
-
-export const S_LV: LRow[][] = [
-  [
-    { g: () => { const s = rp(SENSE_Q); return { t: "lv:ssense", big: s[1], sub: `${s[0]}. 몸의 어디를 쓸까요?`, opts: opt(lab(s[1], s[2]), SENSE_Q.map((x) => lab(x[1], x[2]))), ans: lab(s[1], s[2]) }; } },
-    { g: () => match("lv:ssensem", "몸과 하는 일을 이어요", pick(SENSE_Q, 3).map((x) => [lab(x[1], x[2]), x[0]] as [string, string])) },
-    { g: () => { const a = rp(SOUND); return { t: "lv:ssound", f: "listen", x: { say: `${a[2]}! ${a[2]}!`, lang: "ko-KR" }, big: "🎧", sub: "어떤 동물의 소리일까요? 🔊를 눌러 다시 들어요", voice: `${a[2]}! ${a[2]}! 어떤 동물의 소리일까요?`, opts: opt(lab(a[0], a[1]), SOUND.map((x) => lab(x[0], x[1]))), ans: lab(a[0], a[1]) }; } },
-    { g: OXB("lv:sox1", S1_OX) },
-    { g: () => sortCats("lv:ssort1", HABIT.slice(0, 2), 6) },
-    {
-      g: () => {
-        const fp = rp(FLY_PIC), fly = HABIT[1].items.find((x) => x[0] === fp[1])!, rest = fp[2].map((e) => HABIT[2].items.find((x) => x[0] === e)!), all = sh([fly, ...rest]);
-        const big = qpic(`fly-${fp[0]}`, "동물 장면");
-        return { t: "lv:sscene1", big, bk: "svg", sub: "그림에서 <b>하늘을 날 수 있는</b> 동물을 골라요", voice: "그림에서 하늘을 날 수 있는 동물을 골라요", opts: all.map(L), ans: L(fly) };
-      }
-    }
-  ],
-  [
-    { g: () => { const s = rp(Object.keys(SEASON_SC)); return { t: "lv:sseason", big: qpic(`season-${SEASON_PIC[s]}`, `${s} 장면`), bk: "svg", sub: "그림은 어느 계절일까요?", opts: ["봄", "여름", "가을", "겨울"], ans: s }; } },
-    { g: () => { const st = R(0, 3), SS = ["🌸 봄", "☀️ 여름", "🍁 가을", "❄️ 겨울"], s = [...SS.slice(st), ...SS.slice(0, st)].map(growLab); return slots("lv:sseasono", "order", `${SS[st].split(" ")[1]}부터 계절 순서대로 놓아요`, [s[0], null, null, null], s.slice(1), []); } },
-    { g: () => sortCats("lv:stemp", TEMPDAY, 6) },
-    { g: () => match("lv:swxm", "날씨와 필요한 물건을 이어요", pick([["🌧️ 비", "☂️ 우산"], ["❄️ 눈", "🧤 장갑"], ["☀️ 쨍쨍", "🕶️ 선글라스"], ["🌬️ 바람", "🪁 연날리기"], ["🥶 추워요", "🧣 목도리"], ["🥵 더워요", "🍦 아이스크림"]] as [string, string][], 3)) },
-    { g: OXB("lv:sox2", S2_OX) },
-    { g: () => ({ ...classify(rp([SEASON, WEATHER])), t: "lv:sseasonc", long: true }) }
-  ],
-  [
-    { g: () => sort("lv:slive", "살아 있는 것과 살아 있지 않은 것을 나누어 담아요", "🌱 살아 있어요", "📦 살아 있지 않아요", (LIVE[0].items as [string, string][]).map(L), (LIVE[1].items as [string, string][]).map(L), 6) },
-    { g: () => { const g = rp(GROW); return slots("lv:sgrow", "order", `${josa(g[0], "이/가")} 자라는 순서대로 놓아요`, g[1].map(() => null), g[1].map(growLab), []); } },
-    { g: () => sortCats("lv:sbirth", BIRTH, 6) },
-    { g: OXB("lv:sox3", S3_OX) },
-    { g: () => match("lv:sbaby", "아기와 다 자란 모습을 이어요", pick([["🐣 병아리", "🐔 닭"], ["올챙이", "🐸 개구리"], ["🐛 애벌레", "🦋 나비"], ["🌱 새싹", "🌻 해바라기"], ["송아지", "🐮 소"]] as [string, string][], 3)) },
-    { g: () => { const c = BIRTH[0]; return findall("lv:segg", "알을 낳는 동물을 모두 찾아요", c.items.map(L), BIRTH[1].items.map(L), 6, 3); } },
-    { g: bk("lv:splant", PLANT_NEED_B) }
-  ],
-  [
-    { g: bk("lv:swater", WATER_B) },
-    { g: () => sortCats("lv:sfloat", FLOAT, 6) },
-    { g: () => { const sk = rp(SINKS), tp = TANK[sk[0]], fl = tp ? tp.slice(1).map((e) => FLOATS.find((x) => x[0] === e)!).filter(Boolean) : pick(FLOATS, 2), big = tp && fl.length === 2 ? qpic(`tank-${tp[0]}`, "물통 속 물건") : tank(fl, sk); return { t: "lv:stank", big, bk: "svg", sub: "물통 바닥에 <b>가라앉은</b> 것은 무엇일까요?", voice: "물통 바닥에 가라앉은 것은 무엇일까요?", opts: sh([...fl, sk].map(L)), ans: L(sk) }; } },
-    { g: () => R(0, 1) ? slots("lv:sstate", "order", "얼음을 계속 따뜻하게 하면? 차례대로 놓아요", [null, null, null], [lab("🧊", "얼음"), lab("💧", "물"), lab("♨️", "김")], [], { voice: "얼음을 계속 따뜻하게 하면 어떻게 될까요? 차례대로 놓아요" }) : slots("lv:sstate", "order", "따뜻한 물을 냉동실에 넣으면? 차례대로 놓아요", [null, null, null], [lab("♨️", "따뜻한 물"), lab("💧", "차가운 물"), lab("🧊", "얼음")], [], { voice: "따뜻한 물을 냉동실에 넣으면 어떻게 될까요? 차례대로 놓아요" }) },
-    { g: OXB("lv:sox4", S4_OX) },
-    { g: () => findall("lv:sfloatf", "물에 둥둥 뜨는 것을 모두 찾아요", FLOATS.map(L), SINKS.map(L), 6, 3) }
-  ],
-  [
-    { g: () => sortCats("lv:smag", MAG, 6) },
-    { g: () => findall("lv:smagf", "자석에 붙는 것을 모두 찾아요", (MAG[0].items as [string, string][]).map(L), (MAG[1].items as [string, string][]).map(L), 6, 3) },
-    { g: OXB("lv:sox5", S5_OX) },
-    { g: bk("lv:sshadow", SHADOW_B) },
-    { g: () => match("lv:stool", "도구와 쓰임을 이어요", pick([["🔍 돋보기", "작은 것을 크게 봐요"], ["🧲 자석", "쇠붙이를 끌어당겨요"], ["🌡️ 온도계", "얼마나 따뜻한지 재요"], ["🔦 손전등", "어두운 곳을 밝혀요"], ["⚖️ 저울", "무게를 재요"], ["🔭 망원경", "멀리 있는 것을 봐요"], ["⏰ 시계", "시간을 알려 줘요"], ["🧭 나침반", "방향을 알려 줘요"]] as [string, string][], 3)) },
-    { g: () => ({ ...classify(LIGHT), t: "lv:slightc", long: true }) },
-    { g: () => slots("lv:sday", "order", "해가 뜨고 지는 하루의 순서대로 놓아요", [null, null, null, null], [lab("🌅", "아침"), lab("☀️", "낮"), lab("🌇", "저녁"), lab("🌙", "밤")], []) }
-  ]
-];
 
 // ═════════════ 예체능 ═════════════
 const INST_SND: Record<string, [string, string]> = { piano: ["🎹", "피아노"], drum: ["🥁", "북"], xylo: [INSTR.xylo, "실로폰"], triangle: [INSTR.triangle, "트라이앵글"], tambourine: [INSTR.tambourine, "탬버린"], trumpet: ["🎺", "트럼펫"] };

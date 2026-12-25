@@ -34,7 +34,7 @@ function check(q: Q): string[] {
   }
   if (!plain(q.sub) && !q.voice) e.push("질문 없음");
   if (!voiceOf(q).text.trim()) e.push("읽어 줄 말 없음");
-  if ((!q.f || q.f === "mc") && !q.big && !/<svg|<span/.test(q.sub)) e.push("그림 없음");
+  if ((!q.f || q.f === "mc") && !q.big && !/<svg|<span/.test(q.sub) && !q.opts.some((o) => o.startsWith("<svg"))) e.push("그림 없음");
   return e;
 }
 function run(src: string, s: string, lv: number, gen: () => any): Row {

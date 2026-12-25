@@ -14,7 +14,7 @@ export type Bg = "yard" | "room" | "sea" | "pond" | "sky" | "table" | "plain";
 export interface Item { e: string; x: number; y: number; s?: number; flip?: boolean }
 
 /** 모든 장면이 함께 쓰는 굵은 테두리 필터(같은 내용이라 이름이 겹쳐도 괜찮아요) */
-const DEFS = `<defs><filter id="kkline" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in" result="o"/><feColorMatrix in="SourceGraphic" type="saturate" values=".88" result="p"/><feMerge><feMergeNode in="o"/><feMergeNode in="p"/></feMerge></filter></defs>`;
+export const DEFS = `<defs><filter id="kkline" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in" result="o"/><feColorMatrix in="SourceGraphic" type="saturate" values=".88" result="p"/><feMerge><feMergeNode in="o"/><feMergeNode in="p"/></feMerge></filter></defs>`;
 
 const st = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const BG: Record<Bg, string> = {
