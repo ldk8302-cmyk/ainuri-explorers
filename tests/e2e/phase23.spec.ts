@@ -90,9 +90,9 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await enter(p, "책읽기");
     const pt0 = await K(p, `window.__kk.st.P[window.__kk.st.me].pt`) as number;
     await p.locator("[data-act=stories]").click();
-    await expect(p.locator("#storym .sbook")).toHaveCount(13);
+    await expect(p.locator("#storym .sbook")).toHaveCount(14);
     await expect(p.locator("#storym .shelfh").first()).toContainText("세계 명작");
-    await expect(p.locator("#storym .sbook").first()).toHaveAttribute("data-s", "o:rapunzel");
+    await expect(p.locator("#storym .sbook").first()).toHaveAttribute("data-s", "o:snowqueen");
     await shot(p, "2-책장");
     await openBook(p, "race");
     await expect(p.locator("#stext .rw").first()).toBeVisible();
