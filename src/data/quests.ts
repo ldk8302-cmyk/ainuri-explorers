@@ -92,7 +92,7 @@ const FARM: Quest = {
           { k: "jump", part: 2, bg: "hill", say: "아기 양이 울타리 앞에 오면 ‘폴짝!’을 눌러요.", who: "lamb", n: 5, done: "폴짝! 다섯 마리가 모두 돌아왔어요." },
           { k: "pick", part: 3, s: "m", t: "q:seq", bg: "hill", say: "울타리를 고쳐요. 빈 곳에 들어갈 숫자는 무엇일까요?", show: [{ n: s }, { n: s + 1 }, { txt: "?" }, { n: s + 3 }], ...nums(s + 2), hint: `${SET[s]}부터 하나씩 커져요. 차례로 세어 봐요.` },
           { k: "pick", part: 3, s: "m", t: "q:pattern", bg: "hill", say: "색깔이 차례로 되풀이돼요. 다음 색은 무엇일까요?", show: [c[0], c[1], c[2], c[0], c[1]].map((col) => ({ col })), ...mix<Card>({ col: c[2] }, [{ col: c[0] }, { col: c[1] }]), hint: "처음부터 색 이름을 소리 내어 읽어 봐요." },
-          { k: "pick", part: 3, s: "e", t: "q:en", bg: "hill", say: "영어로 불러요. 잘 듣고 골라요.", en: "sheep", ...mix<Card>({ pic: "sheep" }, [{ pic: "cow" }, { pic: "hen" }]), hint: "쉽! 매애 우는 동물이에요." },
+          { k: "pick", part: 3, s: "e", t: "q:en", bg: "hill", say: "영어로 불러요. 잘 듣고 골라요.", en: "sheep", ...mix<Card>({ pic: "sheep" }, [{ pic: "cow" }, { pic: "hen" }]), hint: "매애 하고 우는 동물이에요. 다시 들어 봐요." },
           { k: "tell", part: 4, bg: "hill", end: true, say: "“매애, 고마워요!” 이제 울타리가 튼튼해요.", snd: "sheep", cast: [["sheep", 36, 8, 50, "joy"], ["lamb", 72, 4, 26, "hop"], ["lamb", 90, 9, 22, "hop2"], ["nuri", 80, 32, 24]] }
         ];
       }
