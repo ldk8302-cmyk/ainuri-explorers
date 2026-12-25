@@ -58,7 +58,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("[data-act=acctX]").click();
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 5; k.st.P[k.st.me].tk = 3; k.render(); });
     await p.locator("[data-act=games]").first().click();
-    await expect(p.locator(".pchance em")).toContainText("2/4"); // 늘어난 칸은 채우기 시간마다 1개씩 채워져요
+    await expect(p.locator(".pips i")).toHaveCount(4); await expect(p.locator(".pips i.on")).toHaveCount(2); // 늘어난 칸은 채우기 시간마다 1개씩 채워져요
     await expect(p.locator(".gmenu")).toContainText("10분마다");
     // 안 해요(0번)
     await openParent(p);

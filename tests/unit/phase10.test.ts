@@ -106,7 +106,7 @@ describe("10단계: 지도 진행으로 열기", () => {
   test("놀이 11가지는 모두 열리는 단계가 있고, 지도 안에서 다 열려요", () => {
     expect(GAMES.length).toBe(11);
     for (const [k] of GAMES) { expect(GAME_NEED[k]).toBeGreaterThan(0); expect(gameOpen(k, 96)).toBe(true); }
-    expect(gameOpen("memory", 0)).toBe(false); expect(gameOpen("memory", 1)).toBe(true); expect(gameOpen("shadow", 27)).toBe(false);
+    expect(gameOpen("memory", 0)).toBe(false); expect(gameOpen("memory", 1)).toBe(true); expect(gameOpen("run", 27)).toBe(false);
     expect(needPlace(1)).toBe("1단계"); expect(needPlace(28)).toBe("28단계"); expect(needPlace(0)).toBe("");
   });
 });
