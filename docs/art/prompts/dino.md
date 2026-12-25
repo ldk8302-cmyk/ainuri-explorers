@@ -1170,11 +1170,11 @@
 [CHECK] Exactly 1 person (Juhwan). No extra people. Each child keeps their own face and T-shirt color (Juhwan navy, Chaebin pink, Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green). Five fingers on each hand. T. rex arms have exactly two fingers. No text anywhere. The top-right corner is natural background. Time of day must match [TIME & LIGHT].
 ```
 
-#### ⭐ 티라노의 눈에 눈물이 그렁그렁하고, 주환이가 발이 아픈 거라고 깨달아요. — `dino-p13c.png`
+#### ⭐ 주환이는 아직 바위 뒤에 숨어 있고, 멀리 있는 티라노의 눈에 눈물이 그렁그렁해요. 주환이가 발이 아픈 거라고 깨달아요. — `dino-p13c.png`
 
 이 그림에서 읽는 글: 티라노의 눈에 눈물이 그렁그렁했어요. / "화난 게 아니야. 발이 아픈 거야!"  
 첨부: `ch-d-juhwan.png`, `ch-d-trex.png`, `dino-p00.png(표지 · 그림체)`, `dino-p13.png(이 쪽 원래 그림 · 같은 장소)`  
-[확인] 티라노 눈물 · 주환이 표정이 부드러워짐
+[확인] 주환이는 아직 바위 뒤(가까이 가지 않음) · 티라노는 멀리, 사이에 빈 땅 · 티라노 눈물 · 오른발을 들고 있음
 
 ```text
 [STYLE] A breathtaking, hyper-detailed cinematic fantasy picture-book illustration that looks MORE beautiful than a real photograph — the same art style as the attached "Hello, Ocean!" picture: soft glowing natural light, rich true-to-life colors and textures, deep cinematic depth, a gentle touch of fairy-tale magic. The prehistoric world is a dreamy dinosaur kingdom: trees as tall as skyscrapers, giant tree ferns and cycads, sunbeams (god rays) pouring down through the canopy, softly glowing flowers, tiny floating light particles sparkling like stardust, a distant smoking volcano. Every dinosaur is anatomically accurate like a modern scientific reconstruction (correct body shape, skin, scales, feathers and colors) with clear, living, friendly eyes. People are warm, appealing, semi-realistic characters at the quality of a high-end animated feature film (natural skin, real hair and fabric texture) and look exactly like the attached character sheets. Safe, funny and wondrous for 6–7-year-olds: exciting but never gory — no blood, no wounds, no one gets hurt. Absolutely no text, letters, numbers, speech bubbles, logos, brand names, signatures or watermarks anywhere (also none on the book, toys or clothes).
@@ -1184,7 +1184,7 @@
 [DINOSAUR] a gigantic Tyrannosaurus rex: a huge head with a long snout, big teeth (clean, never bloody), tiny arms with exactly TWO fingers each, powerful two legs, a thick tail held straight out behind, dark olive-brown pebbly skin with a lighter belly, warm golden-brown eyes that look sad or kind rather than evil. Its RIGHT hind foot is the sore one. No handkerchief or bandage on its feet yet.
 [SIZE] Each child is about 115 cm tall. The Tyrannosaurus rex is GIGANTIC — about 12 m long. Standing, its hips are about 3.5 m high and its head about 4 m above the ground, so a child (115 cm) only reaches the T. rex's knee. Its head alone is longer than a child is tall. Even lying down, its back is higher than a grown-up. Never draw it small.
 [FACES] T. rex: sad, teary. Juhwan: understanding, compassionate.
-[SCENE] Picture book "Juhwan, the Dinosaur Doctor": Close-up of the T. rex's big golden-brown eye with a large tear rolling down; in the foreground Juhwan's face softens as he understands: 'It's not angry. Its foot hurts!'
+[SCENE] Picture book "Juhwan, the Dinosaur Doctor": Juhwan is STILL hiding behind the big mossy rock — he has not moved toward the T. rex yet. Over-the-shoulder view: in the lower-left foreground, Juhwan crouches behind the rock, only his head and hands showing over the top, seen from behind and a little to the side so we see his face in profile. FAR AWAY across the clearing, about twenty meters off, the gigantic T. rex stands on its left foot, holding its RIGHT hind foot up off the ground; its big golden-brown eye has a large tear rolling down. It is clearly far from Juhwan, with open ground between them. Juhwan's face softens as he understands: 'It's not angry. Its foot hurts!'
 [CHECK] Exactly 1 person (Juhwan). No extra people. Each child keeps their own face and T-shirt color (Juhwan navy, Chaebin pink, Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green). Five fingers on each hand. T. rex arms have exactly two fingers. No text anywhere. The top-right corner is natural background. Time of day must match [TIME & LIGHT].
 ```
 

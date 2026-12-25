@@ -776,6 +776,11 @@ SC[17] = {
    "Wide, calm view across a golden meadow: everyone walks together slowly and gently. The T. rex walks carefully with small steps, its RIGHT hind foot tied with the light-blue handkerchief; the seven children walk on the grass beside it (nobody rides it), some holding hands. "
    "The baby Triceratops trots next to the children, and the Brachiosaurus strolls behind — about three times taller than the T. rex, its head high in the sky. The Pteranodon circles and dances in the sky above. No running, no dust clouds.",
    ["사람 7명, 모두 걸어감", "아무도 타지 않음 · 달리지 않음", "공룡 4종 · 브라키오 > 티라노 > 아기 트리케라톱스", "손수건 오른발"])}
+SC[13]["c"] = D("주환이는 아직 바위 뒤에 숨어 있고, 멀리 있는 티라노의 눈에 눈물이 그렁그렁해요. 주환이가 발이 아픈 거라고 깨달아요.", ["juhwan"], ["d-trex"], ["hk"],
+   "Juhwan is STILL hiding behind the big mossy rock — he has not moved toward the T. rex yet. Over-the-shoulder view: in the lower-left foreground, Juhwan crouches behind the rock, only his head and hands showing over the top, seen from behind and a little to the side so we see his face in profile. "
+   "FAR AWAY across the clearing, about twenty meters off, the gigantic T. rex stands on its left foot, holding its RIGHT hind foot up off the ground; its big golden-brown eye has a large tear rolling down. It is clearly far from Juhwan, with open ground between them. "
+   "Juhwan's face softens as he understands: 'It's not angry. Its foot hurts!'",
+   ["주환이는 아직 바위 뒤(가까이 가지 않음)", "티라노는 멀리, 사이에 빈 땅", "티라노 눈물 · 오른발을 들고 있음"])
 MOOD.pop((10, "c"), None)
 MOOD.update({(7, "c"): "Chaebin: the happiest, brave now, laughing 'Wheee!'. Somin and Juhwan: thrilled, arms up.",
              (17, "a"): "Everyone: curious and a little surprised by the loud friendly call; Juhwan: smiling, covering his ears.",
