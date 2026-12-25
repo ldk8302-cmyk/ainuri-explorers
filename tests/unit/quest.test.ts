@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { QUESTS, type Step } from "../../src/data/quests";
+import { readOpts } from "../../src/data/questKit";
 import { REG } from "../../src/data/regions";
 import { CH_STORY } from "../../src/game/nuri";
 import { PLAY_SAY, pairOf } from "../../src/ui/questPlay";
@@ -11,7 +12,7 @@ import { voiceHash } from "../../src/core/speech";
 const LINES = () => {
   const S = new Set(["맞았어요!", "잘했어요!", "바로 그거예요!", "하나!", "둘!", "셋!", "넷!", ...PLAY_SAY]);
   for (const i of ["일", "이", "삼", "사", "오", "육", "칠", "팔", "구", "십", "십이", "십사", "십육", "십팔"]) S.add(`${i} 번은 어디 있을까요?`);
-  for (const q of Object.values(QUESTS)) for (const e of q.ep) { S.add(e.gift + "!"); for (let i = 0; i < 150; i++) for (const s of e.make()) { S.add(s.say); if ("hint" in s) S.add(s.hint); if ("done" in s) S.add(s.done); } }
+  for (const q of Object.values(QUESTS)) for (const e of q.ep) { S.add(e.gift + "!"); for (let i = 0; i < 150; i++) for (const s of e.make()) { S.add(s.say); for (const o of readOpts(s)) S.add(o); if ("hint" in s) S.add(s.hint); if ("done" in s) S.add(s.done); } }
   for (const c of CH_STORY) for (const l of c.lines) S.add(l); // ⭐ 섬 이야기(77단계)
   return [...S];
 };
@@ -29,6 +30,13 @@ test("새싹 섬 이야기 여섯 곳: 네 편씩, 만나기 → 단서 → 놀�
       const z = l[l.length - 1]; expect(z.k === "tell" && z.end).toBe(true);
       for (const s of l) check(s);
     }
+  }
+});
+test("뜻을 묻는 문제는 보기까지 모두 읽어 주고, 글자를 읽어서 찾는 문제는 정답을 소리로 알려 주지 않아요", () => {
+  for (const q of Object.values(QUESTS)) for (const e of q.ep) for (let i = 0; i < 30; i++) for (const s of e.make()) {
+    const l = readOpts(s);
+    if (l.length) { expect(l.every((x) => x.length > 0 && !/\d/.test(x)), s.say).toBe(true); if (s.k === "pick" && !/가운데/.test(s.say)) expect(s.say.includes(l[s.ans]), s.say).toBe(false); }
+    if (s.k === "pick" && s.opts.every((o) => o.txt) && !/라고 쓴|바르게 읽어/.test(s.say) && /[무언어몇].*까요\?$/.test(s.say)) expect(l.length, s.say).toBe(s.opts.length);
   }
 });
 function check(s: Step) {

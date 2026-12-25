@@ -26,7 +26,7 @@ import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, reapplyStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { teaAv, stageHtml, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
+import { stageHtml, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
 import { loadCare, saveCare, eat, play as carePlay, toilet, shot, tickle, wish, needs, mood, restHours, ILL_TXT, MEAL, SNACK, type CareResult } from "./game/care";
 import { isOp, OP_ID, opPlayer, opWipe } from "./game/op";
@@ -1179,7 +1179,7 @@ function studyTick() {
   lastTick = now;
   if (!document.hidden && st.me) {
     active += dt;
-    if (addStudy(dt, now) === "warn") teacherToast(warnTalk());
+    if (addStudy(dt, now) === "warn") nuriToast(warnTalk());
   }
   const m = studyState(now).mode;
   // 문제를 푸는 중이면 이번 단계는 끝까지 하고, 끝나면 쉬어요
@@ -1212,12 +1212,12 @@ function studyGate() {
   showBreak();
   return false;
 }
-/** 선생님 알림 말풍선(잠깐 보였다 사라져요) */
-function teacherToast(text: string) {
+/** 누리 알림 말풍선(잠깐 보였다 사라져요) */
+function nuriToast(text: string) {
   document.getElementById("ttoast")?.remove();
   const d = document.createElement("div");
   d.id = "ttoast"; d.className = "ttoast"; d.setAttribute("role", "status");
-  d.innerHTML = emojify(`<span class="tav">${teaAv(0, 44)}</span><span>${text}</span>`);
+  d.innerHTML = emojify(`<img class="ntoast" src="${import.meta.env.BASE_URL}art/quest/farm/nuri.webp" alt=""><span>${text}</span>`);
   document.body.appendChild(d);
   if (!st.playing) say(play.plain(text));
   setTimeout(() => d.remove(), 9000);
@@ -1237,7 +1237,7 @@ function showBreak() {
   const d = document.createElement("div");
   d.id = "brk"; d.className = "modal rest brk"; d.setAttribute("role", "dialog");
   d.innerHTML = emojify(`<div class="mbox">
-    <div class="brkt">${[0, 1].map((t) => `<div class="btea"><span class="tav">${teaAv(t, 72)}</span><div class="tbub">${breakTalk()[t]}</div></div>`).join("")}</div>
+    <div class="brkt"><div class="btea"><img class="ntoast" src="${import.meta.env.BASE_URL}art/quest/farm/nuri.webp" alt=""><div class="tbub">${breakTalk()}</div></div></div>
     <h2>🌙 지금은 쉬는 시간이에요</h2>
     <p>${studyMax()}분 동안 정말 열심히 했어요! 👏<br>쉬는 시간이 끝나면 다시 만나요.</p>
     <div class="brkclock" aria-live="polite">⏳ <b id="brkLeft">${mmss(left)}</b> 남았어요</div>

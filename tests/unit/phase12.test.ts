@@ -202,7 +202,7 @@ describe("12단계: 반마다 그 반 친구 이름", () => {
 });
 
 import { TEACHERS, setTeachers, teaName, BASE_TEACHERS } from "../../src/data/regions";
-import { teacherLine, breakTalk, warnTalk } from "../../src/game/teacher";
+import { breakTalk, warnTalk } from "../../src/game/teacher";
 describe("12단계: 반마다 그 반 선생님 이름", () => {
   test("이름만 써도 ‘선생님’이 붙고, 빈 칸은 기본 이름", () => {
     expect(teaName("민지")).toBe("민지 선생님"); expect(teaName("민지 선생님")).toBe("민지 선생님"); expect(teaName("<>")).toBeNull();
@@ -211,12 +211,7 @@ describe("12단계: 반마다 그 반 선생님 이름", () => {
     setTeachers([], true);
     expect(TEACHERS.map((t) => t.n)).toEqual(BASE_TEACHERS);
   });
-  test("선생님 말·미션·쉬는 시간에도 그 반 선생님 이름", () => {
-    setTeachers(["민지", "수진"], false);
-    const all = [...Array(60)].map(() => teacherLine(0, "start") + teacherLine(1, "start") + teacherLine(0, "streak") + teacherLine(1, "streak")).join(" ");
-    expect(all).toContain("민지 선생님"); expect(all).toContain("수진 선생님"); expect(all).not.toMatch(/소미|향경/);
-    expect(breakTalk().join(" ")).toMatch(/민지 선생님.*수진 선생님/); expect(warnTalk()).toMatch(/^민지 선생님/);
-    const p = quiet("ptea"); p.th = 0; p.tm = 0; p.tj = 0;
-    setTeachers([], true);
+  test("쉬는 시간 말은 누리가 해요(선생님은 오늘의 미션에서만)", () => {
+    expect(breakTalk()).not.toMatch(/선생님/); expect(warnTalk()).toMatch(/^10분 뒤/);
   });
 });

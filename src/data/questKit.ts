@@ -55,3 +55,10 @@ export const listen = (a: string, say: string, part: Part, bg: string, no?: stri
   const m = mix<Card>({ ani: a }, (no || sh(SND.filter((x) => x !== a)).slice(0, 2)).map((ani) => ({ ani })));
   return { k: "listen", part, bg, s: "s", t: "q:listen", say, ...m, hint: `상자를 눌러 끝까지 들어 봐요. ${KO[a]} 소리는 어떤 소리였나요?` };
 };
+
+/** 🔊 읽어 줄 보기: 글로 된 보기는 질문 다음에 차례로 읽어 줘요. 글자를 읽어서 찾는 문제는 소리가 곧 정답이라 읽지 않아요 */
+const NUM_SAY: Record<string, string> = { 100: "일공공", 112: "일일이", 114: "일일사", 119: "일일구" }, PIC_SAY: Record<string, string> = { apple: "사과", banana: "바나나" };
+export function readOpts(s: Step): string[] {
+  if ((s.k !== "pick" && s.k !== "order") || !s.opts.some((c) => c.txt) || /라고 쓴|이름을 붙여|이름표|바르게 읽어|글자를/.test(s.say) || s.opts.every((c) => /^\d$/.test(c.txt || ""))) return [];
+  return s.opts.map((c) => (c.txt || PIC_SAY[c.pic || ""] || "").replace(/1\d\d/g, (n) => NUM_SAY[n] || n));
+}

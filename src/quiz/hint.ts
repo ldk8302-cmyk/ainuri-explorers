@@ -1,5 +1,5 @@
 /**
- * 💡 선생님 힌트: 보기를 지우는 대신, 문제를 푸는 방법을 알려 줘요.
+ * 💡 생각하는 방법 한 문장: 그림 힌트(quiz/nurihint.ts)로 보여 주기 어려운 문제에서 누리가 말해 줘요.
  * - 수학: 어떻게 세고 더하는지(이어 세기·거꾸로 세기·묶어 세기·규칙의 크기)
  * - 글자: 첫소리(초성)·글자 수·소리 내어 읽기
  * - 영어: 첫 알파벳·소리 듣기
@@ -293,39 +293,4 @@ export function smartHint(q: Q): string {
   if (think || clue) return [think, clue].filter(Boolean).join(" ");
   if (q.opts.some((o) => o.startsWith("<svg")) || !strip(q.ans)) return "그림을 하나씩 자세히 비교해 봐요. 질문을 🔊로 다시 듣고, 맞는 그림을 찾아요!";
   return "질문을 🔊로 다시 듣고, 보기를 하나씩 ‘이게 맞을까?’ 생각해 봐요.";
-}
-
-/**
- * 두 번째 힌트(같은 문제에서 💡를 한 번 더): 선생님이 옆에서 같이 풀어 주듯 이 문제의 숫자로 한 단계씩 보여 줘요.
- * 마지막 한 걸음(정답)은 아이가 말하게 남겨 둬요. 없으면 null.
- */
-export function deepHint(q: Q): string | null {
-  const big = strip(q.big || "");
-  const m = big.match(/^(\d+|\?)\s*([+−-])\s*(\d+|\?)\s*=\s*(\d+|\?)$/);
-  const K = ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
-  if (m) {
-    const [, A, op, B, C] = m;
-    const a = Number(A), b = Number(B), c = Number(C);
-    if (op === "+" && C === "?") {
-      const [x, y] = a >= b ? [a, b] : [b, a];
-      if (y >= 1 && y <= 10) {
-        const k = Math.min(y - 1, 3), steps = Array.from({ length: k }, (_, i) => `‘${x + i + 1}’(${K[i]})`);
-        return `같이 해 볼까요? ${J(x, "을/를")} 머리에 쏙! 손가락을 펴며 이어 세어요: ${steps.length ? steps.join(", ") + (k < y - 1 ? " …" : "") : ""} 손가락 ${y}개를 다 폈을 때 말한 수가 정답이에요!`;
-      }
-    }
-    if ((op === "−" || op === "-") && C === "?" && b >= 1 && b <= 10) {
-      const k = Math.min(b - 1, 3), steps = Array.from({ length: k }, (_, i) => `‘${a - i - 1}’(${K[i]})`);
-      return `같이 해 볼까요? ${a}에서 손가락을 접으며 거꾸로 세어요: ${steps.length ? steps.join(", ") + (k < b - 1 ? " …" : "") : ""} 손가락 ${b}개를 다 접었을 때 말한 수가 정답이에요!`;
-    }
-    if (op === "+" && (A === "?" || B === "?") && C !== "?") {
-      const s0 = A === "?" ? b : a;
-      if (c - s0 >= 1 && c - s0 <= 10) return `같이 해 볼까요? ${s0}에서 출발해서 ‘${s0 + 1}’ 하고 손가락 하나, ‘${s0 + 2 <= c ? s0 + 2 : c}’…, ‘${c}’에서 멈춰요. 편 손가락이 모두 몇 개인지 세어 봐요!`;
-    }
-  }
-  const n = numsIn(big);
-  if (n.length >= 3) {
-    const d = n[1] - n[0];
-    if (d && n[2] - n[1] === d) return `같이 해 볼까요? ${n.slice(0, 3).map((v, i) => (i ? `${n[i - 1]} → ${v}` : "")).filter(Boolean).join(", ")} 이렇게 ${Math.abs(d)}씩 ${d > 0 ? "커져요" : "작아져요"}. ${n[n.length - 1]}에서 ${Math.abs(d)}만큼 ${d > 0 ? "더 세면" : "거꾸로 세면"} 돼요!`;
-  }
-  return null;
 }

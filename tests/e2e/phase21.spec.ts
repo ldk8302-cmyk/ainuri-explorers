@@ -86,7 +86,7 @@ test.describe("20단계: 학습지 수준 개편", () => {
     const q = (await info(p))!;
     const bad = [...Array(q.n).keys()].filter((x) => x !== q.k);
     await p.locator(`.opts .opt[data-arg="${bad[0]}"]`).click();
-    await expect(p.locator('.tmsg img[alt="💡"]')).toHaveCount(1);
+    await expect(p.locator(".nhelp .hpic .hb").first()).toBeVisible();
     await expect(p.locator(".hintb small")).toHaveText(hints!);
     if (ti.project.name === "w390") await p.screenshot({ path: "shots/phase21/zz-첫오답-힌트.png" });
     await p.waitForTimeout(1100);
@@ -107,7 +107,7 @@ test.describe("20단계: 학습지 수준 개편", () => {
       await p.locator(`[data-arg="b:${1 - q.x.items[k][1]}"]`).click();
       await p.waitForTimeout(1100);
     }
-    await expect(p.locator(".tmsg")).toContainText("정답 한 개를 살짝");
+    await expect(p.locator(".tmsg")).toContainText("내가 하나 도와줄게");
   });
 
   test("과학·예체능·코딩도 1~5단계를 고르고 기록이 남아요", async ({ page: p }) => {

@@ -5,7 +5,8 @@ const mem: Record<string, string> = {};
 
 import { addStudy, breakLeft, canStudy, clearStudy, startBreak, studyState } from "../../src/game/study";
 import { BREAK_MIN, STUDY_MAX_MIN, STUDY_WARN_MIN } from "../../src/config";
-import { HINTS_PER_STAGE, teacherFor, teacherLine, teacherName, resultTalk, mcTip, ixTip } from "../../src/game/teacher";
+import { HINTS_PER_STAGE, teacherName, ixTip } from "../../src/game/teacher";
+import { HELP } from "../../src/game/nurisay";
 import { GENX } from "../../src/quiz/interactive";
 import { finish } from "../../src/quiz";
 import { ixHint, ixAct } from "../../src/ui/widgets";
@@ -71,22 +72,13 @@ describe("공부 시간 한도", () => {
 });
 
 describe("선생님", () => {
-  test("과목별 담당: 소미(한글·영어) · 향경(수학·과학)", () => {
-    expect(teacherFor("h")).toBe(0);
-    expect(teacherFor("e")).toBe(0);
-    expect(teacherFor("m")).toBe(1);
-    expect(teacherFor("s")).toBe(1);
-    expect(new Set([teacherFor("a", 0), teacherFor("a", 1)]).size).toBe(2);
+  test("두 선생님 이름(오늘의 미션에서 만나요)", () => {
     expect(teacherName(0)).toBe("소미 선생님");
     expect(teacherName(1)).toBe("향경 선생님");
   });
-  test("응원·칭찬·힌트 말이 모두 있어요", () => {
-    for (const t of [0, 1]) for (const k of ["start", "wrong", "streak", "half", "last"] as const) expect(teacherLine(t, k).length).toBeGreaterThan(5);
-    for (const s of ["h", "m", "e", "s", "a"] as Subj[]) expect(mcTip(s).length).toBeGreaterThan(5);
-    for (const f of ["match", "order", "tiles", "sort", "keypad", "findall", "trace"] as const) expect(ixTip(f).length).toBeGreaterThan(5);
-    for (const sc of [100, 80, 60, 20]) expect(resultTalk(0, sc, 0)).toContain("소미 선생님");
-    expect(resultTalk(1, 90, 0)).toContain("힌트 없이");
-    expect(resultTalk(1, 90, 2)).not.toContain("힌트 없이");
+  test("문제를 풀 때 누리의 말은 짧고, 방법이 필요한 형식에는 한 문장이 있어요", () => {
+    for (const t of Object.values(HELP)) { expect(t.length).toBeLessThanOrEqual(20); expect(t).not.toContain("선생님"); }
+    for (const f of ["trace", "move", "code", "anim", "match"] as const) expect(ixTip(f).length).toBeGreaterThan(5);
   });
   test("단계를 시작하면 힌트 3개", () => {
     const S = startStage(blank("t1"), "h", false);

@@ -170,7 +170,7 @@ export const setOnTalk = (f: TalkFn) => { onTalk = f; };
 let talkTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** 읽는 동안 알려 주기(그림책 낱말 맞추기): start — 소리가 실제로 나기 시작(녹음이면 audio), word — 기기 목소리가 낱말을 읽기 시작(글자 위치) */
-export interface SayHooks { start?: (audio: HTMLAudioElement | null) => void; word?: (charIndex: number) => void; /** 녹음을 몇 초부터(멈춘 자리부터 이어 읽기) */ from?: number; /** 다 읽고 then까지 쉬는 ms(기본 250) */ gap?: number }
+export interface SayHooks { /** 이번 한 번만 천천히(1보다 작으면 느리게) */ slow?: number; start?: (audio: HTMLAudioElement | null) => void; word?: (charIndex: number) => void; /** 녹음을 몇 초부터(멈춘 자리부터 이어 읽기) */ from?: number; /** 다 읽고 then까지 쉬는 ms(기본 250) */ gap?: number }
 
 
 /** 읽어 주기. then: 다 읽은 뒤에 할 일(보기 읽어 주기 등) */
@@ -195,7 +195,7 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
       }
       if (set && set.has(h)) {
         try { ss?.cancel(); } catch { /* */ }
-        if (useWA() && playWA(text, lang, l, h, then, hooks)) return;
+        if (useWA() && !hooks?.slow && playWA(text, lang, l, h, then, hooks)) return;
         playEl(text, lang, l, h, then, hooks);
         return;
       }
@@ -204,7 +204,7 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
       if (ps.length > 1 && ps.every((x) => whole(x, l))) {
         const go = (i: number) => {
           const last = i === ps.length - 1;
-          say(ps[i], lang, last ? then : () => { if (tok === playTok) go(i + 1); }, { gap: last ? hooks?.gap : 180, start: i ? undefined : hooks?.start });
+          say(ps[i], lang, last ? then : () => { if (tok === playTok) go(i + 1); }, { slow: hooks?.slow, gap: last ? hooks?.gap : 180, start: i ? undefined : hooks?.start });
           const tok = playTok;
         };
         go(0);
@@ -291,7 +291,7 @@ function playEl(text: string, lang: string, l: VL, h: string, then?: () => void,
     if (from0 > 0) a.addEventListener("loadedmetadata", () => { try { a.currentTime = from0; } catch { /* */ } }, { once: true });
     vlog(`오디오요소 시작 ${l} ${h}${from0 ? " " + from0.toFixed(1) + "초부터" : ""}`);
     try { (a as any).preservesPitch = true; } catch { /* */ }
-    a.playbackRate = SPEEDS[speed].f;
+    a.playbackRate = SPEEDS[speed].f * (hooks?.slow || 1);
     curAudio = a;
     onTalk(true);
     clearTimeout(talkTimer);

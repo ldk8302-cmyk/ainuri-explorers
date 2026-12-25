@@ -4,7 +4,7 @@ import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
 import { playLeft } from "../game/extras";
 import { boxOpen } from "../game/unlock";
 import type { Player } from "../game/player";
-import { say, hush, letterSay, koRead, optLang, ttsNotice, talking } from "../core/speech";
+import { NURI, say, hush, letterSay, koRead, optLang, ttsNotice, talking } from "../core/speech";
 import { listen, stopListen } from "../core/listen";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
@@ -24,13 +24,15 @@ import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { emojify } from "./emoji";
 import { flag, stopIdle } from "./idle";
 import { ixHint } from "./widgets";
-import { teaAv } from "./views";
-import { HINTS_PER_STAGE, ixTip, teacherFor, teacherLine, teacherName } from "../game/teacher";
+import { ixTip } from "../game/teacher";
+import { HELP } from "../game/nurisay";
+import { firstOf, short, showOf, type Show } from "../quiz/nurihint";
+import { countWith, countables, lineOf, mark, nuriBar, stopHelp } from "./nurihelp";
 import { againOf, resultHtml } from "./result";
-import { smartHint, deepHint, wayOf } from "../quiz/hint";
+import { smartHint, wayOf } from "../quiz/hint";
 import { jo } from "../core/hangul";
 import { GUESS_MAX } from "../game/stage";
-import type { Subj } from "../quiz/types";
+import type { Q, Subj } from "../quiz/types";
 import { gradeOf, HARD_STK, hasHard } from "../game/levels";
 import type { LvSubj } from "../quiz/levels";
 
@@ -71,9 +73,6 @@ function schedule(ms: number) {
   if (S) S.lockAt = Date.now() + Math.max(0, ms - 2800); // 안내 말이 길면 감시 타이머도 그만큼 더 기다려요
 }
 
-/** 단계 연습 응원(시작할 때 · 맞혔을 때 가끔) */
-const LV_CHEER = ["천천히 해도 괜찮아요 😊", "틀려도 괜찮아요. 다시 하면 돼요!", "선생님이 응원할게요! 💪", "하나씩 차근차근 해 봐요!"];
-const LV_GOOD = ["와, 실력이 쑥쑥 늘고 있어요! 🌱", "정말 잘 읽었어요! 👏", "멋져요! 이렇게만 하면 메달이 보여요 🏅", "하나 더 배웠어요! ✨", "집중력 최고예요! 🌟"];
 export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0, lh = false) {
   clearTimeout(timer);
   hush();
@@ -82,7 +81,7 @@ export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 
   try { S = startStage(get(st.me!), sub, map, grp, reg, lv, lh); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { S.rv = dueReview(st.me!).slice(0, 2); } catch { /* */ }
   run = 0; keep = false; readyAt = 0; coolUntil = 0; lastBad = 0; warned = 0;
-  S.tmsg = S.lh ? `🔥 도전${S.lv ? ` ${S.lv}단계` : ""} 시작! 두 번 생각하면 풀 수 있어요` : S.lv ? `${S.lv}단계 시작! ${rp(LV_CHEER)}` : teacherLine(teacherFor(sub === "x" ? "a" : (sub as Subj), 0), "start");
+  S.tmsg = HELP.idle; help = null;
   clearInterval(watchdog);
   // 감시 타이머: 정답 표시 후 4초가 지나도 안 넘어가면 강제로 다음 문제
   watchdog = setInterval(() => { if (S && S.lock && S.lockAt && Date.now() - S.lockAt > 4000) advance(); }, 1000);
@@ -113,9 +112,9 @@ export function advance(firstCall = false) {
   }
   try { if (S.q?.rv) doneReview(st.me!, S.q.key); } catch { /* */ }
   try {
-    const t = tOf(S);
-    if (S.i === 5) S.tmsg = teacherLine(t, "half");
-    else if (S.i === STAGE_SIZE - 1) S.tmsg = teacherLine(t, "last");
+    help = null; freeHelp = false; stopHelp();
+    if (S.i === 5) S.tmsg = HELP.half;
+    else if (S.i === STAGE_SIZE - 1) S.tmsg = HELP.last;
     else if (S.i > 0 && !keep) S.tmsg = "";
     keep = false;
   } catch { /* */ }
@@ -163,7 +162,7 @@ function right() {
   const tune = q.f === "play" ? tuneOf(q.x.pads, S.ix.fill) : "";
   schedule(tune ? Math.min(3700, 1000 + seqLen(tune) * 1000) : q.f === "anim" ? 700 + actsNow(S).length * 750 : q.f === "paint" ? 2200 : q.f === "trace" || q.f === "match" ? 1800 : 1300); // ← 가장 먼저 다음 문제 타이머!
   try { const g = gainFor(S.w); S.pts += g; S.fb = rp(OKS) + ` +${g}점`; } catch (e) { note(e); }
-  try { run = S.w === 0 && !S.hq ? run + 1 : 0; keep = run === 3 || run === 6 || run === 9; S.tmsg = keep ? teacherLine(tOf(S), "streak") : S.lv && Math.random() < 0.4 ? rp(LV_GOOD) : ""; } catch { /* */ }
+  try { run = S.w === 0 && !S.hq ? run + 1 : 0; keep = run === 3 || run === 6 || run === 9; S.tmsg = keep ? HELP.streak : ""; help = null; stopHelp(); } catch { /* */ }
   try { fx("ok"); if (tune) setTimeout(() => { if (S?.q === q) instrument(tune); }, 500); else sfx("ok"); } catch (e) { note(e); }
   try { recordDone(S, get(st.me!), S.w === 0); fault("done"); } catch (e) { note(e); }
   try { saveLocal(); } catch { /* */ }
@@ -186,20 +185,19 @@ function wrong(reveal: () => string) {
     S.fb = S.q.f === "code" ? `${codeWhy(S)} (−3점)` : rp(TRY) + (max - S.w === 1 && isMc(S.q) ? " (−3점 · 마지막 기회!)" : " (−3점)");
   }
   run = 0;
-  // 처음 틀리면: 힌트를 살짝(힌트 개수는 그대로) · 학습지형에서 두 번째로 틀리면: 정답 한 조각을 놓아 줘요
-  let tip = "";
-  if (S.w < max) {
+  // 처음 틀리면: 누리가 힌트를 저절로 보여 줘요(힌트 수는 그대로) · 학습지형에서 두 번째로 틀리면: 정답 한 조각을 놓아 줘요
+  stopHelp(); help = null; let go = () => { say(HELP.wrong, NURI); };
+  S.tmsg = HELP.wrong;
+  if (S.w >= max) { S.tmsg = HELP.reveal; go = () => say(HELP.reveal, NURI); }
+  else {
     try {
-      const q = S.q;
-      if (S.w === 1) tip = isMc(q) || wayOf(q) ? smartHint(q) : q.f === "keypad" ? "손가락을 하나씩 펴면서 천천히 세어 봐요! 🖐️" : q.f === "speak" ? `‘${q.x.say}’ 하고 또박또박 말해 봐요` : ixTip(q.f!);
-      else if (S.w === 2 && piecesLeft(S) > 1 && ixHint(S) === "ok") tip = "정답 한 개를 살짝 놓아 주었어요. 나머지도 해 볼까요?";
+      if (S.w === 1) { freeHelp = true; go = helpNow(1); }
+      else if (S.w === 2 && piecesLeft(S) > 1 && ixHint(S) === "ok") { S.tmsg = HELP.step; go = () => say(HELP.step, NURI); }
     } catch (e) { note(e); }
   }
-  const tl = S.w < max ? teacherLine(tOf(S), "wrong") : "";
-  S.tmsg = S.w >= max ? `${teacherName(tOf(S))}: 정답을 같이 보고 기억해요 🌟` : tip ? `💡 ${tip}` : tl;
   try { fx("no"); sfx("no"); } catch (e) { note(e); }
   draw();
-  try { say(S.w >= max ? "정답을 같이 볼까요?" : plain(tip || tl)); } catch { /* */ }
+  try { go(); } catch { /* */ }
 }
 /** 학습지형 문제에서 아직 남은 조각 수 */
 function piecesLeft(S: Stage): number {
@@ -221,7 +219,7 @@ export function pick(k: number) {
   if (!S || S.lock || !S.q || S.bad.has(k) || S.hid.has(k)) return;
   const q = S.q, now = Date.now();
   if (now < coolUntil) return; // 틀린 뒤 잠깐 생각하는 시간
-  readSeq++; // 보기를 고르면 읽어 주기를 멈춰요
+  readSeq++; stopHelp(); // 보기를 고르면 읽어 주기를 멈춰요
   let ok = false;
   try { ok = q.opts[k] === q.ans; } catch (e) { note(e); }
   if (ok) { S.ok = k; return right(); }
@@ -244,7 +242,7 @@ export function pick(k: number) {
     const line = S.gs >= GUESS_MAX
       ? "🚫 찍었어요! 이번엔 🎟️ 놀이 카드가 없어요. 끝까지 듣고 골라요!"
       : "✋ 잠깐! 빨리 찍으면 🎟️ 놀이 카드가 없어요. 끝까지 듣고 골라요!";
-    S.tmsg = `${teacherName(tOf(S))}: ${line}`;
+    S.tmsg = line; help = null;
     draw();
     // 경고는 끝까지 들려줘요: 말하는 동안은 보기를 못 누르고, 다음 문제로 넘어가는 것도 말이 끝난 뒤에 해요
     const text = plain(line), dur = Math.min(12000, 1500 + text.length * 150);
@@ -257,8 +255,36 @@ export function pick(k: number) {
 /** 찍기 경고를 받은 단계인가요? */
 export const guessCount = () => S?.gs ?? 0;
 
-/** 지금 문제를 도와주는 선생님 */
-const tOf = (S: Stage) => teacherFor((S.q?.s ?? "a") as Subj, S.i);
+// ── 🐲 누리가 보여 주는 힌트 ──
+let help: Show | null = null; // 지금 보여 주는 그림 힌트
+let helpQ: Q | null = null;
+let freeHelp = false;         // 이 문제에서 틀려서 저절로 나온 힌트가 있었나요
+/** 도움 한 가지를 준비해요(말풍선 글 · 그림) → 화면을 그린 다음에 할 일(소리 · 반짝이기)을 돌려줘요 */
+function helpNow(lv: number): () => void {
+  const q = S!.q!;
+  const v = showOf(q, (n) => countables(n).length > 0), f = firstOf(q);
+  help = lv === 1 ? v : v?.k !== "first" && f ? f : null;
+  if (!help) { // 그림으로 보여 주기 어려운 문제: 생각하는 방법 한 문장
+    const w = isMc(q) || wayOf(q) ? short(smartHint(q)) : q.f === "speak" ? HELP.hear : WAY_IX.has(q.f!) ? ixTip(q.f!) : HELP.wrong;
+    S!.tmsg = w;
+    return () => (q.f === "speak" ? say(q.x.say, q.x.lang, undefined, { slow: 0.75 }) : w === HELP.wrong ? say(w, NURI) : say(plain(w)));
+  }
+  const h = help, line = lineOf(h);
+  S!.tmsg = line;
+  return () => {
+    const same = () => S?.q === q && help === h && !S.lock;
+    say(line, NURI, () => {
+      if (!same()) return;
+      if (h.k === "count") countWith(h.n, !!h.en);
+      else if (h.k === "hear") { const t = voiceOf(q); if (q.x?.inst) replaySound(); else say(typeof q.x?.say === "string" ? q.x.say : t.text, q.x?.lang || t.lang, undefined, { slow: 0.72 }); }
+      else if (h.k === "first" && h.say) say(h.en ? letterSay(h.say) : h.say, h.en ? "en-US" : "ko-KR", undefined, { slow: 0.85 });
+      else if (h.k === "syl") say(h.s.join(", "), "ko-KR", undefined, { slow: 0.8 });
+      else if (h.k === "spot") say(plain(h.t), "ko-KR", undefined, { slow: 0.85 });
+    });
+  };
+}
+/** 한 걸음을 대신 해 주지 않고 방법만 말해도 되는 형식 */
+const WAY_IX = new Set<string>(["trace", "move", "code", "anim"]);
 /** 소리로 읽을 글(그림 글자·태그 빼기) */
 export const plain = (t: string) => t.replace(/<[^>]*>/g, " ").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
 const isMc = (q: NonNullable<Stage["q"]>) => !q.f || q.f === "mc" || q.f === "listen";
@@ -269,39 +295,41 @@ const bonusHints = () => { try { return st.me ? N(get(st.me).bh) : 0; } catch { 
 export function canHint(S: Stage) {
   const q = S.q;
   if (!q || S.lock || (S.hints <= 0 && bonusHints() <= 0)) return false;
-  if (isMc(q)) return (S.hl || 0) < 2; // 보기 문제: 1번째 생각하는 방법 · 2번째 같이 풀기
+  if (isMc(q) || q.f === "keypad") return (S.hl || 0) < 2; // 1번째 그림으로 보기 · 2번째 틀린 보기 지우기(숫자 쓰기는 앞자리)
   if (S.hq) return false;
   return !S.ix.solved;
 }
 
-/** 💡 선생님 힌트: 고르기 문제는 푸는 방법을 알려 줘요 / 학습지형은 한 걸음 대신 해 주기(점수는 깎이지 않아요) */
+/** 💡 누리 힌트(점수는 깎이지 않아요): 1번째 그림 · 소리로 보여 주기 → 2번째 틀린 보기를 지워 둘만 남기기 / 학습지형은 한 걸음 대신 해 주기 */
 export function hint() {
   if (!S || !S.q || !canHint(S)) return;
-  const q = S.q, t = tOf(S);
+  const q = S.q;
   if (S.hints > 0) S.hints--; else { const p = get(st.me!); p.bh = Math.max(0, N(p.bh) - 1); }
   S.hu++; S.hq = true; S.hl = (S.hl || 0) + 1;
-  let line = "";
-  if (isMc(q) && S.hl >= 2) {
-    // 두 번째 힌트: 이 문제의 숫자로 같이 풀어 보고, 틀린 보기 하나를 지워 줘요
-    let deep: string | null = null;
-    try { deep = deepHint(q); } catch (e) { note(e); }
-    const wrong = q.opts.map((o, i) => i).filter((i) => q.opts[i] !== q.ans && !S!.bad.has(i) && !S!.hid.has(i));
-    let drop = "";
-    if (wrong.length > 1) { const k = wrong[Math.floor(Math.random() * wrong.length)]; S.hid.add(k); const nm = plain(q.opts[k]); drop = nm ? `‘${nm}’${jo(nm, "은/는")} 정답이 아니라서 지웠어요.` : "정답이 아닌 그림 하나를 지웠어요."; }
-    line = [deep || "한 번 더 같이 볼까요? 질문을 🔊로 천천히 다시 듣고, 남은 보기를 하나씩 ‘이게 맞을까?’ 하고 소리 내어 생각해 봐요.", drop].filter(Boolean).join(" ");
-  } else if (isMc(q)) {
-    try { line = smartHint(q); } catch (e) { note(e); line = "질문을 다시 듣고 보기를 하나씩 생각해 봐요"; }
-    if (S.hints + bonusHints() > 0) line += " (더 어려우면 💡를 한 번 더 눌러요)";
+  readSeq++; stopHelp(); clearTimeout(instT); hush();
+  const lv = S.hl >= 2 || freeHelp ? 2 : 1; // 틀렸을 때 이미 한 번 보여 줬으면 바로 다음 도움으로
+  let go = () => {}, glow = false;
+  if (isMc(q)) {
+    try { go = helpNow(lv); } catch (e) { note(e); help = null; S.tmsg = HELP.think; }
+    // 두 번째 도움이거나, 그림으로 보여 줄 것이 없으면 틀린 보기를 지워요(늘 둘은 남겨요)
+    const left = q.opts.map((_, i) => i).filter((i) => !S!.bad.has(i) && !S!.hid.has(i)), out = left.filter((i) => q.opts[i] !== q.ans).sort(() => Math.random() - 0.5);
+    const n = Math.min(left.length - 2, lv === 2 ? 2 : help ? 0 : 1);
+    if (n > 0) { out.slice(0, n).forEach((i) => S!.hid.add(i)); const g = go; S.tmsg = `❌ ${HELP.not} ${S.tmsg}`; go = () => say(HELP.not, NURI, () => { if (S?.q === q && !S.lock) g(); }); }
+  } else if (q.f === "keypad" && (lv === 1 || String(q.x?.n ?? "").length < 2)) {
+    go = helpNow(lv);
   } else {
-    let r: string = "";
+    let r = "";
     try { r = ixHint(S); } catch (e) { note(e); }
-    line = (q.f === "keypad" && wayOf(q)) || (q.f === "keypad" && String(q.x?.n ?? "").length < 2 ? "손가락을 하나씩 펴면서 세어 봐요! 🖐️" : q.f === "speak" ? `‘${q.x.say}’ 하고 말해 봐요. 선생님을 따라 해요!` : ixTip(q.f!));
-    if (r === "done") { S.tmsg = `${teacherName(t)}: 같이 해냈어요! 👏`; S.ok = 0; try { sfx("pop"); } catch { /* */ } return right(); }
+    if (r === "done") { S.tmsg = HELP.done; S.ok = 0; try { sfx("pop"); } catch { /* */ } return right(); }
+    glow = true; help = null;
+    if (q.f === "speak" || WAY_IX.has(q.f!)) go = helpNow(1); else { S.tmsg = HELP.step; go = () => say(HELP.step, NURI); }
   }
-  S.tmsg = `💡 ${line}`;
   try { sfx("sparkle"); } catch { /* */ }
+  const sig = (e: Element) => e.className + "|" + e.innerHTML, box = () => [...document.querySelectorAll(".ix button, .ix .slot, .ix .kin, .ix [data-act] > *")];
+  const old = new Map<string, number>(); if (glow) box().forEach((e) => old.set(sig(e), (old.get(sig(e)) || 0) + 1));
   draw();
-  try { if (q.f === "speak" && String(q.x.lang).startsWith("en")) say(q.x.say, q.x.lang); else say(plain(line)); } catch { /* */ }
+  if (glow) box().forEach((e) => { const k = sig(e), n = old.get(k) || 0; if (n) old.set(k, n - 1); else e.classList.add("hstep"); }); // 누리가 해 준 곳이 반짝여요
+  try { go(); } catch { /* */ }
 }
 
 // ── 보기 읽어 주기: 지금 읽는 보기를 노랗게 빛내요 ──
@@ -556,11 +584,13 @@ function ears() {
 }
 export function draw() {
   if (!S || !S.q) return;
+  if (S.q !== helpQ) { if (helpQ && help) { help = null; S.tmsg = ""; } helpQ = S.q; freeHelp = false; S.hl = 0; } // 새 문제에는 앞 문제 힌트가 남지 않아요
   try { ears(); } catch { /* */ }
   try {
     fault("draw");
     app().innerHTML = emojify(playHtml(S), true);
     if (S.q.f === "match") { requestAnimationFrame(drawLines); }
+    if (help) mark(help);
   } catch (e) {
     note(e);
     // 그림이 그려지지 않아도 진행할 수 있는 최소 화면
@@ -608,13 +638,11 @@ function playHtml(S: Stage) {
   ${S.lock ? nextBtn() : ""}`;
 }
 
-/** 선생님 자리: 얼굴 · 말풍선 · 💡 힌트 버튼 */
+/** 누리 자리: 얼굴(누르면 힌트) · 짧은 말 · 그림 힌트 */
 function teaBar(S: Stage) {
-  const t = tOf(S), ok = canHint(S);
-  const bh = bonusHints();
-  const msg = S.tmsg || (S.hints > 0 ? "어려우면 💡 힌트를 눌러요!" : bh > 0 ? `모아 둔 힌트가 ${bh}개 있어요. 꼭 필요할 때 써요!` : "힌트를 다 썼어요. 혼자서도 할 수 있어요! 💪");
-  return `<div class="tbar t${t}"><span class="tav">${teaAv(t, 46)}</span><div class="tbub"><b>${teacherName(t)}</b><span class="tmsg">${msg}</span></div>
-    <button class="hintb" data-act="hint" ${ok ? "" : 'disabled aria-disabled="true"'} aria-label="선생님 힌트 ${S.hints}번 남음">💡<small>힌트 ${S.hints}/${HINTS_PER_STAGE}${bh ? ` +${bh}` : ""}</small></button></div>`;
+  const bh = bonusHints(), q = S.q!;
+  return nuriBar({ msg: S.tmsg || (S.hints + bh > 0 || S.lock ? "" : HELP.none), show: help, ok: canHint(S), hints: S.hints, more: bh,
+    mood: S.lock ? (S.w < triesOf(q) ? "joy" : "look") : help?.k === "hear" || (q.f === "listen" && !help) ? "listen" : help || S.w ? "look" : "" });
 }
 
 let result: Result | null = null;

@@ -16,7 +16,6 @@ import { usePlay, playLeft, growPlay } from "../../src/game/extras";
 import { gameOpen, boxOpen, GAME_NEED } from "../../src/game/unlock";
 import { powersOf, SET_POWER } from "../../src/game/hub";
 import { SETS } from "../../src/data/items";
-import { deepHint } from "../../src/quiz/hint";
 import { today } from "../../src/core/util";
 import type { Q } from "../../src/quiz/types";
 
@@ -78,16 +77,3 @@ describe("16단계: 세트 효과", () => {
   });
 });
 
-describe("16단계: 선생님 두 번째 힌트(같이 풀기)", () => {
-  const mk = (big: string, ans: string): Q => ({ s: "m", key: "k", big, sub: "", ans, opts: [ans, "1", "2", "3"], t: "add10" } as any);
-  it("더하기: 이 문제의 숫자로 이어 세기를 보여 주고, 마지막 수는 아이가 말해요", () => {
-    const h = deepHint(mk("7 + 3 = ?", "10"))!;
-    expect(h).toMatch(/7을/); expect(h).toMatch(/‘8’/); expect(h).toMatch(/‘9’/); expect(h).not.toMatch(/10/);
-  });
-  it("빼기: 거꾸로 세기", () => {
-    const h = deepHint(mk("9 − 4 = ?", "5"))!;
-    expect(h).toMatch(/9에서 손가락을 접으며 거꾸로/); expect(h).toMatch(/‘6’/); expect(h).not.toMatch(/‘5’/);
-  });
-  it("수 규칙", () => { expect(deepHint(mk("2 4 6 ?", "8"))).toMatch(/2씩 커져요/); });
-  it("계산이 아닌 문제는 null(→ 틀린 보기 지우기)", () => { expect(deepHint(mk("🍎", "사과"))).toBeNull(); });
-});
