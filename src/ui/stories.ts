@@ -200,8 +200,8 @@ function shelfDeco() {
 }
 window.addEventListener("resize", () => { if (document.querySelector("#storym .shelfg")) shelfDeco(); });
 
-/** 책장 칸: 세계 명작 → 우리 옛이야기 → 그림책 */
-const SHELVES: [string, string][] = [["world", "🏰 세계 명작"], ["korea", "🏯 우리 옛이야기"], ["", "🌈 그림책"]];
+/** 책장 칸: 세계 명작 → 전래동화 */
+const SHELVES: [string, string][] = [["world", "🏰 세계 명작"], ["korea", "🏯 전래동화"]];
 /** 🐦 파랑새반 코드로 들어왔을 때만 맨 앞에 "파랑새반 이야기" 칸이 생겨요 */
 const shelves = (): [string, string][] => [...(isBlueClass() || isPreview() ? [["blue", "🐦 파랑새반 이야기"] as [string, string]] : []), ...SHELVES];
 /** 이 반에서 볼 수 있는 책 */
@@ -668,7 +668,7 @@ function finish() {
   const pt = (first ? 15 : 3) + star * (first ? 5 : 1);
   C.reward(pt);
   sfx("fanfare"); music("story");
-  const n = Object.keys(all).length;
+  const n = shown().filter((s) => all[s.k] !== undefined).length; // 지금 책장에 있는 책만 세요
   mount(`${quizBg(B)}<div class="sbox sdone">${confetti(24)}
     <h2>📖 『${B.title}』 다 읽었어요!</h2>
     ${cover(B, 200)}

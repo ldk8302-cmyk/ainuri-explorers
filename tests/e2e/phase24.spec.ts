@@ -97,9 +97,9 @@ test.describe("23단계", () => {
     await p.locator("[data-act=stories]").click();
     await p.locator('[data-s="o:cinderella"]').click(); // 표지 화면에 영어 제목
     await expect(p.locator("#sresume .bkt")).toContainText("Cinderella"); await p.locator('[data-s="rx"]').click();
-    await openBook(p, "picnic");
-    await expect(p.locator("#stext")).toContainText("해님이");
-    await expect(p.locator("#stextEn")).toContainText("The sun is smiling");
+    await openBook(p, "race");
+    await expect(p.locator("#stext")).toContainText("옛날 옛날 푸른 언덕");
+    await expect(p.locator("#stextEn")).toContainText("Once upon a time");
     await expect(p.locator('[data-s="read:both"]')).toHaveText(/다시 듣기/); // 28단계: 읽기 버튼은 하나
     // 한국어 다 읽고 영어 낱말도 빛나요(읽어 주기 시간 어림)
     await expect(p.locator("#stextEn .rw.on, #stextEn .rw.rd").first()).toBeVisible({ timeout: 15000 });
@@ -108,11 +108,11 @@ test.describe("23단계", () => {
     await expect(p.locator("#stext")).toHaveCount(0);
     await expect(p.locator("#stextEn")).toBeVisible();
     await p.locator('[data-s="next"]').click();
-    await expect(p.locator("#stextEn")).toContainText("Bear and Bunny");
+    await expect(p.locator("#stextEn")).toContainText("Hare could run");
     if (ti.project.name === "w360") await shot(p, "5-그림책-영어만");
     await p.locator('[data-s="lang:ko"]').click();
     await expect(p.locator("#stextEn")).toHaveCount(0);
-    await expect(p.locator("#stext")).toContainText("곰돌이");
+    await expect(p.locator("#stext")).toContainText("깡충깡충");
     expect(await p.evaluate(() => localStorage.getItem("kk-slang"))).toBe("ko");
   });
 

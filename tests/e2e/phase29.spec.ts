@@ -20,7 +20,7 @@ test.describe("29단계: 안드로이드에서는 녹음을 웹 오디오로 읽
     await rec(p);
     await p.goto(LOCAL); await enter(p, "웹오디오");
     await p.locator("[data-act=stories]").click();
-    await openBook(p, "picnic");
+    await openBook(p, "race");
     await expect.poll(() => p.evaluate(() => (window as any).__wa), { timeout: 8000 }).toBeGreaterThan(0);
     // 읽는 동안 낱말이 차례로 반짝여요
     await expect.poll(() => p.locator("#stext .rw.on").count(), { timeout: 8000 }).toBe(1);
@@ -39,7 +39,7 @@ test.describe("29단계: 안드로이드에서는 녹음을 웹 오디오로 읽
     });
     await p.goto(LOCAL); await enter(p, "알림없음");
     await p.locator("[data-act=stories]").click();
-    await openBook(p, "picnic");
+    await openBook(p, "race");
     await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 30000 }).toBe(true);
     await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 40000 }).toBe(true);
   });
@@ -49,7 +49,7 @@ test.describe("29단계: 안드로이드에서는 녹음을 웹 오디오로 읽
     await p.addInitScript(() => { BaseAudioContext.prototype.decodeAudioData = function () { return Promise.reject(new Error("x")); } as any; });
     await p.goto(LOCAL); await enter(p, "바꿔읽기");
     await p.locator("[data-act=stories]").click();
-    await openBook(p, "picnic");
+    await openBook(p, "race");
     await expect.poll(() => voiceEls(p), { timeout: 8000 }).toBeGreaterThan(0);
     await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 30000 }).toBe(true);
     await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 40000 }).toBe(true);
@@ -59,7 +59,7 @@ test.describe("29단계: 안드로이드에서는 녹음을 웹 오디오로 읽
     await rec(p);
     await p.goto(LOCAL); await enter(p, "넘기기");
     await p.locator("[data-act=stories]").click();
-    await openBook(p, "picnic");
+    await openBook(p, "race");
     await expect.poll(() => p.evaluate(() => (window as any).__wa), { timeout: 8000 }).toBe(1);
     const first = await p.evaluate(() => { const w = window as any; w.__first = w.__src; let stopped = false; const s = w.__first.stop.bind(w.__first); w.__first.stop = (...a: any[]) => { stopped = true; w.__stopped = true; return s(...a); }; return stopped; });
     expect(first).toBe(false);
@@ -79,7 +79,7 @@ test.describe("29-3단계: 읽다가 멈추면 스스로 이어 읽고, 안 되�
     });
     await p.goto(LOCAL); await enter(p, "시계멈춤");
     await p.locator("[data-act=stories]").click();
-    await openBook(p, "picnic");
+    await openBook(p, "race");
     await expect.poll(() => p.locator("#stext .rw.rd").count(), { timeout: 10000 }).toBeGreaterThan(1);
     // 기기가 소리를 멈추고 다시 켜 주지 않아요
     await p.evaluate(() => { const c = (window as any).__ctx as AudioContext; c.resume = () => Promise.resolve(); return c.suspend(); });
@@ -111,7 +111,7 @@ test.describe("29-3단계: 읽다가 멈추면 스스로 이어 읽고, 안 되�
     await rec(p);
     await p.goto(LOCAL); await enter(p, "기록");
     await p.locator("[data-act=stories]").click();
-    await openBook(p, "picnic");
+    await openBook(p, "race");
     await expect.poll(() => p.evaluate(() => (window as any).__wa), { timeout: 8000 }).toBeGreaterThan(0);
     for (let i = 0; i < 5; i++) await p.locator('.reader h2[data-s="dbg"]').click();
     await expect(p.locator(".vlogbox pre")).toContainText("웹오디오 시작");

@@ -20,7 +20,7 @@ test.describe("28단계: 안드로이드에서 그림책 읽기가 멈추지 않
     await rec(p);
     await p.goto(LOCAL); await enter(p, "갤럭시");
     await p.locator("[data-act=stories]").click();
-    await openBook(p, "picnic");
+    await openBook(p, "race");
     await expect.poll(() => played(p), { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/ko\/[0-9a-f]{8}\.mp3$/));
     await expect.poll(() => allRd(p, "#stext .rw"), { timeout: 45000 }).toBe(true);
     await expect.poll(() => allRd(p, "#stextEn .rw"), { timeout: 45000 }).toBe(true);

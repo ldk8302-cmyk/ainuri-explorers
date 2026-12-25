@@ -26,6 +26,6 @@ test("📖 읽던 책도 '처음부터'를 누르면 바로 첫 쪽 · 가로 �
   await expect(p.locator("#stext")).toBeVisible();
   // 표지에서 ✕ → 책장으로
   await p.locator('#storym [data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible();
-  await p.locator('[data-s="o:picnic"]').click(); await p.locator('[data-s="rx"]').click();
+  await p.locator('[data-s="o:race"]').click(); await p.locator('[data-s="rx"]').click();
   await expect(d).toHaveCount(0); await expect(p.locator("#storym.rot, #storym.big")).toHaveCount(0); await expect(p.locator(".shcase").first()).toBeVisible();
 });

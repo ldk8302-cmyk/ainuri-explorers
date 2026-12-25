@@ -28,7 +28,7 @@ const fits = (p: Page) => p.evaluate(() => {
 test("🔒 파랑새반이 아니면(미리 보기 주소도 없으면) 바다 이야기는 보이지 않아요", async ({ page: p }, info) => {
   test.skip(info.project.name !== "w390", "한 번만");
   await p.goto(LOCAL); await enter(p, "바다");
-  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 24");
+  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 12");
   await shelf(p);
   await expect(p.locator('[data-s="o:ocean"]')).toHaveCount(0);
   await expect(p.locator(".shelf")).not.toContainText("파랑새반 이야기");
