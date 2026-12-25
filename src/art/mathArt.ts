@@ -114,7 +114,7 @@ export function shpRow(a: ([Sh, string, number?, number?] | null)[], w = 0) {
 export const holeBoard = (s: Sh) => pic(200, 120, 230, `<rect x="4" y="4" width="192" height="112" rx="18" fill="#ffd9a0" ${S3}/>` + g(100, 60, `<path d="${SHP[s]}" fill="#6d5844" stroke="${INK}" stroke-width="2"/>`, 1.45), "구멍 난 판");
 /** 반쪽 그림: 왼쪽 반쪽(문제) / 오른쪽 반쪽(보기) */
 export type Half = "나비" | "나무" | "하트" | "별" | "집" | "꽃병";
-const HALF: Record<Half, string> = {
+export const HALF: Record<Half, string> = {
   나비: `<path d="M0 -14C-12 -44 -44 -40 -42 -14C-41 0 -20 4 0 2z" fill="#b893f0" ${S3}/><path d="M0 2C-22 4 -36 14 -30 30C-24 42 -6 30 0 14z" fill="#ffb4c8" ${S3}/><path d="M0 -22v44" ${S3} stroke-width="7"/><path d="M0 -22q-6 -16 -14 -18" fill="none" ${S3}/>`,
   나무: `<path d="M0 -42L-26 -8H-12L-36 22H0z" fill="#7fd08f" ${S3}/><path d="M0 22h-9v20h9z" fill="#c8a27a" ${S3}/>`,
   하트: `<path d="M0 36C-48 4 -42 -34 -20 -34C-7 -34 0 -24 0 -17z" fill="#ff7a90" ${S3}/>`,

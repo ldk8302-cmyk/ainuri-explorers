@@ -6,7 +6,7 @@ import { LOCAL, enter, subj, noHorizontalOverflow, info, solveIx, playStage, goH
  * 화면 사진: shots/phase21/
  */
 const demo = (p: Page, s: string, lv: number, t: string) => p.evaluate(([s, lv, t]) => (window as any).__kk.demoLv(s, lv, t), [s, lv, t] as const);
-const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots"]);
+const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots", "paint", "play", "move"]);
 
 /** 지금 문제를 정답으로 풀어요(고르기는 정답 보기를 눌러요) */
 async function solve(p: Page) {
@@ -31,16 +31,16 @@ export const NEW_TYPES: [string, number, string][] = [
   ["e", 3, "lv:escho"], ["e", 3, "lv:esord"], ["e", 3, "lv:esblank"], ["e", 3, "lv:esox"],
   ["e", 4, "lv:etrep"], ["e", 4, "lv:etmatch"], ["e", 4, "lv:etord"], ["e", 4, "lv:etox"],
   ["e", 4, "lv:etq"], ["e", 4, "lv:etbl"], ["e", 4, "lv:etwea"], ["e", 4, "lv:etmake"],
-  ["s", 1, "lv:ssense"], ["s", 1, "lv:ssensem"], ["s", 1, "lv:ssound"], ["s", 1, "lv:sox1"], ["s", 1, "lv:ssort1"], ["s", 1, "lv:sscene1"],
-  ["s", 2, "lv:sseason"], ["s", 2, "lv:sseasono"], ["s", 2, "lv:swxm"],
-  ["s", 3, "lv:sgrow"], ["s", 3, "lv:segg"], ["s", 3, "lv:sbaby"], ["s", 3, "lv:slive"],
-  ["s", 4, "lv:stank"], ["s", 4, "lv:sstate"], ["s", 4, "lv:sfloat"], ["s", 4, "lv:swater"],
-  ["s", 5, "lv:smag"], ["s", 5, "lv:smagf"], ["s", 5, "lv:stool"], ["s", 5, "lv:sday"],
-  ["a", 1, "lv:ainst"], ["a", 1, "lv:asorti"], ["a", 1, "lv:acolf"],
-  ["a", 2, "lv:arhy3"], ["a", 2, "lv:aclap"], ["a", 2, "lv:amix"], ["a", 2, "lv:amixo"],
-  ["a", 3, "lv:aplay"], ["a", 3, "lv:anotes5"], ["a", 3, "lv:aox3"], ["a", 3, "lv:arhy5"],
-  ["a", 4, "lv:ashapes"], ["a", 4, "lv:atoolm"], ["a", 4, "lv:astep"], ["a", 4, "lv:adraw"], ["a", 4, "lv:athing"], ["a", 4, "lv:ashapen"],
-  ["a", 5, "lv:amove"], ["a", 5, "lv:asportm"], ["a", 5, "lv:aball"], ["a", 5, "lv:aspstep"], ["a", 5, "lv:amovel"], ["a", 5, "lv:asafe"],
+  ["s", 1, "lv:n1bsense"], ["s", 1, "lv:n1bsensm"], ["s", 1, "lv:n1asound"], ["s", 1, "lv:n1ox"], ["s", 1, "lv:n1asort"], ["s", 1, "lv:n1apetal"],
+  ["s", 2, "lv:n2fside"], ["s", 2, "lv:n2fmatch"], ["s", 2, "lv:n2wday"], ["s", 2, "lv:n2ftank"],
+  ["s", 3, "lv:n3agrow"], ["s", 3, "lv:n3aneed"], ["s", 3, "lv:n3wrain"], ["s", 3, "lv:n3framp"],
+  ["s", 4, "lv:n4fice"], ["s", 4, "lv:n4fmixr"], ["s", 4, "lv:n4fmelt"], ["s", 4, "lv:n4fclip"],
+  ["s", 5, "lv:n5borg"], ["s", 5, "lv:n5relec"], ["s", 5, "lv:n5rmach"], ["s", 5, "lv:n5rcirc"],
+  ["a", 1, "lv:b1cfind"], ["a", 1, "lv:b1cpaint"], ["a", 1, "lv:b1ccode"], ["a", 1, "lv:b1ctshape"],
+  ["a", 2, "lv:b2minst"], ["a", 2, "lv:b2mxylo"], ["a", 2, "lv:b2mcard"], ["a", 2, "lv:b2gmove"], ["a", 2, "lv:b2mclap"],
+  ["a", 3, "lv:b3cmix"], ["a", 3, "lv:b3cmixp"], ["a", 3, "lv:b3torig"], ["a", 3, "lv:b3tcut"], ["a", 3, "lv:b3tfree"],
+  ["a", 4, "lv:b4gdance"], ["a", 4, "lv:b4gsay"], ["a", 4, "lv:b4gface"], ["a", 4, "lv:b4gorder"],
+  ["a", 5, "lv:b5tfree"], ["a", 5, "lv:b5thalf"], ["a", 5, "lv:b5cart"], ["a", 5, "lv:b5cartm"], ["a", 5, "lv:b5mfree"],
   ["c", 1, "lv:cdir"], ["c", 1, "lv:cdirl"], ["c", 1, "lv:crobot1"], ["c", 1, "lv:corder"], ["c", 1, "lv:ctrack1"],
   ["c", 2, "lv:cfollow"], ["c", 2, "lv:csort"], ["c", 2, "lv:cfind"], ["c", 2, "lv:cox2"], ["c", 2, "lv:cdirl2"],
   ["c", 3, "lv:cloop"], ["c", 3, "lv:cloopk"], ["c", 3, "lv:cpat"], ["c", 3, "lv:crobotl"], ["c", 3, "lv:cloopL"], ["c", 3, "lv:cpato"],

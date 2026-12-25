@@ -21,10 +21,10 @@ import type { Fmt, Q, QOut, Subj } from "./types";
 
 export const FMT_NAME: Record<Fmt, string> = {
   mc: "고르기", trace: "따라 쓰기", match: "줄 긋기", order: "순서 맞추기", tiles: "글자 카드", sort: "분류하기",
-  keypad: "숫자 쓰기", findall: "모두 찾기", listen: "듣고 고르기", speak: "말하기", dots: "점 잇기"
+  keypad: "숫자 쓰기", findall: "모두 찾기", listen: "듣고 고르기", speak: "말하기", dots: "점 잇기", paint: "색칠하기", play: "연주하기", move: "몸으로 해요"
 };
 export const FMT_ICON: Record<Fmt, string> = {
-  mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂", speak: "🎤", dots: "⭐"
+  mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂", speak: "🎤", dots: "⭐", paint: "🖍️", play: "🎹", move: "🤸"
 };
 
 export const CNAME: Record<string, string> = {
@@ -38,6 +38,28 @@ type G = (d: number) => QOut;
 interface Row { f: Fmt; lo: number; hi: number; g: G; w?: number } // w: 더 자주 나오게(기본 1)
 
 export const lab = (e: string, w: string) => `<span class="lab"><span class="le">${e}</span><span class="lw">${w}</span></span>`;
+
+// ── 70단계: 손과 몸으로 하는 형식 ──
+/** 색칠하기 칸: d 모양 길 · at 글자 자리 · n 칸에 적힌 글자 */
+export interface Reg { d: string; at?: [number, number]; n?: string }
+/** 🖍️ 색칠하기. want: 칸마다 칠할 색 번호(free면 마음껏) · over: 칠한 위에 그리는 선(눈 · 무늬) */
+export function paint(sub: string, regs: Reg[], pal: [string, string][], want: number[] | null, o: { big?: string; bk?: QOut["bk"]; over?: string; under?: string; ans: string; voice?: string; vb?: string }): QOut {
+  return { t: "", f: "paint", x: { regs, pal, want: want || [], over: o.over || "", under: o.under || "", vb: o.vb || "0 0 200 160", ...(want ? {} : { free: 1 }) }, big: o.big || "", bk: o.bk, sub, voice: o.voice, opts: [], ans: o.ans };
+}
+export interface Pad { s: string; l: string; c: string; e?: string }
+/** 누른 차례를 이어 들려줄 소리 말(연주를 마치면 내가 연주한 가락을 다시 들려줘요) */
+export const tuneOf = (pads: Pad[], ks: number[], beat = 0): string => {
+  const s = ks.map((k) => pads[k].s);
+  return s.every((k) => k.startsWith("note:")) ? `seq:${s[0].split(":")[1]}:${beat || 0.26}:${s.map((k) => k.split(":")[2]).join(",")}` : `hits:${beat || 0.3}:${s.map((k) => (k.startsWith("hit:") ? k.slice(4) : "-")).join(",")}`;
+};
+/** 🎹 연주하기. need: 누를 차례(hide면 들은 뒤 외워서) · free: 마음껏 만들 칸 수 */
+export function play(sub: string, pads: Pad[], need: number[] | null, o: { free?: number; hide?: boolean; inst?: string; ans: string; voice?: string; big?: string; bk?: QOut["bk"] }): QOut {
+  return { t: "", f: "play", x: { pads, need: need || [], ...(o.free ? { free: o.free } : {}), ...(o.hide ? { hide: 1 } : {}), ...(need ? { inst: o.inst || tuneOf(pads, need, 0.42) } : {}) }, big: o.big || "", bk: o.bk, sub, voice: o.voice, opts: [], ans: o.ans };
+}
+/** 🤸 몸으로 해요. steps: [그림, 글] · sec: 동작 하나에 걸리는 시간 */
+export function move(sub: string, steps: [string, string][], sec: number, o: { ans: string; voice?: string; beat?: string }): QOut {
+  return { t: "", f: "move", x: { steps, sec, beat: o.beat || "" }, big: "", sub, voice: o.voice, opts: [], ans: o.ans };
+}
 
 // ── 공통 만들기 ──
 /** 따라 쓰기. big: 그림(또는 🎧 듣고 쓰기), vlang: 읽어 줄 말의 언어 */
@@ -302,6 +324,7 @@ export function genIx(s: Subj, d: number, avoid: string[] = []): QOut | null {
 }
 
 /** 학습지형 문제 검사 */
+type P2 = [string, string];
 export function validateIx(q: Q): string | null {
   const x = q.x;
   if (!q.sub) return "질문 없음";
@@ -321,6 +344,9 @@ export function validateIx(q: Q): string | null {
     case "dots": return x && x.pts.length >= 6 && x.pts.length === x.labels.length && new Set(x.labels).size === x.labels.length ? null : "점 잇기";
     case "findall": return x && x.hit.length >= 1 && x.hit.length < x.cells.length && new Set(x.cells).size === x.cells.length ? null : "찾기";
     case "speak": return x && typeof x.say === "string" && x.say && /^(ko|en)-/.test(x.lang || "") ? null : "말하기";
+    case "paint": return x && x.regs?.length >= 2 && x.pal?.length >= 2 && new Set(x.pal.map((c: P2) => c[1])).size === x.pal.length && (x.free || (x.want.length === x.regs.length && x.want.every((k: number) => k >= 0 && k < x.pal.length))) ? null : "색칠";
+    case "play": return x && x.pads?.length >= 2 && (x.free ? x.free >= 3 : x.need?.length >= 3 && x.need.every((k: number) => k >= 0 && k < x.pads.length)) ? null : "연주";
+    case "move": return x && x.steps?.length >= 2 && x.sec >= 1.5 ? null : "움직이기";
     case "listen": return q.opts.includes(q.ans) && q.opts.length >= 2 && new Set(q.opts).size === q.opts.length ? null : "듣기";
   }
   return null;

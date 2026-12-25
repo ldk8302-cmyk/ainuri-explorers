@@ -13,7 +13,8 @@ import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
 import { clearFx, confetti, fx } from "./fx";
 import { ico } from "../art/icons";
-import { instrument, music, sfx } from "../core/sound";
+import { instrument, music, seqLen, sfx, stopInstrument } from "../core/sound";
+import { tuneOf } from "../quiz/interactive";
 import { drawLines, ixAct, ixAnswerText, ixHtml, ixReveal } from "./widgets";
 import { addReview, doneReview, dueReview } from "../game/extras";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
@@ -85,13 +86,13 @@ export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 
 export function stop() {
   // 퀴즈를 하던 중일 때만 읽기를 멈춰요(화면을 다시 그릴 때마다 불려서, 그림책 읽기까지 끊기던 원인이었어요)
   const had = !!S || st.playing;
-  clearTimeout(timer); clearInterval(watchdog); if (had) hush(); clearFx();
+  clearTimeout(timer); clearInterval(watchdog); if (had) { hush(); stopInstrument(); } clearTimeout(moveT); clearFx();
   S = null; st.playing = false;
 }
 
 /** 다음 문제로(자동·“다음 ▶” 버튼·감시 타이머 모두 여기로) */
 export function advance(firstCall = false) {
-  try { stopListen(); } catch { /* */ }
+  try { stopListen(); stopInstrument(); clearTimeout(moveT); clearTimeout(instT); } catch { /* */ }
   if (!S) return;
   clearTimeout(timer);
   if (!firstCall) S.lockAt = 0;
@@ -152,14 +153,15 @@ function right() {
   if (!S || !S.q) return;
   const q = S.q;
   S.lock = true;
-  schedule(q.f === "trace" || q.f === "match" ? 1800 : 1300); // ← 가장 먼저 다음 문제 타이머!
+  const tune = q.f === "play" ? tuneOf(q.x.pads, S.ix.fill) : "";
+  schedule(tune ? Math.min(3700, 1000 + seqLen(tune) * 1000) : q.f === "paint" ? 2200 : q.f === "trace" || q.f === "match" ? 1800 : 1300); // ← 가장 먼저 다음 문제 타이머!
   try { const g = gainFor(S.w); S.pts += g; S.fb = rp(OKS) + ` +${g}점`; } catch (e) { note(e); }
   try { run = S.w === 0 && !S.hq ? run + 1 : 0; keep = run === 3 || run === 6 || run === 9; S.tmsg = keep ? teacherLine(tOf(S), "streak") : S.lv && Math.random() < 0.4 ? rp(LV_GOOD) : ""; } catch { /* */ }
-  try { fx("ok"); sfx("ok"); } catch (e) { note(e); }
+  try { fx("ok"); if (tune) setTimeout(() => { if (S?.q === q) instrument(tune); }, 500); else sfx("ok"); } catch (e) { note(e); }
   try { recordDone(S, get(st.me!), S.w === 0); fault("done"); } catch (e) { note(e); }
   try { saveLocal(); } catch { /* */ }
   draw();
-  try { if (q.en) say(q.en, "en-US"); else say("정답!"); } catch { /* */ }
+  try { if (q.en) say(q.en, "en-US"); else if (!tune) say(q.x?.free ? "멋진 작품이에요!" : q.f === "move" ? "멋져요!" : "정답!"); } catch { /* */ }
 }
 
 /** 틀림(고르기·학습지형 공통): 기회를 다 쓰면(고르기 2번·학습지형 3번) 정답을 보여 주고 넘어가요 */
@@ -201,6 +203,8 @@ function piecesLeft(S: Stage): number {
     case "sort": return x.items.length - I.got.length;
     case "dots": return x.pts.length - I.fill.length;
     case "findall": return x.hit.length - I.got.length;
+    case "paint": return x.free ? 0 : x.regs.length - I.got.length;
+    case "play": return x.free ? 0 : x.need.length - I.fill.length;
     default: return 0;
   }
 }
@@ -366,19 +370,53 @@ export function ix(arg: string) {
   if (S.q.f === "speak" && arg === "sp:go") return micGo();
   if (S.q.f === "speak" && arg === "sp:model") { try { hush(); say(S.q.x.say, S.q.x.lang); } catch { /* */ } return; }
   if (S.q.f === "speak" && arg === "sp:skip") return micSkip("");
+  if (S.q.f === "play" && arg === "n:hear") return replaySound();
+  if (S.q.f === "move" && arg === "mv:go") return moveGo();
+  if (S.q.f === "move" && arg === "mv:skip") return moveSkip();
+  if (S.q.f === "play") { // 🎹 누른 소리가 바로 나요(문제를 읽던 말과 들려주던 가락은 멈춰요)
+    const pad = S.q.x.pads[Number(arg.slice(2))];
+    if (pad) { clearTimeout(instT); readSeq++; hush(); stopInstrument(); instrument(pad.s); }
+  }
   let r: string = "";
   try { r = ixAct(S, arg); } catch (e) { note(e); }
   if (r === "done") { S.ok = 0; return right(); }
   if (r === "bad") {
     return wrong(() => { ixReveal(S!); S!.ok = 0; return ixAnswerText(S!) + " 같이 기억해요! 🌟"; });
   }
-  if (r === "ok") { try { sfx("pop"); } catch { /* */ } }
+  if (S.q.f === "play") { /* 악기 소리가 나니까 톡 소리는 빼요 */ }
+  else if (r === "ok") { try { sfx("pop"); } catch { /* */ } }
   else if (arg.startsWith("tr:")) { /* 따라 쓰기: 조용히 */ }
   else { try { sfx("tap"); } catch { /* */ } }
   draw();
 }
 export const ixState = () => S?.ix ?? null;
 
+// ── 🤸 몸으로 해요: 시작을 누르면 동작 그림이 차례로 바뀌고, 다 하면 "다 했어요!" ──
+let moveT: ReturnType<typeof setTimeout> | undefined;
+function moveGo() {
+  if (!S?.q || S.lock || S.ix.mic) return;
+  const q = S.q, x = q.x, ms = Number((window as any).__kkMoveMs) || x.sec * 1000;
+  clearTimeout(moveT); clearTimeout(instT); readSeq++;
+  ixAct(S, "mv:go");
+  const show = () => {
+    if (!S || S.q !== q || S.lock) return;
+    draw();
+    const k = S.ix.fill.length - 1;
+    if (!S.ix.mic) { try { sfx("sparkle"); say("와, 끝까지 했어요!"); } catch { /* */ } return; }
+    try { hush(); let on = false; const go = () => { if (!on && S?.q === q && S.ix.mic && S.ix.fill.length - 1 === k) { on = true; if (x.beat) instrument(x.beat); } }; say(plain(x.steps[k][1]), "ko-KR", go); setTimeout(go, 2600); } catch { /* */ }
+    moveT = setTimeout(() => { if (S && S.q === q && !S.lock) { ixAct(S, "mv:next"); show(); } }, ms);
+  };
+  show();
+}
+/** 지금 움직이기 어려운 곳이면 그냥 넘어가요 */
+function moveSkip() {
+  if (!S?.q || S.lock) return;
+  clearTimeout(moveT);
+  S.lock = true; schedule(1500);
+  try { ixReveal(S); S.ix.solved = true; S.ok = 0; S.fb = "넓은 곳에 가면 꼭 해 봐요! 🌟"; recordDone(S, get(st.me!), false); } catch (e) { note(e); }
+  try { saveLocal(); } catch { /* */ }
+  draw();
+}
 /** 🎤 말하기: 한 번 듣고 맞았는지 봐요(소리가 안 들리면 틀린 걸로 치지 않아요) */
 function micGo() {
   if (!S?.q || S.ix.mic) return;
@@ -453,7 +491,7 @@ function playHtml(S: Stage) {
   const labs = q.opts.some((o) => o.includes('class="lab"'));
   const cls = q.x?.ox ? "ox" : sv ? "svgs" : labs ? "labs" : emo ? "emos" : long ? "long" : q.opts.length === 2 ? "two" : "";
   const isIx = !!q.f && q.f !== "mc" && q.f !== "listen";
-  const fmtChip = q.x?.ox ? (q.ko ? "" : `<span class="fmtchip">⭕❌ 맞을까 틀릴까</span>`) : q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${FMT_NAME[q.f]}</span>` : "";
+  const fmtChip = q.x?.ox ? (q.ko ? "" : `<span class="fmtchip">⭕❌ 맞을까 틀릴까</span>`) : q.f && q.f !== "mc" ? `<span class="fmtchip">${FMT_ICON[q.f]} ${q.f === "trace" && q.x?.g?.startsWith("@") ? "따라 그리기" : FMT_NAME[q.f]}</span>` : "";
   const koBtn = q.ko ? `<button class="kohelp" data-act="koHelp" aria-label="한국어로 도움 듣기">🇰🇷 <span class="lg">한국어 </span>도움</button>` : "";
   const rd = canRead(q), sa = rd || autoRead(q);
   return `

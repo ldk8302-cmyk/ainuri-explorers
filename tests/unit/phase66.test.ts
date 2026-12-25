@@ -86,7 +86,7 @@ describe("66단계: 도전 고르기 · 보상 · 기록", () => {
   beforeEach(() => { try { localStorage.clear(); } catch { /* */ } });
   it("기본 기록과 따로 쌓이고, 보상이 두 배보다 커요", () => {
     const p = blank("hd1"); expect(hardOn(p, "m")).toBe(false); setHard(p, "m", true); expect(hardOn(p, "m")).toBe(true); expect(hardOn(p, "h")).toBe(false);
-    setHard(p, "s", true); expect(hardOn(p, "s")).toBe(false); // 아직 도전 문제가 없는 과목
+    setHard(p, "c", true); expect(hardOn(p, "c")).toBe(false); // 아직 도전 문제가 없는 과목
     const pt = p.pt, g = recordLv(p, "m", 2, 85, true);
     expect(g.first && g.pt === HARD_REWARD && p.pt === pt + HARD_REWARD).toBe(true); expect(HARD_REWARD).toBeGreaterThan(LV_REWARD * 2);
     expect(gradeOf(p, "m", 2, true)).toBe(2); expect(gradeOf(p, "m", 2)).toBe(0); expect(hardStk(p, "m")).toEqual([false, true, false, false, false, false]);

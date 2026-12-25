@@ -4,7 +4,7 @@
  * - ixAct 결과: "ok" 한 칸 맞힘 · "bad" 틀림 · "done" 다 풀었어요 · "" 고르기만
  */
 import type { Stage } from "../game/stage";
-import { scoreBlind, glyphOf, glyphCells, LOW_GLYPH, scoreTrace, type Pt } from "../data/strokes";
+import { ART_BASE, ART_FILL, scoreBlind, glyphOf, glyphCells, LOW_GLYPH, scoreTrace, type Pt } from "../data/strokes";
 import { heardOk } from "../core/listen";
 import { esc } from "../core/util";
 
@@ -74,6 +74,33 @@ export function ixHtml(S: Stage): string {
         <p class="ixhint">${solved ? "" : `🔍 ${left}개 남았어요`}</p>`;
     }
   }
+  switch (q.f) {
+    case "paint": {
+      const regs = x.regs as { d: string; at?: Pt; n?: string }[], pal = x.pal as [string, string][], cur = I.sel ? Number(I.sel.slice(2)) : -1;
+      const all = regs.every((_, i) => I.put[i] !== undefined);
+      return `<svg class="pnt${solved ? " solved" : ""}" viewBox="${x.vb}" role="img" aria-label="색칠 그림">${x.under}${regs.map((r, i) => `<path class="preg${I.put[i] === undefined ? " emp" : ""}${shake("r:" + i)}" d="${r.d}" fill="${I.put[i] === undefined ? "#fffdf6" : pal[I.put[i]][1]}" data-act="ix" data-arg="r:${i}"/>`).join("")}<g class="pov">${x.over}${regs.map((r, i) => (r.n && r.at && I.put[i] === undefined ? `<text x="${r.at[0]}" y="${r.at[1]}">${r.n}</text>` : "")).join("")}</g></svg>
+        <div class="ppal n${pal.length}${shake("p:0")}">${pal.map((c, k) => `<button class="pcol${cur === k ? " sel" : ""}" style="--c:${c[1]}" data-act="ix" data-arg="p:${k}" ${solved ? "disabled" : ""} aria-label="${c[0]}"><i></i><small>${c[0]}</small></button>`).join("")}</div>
+        ${x.free && !solved ? `<div class="trbtns"><button class="pri" data-act="ix" data-arg="p:ok" ${all ? "" : 'disabled aria-disabled="true"'}>🖼️ 완성!</button></div>` : ""}<p class="ixhint">${solved ? "" : cur < 0 ? "👇 먼저 크레파스를 골라요" : x.free ? (all ? "마음에 들면 완성을 눌러요" : "👆 칸마다 마음껏 칠해요") : "👆 칠할 곳을 눌러요"}</p>`;
+    }
+    case "play": {
+      const pads = x.pads as { s: string; l: string; c: string; e?: string }[], need = x.need as number[], N2 = x.free || need.length, notes = pads.every((p) => !p.e);
+      const chip = (i: number) => {
+        const k = I.fill[i], on = k !== undefined || solved, v = k ?? need[i], show = on || (!x.free && !x.hide);
+        return `<span class="nchip${on ? " on" : ""}${i === I.fill.length && !solved ? " next" : ""}" style="--c:${show && v !== undefined ? pads[v].c : "#fff"}">${show && v !== undefined ? pads[v].e || pads[v].l : "?"}</span>`;
+      };
+      return `<div class="nrow n${N2}">${[...Array(N2)].map((_, i) => chip(i)).join("")}</div>
+        <div class="${notes ? "xylo" : "pads"} n${pads.length}${shake("n:0")}">${pads.map((p, k) => `<button class="pad" style="--c:${p.c};--h:${(100 - k * (notes ? 5 : 0)).toFixed(0)}%" data-act="ix" data-arg="n:${k}" ${solved ? "disabled" : ""}>${p.e ? `<b>${p.e}</b>` : ""}<small>${p.l}</small></button>`).join("")}</div>
+        ${solved ? "" : `<div class="trbtns">${x.free ? `<button class="ghost" data-act="ix" data-arg="n:undo">↩️ 하나 지우기</button><button class="pri" data-act="ix" data-arg="n:ok" ${I.fill.length >= N2 ? "" : 'disabled aria-disabled="true"'}>🎵 완성!</button>` : `<button class="ghost" data-act="ix" data-arg="n:hear">🔊 먼저 들어 보기</button>`}</div>`}
+        <p class="ixhint">${solved ? "" : x.free ? "👆 마음에 드는 소리를 골라 칸을 채워요" : x.hide ? "👂 잘 듣고, 들은 차례대로 눌러요" : "👆 위에 있는 차례대로 눌러요"}</p>`;
+    }
+    case "move": {
+      const st = x.steps as [string, string][], n = I.fill.length, run = !!I.mic, end = n >= st.length, k = Math.min(st.length - 1, run ? n - 1 : 0);
+      if (solved) return `<div class="mvall">${st.map((s) => `<span>${s[0]}</span>`).join("")}</div>`;
+      return `${run || end ? `<div class="mvpic"><span class="mvno">${k + 1}</span>${st[k][0]}<b>${st[k][1]}</b></div><div class="mvbar"><i style="animation-duration:${x.sec}s"></i></div>` : `<div class="mvall">${st.map((s, i) => `<span><i>${i + 1}</i>${s[0]}</span>`).join("")}</div>`}
+        <div class="trbtns">${run ? "" : end ? `<button class="ghost" data-act="ix" data-arg="mv:go">🔁 한 번 더</button><button class="pri" data-act="ix" data-arg="mv:ok">🙌 다 했어요!</button>` : `<button class="ghost" data-act="ix" data-arg="mv:skip">🙈 넘어가기</button><button class="pri" data-act="ix" data-arg="mv:go">▶ 시작!</button>`}</div>
+        <p class="ixhint">${run ? "그림을 보고 따라 해요" : end ? "정말 잘 움직였어요!" : "👣 부딪히지 않게 넓은 곳에 서요"}</p>`;
+    }
+  }
   return "";
 }
 
@@ -129,17 +156,20 @@ function tracePad(g: string, ink: Pt[][], solved: boolean, w: number, blind = fa
   const low = [...g].every((c) => LOW_GLYPH[c]);
   const lines = low ? `<path d="M-3 8H${W + 3}M-3 96H${W + 3}" class="tcross"/><path d="M-3 38H${W + 3}" class="tcross tmid"/><path d="M-3 74H${W + 3}" class="tbase"/>`
     : [...Array(n)].map((_, i) => `<path d="M${i * 100 + 50} -3V103M${i * 100 - 3} 50H${i * 100 + 103}" class="tcross"/>`).join("") + [...Array(n - 1)].map((_, i) => `<path d="M${(i + 1) * 100} -3V103" class="tsep"/>`).join("");
-  const thin = [...g].some((c) => c >= "가" && c <= "힣"); // 자음·모음이 모인 글자는 안내선을 조금 가늘게(획끼리 붙어 보이지 않게)
-  return `<div class="trwrap${thin ? " syl" : ""}${solved ? " solved" : ""}${n > 1 ? " wide n" + Math.min(n, 4) : ""}">
-    <svg id="tpad" class="tpad" viewBox="-4 -4 ${W + 8} 108" data-w="${W + 8}" aria-label="글자 따라 쓰기 칸">
+  const art = g[0] === "@", fills = art ? ART_FILL[g.slice(1)] || [] : [];
+  const base = art ? ART_BASE[g.slice(1)] : undefined;
+  const thin = !art && [...g].some((c) => c >= "가" && c <= "힣"); // 자음·모음이 모인 글자는 안내선을 조금 가늘게(획끼리 붙어 보이지 않게)
+  return `<div class="trwrap${thin ? " syl" : ""}${art ? " art" : ""}${solved ? " solved" : ""}${n > 1 ? " wide n" + Math.min(n, 4) : ""}">
+    <svg id="tpad" class="tpad" viewBox="-4 -4 ${W + 8} 108" data-w="${W + 8}" aria-label="${art ? "그림 따라 그리기 칸" : "글자 따라 쓰기 칸"}">
       <rect x="-3" y="-3" width="${W + 6}" height="106" rx="10" class="tbg"/>
-      ${lines}
+      ${art ? (base ? `<path d="M50 -3V103" class="tsep tmir"/><path d="M-3 25H103M-3 50H103M-3 75H103M25 -3V103M75 -3V103" class="tcross"/><g class="tbasep">${base.map((s) => `<path d="${d(s)}"/>`).join("")}</g>` : "") : lines}
+      ${art && solved ? `<g class="tfill">${G.map((s, i) => (fills[i] ? `<path d="${d(s)}" fill="${fills[i]}"/>` : "")).join("")}${G.map((s) => `<path d="${d(s)}" class="tl"/>`).join("")}</g>` : ""}
       ${blind ? "" : `<g class="tguide">${guide}</g>
       <g class="tdemo${w > 0 ? " again" : ""}">${demo}</g>`}
       <g class="tink">${inkP}</g><path id="tcur" class="tcur"/>
       ${solved || blind ? "" : `<g class="tnums">${nums}</g>`}
     </svg>
-    <div class="trbtns">${solved ? "" : `<button class="ghost" data-act="ix" data-arg="tr:clear">🔄 다시 쓰기</button>${blind ? `<button class="ghost" data-act="ix" data-arg="tr:guide">👀 길 보기</button>` : ""}<button class="pri" data-act="ix" data-arg="tr:check">✔ 다 썼어요</button>`}</div>
+    <div class="trbtns">${solved ? "" : `<button class="ghost" data-act="ix" data-arg="tr:clear">🔄 다시 ${art ? "그리기" : "쓰기"}</button>${blind ? `<button class="ghost" data-act="ix" data-arg="tr:guide">👀 길 보기</button>` : ""}<button class="pri" data-act="ix" data-arg="tr:check">✔ 다 ${art ? "그렸어요" : "썼어요"}</button>`}</div>
   </div>`;
 }
 
@@ -230,17 +260,58 @@ export function ixAct(S: Stage, arg: string): Res {
       if (v === "check") { if (sc.pass) return finish(I); I.ink = []; I.badK = "tr"; return "bad"; }
       return "";
     }
+    case "paint": {
+      if (v === "ok") return x.free && x.regs.every((_: unknown, i: number) => I.put[i] !== undefined) ? finish(I) : "";
+      if (k === "p") { I.sel = arg; return ""; }
+      if (k !== "r") return "";
+      if (!I.sel) { I.badK = "p:0"; return ""; }
+      const c = Number(I.sel.slice(2));
+      if (x.free) { I.put[n] = c; return ""; }
+      if (I.put[n] !== undefined) return "";
+      if (x.want[n] !== c) { I.badK = arg; return "bad"; }
+      I.put[n] = c; I.got.push(n);
+      return I.got.length === x.regs.length ? finish(I, true) : "ok";
+    }
+    case "play": {
+      if (v === "undo") { I.fill.pop(); return ""; }
+      if (v === "ok") return x.free && I.fill.length >= x.free ? finish(I) : "";
+      if (v === "hear" || k !== "n" || !x.pads[n]) return "";
+      if (x.free) { if (I.fill.length < x.free) I.fill.push(n); return ""; }
+      if (x.need[I.fill.length] !== n) { I.badK = "n:0"; if (x.hide) I.fill = []; return "bad"; }
+      I.fill.push(n);
+      return I.fill.length === x.need.length ? finish(I) : "ok";
+    }
+    case "move": {
+      if (v === "go") { I.fill = [0]; I.mic = 1; return ""; }
+      if (v === "next") { if (I.fill.length >= x.steps.length) I.mic = 0; else I.fill.push(I.fill.length); return ""; }
+      if (v === "ok") return !I.mic && I.fill.length >= x.steps.length ? finish(I) : "";
+      return "";
+    }
   }
   return "";
 }
-const finish = (I: Stage["ix"]): Res => { I.solved = true; I.sel = ""; return "done"; };
+const finish = (I: Stage["ix"], keep = false): Res => { I.solved = true; if (!keep) I.sel = ""; return "done"; };
 
 /** 선생님 힌트: 맞는 한 걸음을 대신 해 줘요("done"이면 다 풀림) */
 export function ixHint(S: Stage): Res {
   const q = S.q!, x = q.x, I = S.ix;
   if (I.solved) return "";
-  I.sel = ""; I.badK = "";
+  if (q.f !== "paint") I.sel = "";
+  I.badK = "";
   switch (q.f) {
+    case "paint": {
+      const i = x.regs.findIndex((_: unknown, j: number) => I.put[j] === undefined);
+      if (i < 0) return "";
+      I.put[i] = x.free ? i % x.pal.length : x.want[i];
+      if (x.free) return "ok";
+      I.got.push(i);
+      return I.got.length === x.regs.length ? finish(I) : "ok";
+    }
+    case "play": {
+      if (x.free) { if (I.fill.length < x.free) I.fill.push(I.fill.length % x.pads.length); return "ok"; }
+      I.fill.push(x.need[I.fill.length]);
+      return I.fill.length === x.need.length ? finish(I) : "ok";
+    }
     case "match": {
       const li = x.L.findIndex((_: string, i: number) => !I.got.includes(i));
       if (li < 0) return "";
@@ -292,6 +363,9 @@ export function ixReveal(S: Stage) {
     case "findall": I.got = [...x.hit]; break;
     case "dots": I.fill = x.pts.map((_: unknown, i: number) => i); break;
     case "trace": I.ink = []; break;
+    case "paint": x.regs.forEach((_: unknown, i: number) => { if (I.put[i] === undefined) I.put[i] = x.free ? i % x.pal.length : x.want[i]; }); break;
+    case "play": I.fill = [...x.need]; break;
+    case "move": I.mic = 0; break;
   }
 }
 
@@ -300,7 +374,7 @@ export function ixAnswerText(S: Stage) {
   const q = S.q!;
   switch (q.f) {
     case "keypad": return `정답은 ${q.x.n}이에요.`;
-    case "trace": return "글자 쓰는 순서를 같이 볼까요?";
+    case "trace": return q.x.g[0] === "@" ? "그리는 순서를 같이 볼까요?" : "글자 쓰는 순서를 같이 볼까요?";
     case "speak": return `정답은 “${q.x.say}”예요.`;
     default: return "정답을 같이 볼까요?";
   }

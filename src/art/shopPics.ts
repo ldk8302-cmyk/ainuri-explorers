@@ -14,7 +14,10 @@ for (const i of ITEMS) if (["dl", "pe", "sc"].includes(i.slot)) BYV[i.slot + ":"
 
 /** P언니 인형(d_pu_*)은 캐릭터 그림 ch-pu-* */
 export const isPu = (id: string) => id.startsWith("d_pu_");
+/** 🐱 코로 동물 친구(e_ko1~8)는 코로 스티커 그림 r1~r8 */
+export const isKo = (id: string) => id.startsWith("e_ko");
 export const shopPicUrl = (id: string) => {
+  if (isKo(id)) return `art/stickers/r${id.slice(4)}.webp`;
   if (isPu(id)) { const k = "pu-" + id.slice(5); return CH.has(k) ? `art/chars/ch-${k}.webp` : ""; }
   return IT.has("shop-" + id) ? `art/items/it-shop-${id}.webp` : "";
 };

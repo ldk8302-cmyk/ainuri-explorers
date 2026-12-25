@@ -4,7 +4,8 @@ import { rp } from "../core/util";
 import { say } from "../core/speech";
 import { sfx } from "../core/sound";
 import { lookOf, type Player } from "../game/player";
-import { wornSets } from "../data/items";
+import { isKo } from "../art/shopPics";
+import { ITEMS, wornSets } from "../data/items";
 import { TEACHERS } from "../data/regions";
 
 /**
@@ -125,7 +126,7 @@ export function poke(p: Player) {
   say(t);
 }
 
-const PET_NAME: Record<string, string> = { puppy: "강아지", kitty: "고양이", bunny: "토끼", chick: "병아리", dragon: "아기 용" };
+const PET_NAME: Record<string, string> = { puppy: "강아지", kitty: "고양이", bunny: "토끼", chick: "병아리", dragon: "아기 용", ...Object.fromEntries(ITEMS.filter((i) => isKo(i.id)).map((i) => [i.v, i.name])) };
 const PET_SAY: Record<string, string> = { puppy: "멍멍!", kitty: "야옹!", bunny: "깡충깡충!", chick: "삐약삐약!", dragon: "크앙!" };
 
 /** 동물 친구를 눌렀을 때 */
@@ -134,7 +135,7 @@ export function petPoke(p: Player) {
   if (!pe) return;
   const w = document.querySelector(".petwrap");
   if (w) { w.classList.remove("hop"); void (w as HTMLElement).offsetWidth; w.classList.add("hop"); }
-  const t = PET_SAY[pe] || "안녕!";
+  const t = PET_SAY[pe] || (pe.startsWith("ko") ? "야옹!" : "안녕!");
   setBubble(`${PET_NAME[pe]}: ${t}`);
   sfx("pop");
   say(t);
