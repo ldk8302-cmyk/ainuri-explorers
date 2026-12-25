@@ -15,7 +15,8 @@ import { clearFx, confetti, fx } from "./fx";
 import { ico } from "../art/icons";
 import { instrument, music, seqLen, sfx, stopInstrument } from "../core/sound";
 import { tuneOf } from "../quiz/interactive";
-import { drawLines, ixAct, ixAnswerText, ixHtml, ixReveal } from "./widgets";
+import { drawLines, ixAct, ixAnswerText, ixHtml, ixReveal, boardOf, codeReady, codeRun, codeWhy } from "./widgets";
+import { ACT, DIR, solve as solveBoard } from "../quiz/codeKit";
 import { addReview, doneReview, dueReview } from "../game/extras";
 import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { emojify } from "./emoji";
@@ -51,6 +52,8 @@ const thinkOn = () => { try { return !(navigator as any).webdriver || !!(window 
 export const triesOf = (q: NonNullable<Stage["q"]>) => (isMc(q) ? (q.opts.length <= 2 ? 1 : 2) : 3);
 export const setHome = (f: () => void) => { goHome = f; };
 export const currentStage = () => S;
+/** 내가 만든 게임의 풀이(시험에서 써요) */
+export const codePlan = () => (S?.q?.f === "code" ? solveBoard(boardOf(S))[0] || [] : []);
 
 const OKS = ["잘했어! 🎉", "대단해! ⭐", "우와, 정답이야! 👏", "멋져! 🌟", "최고야! 💖", "척척박사! 🧠"];
 const TRY = ["괜찮아! 다시 한번 골라 볼까? 🙂", "아깝다! 그림을 다시 살펴봐요 👀", "좋은 생각이었어! 한 번 더! 💪"];
@@ -153,8 +156,9 @@ function right() {
   if (!S || !S.q) return;
   const q = S.q;
   S.lock = true;
+  if (q.f === "anim") setTimeout(() => { if (S?.q === q) animShow(actsNow(S), 0.7); }, 60);
   const tune = q.f === "play" ? tuneOf(q.x.pads, S.ix.fill) : "";
-  schedule(tune ? Math.min(3700, 1000 + seqLen(tune) * 1000) : q.f === "paint" ? 2200 : q.f === "trace" || q.f === "match" ? 1800 : 1300); // ← 가장 먼저 다음 문제 타이머!
+  schedule(tune ? Math.min(3700, 1000 + seqLen(tune) * 1000) : q.f === "anim" ? 700 + actsNow(S).length * 750 : q.f === "paint" ? 2200 : q.f === "trace" || q.f === "match" ? 1800 : 1300); // ← 가장 먼저 다음 문제 타이머!
   try { const g = gainFor(S.w); S.pts += g; S.fb = rp(OKS) + ` +${g}점`; } catch (e) { note(e); }
   try { run = S.w === 0 && !S.hq ? run + 1 : 0; keep = run === 3 || run === 6 || run === 9; S.tmsg = keep ? teacherLine(tOf(S), "streak") : S.lv && Math.random() < 0.4 ? rp(LV_GOOD) : ""; } catch { /* */ }
   try { fx("ok"); if (tune) setTimeout(() => { if (S?.q === q) instrument(tune); }, 500); else sfx("ok"); } catch (e) { note(e); }
@@ -176,7 +180,7 @@ function wrong(reveal: () => string) {
     try { recordDone(S, get(st.me!), false); fault("done"); } catch (e) { note(e); }
     try { saveLocal(); } catch { /* */ }
   } else {
-    S.fb = rp(TRY) + (max - S.w === 1 && isMc(S.q) ? " (−3점 · 마지막 기회!)" : " (−3점)");
+    S.fb = S.q.f === "code" ? `${codeWhy(S)} (−3점)` : rp(TRY) + (max - S.w === 1 && isMc(S.q) ? " (−3점 · 마지막 기회!)" : " (−3점)");
   }
   run = 0;
   // 처음 틀리면: 힌트를 살짝(힌트 개수는 그대로) · 학습지형에서 두 번째로 틀리면: 정답 한 조각을 놓아 줘요
@@ -204,7 +208,8 @@ function piecesLeft(S: Stage): number {
     case "dots": return x.pts.length - I.fill.length;
     case "findall": return x.hit.length - I.got.length;
     case "paint": return x.free ? 0 : x.regs.length - I.got.length;
-    case "play": return x.free ? 0 : x.need.length - I.fill.length;
+    case "play": case "anim": return x.free ? 0 : x.need.length - I.fill.length;
+    case "code": return x.free ? 0 : x.sol.length; // 명령 놓기: 다음 명령을 놓아 줘도 출발은 아이가 눌러요
     default: return 0;
   }
 }
@@ -373,6 +378,8 @@ export function ix(arg: string) {
   if (S.q.f === "play" && arg === "n:hear") return replaySound();
   if (S.q.f === "move" && arg === "mv:go") return moveGo();
   if (S.q.f === "move" && arg === "mv:skip") return moveSkip();
+  if (S.q.f === "code" && arg === "cd:go") return codeGo();
+  if (S.q.f === "anim" && arg === "an:see") return animGo();
   if (S.q.f === "play") { // 🎹 누른 소리가 바로 나요(문제를 읽던 말과 들려주던 가락은 멈춰요)
     const pad = S.q.x.pads[Number(arg.slice(2))];
     if (pad) { clearTimeout(instT); readSeq++; hush(); stopInstrument(); instrument(pad.s); }
@@ -407,6 +414,71 @@ function moveGo() {
     moveT = setTimeout(() => { if (S && S.q === q && !S.lock) { ixAct(S, "mv:next"); show(); } }, ms);
   };
   show();
+}
+// ── 🤖 명령 놓기: 출발을 누르면 놓은 명령대로 한 칸씩 움직여요 ──
+const stepMs = (ms: number) => Number((window as any).__kkMoveMs) || ms;
+function codeGo() {
+  if (!S?.q || S.lock || S.ix.mic || !codeReady(S)) return;
+  const q = S.q, r = codeRun(S), ms = stepMs(q.x.rule ? 360 : 430), rule = !!q.x.rule;
+  ixAct(S, "cd:go"); S.tmsg = "";
+  try { readSeq++; hush(); } catch { /* */ }
+  draw();
+  const live = () => S?.q === q && !S.lock && !!S.ix.mic;
+  let i = 0;
+  const step = () => {
+    if (!live()) return;
+    const me = document.querySelector<SVGGElement>(".cbox .cme"), s = r.steps[i++];
+    document.querySelectorAll(".cslot.run").forEach((e) => e.classList.remove("run"));
+    if (!s || !me) { setTimeout(() => { if (live()) ix("cd:end"); }, ms * 0.6); return; }
+    if (!rule) document.querySelector(`.cslot[data-k="${s.k}"]`)?.classList.add("run");
+    const X = s.x * 60, Y = s.y * 60, to = `translate(${X}px,${Y}px)`, v = DIR[s.d], from = getComputedStyle(me).transform;
+    try {
+      if (s.ev === "bump") me.animate([{ transform: to }, { transform: `translate(${X + v[0] * 16}px,${Y + v[1] * 16}px)` }, { transform: `translate(${X - v[0] * 5}px,${Y - v[1] * 5}px)` }, { transform: to }], { duration: ms });
+      else if (s.ev === "jump") { const m = new DOMMatrixReadOnly(from); me.animate([{ transform: from }, { transform: `translate(${(m.e + X) / 2}px,${(m.f + Y) / 2 - 26}px)` }, { transform: to }], { duration: ms, easing: "ease-in-out" }); }
+      else me.animate([{ transform: from }, { transform: to }], { duration: ms * 0.85, easing: "ease-in-out" });
+    } catch { /* */ }
+    me.style.transform = to;
+    if (s.ev === "get") { const g = boardOf(S!).get.findIndex((p) => p[0] === s.x && p[1] === s.y); setTimeout(() => document.querySelector(`.cget[data-k="${g}"]`)?.setAttribute("opacity", "0"), ms * 0.6); }
+    try { if (s.ev !== "bump") sfx(s.ev === "get" ? "sparkle" : "tap"); } catch { /* */ }
+    setTimeout(step, ms);
+  };
+  setTimeout(step, ms * 0.4);
+}
+
+// ── 🎬 애니메이션: 놓은 카드 차례대로 주인공이 움직여요 ──
+/** 지금 보여 줄 움직임(맞히는 문제는 본보기, 만드는 문제는 내가 놓은 것) */
+const actsNow = (s: Stage): string[] => { const x = s.q!.x; return x.free ? s.ix.fill.map((k) => x.acts[k]) : x.need; };
+const AN: Record<string, Keyframe[]> = {
+  jump: [{ transform: "none" }, { transform: "translateY(-46px)" }, { transform: "none" }, { transform: "translateY(-26px)" }, { transform: "none" }],
+  spin: [{ transform: "rotate(0)" }, { transform: "rotate(360deg)" }], big: [{ transform: "none" }, { transform: "scale(1.65)" }, { transform: "scale(1.65)" }, { transform: "none" }],
+  hi: [{ transform: "none" }, { transform: "rotate(-9deg)" }, { transform: "rotate(9deg)" }, { transform: "none" }], nap: [{ transform: "none" }, { transform: "rotate(86deg) translateY(6px)" }, { transform: "rotate(86deg) translateY(6px)" }, { transform: "none" }],
+  shake: [{ transform: "none" }, { transform: "translateX(-14px) rotate(-10deg)" }, { transform: "translateX(14px) rotate(10deg)" }, { transform: "translateX(-14px) rotate(-10deg)" }, { transform: "translateX(14px) rotate(10deg)" }, { transform: "none" }],
+  hide: [{ opacity: 1 }, { opacity: 0, transform: "scale(.2)" }, { opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "none" }], wow: [{ transform: "none" }, { transform: "scale(1.15,.88)" }, { transform: "scale(.9,1.14)" }, { transform: "scale(1.1,.94)" }, { transform: "none" }]
+};
+function animShow(acts: string[], sp = 1, done?: () => void) {
+  const q = S?.q, ms = stepMs(1050 * sp); let i = 0, at = 60;
+  const step = () => {
+    if (!S || S.q !== q) return;
+    const p = document.querySelector<SVGGElement>(".abox .anp"), h = p?.querySelector<SVGGElement>(".anh"), b = p?.querySelector<SVGGElement>(".anb"), a = acts[i];
+    document.querySelectorAll(".aslot.run").forEach((e) => e.classList.remove("run"));
+    if (!p || !h || !b || !a) return done?.();
+    if (q!.x.free || S.lock) document.querySelector(`.aslot[data-k="${i}"]`)?.classList.add("run");
+    try {
+      if (a === "go") { const nx = at > 230 ? 60 : at + 50; p.animate([{ transform: `translate(${at}px,132px)` }, { transform: `translate(${(at + nx) / 2}px,124px)` }, { transform: `translate(${nx}px,132px)` }], { duration: ms * 0.8 }); p.style.transform = `translate(${nx}px,132px)`; at = nx; }
+      else h.animate(AN[a], { duration: ms * 0.85, easing: "ease-in-out" });
+      const say_ = ACT[a][2]; b.querySelector("text")!.textContent = say_; if (say_) b.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 1 }, { opacity: 0 }], { duration: ms * 0.9 });
+      sfx(a === "jump" ? "pop" : "tap");
+    } catch { /* */ }
+    i++; setTimeout(step, ms);
+  };
+  step();
+}
+function animGo() {
+  if (!S?.q || S.lock || S.ix.mic) return;
+  const q = S.q, acts = actsNow(S); if (!acts.length) return;
+  try { readSeq++; hush(); } catch { /* */ }
+  ixAct(S, "an:see"); draw();
+  setTimeout(() => animShow(acts, 1, () => { if (S?.q === q && !S.lock) { ixAct(S, "an:end"); draw(); } }), 250);
 }
 /** 지금 움직이기 어려운 곳이면 그냥 넘어가요 */
 function moveSkip() {

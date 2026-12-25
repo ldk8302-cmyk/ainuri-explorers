@@ -52,7 +52,7 @@ export const blank = (id = ""): Player => ({
 
 /** 진행 비교: 끝낸 단계 → 경험치 순서(초기화한 기록이 더 새것이면 그쪽이 이겨요) */
 export const progress = (p: Pick<Player, "done" | "xp">) => N(p.done) * 1e9 + N(p.xp);
-export const FMTS = ["mc", "trace", "match", "order", "tiles", "sort", "keypad", "findall", "listen", "speak", "dots", "paint", "play", "move"];
+export const FMTS = ["mc", "trace", "match", "order", "tiles", "sort", "keypad", "findall", "listen", "speak", "dots", "paint", "play", "move", "code", "anim"];
 
 const clampI = (v: unknown, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(N(v))));
 const pair = (v: unknown): [number, number] => (Array.isArray(v) ? [clampI(v[0], 0, 1e7), clampI(v[1], 0, 1e7)] : [0, 0]);

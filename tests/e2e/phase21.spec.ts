@@ -6,7 +6,7 @@ import { LOCAL, enter, subj, noHorizontalOverflow, info, solveIx, playStage, goH
  * 화면 사진: shots/phase21/
  */
 const demo = (p: Page, s: string, lv: number, t: string) => p.evaluate(([s, lv, t]) => (window as any).__kk.demoLv(s, lv, t), [s, lv, t] as const);
-const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots", "paint", "play", "move"]);
+const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots", "paint", "play", "move", "code", "anim"]);
 
 /** 지금 문제를 정답으로 풀어요(고르기는 정답 보기를 눌러요) */
 async function solve(p: Page) {
@@ -41,11 +41,11 @@ export const NEW_TYPES: [string, number, string][] = [
   ["a", 3, "lv:b3cmix"], ["a", 3, "lv:b3cmixp"], ["a", 3, "lv:b3torig"], ["a", 3, "lv:b3tcut"], ["a", 3, "lv:b3tfree"],
   ["a", 4, "lv:b4gdance"], ["a", 4, "lv:b4gsay"], ["a", 4, "lv:b4gface"], ["a", 4, "lv:b4gorder"],
   ["a", 5, "lv:b5tfree"], ["a", 5, "lv:b5thalf"], ["a", 5, "lv:b5cart"], ["a", 5, "lv:b5cartm"], ["a", 5, "lv:b5mfree"],
-  ["c", 1, "lv:cdir"], ["c", 1, "lv:cdirl"], ["c", 1, "lv:crobot1"], ["c", 1, "lv:corder"], ["c", 1, "lv:ctrack1"],
-  ["c", 2, "lv:cfollow"], ["c", 2, "lv:csort"], ["c", 2, "lv:cfind"], ["c", 2, "lv:cox2"], ["c", 2, "lv:cdirl2"],
-  ["c", 3, "lv:cloop"], ["c", 3, "lv:cloopk"], ["c", 3, "lv:cpat"], ["c", 3, "lv:crobotl"], ["c", 3, "lv:cloopL"], ["c", 3, "lv:cpato"],
-  ["c", 4, "lv:cif"], ["c", 4, "lv:cifs"], ["c", 4, "lv:cifk"], ["c", 4, "lv:cifm"], ["c", 4, "lv:cifl"],
-  ["c", 5, "lv:cdebug"], ["c", 5, "lv:crobot5"], ["c", 5, "lv:cfollow5"], ["c", 5, "lv:cox5"], ["c", 5, "lv:ctrack5"]
+  ["c", 1, "lv:c1sfindr"], ["c", 1, "lv:c1dlisten"], ["c", 1, "lv:c1dgo"], ["c", 1, "lv:c1smove"], ["c", 1, "lv:c1story"],
+  ["c", 2, "lv:c2dmean"], ["c", 2, "lv:c2sjump"], ["c", 2, "lv:c2sgo"], ["c", 2, "lv:c2sanim"], ["c", 2, "lv:c2sposeo"], ["c", 2, "lv:c2scount"],
+  ["c", 3, "lv:c3lpack"], ["c", 3, "lv:c3lnext"], ["c", 3, "lv:c3lcolor"], ["c", 3, "lv:c3lbeat"], ["c", 3, "lv:c3lanim"], ["c", 3, "lv:c3lgo"],
+  ["c", 4, "lv:c4fmaze"], ["c", 4, "lv:c4fswap"], ["c", 4, "lv:c4ffix"], ["c", 4, "lv:c4fmany"], ["c", 4, "lv:c4fstar"],
+  ["c", 5, "lv:c5sfree"], ["c", 5, "lv:c5iif"], ["c", 5, "lv:c5irule"], ["c", 5, "lv:c5lrep"], ["c", 5, "lv:c5sgame"], ["c", 5, "lv:c5sscore"], ["c", 5, "lv:c5smovie"]
 ];
 
 test.describe("20단계: 학습지 수준 개편", () => {

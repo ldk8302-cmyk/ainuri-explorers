@@ -45,11 +45,11 @@ export const SKILLS: Skill[] = [
   { k: "aart", s: "a", icon: "✂️", name: "미술 도구·모양", re: /^[bg]\dt/, x: /^(atool\w*|ashape\w*)$/, tip: "안전 가위로 종이 오리기, 모양 붙이기를 해 보세요." },
   { k: "agym", s: "a", icon: "⚽", name: "운동·안전", re: /^[bg]\dg/, x: /^(asp\w*|asafe|amove\w*|abody)$/, tip: "동물 흉내 걷기, 신호등 놀이로 몸과 안전 규칙을 익혀요." },
   // 코딩
-  { k: "cdir", s: "c", icon: "➡️", name: "방향·화살표", re: /cox1|cdir|copp|ctrack|cseq/, tip: "‘오른쪽 두 칸!’ 명령으로 집 안 보물찾기를 해 보세요." },
-  { k: "cseq", s: "c", icon: "🤖", name: "순서대로 명령", re: /corder|crobot|cfollow|cfind/, tip: "양치·옷 입기 순서를 카드로 놓아 보세요." },
-  { k: "cloop", s: "c", icon: "🔁", name: "반복", re: /cloop/, tip: "‘손뼉 3번 반복!’처럼 반복 놀이를 해 보세요." },
-  { k: "cif", s: "c", icon: "🚦", name: "조건(만약 ~면)", re: /cox4|cif/, tip: "‘만약 빨간 카드면 앉고, 파란 카드면 서기’ 놀이를 해 보세요." },
-  { k: "cfix", s: "c", icon: "🐞", name: "규칙·고치기", re: /cdebug|cpat|csort/, tip: "일부러 틀린 순서를 보여 주고 고쳐 보게 해 주세요." }
+  { k: "cdir", s: "c", icon: "➡️", name: "방향·화살표", re: /^[cx]\dd|cdir/, tip: "‘오른쪽 두 칸!’ 명령으로 집 안 보물찾기를 해 보세요." },
+  { k: "cseq", s: "c", icon: "🤖", name: "순서대로 명령", re: /^[cx]\ds|corder/, tip: "양치·옷 입기 순서를 카드로 놓아 보세요." },
+  { k: "cloop", s: "c", icon: "🔁", name: "반복", re: /^[cx]\dl|cloop/, tip: "‘손뼉 3번 반복!’처럼 반복 놀이를 해 보세요." },
+  { k: "cif", s: "c", icon: "🚦", name: "조건(만약 ~면)", re: /^[cx]\di|cif/, tip: "‘만약 빨간 카드면 앉고, 파란 카드면 서기’ 놀이를 해 보세요." },
+  { k: "cfix", s: "c", icon: "🐞", name: "고치기·문제 해결", re: /^[cx]\df|cdebug/, tip: "일부러 틀린 순서를 보여 주고 고쳐 보게 해 주세요." }
 ];
 export const SKILL_BY: Record<string, Skill> = Object.fromEntries(SKILLS.map((x) => [x.k, x]));
 

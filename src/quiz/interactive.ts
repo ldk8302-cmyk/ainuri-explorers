@@ -16,15 +16,16 @@ import type { Cat } from "./common";
 import { DINO, EWORD, VEH, dlab, vlab } from "./fun";
 import { DIALOGS, QA_PAIRS, HEAR } from "./talk";
 import { dinoArt } from "../art/fun";
+import { ACT, HERO, type Board, run, runRule, solve } from "./codeKit";
 import type { DotPic } from "../art/mathArt";
 import type { Fmt, Q, QOut, Subj } from "./types";
 
 export const FMT_NAME: Record<Fmt, string> = {
   mc: "고르기", trace: "따라 쓰기", match: "줄 긋기", order: "순서 맞추기", tiles: "글자 카드", sort: "분류하기",
-  keypad: "숫자 쓰기", findall: "모두 찾기", listen: "듣고 고르기", speak: "말하기", dots: "점 잇기", paint: "색칠하기", play: "연주하기", move: "몸으로 해요"
+  keypad: "숫자 쓰기", findall: "모두 찾기", listen: "듣고 고르기", speak: "말하기", dots: "점 잇기", paint: "색칠하기", play: "연주하기", move: "몸으로 해요", code: "명령 놓기", anim: "애니메이션"
 };
 export const FMT_ICON: Record<Fmt, string> = {
-  mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂", speak: "🎤", dots: "⭐", paint: "🖍️", play: "🎹", move: "🤸"
+  mc: "👆", trace: "✏️", match: "🔗", order: "🔢", tiles: "🧩", sort: "🧺", keypad: "🔟", findall: "🔍", listen: "👂", speak: "🎤", dots: "⭐", paint: "🖍️", play: "🎹", move: "🤸", code: "🤖", anim: "🎬"
 };
 
 export const CNAME: Record<string, string> = {
@@ -59,6 +60,21 @@ export function play(sub: string, pads: Pad[], need: number[] | null, o: { free?
 /** 🤸 몸으로 해요. steps: [그림, 글] · sec: 동작 하나에 걸리는 시간 */
 export function move(sub: string, steps: [string, string][], sec: number, o: { ans: string; voice?: string; beat?: string }): QOut {
   return { t: "", f: "move", x: { steps, sec, beat: o.beat || "" }, big: "", sub, voice: o.voice, opts: [], ans: o.ans };
+}
+
+/**
+ * 🤖 명령 놓기: 명령 카드를 놓고 ▶ 출발을 누르면 주인공이 그대로 움직여요. 목적지에 닿으면 어떤 길이든 정답!
+ * max: 놓을 수 있는 칸 · sol: 풀이 하나 · rep: 놓은 명령 전체를 되풀이 · fix: 이미 놓인 명령(틀린 곳을 바꿔요)
+ * rule: 색 발판마다 방향 정하기(start 쪽으로 스스로 걸어요) · make: 아이가 판에 놓을 것(나만의 게임)
+ */
+export interface CodeX { b: Board; cards: string[]; max: number; sol: string[]; rep?: number; fix?: string[]; rule?: string[]; start?: string; make?: ("goal" | "get" | "wall")[]; free?: 1; hint?: string }
+export function code(sub: string, x: CodeX, voice?: string): QOut {
+  return { t: "", f: "code", x, big: "", sub, voice, opts: [], ans: `${x.b.hero}${x.b.me}>${x.b.goal}w${x.b.wall.join("/")}g${x.b.get.join("/")}${x.sol.join("")}${x.rep || ""}` };
+}
+/** 🎬 애니메이션. need: 본 차례대로 카드 놓기 · free: 주인공과 무대를 골라 마음껏 n칸 */
+export interface AnimX { hero: string; scn: string; acts: string[]; need?: string[]; free?: number; rep?: number }
+export function anim(sub: string, x: AnimX, voice?: string): QOut {
+  return { t: "", f: "anim", x, big: "", sub, voice, opts: [], ans: x.need ? `${x.hero} ${x.need.join(" ")}` : `${sub} 마음껏 ${x.free}` };
 }
 
 // ── 공통 만들기 ──
@@ -347,6 +363,15 @@ export function validateIx(q: Q): string | null {
     case "paint": return x && x.regs?.length >= 2 && x.pal?.length >= 2 && new Set(x.pal.map((c: P2) => c[1])).size === x.pal.length && (x.free || (x.want.length === x.regs.length && x.want.every((k: number) => k >= 0 && k < x.pal.length))) ? null : "색칠";
     case "play": return x && x.pads?.length >= 2 && (x.free ? x.free >= 3 : x.need?.length >= 3 && x.need.every((k: number) => k >= 0 && k < x.pads.length)) ? null : "연주";
     case "move": return x && x.steps?.length >= 2 && x.sec >= 1.5 ? null : "움직이기";
+    case "code": {
+      if (!x || x.cards.length < 2 || new Set(x.cards).size !== x.cards.length || !x.sol.length) return "명령";
+      if (x.make) return x.make.length >= 2 ? null : "만들기";
+      if (!x.sol.every((c: string) => x.cards.includes(c) || x.fix?.includes(c)) || x.sol.length > x.max) return "명령 카드";
+      if (x.rule) return runRule(x.b, x.start, Object.fromEntries(x.rule.map((c: string, i: number) => [c, x.sol[i]]))).ok ? null : "규칙 풀이";
+      if (x.fix && (x.fix.length !== x.sol.length || run(x.b, x.fix).ok)) return "고칠 곳";
+      return solve(x.b, ["R", "L", "U", "D", "JR", "JL", "JU", "JD"]).length && run(x.b, x.sol, x.rep).ok ? null : "풀이";
+    }
+    case "anim": return x && HERO[x.hero as "robot"] && x.acts.length >= 3 && new Set(x.acts).size === x.acts.length && x.acts.every((a: string) => ACT[a]) && (x.free ? x.free >= 3 : x.need?.length >= 2 && x.need.every((a: string) => x.acts.includes(a))) ? null : "애니메이션";
     case "listen": return q.opts.includes(q.ans) && q.opts.length >= 2 && new Set(q.opts).size === q.opts.length ? null : "듣기";
   }
   return null;

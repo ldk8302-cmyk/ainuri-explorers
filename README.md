@@ -1051,3 +1051,11 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 접어서 오리기 · 구멍 뚫기 · 겹친 색종이 · 리듬 막대 · 색 섞기는 `src/art/artArt.ts`가 계산해서 그려서 그림과 답이 어긋나지 않아요.
 - 문제 이름: 기본 `b<단계><갈래>…`, 도전 `g<단계><갈래>…`. 갈래는 c 색 · m 음악 · t 만들기 · g 몸(`src/game/skills.ts`).
 - 테스트: `tests/unit/phase70.test.ts`, `tests/e2e/phase70.spec.ts`.
+
+## 4-71. 🤖 학습방 코딩 새 다섯 단계 · 🔥 도전
+- **코딩 첫걸음 → 순서 놀이 → 규칙과 반복 → 문제 해결 → 꼬마 코딩 박사**. 예전 코딩 문제는 모두 빼고 `src/quiz/lvcode.ts`(기본)와 `src/quiz/lvcodeH.ts`(도전)에 새로 만들었어요. 이제 여섯 과목 모두 도전과 도전 스티커가 있어요.
+- **새 문제 두 가지**: 🤖 명령 놓기(`code` — 카드를 놓고 ▶ 출발! 하면 주인공이 한 칸씩 움직여요. 틀린 명령 고치기 · 묶음 되풀이 · 색 발판 규칙 · 나만의 게임 만들기도 같은 틀), 🎬 애니메이션(`anim` — 움직임을 보고 차례대로 놓기 · 이야기대로 · 마음껏 만들기).
+- **명령 실행기** `src/quiz/codeKit.ts`: `R L U D`(한 칸), 뒤의 숫자는 되풀이(`R3`), 앞의 `J`는 폴짝(두 칸). 길 찾기 · 가장 짧은 길 · 보기 만들기를 모두 이 실행기가 계산해서 그림과 답이 어긋나지 않아요. 다른 길로 가도 도착하면 맞아요.
+- **이야기 순서 그림**: `public/art/code/cs-<이야기>-<1~4>.webp`를 넣고 `lvcode.ts`의 `STORY_PIC`에 이름을 적으면 이모지 대신 그림이 나와요. 프롬프트는 `docs/art/prompts/code-quiz.md`(만드는 곳: `scripts/art/code_quiz_prompts.py`).
+- 문제 이름: 기본 `c<단계><갈래>…`, 도전 `x<단계><갈래>…`. 갈래는 d 방향 · s 순서 · l 반복 · i 조건 · f 고치기(`src/game/skills.ts`).
+- 테스트: `tests/unit/phase71.test.ts`, `tests/e2e/phase71.spec.ts`.

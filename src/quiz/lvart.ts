@@ -101,7 +101,7 @@ const L1: SRow[] = [
 export function bandPaint(sub: string, all: string[], shown: number): QOut {
   const c = A.cells(4, 2, 42), at = (i: number) => (i < 4 ? i : 11 - i), use = [...new Set(all)];
   const arrow = `<path d="M3 ${c[0].at[1] - 7}h8m-5 -5l5 5l-5 5M187 ${c[0].at[1] - 5}c11 8 11 34 0 42m7 0h-7v-7" fill="none" stroke="#d6246e" stroke-width="3" stroke-linecap="round"/>`;
-  return paint(`${sub} <small class="oxq">왼쪽 위에서 시작해 ㄷ자로 돌아요</small>`, all.slice(shown).map((_, i) => ({ d: c[at(shown + i)].d })), A.pal(...use), all.slice(shown).map((x) => use.indexOf(x)), { under: arrow + all.slice(0, shown).map((x, i) => `<path d="${c[at(i)].d}" fill="${A.HEX[x]}" stroke="#5b4636" stroke-width="3"/>`).join(""), ans: all.join(" "), voice: sub + ". 왼쪽 위에서 시작해 오른쪽으로 갔다가, 아래 줄은 거꾸로 돌아와요." });
+  return paint(`${sub} <small class="oxq">왼쪽 위에서 시작해 ㄷ자로 돌아요</small>`, all.slice(shown).map((_, i) => ({ d: c[at(shown + i)].d })), A.pal(...use), all.slice(shown).map((x) => use.indexOf(x)), { under: arrow + all.slice(0, shown).map((x, i) => `<path d="${c[at(i)].d}" fill="${A.HEX[x]}" stroke="#5b4636" stroke-width="3"/>`).join(""), ans: all.join(" "), voice: sub.replace(/<[^>]*>/g, "") + ". 왼쪽 위에서 시작해 오른쪽으로 갔다가, 아래 줄은 거꾸로 돌아와요." });
 }
 
 // ═════════════ 2단계 음악 놀이 ═════════════
