@@ -24,5 +24,5 @@ test("홈: 첫 화면과 같은 하늘 · 통통 로고, 다른 탭에서는 원
   await expect(p.locator("header.title")).toContainText("아이누리탐험대"); await expect(p.locator("#sky.home .homebg img")).toBeVisible();
   expect(await p.locator("#sky .homebg img").evaluate((e) => (e as HTMLImageElement).decode().then(() => 1))).toBe(1);
   expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await p.locator(".tabs [data-arg=shop]").click(); await expect(p.locator("#sky .homebg")).toBeHidden(); await expect(p.locator("#sky .deco")).toBeVisible();
+  await p.locator(".tabs [data-arg=shop]").click(); await expect(p.locator("#sky .homebg")).toBeHidden(); await expect(p.locator("#sky .deco span").first()).toBeVisible();
 });
