@@ -34,6 +34,13 @@ export const QUIZ_ART: Record<string, QA[]> = {
     ["16b", "16", ["🧭", "🖍️", "🥚"]],
     ["08b", "08", ["🍪🍪", "😋", "🗑️"]]
   ],
+  patjuk: [
+    ["01b", "04", ["@redbean", "🥕", "🌽"]],
+    ["10", "18", ["@ricecake", "@patjuk", "🍜"]],
+    ["11b", "07b", ["@chestnut", "@strawmat", "@softturtle"]],
+    ["13b", "14", ["@poop", "🍌", "🧊"]],
+    ["15b", "16", ["@millstone", "@jige", "@patgranny"]]
+  ],
   snowqueen: [
     ["02", "01b", ["🌹", "🌻", "🌷"]],
     ["04b", "03b", ["🌸", "@mirror", "🍬"]],
@@ -63,7 +70,10 @@ export const QUIZ_ART: Record<string, QA[]> = {
 };
 
 /** 그림이 따로 없는 보기: 파란 단추(구멍 네 개) · 나무 사다리 */
-export const DRAWN: Record<string, string> = { "@button": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><circle cx="24" cy="25.5" r="19" fill="#1f5fae"/><circle cx="24" cy="23.5" r="19" fill="#3f8fe6"/><circle cx="24" cy="23.5" r="13.5" fill="#5aa7f2" stroke="#2f78cc" stroke-width="2"/><path d="M10 16a17 17 0 0 1 11-9" fill="none" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round"/><g fill="#1d4f94"><circle cx="19.5" cy="19" r="2.7"/><circle cx="28.5" cy="19" r="2.7"/><circle cx="19.5" cy="28" r="2.7"/><circle cx="28.5" cy="28" r="2.7"/></g></svg>`,
+export const DRAWN: Record<string, string> = {
+  "@redbean": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><g fill="#8f2230" stroke="#5e1420" stroke-width="1.6"><ellipse cx="17" cy="19" rx="8" ry="6" transform="rotate(-24 17 19)"/><ellipse cx="32" cy="21" rx="8" ry="6" transform="rotate(20 32 21)"/><ellipse cx="24" cy="33" rx="8.5" ry="6.2" transform="rotate(-6 24 33)"/></g><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M13 18.5l4-2M29 18l4 1M21 31.5h5"/></g></svg>`,
+  "@patjuk": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M5 22h38c0 11-7 18-19 18S5 33 5 22z" fill="#c08a4e" stroke="#7d5228" stroke-width="2"/><ellipse cx="24" cy="22" rx="19" ry="7" fill="#7c2530" stroke="#7d5228" stroke-width="2"/><g fill="#fff" stroke="#e3d3c4"><circle cx="17" cy="21.5" r="3.2"/><circle cx="26" cy="24" r="3.2"/><circle cx="32" cy="20.5" r="3"/></g><path d="M18 11c-2-3 2-4 0-7M29 11c-2-3 2-4 0-7" stroke="#b9a99a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  "@button": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><circle cx="24" cy="25.5" r="19" fill="#1f5fae"/><circle cx="24" cy="23.5" r="19" fill="#3f8fe6"/><circle cx="24" cy="23.5" r="13.5" fill="#5aa7f2" stroke="#2f78cc" stroke-width="2"/><path d="M10 16a17 17 0 0 1 11-9" fill="none" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round"/><g fill="#1d4f94"><circle cx="19.5" cy="19" r="2.7"/><circle cx="28.5" cy="19" r="2.7"/><circle cx="19.5" cy="28" r="2.7"/><circle cx="28.5" cy="28" r="2.7"/></g></svg>`,
   "@ladder": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><g transform="rotate(12 24 24)" stroke-linecap="round" fill="none"><path d="M17 5v38M31 5v38" stroke="#8a5a2b" stroke-width="5.5"/><path d="M17 5v38M31 5v38" stroke="#c98f4e" stroke-width="3"/><path d="M17 12h14M17 20h14M17 28h14M17 36h14" stroke="#8a5a2b" stroke-width="5"/><path d="M18 11.6h12M18 19.6h12M18 27.6h12M18 35.6h12" stroke="#e2b176" stroke-width="2.6"/></g></svg>` };
 
 /** 질문 장면 그림 주소(when: 묻는 동안 · 맞힌 뒤) · 없으면 "" */
