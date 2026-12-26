@@ -202,7 +202,7 @@ function read(lines: string[], i = 0, run = ++C!.run, on: (i: number) => void = 
   if (lines[i + 1]) warmVoice(lines[i + 1], "ko");
   say(lines[i], "ko-KR", () => read(lines, i + 1, run, on));
 }
-const light = (i: number) => root()?.querySelectorAll<HTMLElement>(".tcdid li").forEach((e) => { const on = Number(e.dataset.i) === i; e.classList.toggle("on", on); if (on) e.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+const light = (i: number) => root()?.querySelectorAll<HTMLElement>(".tcdid li").forEach((e) => { const on = Number(e.dataset.i) === i; e.classList.toggle("on", on); if (on) e.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }); // 읽는 줄이 화면 밖이면 따라 내려가요
 const stop = () => { if (C) C.run++; hush(); };
 function ask() {
   const q = C!.quiz[C!.qi];

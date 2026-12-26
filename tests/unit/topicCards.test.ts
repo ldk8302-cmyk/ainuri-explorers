@@ -34,12 +34,12 @@ function corpus() {
   return Object.fromEntries([...S].sort().map((t) => [voiceHash(t), t]));
 }
 describe("👑 위인 · 🌸 꽃 이름", () => {
-  test("위인마다 한 일 4줄 · 퀴즈 3문제, 꽃 이름은 겹치지 않아요", () => {
+  test("위인마다 이야기 7~8줄 · 퀴즈 3문제, 꽃 이름은 겹치지 않아요", () => {
     expect(PEOPLE.filter((p) => p.kr).length).toBe(19); expect(PEOPLE.length).toBe(50); expect(FLOWERS.length).toBe(24); expect(PLACES.filter((p) => p.kr).length).toBe(36); expect(PLACES.length).toBe(77);
     for (const L of [PEOPLE, PLACES]) { expect(new Set(L.map((x) => x.k)).size).toBe(L.length); expect(new Set(L.map((x) => x.name)).size).toBe(L.length); }
     for (const p of PLACES) expect(p.tell).not.toContain(p.name);
     for (const p of PEOPLE) {
-      expect(p.did.length, p.name).toBe(4); expect(p.quiz.length, p.name).toBe(3);
+      expect(p.did.length, p.name).toBeGreaterThanOrEqual(7); expect(p.did.length, p.name).toBeLessThanOrEqual(8); expect(new Set(p.did).size).toBe(p.did.length); expect(p.quiz.length, p.name).toBe(3);
       for (const q of p.quiz) expect(new Set([q[1], ...q[2].split("|")]).size, q[0]).toBe(3);
       for (const t of p.did) expect(t.length, t).toBeLessThanOrEqual(45);
     }

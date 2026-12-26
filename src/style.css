@@ -2961,6 +2961,7 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .rwguide summary { cursor: pointer; font-weight: 800; padding: 12px 14px; border-radius: 14px; background: #fff4d6; color: #7a4a00; }
 .tcdid { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; text-align: left; }
 .tcdid li { padding: 10px 12px; border-radius: 14px; background: #fbf8ff; font-size: 18px; line-height: 1.4; word-break: keep-all; cursor: pointer; }
+.tcdid li { scroll-margin: 24px 0 90px; }
 .tcdid li.on { background: #fff1b8; }
 .mbox.tcbox p.tclook, .mbox.tcbox p.tcq { font-size: 20px; line-height: 1.4; word-break: keep-all; margin: 10px 0 14px; }
 .tcrow { display: flex; gap: 8px; }

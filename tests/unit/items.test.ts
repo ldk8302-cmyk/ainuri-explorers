@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, RETIRED, SETS, tierOf, wornSets } from "../../src/data/items";
+import { HERO_OPEN, BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, RETIRED, SETS, tierOf, wornSets } from "../../src/data/items";
 import { PETS, sceneBody } from "../../src/art/extras";
 import { blank, lookOf, lookWith, normalize } from "../../src/game/player";
 import { av } from "../../src/art/avatar";
+import { itemNeed } from "../../src/game/unlock";
 import { owns } from "../../src/game/xmas";
 import { WORN_FIT } from "../../src/art/shopPics";
 import { existsSync, readFileSync } from "node:fs";
@@ -16,7 +17,7 @@ describe("아이템", () => {
   test("예전 아이템 id 72개가 모두 그대로 있어요(기존 기록 호환)", () => {
     const old = ["h_short", "h_bob", "h_long", "h_pig", "h_bun", "h_pony", "h_curly", "h_spike", "c_black", "c_brown", "c_pink", "c_blue", "c_gold", "c_purple", "c_red", "c_mint", "o_tee", "o_dino", "o_car", "o_robot", "o_ball", "o_sport", "o_hood", "o_rain", "o_bear", "o_dress", "o_heart", "o_flower", "o_gown", "o_ice", "o_star", "m_blush", "m_lip", "m_shadow", "m_shpink", "m_shblue", "m_glitter", "t_cap", "t_magic", "t_straw", "t_grad", "p_ribbon", "p_flower", "p_star", "p_heart", "p_bfly", "p_berry", "p_rainbow", "a_glass", "a_sun", "a_heart", "a_crown", "b_pack", "b_bag", "s_white", "s_red", "s_blue", "s_pink", "s_boot", "k_red", "k_blue", "k_purple", "d_bear", "d_bunny", "d_uni", "d_robot", "d_dino", "d_car", "d_fairy", "d_princess", "d_cat", "d_rocket"];
     expect(old.filter((id) => !IT[id])).toEqual([]);
-    expect(ITEMS.length).toBe(200); // Pu언니 인형 13가지 · 코로 동물 친구 8가지 · 새 옷 34벌 + 새 모양 27벌
+    expect(ITEMS.length).toBe(HERO_OPEN ? 212 : 200); // Pu언니 인형 13가지 · 코로 동물 친구 8가지 · 새 옷 34벌 + 새 모양 39벌
     expect(ITEMS.filter((i) => i.ss).length).toBe(7);
   });
   test("세트 아이템은 모두 있는 아이템이고, 세트를 다 입으면 세트로 인식돼요", () => {
@@ -65,13 +66,22 @@ describe("아이템", () => {
       expect(+m[2] + +m[3], ot.id).toBeLessThanOrEqual(V[1] + V[3]);
     }
   });
+  test("등급이 한쪽에 쏠리지 않아요: 치마 · 겉옷 · 인형도 처음부터 살 수 있는 것이 있고, 등급과 열리는 단계가 맞아요", () => {
+    for (const i of ITEMS.filter((x) => !x.ss)) expect([[0, 4, 8], [12, 20], [32, 44]][tierOf(i) - 1], i.name).toContain(itemNeed(i));
+    const groups: [string, (i: (typeof ITEMS)[number]) => boolean][] = [["치마", (i) => i.slot === "ot" && ["dress", "gown", "fairy", "hanbok"].includes(i.v.t)], ["겉옷·운동복", (i) => i.slot === "ot" && ["hoodie", "sport"].includes(i.v.t)], ["인형", (i) => i.slot === "dl"]];
+    for (const [n, f] of groups) {
+      const L = ITEMS.filter((i) => !i.ss && f(i));
+      expect(L.filter((i) => tierOf(i) === 1).length / L.length, n + " 기본").toBeGreaterThanOrEqual(0.25);
+      expect(L.filter((i) => itemNeed(i) === 0).length, n + " 처음부터").toBeGreaterThanOrEqual(3);
+    }
+  });
   test("펫·배경 그림이 모두 있어요", () => {
     for (const i of ITEMS.filter((x) => x.slot === "pe" && !x.id.startsWith("e_ko"))) expect(PETS[i.v], i.id).toBeTruthy();
     for (const i of ITEMS.filter((x) => x.slot === "sc")) expect(sceneBody(i.v), i.id).not.toBe("");
   });
   test("등급: 가격에 따라 기본·특별·전설", () => {
     expect(tierOf(IT.h_short)).toBe(1);
-    expect(tierOf(IT.o_hood)).toBe(2);
+    expect(tierOf(IT.o_rain)).toBe(2);
     expect(tierOf(IT.o_gown)).toBe(3);
   });
   test("왕관과 머리를 누르는 모자는 같이 쓰지 않아요(머리띠는 괜찮아요)", () => {

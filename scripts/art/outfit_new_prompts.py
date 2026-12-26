@@ -46,6 +46,22 @@ G = [
  ('coatdress', '겨울 코트 원피스', 'skirtlong', '분홍 긴팔 코트 원피스 + 크림색 털 깃 · 소매 · 밑단', 'A warm dusty-pink winter coat dress with long sleeves, a low fluffy cream collar lying flat on the shoulders, matching fluffy cream trim at the wrists and hem, two rows of three round cream buttons, and a flared skirt part. ', SK),
  ('magician', '꼬마 마법사 치마', 'skirtlong', '보라 긴팔 원피스 + 금빛 별 무늬, 어깨 짧은 망토', 'A friendly little magician dress, an original design: deep violet with long sleeves, a short plum capelet lying flat on the shoulders and closed with one round golden star button, a thin gold belt, and a full skirt scattered with small golden stars and two crescent moons. No hat, no wand, no broom. ', SK),
 ]
+# 🦸 멋진 히어로 · 용사 옷 12벌 → outfits-hero.md (영화 · 만화 히어로를 따라 하지 않은 새 디자인. 이순신 장군은 역사 속 위인)
+ORG = 'This is a brand-new original design. It must not look like any existing film, comic, game or toy hero, and must not use their colours, emblems or helmets. '
+H = [
+ ('general', '이순신 장군 갑옷', 'long', '붉은 두정갑(놋쇠 단추 줄) + 금빛 용 어깨 장식 + 남색 띠 · 300P 전설', 'The armour of a great Korean admiral of the Joseon dynasty (1590s), shown respectfully in a small child size. A deep red dujeonggap: a long, thick cloth armour coat that opens at the front and ends at mid-thigh, covered with neat, evenly spaced rows of small round brass studs. Dark navy trim along the collar, front edge and hem. A small golden dragon ornament lying flat on each shoulder. A wide navy cloth sash tied at the waist with a simple knot. Straight red sleeves with navy cuffs, and dark navy trousers. Accurate Korean Joseon armour, not Japanese samurai armour and not Chinese armour. No sword, no helmet, no bow. ', LONG),
+ ('robosuit', '번쩍 로봇 슈트', 'long', '은빛 · 파랑 로봇 갑옷 + 주황 선, 가슴에 노란 육각 불빛 · 300P 전설', ORG + 'A shiny friendly robot-hero suit: smooth rounded silver-white armour plates over a cobalt blue body suit, thin orange lines between the plates, rounded shoulder caps, forearm plates and knee plates. A softly glowing yellow HEXAGON light in the middle of the chest (not a circle, not a triangle). No red-and-gold colouring. Wrist plates end before the hands, so both bare hands stay fully visible. No weapon, no helmet, no wings. ', LONG),
+ ('moonhero', '달빛 히어로', 'long', '남보라 히어로 옷 + 은빛 초승달 표시 + 청록 허리띠, 어깨에 짧은 망토 · 300P 전설', ORG + 'A night-sky hero suit: midnight indigo body suit with softly quilted chest and shoulder panels, a silver CRESCENT MOON emblem with one small star on the chest, a turquoise belt with a plain round buckle, violet side panels and forearm bands. A very short violet capelet lies flat on the shoulders, ending above the elbows. No bat, no animal shape, no pointed ears, no black-and-yellow colouring. No mask, no weapon. ', LONG),
+ ('bolthero', '번개 히어로', 'long', '청록 · 하양 히어로 옷 + 노란 번개 선, 파란 바지 · 280P 전설', ORG + 'A speedy lightning hero suit: bright turquoise-blue top with white side panels, one bold yellow zigzag stripe running diagonally from the left shoulder to the right side of the waist (a stripe, not a round badge), yellow piping on the sleeves, a white belt, and deep blue trousers with a small yellow zigzag at each ankle. No red suit. No mask, no cape. ', LONG),
+ ('prince', '별나라 왕자 옷', 'long', '하얀 왕자 제복 + 금빛 술 어깨 장식 + 파란 어깨띠 · 260P 전설', 'An original storybook prince uniform: ivory-white jacket with a low stand collar, two rows of gold buttons, gold braid across the chest, small gold fringed shoulder pieces, and a royal blue sash crossing from one shoulder to the waist with one gold star pin. Navy trousers with a thin gold side stripe. No crown, no sword. ', LONG),
+ ('hwarang', '꼬마 화랑 옷', 'long', '청록 비단 겉옷 + 자주 허리띠 + 금빛 구름 무늬 · 240P 전설', 'The outfit of a young Hwarang from the ancient Korean kingdom of Silla: a hip-length teal-blue silk jacket crossing at the chest with a cream collar strip, plum-purple trim along the edges, small golden cloud embroidery, a plum belt with small gold plates, and loose cream trousers gathered at the ankles. Accurate ancient Korean shape, not Chinese or Japanese. No weapon, no hat. ', LONG),
+ ('ninja', '그림자 닌자 옷', 'long', '짙은 남색 닌자 옷 + 주황 허리띠 · 팔목 끈 · 200P 특별', ORG + 'A playful ninja costume in dark slate-navy: a crossover top with a charcoal collar strip, a bright orange cloth belt tied at the front with two short ends, wrapped cloth bands at the wrists and ankles, and slightly loose trousers. No mask, no weapon, no symbols. Keep the navy light enough that folds and outlines are easy to see. ', LONG),
+ ('racer', '카레이서 옷', 'long', '빨강 · 하양 레이싱 슈트 + 체크 깃발 무늬 줄 · 200P 특별', 'A one-piece racing driver suit: bright red with white side panels, one black-brown and white chequered band across the chest that continues on both upper sleeves, a low stand collar with a small strap, a front zip and a white belt. Red trousers part with white side stripes. No sponsor logos, no letters, no numbers, no helmet. ', LONG),
+ ('explorer', '정글 탐험가 옷', 'long', '베이지 탐험 조끼 + 올리브 셔츠 + 갈색 바지 · 150P 특별', 'A jungle explorer outfit: muted olive long-sleeved shirt, sand-beige vest with four buttoned pockets worn open, a small red neckerchief tied low at the neckline, a brown leather belt with a brass buckle, and brown trousers. No hat, no bag, no tools. ', LONG),
+ ('rider', '멋쟁이 가죽 점퍼', 'long', '갈색 가죽 점퍼 + 하얀 티 + 진한 청바지 · 140P 특별', 'A cool warm-brown leather jacket with an off-centre silver zip worn open over a plain white T-shirt, a folded collar, two slanted zip pockets and ribbed cuffs and hem, with a soft leather shine. Dark blue jeans. ', LONG),
+ ('baseball', '야구 선수 옷', 'short', '하양 · 파랑 야구복, 빨간 별 · 90P 기본', 'A short-sleeved baseball uniform: white button-front shirt with thin blue pinstripes, blue sleeve edges and one small red star on the chest, a blue belt, and white knee-length shorts with a blue side stripe. No letters, no numbers. ', SHORT),
+ ('basket', '농구 선수 옷', 'short', '주황 · 남색 농구복 + 하얀 반팔 티 · 80P 기본', 'A basketball uniform worn over a white short-sleeved T-shirt: a sleeveless orange jersey with navy edges and one white star on the chest, and wide navy shorts with an orange side stripe. No letters, no numbers. ', SHORT),
+]
 B['skirtlong'] = (B['skirt'][0], '반팔 원피스(긴 소매로 바꿔 그려요)', 'long sleeves that cover the arms of the reference completely and end at the wrists, only the hands showing')
 def prompt(b, en, hem):
     return f"""Edit the attached picture. It shows a small child character's outfit with both arms and hands, already placed for a dress-up game. The head, neck, legs and shoes are added later by the game, so they are missing on purpose.
@@ -73,6 +89,25 @@ SHOP = """Use the attached picture only as the design reference. Draw the SAME o
 No arms, no hands, no body, no mannequin, no hanger, no letters or numbers.
 Style: clean, warm children's picture-book illustration, soft shading with a very fine coloured-pencil grain, even dark brown outline, never pure black.
 Square 1:1, 1024x1024. The whole outfit is centred with about 8% empty space on every side. Background is one completely flat chroma green (#00FF00), no shadow, no glow. Do not use this bright green in the clothes."""
+HEAD_H = """# 🦸 멋진 히어로 · 용사 옷 12벌
+
+> ✅ **12벌 그림을 모두 받아 앱에 준비해 두었어요**(원본: `docs/art/outfit-src/`).
+
+> 지난 옷들과 **똑같은 방법**이에요. 지금 캐릭터가 입은 그림을 올리고 "옷만" 갈아입혀요.
+> 영화 · 만화 히어로는 저작권이 있어서, **느낌만 살린 우리만의 히어로**로 새로 디자인했어요. 프롬프트에 영화나 만화 히어로 이름을 더 적지 말아 주세요.
+
+1. **입은 그림**: 옷마다 적힌 바탕 그림 **1장만** 올리고 회색 상자를 통째로 붙여 넣어요 → `wr-o_….png`
+   (1~10번은 [`base-long.png`](outfit-base/base-long.png) · 11~12번은 [`base-short.png`](outfit-base/base-short.png))
+2. **상점 그림**: 1번에서 나온 그림을 올리고 맨 아래 **[상점 그림 프롬프트]**를 붙여 넣어요 → `it-shop-o_….png`
+3. 옷마다 **새 대화**에서 시작하고, 다 되면 24장을 `public/art/outfits/`에 올려 주세요.
+
+**확인**: 바탕과 같은 자리 · 손 두 개에 손가락 다섯 개씩(장갑이나 갑옷에 가려지지 않음) · 머리와 다리 없음 · 무기와 가면 없음 · 글자와 숫자 없음 · 2~4번은 아는 영화 히어로와 닮지 않음.
+
+**어긋나면**
+- 자리가 옮겨졌을 때: `Keep the new clothes, but put the hands, shoulders and neckline back in exactly the same position and size as in the first picture.`
+- 손이 장갑이 됐을 때: `Show both bare hands in flat warm peach #FED0AC, exactly as in the first picture. No gloves.`
+- 아는 히어로와 닮았을 때: `Make it a new original hero. Change the emblem and the colours so it does not resemble any existing character.`
+"""
 HEAD_G = """# 🎀 여자아이 치마 옷 7벌
 
 > ✅ **7벌 모두 앱에 넣었어요**(원본: `docs/art/outfit-src/`).
@@ -130,5 +165,6 @@ def main():
         return (f"### {i}. {ko} — `wr-o_{id}.png` · `it-shop-o_{id}.png`\n\n- 요약: {sm}\n- 함께 올릴 그림: [`base-{f}.png`](outfit-base/base-{f}.png) ({B[b][1]})\n\n```text\n{prompt(B[b][2], en, hem)}\n```\n")
     shop = (f"## [상점 그림 프롬프트] — 모든 옷에 똑같이\n\n- 함께 올릴 그림: 방금 만든 `wr-o_….png`\n\n```text\n{SHOP}\n```\n")
     open(D + 'outfits-new.md', 'w').write('\n'.join(o + each(N) + [shop]))
+    open(D + 'outfits-hero.md', 'w').write('\n'.join([HEAD_H] + each(H) + [shop]))
     open(D + 'outfits-skirt.md', 'w').write('\n'.join([HEAD_G] + each(G) + [shop]))
 if __name__ == '__main__': main()
