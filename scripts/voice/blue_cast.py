@@ -732,4 +732,40 @@ MAGPIE = """
 88|kongi||
 """
 
-CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK), "magpie": _read(MAGPIE)}
+# 💨 전래동화 「방귀쟁이 며느리」(줄 번호는 scripts/story/toots.py 의 화면 차례, 0부터) · 새 목소리 없이 있는 목소리로
+TOOTS = """
+4|rapunzel||
+8|grandma||
+9|rapunzel||
+14|rapunzel||
+15|rprince||
+16|grandpa||
+17|grandma||
+19|rapunzel||
+21|grandpa||
+22|rapunzel||
+23|rapunzel||
+25|rapunzel||
+32|rapunzel||
+34|rapunzel||
+36|rapunzel||
+38|grandpa||
+39|grandpa||
+43|rprince||
+48|harin||
+51|rapunzel||
+52|mama||
+54|rapunzel||
+59|siwoo||
+62|rapunzel||
+63|harin||
+68|baker||
+70|rapunzel||
+73|baker||
+78|rapunzel||
+81|grandpa||
+84|rprince||
+86|rapunzel||
+"""
+
+CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK), "magpie": _read(MAGPIE), "toots": _read(TOOTS)}

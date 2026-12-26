@@ -48,6 +48,13 @@ export const QUIZ_ART: Record<string, QA[]> = {
     ["11", "13b", ["@magpies", "🐰", "🐵"]],
     ["16", "16b", ["🍎", "@riceball", "🐟"]]
   ],
+  toots: [
+    ["01", "01b", ["💨", "🥁", "🐉"]],
+    ["05", "05b", ["🎈", "@post", "🪁"]],
+    ["10", "12b", ["🍌", "🍎", "@kpear"]],
+    ["14", "15b", ["⛵", "🦆", "🐢"]],
+    ["16", "17", ["😴", "🎵", "😢"]]
+  ],
   patjuk: [
     ["01b", "04", ["@redbean", "🥕", "🌽"]],
     ["10", "18", ["@ricecake", "@patjuk", "🍜"]],
@@ -85,6 +92,8 @@ export const QUIZ_ART: Record<string, QA[]> = {
 
 /** 그림이 따로 없는 보기: 파란 단추(구멍 네 개) · 나무 사다리 */
 export const DRAWN: Record<string, string> = {
+  "@post": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M6 7h36v6H6z" fill="#a8703d" stroke="#6f4522" stroke-width="1.8" stroke-linejoin="round"/><path d="M19 13h10v24H19z" fill="#c58a4e" stroke="#6f4522" stroke-width="1.8"/><path d="M22.500 17v9M25.800 21v12M22.500 30v4" stroke="#96602f" stroke-width="1.300" fill="none" stroke-linecap="round"/><path d="M14 37h20l3 6H11z" fill="#b9b5aa" stroke="#7b776c" stroke-width="1.800" stroke-linejoin="round"/></svg>`,
+  "@kpear": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M24 13c1-4 2-6 4-8" stroke="#7a4d26" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M27 9c5-5 11-4 13-2-3 5-9 6-13 2z" fill="#7bb055" stroke="#4d7a33" stroke-width="1.500"/><path d="M24 14c4-2.500 17-2 17 13S31 43 24 43 7 42 7 27s13-15.500 17-13z" fill="#e9b949" stroke="#a87420" stroke-width="1.800"/><g fill="#c48c2c"><circle cx="16" cy="25" r="1"/><circle cx="21" cy="32" r="1"/><circle cx="29" cy="24" r="1"/><circle cx="33" cy="32" r="1"/><circle cx="25" cy="38" r="1"/><circle cx="14" cy="34" r="1"/></g><path d="M12.500 22c1-2.500 3-4 5-4.500" stroke="#fbe6a8" stroke-width="2.400" fill="none" stroke-linecap="round"/></svg>`,
   "@hut": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M10 25h28v15H10z" fill="#ecd3a4" stroke="#8a5f35" stroke-width="1.8"/><path d="M20 28h8.5v12H20z" fill="#fff6df" stroke="#8a5f35" stroke-width="1.6"/><path d="M24.2 28v12M20 32h8.5M20 36h8.5M13 29.5h4v4h-4zM32 29.5h4v4h-4z" fill="none" stroke="#8a5f35" stroke-width="1.1"/><path d="M3.5 27C7 15 14 9.5 24 9.5S41 15 44.5 27c-6-2.6-13-3.4-20.5-3.4S9.500 24.400 3.500 27z" fill="#d8ab58" stroke="#8a5f35" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 17l-3 6M18 13l-2 9M24 12v10M30 13l2 9M36 17l3 6" stroke="#b28338" stroke-width="1.4" stroke-linecap="round"/><path d="M6 41h36" stroke="#9c8a63" stroke-width="2" stroke-linecap="round"/></svg>`,
   "@riceball": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M4 33c8-7 32-7 40 0-6 8-34 8-40 0z" fill="#6fa653" stroke="#41702f" stroke-width="1.8"/><path d="M7 33.500h34" stroke="#41702f" stroke-width="1.200"/><circle cx="24" cy="22.500" r="13.500" fill="#fffdf6" stroke="#c9b58f" stroke-width="1.800"/><g fill="none" stroke="#e2d6bb" stroke-width="1.800" stroke-linecap="round"><path d="M17 18l2-1.500M23 14.500h2.200M29.500 18l1.600 1.600M19 25l2 1.200M26 23l2.200-.8M31 27l-1.500 1.500M23 30.500h2.200M16 23.500v1.800"/></g></svg>`,
   "@redbean": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><g fill="#8f2230" stroke="#5e1420" stroke-width="1.6"><ellipse cx="17" cy="19" rx="8" ry="6" transform="rotate(-24 17 19)"/><ellipse cx="32" cy="21" rx="8" ry="6" transform="rotate(20 32 21)"/><ellipse cx="24" cy="33" rx="8.5" ry="6.2" transform="rotate(-6 24 33)"/></g><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M13 18.5l4-2M29 18l4 1M21 31.5h5"/></g></svg>`,
