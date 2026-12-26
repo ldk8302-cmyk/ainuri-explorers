@@ -1325,13 +1325,20 @@ svg.toy { display: block; overflow: visible; }
 /* 그림자 짝 */
 /* 그림 퍼즐 */
 .pzwrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.pzgrid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; width: min(100%, 380px); aspect-ratio: 1; padding: 4px; background: #fff; border-radius: 20px; box-shadow: var(--shadow); }
+@media (orientation: landscape) and (max-height: 560px) { .pzwrap { flex-direction: row; justify-content: center; } .g-puzzle .pzgrid { width: 54dvh; } }
+.pzgrid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; width: min(100%, clamp(230px, 60dvh, 520px)); aspect-ratio: 1; padding: 4px; background: #fff; border-radius: 20px; box-shadow: var(--shadow); }
 .pz { min-height: 0; padding: 0; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: none; border: 0; transition: transform 0.15s; }
 .pz svg { display: block; width: 100%; height: 100%; }
+.pz { position: relative; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .pz.sel { outline: 4px solid #ff6fa5; transform: scale(0.92); z-index: 1; }
+.pz.drag { z-index: 9; transition: none; cursor: grabbing; border-radius: 12px; box-shadow: 0 12px 22px #2a147088, 0 0 0 3px #fff; }
+.pz.aim { outline: 4px solid #ffd23f; outline-offset: -4px; filter: brightness(1.12); transform: scale(.93); }
+.pz.ok { touch-action: auto; cursor: default; border-radius: 3px; }
+.pz.snap::after { content: ""; position: absolute; inset: 0; background: #fff; box-shadow: inset 0 0 0 5px #ffd23f; animation: pzsnap .55s .12s both; pointer-events: none; }
+@keyframes pzsnap { 0% { opacity: .85; } 100% { opacity: 0; } }
 .pzgrid.done { gap: 0; }
 .pzgrid.done .pz { border-radius: 0; }
-.pzpeek { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+.pzpeek { display: flex; align-items: center; gap: 8px; } .pzpeek small { padding: 4px 12px; border-radius: 99px; background: #ffffffd9; color: #5c4b80; font-size: 15px; } .pzpeek .pzthumb { width: 116px; height: 116px; border: 3px solid #fff; }
 .pzpeek svg { border-radius: 12px; box-shadow: var(--shadow); }
 .spots .spanel.pa, .spots .spanel.pb { width: min(100%, 330px, 37vh); }
 
