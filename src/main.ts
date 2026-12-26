@@ -5,6 +5,8 @@ import { micOn, micPref, setMicPref } from "./core/listen";
 import { applyLite, litePref, setLite } from "./ui/fx";
 import { GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace, itemOpen, itemNeed } from "./game/unlock";
 import { todayMission } from "./game/missions";
+import { finishAloud, finishBook, finishPerson } from "./game/activity";
+import { TREAT_PT } from "./game/rewards";
 import "@fontsource/jua/400.css";
 import { FUN } from "./quiz/fun";
 import "./style.css";
@@ -289,7 +291,7 @@ const PAR_MS = 10 * 60_000; // 어른 확인은 10분 동안 유지돼요
 function showAcct(step: AcctStep) {
   if (!st.me) return;
   // 부모님 메뉴·기록 관리는 어른 확인을 먼저 해요
-  if ((step === "menu" || step === "share" || step === "reset" || step === "del" || step === "bak" || step === "priv") && Date.now() > parUntil) { gateQ = adultQ(); step = "gate"; }
+  if ((step === "menu" || step === "share" || step === "reset" || step === "del" || step === "bak" || step === "priv" || step === "more") && Date.now() > parUntil) { gateQ = adultQ(); step = "gate"; }
   acctNow = step;
   document.getElementById("acctm")?.remove();
   const m = document.createElement("div");
@@ -309,6 +311,18 @@ function parGate() {
   gateQ = adultQ();
   showAcct("gate");
   const el = document.getElementById("aqMsg"); if (el) el.textContent = "답이 달라요. 새 문제를 풀어 주세요.";
+}
+/** 부모님이 정한 값 바꾸기(바로 적용돼요) */
+function setPar(k: string, v: string) {
+  if (k === "box") setBoxMode(v);
+  else {
+    const before = playMax(), was = { study: studyMax(), brk: breakMin() };
+    if (!setParent(k, Number(v))) return;
+    if (k === "play" && st.me) growPlay(st.me, before, playMax());
+    if ((k === "study" || k === "brk") && reapplyStudy(was)) breakOver();
+  }
+  sfx("tap");
+  if (ui.view === "home" || ui.view === "games") render();
 }
 async function shareApp() {
   const withCode = !!(document.getElementById("shCode") as HTMLInputElement | null)?.checked;
@@ -730,7 +744,6 @@ const ACT: Record<string, (arg: string) => void> = {
   acct: () => showAcct("menu"),
   settings: () => showAcct("set"),
   parGate: () => parGate(),
-  parSet: (a) => { const [k, v] = a.split(":"); if (k === "box") { if (setBoxMode(v)) { sfx("tap"); refreshAcct(); } return; } const before = playMax(), was = { study: studyMax(), brk: breakMin() }; if (setParent(k, Number(v))) { if (k === "play" && st.me) growPlay(st.me, before, playMax()); if ((k === "study" || k === "brk") && reapplyStudy(was)) breakOver(); sfx("tap"); refreshAcct(); if (ui.view === "home" || ui.view === "games") render(); } },
   song: (k) => { setSong(k); refreshAcct(); },
   shareApp: () => { shareApp().catch(() => { /* */ }); },
   shCode: () => { const el = document.getElementById("shTxt"); if (el) el.textContent = shareText(!!(document.getElementById("shCode") as HTMLInputElement | null)?.checked); },
@@ -742,7 +755,7 @@ const ACT: Record<string, (arg: string) => void> = {
   admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del" | "pwr", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
   chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
-  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv", "guide"].includes(k) ? k : "set") as AcctStep),
+  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv", "guide", "more"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctClose: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
@@ -777,13 +790,13 @@ const ACT: Record<string, (arg: string) => void> = {
     document.getElementById("lvm")?.remove();
     if (!studyGate()) return;
     const go = (g: string) => { if (studyGate()) play.start("x", false, g); };
-    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go); else go(k);
+    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (left) => { const g = finishPerson(get(st.me!), left); saveLocal(); saveMe(); return g; }); else go(k);
   },
   mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(`오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`); },
   mgo: (t) => {
     const g = todayMission(Number(t) === 1 ? 1 : 0).go;
     if (!studyGate()) return;
-    if (g.map) adventure(); else play.start(g.sub, false, g.grp);
+    if (g.book) ACT.stories(""); else if (g.map) adventure(); else play.start(g.sub, false, g.grp);
   },
   adventure: () => { ui.mapCh = -1; if (studyGate()) adventure(); },
   hint: () => play.hint(),
@@ -902,7 +915,7 @@ const ACT: Record<string, (arg: string) => void> = {
   stkGo: (v) => {
     document.getElementById("stkm")?.remove(); hush();
     const [a, x] = String(v).split(":");
-    if (a === "topic") { ACT.tab("learn"); ACT.topic(x); } else ACT.tab(x);
+    if (a === "topic") { ACT.tab("learn"); ACT.topic(x); } else if (a === "stories") ACT.stories(""); else ACT.tab(x);
   },
   /** 🖼️ 내 그림 크게 보기(◀ ▶로 넘겨 보기) */
   artZoom: (i) => {
@@ -945,7 +958,7 @@ const ACT: Record<string, (arg: string) => void> = {
     hush();
     import("./ui/stories").then((m) => m.openShelf({
       id: st.me!, name: get(st.me!).n,
-      reward: (pt) => { const p = get(st.me!); p.pt = N(p.pt) + pt; p.ts = Date.now(); saveLocal(); saveMe(); },
+      reward: (o) => { const g = finishBook(get(st.me!), o); saveLocal(); saveMe(); return g; },
       onClose: () => { if (ui.view === "home") render(); }
     })).catch(() => { st.msg = "📡 그림책을 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); });
   },
@@ -975,7 +988,7 @@ const ACT: Record<string, (arg: string) => void> = {
       sfx(k < got ? "pop" : "no"); say(t); hbubble(box, t); wiggle(box, "shake");
       return;
     }
-    if (k === 0) p.bh = Math.min(20, N(p.bh) + 1); else if (k === 1) addTicket(p); else p.pt = N(p.pt) + 50;
+    if (k === 0) p.bh = Math.min(20, N(p.bh) + 1); else if (k === 1) addTicket(p); else p.pt = N(p.pt) + TREAT_PT;
     markTreat(p, k + 1); p.ts = Date.now(); saveLocal(); saveMe(); sfx("fanfare");
     render();
     const t = `냠냠! 누리가 간식 상자를 열었어요! ${g.icon} ${g.name}를 받았어요!`;
@@ -1153,6 +1166,11 @@ document.addEventListener("change", (e) => {
   setVoiceName(lang, t.value); LS.set("kk-v" + lang, t.value);
   say(lang === "ko" ? "안녕! 이 목소리로 읽어 줄게요." : "Hi! I will read in this voice.", lang === "ko" ? "ko-KR" : "en-US");
 });
+// 👨‍👩‍👧 부모님 메뉴: 시간 · 놀이 고르기
+document.addEventListener("change", (e) => {
+  const t = e.target as HTMLSelectElement;
+  if (t?.dataset?.par) setPar(t.dataset.par, t.value);
+});
 // 백업 파일 고르기
 document.addEventListener("change", (e) => {
   const t = e.target as HTMLInputElement;
@@ -1211,14 +1229,14 @@ function studyTick() {
 /** 새 공부·놀이를 시작해도 되는지 확인(쉬는 시간이면 쉬는 화면) */
 /** 🎤 국어 5단계 말하기 · 📖 영어 5단계 읽기: 동화책 문장을 먼저 읽고 확인하기(문제·점수 없음). 문장 10개를 읽으면 5단계를 습득해요 */
 function readAloud(s: "h" | "e" = "h") {
-  const nm = s === "e" ? "읽기" : "말하기", ic = s === "e" ? "📖" : "🎤";
+  const nm = s === "e" ? "읽기" : "말하기";
   hush();
   import("./ui/readAloud").then((m) => m.openReadAloud({
     lang: s === "e" ? "en" : "ko", long: hardOn(get(st.me!), s),
     done: () => {
-      const p = get(st.me!), k = (s === "e" ? "kk-rae-" : "kk-ra-") + p.id, first = LS.get(k) !== today();
+      const p = get(st.me!);
       const g = recordLv(p, s, 5, 100, hardOn(p, s)), out = [...g.lines];
-      if (first) { LS.set(k, today()); p.pt = N(p.pt) + 10; out.push(`${ic} 오늘의 ${nm} +10P`); }
+      out.push(...finishAloud(p, s).lines);
       p.ts = Date.now(); saveLocal(); saveMe();
       return { lines: out, stars: g.stars ?? 0, star: g.star };
     },
@@ -1341,7 +1359,7 @@ setInterval(() => {
 // 테스트·디버그용
 (window as any).__kk = {
   quest: () => qm?.questState() ?? null,
-  install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, eyes: () => { active = REST_MS; }, brk: () => { startBreak(); showBreak(); } }, games: { startGame: (k: GameKind) => gm?.startGame(k), gameState, sketches: () => gm?.sketches() ?? [], load: () => loadGames().then(() => true) }, streakOf, seasonOf, art: { av, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
+  install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, eyes: () => { active = REST_MS; }, brk: () => { startBreak(); showBreak(); } }, games: { startGame: (k: GameKind) => gm?.startGame(k), gameState, maze: () => gm?.mazeState(), arc: () => gm?.arcState(), sketches: () => gm?.sketches() ?? [], load: () => loadGames().then(() => true) }, streakOf, seasonOf, art: { av, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 테마 문제를 화면에 띄워요(디자인 확인용) */
   demoTheme(k: string, t?: string) {
     const S = play.currentStage();

@@ -6,7 +6,7 @@
 import { PAINTED_ITEMS, PAINTED_CHARS, PAINTED_EMOJI } from "./painted-list";
 import { TOY_EMOJI } from "./toyEmoji";
 import { TOYS, toyArt, toyAt, silhouette } from "./toy";
-import { dinoArt, vehArt } from "./fun";
+import { dinoArt } from "./fun";
 
 const IT = new Set(PAINTED_ITEMS), CH = new Set(PAINTED_CHARS), EM = new Set(PAINTED_EMOJI);
 const kc = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(16)).filter((h) => h !== "fe0f").join("-");
@@ -51,17 +51,8 @@ export function toyPicAt(k: string, x: number, y: number, s: number, v = 0, flip
   const fl = flip ? ` transform="translate(${(2 * x).toFixed(1)} 0) scale(-1 1)"` : "";
   return `<image href="${u}" x="${(x - z / 2).toFixed(1)}" y="${(y - z / 2).toFixed(1)}" width="${z.toFixed(1)}" height="${z.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${fl}/>`;
 }
-/** 그림자(까맣게) */
-export function toySil(k: string, size = 120) {
-  const u = picUrl(k);
-  return u ? `<img class="toy sil pic" src="${u}" width="${size}" height="${size}" alt="그림자" draggable="false">` : silhouette(k, size);
-}
-/** 공룡 · 탈것(그린 그림이 생기면 it-dino-<키> · it-veh-<키>) */
+/** 공룡 그림 — 놀이 "공룡 박사"는 뺐고, 나중에 학습방 공룡에서 쓰려고 남겨 뒀어요(그림 it-dino-<키> · 이름 quiz/fun.ts DINO) */
 export function dinoPic(k: string, size = 150, label = "공룡") {
   const u = url("it:dino-" + k);
   return u ? `<img class="dino pic" src="${u}" width="${size}" height="${Math.round(size * 0.75)}" alt="${label}" draggable="false">` : dinoArt(k, size, label);
-}
-export function vehPic(k: string, size = 150, label = "자동차") {
-  const u = url("it:veh-" + k);
-  return u ? `<img class="veh pic" src="${u}" width="${size}" height="${Math.round(size * 0.75)}" alt="${label}" draggable="false">` : vehArt(k, size, label);
 }

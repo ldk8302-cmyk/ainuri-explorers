@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, noHorizontalOverflow, openSettings, openParent, notMe, subj } from "./helpers";
+import { LOCAL, enter, noHorizontalOverflow, openSettings, openParent, openParentStep, notMe, subj } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(500); return p.screenshot({ path: `shots/phase13/${name}.png`, fullPage: false }); };
 
@@ -41,9 +41,9 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     if (ti.project.name === "w390") await shot(p, "3-부모님-메뉴");
     await noHorizontalOverflow(p);
     // 공부 30분 · 쉬는 시간 10분
-    await p.locator("[data-act=parSet][data-arg='study:30']").click();
-    await p.locator("[data-act=parSet][data-arg='brk:10']").click();
-    await expect(p.locator("[data-act=parSet][data-arg='study:30']")).toHaveClass(/on/);
+    await p.locator("[data-par=study]").selectOption("30");
+    await p.locator("[data-par=brk]").selectOption("10");
+    await expect(p.locator("[data-par=study]")).toHaveValue("30");
     await p.locator("[data-act=acctX]").click();
     await expect(p.locator(".goal.study em")).toContainText("/30분");
     await p.evaluate(() => (window as any).__kk.study.set(30));
@@ -52,16 +52,17 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     // 놀이 상자 4번 · 다시 채우기 10분
     await openParent(p); // 10분 동안은 다시 묻지 않아요
     await expect(p.locator("#aqIn")).toHaveCount(0);
-    await p.locator("[data-act=parSet][data-arg='play:4']").click();
-    await p.locator("[data-act=parSet][data-arg='refill:10']").click();
+    await p.locator("[data-par=play]").selectOption("4");
+    await p.locator("#acctm [data-act=acctStep][data-arg=more]").click();
+    await p.locator("[data-par=refill]").selectOption("10");
     await p.locator("[data-act=acctX]").click();
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pg = 5; k.st.P[k.st.me].tk = 3; k.render(); });
     await p.locator("[data-act=games]").first().click();
-    await expect(p.locator(".pchance em")).toContainText("2/4"); // 늘어난 칸은 채우기 시간마다 1개씩 채워져요
+    await expect(p.locator(".pips i")).toHaveCount(4); await expect(p.locator(".pips i.on")).toHaveCount(2); // 늘어난 칸은 채우기 시간마다 1개씩 채워져요
     await expect(p.locator(".gmenu")).toContainText("10분마다");
     // 안 해요(0번)
     await openParent(p);
-    await p.locator("[data-act=parSet][data-arg='play:0']").click();
+    await p.locator("[data-par=play]").selectOption("0");
     await p.locator("[data-act=acctX]").click();
     await expect(p.locator(".v-games")).toBeVisible(); // ⚙️ 설정은 아래 탭에 있어서 놀이 상자 화면 그대로예요
     await expect(p.locator(".gmenu .restnote")).toContainText("부모님이 놀이방을 쉬게 했어요");
@@ -77,6 +78,8 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("#acctm [data-act=report]").click();
     await expect(p.locator("#repm .report")).toBeVisible();
     await p.locator("#repm [data-act=repX]").click();
+    await p.locator("#acctm [data-act=acctStep][data-arg=more]").click();
+    await noHorizontalOverflow(p);
     await p.locator("#acctm [data-act=acctStep][data-arg=share]").click();
     await expect(p.locator("#shTxt")).toContainText("아이누리 탐험대");
     await expect(p.locator("#shTxt")).toContainText("https://buly.kr/GP67Dg0"); // 짧은 소개 주소
@@ -84,7 +87,7 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("[data-act=shareApp]").click();
     await expect(p.locator("#shMsg")).not.toBeEmpty();
     // 기록 관리: 처음부터
-    await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
+    await p.locator("#acctm [data-act=acctStep][data-arg=more]").click();
     await p.locator("#acctm [data-act=acctStep][data-arg=reset]").click();
     await p.locator("#acctName").fill("공유해");
     await p.locator("#acctGo").click();
@@ -158,14 +161,16 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
 
 });
 
-test("25단계: 부모님 메뉴 → 📖 아이 화면 안내(아이 화면에서 줄인 설명)", async ({ page: p }) => {
+test("부모님 메뉴는 핵심만: 리포트 · 시간 세 가지 · 백업 · 더 보기, 게임 안내는 더 보기 안에", async ({ page: p }) => {
   await p.goto(LOCAL);
   await enter(p, "안내야");
   await openParent(p);
-  await p.locator("#acctm [data-act=acctStep][data-arg=guide]").click();
-  await expect(p.locator("#acctm .kguide")).toContainText("놀이표");
-  await expect(p.locator("#acctm .kguide")).toContainText("연습 도장");
+  await expect(p.locator("#acctm .acctb")).toHaveCount(3);
+  await expect(p.locator("#acctm .parrow")).toHaveCount(3);
+  await openParentStep(p, "guide");
+  await expect(p.locator("#acctm .kguide")).toContainText("티켓");
+  await noHorizontalOverflow(p);
+  await p.locator("#acctm [data-act=acctStep][data-arg=more]").click();
   await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
   await expect(p.locator("#acctm .parm")).toBeVisible();
-  await noHorizontalOverflow(p);
 });

@@ -3,6 +3,7 @@
  * 모은 장난감은 탐험 지도 기록으로 정해져서 따로 저장하지 않고, 별 · 오늘 받은 포인트 횟수만 이 기기에 적어요
  */
 import { evOn } from "./xmas";
+import { TOYBOX } from "./rewards";
 import { boxMode } from "./parent";
 import { steps } from "./map";
 import { giveRandomSticker } from "./extras";
@@ -52,14 +53,14 @@ export function todayToy(p: Player, day = today()): string {
   return l[n % l.length].id;
 }
 /** 포인트는 하루 여덟 판까지(별은 언제든 모아요) */
-export const BOX_PAID = 8, BOX_PT = [6, 9, 12];
+export const BOX_PAID = TOYBOX.perDay;
 export interface BoxWin { stars: number; pt: number; best: boolean; gold: boolean; stk: string; capped: boolean }
 export function toyDone(p: Player, toy: string, lv: number, miss: number, day = today()): BoxWin {
   const r = rec(p.id), was = r.s[toy] || [0, 0, 0], stars = starFor(miss), had = isGold(was), best = stars > was[lv];
   const now = [...was] as [number, number, number]; now[lv] = Math.max(was[lv], stars); r.s[toy] = now;
   if (r.d !== day) { r.d = day; r.n = 0; }
   const capped = r.n >= BOX_PAID; r.n++;
-  const pt = capped ? 0 : BOX_PT[lv] * (todayToy(p, day) === toy ? 2 : 1), gold = !had && isGold(now);
+  const pt = capped ? 0 : TOYBOX.pt[lv] * (todayToy(p, day) === toy ? 2 : 1), gold = !had && isGold(now);
   p.pt += pt; p.xp += pt; p.wx += pt; p.ts = Date.now();
   const stk = gold ? giveRandomSticker(p, 1) : "";
   try { localStorage.setItem(KEY(p.id), JSON.stringify(r)); } catch { /* */ }

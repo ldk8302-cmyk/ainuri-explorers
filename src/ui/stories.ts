@@ -17,10 +17,12 @@ import { LS, isBlueClass, isPreview } from "../store";
 import { confetti } from "./fx";
 import { sh } from "../core/util";
 import { isOp } from "../game/op";
+import type { Gain } from "../game/activity";
+import { BOOK } from "../game/rewards";
 import { dinoStars, dinoEnglish, DINO_ADULT } from "./dinoExtra";
 import { puChap, puEnglish, PU_ADULT, PU_END, PU_SLOW } from "./puExtra";
 
-export interface StoryCtx { id: string; name: string; reward: (pt: number) => void; onClose: () => void }
+export interface StoryCtx { id: string; name: string; reward: (o: { first: boolean; star: number; full: boolean; count: number }) => Gain; onClose: () => void }
 
 let C: StoryCtx | null = null;
 let B: Story | null = null;
@@ -666,15 +668,15 @@ function finish() {
   all[B.k] = Math.max(all[B.k] ?? 0, star);
   LS.set(key(), JSON.stringify(all));
   far = B.pages.length; savePos(0); // 다 읽었으니 다음에는 처음부터 · 모든 화면을 바로 넘길 수 있어요
-  const pt = (first ? 15 : 3) + star * (first ? 5 : 1);
-  C.reward(pt);
-  sfx("fanfare"); music("story");
   const n = shown().filter((s) => all[s.k] !== undefined).length; // 지금 책장에 있는 책만 세요
+  const { pt, lines } = C.reward({ first, star, full: readMs >= B.pages.length * BOOK.msPerPage, count: n });
+  sfx("fanfare"); music("story");
   mount(`${quizBg(B)}<div class="sbox sdone">${confetti(24)}
     <h2>📖 『${B.title}』 다 읽었어요!</h2>
     ${cover(B, 200)}
     <p class="sstars">${"⭐".repeat(star)}${"☆".repeat(3 - star)}</p>
     <p>질문 ${B.quiz.length}개 중 <b>${okN}개</b>를 한 번에 맞혔어요 · <b>+${pt}P</b></p>
+    ${lines.length ? `<ul class="bonus">${lines.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
     <p class="tiny">읽은 책 ${n}/${shown().length}권${n >= shown().length ? " · 모든 명작을 읽었어요! 📚👑" : ""}</p>
     ${B.k === "dino" ? `<p><button class="pri dEngB" data-s="deng">📘 오늘의 영어</button></p><p class="tiny dadultS"><b>읽어 주는 어른께</b> · ${DINO_ADULT}</p>` : ""}
     ${B.k === "pu" ? `<p class="pend"><b>${PU_END[0]}</b><small>${PU_END[1]}</small></p><p><button class="pri dEngB" data-s="deng">📘 오늘의 영어</button></p><p class="tiny dadultS"><b>읽어 주는 어른께</b> · ${PU_ADULT}</p>` : ""}

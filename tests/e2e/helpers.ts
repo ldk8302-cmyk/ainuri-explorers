@@ -231,6 +231,7 @@ export async function openSettings(p: Page) {
 }
 /** 👨‍👩‍👧 부모님 메뉴 열기(어른 확인 곱셈 문제를 진짜로 풀어요) */
 export async function openParent(p: Page) {
+  if (await p.locator("#acctm .parm").count()) return;
   if (!(await p.locator("#aqIn").count())) {
     if (!(await p.locator("#acctm .setm").count())) await openSettings(p);
     await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
@@ -242,6 +243,12 @@ export async function openParent(p: Page) {
     await p.locator("[data-act=parGate]").click();
   }
   await expect(p.locator("#acctm .parm")).toBeVisible();
+}
+/** 부모님 메뉴의 안쪽 화면 열기: 백업은 바로, 나머지는 ⋯ 더 보기 안에 있어요 */
+export async function openParentStep(p: Page, step: string) {
+  await openParent(p);
+  if (step !== "bak") await p.locator("#acctm [data-act=acctStep][data-arg=more]").click();
+  if (step !== "more") await p.locator(`#acctm [data-act=acctStep][data-arg=${step}]`).click();
 }
 /** 내가 아니에요(설정 안에 있어요) */
 export async function notMe(p: Page) {
@@ -304,6 +311,12 @@ export async function openBook(p: Page, k: string) {
   await p.locator(`[data-s="o:${k}"]`).click();
   await p.locator("#sresume .srfirst").click(); // 처음 보는 책: 책 펼치기 · 읽던 책: 처음부터 읽기 → 바로 첫 쪽
   await p.evaluate(() => { const w = window as any; if ("__wa" in w) w.__wa = 0; if (w.__vlog) w.__vlog.length = 0; }); // 표지에서 읽어 준 제목은 세지 않아요(읽기는 책이 펼쳐진 뒤에 시작해요)
+}
+/** 📖 열린 책장에서 토끼와 거북이를 끝까지 읽고 질문 3개를 모두 맞혀요 */
+export async function readRace(p: Page) {
+  await openBook(p, "race"); await toQuiz(p);
+  for (const a of ["거북", "낮잠을 잤어요", "끝까지 포기하지 않기"]) { await p.locator(".sopt", { hasText: a }).click(); await expect(p.locator(".sopt.yes")).toBeVisible(); await expect(p.locator(".sopt.yes")).toHaveCount(0, { timeout: 6000 }); }
+  await expect(p.locator(".sdone")).toBeVisible();
 }
 /** 새싹 섬 · 나침반 섬을 모두 끝낸 친구로, 수정 섬부터는 예전 10문제 퀴즈로(90단계부터 지도는 모두 이야기 모험이라 퀴즈 틀은 이렇게 시험해요) */
 export async function storyDone(p: Page) {
