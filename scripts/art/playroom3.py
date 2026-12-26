@@ -1,4 +1,4 @@
-"""놀이방 색칠 밑그림 16장 · 강아지 달리기 5장 → public/art/playroom/*.webp
+"""놀이방 색칠 밑그림(장면 16 · 동물 25) · 강아지 달리기 5장 → public/art/playroom/*.webp
 
 받은 원본(1024 PNG)은 docs/art/playroom-src/ 에 그대로 두어요(앱에 배포되지 않아요).
 쓰는 법: python3 -I scripts/art/playroom3.py
@@ -16,7 +16,11 @@ FIX = {
     "whale": [[(70, 773), (36, 779), (-8, 777)], [(127, 893), (60, 897), (-8, 890)], [(954, 769), (990, 773), (1032, 766)], [(929, 861), (980, 864), (1032, 856)], [(903, 911), (970, 914), (1032, 906)]],
     "puppyball": [[(26, 790), (12, 800), (-8, 806)], [(40, 898), (18, 906), (-8, 916)], [(982, 764), (1004, 774), (1032, 780)], [(845, 933), (930, 962), (1032, 966)]],
     "dinoegg": [[(123, 843), (200, 925), (560, 930)], [(560, 930), (930, 935), (955, 818)]],
+    "a-lion": [[(722, 864), (765, 849), (816, 861)], [(848, 917), (859, 921), (872, 917)], [(870, 917), (890, 922), (906, 912)]],
+    "a-bear": [[(221, 731), (221, 738), (222, 746)]],
 }
+# 햇살이 해와 떨어진 그림: 햇살끼리 이어서 한 칸으로 칠해지게 (해 가운데 x, y, 해 반지름, 햇살 끝까지)
+SUN = {"a-bunny": (191, 200, 88, 142), "a-cat": (166, 176, 78, 126), "a-chick": (187, 183, 87, 139), "a-hen": (201, 207, 96, 164), "a-snake": (191, 200, 88, 142)}
 RING = {"spacepark": (564, 283, 14)}  # 그네 왼쪽 줄이 로켓 날개에 걸리게
 W = 8  # 선 굵기
 
@@ -26,14 +30,48 @@ def curve(p, n=60):
     return [((1 - t) ** 2 * a[0] + 2 * t * (1 - t) * b[0] + t * t * c[0], (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * b[1] + t * t * c[1]) for t in np.linspace(0, 1, n)]
 
 
+def sunlink(a, x, y, r0, r1):
+    """햇살 하나하나의 두 끝을 찾아, 이웃한 햇살 끝끼리 잇는 선들을 돌려줘요"""
+    yy, xx = np.mgrid[:1024, :1024]
+    R = np.hypot(xx - x, yy - y)
+    ink = (a < 130) & (R > r0 + 7) & (R < r1)
+    todo, rays = set(zip(*np.nonzero(ink))), []
+    while todo:
+        st = [todo.pop()]
+        c = list(st)
+        while st:
+            v, u = st.pop()
+            for q in ((v + i, u + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                if q in todo:
+                    todo.remove(q)
+                    st.append(q)
+                    c.append(q)
+        if len(c) < 150:
+            continue
+        P = np.array([(u - x, v - y) for v, u in c], float)
+        m = P.mean(0)
+        side = m[0] * P[:, 1] - m[1] * P[:, 0]  # 햇살 가운데를 기준으로 왼쪽/오른쪽
+        rad = np.hypot(P[:, 0], P[:, 1])
+        e = [P[k][np.argmin(rad[k])] * (1 + 3 / rad[k].min()) for k in (side < 0, side > 0)]
+        rays.append((np.arctan2(m[1], m[0]), e))
+    rays.sort(key=lambda t: t[0])
+    out = []
+    for i in range(len(rays)):
+        p, q = rays[i][1][1], rays[(i + 1) % len(rays)][1][0]
+        out.append([(x + p[0], y + p[1]), (x + (p[0] + q[0]) * 0.49, y + (p[1] + q[1]) * 0.49), (x + q[0], y + q[1])])
+    return out
+
+
 def color(f):
     n = f.stem[4:]
     im = Image.open(f).convert("L")
-    if n in FIX or n in RING:
+    sun = sunlink(np.array(im), *SUN[n]) if n in SUN else []
+    fix = FIX.get(n, []) + sun
+    if fix or n in RING:
         big = im.resize((4096, 4096), Image.LANCZOS)
         d = ImageDraw.Draw(big)
-        r = W * 2
-        for p in FIX.get(n, []):
+        for p in fix:
+            r = 12 if p in sun else W * 2
             for x, y in curve(p, 400):
                 d.ellipse((x * 4 - r, y * 4 - r, x * 4 + r, y * 4 + r), fill=8)
         if n in RING:

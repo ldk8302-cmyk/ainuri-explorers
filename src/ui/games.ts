@@ -18,7 +18,7 @@ import { luckySticker, saveDrawing, GOAL, takeStkNews } from "../game/extras";
 import { tierOf, TIER_NAME } from "../data/stickers";
 import { STK_BY, stkPic } from "../data/stickers";
 import { TOYS, TOY_KEYS, ANIMALS, lineArt } from "../art/toy";
-import { COLOR_PAGES, colorUrl } from "../data/colorPages";
+import { ANIMAL_PAGES, COLOR_PAGES, colorUrl } from "../data/colorPages";
 import { toyPic } from "../art/playPics";
 import { josa } from "../core/hangul";
 import { initMaze, mazeHtml, mountMaze, mazeAct, leaveMaze, mazeState, MAZES } from "./maze";
@@ -273,12 +273,13 @@ const RAINBOW = "rainbow";
 /** img 가 있으면 그린 선 그림(투명 webp), 없으면 SVG 선 */
 export interface Sketch { id: string; n: string; cat: string; vb: string; inner: string; img?: string }
 let SKETCHES: Sketch[] | null = null;
-/** 밑그림 목록: 그림책 장면 16 + 그림 친구 112가지 */
+/** 밑그림 목록: 그림책 장면 16 + 동물 25 + 그림 친구 87가지 */
 export function sketches(): Sketch[] {
   if (SKETCHES) return SKETCHES;
   SKETCHES = [
     ...COLOR_PAGES.map(([k, n]) => ({ id: "c:" + k, n, cat: "장면", vb: "", inner: "", img: colorUrl(k) })),
-    ...TOY_KEYS.map((k) => ({ id: "t:" + k, n: TOYS[k].n, cat: TOYS[k].cat, vb: "-4 -4 108 108", inner: lineArt(TOYS[k].d(TOYS[k].pal[0])) }))
+    ...ANIMAL_PAGES.map(([k, n]) => ({ id: "a:" + k, n, cat: "동물", vb: "", inner: "", img: colorUrl("a-" + k) })),
+    ...TOY_KEYS.filter((k) => TOYS[k].cat !== "동물").map((k) => ({ id: "t:" + k, n: TOYS[k].n, cat: TOYS[k].cat, vb: "-4 -4 108 108", inner: lineArt(TOYS[k].d(TOYS[k].pal[0])) }))
   ];
   return SKETCHES;
 }

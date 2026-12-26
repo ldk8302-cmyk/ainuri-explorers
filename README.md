@@ -1163,7 +1163,7 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - **오락실**(`src/ui/arcade.ts`, 전체 화면 · 40초 · 별 1~3개 · 다섯 번 이어서 맞히면 덤): 🐳 비눗방울 팡팡 · 두더지 까꿍 · 과일 받기 · 강아지 달리기 · 숲속 음악대(진짜 악기 녹음, 출처 `docs/inst.md`). 져서 끝나는 일은 없어요.
 - **생각 놀이터**: 미로 · 다른 그림(장면 12곳, 5군데) · 숨은 그림(장면 16곳, 8개 — 그림 속에 진짜 그려진 것만) · 카드 짝 · 퍼즐 · 그림 그리기. 찾기 놀이는 40초 동안 못 찾으면 힌트가 나와요.
 - 자료: 다른 그림은 `python3 -I scripts/art/spots.py` → `public/art/spot/` · `src/data/spots.ts`(opencv 필요). 숨은 그림 자리는 `src/data/hides.ts`, 확인 그림은 `scripts/art/hides.py`.
-- 🎨 색칠 밑그림 16장 · 🐶 강아지 동작 5장: 원본은 `docs/art/playroom-src/`, 만들기는 `python3 -I scripts/art/playroom3.py`(끊긴 선 잇기 `FIX`, 강아지 발 높이 맞추기) → `public/art/playroom/` · `src/data/colorPages.ts`.
+- 🎨 색칠 밑그림 41장(장면 16 · 동물 25) · 🐶 강아지 동작 5장: 원본은 `docs/art/playroom-src/`, 만들기는 `python3 -I scripts/art/playroom3.py`(끊긴 선 잇기 `FIX`, 햇살 잇기 `SUN`, 강아지 발 높이 맞추기) → `public/art/playroom/` · `src/data/colorPages.ts`.
 - 뺀 놀이: 점 잇기 · 숫자 징검다리 · 그림자 짝 · 옛 풍선 · 따라 하기. 최고 기록은 이 기기에만 남아요.
 - 시험: `tests/unit/arcade.test.ts` · `tests/e2e/arcade.spec.ts`.
 
