@@ -133,7 +133,7 @@ test("🏅 도전 선물: 책을 읽으면 포인트 없이 받고, 아직이면
   await p.goto(LOCAL); await enter(p, "선물친구");
   await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 5, bk: { jungle: 3 } }); k.render(); });
   await p.locator(".tabs [data-arg=shop]").click(); await p.locator(".cats .giftb").click();
-  await expect(p.locator(".giftc")).toHaveCount(6);
+  await expect(p.locator(".giftc")).toHaveCount(7);
   await p.locator(".item[data-arg=o_general]").click();
   await expect(p.locator(".lockmsg")).toContainText("위인 15명을 만나면"); await expect(p.locator(".waygo")).toContainText("위인");
   await p.locator(".item[data-arg=d_pu_wave]").click(); await p.locator("[data-act=claim]").click();

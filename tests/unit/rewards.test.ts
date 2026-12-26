@@ -17,6 +17,8 @@ import { MEAL } from "../../src/game/care";
 import { PT_RATE } from "../../src/config";
 import { STORIES } from "../../src/data/stories";
 import { PEOPLE } from "../../src/data/people";
+import { COUNTRIES } from "../../src/data/countries";
+import { PLACES } from "../../src/data/places";
 import { encNu } from "../../src/game/grow";
 
 const mem = new Map<string, string>();
@@ -145,7 +147,7 @@ describe("균형", () => {
 describe("🏅 도전 선물: 포인트 말고도 얻는 길", () => {
   const ids = Object.keys(GIFT_PATH), num = (c: string) => Number(c.split(":")[1]);
   test("진짜 있는 아이템이고, 앱 안에서 모두 해낼 수 있는 조건이에요", () => {
-    const max: Record<string, number> = { book: STORIES.filter((s) => s.cat !== "blue" && !s.pre).length, star: 150, man: PEOPLE.length, day: 60, stk: 110, ch: CHAPTERS.length - 1 };
+    const max: Record<string, number> = { book: STORIES.filter((s) => s.cat !== "blue" && !s.pre).length, star: 150, man: PEOPLE.length, trip: COUNTRIES.length + PLACES.length, day: 60, stk: 110, ch: CHAPTERS.length - 1 };
     for (const id of ids) {
       expect(ITEMS.some((i) => i.id === id && !i.ss && !RETIRED.has(id)), id).toBe(true);
       const [k] = GIFT_PATH[id].split(":"); expect(max[k], id).toBeDefined(); expect(num(GIFT_PATH[id]), id).toBeLessThanOrEqual(max[k]);
@@ -160,6 +162,10 @@ describe("🏅 도전 선물: 포인트 말고도 얻는 길", () => {
     p.bk = { jungle: 3 }; expect(condAt(p, "book:3")).toEqual([1, 3]);
     expect(giftNews(p).join()).toContain("인사하는 Pu언니"); expect(giftNews(p)).toEqual([]);
     expect(claimGift(p, "d_pu_wave")?.id).toBe("d_pu_wave"); expect(p.own).toEqual(["d_pu_wave"]); expect(p.pt).toBe(0); expect(claimGift(p, "d_pu_wave")).toBeNull();
+  });
+  test("위인과 나라 · 명소 카드는 따로 세요", () => {
+    const p = seq("cd"); localStorage.setItem("kk-tc-cd", JSON.stringify(["yi", "world:kr", "spot:gyeongbok", "world:us"]));
+    expect(condAt(p, "man:3")).toEqual([1, 3]); expect(condAt(p, "trip:5")).toEqual([3, 5]);
   });
   test("무작위 꾸미기 선물에는 도전 선물이 섞이지 않아요", () => {
     const p = seq("rg"); p.pg = 144; for (let i = 0; i < ITEMS.length; i++) giftItem(p, 400);

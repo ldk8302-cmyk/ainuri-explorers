@@ -1,7 +1,7 @@
 /**
  * 🔓 무엇을 하면 무엇이 열리나요 — 꾸미기 아이템 · 놀이방 놀이 · 도전 선물
  * 조건은 "갈래:수" 글자 하나로 적어요(몇 단계가 아니라 아이가 아는 장소 · 할 일로 말해요):
- *  reg:0 지역 통과 · ch:0 섬 완성 · go:1 첫 모험 · book:3 다 읽은 책 · star:5 학습방 별 · man:3 만난 위인 · day:7 출석한 날 · stk:10 모은 스티커
+ *  reg:0 지역 통과 · ch:0 섬 완성 · go:1 첫 모험 · book:3 다 읽은 책 · star:5 학습방 별 · man:3 만난 위인 · trip:5 나라 · 명소 카드 · day:7 출석한 날 · stk:10 모은 스티커
  * 예전에 "지도 몇 단계"로 이미 열려 있던 것은 p.lo(그때 지도 기록)로 계속 열어 둬요 — 다시 잠그지 않아요
  */
 import { N } from "../core/util";
@@ -18,7 +18,7 @@ import { CHAPTERS, REG } from "../data/regions";
 import { ITEMS, RETIRED, type Item } from "../data/items";
 import type { Player } from "./player";
 
-export type CondKind = "reg" | "ch" | "go" | "book" | "star" | "man" | "day" | "stk";
+export type CondKind = "reg" | "ch" | "go" | "book" | "star" | "man" | "trip" | "day" | "stk";
 const cut = (c: string): [CondKind, number] => { const [k, n] = c.split(":"); return [k as CondKind, Number(n)]; };
 /** 지금까지 [한 만큼, 해야 하는 만큼] */
 export function condAt(p: Player, c: string): [number, number] {
@@ -30,7 +30,8 @@ export function condAt(p: Player, c: string): [number, number] {
     case "go": return [Math.min(n, N(p.pg)), n];
     case "book": return [Math.min(n, Object.keys(booksOf(p)).filter((b) => !GONE.has(b)).length), n];
     case "star": return [Math.min(n, starSum(p)), n];
-    case "man": return [Math.min(n, metPeople(p.id)), n];
+    case "man": return [Math.min(n, cardsOf(p.id).filter((x) => !x.includes(":")).length), n];
+    case "trip": return [Math.min(n, cardsOf(p.id).filter((x) => /^(world|spot):/.test(x)).length), n];
     case "day": return [Math.min(n, Math.max(N(p.ac), p.att.length)), n];
     case "stk": return [Math.min(n, p.stk.length), n];
   }
@@ -38,29 +39,29 @@ export function condAt(p: Player, c: string): [number, number] {
 export const condMet = (p: Player, c: string) => { const [a, b] = condAt(p, c); return a >= b; };
 /** 학습방에서 모은 별 모두 */
 export const starSum = (p: Player) => LV_ALL.reduce((s, x) => s + [1, 2, 3, 4, 5].reduce((t, l) => t + starsOf(p, x, l) + starsOf(p, x, l, true), 0), 0);
-/** 만난 위인 수(이 기기) */
-export const metPeople = (id: string) => { try { const a = JSON.parse(localStorage.getItem("kk-tc-" + id) || "[]"); return Array.isArray(a) ? a.length : 0; } catch { return 0; } };
+/** ⭐을 받은 카드(이 기기): 위인은 이름표 그대로, 나라 · 유명한 곳은 "world:" · "spot:"이 붙어요(topicCards.ts) */
+const cardsOf = (id: string): string[] => { try { const a = JSON.parse(localStorage.getItem("kk-tc-" + id) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "string") : []; } catch { return []; } };
 
-const IC: Record<CondKind, string> = { reg: "🗺️", ch: "🏝️", go: "🚀", book: "📖", star: "⭐", man: "👑", day: "📅", stk: "🧸" };
+const IC: Record<CondKind, string> = { reg: "🗺️", ch: "🏝️", go: "🚀", book: "📖", star: "⭐", man: "👑", trip: "🌏", day: "📅", stk: "🧸" };
 export const condIcon = (c: string) => { const [k, n] = cut(c); return k === "ch" ? CHAPTERS[n].icon : IC[k]; };
 /** 짧은 이름표: "무지개 마을" · "책 3권" */
 export function condTag(c: string): string {
   if (!c) return "";
   const [k, n] = cut(c);
-  return { reg: () => REG[n].name, ch: () => CHAPTERS[n].name, go: () => "첫 모험", book: () => `책 ${n}권`, star: () => `별 ${n}개`, man: () => `위인 ${n}명`, day: () => `출석 ${n}일`, stk: () => `스티커 ${n}개` }[k]();
+  return { reg: () => REG[n].name, ch: () => CHAPTERS[n].name, go: () => "첫 모험", book: () => `책 ${n}권`, star: () => `별 ${n}개`, man: () => `위인 ${n}명`, trip: () => `여행 카드 ${n}장`, day: () => `출석 ${n}일`, stk: () => `스티커 ${n}개` }[k]();
 }
 /** "무지개 마을을 통과하면" · "책 3권을 다 읽으면" */
 export function condSay(c: string): string {
   if (!c) return "";
   const [k, n] = cut(c), t = condTag(c);
-  return { reg: () => `${josa(t, "을/를")} 통과하면`, ch: () => `${josa(t, "을/를")} 모두 통과하면`, go: () => "첫 모험을 마치면", book: () => `${t}을 다 읽으면`, star: () => `학습방에서 ${josa(t, "을/를")} 모으면`, man: () => `${t}을 만나면`, day: () => `${n}일 출석하면`, stk: () => `${josa(t, "을/를")} 모으면` }[k]();
+  return { reg: () => `${josa(t, "을/를")} 통과하면`, ch: () => `${josa(t, "을/를")} 모두 통과하면`, go: () => "첫 모험을 마치면", book: () => `${t}을 다 읽으면`, star: () => `학습방에서 ${josa(t, "을/를")} 모으면`, man: () => `${t}을 만나면`, trip: () => `나라 · 명소 카드 ${n}장을 끝내면`, day: () => `${n}일 출석하면`, stk: () => `${josa(t, "을/를")} 모으면` }[k]();
 }
 /** 바로 하러 가기 버튼 [동작, 값, 글](출석은 내일 또 오면 되니까 없어요) */
 export function condGo(p: Player, c: string): [string, string, string] | null {
   const [k, n] = cut(c);
   if (k === "reg") return ["reg", String(n), `🗺️ ${REG[n].name} 가기`];
   if (k === "ch") { const a = steps(p), i = REG.findIndex((r, j) => r.ch === n && a[j] < 4); return i < 0 ? null : ["reg", String(i), `🗺️ ${REG[i].name} 가기`]; }
-  return { go: ["adventure", "", "🚀 모험 출발"], book: ["stories", "", "📖 책 읽으러 가기"], star: ["tab", "learn", "✏️ 학습방 가기"], man: ["topic", "great", "👑 위인 만나러 가기"], day: null, stk: ["stkHelp", "", "🧸 스티커 얻는 법"] }[k as "go"] as [string, string, string] | null;
+  return { go: ["adventure", "", "🚀 모험 출발"], book: ["stories", "", "📖 책 읽으러 가기"], star: ["tab", "learn", "✏️ 학습방 가기"], man: ["topic", "great", "👑 위인 만나러 가기"], trip: ["topic", "world", "🌏 여행 떠나기"], day: null, stk: ["stkHelp", "", "🧸 스티커 얻는 법"] }[k as "go"] as [string, string, string] | null;
 }
 
 // ── 🛍️ 포인트로 사는 아이템: 값이 비쌀수록 더 먼 곳을 통과해야 열려요 ──

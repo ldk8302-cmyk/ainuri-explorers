@@ -80,7 +80,7 @@ export const ACTIVITY: Record<string, Activity> = {
   learn: { icon: "✏️", name: "학습방", gives: "💰 · 단계마다 ⭐과 스티커 · 박사 배지", pt: 30, min: 4, ui: "play" },
   book: { icon: "📖", name: "책 읽기", gives: `처음 ${BOOK.first + BOOK.firstStar * 3}P까지 · 다시 읽어도 하루 한 번 ${BOOK.again + BOOK.againStar * 3}P까지`, pt: BOOK.first + BOOK.firstStar * 2, min: 20, ui: "stories" },
   aloud: { icon: "🎤", name: "말하기 · 영어 읽기", gives: `하루 첫 번 ${ALOUD.h}P · 영어는 ${ALOUD.e}P`, pt: ALOUD.h, min: 5, ui: "readAloud" },
-  cards: { icon: "👑", name: "위인 카드", gives: `한 명 끝낼 때마다 ${PERSON_PT}P`, pt: PERSON_PT, min: 2, ui: "topicCards" },
+  cards: { icon: "👑", name: "위인 · 나라 · 유명한 곳 카드", gives: `한 장 끝낼 때마다 ${PERSON_PT}P · 다 모으면 ${PERSON_ALL}P`, pt: PERSON_PT, min: 2, ui: "topicCards" },
   games: { icon: "🎮", name: "놀이방", gives: `${gamePt(0)}~${gamePt(3)}P(오늘 공부를 많이 할수록 커져요) · 가끔 스티커`, pt: gamePt(1), min: 3, ui: "games" },
   toybox: { icon: "🎁", name: "놀이 상자", gives: `한 판 ${TOYBOX.pt[0]}~${TOYBOX.pt[2]}P · 하루 ${TOYBOX.perDay}판 · 황금 장난감은 스티커`, pt: TOYBOX.pt[1], min: 1.5, ui: "toybox" }
 };
@@ -94,16 +94,17 @@ export const DAILY: [string, string, string][] = [
 
 /**
  * 🏅 도전 선물 — 포인트로 사지 않고 '해낸 일'로 받는 아이템(조건 쓰는 법은 src/game/unlock.ts 맨 위)
- * 이야기와 어울리게 짝지어요: 책 → 동화 주인공 · 학습방 → 똑똑한 직업 · 섬 → 모험 보물 · 위인 → 역사 옷 · 출석 → 꾸준함 · 스티커 → 반짝이는 것
+ * 이야기와 어울리게 짝지어요: 책 → 동화 주인공 · 학습방 → 똑똑한 직업 · 섬 → 모험 보물 · 위인 → 역사 옷 · 나라 · 명소 카드 → 여행 물건 · 출석 → 꾸준함 · 스티커 → 반짝이는 것
  */
 export const GIFT_PATH: Record<string, string> = {
   d_pu_wave: "book:1", t_magic: "book:3", d_princess: "book:5", o_knight: "book:7", o_prince: "book:10", a_crown: "book:14",
-  a_round: "star:3", t_grad: "star:10", o_doctor: "star:20", o_pilot: "star:35", o_robosuit: "star:60",
+  a_round: "star:3", t_grad: "star:10", o_doctor: "star:20", o_police: "star:35", o_robosuit: "star:60",
   d_dino: "ch:0", o_explorer: "ch:1", o_moonhero: "ch:2", o_magician: "ch:3", e_dragon: "ch:4", o_star: "ch:5",
+  a_sun: "trip:5", g_sea: "trip:12", o_pilot: "trip:25",
   t_straw: "man:3", o_hwarang: "man:8", o_general: "man:15",
   p_rainbow: "day:3", d_pu_birthday: "day:7", o_dobok: "day:14", e_ko8: "day:21", o_ninja: "day:30",
   m_star: "stk:10", k_purple: "stk:25", d_pu_dancer: "stk:45", e_ko7: "stk:70", o_fairy: "stk:100"
 };
 export const GIFT_KIND: [string, string, string][] = [
-  ["book", "📖", "책을 읽으면"], ["star", "⭐", "학습방 별을 모으면"], ["ch", "🏝️", "섬을 모두 통과하면"], ["man", "👑", "위인을 만나면"], ["day", "📅", "날마다 오면"], ["stk", "🧸", "스티커를 모으면"]
+  ["book", "📖", "책을 읽으면"], ["star", "⭐", "학습방 별을 모으면"], ["ch", "🏝️", "섬을 모두 통과하면"], ["man", "👑", "위인을 만나면"], ["trip", "🌏", "나라 · 명소 카드를 모으면"], ["day", "📅", "날마다 오면"], ["stk", "🧸", "스티커를 모으면"]
 ];

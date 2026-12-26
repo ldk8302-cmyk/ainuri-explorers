@@ -50,12 +50,13 @@ export function finishAloud(p: Player, lang: "h" | "e"): Gain {
   return { pt, lines: [`${lang === "e" ? "📖 오늘의 영어 읽기" : "🎤 오늘의 말하기"} +${pt}P`, ...goalStep(p), ...mixBonus(p, "aloud"), ...takeStkNews(), ...giftNews(p)] };
 }
 
-/** 위인 한 명의 이야기와 퀴즈를 처음 끝냈을 때(left: 아직 안 만난 위인 수) */
-export function finishPerson(p: Player, left: number): Gain {
+const CARD_ALL: Record<string, string> = { great: "👑 위인을 모두 만났어요!", world: "🌏 모든 나라를 여행했어요!", spot: "🏛️ 유명한 곳을 모두 가 봤어요!" };
+/** 위인 · 나라 · 유명한 곳 카드 한 장의 이야기와 퀴즈를 처음 끝냈을 때(left: 아직 ⭐이 없는 카드 수) */
+export function finishPerson(p: Player, left: number, kind = "great"): Gain {
   rollDay(p);
   const pt = PERSON_PT + (left <= 0 ? PERSON_ALL : 0);
   add(p, pt);
-  return { pt, lines: [...(left <= 0 ? [`👑 위인을 모두 만났어요! +${PERSON_ALL}P`] : []), ...mixBonus(p, "cards"), ...giftNews(p)] };
+  return { pt, lines: [...(left <= 0 ? [`${CARD_ALL[kind]} +${PERSON_ALL}P`] : []), ...mixBonus(p, "cards"), ...giftNews(p)] };
 }
 
 /** 놀이 하나 완성: 오늘 공부한 만큼 더 받아요 */
