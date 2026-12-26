@@ -15,6 +15,7 @@ import { THEMES } from "../quiz/themes";
 import { installBtn, installSnd } from "./install";
 import { GAMES } from "./gameList";
 import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED, boxOpen } from "../game/unlock";
+import { TOYS, toysOf } from "../game/toybox";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
 import { ACTIVITY, BADGE, DAILY } from "../game/rewards";
 import { st, get, players, serverMode, isBaseClass, isBlueClass, isPreview, LS } from "../store";
@@ -160,7 +161,7 @@ export function tabs() {
   const nb = p ? buyable(p) : 0;
   // 탐험지도는 홈의 🚀 모험 카드(🗺️ 지도 버튼)에서 열어요. ⚙️ 설정은 맨 오른쪽
   const T: [string, string, string, number, string][] = [["home", "🏠", "홈", 0, "#ffd6e8"], ["shop", "🛍️", "상점", nb, "#fff1b8"], ["book", "🌟", "스티커북", 0, "#ece0ff"], ["board", "🤝", "친구", 0, "#d6f7e9"], ...(teacherOpen() ? [["admin", "📋", "관리자", 0, "#ffe2cc"] as [string, string, string, number, string]] : [])];
-  const cur = ui.view === "learn" || ui.view === "map" ? "home" : ui.view;
+  const cur = ["learn", "map", "toys"].includes(ui.view) ? "home" : ui.view;
   return `<nav class="tabs btabs">${T.map((t) => `<button class="${cur === t[0] ? "on" : ""}" data-act="tab" data-arg="${t[0]}"><span class="ti" style="--c:${t[4]}">${t[1]}</span><span class="tl">${t[2]}</span>${t[3] && ui.view !== t[0] ? `<i class="tbadge">${t[3] > 9 ? "9+" : t[3]}</i>` : ""}</button>`).join("")}<button class="tset" data-act="settings" aria-label="설정"><span class="ti" style="--c:#e8ecf3">⚙️</span><span class="tl">설정</span></button></nav>`;
 }
 
@@ -278,7 +279,7 @@ export function mapView() {
   // 출발 버튼을 맨 위에 크게: “출발하기” 누르고 바로 한 번 더 누르면 시작
   return `<div class="zone zmain">
     ${all ? "" : `<button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">${advSub}</small></button>`}
-    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2>${bigStar(a)}<div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} <span class="chstar" aria-label="어려움 여섯 가운데 ${ch + 1}">${"★".repeat(ch + 1)}<i>${"★".repeat(CHAPTERS.length - ch - 1)}</i></span><small class="chsay">${C.say}</small>${chNote}</h3><div class="islpic${chLock ? " lock" : ""}"><img src="art/islands/is-${ch + 1}.webp?v=3" width="1200" height="675" alt="${C.name}" draggable="false" decoding="async"></div><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
+    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2>${bigStar(a)}<button class="tbgo" data-act="toys"><span aria-hidden="true">🎁</span><b>놀이 상자</b><em>${toysOf(p).length}<small>/${TOYS.length}</small></em></button><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} <span class="chstar" aria-label="어려움 여섯 가운데 ${ch + 1}">${"★".repeat(ch + 1)}<i>${"★".repeat(CHAPTERS.length - ch - 1)}</i></span><small class="chsay">${C.say}</small>${chNote}</h3><div class="islpic${chLock ? " lock" : ""}"><img src="art/islands/is-${ch + 1}.webp?v=3" width="1200" height="675" alt="${C.name}" draggable="false" decoding="async"></div><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
     ${all ? `<p class="center">${adv}</p>` : ""}
     </div>`;
 }

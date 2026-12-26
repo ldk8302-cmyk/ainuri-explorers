@@ -2,6 +2,7 @@
  * 📖 76단계: 이야기 모험 화면(무대 하나에 배경 · 동물 · 문제 · 놀이가 차례로 나와요)
  * 끝나면 지도 한 단계를 깬 것으로 기록하고, 보상은 지금까지의 모험과 똑같이 받아요(game/stage.ts)
  */
+import { cheer } from "../data/cheer";
 import { readOpts } from "../data/questKit";
 import { questOf, PARTS, type Actor, type Card, type Step } from "../data/quests";
 import { FARM_ART, QUEST_ART } from "../data/questArt";
@@ -12,7 +13,7 @@ import { REG } from "../data/regions";
 import { startStage, recordDone, gainFor, type Stage } from "../game/stage";
 import { steps } from "../game/map";
 import { st, get } from "../store";
-import { sh, rp } from "../core/util";
+import { sh } from "../core/util";
 import { say, hush } from "../core/speech";
 import { animal, instrument, music, prepAnimals, quietBgm, sfx, stopInstrument } from "../core/sound";
 import { emojify } from "./emoji";
@@ -20,7 +21,9 @@ import { confetti, clearFx } from "./fx";
 import * as play from "./play";
 import type { Q } from "../quiz/types";
 
-interface Run { ri: number; ep: number; list: Step[]; i: number; S: Stage; w: number; sum: number; qs: number; bad: Set<number>; lock: boolean; sel: number; got: number[]; g: any; end: boolean; tip: string }
+/** 🎁 91단계: 놀이 상자에서 하는 놀이(이야기 없이 놀이만 이어서) */
+export interface BoxRun { id: string; lv: number; name: string; icon: string; end: (miss: number) => void }
+interface Run { box?: BoxRun; miss: number; ri: number; ep: number; list: Step[]; i: number; S: Stage; w: number; sum: number; qs: number; bad: Set<number>; lock: boolean; sel: number; got: number[]; g: any; end: boolean; tip: string }
 let X: Run | null = null;
 let tok = 0;
 const B = import.meta.env.BASE_URL + "art/";
@@ -76,7 +79,7 @@ const LABEL: Record<string, string> = { // 수정 섬
   coral: "산호", shell: "조개", weed: "미역", rock: "바위", bottle: "플라스틱 병", can: "캔", bag: "비닐봉지", glass: "유리병", bibim: "비빔밥", soup: "국", grill: "생선구이", fruit: "과일", helmet: "안전모", vest: "구명조끼", pads: "무릎 보호대", exting: "소화기",
   "paint-red": "빨간 물감", "paint-yellow": "노란 물감", "paint-blue": "파란 물감", "paint-white": "하얀 물감", "light-off": "꺼진 신호등", "light-red": "빨간불", "light-yellow": "노란불", "light-green": "초록불", "key-cir": "동그라미 열쇠", "key-tri": "세모 열쇠", "key-sq": "네모 열쇠", "key-star": "별 열쇠", shard: "별 조각", bigstar: "별", king: "새싹 왕" };
 const label = (id: string) => LABEL[id] || LABEL[id.split("-")[0]] || "그림";
-function pic(id: string, mood = ""): string {
+export function pic(id: string, mood = ""): string {
   const nm = [mood && `${id}-${mood}`, id].filter(Boolean), q = nm.find((x) => QUEST_ART[x]);
   if (q) return `<img src="${B}quest/${QUEST_ART[q]}/${q}.webp" alt="${label(id)}" draggable="false">`;
   const f = nm.find((x) => FARM_ART.includes(x));
@@ -88,6 +91,9 @@ function pic(id: string, mood = ""): string {
   if (!OLD[id]) return `<span class="qnone">${label(id)}</span>`; // 아직 그림이 없는 것(확인용)
   return `<img src="${B}${OLD[id]}.webp" alt="${LABEL[id] || ""}" draggable="false">`;
 }
+/** 그림이 있는 이름인지(확인용) */
+export const hasPic = (id: string) => !!QUEST_ART[id] || FARM_ART.includes(id) || !!OLD[id] || id.startsWith("print-") || ["stamp", "coin1", "sm-phone-bad"].includes(id);
+export const picName = (id: string) => LABEL[id];
 const bgUrl = (k: string) => (QUEST_ART[k] ? `quest/${QUEST_ART[k]}/${k}` : FARM_ART.includes(k) ? `quest/farm/${k}` : "scenes/sc-g_forest");
 /** 무대 배경: bg2 는 위에 겹쳐 놀이를 해낸 만큼 진해져요(색이 돌아오는 마을 · 맑아지는 바다) */
 function bg(s: Step) {
@@ -107,7 +113,7 @@ export function start(ri: number, ep = -1) {
   hush(); tok++;
   const S = startStage(p, "x", true, undefined, ri);
   S.re = e < done; S.boss = e === 3; S.need = 1; // 이야기는 끝까지 하면 통과예요(점수는 별로만)
-  X = { ri, ep: e, list: Qs.ep[e].make(), i: 0, S, w: 0, sum: 0, qs: 0, bad: new Set(), lock: false, sel: -1, got: [], g: null, end: false, tip: "" };
+  X = { ri, ep: e, list: Qs.ep[e].make(), i: 0, S, w: 0, sum: 0, qs: 0, bad: new Set(), lock: false, sel: -1, got: [], g: null, end: false, tip: "", miss: 0 };
   st.playing = true; st.hold = true;
   music("advq"); prepAnimals(sounds(X.list));
   open();
@@ -118,13 +124,22 @@ const sounds = (l: Step[]) => [...new Set(l.flatMap((s) => (s.k === "listen" ? s
 const play1 = (k: string, max = 0) => (k.includes(":") ? instrument(k.replace("inst:", "")) : animal(k, max));
 const api: Api = {
   pic, card, label, redraw: () => paint(), later: (f, ms) => later(f, ms), done: (t) => played(t),
-  tip: (t) => { if (X) X.tip = t; }
+  tip: (t) => { if (X) { X.tip = t; if (/^(💡|🖐)/.test(t)) X.miss++; } }, miss: () => { if (X) X.miss++; }
 };
 export const questState = () => X;
 function close() { tok++; X = null; quietBgm(false); hush(); stopInstrument(); clearFx(); }
+/** 놀이 상자: 고른 장난감의 판을 이어서 해요 */
+export function startBox(box: BoxRun, ri: number, list: Step[]) {
+  hush(); tok++;
+  X = { box, miss: 0, ri, ep: 0, list, i: 0, S: startStage(get(st.me!), "x", false), w: 0, sum: 0, qs: 0, bad: new Set(), lock: false, sel: -1, got: [], g: null, end: false, tip: "" };
+  st.playing = true; st.hold = true;
+  music("playroom"); prepAnimals(sounds(list));
+  open();
+}
 function quit() { close(); st.hold = false; play.quit(); }
 function finish() {
   if (!X) return;
+  if (X.box) { const { box, miss } = X; close(); st.playing = false; st.hold = false; return box.end(miss); }
   const S = X.S, ep = X.ep;
   S.pts = Math.round((X.sum / Math.max(1, X.qs * 10)) * 100);
   close(); play.finishQuest(S, ep);
@@ -138,9 +153,9 @@ function open() {
   Object.assign(X, { w: 0, bad: new Set(), lock: false, sel: -1, got: [], g: null, tip: "", end: false });
   quietBgm(s.k === "listen" || s.k === "band");
   if (s.k === "hide") X.g = { at: hideAt(s.n), found: [], miss: [] };
-  if (s.k === "trail") X.g = { next: 1 };
+  if (s.k === "trail") X.g = { next: 1, tr: s.mess ? sh(TR.slice(0, s.n)) : TR };
   if (s.k === "jump") X.g = { ok: 0, x: 0, up: false };
-  if (s.k === "band") X.g = { len: 2, seq: [], my: 0, show: -1, busy: true };
+  if (s.k === "band") X.g = { len: s.len?.[0] || 2, seq: [], my: 0, show: -1, busy: true };
   if (isPlay(s)) X.g = init(s);
   paint();
   window.scrollTo(0, 0);
@@ -203,20 +218,22 @@ function body(s: Step): string {
       const has = x.g.at.includes(i), f = x.g.found.includes(i);
       return `<button class="qh ${has ? "has" : ""} ${f ? "found" : ""} ${x.g.miss.includes(i) ? "miss" : ""}" style="left:${a}%;bottom:${b}%;width:${w}%;--d:${(i * 0.37).toFixed(2)}s" data-act="q" data-arg="h:${i}" aria-label="${i + 1}번 숨은 곳">${has ? `<span class="baby">${pic(baby, "joy")}</span>` : ""}<span class="prop">${pic(p)}</span></button>`;
     }).join("");
-    case "trail": { const n = x.g.next; const pt = TR.slice(0, s.n); const c = pt[Math.max(0, n - 2)];
-      return pt.map(([a, b], i) => `<button class="qt ${s.marks ? "mk" : ""} ${i + 1 < n ? "on" : ""}" style="left:${a}%;bottom:${b}%" data-act="q" data-arg="t:${i + 1}">${!s.marks && (s.mark || !s.by) ? pic(s.mark || "print-cow") : ""}<b>${s.marks ? s.marks[i] : (i + 1) * (s.by || 1)}</b></button>`).join("") + `<span class="qa walk" style="left:${n > 1 ? c[0] : 10}%;bottom:${n > 1 ? c[1] + 3 : 0}%;width:20%">${pic(s.walker || "nuri", s.walker ? "" : "look")}</span>` + `<span class="qa ${n > s.n ? "m-hop" : "peek"}" style="left:80%;bottom:66%;width:24%">${pic(s.who, n > s.n ? "joy" : "sad")}</span>`; }
+    case "trail": { const n = x.g.next; const pt = (x.g.tr as typeof TR).slice(0, s.n); const c = pt[Math.max(0, n - 2)];
+      return pt.map(([a, b], i) => `<button class="qt ${s.marks ? "mk" : ""} ${i + 1 < n ? "on" : ""}" style="left:${a}%;bottom:${b}%" data-act="q" data-arg="t:${i + 1}">${!s.marks && (s.mark || !s.by) ? pic(s.mark || "print-cow") : ""}<b>${s.marks ? s.marks[i] : s.nums ? s.nums[i] : (i + 1) * (s.by || 1)}</b></button>`).join("") + `<span class="qa walk" style="left:${n > 1 ? c[0] : 10}%;bottom:${n > 1 ? c[1] + 3 : 0}%;width:20%">${pic(s.walker || "nuri", s.walker ? "" : "look")}</span>` + `<span class="qa ${n > s.n ? "m-hop" : "peek"}" style="left:80%;bottom:66%;width:24%">${pic(s.who, n > s.n ? "joy" : "sad")}</span>`; }
     case "jump": return `<div class="fence"><i></i><i></i><i></i><i></i></div>${Array.from({ length: x.g.ok }, (_, i) => act([s.who, 62 + (i % 3) * 14, i > 2 ? 40 : 28, 17, "hop"])).join("")}${x.g.ok < s.n ? `<span class="qa runner" id="qrun" style="left:-10%;bottom:19%;width:24%"><span class="rj">${pic(s.who, "joy")}</span></span>` : ""}<button class="pri big qnext qj" data-act="q" data-arg="j">폴짝!</button>`;
-    case "band": return `<div class="qwork"><div class="qdots">${[2, 3, 4].map((n) => `<i class="${x.g.len > n || x.g.win ? "on" : ""}">💡</i>`).join("")}</div><p class="qturn">${x.g.busy ? "👂 잘 들어요" : "👆 똑같이 눌러요"}</p><div class="qband">${s.who.map((w, i) => `<button class="${x.g.show === i ? "sing" : ""} ${s.names ? "nm" : ""}" data-act="q" data-arg="b:${i}" aria-label="${s.names?.[i] || label(w)}">${pic(w, "joy")}${s.names ? `<b>${s.names[i]}</b>` : ""}</button>`).join("")}</div></div>`;
+    case "band": return `<div class="qwork"><div class="qdots">${Array.from({ length: bandTo(s) - (s.len?.[0] || 2) + 1 }, (_, i) => i + (s.len?.[0] || 2)).map((n) => `<i class="${x.g.len > n || x.g.win ? "on" : ""}">💡</i>`).join("")}</div><p class="qturn">${x.g.busy ? "👂 잘 들어요" : "👆 똑같이 눌러요"}</p><div class="qband">${s.who.map((w, i) => `<button class="${x.g.show === i ? "sing" : ""} ${s.names ? "nm" : ""}" data-act="q" data-arg="b:${i}" aria-label="${s.names?.[i] || label(w)}">${pic(w, "joy")}${s.names ? `<b>${s.names[i]}</b>` : ""}</button>`).join("")}</div></div>`;
   }
 }
+/** 수를 섞어 놓은 징검다리에서 틀렸을 때 */
+export const NEXT = "다음은 어떤 수일까요?";
 const TR: [number, number][] = [[22, 8], [42, 12], [63, 9], [80, 18], [62, 27], [42, 32], [24, 41], [42, 50], [62, 57]];
 
 function paint() {
   if (!X) return;
-  const s = X.list[X.i], E = questOf(X.ri)!.ep[X.ep];
+  const s = X.list[X.i], b = X.box, nm = b ? b.name : questOf(X.ri)!.ep[X.ep].name;
   app().innerHTML = emojify(`<div class="quest" style="--rc:${REG[X.ri].color}">
-    <div class="qtop"><div class="qpath" role="img" aria-label="${PARTS[s.part]}">${PARTS.map((n, i) => `<span class="${i < s.part ? "d" : i === s.part ? "on" : ""}"><i>${["📖", "🔍", "🎈", "🧩", "🎁"][i]}</i><small>${n}</small></span>`).join("")}</div><button class="ghost qx" data-act="qquit" aria-label="그만하기">✕</button></div>
-    <div class="qstage k-${s.k}" aria-label="${E.name}">${bg(s)}
+    <div class="qtop">${b ? `<div class="qbox1"><span>${pic(b.icon)}</span><b>${b.name}</b><p role="img" aria-label="${X.list.length}판 가운데 ${X.i + 1}판">${X.list.map((_, i) => `<i class="${i < X!.i || (i === X!.i && X!.lock) ? "d" : i === X!.i ? "on" : ""}"></i>`).join("")}</p></div>` : `<div class="qpath" role="img" aria-label="${PARTS[s.part]}">${PARTS.map((n, i) => `<span class="${i < s.part ? "d" : i === s.part ? "on" : ""}"><i>${["📖", "🔍", "🎈", "🧩", "🎁"][i]}</i><small>${n}</small></span>`).join("")}</div>`}<button class="ghost qx" data-act="qquit" aria-label="그만하기">✕</button></div>
+    <div class="qstage k-${s.k}" aria-label="${nm}">${bg(s)}
       <button class="qsay ${X.tip ? "tip" : ""}" data-act="q" data-arg="say" aria-label="다시 듣기"><span>${X.tip || s.say}</span><em>🔊</em></button>
       ${body(s)}</div></div>`);
 }
@@ -230,7 +247,7 @@ function right() {
   recordDone(X.S, get(st.me!), X.w === 0);
   sfx("ok"); paint();
   document.querySelector(".qstage")?.insertAdjacentHTML("beforeend", emojify('<span class="qyes">⭐</span>'));
-  say(rp(["맞았어요!", "잘했어요!", "바로 그거예요!"]));
+  say(cheer("ok"));
   later(next, 1700);
 }
 function wrong(i = -1) {
@@ -250,16 +267,16 @@ function played(done: string) {
 // ── 놀이 ──
 const PASS = 2100; // 양이 울타리까지 뛰어오는 시간
 function run() {
-  if (!X || X.list[X.i].k !== "jump") return;
+  const s = X?.list[X.i]; if (!X || s?.k !== "jump") return;
   const g = X.g; g.t0 = performance.now(); g.up = false;
   const e = document.getElementById("qrun"); if (!e) return;
   const t = tok;
   const step = () => {
     if (t !== tok || !X || !e.isConnected) return;
     if (!g.up) {
-      const k = (performance.now() - g.t0) / PASS / 1.6;
+      const k = (performance.now() - g.t0) / ((s as { ms?: number }).ms || PASS) / 1.6;
       g.x = -10 + k * 46;
-      if (g.x >= 36) { g.up = true; sfx("no"); e.classList.add("stop"); setTimeout(() => { if (t === tok && X) { e.classList.remove("stop"); run(); } }, 800); return; }
+      if (g.x >= 36) { g.up = true; X.miss++; sfx("no"); e.classList.add("stop"); setTimeout(() => { if (t === tok && X) { e.classList.remove("stop"); run(); } }, 800); return; }
       e.style.left = g.x + "%";
       requestAnimationFrame(step);
     }
@@ -272,8 +289,9 @@ function jump() {
   if (g.up || !e || X!.lock) return;
   if (g.x < 12) { e.classList.remove("bop"); void e.offsetWidth; e.classList.add("bop"); return; } // 너무 멀면 제자리 콩
   g.up = true; sfx("pop"); e.classList.add("fly"); e.style.left = "66%";
-  later(() => { g.ok++; sfx("sparkle"); paint(); if (g.ok >= s.n) played(s.done); else { say(["", "하나!", "둘!", "셋!", "넷!"][g.ok]); run(); } }, 900);
+  later(() => { g.ok++; sfx("sparkle"); paint(); if (g.ok >= s.n) played(s.done); else { say(["", "하나!", "둘!", "셋!", "넷!", "다섯!"][g.ok]); run(); } }, 900);
 }
+const bandTo = (s: Step) => (s.k === "band" && s.len?.[1]) || 4;
 function bandNew() {
   const s = X?.list[X.i]; if (!X || s?.k !== "band") return;
   const g = X.g; g.seq = Array.from({ length: g.len }, () => 0); g.seq.forEach((_: number, i: number) => { do g.seq[i] = Math.floor(Math.random() * 4); while (i && g.seq[i] === g.seq[i - 1]); });
@@ -289,7 +307,7 @@ function bandShow() {
 function bandTap(i: number) {
   const s = X?.list[X.i]; if (!X || s?.k !== "band" || X.g.busy || X.lock) return;
   const g = X.g; play1(s.snds ? s.snds[i] : s.who[i], 1.3); g.show = i; const keep = (g.taps = (g.taps || 0) + 1);
-  if (g.seq[g.my] !== i) { g.busy = true; X.tip = "다시 들어 볼까요?"; paint(); later(() => { g.show = -1; X!.tip = ""; bandShow(); }, 1500); return; }
+  if (g.seq[g.my] !== i) { g.busy = true; X.miss++; X.tip = "다시 들어 볼까요?"; paint(); later(() => { g.show = -1; X!.tip = ""; bandShow(); }, 1500); return; }
   g.my++;
   const full = g.my >= g.seq.length; if (full) g.busy = true;
   paint();
@@ -297,7 +315,7 @@ function bandTap(i: number) {
     if (g.taps === keep) { g.show = -1; paint(); }
     if (!full) return;
     sfx("ok");
-    if (g.len >= 4) { g.win = true; played(s.done); } else { g.len++; later(bandNew, 900); }
+    if (g.len >= bandTo(s)) { g.win = true; played(s.done); } else { g.len++; later(bandNew, 900); }
   }, 1300);
 }
 
@@ -333,7 +351,7 @@ export function qAct(arg: string) {
     return say(["", "하나!", "둘!", "셋!", "넷!"][g.found.length]);
   }
   if (s.k === "trail" && k === "t") {
-    const g = X.g; if (n !== g.next) { if (n > g.next) { sfx("no"); say(s.marks ? `${s.marks[g.next - 1]}요일은 어디 있을까요?` : `${NTH[g.next * (s.by || 1)]} 번은 어디 있을까요?`); } return; }
+    const g = X.g; if (n !== g.next) { if (n > g.next) { X.miss++; sfx("no"); say(s.nums ? NEXT : s.marks ? `${s.marks[g.next - 1]}요일은 어디 있을까요?` : `${NTH[g.next * (s.by || 1)]} 번은 어디 있을까요?`); } return; }
     g.next++; sfx("pop"); paint(); if (s.marks) say(s.marks[n - 1] + "요일!"); if (g.next > s.n) later(() => played(s.done), 500); return;
   }
   if (isPlay(s)) return pAct(s, X.g, k, n, api);

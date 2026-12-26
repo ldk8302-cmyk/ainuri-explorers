@@ -11,7 +11,7 @@ import { act2, init2, isPlay2, PLAY2_SAY, view2 } from "./questPlay2";
 
 export interface Api {
   pic: (id: string, mood?: string) => string; card: (c: Card) => string; label: (id: string) => string;
-  redraw: () => void; later: (f: () => void, ms: number) => void; done: (say: string) => void; tip: (t: string) => void;
+  redraw: () => void; later: (f: () => void, ms: number) => void; done: (say: string) => void; tip: (t: string) => void; miss?: () => void;
 }
 export type PlayStep = Extract<Step, { k: "find" | "sort" | "mix" | "match" | "arc" | "light" | "rub" | "clock" | "maze" | "pairs" | "stars" | "chain" | "off" | "place" | "memo" | "pay" | "code" | "scale" | "tens" | "test" | "talk" | "shadow" | "clue" | "share" | "dial" | "jig" }>;
 export const isPlay = (s: Step): s is PlayStep => ["find", "sort", "mix", "match", "arc", "light", "rub", "clock", "maze", "pairs", "stars", "chain", "off", "place", "memo", "pay", "code", "scale", "tens", "test", "talk", "shadow", "clue", "share", "dial", "jig"].includes(s.k);
@@ -21,7 +21,9 @@ const find = (n: string) => `${n}${n === "보라" ? "를" : "을"} 찾아봐요.
 /** 무지개(n가닥까지) */
 export const arcSvg = (n: number, guide = false) => `<svg class="qarc" viewBox="0 0 200 104" aria-hidden="true">${ARC.map(([, c], i) => { const r = 94 - i * 8.6, on = i < n; return on || guide ? `<path d="M${100 - r} 104A${r} ${r} 0 0 1 ${100 + r} 104" style="stroke:${on ? c : "#ffffff8c"}" class="${on ? (i === n - 1 ? "on new" : "on") : ""}"/>` : ""; }).join("")}</svg>`;
 const SPOT: [number, number][] = [[17, 50], [50, 53], [83, 50], [17, 28], [50, 30], [83, 28], [17, 5], [50, 7], [83, 5]];
-const POTS = ["red", "yellow", "blue"], POTC = ["#e5483f", "#ffd23f", "#3f8ee8"], POTN = ["빨강", "노랑", "파랑"];
+const POTS = ["red", "yellow", "blue", "white"], POTC = ["#e5483f", "#ffd23f", "#3f8ee8", "#ffffff"], POTN = ["빨강", "노랑", "파랑", "하양"];
+/** 두 물감을 섞은 색([작은 번호][큰 번호]) */
+export const MIXED: Record<string, [string, string]> = { "01": ["#ff9a3c", "주황색"], "02": ["#9a5cc9", "보라색"], "12": ["#4fb35a", "초록색"], "03": ["#ff9fc0", "분홍색"], "13": ["#fff0a6", "연노란색"], "23": ["#9fd4f7", "하늘색"] };
 
 /** 시계 그림(숫자판 · 짧은바늘 · 긴바늘). h 가 0이면 짧은바늘이 없어요 */
 export function clockSvg(h: number, m = 0): string {
@@ -40,7 +42,7 @@ export function makeMaze(w: number, h: number, get: boolean) {
 export function init(s: PlayStep): any {
   if (isPlay2(s)) return init2(s);
   switch (s.k) {
-    case "clock": return { i: 0, h: 0, bad: 0, ok: false };
+    case "clock": return { i: 0, h: s.todo[0].from || 0, bad: 0, ok: false };
     case "maze": return { ...makeMaze(s.w, s.h, !!s.get), n: 0, win: false };
     case "stars": return { n: 0, bad: -1 };
     case "chain": return { i: 0, opt: sh([s.todo[0].ans, ...s.todo[0].no]), bad: -1 };
@@ -75,7 +77,8 @@ const KEY: Record<string, string> = { "key-cir": "cir", "key-tri": "tri", "key-s
   "gem-red": "토끼", rabbit: "토끼", "gem-yellow": "부엉이", owl: "부엉이", "gem-blue": "다람쥐", mail: "다람쥐", "gem-purple": "호랑이", tiger: "호랑이", "pl-yut": "윷", "pl-kite": "연", "pl-top": "팽이", "pl-jegi": "제기" };
 export const pairOf = (c: Card) => c.key || c.shape || KEY[c.pic || ""] || c.txt || "";
 /** 몇 번: 순서대로 누르는 놀이에서 읽어요 */
-export const NTH = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구", "십", "십일", "십이", "십삼", "십사", "십오", "십육", "십칠", "십팔"];
+const D1 = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+export const NTH = Array.from({ length: 101 }, (_, n) => (n === 100 ? "백" : `${n > 19 ? D1[Math.floor(n / 10)] : ""}${n > 9 ? "십" : ""}${D1[n % 10]}`));
 /** 수도꼭지가 놓이는 자리 */
 const TAPS: [number, number][] = [[20, 46], [50, 48], [80, 46], [20, 16], [50, 18], [80, 16]];
 
@@ -85,7 +88,7 @@ export function view(s: PlayStep, g: any, a: Api): string {
   switch (s.k) {
     case "find": return g.it.map((x: any, i: number) => btn("p:" + i, `qf y${Math.min(2, Math.floor(x.at[1] / 20))} ${x.got ? "got" : ""} ${g.bad === i ? "miss" : ""}`, a.pic(x.p), a.label(x.p), `style="left:${x.at[0]}%;bottom:${x.at[1]}%;--d:${(i * 0.31).toFixed(2)}s" ${x.got ? "disabled" : ""}`)).join("") + `<span class="qleft">${g.it.filter((x: any) => x.got).length} / ${s.yes.length}</span>`;
     case "sort": { const it = s.items[g.i]; return `<div class="qwork"><div class="qnow ${g.bad >= 0 ? "miss" : ""}">${it ? (it.pic ? a.pic(it.pic) : `<b class="qword">${it.txt}</b>`) : "🎉"}</div><div class="qbins">${s.bins.map((b, i) => btn("b:" + i, "qbin", `<span class="in">${g.got[i].map((p: string) => (p.startsWith("t:") ? `<em class="qchip">${p.slice(2)}</em>` : a.pic(p))).join("")}</span>${b.pic ? `<span class="bp">${a.pic(b.pic)}</span>` : ""}<b>${b.txt}</b>`, b.txt + "에 넣기", `style="--c:${b.col}"`)).join("")}</div></div>`; }
-    case "mix": { const t = s.todo[Math.min(g.i, s.todo.length - 1)]; return `<div class="qwork"><div class="qgoal"><span class="blob" style="--c:${t.col}"></span><b>${t.name}</b></div><div class="qbowl ${g.res ? "full" : ""}" style="--a:${g.a >= 0 ? POTC[g.a] : "#fff"};--b:${g.b >= 0 ? POTC[g.b] : g.a >= 0 ? POTC[g.a] : "#fff"};--m:${g.res || "#fff"}"><i></i><small>${g.a < 0 ? "물감 두 개를 골라요" : g.b < 0 ? "하나 더 골라요" : ""}</small></div><div class="qopts">${POTS.map((p, i) => btn("m:" + i, `qopt ${g.a === i || g.b === i ? "sel" : ""}`, a.pic("paint-" + p) + `<b class="qtxt">${POTN[i]}</b>`, POTN[i] + " 물감")).join("")}</div></div>`; }
+    case "mix": { const t = s.todo[Math.min(g.i, s.todo.length - 1)]; return `<div class="qwork"><div class="qgoal"><span class="blob" style="--c:${t.col}"></span><b>${t.name}</b></div><div class="qbowl ${g.res ? "full" : ""}" style="--a:${g.a >= 0 ? POTC[g.a] : "#fff"};--b:${g.b >= 0 ? POTC[g.b] : g.a >= 0 ? POTC[g.a] : "#fff"};--m:${g.res || "#fff"}"><i></i><small>${g.a < 0 ? "물감 두 개를 골라요" : g.b < 0 ? "하나 더 골라요" : ""}</small></div><div class="qopts">${POTS.slice(0, s.white ? 4 : 3).map((p, i) => btn("m:" + i, `qopt ${g.a === i || g.b === i ? "sel" : ""}`, a.pic("paint-" + p) + `<b class="qtxt">${POTN[i]}</b>`, POTN[i] + " 물감")).join("")}</div></div>`; }
     case "match": { const used = g.top as number[]; return `<div class="qwork"><div class="qopts mt n${s.top.length}">${s.top.map((c, i) => btn("u:" + i, `qopt ${g.sel === i ? "sel" : ""} ${used[i] >= 0 ? "gone" : ""}`, a.card(c), `위 ${i + 1}번`, used[i] >= 0 ? "disabled" : "")).join("")}</div><div class="qopts mb n${s.bot.length}">${s.bot.map((c, i) => { const u = used.indexOf(i); return btn("d:" + i, `qopt slot ${u >= 0 ? "good" : ""} ${g.bad === i ? "miss" : ""}`, (u >= 0 ? `<span class="put">${a.card(s.top[u])}</span>` : "") + (u >= 0 && c.hole ? "" : a.card(c)), c.txt || `아래 ${i + 1}번`, u >= 0 ? "disabled" : ""); }).join("")}</div></div>`; }
     case "arc": return `<div class="arcs">${arcSvg(g.n, true)}</div><div class="qwork"><p class="qturn">${ARC.map(([n], i) => `<i class="${i < g.n ? "on" : i === g.n ? "now" : ""}">${n[0]}</i>`).join(" ")}</p><div class="qcols">${g.opt.map((i: number) => btn("c:" + i, i < g.n ? "gone" : "", `<span style="--c:${ARC[i][1]}"></span>`, ARC[i][0], i < g.n ? "disabled" : "")).join("")}</div></div>`;
     case "light": return `<span class="qa walk" style="left:${12 + (g.n / s.n) * 74}%;bottom:14%;width:27%">${a.pic("nuri", g.n >= s.n ? "joy" : "")}</span><span class="qa qlight">${a.pic("light-" + g.on)}</span><span class="qa qcop">${a.pic(g.on === "green" ? "dog-go" : "dog-stop")}</span>${btn("w", "pri big qnext qj", "건너요!", "건너요")}`;
@@ -95,13 +98,13 @@ export function view(s: PlayStep, g: any, a: Api): string {
         ${s.get ? `<p class="qleft">${[0, 1, 2].map((i) => `<span class="${i < 3 - g.get.length ? "" : "coff"}">${a.pic(s.get)}</span>`).join("")}</p>` : ""}<div class="qpad">${[0, 3, 2, 1].map((d) => btn("g:" + d, "k" + d, `<svg viewBox="0 0 24 24" style="transform:rotate(${d * 90}deg)"><path d="M12 4l8 9h-5v7H9v-7H4z"/></svg>`, N[d])).join("")}</div></div>`; }
     case "pairs": return `<div class="qwork"><div class="qmem n${g.it.length}">${g.it.map((p: string, i: number) => { const up = g.open.includes(i) || g.got.includes(i); return btn("f:" + i, `${up ? "up" : ""} ${g.got.includes(i) ? "got" : ""}`, `<span class="bk">⭐</span>${up ? `<span class="fr">${a.pic(p)}</span>` : ""}`, up ? a.label(p) : `${i + 1}번 카드`); }).join("")}</div></div>`;
     case "stars": { const by = s.by || 1, L = (a: number, b: number, c = "") => `<line class="${c}" x1="${s.pts[a][0]}" y1="${100 - s.pts[a][1]}" x2="${s.pts[b][0]}" y2="${100 - s.pts[b][1]}"/>`, all = g.n >= s.pts.length;
-      return `<svg class="qsky" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${s.pts.map((_, i) => (i && i < g.n ? L(i - 1, i, i === g.n - 1 ? "new" : "") : "")).join("")}${all ? (s.more || []).map(([x, y]) => L(x, y, "new")).join("") : ""}</svg>${s.pts.map(([x, y], i) => btn("s:" + i, `qs ${i < g.n ? "on" : i === g.n ? "now" : ""} ${g.bad === i ? "miss" : ""}`, `<svg viewBox="0 0 100 100"><path d="m50 5 14 29 32 4-23 22 6 32-29-15-29 15 6-32L4 38l32-4z"/></svg><b>${(i + 1) * by}</b>`, `${(i + 1) * by}번 별`, `style="left:${x}%;bottom:${y}%"`)).join("")}`; }
+      return `<div class="qstars"><svg class="qsky" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${s.pts.map((_, i) => (i && i < g.n ? L(i - 1, i, i === g.n - 1 ? "new" : "") : "")).join("")}${all ? (s.more || []).map(([x, y]) => L(x, y, "new")).join("") : ""}</svg>${s.pts.map(([x, y], i) => btn("s:" + i, `qs ${i < g.n ? "on" : i === g.n ? "now" : ""} ${g.bad === i ? "miss" : ""}`, `<svg viewBox="0 0 100 100"><path d="m50 5 14 29 32 4-23 22 6 32-29-15-29 15 6-32L4 38l32-4z"/></svg><b>${(i + 1) * by}</b>`, `${(i + 1) * by}번 별`, `style="left:${x}%;bottom:${y}%"`)).join("")}</div>`; }
     case "chain": { const w = [s.first, ...s.todo.slice(0, g.i).map((t) => t.ans)], end = g.i >= s.todo.length, last = w[w.length - 1];
       return `<div class="qwork qch"><div class="qtrain" aria-label="${w.join(", ")}">${w.map((x, i) => `<span class="car ${i === w.length - 1 && i ? "new" : ""}" style="--c:${ARC[i % 6][1]}"><b>${x.slice(0, -1)}<u>${x.slice(-1)}</u></b></span>`).join("")}${end ? "" : '<span class="car q"><b>?</b></span>'}</div>${end ? "" : `<p class="qturn"><i class="now">${last.slice(-1)}</i> 글자로 시작해요</p><div class="qopts">${(g.opt as string[]).map((x, i) => btn("w:" + i, `qopt tx ${g.bad === i ? "miss" : ""}`, `<b class="qtxt">${x}</b>`, x)).join("")}</div>`}</div>`; }
     case "off": return TAPS.map(([x, y], i) => btn("x:" + i, `qtap ${g.on.includes(i) ? "on" : ""} ${g.last === i ? "ok" : ""}`, a.pic(g.on.includes(i) ? s.on : s.off), g.on.includes(i) ? "켜졌어요" : "잠겼어요", `style="left:${x}%;bottom:${y}%"`)).join("") + `<span class="qleft">${s.off.startsWith("tap") ? "💧" : "✅"} ${g.n} / ${s.n}</span>`;
     case "place": { const t = s.todo[Math.min(g.i, s.todo.length - 1)], all = g.i >= s.todo.length;
       return `<div class="qwork qpl"><div class="qgoal">${a.pic(t.pic)}<b>${all ? "다 놓았어요!" : t.say}</b></div><div class="qshelf w${s.w}" style="--w:${s.w}">${Array.from({ length: s.w * s.h }, (_, i) => { const j = s.todo.findIndex((x, k) => k < g.i && x.at === i); return btn("c:" + i, `${j >= 0 ? "full" : ""} ${g.bad === i ? "miss" : ""}`, j >= 0 ? a.pic(s.todo[j].pic) : "", `${Math.floor(i / s.w) + 1}번째 줄 ${(i % s.w) + 1}번째 칸`, j >= 0 ? "disabled" : ""); }).join("")}</div></div>`; }
-    case "memo": return `<div class="qwork qmm">${g.see ? `<div class="qsee">${s.pics.map((p) => `<span>${a.pic(p)}<b>${a.label(p)}</b></span>`).join("")}</div>${btn("ok", "pri big qok", "👀 다 외웠어요!", "다 외웠어요")}` : `<div class="qslots">${s.pics.map((_, i) => `<span class="${g.got[i] ? "in" : ""}">${g.got[i] ? a.pic(g.got[i]) : "?"}</span>`).join("")}</div><div class="qmem n8">${g.it.map((p: string, i: number) => btn("m:" + i, `up ${g.got.includes(p) ? "gone" : ""} ${g.bad === i ? "miss" : ""}`, `<span class="fr">${a.pic(p)}</span>`, a.label(p), g.got.includes(p) ? "disabled" : "")).join("")}</div>`}</div>`;
+    case "memo": return `<div class="qwork qmm">${g.see ? `<div class="qsee n${s.pics.length}">${s.pics.map((p) => `<span>${a.pic(p)}<b>${a.label(p)}</b></span>`).join("")}</div>${btn("ok", "pri big qok", "👀 다 외웠어요!", "다 외웠어요")}` : `<div class="qslots n${s.pics.length}">${s.pics.map((_, i) => `<span class="${g.got[i] ? "in" : ""}">${g.got[i] ? a.pic(g.got[i]) : "?"}</span>`).join("")}</div><div class="qmem n${g.it.length}">${g.it.map((p: string, i: number) => btn("m:" + i, `up ${g.got.includes(p) ? "gone" : ""} ${g.bad === i ? "miss" : ""}`, `<span class="fr">${a.pic(p)}</span>`, a.label(p), g.got.includes(p) ? "disabled" : "")).join("")}</div>`}</div>`;
     case "pay": { const t = s.todo[Math.min(g.i, s.todo.length - 1)], sum = g.put.reduce((x: number, y: number) => x + y, 0);
       return `<div class="qwork qpay"><div class="qgoal">${a.pic(t.pic)}<b>${t.say}</b></div><button class="qtray ${g.bad ? "miss" : ""} ${g.ok ? "ok" : ""}" data-act="q" data-arg="back" aria-label="낸 돈 ${sum}원. 누르면 하나 빼요"><span>${g.put.map((v: number) => `<i>${coins([v])}</i>`).join("") || "<small>여기에 돈을 내요</small>"}</span><b>${sum}원</b></button><div class="qpurse">${[500, 100, 50].map((v) => btn("v:" + v, "", coins([v]), v + "원 내기")).join("")}</div>${btn("ok", "pri big qok", "✅ 딱 맞아요!", "딱 맞아요", g.put.length && !g.ok ? "" : "disabled")}</div>`; }
     case "code": { const t = s.todo[Math.min(g.i, s.todo.length - 1)], c = (i: number) => `left:${((i % t.w) / t.w) * 100}%;top:${(Math.floor(i / t.w) / t.h) * 100}%;width:${100 / t.w}%;height:${100 / t.h}%`, AR = (d: number) => `<svg viewBox="0 0 24 24" style="transform:rotate(${d * 90}deg)"><path d="M12 4l8 9h-5v7H9v-7H4z"/></svg>`, N = ["위로", "오른쪽으로", "아래로", "왼쪽으로"];
@@ -135,7 +138,7 @@ export function act(s: PlayStep, g: any, k: string, n: number, a: Api) {
     if (g.res || g.a === n) return;
     sfx("pop"); if (g.a < 0) { g.a = n; a.tip(""); return a.redraw(); }
     g.b = n; const t = s.todo[g.i], ok = t.of.includes(g.a) && t.of.includes(g.b);
-    g.res = s.todo.find((x) => x.of.includes(g.a) && x.of.includes(g.b))!.col; a.redraw();
+    g.res = MIXED[[g.a, g.b].sort().join("")][0]; a.redraw();
     const clear = () => { g.a = g.b = -1; g.res = ""; };
     if (!ok) return a.later(() => { sfx("no"); a.tip("💡 " + s.hint); say(s.hint); a.redraw(); a.later(() => { clear(); a.redraw(); }, 900); }, 900);
     sfx("sparkle"); say(t.name + "!");
@@ -166,7 +169,7 @@ export function act(s: PlayStep, g: any, k: string, n: number, a: Api) {
     g.h = n; const t = s.todo[g.i];
     if (n !== t.h) { g.bad = 1; return no(s.hint, () => { g.bad = 0; }); }
     g.ok = true; sfx("sparkle"); a.tip(""); a.redraw();
-    a.later(() => { if (g.i + 1 >= s.todo.length) return a.done(s.done); g.i++; g.ok = false; a.redraw(); say(s.todo[g.i].say); }, 1300);
+    a.later(() => { if (g.i + 1 >= s.todo.length) return a.done(s.done); g.i++; g.ok = false; g.h = s.todo[g.i].from ?? g.h; a.redraw(); say(s.todo[g.i].say); }, 1300);
   }
   if (s.k === "maze" && k === "g") {
     if (g.win) return;
@@ -234,7 +237,7 @@ export function act(s: PlayStep, g: any, k: string, n: number, a: Api) {
     g.open.push(n); sfx("tap"); a.redraw(); if (g.open.length < 2) return;
     const [x, y] = g.open;
     if (g.it[x] === g.it[y]) a.later(() => { g.got.push(x, y); g.open = []; sfx("sparkle"); a.redraw(); if (g.got.length === g.it.length) a.later(() => a.done(s.done), 800); }, 450);
-    else a.later(() => { g.open = []; a.redraw(); }, 1100);
+    else { g.no = (g.no || 0) + 1; a.later(() => { g.open = []; a.redraw(); }, 1100); }
   }
 }
 /** 문지른 만큼 줄어요 */
@@ -252,13 +255,13 @@ function rub(s: Extract<PlayStep, { k: "rub" }>, g: any, i: number, by: number, 
 /** 신호등 불 바꾸기 · 손가락으로 문지르기 붙이기. alive: 아직 이 놀이 화면인지 */
 export function begin(s: PlayStep, g: any, a: Api, alive: () => boolean) {
   if (s.k === "light") {
-    const L: [string, number][] = [["red", 2600], ["green", 3200], ["yellow", 1100]]; let i = 0;
+    const [r, gr, y] = s.ms || [2600, 3200, 1100], L: [string, number][] = [["red", r], ["green", gr], ["yellow", y]]; let i = 0;
     const turn = () => { if (!alive() || g.n >= s.n) return; g.on = L[i][0]; a.redraw(); const ms = L[i][1]; i = (i + 1) % 3; a.later(turn, ms); };
     turn();
   }
   if (s.k === "off") { // 잠가도 다른 꼭지가 또 새요(한꺼번에 세 개까지)
-    const drip = () => { if (!alive() || g.n >= s.n) return; if (g.on.length < Math.min(3, s.n - g.n)) { g.on.push(sh([0, 1, 2, 3, 4, 5].filter((i) => !g.on.includes(i) && i !== g.last))[0]); a.redraw(); } a.later(drip, 1100); };
-    a.later(drip, 1100);
+    const drip = () => { if (!alive() || g.n >= s.n) return; if (g.on.length < Math.min(3, s.n - g.n)) { g.on.push(sh([0, 1, 2, 3, 4, 5].filter((i) => !g.on.includes(i) && i !== g.last))[0]); a.redraw(); } a.later(drip, s.ms || 1100); };
+    a.later(drip, s.ms || 1100);
   }
   if (s.k === "rub") {
     let lx = 0, ly = 0, sum = 0;
@@ -273,4 +276,4 @@ export function begin(s: PlayStep, g: any, a: Api, alive: () => boolean) {
   }
 }
 /** 놀이에서 읽어 주는 짧은 말(녹음 모으기 · tests/unit/quest.test.ts) */
-export const PLAY_SAY = [...PLAY2_SAY, MORE, RECALL, MUCH, "위에서 하나를 먼저 골라요.", ...ARC.flatMap(([n]) => [n + "!", find(n)]), ...["주황색", "초록색", "보라색"].flatMap((n) => [n + "!", n + "을 만들어요."])];
+export const PLAY_SAY = [...PLAY2_SAY, MORE, RECALL, MUCH, "위에서 하나를 먼저 골라요.", ...ARC.flatMap(([n]) => [n + "!", find(n)]), ...Object.values(MIXED).flatMap(([, n]) => [n + "!", n + "을 만들어요."])];

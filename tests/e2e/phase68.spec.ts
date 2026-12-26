@@ -35,7 +35,7 @@ test("5단계 읽기: 영어 문장과 작은 한국어 뜻 → 다음, 열 개�
     if (i < 9) await expect.poll(async () => (await words(p)).join(" ")).not.toBe(w.join(" "));
   }
   await expect(p.locator("#readm")).toContainText("영어 문장 10개를 큰소리로 읽었어요");
-  await expect(p.locator("#readm")).toContainText("오늘의 읽기");
+  await expect(p.locator("#readm")).toContainText("오늘의 영어 읽기");
   await p.locator('[data-r="more"]').click(); await p.locator('[data-r="x"]').first().click();
   await expect(p.locator("#lvm h2")).toHaveText("영어");
   await p.locator('[data-act=lvMode][data-arg="e:1"]').click(); await p.locator('[data-act=lvGo][data-arg="e:5"]').click();

@@ -18,27 +18,27 @@ export type Step =
   | (Base & { k: "give"; s: Subj; t: string; food: string; n: number; pool: number; show?: Card[]; hint: string })
   | (Base & { k: "order"; s: Subj; t: string; opts: Card[]; seq: number[]; hint: string })
   | (Base & { k: "hide"; baby: string; babies?: string[]; props?: string[]; snd: string; n: number; done: string })
-  | (Base & { k: "trail"; who: string; walker?: string; mark?: string; /** 숫자 대신 쓸 글(요일) */ marks?: string[]; by?: number; n: number; done: string })
-  | (Base & { k: "jump"; who: string; n: number; done: string })
-  | (Base & { k: "band"; who: string[]; snds?: string[]; names?: string[]; done: string })
+  | (Base & { k: "trail"; who: string; walker?: string; mark?: string; /** 숫자 대신 쓸 글(요일) */ marks?: string[]; by?: number; /** 🎁 놀이 상자: 누를 수의 차례 · 자리 섞기 */ nums?: number[]; mess?: boolean; n: number; done: string })
+  | (Base & { k: "jump"; who: string; /** 달려오는 시간 */ ms?: number; n: number; done: string })
+  | (Base & { k: "band"; who: string[]; snds?: string[]; names?: string[]; /** 몇 소리부터 몇 소리까지(보통 2~4) */ len?: [number, number]; done: string })
   // ── 78단계: 새싹 섬 놀이 ──
   /** 찾기: 맞는 것만 모두 누르기 */
   | (Base & { k: "find"; yes: string[]; no: string[]; hint: string; done: string })
   /** 나누기: 하나씩 알맞은 통에 */
   | (Base & { k: "sort"; items: { pic?: string; txt?: string; b: number }[]; bins: { txt: string; pic?: string; col: string }[]; hint: string; done: string })
   /** 색 섞기 */
-  | (Base & { k: "mix"; todo: { col: string; name: string; of: [number, number] }[]; hint: string; done: string })
+  | (Base & { k: "mix"; todo: { col: string; name: string; of: [number, number] }[]; /** 하얀 물감도 */ white?: boolean; hint: string; done: string })
   /** 짝 맞추기: 위 카드 → 아래 카드 */
   | (Base & { k: "match"; top: Card[]; bot: Card[]; hint: string; done: string })
   /** 무지개 그리기 */
   | (Base & { k: "arc"; done: string })
   /** 신호등 건너기: 초록불일 때만 */
-  | (Base & { k: "light"; n: number; hint: string; done: string })
+  | (Base & { k: "light"; /** 빨강 · 초록 · 노랑 시간 */ ms?: [number, number, number]; n: number; hint: string; done: string })
   /** 문지르기: 세균 닦기 · 별 조각 빛내기 */
   | (Base & { k: "rub"; items: string[]; to: string; hits: number; done: string })
   // ── 84단계: 나침반 섬 놀이 ──
   /** 시계 맞추기: 숫자를 눌러 짧은바늘 옮기기 */
-  | (Base & { k: "clock"; todo: { h: number; say: string; pic?: string }[]; hint: string; done: string })
+  | (Base & { k: "clock"; todo: { h: number; say: string; pic?: string; /** 처음 가리키는 시 */ from?: number }[]; hint: string; done: string })
   /** 길 찾기: 화살표로 미로 지나가기(get 이 있으면 셋을 주워야 도착) */
   | (Base & { k: "maze"; who: string; goal: string; w: number; h: number; get: string; done: string })
   /** 짝 기억하기: 카드를 두 장씩 뒤집기 */
@@ -49,7 +49,7 @@ export type Step =
   /** 끝말잇기 기차: 앞말의 끝 글자로 시작하는 말 고르기 */
   | (Base & { k: "chain"; first: string; todo: { ans: string; no: string[] }[]; hint: string; done: string })
   /** 새는 물 잠그기: 켜진 것만 얼른 눌러 끄기 */
-  | (Base & { k: "off"; on: string; off: string; n: number; hint: string; done: string })
+  | (Base & { k: "off"; on: string; off: string; /** 다음 것이 켜지는 시간 */ ms?: number; n: number; hint: string; done: string })
   /** 말한 자리에 놓기: 선반 칸(왼쪽 위부터 0) */
   | (Base & { k: "place"; w: number; h: number; todo: { pic: string; say: string; at: number }[]; hint: string; done: string })
   // ── 87단계: 배낭 섬 놀이 ──
@@ -78,7 +78,7 @@ export type Step =
   /** 숫자 암호 자물쇠: 십의 자리 · 일의 자리 돌리기 */
   | (Base & { k: "dial"; todo: { say: string; n: number }[]; hint: string; done: string })
   /** 조각 그림 맞추기: 두 조각을 눌러 자리 바꾸기 */
-  | (Base & { k: "jig"; pic: string; w: number; h: number; done: string });
+  | (Base & { k: "jig"; pic: string; /** 배경 그림을 꽉 차게 */ full?: boolean; w: number; h: number; done: string });
 export interface Episode { icon: string; name: string; gift: string; make: () => Step[] }
 export interface Quest { intro: string; ep: Episode[] }
 

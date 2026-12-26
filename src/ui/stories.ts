@@ -2,6 +2,7 @@
  * 📚 그림책 읽기: 책장 → 장면 그림 + 한 쪽씩 읽어 주기(읽는 낱말이 빛나요) → 질문 3개 → 보상
  * 처음 불러올 때 따로 받아요(첫 화면을 가볍게)
  */
+import { cheer } from "../data/cheer";
 import { STORIES, SEA_FB, cutAt, type Story } from "../data/stories";
 import { bookPainted, bookPaintUrl } from "../art/bookPainted";
 import { toyArt, TOYS } from "../art/toy";
@@ -653,7 +654,7 @@ function answer(i: number) {
     if (im && u) { im.src = u; im.classList.add("pop"); }
     document.getElementById("sqyes")?.removeAttribute("hidden");
     const fb = document.getElementById("sfb"); if (fb) fb.textContent = "딩동댕! 맞았어요 🎉";
-    say("딩동댕! 맞았어요");
+    say(cheer("ok"));
     setTimeout(() => { qi++; if (qi < B!.quiz.length) showQ(); else finish(); }, 2200); // 정답 장면을 볼 틈
   } else {
     tried = true;
@@ -684,7 +685,7 @@ function finish() {
     ${B.k === "pu" ? `<p class="pend"><b>${PU_END[0]}</b><small>${PU_END[1]}</small></p><p><button class="pri dEngB" data-s="deng">📘 오늘의 영어</button></p><p class="tiny dadultS"><b>읽어 주는 어른께</b> · ${PU_ADULT}</p>` : ""}
     <div class="snav"><button class="ghost" data-s="shelf">📚 다른 책</button><button class="pri" data-s="x">🏠 홈으로</button></div>
   </div>`);
-  say("끝까지 다 읽었어요! 정말 잘했어요!");
+  say(cheer("book"));
 }
 
 /** ✕ 책 닫기: 책 고르는 화면으로 돌아가요(읽던 책이 보이는 자리로) */
