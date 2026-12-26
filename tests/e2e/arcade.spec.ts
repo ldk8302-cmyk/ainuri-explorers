@@ -101,3 +101,19 @@ test("색칠: 그림책 밑그림 16장이 다 뜨고, 칸을 누르면 그 칸�
   await p.screenshot({ path: `shots/arcade/${ti.project.name}-색칠.png` });
   await p.locator("[data-arg='x:save']").click(); await expect(p.locator(".gwin")).toBeVisible();
 });
+
+test("색칠: 동물 밑그림 25장이 다 뜨고, 이은 선(사자 땅·해님)에서 색이 새지 않아요", async ({ page: p }, ti) => {
+  await p.goto(LOCAL); await enter(p, "동물왕");
+  await p.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 9, pg: 60 }); q.render(); });
+  await p.locator(".rooms [data-act=games]").click(); await p.locator("[data-act=gstart][data-arg=draw]").click();
+  await p.locator('[data-arg="k:동물"]').click(); await expect(p.locator(".sk img")).toHaveCount(25); await expect(p.locator(".sk svg")).toHaveCount(0);
+  for (const e of await p.locator(".sk img").all()) { await e.scrollIntoViewIfNeeded(); await expect.poll(() => e.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1024); }
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: `shots/arcade/${ti.project.name}-동물고르기.png`, fullPage: true });
+  const px = (x: number, y: number) => p.evaluate(([a, b]) => [...(document.getElementById("dcv") as HTMLCanvasElement).getContext("2d")!.getImageData(a, b, 1, 1).data].slice(0, 3), [x, y]);
+  const tap = async (c: string, x: number, y: number) => { await p.locator(`[data-arg="c:${c}"]`).click(); await p.locator(`[data-arg="o:fill"]`).click(); await p.evaluate(() => window.scrollTo(0, 0)); const b = (await p.locator("#dcv").boundingBox())!; await p.mouse.click(b.x + (b.width * x) / 640, b.y + (b.height * y) / 640); };
+  await p.locator('[data-arg="t:a:lion"]').click(); await p.waitForTimeout(700); await tap("#52b788", 60, 540);
+  await expect.poll(() => px(60, 540)).toEqual([82, 183, 136]); expect(await px(620, 560)).toEqual([82, 183, 136]); expect(await px(320, 30)).toEqual([255, 255, 255]);
+  await p.locator('[data-arg="x:pick"]').click(); await p.locator('[data-arg="k:동물"]').click(); await p.locator('[data-arg="t:a:hen"]').click(); await p.waitForTimeout(700); await tap("#ffd23f", 117, 48);
+  await expect.poll(() => px(117, 48)).toEqual([255, 210, 63]); expect(await px(20, 20)).toEqual([255, 255, 255]); expect(await px(125, 130)).toEqual([255, 255, 255]); // 햇살만 한 번에
+  await tap("#8ecae6", 20, 20); await p.screenshot({ path: `shots/arcade/${ti.project.name}-동물색칠.png` });
+});
