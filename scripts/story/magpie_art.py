@@ -11,7 +11,7 @@ STYLE = BASE + "Setting: a Korean mountain long ago (Korean folk tale, Joseon er
 MAN = "the young man (a kind Korean scholar of about 20, friendly round face, no beard, clean white traditional Korean long coat with a thin blue cord belt, white trousers, straw shoes"
 C = {
  "Y": MAN + ", a wide-brimmed black Korean horsehair hat called a gat, and ONE dark-blue cloth bundle tied on his back)",
- "N": MAN + ", NO hat: his black hair is in a neat topknot with a thin black headband, no bundle on his back)",
+ "N": MAN.replace("straw shoes", "white Korean cloth socks and NO shoes") + ", NO hat: his black hair is in a neat topknot with a thin black headband, no bundle on his back)",
  "M": "Mother Magpie (a Korean magpie: glossy black head and back, pure white belly and white shoulders, blue-green shine on the wings, long black tail, black beak, kind big eyes, ONE small pink azalea flower beside her head)",
  "F": "Father Magpie (a Korean magpie: glossy black head and back, pure white belly and white shoulders, blue-green shine on the wings, long black tail, black beak, a little bigger, a funny tuft of feathers on top of his head, NO flower)",
  "B": "small fluffy baby magpies with short tails, black heads, round white bellies and yellow beaks",
@@ -19,7 +19,7 @@ C = {
  "S": "the big snake (one very long, thick, soft moss-green snake with a yellow belly and simple brown spots, big round eyes, thick grumpy eyebrows, funny rather than scary, no fangs, no clothes)",
 }
 E = "an old empty Korean straw-roofed cottage with clay walls, ONE paper-covered wooden door and ONE small square window"
-I = "one small simple room inside the old Korean straw-roofed cottage: clay walls, yellow paper floor, ONE low wooden table with ONE small oil lamp, ONE open small square window"
+I = "one small simple room inside the old Korean straw-roofed cottage: clay walls, yellow paper floor, ONE low wooden table with ONE small oil lamp, ONE open small square window; no plants, flowers or branches inside the room"
 BELL = "ONE huge old Korean bronze temple bell hanging low under a small open Korean wooden bell pavilion with a dark tiled roof and four red-brown pillars; beside the bell ONE thick wooden log hangs on two ropes to strike the bell"
 TREE = "ONE huge old green zelkova tree with ONE big round nest of twigs on a high branch"
 DAY = "Bright sunny SPRING DAY: blue sky, fresh light-green leaves, pink azaleas. "
@@ -49,7 +49,7 @@ A = [
  [("캄캄해진 산길의 선비", "Y", 3, DUSK + "{Y} stands alone on a dark mountain path between tall pine trees and looks for a place to sleep. ONE brown owl sits on a branch. Quiet and mysterious, not scary.", "선비 1명 · 부엉이 1마리"),
   ("달빛 아래 빈집과 산꼭대기의 종", "Y", 2, DUSK + "Wide view. {Y}, small and seen from behind, looks at "+E+" in a clearing. High above on the top of the mountain stands a small open Korean bell pavilion with one big bell, clearly visible in front of the full moon.", "선비 1명 · 초가집 1채 · 산꼭대기의 종")],
  [("빈집의 문을 여는 선비", "Y", 3, NIGHT + "{Y} carefully slides open the paper-covered wooden door of "+E+" and looks inside.", "선비 1명"),
-  ("주먹밥을 남겨 두고 잠든 선비", "N", 2, ROOM + "In "+I+". {N} sleeps peacefully on his side under a simple blue-gray blanket. On the low table lies ONE round white rice ball on a green leaf. His black hat and blue bundle are beside the wall.", "선비 1명 · 주먹밥 1개")],
+  ("주먹밥을 남겨 두고 잠든 선비", "N", 2, ROOM + "In "+I+". {N} sleeps peacefully on his side under a simple blue-gray blanket. On the low table lies ONE plain round white rice ball (no seaweed) on a green leaf. His black hat and blue bundle are beside the wall.", "선비 1명 · 주먹밥 1개")],
  [("몸이 답답해서 눈을 뜬 선비", "NS", 3, ROOM + "In "+I+". {S} is wrapped loosely around the body of {N}, like a thick green blanket roll; his head, shoulders and feet are free. He has just opened his eyes and looks very surprised. The snake looks at him with a pouting face. Funny, not scary, he is not hurt.", "선비 1명 · 구렁이 1마리 · 아프지 않은 모습"),
   ("얼굴을 마주 본 선비와 구렁이", "NS", 2, ROOM + "Close view. The face of {N} and the face of {S} look at each other, nose to nose. The snake raises one eyebrow; the young man remembers and opens his mouth in an O.", "선비 1명 · 구렁이 1마리")],
  [("미안하다고 말하는 선비", "NS", 3, ROOM + "In "+I+". {N} sits on the floor with {S} wrapped loosely around his body and speaks kindly to it. The snake listens with puffed cheeks and rubs its empty belly with the tip of its tail.", "선비 1명 · 구렁이 1마리"),
@@ -65,7 +65,7 @@ A = [
  [("마지막 힘을 모은 까치들", "FG", 3, DAWN + "On the mountaintop: "+BELL+". The log hits the bell and soft golden rings of light spread out from it. {F} and {G}, about eight birds, let go of the rope and lean back with all their strength.", "종 1개 · 까치 아홉 마리쯤"),
   ("해돋이에 기뻐하는 까치들", "G", 2, SUN + "The big golden sun rises over green mountains. {G}, about eight birds, jump and dance happily around the big bronze bell under the small open Korean bell pavilion with their wings in the air.", "종 1개 · 까치 여덟 마리쯤 · 해")],
  [("몸을 풀어 주는 구렁이", "NS", 2, SUN + "In "+I+"; golden morning sun shines through the window and the lamp is out. {S} has let go and lies in a loose circle on the floor beside {N}, who stretches both arms with a happy face and is completely free.", "선비 1명 · 구렁이 1마리 · 아침 햇빛"),
-  ("구렁이에게 주먹밥을 주는 선비", "NS", 3, SUN + "In front of "+E+". {N} kneels and offers ONE round white rice ball on a green leaf with both hands. {S} opens its mouth with a big happy shy smile and pink cheeks.", "선비 1명 · 구렁이 1마리 · 주먹밥 1개")],
+  ("구렁이에게 주먹밥을 주는 선비", "NS", 3, SUN + "In front of "+E+". {N} kneels and offers ONE plain round white rice ball (no seaweed) on a green leaf with both hands. {S} opens its mouth with a big happy shy smile and pink cheeks.", "선비 1명 · 구렁이 1마리 · 주먹밥 1개")],
  [("산꼭대기로 달려간 선비", "YG", 3, SUN + "On the mountaintop: "+BELL+". {Y} runs up the last stone steps with open arms. {G}, about eight birds, sit close together beside the bell, tired and smiling.", "선비 1명 · 종 1개 · 까치 여덟 마리쯤"),
   ("까치들의 날개를 쓰다듬는 선비", "YMF", 2, SUN + "{Y} sits on a stone step beside the big bronze bell. {M} sits on his knee and he gently pats her wing; {F} leans on his arm with closed happy eyes.", "선비 1명 · 까치 2마리")],
  [("까치 가족을 다시 찾아온 선비", "YB", 3, SUMMER + "Under "+TREE+" {Y} looks up with a big smile. Exactly three {B}, now a little bigger with longer tails, fly around him for the first time.", "선비 1명 · 어린 까치 3마리"),
