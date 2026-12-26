@@ -26,7 +26,7 @@ import { st, get, loadLocal, LS, players, isBaseClass, saveLocal, serverMode, us
 import { adminCall, checkPin, deleteRemote, loadAll, makeClass, loadOrphans, pwCall, saveMe, saveOrphans, type AdminOp } from "./api";
 import { hasPw, pwActive, pwHash, setLocalPw, trust, trusted, untrust, localPw, PW_LEN } from "./game/pw";
 import { blank, rollDay } from "./game/player";
-import { setClassFriends, FRIENDS } from "./quiz/fun";
+import { FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, reapplyStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
@@ -102,7 +102,6 @@ function render() {
     else if (!meOk) html = entryView();
     else {
       rollDay(get(st.me!));
-      setClassFriends(players().map((p) => p.n), isBaseClass());
       const me = get(st.me!);
       // 🔑 그림 비밀번호를 아직 안 정한 친구(예전에 들어온 친구)는 첫 화면에서 정하게 해요
       if (ui.view === "home" && !isOp(me.id) && pwActive() && !hasPw(me.id) && !ui.pwSkip) {

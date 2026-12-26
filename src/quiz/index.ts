@@ -9,7 +9,7 @@ import { qS } from "./science";
 import { qA } from "./arts";
 import type { Q, QOut, Subj } from "./types";
 import { genIx, validateIx } from "./interactive";
-import { FRIENDS, funQ } from "./fun";
+import { funQ } from "./fun";
 import { themeQ, themesOf } from "./themes";
 import { genLevel, type LvSubj } from "./levels";
 
@@ -66,8 +66,8 @@ export interface PickCtx {
 export const TYPE_CAP = 2;
 /** 이번 단계에 이 유형이 몇 번 나왔나요(used에 "t:유형#순서"로 적어 둬요) */
 export function typeN(used: Set<string>, t: string) { let n = 0; const pre = "t:" + t + "#"; used.forEach((k) => { if (k.startsWith(pre)) n++; }); return n; }
-/** 학습방 목소리가 아직 없는 한국어 질문인가요?(친구 이름이 나오는 문제는 이름마다 녹음할 수 없어서 그대로 둬요) */
-const noVoice = (q: Q) => { const v = voiceOf(q); return v.lang.startsWith("ko") && !roomHas(v.text) && !FRIENDS.some((n) => v.text.includes(n)); };
+/** 학습방 목소리가 아직 없는 한국어 질문인가요? */
+const noVoice = (q: Q) => { const v = voiceOf(q); return v.lang.startsWith("ko") && !roomHas(v.text); };
 /** 고르기 순서: ① 같은 유형이 아직 적은 것 ② 처음 보는 것 ③ 학습방 목소리가 있는 것 ④ 가장 오래전에 본 것 — 작을수록 좋아요 */
 function rank(q: Q, ctx: PickCtx) { const at = ctx.seenAt.get(q.key); return (typeN(ctx.used, q.t) >= TYPE_CAP ? 2e9 : 0) + (at === undefined ? 0 : 1e9 + at) + (noVoice(q) ? 5e8 : 0); }
 /** 약한 기술 문제를 고를 확률 */
