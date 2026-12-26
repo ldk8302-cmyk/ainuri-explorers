@@ -227,7 +227,7 @@ function bookFace(s: Story, size: number, en = false) {
 }
 /** 표지·장면 그림 */
 /** 표지로 쓸 장면(쪽 번호 0부터, 중간 그림 글자) */
-const COVER_OF: Record<string, [number, string]> = { rapunzel: [6, "b"], snowqueen: [4, "b"], patjuk: [2, "a"], magpie: [17, "b"], toots: [5, "a"], gyeonu: [13, "b"] };
+const COVER_OF: Record<string, [number, string]> = { rapunzel: [6, "b"], snowqueen: [4, "b"], patjuk: [1, "a"], magpie: [17, "b"], toots: [5, "a"], gyeonu: [13, "b"] };
 const cover = (s: Story, size: number) => (COVER_OF[s.k] ? taleArt(s.k, COVER_OF[s.k][0], size, "book", COVER_OF[s.k][1]) : s.k === "ocean" || s.k === "dino" || isPu(s.k) ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
 /** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
 const pic = (k: string, size: number) => {
