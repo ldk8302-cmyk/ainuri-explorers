@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { genLevel, LV_ALL } from "../../src/quiz/levels";
 import { finish, GEN, voiceOf } from "../../src/quiz";
 import { themeQ, THEMES } from "../../src/quiz/themes";
@@ -41,5 +41,7 @@ test("학습방 글 모으기", () => {
 
 test("📊 구글 목소리 사용량은 사용자가 정한 90만 글자를 넘지 않아요", () => {
   const u = JSON.parse(readFileSync("scripts/voice/google_usage.json", "utf8"));
-  expect(u.limit).toBe(900000); expect(u.used).toBeLessThanOrEqual(u.limit);
+  // 다른 작업에서 따로 적은 것(google_usage_*.json)까지 모두 더해요
+  const all = readdirSync("scripts/voice").filter((f) => /^google_usage.*\.json$/.test(f)).reduce((n, f) => n + JSON.parse(readFileSync(`scripts/voice/${f}`, "utf8")).used, 0);
+  expect(u.limit).toBe(900000); expect(all).toBeLessThanOrEqual(u.limit);
 });

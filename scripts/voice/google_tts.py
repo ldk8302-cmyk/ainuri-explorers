@@ -3,16 +3,20 @@
 # - 쓴 글자 수를 google_usage.json 에 적고, 한도(limit)에 닿으면 멈춰요(사용자가 정한 수예요. 마음대로 올리지 않아요)
 # - 실제 친구 이름 같은 개인정보는 보내지 않아요. 이미 만든 글은 다시 보내지 않아요(FORCE=1 이면 다시)
 # - 열쇠는 환경의 네트워크 비밀(texttospeech.googleapis.com)이 붙여 줘요
-import base64, json, os, sys, threading, time, urllib.request, urllib.error
+import base64, glob, json, os, sys, threading, time, urllib.request, urllib.error
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R); DST = os.path.join(R, "../../public/voice/st"); USE = os.path.join(R, "google_usage.json")
 VOICE, RATE = "ko-KR-Chirp3-HD-Sulafat", float(os.environ.get("RATE", "1.0")); lock = threading.Lock(); U = json.load(open(USE)); RAW = os.environ["RAW"]; os.makedirs(RAW, exist_ok=True); os.makedirs(DST, exist_ok=True)
 last = [0.0]
 
+def others():
+    """다른 작업에서 따로 적은 사용량(google_usage_*.json)도 더해요: 한도는 모두 합친 수예요"""
+    return sum(json.load(open(f))["used"] for f in glob.glob(os.path.join(R, "google_usage_*.json")))
+
 def book(n):
     """보내기 전에 먼저 적어요(실패해도 센 채로 둬요: 넘치는 것보다 나아요)"""
     with lock:
-        if U["used"] + n > U["limit"]: return False
+        if U["used"] + others() + n > U["limit"]: return False
         U["used"] += n; json.dump(U, open(USE + ".tmp", "w"), indent=1); os.replace(USE + ".tmp", USE); w = max(0, last[0] + .32 - time.time()); last[0] = time.time() + w
     time.sleep(w); return True
 
