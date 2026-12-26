@@ -833,7 +833,7 @@ export const BLUE: Story[] = [
     ["소민: “준비됐어?”", "somin", "Somin: \"Are you ready?\"", 9],
     ["모두: “하나, 둘, 셋!”", "jall", "Everyone: \"One, two, three!\"", 9],
     ["딸깍! 로운이가 손전등을 켰어요.", "roun", "Click! Roun turns on the flashlight.", 9],
-    ["동굴 안에 커다란 호랑이가 있었어요!", "jtiger", "There is a big tiger in the cave!", 10],
+    ["동굴 안에 아기 호랑이가 있었어요!", "jtiger", "There is a baby tiger in the cave!", 10],
     ["모두: “호랑이다!”", "jall", "Everyone: \"A tiger!\"", 10],
     ["친구들은 깜짝 놀라 뒤로 물러났어요.", "jall", "The friends jump back.", 10],
     ["호랑이: “가지 마. 나는 너희를 해치지 않아.”", "jtiger", "Tiger: \"Don't go. I won't hurt you.\"", 10],

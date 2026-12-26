@@ -591,7 +591,7 @@
 ### 손전등 불빛 속 호랑이! 깜짝 놀란 친구들 — `jungle-p11b.png`
 
 함께 올릴 그림: `jungle-p11` · `ch-all7` · `ch-tiger`  
-이 그림에서 읽는 글: 동굴 안에 커다란 호랑이가 있었어요! / 모두: “호랑이다!” / 친구들은 깜짝 놀라 뒤로 물러났어요.
+이 그림에서 읽는 글: 동굴 안에 아기 호랑이가 있었어요! / 모두: “호랑이다!” / 친구들은 깜짝 놀라 뒤로 물러났어요.
 
 ```text
 [STYLE] Children's picture-book illustration. Warm opaque gouache paint with soft colored-pencil texture on top and a subtle paper grain. Outlines are dark warm-brown colored pencil (#4A3428) of even width with soft ends, never black ink. Warm, calm pastel palette (cream, apricot, butter yellow, sky blue, lavender, rose pink, sage and leaf green, earthy brown), medium saturation, no neon colors, no pure black. Soft afternoon light from the upper left, short lavender-brown shadows to the lower right, a warm golden rim light on edges. Cute, rounded characters about 3 heads tall: big round head, small round dark-brown eyes with one white highlight, pink cheeks, small nose, small gentle mouth, small rounded hands with simple fingers. Gentle, cozy and never scary, made for 5–7 year olds. Absolutely no text, letters, numbers, speech bubbles, signs, logos, signatures or watermarks anywhere in the image.
