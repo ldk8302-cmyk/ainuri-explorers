@@ -2,7 +2,7 @@ import { breakMin, studyMax, studyWarn, unlimitedStudy } from "./parent";
 
 /**
  * 공부 시간 한도(기기 전체에 하나): 누가 들어와도 같은 시계를 써요.
- * “내가 아니에요”로 바꿔도 쉬는 시간을 건너뛸 수 없어요.
+ * “로그아웃”로 바꿔도 쉬는 시간을 건너뛸 수 없어요.
  */
 const KEY = "kk-study";
 const MIN = 60_000;

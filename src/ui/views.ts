@@ -862,7 +862,7 @@ const parRow = (k: string, name: string, opts: readonly (readonly [string | numb
   `<label class="parrow"><b>${name}</b><select data-par="${k}">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
 const numOpts = (L: number[], lab: (v: number) => string) => L.map((v) => [v, lab(v)] as const);
 /**
- * ⚙️ 설정 창: 음악·소리 · 내가 아니에요 · 👨‍👩‍👧 부모님 메뉴(어른 확인 → 리포트 · 시간 정하기 · 백업 · 더 보기)
+ * ⚙️ 설정 창: 음악·소리 · 로그아웃 · 반 바꾸기 · 👨‍👩‍👧 부모님 메뉴(어른 확인 → 리포트 · 시간 정하기 · 백업 · 더 보기)
  * reset/del 은 이름을 똑같이 써야 실행돼요
  */
 export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number }) {
@@ -877,7 +877,10 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <button class="setb ${litePref() ? "on" : "off"}" data-act="liteT" aria-pressed="${litePref()}"><span>🐢</span><b>효과 줄이기</b><small>${litePref() ? "켜짐" : "꺼짐"}</small></button>
       ${micSupported() ? `<button class="setb ${micPref() ? "on" : "off"}" data-act="micT" aria-pressed="${micPref()}"><span>🎤</span><b>말하기 문제</b><small>${micPref() ? "켜짐" : "꺼짐"}</small></button>` : ""}
     </div>
-    <button class="wide acctb" data-act="notMe"><b>🙋 내가 아니에요</b><small>${nm}${josa(p.n, "이/가").slice(p.n.length)} 아니면 눌러서 내 이름으로 들어가요</small></button>
+    <div class="setrow">
+      <button class="acctb" data-act="notMe"><b>🚪 로그아웃</b><small>이름 바꾸기</small></button>
+      ${serverMode() ? `<button class="acctb" data-act="chgClass"><b>🏫 반 바꾸기</b><small>다른 반으로 들어가기</small></button>` : ""}
+    </div>
     <button class="wide acctb par" data-act="acctStep" data-arg="menu"><b>👨‍👩‍👧 부모님 메뉴 🔒</b><small>성장 리포트 · 시간 정하기</small></button>
     </div>`;
   }
@@ -913,7 +916,6 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <button class="wide acctb" data-act="acctStep" data-arg="guide"><b>📖 게임 안내</b></button>
     <button class="wide acctb" data-act="acctStep" data-arg="share"><b>💌 지인에게 소개하기</b></button>
     <button class="wide acctb" data-act="acctStep" data-arg="priv"><b>🛡️ 개인정보 안내</b></button>
-    ${serverMode() ? `<button class="wide acctb" data-act="chgClass"><b>🏫 다른 반으로 들어가기</b></button>` : ""}
     <button class="wide acctb danger" data-act="acctStep" data-arg="reset"><b>🔄 처음부터 다시 하기</b></button>
     <button class="wide acctb danger" data-act="acctStep" data-arg="del"><b>🗑️ 캐릭터 지우기</b></button>
     <button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button></div>`;
@@ -1012,7 +1014,7 @@ export function newsModal(prev = "") {
   );
   if (Number(prev || 0) < 14) L.push(["🔍", "퀴즈를 꼼꼼히 다시 살펴봤어요: 영어 문제의 그림·보기·말투를 다듬었어요"]);
   if (Number(prev || 0) < 13) L.push(
-    ["⚙️", "캐릭터 왼쪽 <b>⚙️ 설정</b> 버튼에 음악·소리·내가 아니에요·부모님 메뉴가 모였어요"],
+    ["⚙️", "캐릭터 왼쪽 <b>⚙️ 설정</b> 버튼에 음악·소리·로그아웃·부모님 메뉴가 모였어요"],
     ["👨‍👩‍👧", "<b>부모님 메뉴</b>: 성장 리포트 · 공부 시간·쉬는 시간 · 놀이방 횟수 정하기 · 지인에게 소개하기 · 기록 관리"],
     ["🎨", "남자 친구는 파란 하늘에 공룡·자동차, 여자 친구는 분홍 하늘에 공주·궁전 바탕화면!"],
     ["🎶", "배경음악 5곡 추가! 소풍 가는 길 · 꼬마 행진 · 회전목마 · 우주 탐험 · 바닷가 산책"],

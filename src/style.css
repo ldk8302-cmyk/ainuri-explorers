@@ -1861,6 +1861,10 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .setm .songs button:first-child { grid-column: span 2; }
 .setm .acctb { margin-top: 10px; text-align: left; }
 .setm .acctb:last-child { margin-bottom: 2px; }
+.setm .setrow { display: flex; gap: 8px; }
+.setm .setrow .acctb { flex: 1 1 0; min-width: 0; padding: 12px 10px; margin-bottom: 2px; }
+.setm .setrow .acctb b { font-size: 18px; white-space: nowrap; }
+.setm .setrow .acctb small { word-break: keep-all; }
 
 /* ── 28단계: 👫 함께하는 친구들(순위 대신 꾸민 모습 구경) ── */
 .friends h2 small { font-size: 13px; color: var(--sub); font-weight: 700; }

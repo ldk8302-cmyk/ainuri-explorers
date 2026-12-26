@@ -758,7 +758,7 @@ const ACT: Record<string, (arg: string) => void> = {
   },
   admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del" | "pwr", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
-  chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
+  chgClass: () => { document.getElementById("acctm")?.remove(); acctNow = null; leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
   acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv", "guide", "more"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctClose: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
