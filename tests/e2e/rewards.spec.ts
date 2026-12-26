@@ -34,7 +34,7 @@ test("새 배지는 스티커북에 있고 누르면 얻는 법과 바로 가기
   await p.locator("#stkm [data-act=stkGo]").click(); await expect(p.locator("#storym .shelf")).toBeVisible();
   await p.locator('#storym [data-s="x"]').click();
   await openParentStep(p, "guide"); await p.locator(".rwguide summary").click();
-  await expect(p.locator(".rwguide li")).toHaveCount(9); await noHorizontalOverflow(p); await p.locator(".rwguide").scrollIntoViewIfNeeded(); await p.screenshot({ path: `shots/rewards/${ti.project.name}-guide.png` });
+  await expect(p.locator(".rwguide li")).toHaveCount(10); await noHorizontalOverflow(p); await p.locator(".rwguide").scrollIntoViewIfNeeded(); await p.screenshot({ path: `shots/rewards/${ti.project.name}-guide.png` });
 });
 test("선생님 미션이 책 읽기인 날: 하기 → 책장 → 다 읽으면 미션 성공", async ({ page: p }) => {
   const { todayMission } = await import("../../src/game/missions");

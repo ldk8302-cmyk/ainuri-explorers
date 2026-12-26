@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { WEAR_ASP, WORN_FIT, ARM_AT, glassesImg, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, starterWorn, shoeWear, wearImg } from "./shopPics";
+import { BASE_OF, WEAR_ASP, WORN_FIT, ARM_AT, glassesImg, pinUrl, capeWear, crownWear, dollUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, starterWorn, shoeWear, wearImg } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -243,9 +243,12 @@ const LONG_WORN = new Set(["o_sport", "o_fire", "o_astro", "o_gown", "o_ice", "o
 const SKIRT_WORN = new Set(["o_dress", "o_heart", "o_flower", "o_fairy", "o_hanbok", "o_base_f"]);
 function legDrop(oi: string | undefined, wf?: [number, number, number, number]) {
   if (!wf || !oi) return 0;
+  oi = BASE_OF[oi] || oi; // 새 옷은 바탕 옷과 똑같이
   const gap = LONG_WORN.has(oi) ? -1.5 : SKIRT_WORN.has(oi) ? 2.5 : 4.5;
   return Math.max(0, Math.min(12, +(wf[1] + wf[3] + gap - 111.5).toFixed(2)));
 }
+/** 인형 크기 */
+const DOLL = 31;
 /** 머리 크기: 턱(50, HEAD_Y)을 그대로 두고 HEAD_S배 — 41단계에 1.07 → 0.95(얼굴을 조금 작게) */
 const HEAD_Y = 66, HEAD_S = 0.95;
 /** 모자 꼭대기가 캐릭터 그림 위로 얼마나 나가나요(화면 좌표) → 그만큼 위를 넓혀 잘리지 않게 */
@@ -443,9 +446,8 @@ export function av(c: Look, o: AvOpt = {}): string {
     : "";
   const label = o.label ? ` aria-label="${o.label}"` : ' aria-hidden="true"';
   const du = c.dl ? dollUrl(c.dl) : "";
-  // 40단계: 인형은 가슴 앞 가운데에 꼭 안고 있어요
-  // 41단계: 인형은 캐릭터 가운데(배 앞)에 크게 안아요
-  const doll = du ? `<image href="${du}" x="29" y="74" width="42" height="42" preserveAspectRatio="xMidYMid meet"/>` : c.dl ? I(c.dl, 50, 94, 0.86) : "";
+  // 인형은 캐릭터 오른쪽 아래, 손 옆 바닥에 서 있어요(옷이 가려지지 않게 — 사용자 요청)
+  const doll = du ? `<image href="${du}" x="69" y="${(119.5 + ld - DOLL).toFixed(1)}" width="${DOLL}" height="${DOLL}" preserveAspectRatio="xMidYMax meet"/>` : c.dl ? I(c.dl, 84, 104 + ld, 0.62) : "";
   /** 머리 쪽(뒷머리·얼굴·앞머리·모자·핀·왕관)은 함께 7% 크게 — 귀엽게, 자리는 그대로 */
   const HEAD = `transform="translate(50 ${HEAD_Y}) scale(${HEAD_S}) translate(-50 -${HEAD_Y})"`;
   const pencil = !o.fill && size >= 70;
@@ -458,8 +460,8 @@ export function av(c: Look, o: AvOpt = {}): string {
     (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
     (kw ? cape : "") + // 40단계: 그린 망토는 어깨에 걸쳐요(긴 머리 앞, 몸 뒤)
     bagBack + (suit ? "" : ld ? legs.replace(/height="14"/g, `height="${14 + ld}"`) : legs) + `<g transform="translate(0 ${ld})">` + (suit ? (c.oi === "o_astro" ? "" : paintedShoes(c, true)) : paintedShoes(c)) + "</g>" +
-    `<g ${bt}>${pantsOut || pants}${body}${ou ? "" : bagStrap}${arms}${c.dc && !ou && !c.dl ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}${ou ? "" : doll}</g>` +
-    `<g transform="translate(0 ${ld})">` + (suit && c.oi === "o_astro" ? "" : shoes(c)) + "</g>" + hood + neck + paintedOt + (ou ? `<g ${bt}>${bagStrap}${doll}${handbag}</g>` : "") + `<g ${HEAD}>` + head + f +
+    `<g ${bt}>${pantsOut || pants}${body}${ou ? "" : bagStrap}${arms}${c.dc && !ou ? I(c.dc, 38, 78, 0.6) : ""}${ou ? "" : handbag}</g>` +
+    `<g transform="translate(0 ${ld})">` + (suit && c.oi === "o_astro" ? "" : shoes(c)) + "</g>" + hood + neck + paintedOt + (ou ? `<g ${bt}>${bagStrap}${handbag}</g>` : "") + doll + `<g ${HEAD}>` + head + f +
     `<g fill="${hc}">${frontHair(c, pressed)}</g>${strands}${shine}${hat}${pin}${crown}</g>${capeClasp}` +
     `</g></svg>`
   );

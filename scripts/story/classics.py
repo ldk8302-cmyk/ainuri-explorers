@@ -2,7 +2,7 @@
 #   python3 -B scripts/story/classics.py   (책을 더하면 BOOKS 에 한 줄, 그림은 public/art/tales/<책>/)
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "voice"))
-import rapunzel, rapunzel_art, snowqueen, snowqueen_art
+import rapunzel, rapunzel_art, snowqueen, snowqueen_art, patjuk, patjuk_art
 from blue_cast import CASTS
 J = lambda x: json.dumps(x, ensure_ascii=False)
 # 책 → (칸, 나온 날, 글, 그림 목록, 말하는 사람 → 동그라미 그림, 낱말 → 동그라미 그림, 쪽마다 처음 동그라미, 이름)
@@ -18,7 +18,11 @@ BOOKS = {"rapunzel": dict(cat="world", on="2026-12-26", m=rapunzel, art=rapunzel
   "snowqueen": dict(cat="world", on="2026-12-26", m=snowqueen, art=snowqueen_art.A, fix=snow,
     pic={"saebom": "gerda", "gyeol": "kai", "grandma": "kgrandma", "gardenw": "gardenwoman", "squeen": "snowqueen", "frog": "crow", "jia": "yprincess", "siwoo": "yprince", "somin": "robbergirl", "mongi": "bird", "tiger": "reindeer"},
     word=[("비둘기", "bird"), ("까마귀", "crow"), ("순록", "reindeer"), ("산적", "robbergirl"), ("왕자", "yprince"), ("공주", "yprincess"), ("여왕", "snowqueen"), ("할머니", "kgrandma"), ("카이", "kai"), ("게르다", "gerda")], first={1: "gerda", 2: "kgrandma", 3: "kai", 5: "kai", 6: "gerda", 7: "gerda", 9: "gerda", 12: "robbergirl", 14: "gerda", 18: "gerda"},
-    names={"gerda": "게르다", "gerda2": "게르다", "kai": "카이", "kai2": "카이", "snowqueen": "눈의 여왕", "kgrandma": "할머니", "gardenwoman": "꽃밭 할머니", "northwoman": "북쪽 할머니", "robbergirl": "산적 소녀", "reindeer": "순록", "crow": "까마귀", "yprince": "어린 왕자", "yprincess": "어린 공주"})}
+    names={"gerda": "게르다", "gerda2": "게르다", "kai": "카이", "kai2": "카이", "snowqueen": "눈의 여왕", "kgrandma": "할머니", "gardenwoman": "꽃밭 할머니", "northwoman": "북쪽 할머니", "robbergirl": "산적 소녀", "reindeer": "순록", "crow": "까마귀", "yprince": "어린 왕자", "yprincess": "어린 공주"}),
+  "patjuk": dict(cat="korea", on="2026-12-27", m=patjuk, art=patjuk_art.A, fix=lambda who, page: who,
+    pic={"grandma": "patgranny", "tiger": "pattiger", "kongi": "chestnut", "frog": "softturtle", "monkey": "poop", "baker": "millstone", "mongi": "strawmat", "roun": "jige"},
+    word=[("동짓날이 되", "patgranny"), ("호랑이", "pattiger"), ("알밤", "chestnut"), ("자라는", "softturtle"), ("자라가", "softturtle"), ("개똥", "poop"), ("맷돌", "millstone"), ("멍석", "strawmat"), ("지게", "jige"), ("할머니", "patgranny")], first={1: "patgranny", 4: "patgranny", 5: "patgranny", 11: "pattiger", 18: "patgranny"},
+    names={"patgranny": "할머니", "pattiger": "호랑이", "chestnut": "알밤", "softturtle": "자라", "poop": "개똥", "millstone": "맷돌", "strawmat": "멍석", "jige": "지게"})}
 out = ["// scripts/story/classics.py 가 만들어요. 글은 scripts/story/<책>.py 에서 고쳐요(원작이 오래되어 누구나 쓸 수 있는 이야기만)", 'import type { Story } from "./stories";', "", "export const CLASSICS: Story[] = ["]
 alts, names = {}, {}
 for k, b in BOOKS.items():

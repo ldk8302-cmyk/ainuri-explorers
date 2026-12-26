@@ -1,7 +1,7 @@
 /** 책 화면 코드(stories.ts)는 불러올 때 화면에 듣기를 달아서 빈 화면을 둬요 */
 vi.hoisted(() => { const n = () => {}; (globalThis as any).document ??= { addEventListener: n, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null }; (globalThis as any).window ??= { addEventListener: n }; });
 import { twoLang } from "../../src/ui/quizArt";
-import { doneSay, optSays } from "../../src/ui/stories";
+import { optSays } from "../../src/ui/stories";
 import { test, expect, vi } from "vitest";
 import { writeFileSync, readFileSync, existsSync } from "fs";
 import { GEN, finish, voiceOf } from "../../src/quiz";
@@ -39,7 +39,7 @@ test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () =
   if (process.env.BOOK_OUT) {
     const b = STORIES.find((x) => x.k === process.env.BOOK)!, den = isPu(b.k) ? puEnglish(b.k) : b.k === "dino" ? dinoEnglish() : "";
     const en = [b.en, ...b.pages.map((pg) => pg[2]), ...b.quiz.map((q) => twoLang(q.q).en), ...optLines(b, "en-US"), ...[...den.matchAll(/data-s="den:([^"]*)"/g)].map((m) => m[1])].map(plain).filter(Boolean);
-    const ko = ["딩동댕! 맞았어요", "다시 생각해 봐요", "이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", doneSay(b), b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")];
+    const ko = ["딩동댕! 맞았어요", "다시 생각해 봐요", "이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")];
     writeFileSync(process.env.BOOK_OUT, JSON.stringify({ ko: [...new Set(ko.filter(Boolean).map(voiceHash))], en: [...new Set(en.flatMap((t) => have.has(voiceHash(t)) ? [t] : voiceParts(t)).map(voiceHash))] }));
   }
   const keys = Object.keys(M), hit = keys.filter((h) => have.has(h)).length;

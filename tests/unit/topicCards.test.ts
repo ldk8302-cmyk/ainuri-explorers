@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { DRAWN, PEOPLE, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
-import { doneSay, introSay, nameSay, NO_SAY, objSay, OK_SAY } from "../../src/ui/topicCards";
+import { doneSay, introSay, nameSay, NO_SAY, objSay } from "../../src/ui/topicCards";
 import { canSay, optText } from "../../src/ui/play";
 import { PLACES, placePic } from "../../src/data/places";
 import { PHOTO_KEYS, themeQ, themesOf } from "../../src/quiz/themes";
@@ -15,7 +15,7 @@ import { GROUPS, REG } from "../../src/data/regions";
 function corpus() {
   const S = new Set<string>(["만나고 싶은 위인을 골라요!", "꽃을 누르면 이름을 들려줘요!", "가 보고 싶은 곳을 골라요!"]);
   for (const p of PEOPLE) { for (const t of [introSay(p), ...(DRAWN.includes(p.k) ? [objSay(p)] : []), doneSay(p), ...p.did, ...p.quiz.flatMap((q) => [q[0], q[1], ...q[2].split("|")])]) S.add(t); }
-  S.add(OK_SAY); S.add(NO_SAY);
+  S.add(NO_SAY);
   for (const f of FLOWERS) { S.add(nameSay(f.name)); S.add(f.look); }
   for (const p of PLACES) { S.add(nameSay(p.name)); S.add(p.tell); }
   for (const k of PHOTO_KEYS) for (let i = 0; i < 4000; i++) { const r = themeQ(k, 1 + (i % 5)); const q = finish(r.s, r); S.add(voiceOf(q).text); if (canSay(q)) for (const o of q.opts) S.add(optText(o)); }
