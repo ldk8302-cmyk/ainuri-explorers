@@ -328,9 +328,9 @@ export function illModal(stage: number, ill: Ill, shotDone: boolean): string {
     ? `<div class="mbox illbox"><h2>💉 따끔! 잘 참았어요</h2><div class="growart">${nuriArt(stage, 150, "rest")}</div><p class="lead">푹 쉬면 다 나아요</p><p>쉬는 동안은 자라지 않아요</p><button class="pri big wide" data-act="illX">잘 자, 누리야!</button></div>`
     : `<div class="mbox illbox"><h2>🤒 누리가 아파요</h2><div class="growart shaky">${nuriArt(stage, 150, "sick")}</div><p class="lead">${why}</p><p class="illtip">💡 ${tip}</p><button class="pri big wide" data-act="careShot">💉 주사 맞기</button></div>`;
 }
-export const STORY_N = 15;
+export const STORY_N = 16;
 /** 🐦 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 더해요) */
-export const BLUE_N = 5;
+export const BLUE_N = 6;
 /** 연습 도장판: 연습장 보상은 포인트 절반 + 도장 */
 function pracCard(p: Player) {
   const n = pracStamps(p.id);

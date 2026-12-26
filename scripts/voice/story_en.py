@@ -13,6 +13,7 @@ from polish import polish_en, shift
 CORPUS, OUT = sys.argv[1], sys.argv[2]
 VOICE = sys.argv[3] if len(sys.argv) > 3 else "F1"
 SPEED = float(os.environ.get("SPEED", "0.7"))
+STRETCH = float(os.environ.get("STRETCH", "1"))  # 🐢 0.85 = 소리 높이는 그대로 두고 15% 느리게(「파란 단추의 비밀」부터: 아이들이 따라 말하기 쉽게)
 KO = OUT
 M = json.load(open(CORPUS))
 if os.environ.get("ONLY"): M = {h: t for h, t in M.items() if h in os.environ["ONLY"].split(",")}
@@ -83,6 +84,21 @@ def synth(say, steps, speed):
     out.append(np.zeros(int(0.6 * SR), np.float32))
     return np.concatenate(out).astype(np.float32)
 
+def slow(w):
+    if STRETCH == 1: return w
+    from pedalboard import time_stretch
+    return time_stretch(np.asarray(w, np.float32).reshape(1, -1), SR, stretch_factor=STRETCH, high_quality=True)[0]
+
+def blind(text, wav16):
+    """글을 알려 주지 않고 받아 적어서 빠지거나 더 읽은 낱말을 세요(우리말 이름은 빼고) → (틀린 낱말 수, 들린 글)"""
+    h = " ".join(s.text for s in asr.transcribe(wav16, language="en", beam_size=5)[0])
+    f = lambda s: re.sub(r"[^a-z* ]", " ", re.sub(r"[’']", "", s.lower())).replace("okay", "ok").split()
+    a, b = f(NAME_RE.sub(" * ", text)), f(h); miss = 0
+    for op, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal" or ("*" in a[i:j] and l - k <= 3 * a[i:j].count("*") + (j - i)): continue
+        if "".join(a[i:j]) != "".join(b[k:l]): miss += max(j - i, l - k)
+    return miss, h.strip()
+
 bad = []
 for n, (h, t) in enumerate(M.items()):
     say = re.sub(r"(?<=[A-Za-z])’(?=[A-Za-z])", "'", t)  # It’s · I’m 처럼 낱말 속 ’ 는 ' 로(지우면 Its · Im 으로 읽어요)
@@ -90,17 +106,20 @@ for n, (h, t) in enumerate(M.items()):
     say = re.sub(r"\b[A-Z]{3,}\b", lambda m: m.group().capitalize(), say)  # POP · WHOOOOSH 처럼 대문자 낱말은 한 글자씩 읽지 않게(OK 는 그대로)
     say = re.sub(r"([A-Za-z])\1{2,}", r"\1\1", say)  # Whoooosh → Whoosh(늘인 글자는 두 개까지만 — 길면 소리를 빼먹어요)
     say = re.sub(r"\bT\. rex\b", "tee rex", say)  # 🦖 T. rex는 점에서 끊지 않고 "티 렉스"로
+    if STRETCH != 1:  # 🔵 「파란 단추의 비밀」부터: 발음기호로 확인해 틀리게 읽던 말을 소리 나는 대로(화면 글자는 그대로)
+        for a, b in {"Do, re, mi": "Doe, ray, me", "Achoo": "Ah, choo", "G-g-ghosts": "Guh, guh, ghosts", "Apple Pu ": "Apple Poo "}.items(): say = say.replace(a, b)
     wp = os.path.join(KO, h + ".wav")
     # 다시 들어 본 글이 원래 글과 많이 다르면(발음이 뭉개짐) 설정을 바꿔 다시 만들어요 — 가장 잘 들린 것을 골라요
     best = None
-    for steps, speed in ((24, SPEED), (32, SPEED), (40, SPEED + 0.04)):
-        wav = synth(say, steps, speed)
+    for steps, speed in ((24, SPEED), (32, SPEED), (40, SPEED + 0.04), (28, SPEED), (36, SPEED + 0.02)):
+        wav = slow(synth(say, steps, speed))
         tts.save_audio(wav, wp)
         tm, ratio = timings(t, load16k(wp))
-        if best is None or ratio > best[1]: best = (tm, ratio, wav)
-        if ratio >= 0.9: break
-    tm, ratio, wav = best; tts.save_audio(wav, wp)
-    if tm is None or ratio < 0.85: bad.append((round(ratio, 2), t))
+        miss, heard = blind(t, load16k(wp)); sc = ratio - .1 * miss
+        if best is None or sc > best[3]: best = (tm, ratio, wav, sc, miss, heard)
+        if ratio >= 0.9 and not miss: break
+    tm, ratio, wav, _, miss, heard = best; tts.save_audio(wav, wp)
+    if tm is None or ratio < 0.85 or miss: bad.append((round(ratio, 2), miss, t, heard)); print("확인", miss, t, "→", heard, flush=True)
     if tm: TM[h] = tm
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wp, "-af", "apad=pad_dur=0.15", "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", wp + ".raw.mp3"], check=True)
     ms = polish_en(wp + ".raw.mp3", os.path.join(KO, h + ".mp3"))  # 앞의 빈 소리를 줄여요(polish.py)
