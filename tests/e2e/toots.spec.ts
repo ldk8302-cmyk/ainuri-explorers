@@ -25,7 +25,7 @@ for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["휴대폰 가로", 8
     }
     expect(pics.size).toBe(36);
     let q = 0;
-    for (const a of ["The snake", "In an old house", "Three times", "The tootss", "A rice ball"]) { await p.waitForTimeout(500); await shot("q" + ++q); await p.locator("#storym button", { hasText: a }).first().click(); await p.waitForTimeout(2600); }
+    for (const a of ["Her strong toots", "A post", "Pears", "The sailboat", "They danced"]) { await p.waitForTimeout(500); await shot("q" + ++q); await p.locator("#storym button", { hasText: a }).first().click(); await p.waitForTimeout(2600); }
     await expect(p.locator(".sdone")).toBeVisible({ timeout: 15000 }); await expect(p.locator(".sdone")).toContainText("5개를 한 번에");
     expect(bad).toEqual([]);
   });
