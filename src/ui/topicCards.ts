@@ -143,7 +143,7 @@ function land() {
   const pics = ([[landPic(c.k), c.thing], [landPic(c.k + "-eat"), s.pic[0]], [landPic(c.k + "-see"), s.pic[1]]] as const).map(([u, n]) => `<figure>${pic(u)}<figcaption>${n}</figcaption></figure>`).join("");
   const spots = PLACES.filter((p) => (c.k === "kr" ? p.kr : p.at === c.name)).slice(0, 6);
   return `${X}<h2>${flag(c)} ${c.name}</h2><div class="tcpics" tabindex="0" aria-label="사진 넘겨 보기">${pics}</div>
-    ${h3("🧳 이런 나라예요")}<ol class="tcdid fact">${row(1, "✨", "특징", c.feat)}${row(2, "🏙️", "수도", `<b>${s.cap}</b> ${s.city}`)}${row(3, "🍽️", "먹거리", s.eat)}${row(4, "🌿", "자연과 동물", s.wild)}${row(5, "🎉", "문화와 놀이", s.fun)}${row(6, "💡", "신기한 이야기", s.wow)}</ol>
+    ${h3("🧳 이런 나라예요")}<ol class="tcdid fact">${row(1, "✨", "특징", c.feat)}${row(2, "🏙️", "수도", `<b>${s.cap}</b><br>${s.city}`)}${row(3, "🍽️", "먹거리", s.eat)}${row(4, "🌿", "자연과 동물", s.wild)}${row(5, "🎉", "문화와 놀이", s.fun)}${row(6, "💡", "신기한 이야기", s.wow)}</ol>
     ${h3("🔎 더 알아봐요")}<ol class="tcdid fact">${row(7, flag(c), "국기", c.flag)}${row(8, "👋", "인사말", `<b>${c.hello}</b>${c.native === c.hello ? "" : ` <em>${c.native}</em>`}`)}${row(9, "🙏", "고마워요", `<b>${s.thx}</b>`)}${row(10, WEATHER[c.w][0], "날씨", c.weather)}${row(11, "💰", "돈", `<b>${c.money}</b>`)}</ol>
     ${spots.length ? h3("📸 이 나라의 유명한 곳") + grid(spots.map((p) => `<button class="tcc" data-tc="visit:${p.k}">${pic(placePic(p.k))}<b>${p.name}</b></button>`)) : ""}${quizBtn()}${steps()}`;
 }
