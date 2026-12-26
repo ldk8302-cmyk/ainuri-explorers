@@ -44,6 +44,23 @@ export function seasonOf(d = new Date()): Season | null {
   return null;
 }
 
+/** 🦸 히어로 · 용사 옷 12벌(우리만의 새 디자인, 이순신 장군은 역사 속 위인).
+ *  서버가 아이템을 200개 넘게 기억하는지 확인되면 HERO_OPEN 을 true 로, tests/unit/rewards.test.ts 의 LIVE.own 을 500 으로 바꿔요. */
+export const HERO_OPEN: boolean = false;
+export const HERO: Item[] = [
+  it("o_basket", "ot", "농구 선수 옷", 80, { t: "tee", c: "#f58a2a", d: "" }),
+  it("o_baseball", "ot", "야구 선수 옷", 90, { t: "tee", c: "#f7f7f7", d: "" }),
+  it("o_rider", "ot", "멋쟁이 가죽 점퍼", 140, { t: "hoodie", c: "#8d4c28", d: "" }),
+  it("o_explorer", "ot", "정글 탐험가 옷", 150, { t: "fire", c: "#d9b98a", d: "" }),
+  it("o_ninja", "ot", "그림자 닌자 옷", 200, { t: "fire", c: "#25265c", d: "", h: 1 }),
+  it("o_racer", "ot", "카레이서 옷", 200, { t: "fire", c: "#e02b2b", d: "", h: 1 }),
+  it("o_hwarang", "ot", "꼬마 화랑 옷", 240, { t: "fire", c: "#1f6f99", d: "", h: 1 }),
+  it("o_prince", "ot", "별나라 왕자 옷", 260, { t: "fire", c: "#fbf4e6", d: "", h: 1 }),
+  it("o_bolthero", "ot", "번개 히어로", 280, { t: "fire", c: "#2aa3cf", d: "", h: 1 }),
+  it("o_moonhero", "ot", "달빛 히어로", 300, { t: "fire", c: "#2b2a78", d: "", h: 1 }),
+  it("o_robosuit", "ot", "번쩍 로봇 슈트", 300, { t: "fire", c: "#c9ccd6", d: "", h: 1 }),
+  it("o_general", "ot", "이순신 장군 갑옷", 300, { t: "fire", c: "#a81f22", d: "", h: 1 }),
+];
 export const ITEMS: Item[] = [
   // 머리 모양 8
   it("h_short", "hs", "짧은 머리", 40, "short"), it("h_bob", "hs", "단발머리", 60, "bob"),
@@ -137,6 +154,7 @@ export const ITEMS: Item[] = [
   it("o_coatdress", "ot", "겨울 코트 원피스", 170, { t: "dress", c: "#d4707f", d: "" }),
   it("o_mermaid", "ot", "바다 인어 치마", 200, { t: "dress", c: "#6fb1e6", d: "" }),
   it("o_magician", "ot", "꼬마 마법사 치마", 240, { t: "dress", c: "#5b2a8c", d: "" }),
+  ...(HERO_OPEN ? HERO : []),
   // 화장 6
   it("m_blush", "bl", "볼터치", 70, 1), it("m_lip", "lp", "립스틱", 90, 1),
   it("m_shadow", "sd", "보라 아이섀도", 90, "#c9a0ff"), it("m_shpink", "sd", "분홍 아이섀도", 90, "#ff9ec7"),

@@ -89,7 +89,7 @@ describe("화면에 보이는 것 = 진짜 받는 것", () => {
     });
   });
   test("없앤 아이템은 선물로 나오지 않아요 · 다 모은 친구는 포인트로 받아요", () => {
-    const p = seq("g1"); p.pg = 144; for (let i = 0; i < 200; i++) giftItem(p, 400);
+    const p = seq("g1"); p.pg = 144; for (let i = 0; i < ITEMS.length; i++) giftItem(p, 400);
     for (const id of RETIRED) expect(p.own).not.toContain(id);
     const pt = p.pt; expect(giftItem(p, 400)).toContain("P"); expect(p.pt).toBeGreaterThan(pt);
     const q = seq("g2"); q.stk = STK.map((s) => s[0]); giveRandomSticker(q); expect(q.pt).toBeGreaterThan(0);

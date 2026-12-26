@@ -91,6 +91,8 @@ Style: clean, warm children's picture-book illustration, soft shading with a ver
 Square 1:1, 1024x1024. The whole outfit is centred with about 8% empty space on every side. Background is one completely flat chroma green (#00FF00), no shadow, no glow. Do not use this bright green in the clothes."""
 HEAD_H = """# 🦸 멋진 히어로 · 용사 옷 12벌
 
+> ✅ **12벌 그림을 모두 받아 앱에 준비해 두었어요**(원본: `docs/art/outfit-src/`).
+
 > 지난 옷들과 **똑같은 방법**이에요. 지금 캐릭터가 입은 그림을 올리고 "옷만" 갈아입혀요.
 > 영화 · 만화 히어로는 저작권이 있어서, **느낌만 살린 우리만의 히어로**로 새로 디자인했어요. 프롬프트에 영화나 만화 히어로 이름을 더 적지 말아 주세요.
 
