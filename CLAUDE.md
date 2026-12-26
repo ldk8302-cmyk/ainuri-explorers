@@ -72,7 +72,8 @@
 ### 낭독
 - 「푸언니 마을」부터 동화 구연 목소리(천천히 · 포근하게): `WARM=1 KO_SPEED=0.82` / `WARM=1 SPEED=0.72`(polish.py). 책 하나는 처음부터 끝까지 한 목소리로 맞춰요.
 - **영어 낭독은 기존 목소리(F1, `story_en.py`)를 그대로 써요.** 새 목소리(인물마다 다른 목소리)는 한국어에만 써요.
-- 한국어 낭독(파랑새반 책 다섯 권): `scripts/voice/story_cast.py`(`BOOK=pu|ocean|dino|jungle|santa`) + 대본 `pu_cast.py` · `blue_cast.py` + 목소리 `voices.py` · `cast/`. **지문은 밝고 담백하게, 과장 · 긴장감 없이. 아이들은 모두 여섯 살 목소리(280~370Hz쯤).** 정해진 목소리(`cast/narr.ogg`, `cast/gyeol.ogg` 등)는 사용자가 듣고 고른 것이라 바꾸지 않아요.
+- 「파란 단추의 비밀」(`pu2`) 영어는 아이들이 따라 말하기 쉽게 조금 더 느리게(`WARM=1 SPEED=0.72 STRETCH=0.85`, 사용자가 고름). 영어는 힌트 없이 받아쓰기 + 발음기호로도 확인해요(mitten → "미튼"). 새 인물 목소리는 1편 것 그대로: 파랑이 = 몽이 · 부엉이 할머니 = 할머니 · 이불 유령 = 콩이 · 그림자 대장 = 할아버지.
+- 한국어 낭독(파랑새반 책 여섯 권): `scripts/voice/story_cast.py`(`BOOK=pu|pu2|ocean|dino|jungle|santa`) + 대본 `pu_cast.py` · `pu2_cast.py` · `blue_cast.py` + 목소리 `voices.py` · `cast/`. **지문은 밝고 담백하게, 과장 · 긴장감 없이. 아이들은 모두 여섯 살 목소리(280~370Hz쯤).** 정해진 목소리(`cast/narr.ogg`, `cast/gyeol.ogg` 등)는 사용자가 듣고 고른 것이라 바꾸지 않아요.
 - **사용자가 두 번 확인한 규칙: 모든 책의 녹음은 파랑새반 책과 같은 목소리 · 같은 형태예요.** 읽어 주는 목소리는 늘 `narr`, 새 인물만 `voices.py`에 더해요. 새 명작 · 전래동화 책 데이터는 `scripts/story/classics.py` → `src/data/classics.ts`.
 - **앞으로 만드는 모든 동화책은 「푸언니 마을」· 바다 책과 같은 방식으로 녹음해요(사용자가 "딱 좋아"라고 고른 기준).** 한국어 = `story_cast.py`(밝고 담백한 지문 `narr` + 인물마다 정해진 목소리 + 여섯 살 아이 목소리), 영어 = F1(`WARM=1 SPEED=0.72`).
 - 🔊 **책 안의 소리 크기는 늘 일정하게.** 녹음을 새로 하거나 고치면 마지막에 `scripts/voice/level.py`를 돌려요(한국어 · 영어 · 퀴즈 보기 · 오늘의 영어까지 -14 LUFS, 쓰는 법은 파일 맨 위). `--check`에서 "벗어난 것 0"이어야 올려요.

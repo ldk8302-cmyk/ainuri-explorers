@@ -73,7 +73,7 @@ describe("64단계: 5단계 말하기(동화책 문장 따라 읽기)", () => {
   });
   it("섞어도 문장이 빠지지 않고, 처음 100개는 같은 책이 잇달아 나오지 않아요", () => {
     const a = lines(true), s = shuffled(a);
-    expect(new Set(s.map((x) => x.b.k + x.i)).size).toBe(a.length);
+    expect(new Set(s.map((x) => x.b.k + ":" + x.i)).size).toBe(a.length);
     for (let i = 1; i < 100; i++) expect(s[i].b).not.toBe(s[i - 1].b);
   });
   it("따라 읽을 문장은 모두 한국어 녹음이 있어요", () => {

@@ -1,7 +1,7 @@
 # 🎭 그림책 한국어 낭독 — 지문은 밝고 담백한 목소리, 대사는 등장인물마다 다른 목소리로(아이들은 여섯 살 목소리). 누가 말하는지는 대본(pu_cast.py · blue_cast.py)에 적어요
 # 목소리: Qwen3-TTS 1.7B(Apache 2.0 — 만든 소리를 자유롭게 쓸 수 있어요). VoiceDesign 이 설명만 보고 목소리를 한 번 만들고(cast/), Base 가 그 목소리 그대로 모든 줄을 읽어요. 실제 사람 목소리는 쓰지 않아요
 #   준비: pip install qwen-tts faster-whisper librosa pedalboard · huggingface 의 Qwen/Qwen3-TTS-12Hz-1.7B-{VoiceDesign,Base} 를 MODELS 폴더의 vd · base 로
-#   1) 줄 목록 lines.json = [[한국어, 영어], …](첫 줄은 제목) · BOOK=pu|ocean|dino|jungle|santa
+#   1) 줄 목록 lines.json = [[한국어, 영어], …](첫 줄은 제목) · BOOK=pu|pu2|ocean|dino|jungle|santa
 #   2) python3 story_cast.py cast [이름,이름…] — 목소리 정하기(높이가 알맞은 것). 이미 있는 목소리는 그대로 둬요
 #   3) python3 story_cast.py make lines.json 저장폴더 0/2 (다른 창에서 1/2) — 이미 만든 토막은 건너뛰어요
 #   4) python3 story_cast.py join lines.json 저장폴더 public/voice hashes.json — 토막을 이어 mp3 · 낱말 시간표(tm.json) · index.json 까지
@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_b
 from pu_cast import CAST
 from voices import VOICES
 ALL, TAG = (), {}
-if os.environ.get("BOOK", "pu") != "pu":  # 🐦 BOOK=ocean|dino|jungle|santa: 파랑새반 책(대본 blue_cast.py)
+if os.environ.get("BOOK") == "pu2": from pu2_cast import CAST  # 🔵 푸언니 2편(목소리는 1편과 같아요)
+elif os.environ.get("BOOK", "pu") != "pu":  # 🐦 BOOK=ocean|dino|jungle|santa: 파랑새반 책(대본 blue_cast.py)
     from blue_cast import ALL, CASTS, TAG
     CAST = CASTS[os.environ["BOOK"]]
 MODELS, TH, SR = os.environ.get("MODELS", "."), int(os.environ.get("THREADS", "2")), 24000

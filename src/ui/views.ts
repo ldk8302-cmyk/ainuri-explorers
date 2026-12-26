@@ -330,7 +330,7 @@ export function illModal(stage: number, ill: Ill, shotDone: boolean): string {
 }
 export const STORY_N = 15;
 /** 🐦 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 더해요) */
-export const BLUE_N = 5;
+export const BLUE_N = 6;
 /** 연습 도장판: 연습장 보상은 포인트 절반 + 도장 */
 function pracCard(p: Player) {
   const n = pracStamps(p.id);
