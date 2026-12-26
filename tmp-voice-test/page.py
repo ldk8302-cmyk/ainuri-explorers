@@ -11,10 +11,11 @@ LINES = ["잠잘 시간이에요.", '채빈이가 고운 목소리로 노래를 
          '채빈이가 고개를 저었어요. "안 돼. 푸언니는 내 거야."', "채은이의 입이 삐죽 나왔어요."]
 KEY = re.search(r"^GOOGLE_TTS_API_KEY=(.+)$", open(os.path.join(ROOT, ".env")).read(), re.M)[1].strip()
 
-def old(t):
+def key(t):
     h = 0x811c9dc5
     for c in t.lower(): h = (h ^ ord(c)) * 0x01000193 & 0xffffffff
-    return load(os.path.join(ROOT, "public/voice/ko", f"{h:08x}.mp3"))
+    return f"{h:08x}"
+def old(t): return load(os.path.join(ROOT, "public/voice/ko", key(t) + ".mp3"))
 
 def chirp(name, i, t):
     r = requests.post("https://texttospeech.googleapis.com/v1/text:synthesize", headers={"X-Goog-Api-Key": KEY}, timeout=60,
@@ -32,6 +33,7 @@ def join(name, ys):
     p = os.path.join(OUT, name + ".mp3"); save(y, p)
     print(name + ".mp3", f"{len(y) / SR:.1f}초(말 {sum(map(len, ys)) / SR:.1f}초)", f"{loud(load(p)):.1f} LUFS", f"{os.path.getsize(p) / 1024:.0f}KB")
 
-join("pu1_now", [old(t) for t in LINES])
-with ThreadPoolExecutor(5) as ex:
-    for n in ("Aoede", "Leda"): join("pu1_" + n.lower(), list(ex.map(lambda a: chirp(n, *a), enumerate(LINES))))
+if __name__ == "__main__":
+    join("pu1_now", [old(t) for t in LINES])
+    with ThreadPoolExecutor(5) as ex:
+        for n in ("Aoede", "Leda"): join("pu1_" + n.lower(), list(ex.map(lambda a: chirp(n, *a), enumerate(LINES))))
