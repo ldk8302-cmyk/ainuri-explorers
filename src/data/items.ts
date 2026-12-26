@@ -109,6 +109,10 @@ export const ITEMS: Item[] = [
   it("o_fblue", "ot", "바다 요정 드레스", 250, { t: "fairy", c: "#9fe3ea", d: "" }),
   it("o_gmint", "ot", "민트 공주 드레스", 280, { t: "gown", c: "#9fe8d8", d: "" }),
   it("o_gnight", "ot", "밤하늘 드레스", 300, { t: "gown", c: "#4a5bd0", d: "" }),
+  // 👕 새 모양 옷(뮤즈 그림, docs/art/prompts/outfits-new.md → scripts/art/outfit_add.py)
+  it("o_over", "ot", "멜빵바지", 120, { t: "tee", c: "#6f98bd", d: "" }),
+  it("o_raincoat", "ot", "노란 비옷", 140, { t: "hoodie", c: "#ffd52e", d: "" }),
+  it("o_ballet", "ot", "발레복", 200, { t: "dress", c: "#f6b3c4", d: "" }),
   // 화장 6
   it("m_blush", "bl", "볼터치", 70, 1), it("m_lip", "lp", "립스틱", 90, 1),
   it("m_shadow", "sd", "보라 아이섀도", 90, "#c9a0ff"), it("m_shpink", "sd", "분홍 아이섀도", 90, "#ff9ec7"),
