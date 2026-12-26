@@ -2,7 +2,7 @@
 #   python3 -B scripts/story/patjuk_art.py
 # ✅ 점검: 배경 · 옷 · 부엌은 옛 조선 시골 모습(기모노 · 기와 궁궐 · 서양 난로 금지). 호랑이는 만화 · 시리얼 · 영화 속 호랑이와 닮지 않게(옷 · 스카프 없음)
 #   숨은 친구들은 숨은 자리에 있어야 해요: 알밤=아궁이 · 자라=물항아리 · 개똥=항아리 앞 바닥 · 맷돌=부엌문 위 · 멍석=마당 · 지게=담 옆
-#   🐯 호랑이는 크고 무섭게(아기처럼 작고 귀여우면 안 돼요). 다시 그린 프롬프트는 patjuk_tiger.py
+#   🐯 호랑이는 덩치 크고 무서운 척하지만 어리숙하고 우스꽝스럽게(아기처럼 작아도, 진짜 맹수처럼 그려도 안 돼요). 다시 그린 프롬프트는 patjuk_tiger.py
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from patjuk import PAGES, TITLE, TITLE_EN
@@ -12,7 +12,7 @@ BASE = STYLE
 STYLE = BASE + "Setting: an old Korean mountain village long ago (Korean folk tale, Joseon era), NOT Japanese or Chinese. "
 C = {
  "G": "the old woman (a small, round, kind Korean grandmother, silver-gray hair in a low bun with a wooden hairpin, rosy cheeks, traditional Korean hanbok: mustard-yellow jacket, long soft-blue skirt, white apron, straw shoes)",
- "T": "the tiger (a gigantic, powerful full-grown Korean mountain tiger, much bigger than a person, long heavy muscular body, broad head, deep-orange fur with bold black stripes and a white chest, narrow glowing amber eyes under a heavy dark brow, big white fangs, long white whiskers, enormous paws with claws and a long thick striped tail, fierce and frightening, no clothes)",
+ "T": "the tiger (a HUGE grown-up storybook tiger, more than twice as tall as a person, with a giant head, wide shoulders, a big heavy belly and thin funny back legs, orange fur with bold black stripes and a white chest; he tries hard to look scary but he is really a clumsy fool: very thick black eyebrows, small yellow eyes a little too close together, a big round nose, long droopy whiskers, a huge mouth with ONE long crooked fang sticking out, messy fur on top of his head, a long striped tail, no clothes)",
  "B": "the chestnut (one small shiny brown chestnut, as big as a fist, with a cute smiling face and tiny arms and legs)",
  "J": "the turtle (a small olive-green soft-shelled turtle with a smooth flat round shell, a pointed little nose and a cheeky smile, no clothes)",
  "P": "the poop (a small soft brown swirl of dog poop, as big as a bowl, with a cute laughing face and tiny legs, clean and funny, not disgusting)",
@@ -22,7 +22,7 @@ C = {
 }
 V = "an old Korean farm kitchen with an earthen floor, clay walls, a low clay stove with an open fire hole and ONE big black iron pot on top, and ONE big brown clay water jar"
 Y = "a small Korean straw-roofed cottage with clay walls, paper-covered wooden doors and a low stone wall around the yard"
-CHARS = [("ch-patgranny", "팥죽 할머니", "G", "smiling warmly, holding a wooden ladle"), ("ch-pattiger", "호랑이", "T", "standing on four legs, head low, growling with bared fangs"),
+CHARS = [("ch-patgranny", "팥죽 할머니", "G", "smiling warmly, holding a wooden ladle"), ("ch-pattiger", "호랑이", "T", "standing on his back legs, both front paws raised to scare us, but looking silly"),
  ("ch-chestnut", "알밤", "B", "standing with hands on hips, brave smile"), ("ch-softturtle", "자라", "J", "standing on four legs, head up"), ("ch-poop", "개똥", "P", "giggling"),
  ("ch-millstone", "맷돌", "M", "standing firmly"), ("ch-strawmat", "멍석", "S", "standing, one hand waving"), ("ch-jige", "지게", "R", "standing tall, ready to help")]
 NAME = {k: f for f, _, k, _ in CHARS}
