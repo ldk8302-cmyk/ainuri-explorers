@@ -1861,6 +1861,7 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .setm .songs button:first-child { grid-column: span 2; }
 .setm .acctb { margin-top: 10px; text-align: left; }
 .setm .acctb:last-child { margin-bottom: 2px; }
+.clsq p { text-align: center; line-height: 1.6; word-break: keep-all; margin: 14px 0 16px; }
 .setm .setrow { display: flex; gap: 8px; }
 .setm .setrow .acctb { flex: 1 1 0; min-width: 0; padding: 12px 10px; margin-bottom: 2px; }
 .setm .setrow .acctb b { font-size: 18px; white-space: nowrap; }
