@@ -38,6 +38,7 @@ import { teacherOpen, hasLocalPin } from "../game/teacherLock";
 import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, parentSet, UNL, boxMode, unlimitedStudy, unlimitedPlay, playMax } from "../game/parent";
 import type { Fmt } from "../quiz/types";
 import { SET_POWER, powersOf, buyable, newGames, gamesOpenCount, pracStamps, PRAC_GOAL, PRAC_PASS, readCount } from "../game/hub";
+import { bookCard } from "./bookAdmin";
 import { LV_INFO, type LvSubj } from "../quiz/levels";
 import { starRow } from "./result";
 import { hardOn, hardStk, HARD_STK, HARD_REWARD, hasHard, gradeOf, lvOf, masteredCount, LV_PASS, LV_STK, starsOf } from "../game/levels";
@@ -55,7 +56,7 @@ export function header(gear = false, slim = false) {
   const notes: string[] = [];
   if (st.me === "__op") notes.push((window as any).__kkTrial
     ? `<div class="note opbar">🎁 5분 체험 중 · 모든 게 열려 있어요 <button class="ghost" data-act="trialStop">체험 끝내기</button></div>`
-    : `<div class="note opbar">🛠️ 운영자 모드 · 기록 안 남아요 <button class="ghost" data-act="opExit">나가기</button></div>`);
+    : `<div class="note opbar">🛠️ 관리자 모드 · 기록 안 남아요 <button class="ghost" data-act="opExit">나가기</button></div>`);
   if (st.msg) notes.push(`<div class="note">${esc(st.msg)}</div>`);
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   // 홈(slim)에서는 캐릭터·모험 카드가 한 화면에 들어오게 반 이름·기기 안내를 제목 줄 안에 작게 넣어요
@@ -97,7 +98,7 @@ export function privacyBox(foot: string) {
   return `<div class="mbox acct privm">
     <h2>🛡️ 개인정보 처리 안내</h2>
     <ul class="privl">
-      <li><b>모으는 정보</b> 아이가 입력한 <b>별명</b>, 고른 성별(캐릭터 모양), 학습 기록(정답률·점수·진행 단계), 꾸미기·스티커·그림, 🔑 그림 비밀번호의 확인 값. 실명·생년월일·연락처·사진·위치는 묻지 않아요.</li>
+      <li><b>모으는 정보</b> 아이가 입력한 <b>별명</b>, 고른 성별(캐릭터 모양), 학습 기록(정답률·점수·진행 단계·읽은 책), 꾸미기·스티커·그림, 🔑 그림 비밀번호의 확인 값. 실명·생년월일·연락처·사진·위치는 묻지 않아요.</li>
       <li><b>저장 위치</b> 기본은 <b>이 기기(브라우저)</b>에만 저장돼요. 학급 코드로 들어오면 같은 반 기록을 모아 보도록 <b>반 관리자가 운영하는 구글 시트</b>에도 저장돼요.</li>
       <li><b>쓰는 곳</b> 이어서 공부하기, 부모님 성장 리포트, 같은 반 친구 목록·우수상에만 써요. 광고·외부 판매·추적 도구는 쓰지 않아요.</li>
       <li><b>음성</b> 🎤 말하기 문제는 브라우저의 음성 인식을 써요(브라우저에 따라 음성 인식 회사의 서버를 거칠 수 있어요). 이 앱은 녹음 파일을 저장하지 않아요. 원하지 않으면 ⚙️ 설정에서 끌 수 있어요.</li>
@@ -684,7 +685,7 @@ export function adminView() {
   const pc = (v: number) => (v < 0 ? "–" : `<span class="pct ${v >= 80 ? "hi" : v < 50 ? "lo" : ""}">${v}%</span>`);
   const L = players().sort((a, b) => a.n.localeCompare(b.n, "ko"));
   return `<h2 class="adminh admtop">📋 관리자 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
-    <div class="card opcard"><h2>🛠️ 운영자 모드</h2><p class="sub">모든 지역·놀이·아이템·스티커가 열리고 티켓이 넉넉해요.<br><b>기록은 남지 않고</b> 친구 목록에도 안 보여요.</p>
+    <div class="card opcard"><h2>🛠️ 관리자 모드</h2><p class="sub">모든 지역·놀이·아이템·스티커가 열리고 티켓이 넉넉해요.<br><b>기록은 남지 않고</b> 친구 목록에도 안 보여요.</p>
       <div class="row2"><button class="pri" data-act="opEnter" data-arg="f">👧 여자 캐릭터로</button><button class="pri" data-act="opEnter" data-arg="m">👦 남자 캐릭터로</button></div></div>
     ${manageCard(L)}
     ${teaCard()}
@@ -696,6 +697,7 @@ export function adminView() {
     <p class="tiny">정답률은 <b>처음 시도</b>에 맞힌 비율이에요. 빨간 칸(50% 미만) 영역을 함께 연습해 주세요. 📄을 누르면 아이별 성장 리포트를 부모님께 보낼 수 있어요.</p></div>
     ${fmtCard(L)}
     ${attCard(L)}
+    ${bookCard(L)}
     ${soundCard()}`;
 }
 

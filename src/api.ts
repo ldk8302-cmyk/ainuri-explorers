@@ -3,10 +3,12 @@ import { st, get, saveLocal, LS } from "./store";
 import { normalize, progress, type Player } from "./game/player";
 import { N } from "./core/util";
 import { encNu, decNu } from "./game/grow";
+import { booksOf, encBk, joinBk, localBk } from "./game/books";
 import { mergeSteps, setSteps, steps } from "./game/map";
 
 export type LoadResult = "ok" | "badcode" | "neterr" | "off";
 
+let bkSent = "";
 /** 서버에서 모든 친구 기록 불러오기 (GET ?k=학급코드 — c 는 Apps Script 예약 파라미터라 쓸 수 없어요) */
 export async function loadAll(): Promise<LoadResult> {
   if (!API_URL || !st.code) return "off";
@@ -65,6 +67,7 @@ export async function loadAll(): Promise<LoadResult> {
       const d = normalize(id, list[id]);
       if (!d.n) continue;
       const mine = st.P[id];
+      if (mine && N(mine.rz) === N(d.rz)) mine.bk = d.bk = joinBk(mine.bk, d.bk); // 📖 읽은 책은 두 기기 것을 합쳐요
       if (id === st.me && (st.playing || Date.now() - st.lastSave < REFRESH_MS)) continue;
       if (mine && mine.n) {
         if (N(mine.rz) > N(d.rz)) { push.push(id); continue; }            // 내가 초기화했어요
@@ -91,7 +94,7 @@ export async function loadAll(): Promise<LoadResult> {
     const orph = loadOrphans();
     const mec = LS.get("kk-mec");
     for (const id of Object.keys(st.P)) {
-      if (id === "__op") continue; // 🛠️ 운영자는 서버 목록과 상관없이 그대로
+      if (id === "__op") continue; // 🛠️ 관리자는 서버 목록과 상관없이 그대로
       const p = st.P[id];
       if (id in list) { delete orph[id]; continue; }
       if (id === st.me && p.n && !(id in gone) && (mec === st.code || mec === "" || (mec == null && progress(p) === 0))) { push.push(id); continue; }
@@ -100,6 +103,11 @@ export async function loadAll(): Promise<LoadResult> {
       if (id === st.me) { st.me = null; LS.del("kk-me"); LS.del("kk-nm"); LS.del("kk-g"); }
     }
     if (st.me && st.me in list) LS.set("kk-mec", st.code);
+    // 📖 이 기기에서 읽은 책이 서버에 아직 없으면 한 번 올려요(예전에 읽은 책도 관리자 화면에 나오게)
+    if (st.me && st.me in list && !st.playing) {
+      const up = normalize(st.me, list[st.me]).bk, mine = localBk(st.me), sig = st.me + encBk(mine);
+      if (bkSent !== sig && Object.keys(mine).some((k) => up[k] === undefined || up[k] < mine[k])) { bkSent = sig; if (!push.includes(st.me)) push.push(st.me); }
+    }
     saveOrphans(orph);
     saveLocal();
     st.net = "";
@@ -153,14 +161,15 @@ export async function adminCall(pin: string, a: AdminOp): Promise<{ ok?: boolean
 
 /** 내 기록 저장 (POST text/plain, no-cors) */
 export async function saveMe(id = st.me) {
-  if (!id || id === "__op") return; // 🛠️ 운영자는 기록을 남기지 않아요
+  if (!id || id === "__op") return; // 🛠️ 관리자는 기록을 남기지 않아요
   const p = get(id);
+  p.bk = booksOf(p);
   if (!p.ts) p.ts = Date.now();
   saveLocal();
   if (!API_URL || !st.code) return;
   st.lastSave = Date.now();
   try {
-    await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ c: st.code, id, d: { ...p, eq: { ...p.eq, nu: encNu(p.nu) } } }) });
+    await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ c: st.code, id, d: { ...p, eq: { ...p.eq, nu: encNu(p.nu), zb: encBk(p.bk) } } }) });
     st.net = "";
   } catch {
     st.net = "점수 저장이 잠깐 안 됐어요. 인터넷을 확인해 주세요.";

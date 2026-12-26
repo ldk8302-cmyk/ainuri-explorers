@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { LOCAL, enter, openTeacher } from "./helpers";
 
-/** 🛠️ 운영자 모드: 안 읽은 책도 모든 화면을 바로 넘기고, 아무 그림부터나 골라 읽어요 */
-test("운영자 모드는 끝까지 듣지 않아도 모든 쪽을 넘겨 볼 수 있어요", async ({ page: p }) => {
+/** 🛠️ 관리자 모드: 안 읽은 책도 모든 화면을 바로 넘기고, 아무 그림부터나 골라 읽어요 */
+test("관리자 모드는 끝까지 듣지 않아도 모든 쪽을 넘겨 볼 수 있어요", async ({ page: p }) => {
   test.setTimeout(60_000); p.setDefaultTimeout(8000);
   await p.addInitScript(() => localStorage.setItem("kk-lock", "1")); // 끝까지 듣기 잠금 켜기
   await p.goto(LOCAL); await enter(p, "운영");

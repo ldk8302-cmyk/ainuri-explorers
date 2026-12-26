@@ -101,6 +101,6 @@ export function powersOf(eq: Record<string, string>): (SetPower & { id: string }
 }
 
 /** 책장에서 뺀 처음 그림책 12권: 예전에 읽은 기록이 남아 있어도 세지 않아요 */
-const GONE = new Set(["picnic", "sea", "party", "space", "rain", "farm", "garden", "beach", "winter", "town", "castle", "pond"]);
+export const GONE = new Set(["picnic", "sea", "party", "space", "rain", "farm", "garden", "beach", "winter", "town", "castle", "pond"]);
 /** 다 읽은 책 수(이 기기 기록) */
 export const readCount = (id: string) => { try { return Object.keys(JSON.parse(localStorage.getItem("kk-bk-" + id) || "{}") || {}).filter((k) => !GONE.has(k)).length; } catch { return 0; } };
