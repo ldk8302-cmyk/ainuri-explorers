@@ -130,6 +130,13 @@ export const ITEMS: Item[] = [
   it("o_pirate", "ot", "꼬마 해적 옷", 200, { t: "fire", c: "#d63a34", d: "" }),
   it("o_dinosuit", "ot", "공룡 변신 옷", 220, { t: "fire", c: "#0c6f86", d: "" }),
   it("o_knight", "ot", "꼬마 기사 옷", 240, { t: "fire", c: "#2450b8", d: "" }),
+  it("o_denimskirt", "ot", "데이지 멜빵치마", 130, { t: "dress", c: "#6f97bf", d: "" }),
+  it("o_bee", "ot", "꿀벌 원피스", 150, { t: "dress", c: "#f6c65a", d: "" }),
+  it("o_strawdress", "ot", "딸기 원피스", 160, { t: "dress", c: "#cf3a35", d: "" }),
+  it("o_rainskirt", "ot", "무지개 샤랄라 치마", 180, { t: "dress", c: "#f3b0c8", d: "" }),
+  it("o_coatdress", "ot", "겨울 코트 원피스", 190, { t: "dress", c: "#d4707f", d: "" }),
+  it("o_mermaid", "ot", "바다 인어 치마", 220, { t: "dress", c: "#6fb1e6", d: "" }),
+  it("o_magician", "ot", "꼬마 마법사 치마", 240, { t: "dress", c: "#5b2a8c", d: "" }),
   // 화장 6
   it("m_blush", "bl", "볼터치", 70, 1), it("m_lip", "lp", "립스틱", 90, 1),
   it("m_shadow", "sd", "보라 아이섀도", 90, "#c9a0ff"), it("m_shpink", "sd", "분홍 아이섀도", 90, "#ff9ec7"),

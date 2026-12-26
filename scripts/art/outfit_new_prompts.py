@@ -75,6 +75,8 @@ Style: clean, warm children's picture-book illustration, soft shading with a ver
 Square 1:1, 1024x1024. The whole outfit is centred with about 8% empty space on every side. Background is one completely flat chroma green (#00FF00), no shadow, no glow. Do not use this bright green in the clothes."""
 HEAD_G = """# 🎀 여자아이 치마 옷 7벌
 
+> ✅ **7벌 모두 앱에 넣었어요**(원본: `docs/art/outfit-src/`).
+
 > 지난 20벌과 **똑같은 방법**이에요. 지금 캐릭터가 입은 그림을 올리고 "옷만" 갈아입혀요.
 
 1. **입은 그림**: [`base-skirt.png`](outfit-base/base-skirt.png) **1장만** 올리고(7벌 모두 같은 그림) 회색 상자를 통째로 붙여 넣어요 → `wr-o_….png`
