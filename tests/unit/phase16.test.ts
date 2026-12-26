@@ -53,7 +53,7 @@ describe("16단계: 부모님 무제한 · 놀이 상자 열기", () => {
   });
   it("처음부터 모두 열기를 고르면 탐험 지도와 상관없이 놀이가 다 열려요", () => {
     expect(boxMode()).toBe("map");
-    expect(boxOpen(0)).toBe(false); expect(gameOpen("shadow", 0)).toBe(false);
+    expect(boxOpen(0)).toBe(false); expect(gameOpen("run", 0)).toBe(false);
     setBoxMode("all");
     expect(boxOpen(0)).toBe(true);
     for (const k of Object.keys(GAME_NEED)) expect(gameOpen(k, 0)).toBe(true);

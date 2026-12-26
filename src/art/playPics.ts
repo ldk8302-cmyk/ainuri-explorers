@@ -51,11 +51,6 @@ export function toyPicAt(k: string, x: number, y: number, s: number, v = 0, flip
   const fl = flip ? ` transform="translate(${(2 * x).toFixed(1)} 0) scale(-1 1)"` : "";
   return `<image href="${u}" x="${(x - z / 2).toFixed(1)}" y="${(y - z / 2).toFixed(1)}" width="${z.toFixed(1)}" height="${z.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${fl}/>`;
 }
-/** 그림자(까맣게) */
-export function toySil(k: string, size = 120) {
-  const u = picUrl(k);
-  return u ? `<img class="toy sil pic" src="${u}" width="${size}" height="${size}" alt="그림자" draggable="false">` : silhouette(k, size);
-}
 /** 공룡 그림 — 놀이 "공룡 박사"는 뺐고, 나중에 학습방 공룡에서 쓰려고 남겨 뒀어요(그림 it-dino-<키> · 이름 quiz/fun.ts DINO) */
 export function dinoPic(k: string, size = 150, label = "공룡") {
   const u = url("it:dino-" + k);
