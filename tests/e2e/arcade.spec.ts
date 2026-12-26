@@ -61,9 +61,11 @@ test("과일 받기: 바구니를 밀어 과일을 받아요", async ({ page: p 
 
 test("강아지 달리기: 누르면 뛰고, 별을 모아요", async ({ page: p }, ti) => {
   await start(p, "run");
-  await p.mouse.click(200, 300); await p.waitForTimeout(120); expect((await arc(p))!.dy).toBeLessThan(0);
+  const seen = new Set<string>(); for (let i = 0; i < 14; i++) { seen.add(await p.locator("#arcdog .on").getAttribute("src") || ""); if (i < 3) await shot(p, ti, "달리기" + i); await p.waitForTimeout(60); } expect(seen.size).toBeGreaterThanOrEqual(3); // 다리가 움직여요
+  await expect.poll(async () => (await arc(p))!.dy).toBe(0);
+  await p.mouse.click(200, 300); await p.waitForTimeout(120); expect((await arc(p))!.dy).toBeLessThan(0); await expect(p.locator("#arcdog .on")).toHaveAttribute("src", /dog-jump/); await shot(p, ti, "달리기점프");
   let jumped = 0;
-  for (let i = 0; i < 160 && (await arc(p))!.score < 5; i++) { const a = (await arc(p))!, dog = await p.evaluate(() => { const r = document.getElementById("arcdog")!.getBoundingClientRect(); return [r.left + r.width / 2, r.width]; }); const b = a.sp.find((s: any) => s.k === "blk" && s.x > dog[0] && s.x < dog[0] + dog[1] * 1.35); if (b && a.dy === 0) { await p.mouse.click(200, 300); if (jumped++ === 1) { await p.waitForTimeout(150); await shot(p, ti, "달리기"); } } await p.waitForTimeout(40); }
+  for (let i = 0; i < 160 && (await arc(p))!.score < 5; i++) { const a = (await arc(p))!, dog = await p.evaluate(() => { const r = document.getElementById("arcdog")!.getBoundingClientRect(); return [r.left + r.width / 2, r.width / 1.4]; }); const b = a.sp.find((s: any) => s.k === "blk" && s.x > dog[0] && s.x < dog[0] + dog[1] * 1.35); if (b && a.dy === 0) { await p.mouse.click(200, 300); if (jumped++ === 1) { await p.waitForTimeout(150); await shot(p, ti, "달리기"); } } await p.waitForTimeout(40); }
   expect((await arc(p))!.score).toBeGreaterThanOrEqual(5);
   await hurry(p); await finish(p);
 });
@@ -83,4 +85,19 @@ test("숲속 음악대: 들려준 대로 6개까지 · 틀려도 다시 들려�
 test("하다가 ✕를 눌러도 깨끗이 끝나요", async ({ page: p }) => {
   await start(p, "mole"); await p.locator(".arcx").click();
   await expect(p.locator(".arc")).toHaveCount(0); expect(await arc(p)).toBeNull();
+});
+test("색칠: 그림책 밑그림 16장이 다 뜨고, 칸을 누르면 그 칸만 채워져요 · 저장", async ({ page: p }, ti) => {
+  await p.goto(LOCAL); await enter(p, "색칠왕");
+  await p.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 9, pg: 60 }); q.render(); });
+  await p.locator(".rooms [data-act=games]").click(); await p.locator("[data-act=gstart][data-arg=draw]").click(); await expect(p.locator(".sk img")).toHaveCount(16);
+  for (const e of await p.locator(".sk img").all()) { await e.scrollIntoViewIfNeeded(); await expect.poll(() => e.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1024); }
+  await p.screenshot({ path: `shots/arcade/${ti.project.name}-색칠고르기.png`, fullPage: true });
+  await p.locator('[data-arg="t:c:princess"]').click(); await p.waitForTimeout(700);
+  expect((await p.locator("#dcv").boundingBox())!.y).toBeGreaterThan(0); // 아래쪽 그림을 골라도 맨 위부터 보여요
+  const px = (x: number, y: number) => p.evaluate(([x, y]) => Array.from((document.getElementById("dcv") as HTMLCanvasElement).getContext("2d")!.getImageData(x, y, 1, 1).data).slice(0, 3), [x, y]);
+  const tap = async (c: string, x: number, y: number) => { await p.locator(`[data-arg="o:fill"]`).click(); await p.locator(`[data-arg="c:${c}"]`).click(); await p.locator(`[data-arg="o:fill"]`).click(); await p.evaluate(() => window.scrollTo(0, 0)); const b = (await p.locator("#dcv").boundingBox())!; await p.mouse.click(b.x + (b.width * x) / 640, b.y + (b.height * y) / 640); };
+  await tap("#52b788", 80, 430); await tap("#ff8fb8", 270, 560); await tap("#8ecae6", 60, 60);
+  await expect.poll(() => px(80, 430)).toEqual([82, 183, 136]); expect(await px(270, 560)).toEqual([255, 143, 184]); expect(await px(600, 60)).toEqual([142, 202, 230]);
+  await p.screenshot({ path: `shots/arcade/${ti.project.name}-색칠.png` });
+  await p.locator("[data-arg='x:save']").click(); await expect(p.locator(".gwin")).toBeVisible();
 });

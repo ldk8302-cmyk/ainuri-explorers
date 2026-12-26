@@ -215,7 +215,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].stk.filter((x: string) => !x.startsWith("x")).length; })).toBe(3); // 배지(이벤트) 빼고 · 28단계: 처음엔 하루 3개까지(그 뒤 놀이는 포인트만)
 
     await open("draw");
-    await expect(p.locator(".sk")).toHaveCount(12); // 그림책 장면 12가지
+    await expect(p.locator(".sk")).toHaveCount(16); // 그림책 장면 16가지
     await p.locator(".sk").first().click();
     await p.locator("[data-arg='o:brush']").click();
     const box = (await p.locator("#dcv").boundingBox())!;

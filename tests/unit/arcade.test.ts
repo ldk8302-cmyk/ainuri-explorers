@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { SPOTS } from "../../src/data/spots";
+import { COLOR_PAGES } from "../../src/data/colorPages";
 import { HIDES } from "../../src/data/hides";
 import { GAMES, ZONES } from "../../src/ui/gameList";
 import { GAME_NEED } from "../../src/game/unlock";
@@ -38,6 +39,11 @@ describe("🎪 새 놀이방", () => {
   });
   test("숨은 그림: 한 판에 뽑힌 8개는 누르는 자리가 서로를 덮지 않아요", () => {
     for (const [k, l] of Object.entries(HIDES)) for (let t = 0; t < 40; t++) { const o = pickHides(l); expect(o, k).toHaveLength(8); o.forEach((a, i) => o.slice(i + 1).forEach((b) => expect(hideApart(a, b), `${k} ${a[0]} ${b[0]}`).toBe(true))); }
+  });
+  test("색칠 밑그림 16장과 강아지 동작 5장이 모두 있어요", () => {
+    expect(COLOR_PAGES).toHaveLength(16); expect(new Set(COLOR_PAGES.map((c) => c[1])).size).toBe(16);
+    for (const [k] of COLOR_PAGES) expect(existsSync(`public/art/playroom/col-${k}.webp`), k).toBe(true);
+    for (const k of ["run1", "run2", "run3", "jump", "oops"]) expect(existsSync(`public/art/playroom/dog-${k}.webp`), k).toBe(true);
   });
   test("별은 1~3개, 음악대는 여섯 연주자가 모두 진짜 녹음 소리예요", () => {
     for (const k of ARCS) { expect(arcStars(k, 0)).toBe(1); expect(arcStars(k, ARC[k].s2)).toBe(2); expect(arcStars(k, ARC[k].s3)).toBe(3); }
