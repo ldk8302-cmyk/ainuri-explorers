@@ -117,5 +117,8 @@ describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
     if (process.env.TOPIC_OUT) { writeFileSync(process.env.TOPIC_OUT, JSON.stringify(M)); return; }
     const have = new Set<string>(JSON.parse(readFileSync("public/voice/ko/index.json", "utf8")));
     for (const h in M) { expect(have.has(h), M[h]).toBe(true); expect(existsSync(`public/voice/ko/${h}.mp3`), M[h]).toBe(true); }
+    // 학습방 목소리(voice/st): 주제 카드의 글도 모두 있어요
+    const st = new Set<string>(JSON.parse(readFileSync("public/voice/st/index.json", "utf8")));
+    for (const h in M) { expect(st.has(h), M[h]).toBe(true); expect(existsSync(`public/voice/st/${h}.mp3`), M[h]).toBe(true); }
   });
 });

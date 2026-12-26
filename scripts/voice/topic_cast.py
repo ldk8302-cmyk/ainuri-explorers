@@ -6,25 +6,9 @@
 # - 준비물은 story_cast.py 와 같아요(Qwen3-TTS 1.7B Base, Apache-2.0)
 import os,sys,json,time,re,zlib,difflib; import hashlib; src,out=sys.argv[1:3]; BS=int(sys.argv[3]) if len(sys.argv)>3 else 24
 R=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,R); os.environ.setdefault("THREADS","4")
-import numpy as np,soundfile as sf,story_cast as c; os.makedirs(out,exist_ok=True); torch,asr,m=c.tools("base")
-D="영일이삼사오육칠팔구"
-def num(n):
-    if n==0: return "영"
-    o=""; 
-    if n>=10000: k=n//10000; o+=("" if k==1 else num(k))+"만 "; n%=10000
-    for u,w in ((1000,"천"),(100,"백"),(10,"십")):
-        k=n//u; n%=u
-        if k: o+=("" if k==1 else D[k])+w
-    return (o+(D[n] if n else "")).strip()
-CNT={1:"한",2:"두",3:"세",4:"네",5:"다섯",6:"여섯",7:"일곱",8:"여덟",9:"아홉",10:"열"}; MON={6:"유",10:"시"}; TEN={1:"열",2:"스물",3:"서른",4:"마흔",5:"쉰",6:"예순",7:"일흔",8:"여든",9:"아흔"}
-def cnt(n): return num(n) if n<1 or n>99 else "스무" if n==20 else CNT.get(n) or TEN[n//10]+(CNT[n%10] if n%10 else "")   # 세는 말 앞: 열두 개 · 스무 명
-UNIT=re.compile(r"(\d+)(번째|번(?![을과이은])|개(?!월)|장|명|마리|시간|시(?!작)|칸|살|달(?!러)|벌|그루|걸음|권|송이|바퀴|판|묶음|글자|조각|켤레|자루|대(?![0-9]))")
-SYM={"❓":"물음표","ㄱ":"기역","ㄴ":"니은","ㄷ":"디귿","ㄹ":"리을","ㅁ":"미음","ㅂ":"비읍","ㅅ":"시옷","ㅇ":"이응","TV":"티브이"," · ":", "}
+import numpy as np,soundfile as sf,story_cast as c; from say_ko import read; os.makedirs(out,exist_ok=True); torch,asr,m=c.tools("base")
 SAY=json.load(open(R+"/topic_say.json"))  # 받침을 잘못 이어 읽는 낱말만 소리 나는 대로 적어 줘요(화면 글은 그대로)
-def say(t):
-    for a,b in SYM.items(): t=t.replace(a,b)
-    t=c.speak(t,"ko"); t=re.sub("|".join(sorted(SAY,key=len,reverse=True)),lambda x:SAY[x[0]],t); t=re.sub(r"(\d+)월",lambda x:MON.get(int(x[1]),num(int(x[1])))+"월",t); t=UNIT.sub(lambda x:("첫" if x[1]=="1" and x[2]=="번째" else cnt(int(x[1])))+" "+x[2],t)
-    t=re.sub(r"\d[\d,]*",lambda x:num(int(x[0].replace(",",""))),t).replace("만원","만 원"); return t if t[-1] in ".?!" else t+"."
+def say(t): return read(re.sub("|".join(sorted(SAY,key=len,reverse=True)),lambda x:SAY[x[0]],t))
 y0=sf.read(c.REFS+"/narr.ogg",dtype="float32")[0]; pr=m.create_voice_clone_prompt(ref_audio=(y0,c.SR),ref_text=c.VOICES["narr"][1]); f0=c.pitch(y0)[0]
 def emb(y): e=m.model.extract_speaker_embedding(audio=y,sr=c.SR).float().numpy(); return e/np.linalg.norm(e)
 e0=emb(y0); M={hashlib.md5(t.encode()).hexdigest()[:10]:t for t in json.load(open(src)).values()}; LOG=out+"/log.json"; G=json.load(open(LOG)) if os.path.exists(LOG) else {}

@@ -63,7 +63,7 @@ import { seasonOf } from "./data/items";
 import { questOf } from "./data/quests";
 import * as play from "./ui/play";
 import { openCards, type CardTopic } from "./ui/topicCards";
-import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, unlockVoice } from "./core/speech";
+import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, studyRoom, unlockVoice } from "./core/speech";
 import { startHtml } from "./ui/start";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref, tryAutoStart, soundReady } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
@@ -84,6 +84,7 @@ const app = () => document.getElementById("app")!;
 function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : "#5b579e"); }
 function render() {
   if (st.playing || st.hold) return;
+  studyRoom(ui.view === "learn");
   try {
     play.stop();
     let html: string;

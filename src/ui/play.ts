@@ -5,7 +5,7 @@ import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
 import { playLeft } from "../game/extras";
 import { boxOpen } from "../game/unlock";
 import type { Player } from "../game/player";
-import { NURI, say, hush, letterSay, koRead, optLang, ttsNotice, talking } from "../core/speech";
+import { studyRoom, NURI, say, hush, letterSay, koRead, optLang, ttsNotice, talking } from "../core/speech";
 import { listen, stopListen } from "../core/listen";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, reviewFits, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
@@ -79,7 +79,7 @@ function schedule(ms: number) {
 export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0, lh = false) {
   clearTimeout(timer);
   hush();
-  st.playing = true; st.hold = false;
+  st.playing = true; st.hold = false; studyRoom(!map);
   stopIdle(); music(map ? "advq" : "studyq"); // 🎵 모험 퀴즈는 모험 곡을 아주 작게, 학습방 문제는 학습방 곡을 잔잔히
   try { S = startStage(get(st.me!), sub, map, grp, reg, lv, lh); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { const s0 = S; S.rv = dueReview(st.me!).filter((q) => reviewFits(s0, q)).slice(0, 2); } catch { /* */ }
