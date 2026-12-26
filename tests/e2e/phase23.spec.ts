@@ -120,7 +120,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     expect(pt1 - pt0).toBe(70 + ((await K(p, `window.__kk.missions.today(0)`)) === "bk" ? 20 : 0));
     await p.locator('.sdone [data-s="x"]').click();
     await expect(p.locator("#storym")).toHaveCount(0);
-    await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*13/);
+    await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*14/);
   });
 
   test("🥚 누리 키우기: 설명 · 자라면 선물 · 간식 상자(출석 카드 바로 위, 주간 상자 없음)", async ({ page: p }) => {
