@@ -102,7 +102,7 @@ TEXT = [
 ]
 QUIZ = [
  ("What did Mom want to eat? (엄마는 무엇을 먹고 싶었나요?)", ["Lettuce (상추)", "An apple (사과)", "Bread (빵)"], 0),
- ("What did the witch climb? (마녀는 무엇을 잡고 올라갔나요?)", ["A long braid (긴 머리카락)", "The stairs (계단)", "A tree (나무)"], 0),
+ ("What did the witch climb? (마녀는 무엇을 잡고 올라갔나요?)", ["A long braid (긴 머리카락)", "A rope (밧줄)", "A tree (나무)"], 0),
  ("What did Rapunzel make? (라푼젤은 무엇을 만들었나요?)", ["A hat (모자)", "A yarn ladder (털실 사다리)", "A kite (연)"], 1),
  ("How did the prince find Rapunzel? (왕자는 어떻게 라푼젤을 찾았나요?)", ["He saw a map. (지도를 봐서)", "He asked the witch. (마녀에게 물어서)", "He heard her song. (노래를 들어서)"], 2),
  ("What helped the prince see again? (왕자의 눈은 무엇 덕분에 나았나요?)", ["Warm tears (따뜻한 눈물)", "Glasses (안경)", "Cold snow (차가운 눈)"], 0),

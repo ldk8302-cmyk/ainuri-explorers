@@ -17,7 +17,7 @@ import { luckySticker, saveDrawing, GOAL, takeStkNews } from "../game/extras";
 import { tierOf, TIER_NAME } from "../data/stickers";
 import { STK_BY, stkPic } from "../data/stickers";
 import { TOYS, TOY_KEYS, ANIMALS, lineArt } from "../art/toy";
-import { BOOKS, BOOK_KEYS, bookInner } from "../art/storybook";
+import { COLOR_PAGES, colorUrl } from "../data/colorPages";
 import { toyPic } from "../art/playPics";
 import { josa } from "../core/hangul";
 import { initMaze, mazeHtml, mountMaze, mazeAct, leaveMaze, mazeState, MAZES } from "./maze";
@@ -55,7 +55,7 @@ export function startGame(kind: GameKind) {
   paint();
   const intro: Record<GameKind, string> = {
     spot: "위아래 그림에서 다른 곳을 찾아봐!", hidden: "숨어 있는 그림을 찾아봐!", draw: "멋진 그림을 그려 볼까?",
-    memory: "같은 그림 카드 두 장을 찾아봐!", puzzle: "조각을 바꿔서 그림을 맞춰 봐!", maze: "어떤 미로를 해 볼까? 하나 골라 봐!",
+    memory: "같은 그림 카드 두 장을 찾아봐!", puzzle: "조각을 끌어서 그림을 맞춰 봐!", maze: "어떤 미로를 해 볼까? 하나 골라 봐!",
     bubble: "방울을 톡 터뜨려서 바다 친구를 꺼내 줘!", mole: "까꿍! 두더지를 톡톡 눌러 봐!", catch: "바구니를 밀어서 과일을 받아 봐!", run: "화면을 톡 누르면 강아지가 폴짝 뛰어!", band: "연주를 잘 듣고, 똑같이 눌러 봐!"
   };
   say(intro[kind]);
@@ -79,6 +79,7 @@ function paint() {
   const zs = [...document.querySelectorAll<HTMLElement>(".gzoom .zb")].map((e) => [e.scrollLeft, e.scrollTop]);
   app().innerHTML = emojify(`<div class="game g-${G.kind}"><img class="gbg" src="${GBG[G.kind] || SCN(G.key)}" alt=""><div class="gtop"><span class="chip">${ic} ${nm}</span><span class="chip gst" id="gst">${status()}</span><button class="ghost gx" data-act="gquit" aria-label="그만하기">✕</button></div>${body}</div>`);
   if (G.kind === "draw") mountCanvas();
+  if (G.kind === "puzzle") mountPuzzle();
   if (G.zoom) mountZoom(zs);
 }
 /** 놀이 뒤에 흐릿하게 까는 그림(장면 놀이는 그 장면을 그대로) */
@@ -265,16 +266,17 @@ function memoryTap(i: number) {
   paint();
 }
 
-// ───────── 그림 그리기 (밑그림 124가지 · 채우기 · 무지개 붓 · 되돌리기) ─────────
+// ───────── 그림 그리기 (밑그림 128가지 · 채우기 · 무지개 붓 · 되돌리기) ─────────
 const PENS = ["#e63946", "#ff6b6b", "#ff9f1c", "#ffd23f", "#fff3a3", "#b5e48c", "#52b788", "#2a9d8f", "#8ecae6", "#3a86ff", "#9b6bff", "#ff8fb8", "#ffd6e0", "#f4c9a3", "#a0703f", "#8d99ae", "#2b2d42", "#ffffff"];
 const RAINBOW = "rainbow";
-export interface Sketch { id: string; n: string; cat: string; vb: string; inner: string }
+/** img 가 있으면 그린 선 그림(투명 webp), 없으면 SVG 선 */
+export interface Sketch { id: string; n: string; cat: string; vb: string; inner: string; img?: string }
 let SKETCHES: Sketch[] | null = null;
-/** 밑그림 목록: 그림책 장면 12 + 그림 친구 50여 가지 */
+/** 밑그림 목록: 그림책 장면 16 + 그림 친구 112가지 */
 export function sketches(): Sketch[] {
   if (SKETCHES) return SKETCHES;
   SKETCHES = [
-    ...BOOK_KEYS.map((k) => ({ id: "b:" + k, n: BOOKS[k].n, cat: "장면", vb: "0 0 100 100", inner: lineArt(bookInner(BOOKS[k])) })),
+    ...COLOR_PAGES.map(([k, n]) => ({ id: "c:" + k, n, cat: "장면", vb: "", inner: "", img: colorUrl(k) })),
     ...TOY_KEYS.map((k) => ({ id: "t:" + k, n: TOYS[k].n, cat: TOYS[k].cat, vb: "-4 -4 108 108", inner: lineArt(TOYS[k].d(TOYS[k].pal[0])) }))
   ];
   return SKETCHES;
@@ -287,12 +289,12 @@ function drawHtml() {
     const list = sketches().filter((s) => s.cat === G.cat);
     return `<p class="gq">어떤 그림을 색칠할까요? <small>(${sketches().length}가지)</small></p>
       <div class="skcats">${SK_CATS.map((c) => `<button class="skcat${G.cat === c ? " on" : ""}" data-act="g" data-arg="k:${c}">${c}</button>`).join("")}</div>
-      <div class="skgrid">${list.map((s) => `<button class="sk" data-act="g" data-arg="t:${s.id}" aria-label="${s.n}"><svg viewBox="${s.vb}" aria-hidden="true">${s.inner}</svg><small>${s.n}</small></button>`).join("")}</div>`;
+      <div class="skgrid">${list.map((s) => `<button class="sk" data-act="g" data-arg="t:${s.id}" aria-label="${s.n}">${lineHtml(s, "")}<small>${s.n}</small></button>`).join("")}</div>`;
   }
   const s = skOf(G.tpl);
   const tools: [string, string, string][] = [["fill", "💧", "채우기"], ["brush", "🖍️", "크레파스"], ["rainbow", "🌈", "무지개"], ["erase", "🧽", "지우개"]];
   return `<p class="gq"><b>${s.n}</b> 색칠하기 <small>${G.tool === "fill" ? "칸을 톡! 누르면 색이 채워져요" : G.tool === "erase" ? "문질러서 지워요" : "손가락으로 그려요"}</small></p>
-    <div class="dpad"><canvas id="dcv" width="640" height="640" aria-label="그림판"></canvas><svg viewBox="${s.vb}" class="tpl" aria-hidden="true">${s.inner}</svg></div>
+    <div class="dpad"><canvas id="dcv" width="640" height="640" aria-label="그림판"></canvas>${lineHtml(s, "tpl")}</div>
     <div class="dtools">${tools.map(([k, ic, nm]) => `<button class="dtool${G.tool === k ? " on" : ""}" data-act="g" data-arg="o:${k}">${ic}<small>${nm}</small></button>`).join("")}<button class="dtool" data-act="g" data-arg="x:undo">↩️<small>되돌리기</small></button></div>
     <div class="pens">${PENS.map((c) => `<button class="pen${G.tool !== "erase" && G.tool !== "rainbow" && G.col === c ? " on" : ""}" style="--c:${c}" data-act="g" data-arg="c:${c}" aria-label="색"></button>`).join("")}</div>
     <div class="sizes">${[5, 10, 20].map((z) => `<button class="sz${G.size === z ? " on" : ""}" data-act="g" data-arg="s:${z}" aria-label="굵기 ${z}"><i style="width:${z * 0.9 + 4}px;height:${z * 0.9 + 4}px"></i></button>`).join("")}
@@ -304,7 +306,8 @@ let ink: ImageData | null = null;
 let undo: ImageData[] = [];
 /** 밑그림 선(벽) 지도: 채우기가 선을 넘지 않게 */
 let wall: Uint8Array | null = null, lineImg: HTMLImageElement | null = null, wallFor = "";
-const svgUrl = (s: Sketch, px: number) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${s.vb}" width="${px}" height="${px}"><rect x="-10" y="-10" width="130" height="130" fill="#fff"/>${s.inner}</svg>`);
+const lineHtml = (s: Sketch, c: string) => s.img ? `<img src="${s.img}" class="${c}" alt="" draggable="false"${c ? "" : ' loading="lazy"'}>` : `<svg viewBox="${s.vb}" class="${c}" aria-hidden="true">${s.inner}</svg>`;
+const lineUrl = (s: Sketch, px: number) => s.img || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${s.vb}" width="${px}" height="${px}"><rect x="-10" y="-10" width="130" height="130" fill="#fff"/>${s.inner}</svg>`);
 function loadWall(s: Sketch) {
   if (wallFor === s.id && wall) return;
   wall = null; wallFor = s.id;
@@ -314,22 +317,26 @@ function loadWall(s: Sketch) {
     lineImg = img;
     const m = document.createElement("canvas"); m.width = 640; m.height = 640;
     const c = m.getContext("2d"); if (!c) return;
-    c.drawImage(img, 0, 0, 640, 640);
+    c.fillStyle = "#fff"; c.fillRect(0, 0, 640, 640); c.drawImage(img, 0, 0, 640, 640);
     let d: Uint8ClampedArray;
     try { d = c.getImageData(0, 0, 640, 640).data; } catch { return; }
     const w = new Uint8Array(640 * 640);
     for (let i = 0; i < w.length; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; w[i] = r * 0.3 + g * 0.59 + b * 0.11 < 150 ? 1 : 0; }
     wall = w;
   };
-  img.src = svgUrl(s, 640);
+  img.src = lineUrl(s, 640);
 }
 const hex = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const hsl = (h: number) => `hsl(${Math.round(h) % 360} 90% 62%)`;
 /** 채우기: 선으로 둘러싸인 칸을 한 번에 칠해요 */
 function floodFill(c: CanvasRenderingContext2D, x: number, y: number, col: string) {
   if (!wall) return false;
-  const W = 640, sx = Math.floor(x), sy = Math.floor(y);
-  if (sx < 0 || sy < 0 || sx >= W || sy >= W || wall[sy * W + sx]) return false;
+  const W = 640;
+  let sx = Math.floor(x), sy = Math.floor(y);
+  if (sx < 0 || sy < 0 || sx >= W || sy >= W) return false;
+  // 선 위를 눌렀으면 바로 옆 칸을 칠해요(작은 칸도 쉽게)
+  for (let r = 1; r <= 9 && wall[sy * W + sx]; r++) for (let k = 0; k < 16; k++) { const nx = Math.round(x + Math.cos((k * Math.PI) / 8) * r), ny = Math.round(y + Math.sin((k * Math.PI) / 8) * r); if (nx >= 0 && ny >= 0 && nx < W && ny < W && !wall[ny * W + nx]) { sx = nx; sy = ny; break; } }
+  if (wall[sy * W + sx]) return false;
   const img = c.getImageData(0, 0, W, W), d = img.data, [r, g, b] = hex(col);
   const done = new Uint8Array(W * W), stack = [sy * W + sx];
   done[sy * W + sx] = 1;
@@ -381,11 +388,11 @@ function mountCanvas() {
 }
 function drawAct(k: string, v: string) {
   if (k === "k") { G.cat = v; sfx("tap"); return paint(); }
-  if (k === "t") { G.tpl = v; G.view = "paint"; G.keep = false; ink = null; undo = []; sfx("pop"); say(`${skOf(v).n}${josa(skOf(v).n, "을/를").slice(skOf(v).n.length)} 색칠해 볼까?`); return paint(); }
+  if (k === "t") { G.tpl = v; G.view = "paint"; G.keep = false; ink = null; undo = []; sfx("pop"); say(`${skOf(v).n}${josa(skOf(v).n, "을/를").slice(skOf(v).n.length)} 색칠해 볼까?`); paint(); window.scrollTo(0, 0); return; }
   if (k === "c") { G.col = v; if (G.tool === "erase" || G.tool === "rainbow") G.tool = "brush"; sfx("tap"); return paint(); }
   if (k === "o") { G.tool = v; sfx("tap"); return paint(); }
   if (k === "s") { G.size = Number(v) || 10; if (G.tool === "fill") G.tool = "brush"; return paint(); }
-  if (k === "x" && v === "pick") { G.view = "pick"; G.keep = false; ink = null; undo = []; return paint(); }
+  if (k === "x" && v === "pick") { G.view = "pick"; G.keep = false; ink = null; undo = []; paint(); window.scrollTo(0, 0); return; }
   if (k === "x" && v === "undo") { const u = undo.pop(); if (u) { ink = u; G.keep = true; sfx("tap"); } return paint(); }
   if (k === "x" && v === "clear") { G.keep = false; ink = null; undo = []; return paint(); }
   if (k === "x" && v === "save") return saveArt();
@@ -410,10 +417,10 @@ function saveArt() {
   const img = new Image();
   img.onload = () => put(img);
   img.onerror = done;
-  img.src = svgUrl(skOf(G.tpl), 320);
+  img.src = lineUrl(skOf(G.tpl), 320);
 }
 
-// ───────── 그림 퍼즐 (조각 두 개를 눌러 자리 바꾸기) ─────────
+// ───────── 그림 퍼즐 (조각을 끌어서 자리 바꾸기 · 두 개를 눌러도 돼요) ─────────
 let PZ_N = 3; // 고른 크기(3×3 · 4×4 · 5×5)를 기억해요
 function initPuzzle(n = PZ_N) {
   const key = rp(Object.keys(PZ));
@@ -425,21 +432,71 @@ const puzzleDone = () => (G.order as number[]).every((v, i) => v === i);
 function puzzleHtml() {
   const n: number = G.n, done = puzzleDone(), u = SCN(G.key);
   const sizes = [3, 4, 5].map((k) => `<button class="pzsize${k === n ? " on" : ""}" data-act="g" data-arg="n:${k}">${k}×${k}${k === 3 ? " 쉬움" : k === 4 ? " 보통" : " 어려움"}</button>`).join("");
-  return `<div class="pzsizes">${sizes}</div><p class="gq">${done ? `<b>${scName(G.key)}</b> 완성!` : "조각을 하나 누르고, <b>바꿀 자리</b>를 눌러요!"}</p>
+  return `<div class="pzsizes">${sizes}</div><p class="gq">${done ? `<b>${scName(G.key)}</b> 완성!` : "조각을 <b>끌어서</b> 제자리에 놓아요!"}</p>
     <div class="pzwrap"><div class="pzgrid${done ? " done" : ""}" style="--n:${n}">${(G.order as number[]).map((t, p) => {
       const cx = t % n, cy = Math.floor(t / n);
       return `<button class="pz pzimg${G.sel === p ? " sel" : ""}${t === p ? " ok" : ""}" data-act="g" data-arg="z:${p}" aria-label="조각 ${p + 1}" style="background-image:url(${u});background-size:${n * 100}% ${n * 100}%;background-position:${n > 1 ? (cx * 100) / (n - 1) : 0}% ${n > 1 ? (cy * 100) / (n - 1) : 0}%"></button>`;
     }).join("")}</div>
     <div class="pzpeek"><small>완성 그림</small><img src="${u}" width="96" height="96" alt="" class="pzthumb"></div></div>`;
 }
+/** 제자리에 맞은 조각은 딱 붙어서 움직이지 않아요 */
+const pzFixed = (p: number) => (G.order as number[])[p] === p;
+/** 눌러서 바꾸기(끌기가 어려운 친구 · 키보드용): 조각 → 바꿀 자리 */
 function puzzleTap(p: number) {
-  if (puzzleDone()) return;
+  if (puzzleDone() || pzFixed(p)) return;
   if (G.sel < 0) { G.sel = p; sfx("tap"); return paint(); }
   if (G.sel === p) { G.sel = -1; return paint(); }
-  const o = G.order as number[];
-  [o[G.sel], o[p]] = [o[p], o[G.sel]];
+  puzzleSwap(G.sel, p);
+}
+const pzEl = (p: number) => document.querySelector<HTMLElement>(`.pz[data-arg="z:${p}"]`);
+/** a 자리와 b 자리의 조각을 바꾸고, 지금 보이는 곳에서 새 자리로 미끄러져 들어가요 */
+function puzzleSwap(a: number, b: number) {
+  const o = G.order as number[], ra = pzEl(a)?.getBoundingClientRect(), rb = pzEl(b)?.getBoundingClientRect();
+  [o[a], o[b]] = [o[b], o[a]];
   G.sel = -1; G.moves++;
-  sfx(o[p] === p ? "pop" : "tap");
+  const hit = [a, b].filter(pzFixed);
+  sfx(hit.length ? "pop" : "tap");
   paint(); setStatus();
+  pzSlide(b, ra, 6); pzSlide(a, rb, 5);
+  for (const p of hit) pzEl(p)?.classList.add("snap");
   if (puzzleDone()) { say(`${scName(G.key)} 그림을 완성했어요!`); later(() => win(`${G.moves}번 만에 그림 퍼즐 완성!`), 1100); }
+}
+function pzSlide(p: number, from: DOMRect | undefined, z: number) {
+  const e = pzEl(p); if (!e || !from || !e.animate) return;
+  const r = e.getBoundingClientRect(), dx = from.left + from.width / 2 - r.left - r.width / 2, dy = from.top + from.height / 2 - r.top - r.height / 2;
+  e.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${from.width / r.width})`, zIndex: z }, { transform: "none", zIndex: z }], { duration: 190, easing: "cubic-bezier(.2,.9,.3,1.15)" });
+}
+/** 조각 끌기: 손가락을 따라오고, 놓을 자리가 반짝여요. 놓으면 그 자리 조각과 바뀌어요 */
+function mountPuzzle() {
+  const grid = document.querySelector<HTMLElement>(".pzgrid"); if (!grid || puzzleDone()) return;
+  let el: HTMLElement | null = null, from = -1, pid = -1, x0 = 0, y0 = 0, moved = false, aim = -1;
+  const at = (x: number, y: number) => {
+    const r = grid.getBoundingClientRect(), n: number = G.n, cx = Math.floor(((x - r.left) / r.width) * n), cy = Math.floor(((y - r.top) / r.height) * n);
+    return cx < 0 || cy < 0 || cx >= n || cy >= n ? -1 : cy * n + cx;
+  };
+  const setAim = (p: number) => { if (p === aim) return; pzEl(aim)?.classList.remove("aim"); aim = p; pzEl(aim)?.classList.add("aim"); };
+  grid.addEventListener("pointerdown", (e) => {
+    moved = false;
+    const b = (e.target as HTMLElement).closest<HTMLElement>(".pz"); if (!b || pid >= 0 || e.button > 0) return;
+    const p = Number(b.dataset.arg!.slice(2)); if (pzFixed(p)) return;
+    el = b; from = p; pid = e.pointerId; x0 = e.clientX; y0 = e.clientY;
+    try { b.setPointerCapture(pid); } catch { /* */ }
+  });
+  grid.addEventListener("pointermove", (e) => {
+    if (!el || e.pointerId !== pid) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (!moved) { if (Math.hypot(dx, dy) < 7) return; moved = true; sfx("tap"); document.querySelector(".pz.sel")?.classList.remove("sel"); G.sel = -1; el.classList.add("drag"); }
+    el.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
+    const p = at(e.clientX, e.clientY); setAim(p >= 0 && p !== from && !pzFixed(p) ? p : -1);
+  });
+  const end = (e: PointerEvent, drop: boolean) => {
+    if (!el || e.pointerId !== pid) return;
+    const b = el, a = from, t = aim; el = null; pid = -1; setAim(-1);
+    if (!moved) return; // 그냥 누른 것: 눌러서 바꾸기로 이어져요
+    if (drop && t >= 0) return puzzleSwap(a, t);
+    const r = b.getBoundingClientRect(); b.classList.remove("drag"); b.style.transform = ""; pzSlide(a, r, 6); // 제자리로 돌아가요
+  };
+  grid.addEventListener("pointerup", (e) => end(e, true));
+  grid.addEventListener("pointercancel", (e) => end(e, false));
+  grid.addEventListener("click", (e) => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true); // 끌고 난 뒤의 누르기는 세지 않아요
 }
