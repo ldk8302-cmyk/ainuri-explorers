@@ -3,6 +3,7 @@
  * page: [한국어 문장, 크게 보여 줄 친구(toy 키), 같은 내용의 영어 문장]
  * quiz: 질문 · 보기(toy 키면 그림, 아니면 글) · 정답
  */
+import { CLASSICS } from "./classics";
 export interface StoryQ { q: string; opts: string[]; a: string; pic?: boolean }
 /** page: [한국어, 동그라미 그림(그림 친구·소품·사람), 영어, 장면 번호(명작·옛이야기만: art/tales의 TALE_SCENES 순서)] */
 export type Page = [string, string, string] | [string, string, string, number];
@@ -1462,4 +1463,5 @@ export const SEA: Story[] = [
     { q: "How many homes does Pu Unni have? (푸언니의 집은 몇 개인가요?)", opts: ["Two (두 개)", "One (한 개)", "Three (세 개)"], a: "Two (두 개)" }
   ] }
 ];
-export const STORIES: Story[] = [...TALES, ...BLUE, ...SEA];
+/** 새로 더한 세계 명작 · 전래동화(CLASSICS)는 맨 뒤 · 책장에서는 나온 날(on) 차례로 앞에 보여요 */
+export const STORIES: Story[] = [...TALES, ...BLUE, ...SEA, ...CLASSICS];

@@ -600,4 +600,65 @@ def _read(t):
     for r in t.strip().split("\n"):
         n, w, f, m = r.split("|"); out[int(n)] = (w, f.replace("/", "|"), m)
     return out
-CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA)}
+# 🌿 세계 명작 「라푼젤」(줄 번호는 scripts/story/rapunzel.py 의 화면 차례, 0부터)
+RAPUNZEL = """
+3|mom||
+6|mom||
+10|rwitch||
+11|dad||
+13|rwitch||
+17|rwitch||
+19|mom||
+26|rwitch||
+31|rapunzel||
+36|rprince||
+41|rwitch||
+44|rprince||
+46|rprince||
+48|rapunzel||
+49|rprince||
+52|rapunzel||
+54|rapunzel||
+59|rapunzel||
+61|rapunzel||
+62|rwitch||
+64|rwitch||
+68|rapunzel||
+74|rprince||
+78|rprince||
+81|rapunzel,rprince||
+84|rprince||
+87|rwitch||
+"""
+
+# ❄️ 세계 명작 「눈의 여왕」(줄 번호는 scripts/story/snowqueen.py 의 화면 차례, 0부터)
+SNOWQUEEN = """
+3|saebom||
+7|grandma||
+8|saebom||
+13|gyeol||
+16|gyeol||
+17|saebom||
+24|squeen||
+26|saebom||
+32|gardenw||
+36|saebom||
+37|saebom||
+41|frog||
+42|saebom||
+46|jia||
+48|siwoo||
+51|somin||
+56|mongi||
+58|somin||
+59|saebom||
+63|tiger||
+64|grandma||
+72|gyeol||
+75|saebom||
+79|gyeol||
+83|squeen||
+87|saebom||
+"""
+
+CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN)}

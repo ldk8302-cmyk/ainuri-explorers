@@ -56,7 +56,7 @@ export function startGame(kind: GameKind) {
   paint();
   const intro: Record<GameKind, string> = {
     spot: "위아래 그림에서 다른 곳을 찾아봐!", hidden: "숨어 있는 그림을 찾아봐!", draw: "멋진 그림을 그려 볼까?",
-    memory: "같은 그림 카드 두 장을 찾아봐!", puzzle: "조각을 바꿔서 그림을 맞춰 봐!", maze: "어떤 미로를 해 볼까? 하나 골라 봐!",
+    memory: "같은 그림 카드 두 장을 찾아봐!", puzzle: "조각을 끌어서 그림을 맞춰 봐!", maze: "어떤 미로를 해 볼까? 하나 골라 봐!",
     bubble: "방울을 톡 터뜨려서 바다 친구를 꺼내 줘!", mole: "까꿍! 두더지를 톡톡 눌러 봐!", catch: "바구니를 밀어서 과일을 받아 봐!", run: "화면을 톡 누르면 강아지가 폴짝 뛰어!", band: "연주를 잘 듣고, 똑같이 눌러 봐!"
   };
   say(intro[kind]);
@@ -80,6 +80,7 @@ function paint() {
   const zs = [...document.querySelectorAll<HTMLElement>(".gzoom .zb")].map((e) => [e.scrollLeft, e.scrollTop]);
   app().innerHTML = emojify(`<div class="game g-${G.kind}"><img class="gbg" src="${GBG[G.kind] || SCN(G.key)}" alt=""><div class="gtop"><span class="chip">${ic} ${nm}</span><span class="chip gst" id="gst">${status()}</span><button class="ghost gx" data-act="gquit" aria-label="그만하기">✕</button></div>${body}</div>`);
   if (G.kind === "draw") mountCanvas();
+  if (G.kind === "puzzle") mountPuzzle();
   if (G.zoom) mountZoom(zs);
 }
 /** 놀이 뒤에 흐릿하게 까는 그림(장면 놀이는 그 장면을 그대로) */
@@ -420,7 +421,7 @@ function saveArt() {
   img.src = lineUrl(skOf(G.tpl), 320);
 }
 
-// ───────── 그림 퍼즐 (조각 두 개를 눌러 자리 바꾸기) ─────────
+// ───────── 그림 퍼즐 (조각을 끌어서 자리 바꾸기 · 두 개를 눌러도 돼요) ─────────
 let PZ_N = 3; // 고른 크기(3×3 · 4×4 · 5×5)를 기억해요
 function initPuzzle(n = PZ_N) {
   const key = rp(Object.keys(PZ));
@@ -432,21 +433,71 @@ const puzzleDone = () => (G.order as number[]).every((v, i) => v === i);
 function puzzleHtml() {
   const n: number = G.n, done = puzzleDone(), u = SCN(G.key);
   const sizes = [3, 4, 5].map((k) => `<button class="pzsize${k === n ? " on" : ""}" data-act="g" data-arg="n:${k}">${k}×${k}${k === 3 ? " 쉬움" : k === 4 ? " 보통" : " 어려움"}</button>`).join("");
-  return `<div class="pzsizes">${sizes}</div><p class="gq">${done ? `<b>${scName(G.key)}</b> 완성!` : "조각을 하나 누르고, <b>바꿀 자리</b>를 눌러요!"}</p>
+  return `<div class="pzsizes">${sizes}</div><p class="gq">${done ? `<b>${scName(G.key)}</b> 완성!` : "조각을 <b>끌어서</b> 제자리에 놓아요!"}</p>
     <div class="pzwrap"><div class="pzgrid${done ? " done" : ""}" style="--n:${n}">${(G.order as number[]).map((t, p) => {
       const cx = t % n, cy = Math.floor(t / n);
       return `<button class="pz pzimg${G.sel === p ? " sel" : ""}${t === p ? " ok" : ""}" data-act="g" data-arg="z:${p}" aria-label="조각 ${p + 1}" style="background-image:url(${u});background-size:${n * 100}% ${n * 100}%;background-position:${n > 1 ? (cx * 100) / (n - 1) : 0}% ${n > 1 ? (cy * 100) / (n - 1) : 0}%"></button>`;
     }).join("")}</div>
     <div class="pzpeek"><small>완성 그림</small><img src="${u}" width="96" height="96" alt="" class="pzthumb"></div></div>`;
 }
+/** 제자리에 맞은 조각은 딱 붙어서 움직이지 않아요 */
+const pzFixed = (p: number) => (G.order as number[])[p] === p;
+/** 눌러서 바꾸기(끌기가 어려운 친구 · 키보드용): 조각 → 바꿀 자리 */
 function puzzleTap(p: number) {
-  if (puzzleDone()) return;
+  if (puzzleDone() || pzFixed(p)) return;
   if (G.sel < 0) { G.sel = p; sfx("tap"); return paint(); }
   if (G.sel === p) { G.sel = -1; return paint(); }
-  const o = G.order as number[];
-  [o[G.sel], o[p]] = [o[p], o[G.sel]];
+  puzzleSwap(G.sel, p);
+}
+const pzEl = (p: number) => document.querySelector<HTMLElement>(`.pz[data-arg="z:${p}"]`);
+/** a 자리와 b 자리의 조각을 바꾸고, 지금 보이는 곳에서 새 자리로 미끄러져 들어가요 */
+function puzzleSwap(a: number, b: number) {
+  const o = G.order as number[], ra = pzEl(a)?.getBoundingClientRect(), rb = pzEl(b)?.getBoundingClientRect();
+  [o[a], o[b]] = [o[b], o[a]];
   G.sel = -1; G.moves++;
-  sfx(o[p] === p ? "pop" : "tap");
+  const hit = [a, b].filter(pzFixed);
+  sfx(hit.length ? "pop" : "tap");
   paint(); setStatus();
+  pzSlide(b, ra, 6); pzSlide(a, rb, 5);
+  for (const p of hit) pzEl(p)?.classList.add("snap");
   if (puzzleDone()) { say(cheer("draw")); later(() => win(`${G.moves}번 만에 그림 퍼즐 완성!`), 1100); }
+}
+function pzSlide(p: number, from: DOMRect | undefined, z: number) {
+  const e = pzEl(p); if (!e || !from || !e.animate) return;
+  const r = e.getBoundingClientRect(), dx = from.left + from.width / 2 - r.left - r.width / 2, dy = from.top + from.height / 2 - r.top - r.height / 2;
+  e.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${from.width / r.width})`, zIndex: z }, { transform: "none", zIndex: z }], { duration: 190, easing: "cubic-bezier(.2,.9,.3,1.15)" });
+}
+/** 조각 끌기: 손가락을 따라오고, 놓을 자리가 반짝여요. 놓으면 그 자리 조각과 바뀌어요 */
+function mountPuzzle() {
+  const grid = document.querySelector<HTMLElement>(".pzgrid"); if (!grid || puzzleDone()) return;
+  let el: HTMLElement | null = null, from = -1, pid = -1, x0 = 0, y0 = 0, moved = false, aim = -1;
+  const at = (x: number, y: number) => {
+    const r = grid.getBoundingClientRect(), n: number = G.n, cx = Math.floor(((x - r.left) / r.width) * n), cy = Math.floor(((y - r.top) / r.height) * n);
+    return cx < 0 || cy < 0 || cx >= n || cy >= n ? -1 : cy * n + cx;
+  };
+  const setAim = (p: number) => { if (p === aim) return; pzEl(aim)?.classList.remove("aim"); aim = p; pzEl(aim)?.classList.add("aim"); };
+  grid.addEventListener("pointerdown", (e) => {
+    moved = false;
+    const b = (e.target as HTMLElement).closest<HTMLElement>(".pz"); if (!b || pid >= 0 || e.button > 0) return;
+    const p = Number(b.dataset.arg!.slice(2)); if (pzFixed(p)) return;
+    el = b; from = p; pid = e.pointerId; x0 = e.clientX; y0 = e.clientY;
+    try { b.setPointerCapture(pid); } catch { /* */ }
+  });
+  grid.addEventListener("pointermove", (e) => {
+    if (!el || e.pointerId !== pid) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (!moved) { if (Math.hypot(dx, dy) < 7) return; moved = true; sfx("tap"); document.querySelector(".pz.sel")?.classList.remove("sel"); G.sel = -1; el.classList.add("drag"); }
+    el.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
+    const p = at(e.clientX, e.clientY); setAim(p >= 0 && p !== from && !pzFixed(p) ? p : -1);
+  });
+  const end = (e: PointerEvent, drop: boolean) => {
+    if (!el || e.pointerId !== pid) return;
+    const b = el, a = from, t = aim; el = null; pid = -1; setAim(-1);
+    if (!moved) return; // 그냥 누른 것: 눌러서 바꾸기로 이어져요
+    if (drop && t >= 0) return puzzleSwap(a, t);
+    const r = b.getBoundingClientRect(); b.classList.remove("drag"); b.style.transform = ""; pzSlide(a, r, 6); // 제자리로 돌아가요
+  };
+  grid.addEventListener("pointerup", (e) => end(e, true));
+  grid.addEventListener("pointercancel", (e) => end(e, false));
+  grid.addEventListener("click", (e) => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true); // 끌고 난 뒤의 누르기는 세지 않아요
 }

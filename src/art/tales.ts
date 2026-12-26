@@ -4,6 +4,7 @@
  * - 이야기에만 나오는 소품(호박 마차·유리 구두·요술 램프·박·도깨비 …)은 PROPS에 따로 그려요
  *   (놀이방의 그림 놀이에는 섞이지 않게 TOYS와 나눠 두었어요)
  */
+import { CLASSIC_ALT } from "../data/classics";
 import { av } from "./avatar";
 import { pen, TOYS, toyAt, INK } from "./toy";
 import { BOOKS, type Spot } from "./storybook";
@@ -609,6 +610,9 @@ export const TALE_SCENES: Record<string, Scene[]> = {
     sea(24, "밤이 되어 집에 돌아오고, 결이가 이불을 번쩍 들어 올려요.", {"b": "이불을 날개처럼 펄럭이는 결이와 범고래 흉내를 내는 새봄이가 신나게 놀아요.", "c": "빨간 모자를 머리에 올린 엄마가 문어 흉내를 내요.", "d": "셋이 꿈속에서 다시 바다로 풍덩 뛰어들어 만타·범고래와 헤엄쳐요."})
   ]
 };
+
+/** 새로 더한 세계 명작 · 전래동화: 그린 그림만 써요(설명은 data/classics.ts) */
+for (const [k, L] of Object.entries(CLASSIC_ALT)) TALE_SCENES[k] = L.map((x) => ({ ...x, bg: sky("#f6ead2"), it: [] }));
 
 /** 장면 그림 한 장 */
 /** 그림이 4:3(가로로 긴)인 책의 세로 비율 · 다른 책은 정사각형 */
