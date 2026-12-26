@@ -7,6 +7,7 @@
  * 정답을 그대로 말하지는 않아요.
  */
 import { PLACES, placePic } from "../data/places";
+import { ANIMALS, DINOS, PETS, PLANTS, animalPic, dinoPic, petPic, plantPic } from "../data/nature";
 import { FLOWERS, flowerPic } from "../data/flowers";
 import { KOR_WAY_H } from "./lvkorH";
 import { MATH_WAY_H } from "./lvmathH";
@@ -74,6 +75,10 @@ const WORD = "문장에서 ‘더 주었어요·더 받았어요’는 더하기
 /** 문제 유형별 푸는 방법 */
 const placeHint = (name: string) => { const p = PLACES.find((x) => x.name === name); return p ? p.tell : null; };
 /** 꽃 생김새로 힌트(이름은 말하지 않아요) */
+/** 동물 · 식물 · 공룡: 생김새를 알려 줘요 */
+const NAT: [{ k: string; name: string; look: string }[], (k: string) => string][] = [[PLANTS, plantPic], [ANIMALS, animalPic], [PETS, petPic], [DINOS, dinoPic]];
+const natHint = (ans: string, spell = false) => { for (const [L, src] of NAT) { const f = L.find((x) => (spell ? x.name === ans.replace(/ /g, "") : x.name === ans || ans.includes(src(x.k)))); if (f) return f.look; } return null; };
+const NAT_LOOK = "사진과 설명을 하나씩 견주어 봐요. 어울리지 않는 보기부터 빼 봐요!", NAT_MATCH = "가장 잘 아는 친구부터 이어 봐요. 색과 생김새를 잘 봐요!";
 const flowerHint = (name: string) => { const f = FLOWERS.find((x) => x.name === name); return f ? `${f.look} 피는 때는 ${f.when}이에요.` : null; };
 const BY_T: Record<string, (q: Q) => string | null> = {
   cnt: () => COUNT, cntshape: () => "찾는 모양에만 손가락을 대고 하나씩 세어 봐요!", aclap: () => "손뼉을 하나씩 짚으면서 같이 쳐 봐요. 짝, 짝, 짝!",
@@ -143,8 +148,11 @@ const BY_T: Record<string, (q: Q) => string | null> = {
   "t:gmatch": () => "가장 잘 아는 사람부터 이어 봐요. 남은 것은 저절로 짝이 돼요!",
   "t:fname": (q) => flowerHint(q.ans), "t:ftile": (q) => flowerHint(q.ans.replace(/ /g, "")), "t:fpick": (q) => { const f = FLOWERS.find((x) => q.ans.includes(flowerPic(x.k))); return f ? flowerHint(f.name) : null; },
   "t:flook": () => "꽃잎의 색과 모양을 하나씩 살펴봐요. 언제 어디에서 본 꽃인지 떠올려 봐요!", "t:fmatch": () => "가장 잘 아는 꽃부터 이어 봐요. 색과 꽃잎 모양을 잘 봐요!",
+  ...Object.fromEntries(["l", "z", "b", "d"].flatMap((c) => [[`t:${c}name`, (q: { ans: string }) => natHint(q.ans)], [`t:${c}pick`, (q: { ans: string }) => natHint(q.ans)], [`t:${c}tile`, (q: { ans: string }) => natHint(q.ans, true)], [`t:${c}look`, () => NAT_LOOK], [`t:${c}match`, () => NAT_MATCH]])),
+  "t:zborn": () => "젖을 먹여 키우는 동물은 새끼를 낳아요. 새 · 벌레 · 개구리 · 거북은 알을 낳아요!", "t:zeat": () => "이빨과 부리를 떠올려 봐요. 넓적한 이빨로 풀을 씹을까요, 뾰족한 이빨로 고기를 물까요?",
+  "t:deat": () => "이빨이 크고 뾰족한 공룡은 고기를 먹었어요. 뿔이나 등판, 긴 목이 있는 공룡은 풀을 먹었어요!", "t:bkind": () => "멍멍 짖는 친구인지, 야옹 우는 친구인지 카드에서 본 얼굴을 떠올려 봐요!",
   "t:pold": () => "돌이나 나무로 지은 아주 오래된 곳인지, 유리와 쇠로 높이 지은 건물인지 떠올려 봐요!",
-  // 🌏 지구촌 여행
+  // 🌏 세계 여행
   "t:wpic": () => "사진 속 음식이나 동물을 어느 나라 카드에서 보았는지 떠올려 봐요!", "t:wfeat": () => "설명을 천천히 다시 들어 봐요. 나라 카드에서 본 사진을 떠올려 봐요!", "t:wmatch": () => "가장 잘 아는 나라부터 이어 봐요. 남은 것은 저절로 짝이 돼요!",
   "t:wflag": () => "국기의 색과 무늬를 잘 봐요. 별인가요, 줄인가요, 동그라미인가요?", "t:wfpick": () => "그 나라 국기에 무엇이 그려져 있었는지 떠올려 봐요!", "t:wflook": () => "설명을 들으며 머릿속에 국기를 그려 봐요!", "t:wfmatch": () => "가장 잘 아는 국기부터 이어 봐요!",
   "t:whello": () => "그 나라 친구를 만났다고 상상해 봐요. 인사말 카드에서 들은 소리를 떠올려 봐요!", "t:whwho": () => "인사말을 소리 내어 말해 봐요. 어느 나라 말처럼 들리나요?", "t:whmatch": () => "보기를 소리 내어 읽어 보고, 잘 아는 인사말부터 이어요!",

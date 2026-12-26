@@ -87,7 +87,7 @@ describe("12단계: 🤖 코딩 놀이", () => {
 describe("12단계: 📅 시간·달력 · 🛒 돈·가게 놀이 · 👩‍🚒 직업 탐험", () => {
   test("주제별 연습에 세 주제가 보이고, 그 주제 문제만 나와요", () => {
     const shown = GROUPS.filter((g) => !g.hide).map((g) => g.name);
-    for (const n of ["시계 읽기", "달력·날짜", "돈 세기", "지구촌 여행", "유명한 곳", "위인"]) expect(shown).toContain(n);
+    for (const n of ["시계 읽기", "달력·날짜", "돈 세기", "세계 여행", "유명한 곳", "위인"]) expect(shown).toContain(n);
     for (const n of ["세계 나라", "우리나라"]) expect(shown).not.toContain(n);
     const want: Record<string, RegExp> = { clock: /^t:ck/, cal: /^t:c(?!k)/, shop: /^t:[mr]/, "shop-slip": /^t:r/, "world-money": /^t:wm/ };
     for (const g of Object.keys(want)) {

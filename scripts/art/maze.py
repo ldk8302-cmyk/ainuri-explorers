@@ -143,7 +143,9 @@ def best(m, want, wind, tries=1500):
 
 
 # ───────── 그리기 ─────────
-def art(f): return Image.open(("public/art/" if f.startswith("items/") else Q) + f + ".webp").convert("RGBA")
+def art(f):
+    if f.startswith("items/it-dino-"): return Image.open("scripts/art/maze-src/" + f[6:] + ".webp").convert("RGBA")  # 앱에서는 안 쓰고 미로 그림에만 써요
+    return Image.open(("public/art/" if f.startswith("items/") else Q) + f + ".webp").convert("RGBA")
 def fit(im, w): return im.resize((round(w), round(im.height * w / im.width)), Image.LANCZOS)
 def hue(im, deg, sat=1.0, br=1.0):
     a = im.getchannel("A"); h, s, v = im.convert("RGB").convert("HSV").split()

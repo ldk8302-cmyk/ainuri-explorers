@@ -314,7 +314,7 @@ Object.assign(THEMES, HARD_THEMES);
 /** 도전 섬에만 나오는 어려운 주제 */
 export const HARD_KEYS = Object.keys(HARD_THEMES);
 export const THEME_KEYS = Object.keys(THEMES);
-// 👑 위인 · 🌸 꽃 이름 · 🏛️ 유명한 곳 · 🌏 지구촌 여행 · 💰 돈: 카드로 먼저 보고 푸는 주제(과목 연습에는 섞지 않아서 THEME_KEYS 뒤에 더해요)
+// 👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡 · 🏛️ 유명한 곳 · 🌏 세계 여행 · 💰 돈: 카드로 먼저 보고 푸는 주제(과목 연습에는 섞지 않아서 THEME_KEYS 뒤에 더해요)
 Object.assign(THEMES, PHOTO_THEMES, WORLD_THEMES, MONEY_THEMES);
 export const PHOTO_KEYS = Object.keys({ ...PHOTO_THEMES, ...WORLD_THEMES, ...MONEY_THEMES });
 

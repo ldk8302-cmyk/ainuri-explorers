@@ -16,7 +16,7 @@ import { studyMax, breakMin, setParent, adultQ, playMax, setBoxMode } from "./ga
 import { cleanName, errText, esc, N, pid, weekId } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
-import { setTeachers, teaName, TEACHERS, REG, GROUP_BY, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
+import { setTeachers, teaName, TEACHERS, REG, GROUP_BY, topicOf, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
 import { recordLv, setLv, hardOn, setHard } from "./game/levels";
 import { today } from "./core/util";
 import { genLevel, LV_ALL, type LvSubj } from "./quiz/levels";
@@ -134,6 +134,8 @@ function render() {
 
 /** 선생님 비밀번호 확인 */
 let tlockMsg = "";
+/** 주제 카드에서 시작한 퀴즈의 주제 열쇠(그만두면 그 카드 목록으로 돌아가요) */
+let cardGrp = "";
 async function tryPin() {
   const pin = (document.getElementById("tpin") as HTMLInputElement | null)?.value.trim() ?? "";
   const pin2 = (document.getElementById("tpin2") as HTMLInputElement | null)?.value.trim();
@@ -789,16 +791,18 @@ const ACT: Record<string, (arg: string) => void> = {
     if ((s === "h" || s === "e") && lv === 5) { if (studyGate()) readAloud(s); return; }
     if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv, hardOn(p, s as LvSubj));
   },
-  topic: (k) => {
+  topic: (a) => {
+    const [k, tab] = a.split("-"); // "world-flag" → 그 탭이 열린 카드
     document.getElementById("lvm")?.remove();
     if (!studyGate()) return;
-    const go = (g: string) => { if (studyGate()) play.start("x", false, g); };
-    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (left) => { const g = finishPerson(get(st.me!), left); saveLocal(); saveMe(); return g; }); else go(k);
+    const go = (g: string) => { if (studyGate()) { play.start("x", false, g); cardGrp = g; } };
+    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (left) => { const g = finishPerson(get(st.me!), left); saveLocal(); saveMe(); return g; }, tab); else go(k);
   },
   mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(`오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`); },
   mgo: (t) => {
     const g = todayMission(Number(t) === 1 ? 1 : 0).go;
     if (!studyGate()) return;
+    cardGrp = "";
     if (g.book) ACT.stories(""); else if (g.map) adventure(); else play.start(g.sub, false, g.grp);
   },
   adventure: () => { ui.mapCh = -1; if (studyGate()) adventure(); },
@@ -825,8 +829,9 @@ const ACT: Record<string, (arg: string) => void> = {
   koHelp: () => play.koHelp(),
   // 과목 연습을 그만하면 바로 앞 화면(1~5단계 고르기)으로 돌아가요. 탐험 지도 · 주제 놀이는 하던 대로
   quit: () => {
-    const S = play.currentStage(), s = !S || S.map ? null : S.grp === "code" ? "c" : S.grp ? null : S.sub;
-    play.quit();
+    const S = play.currentStage(), s = !S || S.map ? null : S.grp === "code" ? "c" : S.grp ? null : S.sub, card = S?.grp && S.grp === cardGrp && GROUP_BY[topicOf(S.grp)]?.cards ? S.grp : "";
+    play.quit(); cardGrp = "";
+    if (card) return ACT.topic(card); // 주제 카드에서 시작한 퀴즈는 보던 카드 목록으로
     if (s && (LV_ALL as string[]).includes(s)) showLevels(s as LvSubj);
   },
   /** 점수 화면에서: 탐험 지도 · 학습방으로 */

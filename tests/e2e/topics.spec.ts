@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { LOCAL, enter, toTopics, noHorizontalOverflow } from "./helpers";
 const shot = (p: any, n: string) => p.screenshot({ path: `shots/topics/${n}.png` });
 
-test.describe("🌈 주제: 사진 카드(위인 · 꽃 이름 · 유명한 곳)", () => {
+test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · 유명한 곳)", () => {
   test("위인 카드와 퀴즈는 모두 녹음으로 읽어 줘요(소개 · 한 일 · 진짜 사진 · 질문 · 보기 · 끝)", async ({ page: p }) => {
     test.setTimeout(60_000);
     // 소리를 바로 끝난 것으로 쳐서 무엇을 차례로 읽는지 봐요
@@ -53,7 +53,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃 이름 · 유명한 곳)
     await p.locator('#tcm [data-tc="go"]').click(); await expect(p.locator("#tcm")).toHaveCount(0);
     await expect(p.locator(".psubj")).toContainText("위인");
   });
-  for (const [g, n, first, types] of [["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:ppick", "t:pmatch", "t:psort"]], ["great", 19, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
+  for (const [g, n, first, types] of [["ani", 48, "dog", ["t:zname", "t:zpick", "t:zlook", "t:ztile", "t:zmatch", "t:zborn", "t:zeat"]], ["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:ppick", "t:pmatch", "t:psort"]], ["great", 19, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
     test(`${g}: 사진첩 → 크게 보기 → 문제 종류마다 화면이 잘 보여요`, async ({ page: p }, ti) => {
       await p.goto(LOCAL); await enter(p, "사진왕"); await toTopics(p);
       const s = ti.project.name === "w390";
@@ -71,8 +71,27 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃 이름 · 유명한 곳)
       }
     });
   }
-  // 🌏 지구촌 여행 · 💰 돈 세기: 탭마다 카드 → 그 묶음 퀴즈
+  test("✕ 는 늘 바로 앞 화면으로: 퀴즈 → 이야기 → 목록(보던 자리) → 주제 고르기, 문제 풀다 그만두면 보던 탭으로", async ({ page: p }) => {
+    await p.goto(LOCAL); await enter(p, "돌아가기"); await toTopics(p); const x = p.locator('#tcm [data-tc="x"]'), top = () => p.locator("#tcm").evaluate((e) => e.scrollTop);
+    await p.locator("[data-act=topic][data-arg=great]").click(); await p.locator('[data-tc="tab:w"]').click(); await p.locator('[data-tc="open:keller"]').click();
+    await p.locator('[data-tc="quiz"]').click(); await expect(p.locator(".tcopts")).toBeVisible();
+    await x.click(); await expect(p.locator(".tcdid")).toBeVisible();
+    await x.click(); await expect(p.locator("#tcm .tcgrid").first()).toBeVisible(); await expect(p.locator('[data-tc="tab:w"]')).toHaveClass(/on/);
+    await x.click(); await expect(p.locator("#tcm")).toHaveCount(0); await expect(p.locator(".topics")).toBeVisible();
+    // 유명한 곳: 아래쪽 카드를 보고 돌아오면 보던 자리
+    await p.locator("[data-act=topic][data-arg=spot]").click(); const last = p.locator("#tcm .tcc").last(); await last.scrollIntoViewIfNeeded(); const y = await top(); expect(y).toBeGreaterThan(300);
+    await last.click(); await expect(p.locator("#tcm .tcdid li")).toHaveCount(4); await x.click(); await expect.poll(top).toBeGreaterThan(300);
+    // 주제 퀴즈를 그만두면 보던 탭의 카드로
+    await p.locator('[data-tc="tab:w"]').click(); await p.locator('#tcm [data-tc="go"]').click(); await expect(p.locator(".psubj")).toBeVisible();
+    await p.locator('[data-act="quit"]').first().click(); await expect(p.locator('[data-tc="tab:w"]')).toHaveClass(/on/); await x.click(); await expect(p.locator(".topics")).toBeVisible();
+  });
+  test("주제 이름과 꼬리표는 한 줄이에요(두 줄로 꺾이지 않아요)", async ({ page: p }) => {
+    await p.goto(LOCAL); await enter(p, "한줄이"); await toTopics(p); await noHorizontalOverflow(p);
+    for (const b of await p.locator(".tpb b, .tpb .lvtag").all()) expect(await b.evaluate((e) => { const c = e.getBoundingClientRect(), q = e.closest("button")!.getBoundingClientRect(); return c.height < parseFloat(getComputedStyle(e).fontSize) * 1.9 && c.right <= q.right - 4 && e.scrollWidth <= e.clientWidth + 1; }), await b.innerText()).toBe(true);
+  });
+  // 🌏 세계 여행 · 💰 돈 세기: 탭마다 카드 → 그 묶음 퀴즈
   const TABQ: [string, string, string, string[]][] = [
+    ["flower", "pla", "식물 이름", ["t:lname", "t:lpick", "t:llook", "t:ltile", "t:lmatch"]],
     ["world", "all", "나라 특징", ["t:wpic", "t:wfeat", "t:wmatch"]], ["world", "flag", "국기", ["t:wflag", "t:wfpick", "t:wflook", "t:wfmatch"]], ["world", "hello", "인사말", ["t:whello", "t:whwho", "t:whmatch"]],
     ["world", "weather", "날씨", ["t:wwea", "t:wwwho", "t:wwsort"]], ["world", "money", "돈", ["t:wmon", "t:wmwho", "t:wmmatch"]],
     ["shop", "coin", "동전과 지폐", ["t:mwhat", "t:mcount", "t:mbig", "t:mswap", "t:mwho", "t:msort"]], ["shop", "mart", "마트 장보기", ["t:mprice", "t:mhigh", "t:mcan", "t:mexact", "t:msum", "t:mchange"]], ["shop", "slip", "영수증", ["t:rsum", "t:rchange", "t:rmany", "t:rnot", "t:rday", "t:rwhy"]]

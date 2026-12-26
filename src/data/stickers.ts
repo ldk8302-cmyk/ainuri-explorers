@@ -33,7 +33,7 @@ export const STK: [string, string, string, StkGroup][] = [
   ["xc", "🤖", "코딩 박사", "special"], ["xt", "⏰", "시계 박사", "special"], ["xs", "🛒", "꼬마 사장님", "special"], ["xj", "👩‍🚒", "꿈 탐험가", "special"],
   ["xb", "🔥", "도전 섬 보스", "special"], ["xi", "🏝️", "섬 정복", "special"],
   // 보상 다시 잡기: 주제마다 박사 배지 하나씩 + 책 배지(그림: scripts/art/badges.py)
-  ["xo", "📚", "책벌레", "special"], ["xw", "🌍", "세계 박사", "special"], ["xp", "🏛️", "여행 박사", "special"], ["xu", "👑", "위인 박사", "special"], ["xf", "🌸", "꽃 박사", "special"], ["xy", "📅", "달력 박사", "special"],
+  ["xo", "📚", "책벌레", "special"], ["xw", "🌍", "세계 박사", "special"], ["xp", "🏛️", "여행 박사", "special"], ["xu", "👑", "위인 박사", "special"], ["xf", "🌸", "자연 박사", "special"], ["xy", "📅", "달력 박사", "special"],
   // 17단계: 과목별 연습 1~5단계를 모두 습득하면
   ["xh", "📖", "국어 박사", "special"], ["xq", "🧮", "수학 박사", "special"], ["xe", "🔠", "영어 박사", "special"],
   // 20단계: 과학·예체능·코딩 1~5단계를 모두 습득하면

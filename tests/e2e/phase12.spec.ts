@@ -11,7 +11,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await enter(p, "코딩이");
     await toLearn(p); await expect(p.locator(".subjs .subj")).toHaveCount(6);
     await toLearn(p); await expect(p.locator(".subjs [data-arg=c]")).toContainText("코딩");
-    await toTopics(p); for (const n of ["시계 읽기", "달력·날짜", "돈 세기", "지구촌 여행", "유명한 곳", "위인", "꽃 이름"]) await expect(p.locator(".topics")).toContainText(n);
+    await toTopics(p); for (const n of ["시계 읽기", "달력·날짜", "돈 세기", "세계 여행", "유명한 곳", "위인", "꽃과 식물", "동물 친구"]) await expect(p.locator(".topics")).toContainText(n);
     await toTopics(p); await expect(p.locator(".topics [data-arg=code]")).toHaveCount(0);
     await noHorizontalOverflow(p);
     await toLearn(p); if (ti.project.name === "w390") { await p.locator(".subjs").scrollIntoViewIfNeeded(); await shot(p, "1-과목별-코딩-주제"); }

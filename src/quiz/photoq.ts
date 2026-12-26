@@ -1,5 +1,5 @@
 /**
- * 👑 위인 · 🌸 꽃 이름 · 🏛️ 유명한 곳: 진짜 사진을 보고 푸는 주제 문제
+ * 👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡 · 🏛️ 유명한 곳: 진짜 사진을 보고 푸는 주제 문제
  * 사진 이름(alt)에는 정답을 적지 않아요.
  */
 import { rp, sh } from "../core/util";
@@ -8,6 +8,7 @@ import { o4 } from "./common";
 import { match, slots, sort } from "./interactive";
 import { PEOPLE, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic, type Flower } from "../data/flowers";
+import { ANIMALS, DINOS_ON, DINO_OPEN, PETS_ON, PET_OPEN, PLANTS, animalPic, dinoPic, petPic, plantPic } from "../data/nature";
 import { PLACES, placePic } from "../data/places";
 import type { QIn, QOut } from "./types";
 
@@ -37,9 +38,10 @@ export function greatQ(sd?: Side): TQ {
 }
 
 /** 헷갈리는 꽃은 함께 내지 않아요 */
-const apart = (a: Flower, b: Flower) => a !== b && !a.near?.includes(b.k) && !b.near?.includes(a.k);
-function others(a: Flower, L: Flower[], n: number): Flower[] {
-  const out: Flower[] = [];
+type Near = { k: string; near?: string[] };
+const apart = (a: Near, b: Near) => a !== b && !a.near?.includes(b.k) && !b.near?.includes(a.k);
+function others<T extends Near>(a: T, L: T[], n: number): T[] {
+  const out: T[] = [];
   for (const x of sh([...L])) { if (out.length >= n) break; if (apart(a, x) && out.every((o) => apart(o, x))) out.push(x); }
   return out;
 }
@@ -57,6 +59,33 @@ export function flowerQ(d: number): TQ {
     default: return T("t:fname", { big, bk: "html", sub: "이 꽃의 이름은 무엇일까요?", opts: o4(a.name, others(a, L, 3).map((x) => x.name)), ans: a.name });
   }
 }
+type Nat = Near & { name: string; look: string; easy?: boolean };
+/** 🌿 식물 · 🦁 동물 · 🐶 개와 고양이 · 🦖 공룡: 사진 이름 · 사진 찾기 · 생김새 · 글자 카드 · 짝 잇기(문제 열쇠 t:<c>name …) */
+function natQ<T extends Nat>(c: string, one: string, all: T[], src: (k: string) => string, d: number, more: string[] = []): TQ {
+  const L = d <= 1 ? all.filter((x) => x.easy) : all, a = rp(L), big = img(src(a.k), "phq"), op = (x: T) => optPic(src(x.k), `${one} 사진`), O = others(a, L, 3);
+  let k = rp(["name", "name", "pick", "look", "tile", "match", ...more]);
+  if (k === "tile" && (a.name.length > 5 || a.name.length < 2 || a.name.includes(" "))) k = "name"; // 글자 카드는 두 글자부터 다섯 글자까지
+  switch (k) {
+    case "pick": return T(`t:${c}pick`, { big: "", sub: `${josa(a.name, "을/를")} 찾아봐요`, opts: sh([a, ...O]).map(op), ans: op(a) });
+    case "look": return T(`t:${c}look`, { big, bk: "html", sub: `${a.look} ${c === "l" ? "이 식물의 이름은?" : "누구일까요?"}`, opts: o4(a.name, O.map((x) => x.name)), ans: a.name });
+    case "tile": {
+      const need = [...a.name], extra = sh([...new Set(L.flatMap((x) => [...x.name]))].filter((w) => w !== " " && !need.includes(w))).slice(0, 2);
+      return slots(`t:${c}tile`, "tiles", `${one} 이름을 글자 카드로 만들어요`, need.map(() => null), need, extra, { big, voice: `사진 속 ${one} 이름을 글자 카드로 만들어요` }) as QOut;
+    }
+    case "match": return { ...match(`t:${c}match`, `${one} 사진과 이름을 이어요`, [a, ...O.slice(0, 2)].map((x) => [img(src(x.k), "lmsm"), x.name] as [string, string])), t: `t:${c}match` };
+    case "born": return { ...sort("t:zborn", "알을 낳는 동물과 새끼를 낳는 동물로 나누어요", "알을 낳아요", "새끼를 낳아요", nms(ANIMALS.filter((x) => x.born === "알")), nms(ANIMALS.filter((x) => x.born === "새끼")), 4), t: "t:zborn" };
+    case "eat": return { ...sort("t:zeat", "풀을 먹는 동물과 고기를 먹는 동물로 나누어요", "풀을 먹어요", "고기를 먹어요", nms(ANIMALS.filter((x) => x.eat === "풀")), nms(ANIMALS.filter((x) => x.eat === "고기" && x.kind !== "bug")), 4), t: "t:zeat" };
+    case "deat": return { ...sort("t:deat", "풀을 먹은 공룡과 고기를 먹은 공룡으로 나누어요", "풀을 먹었어요", "고기를 먹었어요", nms(DINOS_ON.filter((x) => x.kind === "풀")), nms(DINOS_ON.filter((x) => x.kind === "고기")), 4), t: "t:deat" };
+    case "kind": return { ...sort("t:bkind", "강아지와 고양이로 나누어요", "🐶 강아지", "🐱 고양이", nms(PETS_ON.filter((x) => x.kind === "dog")), nms(PETS_ON.filter((x) => x.kind === "cat")), 4, "강아지와 고양이로 나누어요"), t: "t:bkind" };
+    default: return T(`t:${c}name`, { big, bk: "html", sub: `이 ${one}의 이름은 무엇일까요?`, opts: o4(a.name, O.map((x) => x.name)), ans: a.name });
+  }
+}
+const nms = (L: { name: string }[]) => L.map((x) => x.name);
+const plantQ = (d: number) => natQ("l", "식물", PLANTS, plantPic, d);
+const animalQ = (d: number) => natQ("z", "동물", ANIMALS, animalPic, d, ["born", "eat"]);
+/** 보기는 강아지끼리 · 고양이끼리 */
+const petQ = (d: number) => { const k = rp(["dog", "cat"]); return natQ("b", k === "dog" ? "강아지" : "고양이", PETS_ON.filter((x) => x.kind === k), petPic, Math.max(2, d), ["kind"]); };
+const dinoQ = (d: number) => natQ("d", "공룡", DINOS_ON.filter((x) => d > 2 || x.kind !== "이웃"), dinoPic, d, ["deat"]);
 /** 🏛️ 유명한 곳: 우리나라는 도시, 세계는 나라를 물어봐요(보기는 우리나라끼리 · 세계끼리) */
 export function placeQ(sd?: Side): TQ {
   const a = rp(sideOf(PLACES, sd)), side = PLACES.filter((x) => x.kr === a.kr), big = img(placePic(a.k), "phq");
@@ -77,5 +106,6 @@ const th = (name: string, g: (d: number) => TQ, s: "a" | "s" = "a") => ({ s, nam
 export const PHOTO_THEMES = {
   spot: th("유명한 곳", () => placeQ()), "spot-kr": th("국내 유명한 곳", () => placeQ("kr")), "spot-w": th("해외 유명한 곳", () => placeQ("w")),
   great: th("위인", () => greatQ()), "great-kr": th("국내 위인", () => greatQ("kr")), "great-w": th("해외 위인", () => greatQ("w")),
-  flower: th("꽃 이름", flowerQ, "s")
+  flower: th("꽃과 식물", (d) => rp([flowerQ, plantQ])(d), "s"), "flower-flo": th("꽃 이름", flowerQ, "s"), "flower-pla": th("식물 이름", plantQ, "s"),
+  ani: th(DINO_OPEN ? "동물·공룡" : "동물 친구", (d) => rp([animalQ, animalQ, ...(PET_OPEN ? [petQ] : []), ...(DINO_OPEN ? [dinoQ] : [])])(d), "s"), "ani-all": th("동물", animalQ, "s"), ...(PET_OPEN ? { "ani-pet": th("개와 고양이", petQ, "s") } : {}), ...(DINO_OPEN ? { "ani-din": th("공룡", dinoQ, "s") } : {})
 };

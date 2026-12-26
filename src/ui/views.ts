@@ -288,7 +288,7 @@ export function mapView() {
 /** ✏️ 학습방: 과목별 · 주제별 연습 */
 export function learnView() {
   const p = get(st.me!), tp = ui.lt === "t";
-  // 과목 6개 · 주제 7개를 한꺼번에 보이지 않게 둘로 나눠요(그림 + 낱말 하나)
+  // 과목 6개 · 주제 8개를 한꺼번에 보이지 않게 둘로 나눠요(그림 + 낱말 하나)
   const dots = (s: LvSubj) => { const m = masteredCount(p, s); return Array.from({ length: 5 }, (_, i) => `<i class="${i < m ? "on" : ""}"></i>`).join(""); };
   const lvBtn = (s: LvSubj) => `<button class="subj s-${s} lvsub" data-act="lvpick" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small class="lvtag">Lv.${lvOf(p, s)}</small><span class="lvmed" aria-label="메달 ${masteredCount(p, s)}/5">${dots(s)}</span></button>`;
   return `<div class="roomhead r1"><span class="ric">✏️</span><div><b>학습방</b></div>${pracCard(p)}</div>

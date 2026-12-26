@@ -1,5 +1,5 @@
 /**
- * 🌏 지구촌 여행 문제: 나라 특징 · 국기 · 인사말 · 날씨 · 돈
+ * 🌏 세계 여행 문제: 나라 특징 · 국기 · 인사말 · 날씨 · 돈
  * 같은 인사말(올라 · 헬로) · 같은 돈(유로 · 달러 · 페소)을 쓰는 나라는 보기에 함께 내지 않아요(답이 둘이 되지 않게)
  */
 import { rp, sh } from "../core/util";
@@ -76,4 +76,4 @@ function wmoneyQ(d: number): TQ {
 }
 export const WORLD_Q: Record<Bundle, (d: number) => TQ> = { all: landQ, flag: flagQ, hello: helloQ, weather: weatherQ, money: wmoneyQ };
 const th = (name: string, g: (d: number) => TQ) => ({ s: "a" as const, name, g });
-export const WORLD_THEMES = { world: th("지구촌 여행", (d) => rp([landQ, landQ, flagQ, helloQ, weatherQ, wmoneyQ])(d)), "world-all": th("나라 특징", landQ), "world-flag": th("국기", flagQ), "world-hello": th("인사말", helloQ), "world-weather": th("날씨", weatherQ), "world-money": th("나라마다 다른 돈", wmoneyQ) };
+export const WORLD_THEMES = { world: th("세계 여행", (d) => rp([landQ, landQ, flagQ, helloQ, weatherQ, wmoneyQ])(d)), "world-all": th("나라 특징", landQ), "world-flag": th("국기", flagQ), "world-hello": th("인사말", helloQ), "world-weather": th("날씨", weatherQ), "world-money": th("나라마다 다른 돈", wmoneyQ) };
