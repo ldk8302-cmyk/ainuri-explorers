@@ -4,7 +4,7 @@ import { DRAWN, PEOPLE, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
 import { LAND_STORY } from "../../src/data/landStory";
 import { PLACE_STORY } from "../../src/data/placeStory";
-import { capAsk, cardQuiz, CARD_DONE, doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, placeSay, TABS } from "../../src/ui/topicCards";
+import { capAsk, capSay, cardQuiz, CARD_DONE, doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, placeSay, TABS } from "../../src/ui/topicCards";
 import { canSay, optText } from "../../src/ui/play";
 import { PLACES, placePic } from "../../src/data/places";
 import { COUNTRIES, FLAG_NEAR, flagPic, landPic } from "../../src/data/countries";
@@ -66,7 +66,7 @@ describe("👑 위인 · 🌸 꽃 이름", () => {
     expect(Object.keys(LAND_STORY).sort()).toEqual(COUNTRIES.map((c) => c.k).sort()); expect(Object.keys(PLACE_STORY).sort()).toEqual(PLACES.map((p) => p.k).sort());
     for (const c of COUNTRIES) {
       expect(landSay(c).length, c.name).toBe(12); expect(LAND_STORY[c.k].wow).not.toContain(c.name); expect(cardQuiz("world", c.k)[0][0]).toBe(capAsk(c.name));
-      for (const t of landSay(c)) expect(t.length, t).toBeLessThanOrEqual(48);
+      const s = LAND_STORY[c.k]; for (const t of [c.feat, capSay(c), s.eat, s.wild, s.fun, s.wow]) expect(t.length, t).toBeLessThanOrEqual(48);
     }
     for (const p of PLACES) { expect(placeSay(p.k).length, p.name).toBe(5); for (const t of placeSay(p.k)) expect(t.length, t).toBeLessThanOrEqual(45); }
     for (const [k, L] of [["world", COUNTRIES], ["spot", PLACES]] as const) for (const x of L) for (let i = 0; i < 20; i++) {

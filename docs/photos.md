@@ -190,3 +190,65 @@
 | `art/lands/br.webp` | 브라질(삼바 축제) | Fernando Frazão/Agência Brasil | CC BY 3.0 br | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Desfile_Portela_2014_%28906185%29.jpg) |
 | `art/lands/th.webp` | 태국(툭툭) | Dan Taylor from London, UK | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bangkok_Tuk_Tuk_Thailand_02-2003.jpg) |
 | `art/places/cinema.webp` | 영화의전당 | 399scout | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Busan_Cinema_Center.jpg) |
+| `art/lands/kr-eat.webp` | 대한민국(비빔밥) | Chloe Lim | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bibimbap_6.jpg) |
+| `art/lands/kr-see.webp` | 대한민국(설악산) | Steve46814 (talk) | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Korea-Seoraksan-Mount_Gwongeumseong-01.jpg) |
+| `art/lands/jp-eat.webp` | 일본(우동) | 기계가 읽을 수 있는 저자가 제공되지 않았으나, Fg2(으)로 추정됨 (저작권 주장에 근거함) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Udon-M1336.jpg) |
+| `art/lands/jp-see.webp` | 일본(온천 하는 원숭이) | Yosemite | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jigokudani_hotspring_in_Nagano_Japan_001.jpg) |
+| `art/lands/cn-eat.webp` | 중국(만두) | Bioniclepluslotr | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BoiledDumplings.jpg) |
+| `art/lands/cn-see.webp` | 중국(사자춤) | Jnzl's Public Domain Photos | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hok_San_Association_Singapore_-_Lion_Dance.jpg) |
+| `art/lands/mn-eat.webp` | 몽골(몽골 만두 보즈) | Mizu_Basyo | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Buuz.jpg) |
+| `art/lands/mn-see.webp` | 몽골(혹이 두 개인 낙타) | Alexandr frolov | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Camelus_bactrianus_in_western_Mongolia_01.jpg) |
+| `art/lands/vn-eat.webp` | 베트남(월남쌈) | Yuchinkay | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Summer_roll.jpg) |
+| `art/lands/vn-see.webp` | 베트남(수상 인형극) | Gryffindor | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thang_Long_Water_Puppet_Theatre2.JPG) |
+| `art/lands/th-eat.webp` | 태국(똠얌꿍) | Takeaway | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tom_yam_kung_maenam.jpg) |
+| `art/lands/th-see.webp` | 태국(코끼리) | KOSIN SUKHUM | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kui_Buri_National_Park_%28Prachuap_Khiri_Khan_Province%2C_Thailand.jpg) |
+| `art/lands/ph-eat.webp` | 필리핀(망고) | Yug | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mangoes-left.jpg) |
+| `art/lands/ph-see.webp` | 필리핀(안경원숭이) | Magalhães | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Philippine_Tarsier.jpg) |
+| `art/lands/in-eat.webp` | 인도(난) | Fatfoodie | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Butter_Garlic_Naan.jpg) |
+| `art/lands/in-see.webp` | 인도(공작새) | Kandukuru Nagarjun from Bangalore, India | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Peacock_on_tree_%2852077240794%29.jpg) |
+| `art/lands/sa-eat.webp` | 사우디아라비아(대추야자) | Suyash Dwivedi | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dates_for_sale_in_basket.jpg) |
+| `art/lands/sa-see.webp` | 사우디아라비아(낙타) | Florian Prischl | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Camelus_dromedarius_in_Nuweiba.jpg) |
+| `art/lands/tr-eat.webp` | 튀르키예(케밥) | E4024 | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%C5%9Ei%C5%9F_kebap_and_pilav.jpg) |
+| `art/lands/tr-see.webp` | 튀르키예(버섯처럼 생긴 바위) | Theugursevinc | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Monks_Valley.jpg) |
+| `art/lands/gb-eat.webp` | 영국(생선튀김과 감자튀김) | Matthias Meckel | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg) |
+| `art/lands/gb-see.webp` | 영국(네스호) | Sam Fentress | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:LochNessUrquhart.jpg) |
+| `art/lands/fr-eat.webp` | 프랑스(크루아상) | Petr Kratochvil | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Croissant-Petr_Kratochvil.jpg) |
+| `art/lands/de-eat.webp` | 독일(소시지) | Gerbis | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:German_Bratw%C3%BCrste.jpg) |
+| `art/lands/de-see.webp` | 독일(크리스마스 시장) | ReneS at flickr | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:ChristmasMarketJena.jpg) |
+| `art/lands/it-eat.webp` | 이탈리아(젤라토) | Maksym Kozlenko | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gelato_in_Italy.jpg) |
+| `art/lands/it-see.webp` | 이탈리아(에트나산) | BenAveling | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mt_Etna_and_Catania1.jpg) |
+| `art/lands/es-eat.webp` | 스페인(파에야) | Jan Harenburg | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:01_Paella_Valenciana_original.jpg) |
+| `art/lands/es-see.webp` | 스페인(올리브나무) | Veinticuatro de Jahén | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Panor%C3%A1mica_olivar_Ja%C3%A9n01.jpg) |
+| `art/lands/nl-eat.webp` | 네덜란드(시럽 와플) | Takeaway | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stroopwafels_01.jpg) |
+| `art/lands/nl-see.webp` | 네덜란드(튤립 꽃밭) | Balou46 | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:NL-keukenhof-01.jpg) |
+| `art/lands/ch-eat.webp` | 스위스(초콜릿 가게) | Kristina D.C. Hoeppner | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chocolate_Wall.jpg) |
+| `art/lands/ch-see.webp` | 스위스(알펜호른) | Cristo Vlahos | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Alphorns_Grindelwald.jpg) |
+| `art/lands/gr-eat.webp` | 그리스(요구르트 소스) | Nikodem Nijaki | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tzatziki_meze_or_appetizer%2C_also_used_as_a_sauce.jpg) |
+| `art/lands/gr-see.webp` | 그리스(파란 바다) | kallerna | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Navagio_beach_Zakynthos.jpg) |
+| `art/lands/no-eat.webp` | 노르웨이(연어) | Marlith | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Salmon_Fish.JPG) |
+| `art/lands/no-see.webp` | 노르웨이(순록) | Are G Nilsen | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Reinbukken_p%C3%A5_frisk_gr%C3%B8nt_beite._-_panoramio.jpg) |
+| `art/lands/ru-eat.webp` | 러시아(블리니) | 원래 올린이는 리투아니아어 위키백과의 Hugo.arg | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Blini_Tanya.jpg) |
+| `art/lands/ru-see.webp` | 러시아(바이칼호) | Аркадий Зарубин | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chayki_v_Chivyrkuyskom_zalive.JPG) |
+| `art/lands/eg-eat.webp` | 이집트(콩 요리와 빵) | Zachbe at en.wikipedia | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ful_medames.jpg) |
+| `art/lands/eg-see.webp` | 이집트(나일강의 돛단배) | Marc Ryckaert (MJJR) | CC BY 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Felucca_R02.jpg) |
+| `art/lands/ke-eat.webp` | 케냐(우갈리) | Paresh Jai from Nairobi, Kenya | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ugali_%26_Sukuma_Wiki.jpg) |
+| `art/lands/ke-see.webp` | 케냐(누와 얼룩말) | Key45 | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:GnusAndZebrasInMaraMasai.jpg) |
+| `art/lands/za-eat.webp` | 남아프리카공화국(브라이) | 영어 위키백과의 Conrad88 | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Braai_Boerewors.JPG) |
+| `art/lands/za-see.webp` | 남아프리카공화국(코뿔소) | Komencanto, modified by ArtMechanic | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rhinoceros_in_South_Africa_adjusted.jpg) |
+| `art/lands/us-eat.webp` | 미국(칠면조 구이) | Gatorfan252525 | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_whole_smoked_turkey_cooked_for_Thanksgiving_dinner.jpg) |
+| `art/lands/us-see.webp` | 미국(흰머리수리) | Andy Morffew from Itchen Abbas, Hampshire, UK | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg) |
+| `art/lands/ca-eat.webp` | 캐나다(팬케이크) | Mae Mu | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg) |
+| `art/lands/ca-see.webp` | 캐나다(비버) | Steve from Washington, DC, USA | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:American_Beaver.jpg) |
+| `art/lands/mx-eat.webp` | 멕시코(카카오 열매) | Photo by Medicaster. | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cocoa_Pods.JPG) |
+| `art/lands/mx-see.webp` | 멕시코(제왕나비) | Kenneth Dwain Harrelson | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Monarch_In_May.jpg) |
+| `art/lands/br-eat.webp` | 브라질(치즈 빵) | Murilo manzini | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cheesebread.jpg) |
+| `art/lands/br-see.webp` | 브라질(큰부리새) | Ludwinsiles | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tucan_toto.jpg) |
+| `art/lands/ar-eat.webp` | 아르헨티나(아사도) | Luis Argerich | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Preparing_the_Asado.jpg) |
+| `art/lands/ar-see.webp` | 아르헨티나(빙하) | Fernando | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_2023.jpg) |
+| `art/lands/pe-eat.webp` | 페루(여러 가지 감자) | Avodrocc | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Papas_de_colores_de_Chiloe.jpg) |
+| `art/lands/pe-see.webp` | 페루(나스카 땅 그림) | .mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;c | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:L%C3%ADneas_de_Nazca%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_52.JPG) |
+| `art/lands/au-eat.webp` | 호주(구운 소시지) | Alpha | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sausage_Sizzle_-_Snowy_Valley_Resort_AUD3.50.jpg) |
+| `art/lands/au-see.webp` | 호주(코알라) | Diliff | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Koala_climbing_tree.jpg) |
+| `art/lands/nz-eat.webp` | 뉴질랜드(키위) | Ivar Leidus | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kiwifruit_cross_section.jpg) |
+| `art/lands/nz-see.webp` | 뉴질랜드(하카 춤) | Henryhbk | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maori_dancers.jpg) |
+| `art/lands/fr-see.webp` | 프랑스(라벤더 꽃밭) | Nuno Alves | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lavender_fileds_in_Valensole.jpg) |
