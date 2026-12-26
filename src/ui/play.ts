@@ -707,7 +707,7 @@ const NOPIC = new Set(["🎧", "🎤", "🔊", "❓", "👂", "🙋", "👉", "�
 export function nextPics(p: Player, s: LvSubj, lv: number, hard = false): string[] {
   const out: string[] = [], used = new Set<string>(), seenAt = new Map(p.seen.map((k, i) => [k, i] as const));
   try {
-    for (let i = 0; i < 30 && out.length < 3; i++) {
+    for (let i = 0; i < 40 && out.length < 3; i++) {
       const q = pickLevel(s, lv, { used, seenAt }, 60, (i % 10) / 9, hard); used.add(q.key);
       if (seenAt.has(q.key)) continue;
       const e = (`${q.big} ${q.opts.join(" ")}`.replace(/<[^>]*>/g, " ").match(/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu) || []).find((x) => !NOPIC.has(x.replace("\uFE0F", "")) && !out.includes(x));

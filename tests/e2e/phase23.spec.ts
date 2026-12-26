@@ -68,6 +68,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await expect(p.locator("#bakMsg")).toContainText("맞지 않아요");
     await expect(p.locator("#bakq")).toHaveCount(0);
     await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
+    await p.locator("#acctm [data-act=acctStep][data-arg=more]").click();
     await p.locator("#acctm [data-act=acctStep][data-arg=priv]").click();
     await expect(p.locator("#acctm")).toContainText("보관 기간");
   });
@@ -115,7 +116,8 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await expect(p.locator('.sstars img[alt="⭐"]')).toHaveCount(3);
     await shot(p, "5-다읽음");
     const pt1 = await K(p, `window.__kk.st.P[window.__kk.st.me].pt`) as number;
-    expect(pt1 - pt0).toBe(30);
+    // 처음 다 읽음 40P + 별 3개 × 10P(오늘 미션이 책 읽기면 100점 미션 20P 더)
+    expect(pt1 - pt0).toBe(70 + ((await K(p, `window.__kk.missions.today(0)`)) === "bk" ? 20 : 0));
     await p.locator('.sdone [data-s="x"]').click();
     await expect(p.locator("#storym")).toHaveCount(0);
     await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*12/);
@@ -170,7 +172,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await expect(p.locator("#csm")).toHaveCount(0);
   });
 
-  test("🧠 푼 문제가 기술별로 쌓이고 부모님 리포트에 숙달 지도가 나와요", async ({ page: p }) => {
+  test("🧠 푼 문제가 기술별로 쌓이고 부모님 리포트에 잘하는 것 · 함께 연습할 것으로 나와요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "숙달");
     await p.evaluate(() => { const k = (window as any).__kk; localStorage.setItem("kk-sk-" + k.st.me, JSON.stringify({ madd: [9, 10, "1111111111"], hjong: [1, 6, "000100"], ephon: [2, 3, "110"] })); });
@@ -178,11 +180,8 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await p.locator("[data-act=settings]").first().click();
     await p.locator("#acctm [data-act=acctStep][data-arg=menu]").click();
     await p.locator("#acctm [data-act=report]").click();
-    await expect(p.locator("#repm .skmap")).toBeVisible();
-    await expect(p.locator("#repm .skc.good")).toContainText("더하기");
-    await expect(p.locator("#repm .skc.weak")).toContainText("받침");
+    await expect(p.locator("#repm .rgood")).toContainText("더하기");
     await expect(p.locator("#repm .rtips")).toContainText("받침");
-    await p.locator("#repm .skmap").scrollIntoViewIfNeeded();
     await shot(p, "9-숙달지도");
   });
 

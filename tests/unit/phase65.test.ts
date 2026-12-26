@@ -30,6 +30,10 @@ describe("65단계: 수학 다섯 단계", () => {
     }
     expect([...bad]).toEqual([]);
   });
+  it("세 자리 수 견주기: 아무리 여러 번 만들어도 보기 세 개가 모두 달라요", () => {
+    const g = MATH.flat().find((r) => (r.g() as any).t === "lv:mbig3")!.g;
+    for (let i = 0; i < 20000; i++) { const o = (g() as any).opts as string[]; expect(new Set(o).size === 3, o.join()).toBe(true); }
+  });
   it("단계마다 20가지가 넘고, 쉬운 것부터 어려운 것까지 있어요", () => {
     for (const rows of MATH) { expect(rows.length).toBeGreaterThanOrEqual(20); expect(rows.every((r) => r.d)).toBe(true); expect(new Set(rows.map((r) => r.d)).size).toBeGreaterThanOrEqual(4); }
   });

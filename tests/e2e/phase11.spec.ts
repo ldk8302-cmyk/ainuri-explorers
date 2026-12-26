@@ -203,23 +203,22 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await expect(p.locator(".chip.notk")).toBeVisible();
   });
 
-  test("📄 부모님 리포트: 과목별·형식별 정답률과 강점·연습할 점", async ({ page: p }, ti) => {
+  test("📄 부모님 리포트: 과목별 정답률과 잘하는 것·함께 연습할 것", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "리포트");
     await setMe(p, { hc: 18, ht: 20, mc: 5, mt: 12, q: { e: [7, 8], s: [3, 6], a: [9, 10] }, fq: { mc: [30, 40], trace: [1, 4], match: [5, 5], sort: [4, 5] } });
     await openParent(p);
     await p.locator("#acctm [data-act=report]").click();
     await expect(p.locator("#repm")).toBeVisible();
-    await expect(p.locator("#repm .rbar")).toHaveCount(5 + 4);
+    await expect(p.locator("#repm .rbar")).toHaveCount(5);
     await expect(p.locator("#repm .rgood")).toContainText("국어");
-    await expect(p.locator("#repm .rweak")).toContainText("수학");
     await expect(p.locator("#repm .rtips")).toContainText("수학");
     if (ti.project.name === "w390") await shot(p, "10-부모님리포트");
     await p.evaluate(() => { (navigator as any).share = async (d: any) => { (window as any).__shared = d.text; }; });
     await p.locator("#repm [data-act=repShare]").click();
     await expect(p.locator("#rmsg")).not.toBeEmpty();
     const txt = await p.evaluate(() => (window as any).__shared as string);
-    expect(txt).toContain("리포트"); expect(txt).toContain("과목별 정답률"); expect(txt).toContain("집에서");
+    expect(txt).toContain("리포트"); expect(txt).toContain("과목별 정답률"); expect(txt).toContain("함께 연습해요");
     await p.locator("[data-act=repX]").click();
     await expect(p.locator("#repm")).toHaveCount(0);
   });

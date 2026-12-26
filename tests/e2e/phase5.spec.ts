@@ -91,41 +91,6 @@ test.describe("5단계: 종합 퀴즈 · 친구·캐릭터 문제", () => {
   });
 });
 
-test.describe("5단계: 공룡 박사 · 탈것 박사", () => {
-  for (const g of ["dino", "car"]) {
-    test(`${g === "dino" ? "공룡" : "탈것"} 박사: 6문제 맞히면 스티커와 포인트`, async ({ page: p }, ti) => {
-      await p.goto(LOCAL);
-      await enter(p, g === "dino" ? "공룡박사" : "탈것박사");
-      await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 3; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
-      await p.locator("[data-act=games]").first().click();
-      await expect(p.locator(".gbtn")).toHaveCount(12);
-      await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
-      await expect(p.locator(`.g-${g} .gpicbox`)).toBeVisible();
-      await noHorizontalOverflow(p);
-      const pt0 = await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].pt; });
-      for (let r = 0; r < 6; r++) {
-        const G = await p.evaluate(() => { const s = (window as any).__kk.games.gameState(); return { ans: s.rounds[s.r].n, opts: s.opts, who: s.who }; });
-        expect(await p.evaluate(() => (window as any).__kk.friends())).toContain(G.who); // 우리 반 친구 이름(기본 명단 + 들어온 친구)
-        await expect(p.locator(".gq")).toContainText(G.who);
-        const k = G.opts.indexOf(G.ans);
-        if (r === 0) {
-          await p.locator(`[data-act=g][data-arg="q:${(k + 1) % 3}"]`).click();
-          await expect(p.locator(".gopt.no")).toHaveCount(1); // 틀려도 다시 고를 수 있어요
-          if (ti.project.name === "w390") await shot(p, `5-${g === "dino" ? "공룡박사" : "탈것박사"}`);
-        }
-        await p.locator(`[data-act=g][data-arg="q:${k}"]`).click();
-        await expect(p.locator(".gopt.yes")).toHaveCount(1);
-        if (r < 5) await expect(p.locator(".gslot.on")).toHaveCount(r + 1);
-      }
-      await expect(p.locator(".gwin")).toBeVisible({ timeout: 8000 });
-      await expect(p.locator(".gwin")).toContainText("박사님");
-      if (ti.project.name === "w390" && g === "dino") await shot(p, "5-박사-보상");
-      const pt1 = await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].pt; });
-      expect(pt1 - pt0).toBe(20);
-    });
-  }
-});
-
 test.describe("5단계: 순위에서 친구 캐릭터 보기", () => {
   test("친구를 누르면 꾸민 모습·입은 아이템·세트가 보여요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
@@ -175,21 +140,21 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
     await enter(p, "조절왕");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 5; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
     await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/2\//);
-    for (const g of ["dino", "draw"]) {
+    for (const g of ["memory", "draw"]) {
       await p.locator("[data-act=games]").first().click();
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
       await expect(p.locator(`.g-${g}`)).toBeVisible();
       await p.locator("[data-act=gquit]").first().click();
       await expect(p.locator(".hero")).toBeVisible();
     }
-    // 티켓은 공룡 박사에만 1장 썼어요(그림 그리기는 티켓 없이, 기회만 1번)
+    // 티켓은 카드 짝 맞추기에만 1장 썼어요(그림 그리기는 티켓 없이, 기회만 1번)
     expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].tk; })).toBe(4);
     await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/0\//);
     await p.locator("[data-act=games]").first().click();
     await expect(p.locator(".restnote")).toContainText("분 뒤");
-    await expect(p.locator(".gbtn.off")).toHaveCount(12);
+    await expect(p.locator(".gbtn.off")).toHaveCount(11);
     if (ti.project.name === "w390") await shot(p, "5-놀이기회-다씀", true);
-    await p.locator("[data-act=gstart][data-arg=car]").click({ force: true });
+    await p.locator("[data-act=gstart][data-arg=puzzle]").click({ force: true });
     await expect(p.locator(".note", { hasText: "놀이 기회를 다 썼어요" })).toBeVisible();
     expect(await p.evaluate(() => (window as any).__kk.games.gameState())).toBeNull();
     // 공부 탐험 버튼으로 바로 공부하러 가요

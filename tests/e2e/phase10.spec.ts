@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, closeStamp, playStage, goHome, subj, toMap, toLearn, toTopics, storyDone } from "./helpers";
+import { readRace, LOCAL, enter, closeStamp, playStage, goHome, subj, toMap, toLearn, toTopics, storyDone } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(700); return p.screenshot({ path: `shots/phase10/${name}.png`, fullPage: false }); };
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
@@ -101,9 +101,10 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     const before = await me(p);
     for (const t of [0, 1]) {
       await p.locator(`[data-act=mgo][data-arg="${t}"]`).click();
-      await playStage(p, { wrong: 0 });
+      const book = await p.evaluate((n) => (window as any).__kk.missions.today(n) === "bk", t); // 📖 책 읽기 미션인 날
+      if (book) await readRace(p); else await playStage(p, { wrong: 0 });
       await expect(p.locator(".bonus")).toContainText("선생님 미션 성공");
-      await goHome(p);
+      if (book) await p.locator('.sdone [data-s="x"]').click(); else await goHome(p);
     }
     const after = await me(p);
     expect(after.th).toBe(1); expect(after.tm).toBe(1); expect(after.tj).toBe(1);
@@ -137,7 +138,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     await expect(p.locator(".gmenu h2")).toContainText("잠겨");
     if (ti.project.name === "w390") await shot(p, "11-놀이상자-잠김");
     await setMe(p, { pg: 4, tk: 3, pt: 200 });
-    await expect(p.locator(".gbtn.lockd")).toHaveCount(7); // 공룡·그림·카드·탈것·풍선만 열려요(퍼즐은 6단계)
+    await expect(p.locator(".gbtn.lockd")).toHaveCount(7); // 그림·카드·미로·풍선만 열려요(퍼즐은 6단계)
     await expect(p.locator("[data-act=buyTk]")).toBeEnabled();
     await p.locator("[data-act=buyTk]").click();
     expect((await me(p)).tk).toBe(4); expect((await me(p)).pt).toBe(140);
@@ -151,38 +152,6 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     await p.locator(".item.lockd").first().click();
     await expect(p.locator(".lockmsg")).toContainText("통과하면 살 수 있어요");
     if (ti.project.name === "w390") await shot(p, "13-꾸미기-잠김");
-    // 새 놀이 3가지(지도를 많이 깬 친구)
-    await setMe(p, { pg: 40, tk: 5 });
-    for (const g of ["num", "simon", "shadow"]) {
-      await p.evaluate(() => { const k = (window as any).__kk; localStorage.removeItem("kk-play-" + k.st.me); }); // 놀이 기회 다시 채우기
-      await p.locator("[data-act=tab][data-arg=home]").click();
-      await p.locator(".rooms [data-act=games]").click();
-      await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
-      await expect(p.locator(`.g-${g}`)).toBeVisible();
-      if (g === "num") {
-        const n = await p.evaluate(() => (window as any).__kk.games.gameState().n);
-        if (ti.project.name === "w390") await shot(p, "14-숫자징검다리");
-        for (let v = 1; v <= n; v++) await p.locator(`[data-arg="n:${v}"]`).click();
-      }
-      if (g === "simon") {
-        if (ti.project.name === "w390") { await p.waitForTimeout(400); await shot(p, "15-따라하기"); }
-        for (let r = 0; r < 4; r++) {
-          await expect.poll(() => p.evaluate(() => (window as any).__kk.games.gameState()?.showing), { timeout: 10000 }).toBe(false);
-          const seq = await p.evaluate(() => { const G = (window as any).__kk.games.gameState(); return G.seq.slice(0, G.len); });
-          for (const k of seq) await p.locator(`[data-arg="p:${k}"]`).click();
-        }
-      }
-      if (g === "shadow") {
-        if (ti.project.name === "w390") await shot(p, "16-그림자짝");
-        for (let r = 0; r < 6; r++) {
-          const i = await p.evaluate(() => { const G = (window as any).__kk.games.gameState(); return G.opts.indexOf(G.rounds[G.r]); });
-          await p.locator(`[data-arg="h:${i}"]`).click();
-          await p.waitForTimeout(1100);
-        }
-      }
-      await expect(p.locator(".gwin")).toBeVisible({ timeout: 8000 });
-      await p.locator(".gwin [data-act=gquit]").click();
-      await closeStamp(p);
-    }
+    // 놀이 하나하나는 arcade.spec.ts · phase22 · phase34 · maze 에서 끝까지 해 봐요
   });
 });

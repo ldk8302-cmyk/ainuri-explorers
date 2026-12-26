@@ -10,7 +10,6 @@ import { finish, validate, pickQuestion, GEN } from "../../src/quiz";
 import { smartHint } from "../../src/quiz/hint";
 import { addBonusPlay, bonusPlay, highStreak, playLeft, usePlay } from "../../src/game/extras";
 import { PLAY_MAX } from "../../src/config";
-import { buildReport, reportText } from "../../src/game/report";
 import { today } from "../../src/core/util";
 import type { Q } from "../../src/quiz/types";
 
@@ -190,26 +189,6 @@ describe("11단계: 찍기 경고 · 보너스 놀이", () => {
     let S = startStage(p, "x", true, undefined, 0); S.pts = 95; finishStage(S, p);
     S = startStage(p, "x", true, undefined, 0); S.pts = 100; const r = finishStage(S, p);
     expect(r.play).toBe(true); expect(r.lines.join(" ")).toMatch(/놀이 기회 \+1/);
-  });
-});
-
-describe("11단계: 부모님 성장 리포트", () => {
-  test("과목별·형식별 정답률로 강점·연습할 점·집에서 할 놀이", () => {
-    const p = blank("rp"); p.n = "하준";
-    p.hc = 9; p.ht = 10; p.mc = 4; p.mt = 10; p.q.e = [5, 6]; p.q.s = [1, 2]; p.fq = { trace: [1, 5], match: [5, 5] };
-    const r = buildReport(p);
-    expect(r.subj.find((s) => s.k === "h")!.pct).toBe(90);
-    expect(r.good.map((s) => s.k)).toEqual(expect.arrayContaining(["h", "match"]));
-    expect(r.weak.map((s) => s.k)).toEqual(expect.arrayContaining(["m", "trace"]));
-    expect(r.weak.map((s) => s.k)).not.toContain("s"); // 2문제는 아직 판단하지 않아요
-    expect(r.tips.join(" ")).toMatch(/수학/);
-    expect(r.summary).toMatch(/하준/);
-    const t = reportText(r);
-    expect(t).toMatch(/성장 리포트 — 하준/); expect(t).toMatch(/과목별 정답률/); expect(t).toMatch(/문제 형식별/); expect(t).toMatch(/집에서/);
-  });
-  test("문제를 거의 안 풀었으면 조금 더 풀면 알려 준다고 해요", () => {
-    const p = blank("r0"); p.n = "지유";
-    expect(buildReport(p).summary).toMatch(/아직 푼 문제가 적어요/);
   });
 });
 
