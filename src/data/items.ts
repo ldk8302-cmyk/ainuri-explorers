@@ -113,6 +113,30 @@ export const ITEMS: Item[] = [
   it("o_over", "ot", "멜빵바지", 120, { t: "tee", c: "#6f98bd", d: "" }),
   it("o_raincoat", "ot", "노란 비옷", 140, { t: "hoodie", c: "#ffd52e", d: "" }),
   it("o_ballet", "ot", "발레복", 200, { t: "dress", c: "#f6b3c4", d: "" }),
+  it("o_swim", "ot", "물놀이 옷", 100, { t: "tee", c: "#3f9fe6", d: "" }),
+  it("o_sailor", "ot", "세일러복", 130, { t: "tee", c: "#fdfaf5", d: "" }),
+  it("o_pajama", "ot", "달님 잠옷", 110, { t: "hoodie", c: "#c9a6e0", d: "" }),
+  it("o_knit", "ot", "눈꽃 스웨터", 130, { t: "hoodie", c: "#c93a34", d: "" }),
+  it("o_denim", "ot", "청재킷", 150, { t: "hoodie", c: "#7fa8d6", d: "" }),
+  it("o_puffer", "ot", "포근 패딩", 160, { t: "hoodie", c: "#7fb0e2", d: "" }),
+  it("o_trench", "ot", "꼬마 탐정 코트", 180, { t: "hoodie", c: "#e3bd8c", d: "" }),
+  it("o_school", "ot", "체크 교복 원피스", 150, { t: "dress", c: "#3a3f7a", d: "" }),
+  it("o_hanboy", "ot", "도령 한복", 180, { t: "hanbok", c: "#8fb8cf", d: "" }),
+  it("o_chef", "ot", "요리사 옷", 160, { t: "fire", c: "#fbfaf8", d: "" }),
+  it("o_dobok", "ot", "태권도복", 160, { t: "fire", c: "#faf6ee", d: "" }),
+  it("o_doctor", "ot", "의사 가운", 180, { t: "fire", c: "#fcfcfe", d: "" }),
+  it("o_police", "ot", "경찰관 옷", 190, { t: "fire", c: "#8fbcf2", d: "" }),
+  it("o_pilot", "ot", "비행기 조종사 옷", 200, { t: "fire", c: "#243a7c", d: "" }),
+  it("o_pirate", "ot", "꼬마 해적 옷", 200, { t: "fire", c: "#d63a34", d: "" }),
+  it("o_dinosuit", "ot", "공룡 변신 옷", 220, { t: "fire", c: "#0c6f86", d: "" }),
+  it("o_knight", "ot", "꼬마 기사 옷", 240, { t: "fire", c: "#2450b8", d: "" }),
+  it("o_denimskirt", "ot", "데이지 멜빵치마", 130, { t: "dress", c: "#6f97bf", d: "" }),
+  it("o_bee", "ot", "꿀벌 원피스", 150, { t: "dress", c: "#f6c65a", d: "" }),
+  it("o_strawdress", "ot", "딸기 원피스", 160, { t: "dress", c: "#cf3a35", d: "" }),
+  it("o_rainskirt", "ot", "무지개 샤랄라 치마", 180, { t: "dress", c: "#f3b0c8", d: "" }),
+  it("o_coatdress", "ot", "겨울 코트 원피스", 190, { t: "dress", c: "#d4707f", d: "" }),
+  it("o_mermaid", "ot", "바다 인어 치마", 220, { t: "dress", c: "#6fb1e6", d: "" }),
+  it("o_magician", "ot", "꼬마 마법사 치마", 240, { t: "dress", c: "#5b2a8c", d: "" }),
   // 화장 6
   it("m_blush", "bl", "볼터치", 70, 1), it("m_lip", "lp", "립스틱", 90, 1),
   it("m_shadow", "sd", "보라 아이섀도", 90, "#c9a0ff"), it("m_shpink", "sd", "분홍 아이섀도", 90, "#ff9ec7"),
@@ -238,6 +262,12 @@ export function conflicts(item: Item, eq: Record<string, string>): Slot[] {
   if (item.slot === "ht" && NO_CROWN.has(item.v)) return ["cr"];
   return [];
 }
+/** ☁️ 서버(Apps Script)는 입은 아이템을 '글자_글자' 모양만 기억해요(d_pu_basic · e_ko1 은 버려져요).
+ *  보낼 때 받아 주는 이름으로 바꾸고(packEq), 불러올 때 되돌려요(unpackId) */
+export const packId = (id: string) => /^[a-z]_[a-z]+$/.test(id) ? id : id.slice(0, 2) + id.slice(2).replace(/_/g, "zz").replace(/\d/g, (n) => "zx" + "abcdefghij"[+n]);
+export const packEq = (eq: Record<string, string>) => Object.fromEntries(Object.entries(eq).map(([s, id]) => [s, packId(id)]));
+const PACKED: Record<string, string> = Object.fromEntries(Object.keys(IT).map((id) => [packId(id), id]));
+export const unpackId = (id: string) => (IT[id] ? id : PACKED[id] || id);
 /** 입기(같이 못 쓰는 것은 벗어요) */
 export function equip(eq: Record<string, string>, item: Item) {
   for (const s of conflicts(item, eq)) delete eq[s];

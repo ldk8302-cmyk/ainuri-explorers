@@ -9,8 +9,10 @@ K = 10.25
 def cut(f):
     a = np.asarray(Image.open(f).convert('RGB')).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = np.maximum(r, b)
     al = np.clip(1 - (g - m - 60) / 150, 0, 1)
-    # 비치는 천 · 가장자리: 섞인 초록을 빼서 원래 색으로 되돌려요
-    q = np.maximum(al, .05)[..., None]; c = np.where((al < 1)[..., None], (a - (1 - q) * np.array([0, 255, 0])) / q, a); lim = np.maximum(c[..., 0], c[..., 2]); c[..., 1] = np.where((al < 1) | (g > m + 12), np.minimum(c[..., 1], lim * .86), c[..., 1])
+    # 비치는 천 · 가장자리: 섞인 초록을 빼서 원래 색으로 되돌려요(옷 안쪽의 초록 잎은 그대로)
+    q = np.maximum(al, .05)[..., None]; c = np.where((al < 1)[..., None], (a - (1 - q) * np.array([0, 255, 0])) / q, a); lim = np.maximum(c[..., 0], c[..., 2]); near = al < 1
+    for _ in range(4): p = np.pad(near, 1); near = p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    c[..., 1] = np.where((al < 1) | (near & (g > m + 12)), np.minimum(c[..., 1], lim * .86), c[..., 1])
     im = Image.fromarray(np.dstack([c, al * 255]).clip(0, 255).astype(np.uint8), 'RGBA'); bb = im.getchannel('A').point(lambda v: 255 if v > 25 else 0).getbbox(); return im.crop(bb), bb
 if __name__ == '__main__':
     for f in sorted(glob.glob(sys.argv[1] + '/*.png')):

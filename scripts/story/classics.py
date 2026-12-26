@@ -2,7 +2,7 @@
 #   python3 -B scripts/story/classics.py   (책을 더하면 BOOKS 에 한 줄, 그림은 public/art/tales/<책>/)
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "voice"))
-import rapunzel, rapunzel_art, snowqueen, snowqueen_art, patjuk, patjuk_art
+import rapunzel, rapunzel_art, snowqueen, snowqueen_art, patjuk, patjuk_art, magpie, magpie_art
 from blue_cast import CASTS
 J = lambda x: json.dumps(x, ensure_ascii=False)
 # 책 → (칸, 나온 날, 글, 그림 목록, 말하는 사람 → 동그라미 그림, 낱말 → 동그라미 그림, 쪽마다 처음 동그라미, 이름)
@@ -22,7 +22,11 @@ BOOKS = {"rapunzel": dict(cat="world", on="2026-12-26", m=rapunzel, art=rapunzel
   "patjuk": dict(cat="korea", on="2026-12-27", m=patjuk, art=patjuk_art.A, fix=lambda who, page: who,
     pic={"grandma": "patgranny", "tiger": "pattiger", "kongi": "chestnut", "frog": "softturtle", "monkey": "poop", "baker": "millstone", "mongi": "strawmat", "roun": "jige"},
     word=[("동짓날이 되", "patgranny"), ("호랑이", "pattiger"), ("알밤", "chestnut"), ("자라는", "softturtle"), ("자라가", "softturtle"), ("개똥", "poop"), ("맷돌", "millstone"), ("멍석", "strawmat"), ("지게", "jige"), ("할머니", "patgranny")], first={1: "patgranny", 4: "patgranny", 5: "patgranny", 11: "pattiger", 18: "patgranny"},
-    names={"patgranny": "할머니", "pattiger": "호랑이", "chestnut": "알밤", "softturtle": "자라", "poop": "개똥", "millstone": "맷돌", "strawmat": "멍석", "jige": "지게"})}
+    names={"patgranny": "할머니", "pattiger": "호랑이", "chestnut": "알밤", "softturtle": "자라", "poop": "개똥", "millstone": "맷돌", "strawmat": "멍석", "jige": "지게"}),
+  "magpie": dict(cat="korea", on="2026-12-28", m=magpie, art=magpie_art.A, fix=lambda who, page: who,
+    pic={"rprince": "seonbi", "rwitch": "bigsnake", "mama": "mommagpie", "dad": "dadmagpie", "kongi": "babymagpie", "siwoo": "magpies"},
+    word=[("구렁이", "bigsnake"), ("새끼 까치", "babymagpie"), ("엄마 까치", "mommagpie"), ("아빠 까치", "dadmagpie"), ("까치", "magpies"), ("선비", "seonbi")], first={1: "seonbi", 2: "seonbi", 7: "seonbi", 8: "seonbi", 9: "seonbi", 14: "magpies", 15: "magpies", 18: "seonbi"},
+    names={"seonbi": "선비", "bigsnake": "구렁이", "mommagpie": "엄마 까치", "dadmagpie": "아빠 까치", "babymagpie": "새끼 까치", "magpies": "까치 친구들"})}
 out = ["// scripts/story/classics.py 가 만들어요. 글은 scripts/story/<책>.py 에서 고쳐요(원작이 오래되어 누구나 쓸 수 있는 이야기만)", 'import type { Story } from "./stories";', "", "export const CLASSICS: Story[] = ["]
 alts, names = {}, {}
 for k, b in BOOKS.items():

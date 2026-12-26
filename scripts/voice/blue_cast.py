@@ -696,4 +696,40 @@ PATJUK = """
 84|grandma||
 """
 
-CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK)}
+# 🐦 전래동화 「은혜 갚은 까치」(줄 번호는 scripts/story/magpie.py 의 화면 차례, 0부터) · 새 목소리 없이 있는 목소리로
+MAGPIE = """
+4|rprince||
+7|mama||
+11|rwitch||
+13|kongi||
+15|rprince||
+19|rwitch||
+23|rprince||
+25|mama||
+27|dad||
+28|rprince||
+32|rprince||
+36|rprince||
+43|rwitch||
+44|rprince||
+45|rwitch||
+46|rprince||
+48|rwitch||
+49|rwitch||
+52|rprince||
+54|dad||
+56|dad||
+58|siwoo||
+62|mama||
+64|dad||
+69|mama||
+74|siwoo||
+75|rwitch||
+76|rprince||
+78|rwitch||
+82|rprince||
+83|mama||
+88|kongi||
+"""
+
+CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK), "magpie": _read(MAGPIE)}

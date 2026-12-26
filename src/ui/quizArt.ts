@@ -41,6 +41,13 @@ export const QUIZ_ART: Record<string, QA[]> = {
     ["16b", "16", ["🧭", "🖍️", "🥚"]],
     ["08b", "08", ["🍪🍪", "😋", "🗑️"]]
   ],
+  magpie: [
+    ["03b", "03", ["@bigsnake", "🦉", "🐱"]],
+    ["07", "08b", ["⛵", "@hut", "🌳"]],
+    ["13b", "15", ["🔔", "🔔🔔", "🔔🔔🔔"]],
+    ["11", "13b", ["@magpies", "🐰", "🐵"]],
+    ["16", "16b", ["🍎", "@riceball", "🐟"]]
+  ],
   patjuk: [
     ["01b", "04", ["@redbean", "🥕", "🌽"]],
     ["10", "18", ["@ricecake", "@patjuk", "🍜"]],
@@ -78,6 +85,8 @@ export const QUIZ_ART: Record<string, QA[]> = {
 
 /** 그림이 따로 없는 보기: 파란 단추(구멍 네 개) · 나무 사다리 */
 export const DRAWN: Record<string, string> = {
+  "@hut": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M10 25h28v15H10z" fill="#ecd3a4" stroke="#8a5f35" stroke-width="1.8"/><path d="M20 28h8.5v12H20z" fill="#fff6df" stroke="#8a5f35" stroke-width="1.6"/><path d="M24.2 28v12M20 32h8.5M20 36h8.5M13 29.5h4v4h-4zM32 29.5h4v4h-4z" fill="none" stroke="#8a5f35" stroke-width="1.1"/><path d="M3.5 27C7 15 14 9.5 24 9.5S41 15 44.5 27c-6-2.6-13-3.4-20.5-3.4S9.500 24.400 3.500 27z" fill="#d8ab58" stroke="#8a5f35" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 17l-3 6M18 13l-2 9M24 12v10M30 13l2 9M36 17l3 6" stroke="#b28338" stroke-width="1.4" stroke-linecap="round"/><path d="M6 41h36" stroke="#9c8a63" stroke-width="2" stroke-linecap="round"/></svg>`,
+  "@riceball": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M4 33c8-7 32-7 40 0-6 8-34 8-40 0z" fill="#6fa653" stroke="#41702f" stroke-width="1.8"/><path d="M7 33.500h34" stroke="#41702f" stroke-width="1.200"/><circle cx="24" cy="22.500" r="13.500" fill="#fffdf6" stroke="#c9b58f" stroke-width="1.800"/><g fill="none" stroke="#e2d6bb" stroke-width="1.800" stroke-linecap="round"><path d="M17 18l2-1.500M23 14.500h2.200M29.500 18l1.600 1.600M19 25l2 1.200M26 23l2.200-.8M31 27l-1.500 1.500M23 30.500h2.200M16 23.500v1.800"/></g></svg>`,
   "@redbean": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><g fill="#8f2230" stroke="#5e1420" stroke-width="1.6"><ellipse cx="17" cy="19" rx="8" ry="6" transform="rotate(-24 17 19)"/><ellipse cx="32" cy="21" rx="8" ry="6" transform="rotate(20 32 21)"/><ellipse cx="24" cy="33" rx="8.5" ry="6.2" transform="rotate(-6 24 33)"/></g><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M13 18.5l4-2M29 18l4 1M21 31.5h5"/></g></svg>`,
   "@patjuk": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M5 22h38c0 11-7 18-19 18S5 33 5 22z" fill="#c08a4e" stroke="#7d5228" stroke-width="2"/><ellipse cx="24" cy="22" rx="19" ry="7" fill="#7c2530" stroke="#7d5228" stroke-width="2"/><g fill="#fff" stroke="#e3d3c4"><circle cx="17" cy="21.5" r="3.2"/><circle cx="26" cy="24" r="3.2"/><circle cx="32" cy="20.5" r="3"/></g><path d="M18 11c-2-3 2-4 0-7M29 11c-2-3 2-4 0-7" stroke="#b9a99a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
   "@button": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><circle cx="24" cy="25.5" r="19" fill="#1f5fae"/><circle cx="24" cy="23.5" r="19" fill="#3f8fe6"/><circle cx="24" cy="23.5" r="13.5" fill="#5aa7f2" stroke="#2f78cc" stroke-width="2"/><path d="M10 16a17 17 0 0 1 11-9" fill="none" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round"/><g fill="#1d4f94"><circle cx="19.5" cy="19" r="2.7"/><circle cx="28.5" cy="19" r="2.7"/><circle cx="19.5" cy="28" r="2.7"/><circle cx="28.5" cy="28" r="2.7"/></g></svg>`,

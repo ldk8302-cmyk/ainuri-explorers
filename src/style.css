@@ -1995,7 +1995,7 @@ img.tpic { width: 100%; height: 100%; object-fit: contain; padding: 6%; box-sizi
 /* ───── 39단계: 상점 인형 칸 Pu언니 묶음 ───── */
 .subcat { margin: 12px 4px 6px; font-size: 17px; color: #7a4a2c; }
 .subcat.pu { color: #d6457a; }
-/* 🛠️ 운영자 모드 */
+/* 🛠️ 관리자 모드 */
 .note.opbar { background: #2b2d42; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .note.opbar button { padding: 4px 12px; min-height: 0; font-size: 14px; }
 .opcard .row2 { display: flex; gap: 8px; } .opcard .row2 button { flex: 1; }
@@ -3193,3 +3193,9 @@ body:has(.gwin) #sky { opacity: 0; } body:has(.gwin) #app { background: none; }
 @media (orientation: landscape) and (max-height: 500px) { .qjg { display: flex; flex-flow: row; align-items: center; justify-content: center; gap: 16px; } .qjg .qjig.full { aspect-ratio: 3 / 4; width: auto; height: 58vh; margin: 34px 0 0; } .qjsee { width: 90px; height: 120px; } }
 .qstars { position: absolute; inset: 0; pointer-events: none; } .qstars button { pointer-events: auto; }
 @media (orientation: landscape) and (max-height: 500px) { .qstars { top: 56px; } .qfr.n4 { width: auto; flex-wrap: nowrap; } .quest .qfr.n4 button { width: 78px; flex: none; } }
+
+/* 📖 관리자 화면: 책마다 읽은 친구 */
+.bkrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 8px 12px; text-align: left; font-size: 16px; border-radius: 14px; background: var(--card2); }
+.bkrow em { font-style: normal; white-space: nowrap; font-size: 15px; } .bkrow.on { outline: 2px solid var(--line, #e4ddf5); }
+.bkwho { padding: 6px 12px 2px; font-size: 15px; text-align: left; } .bkwho p { margin: 6px 0; line-height: 2; }
+.bkwho span { display: inline-block; margin: 0 6px 0 0; padding: 0 10px; border-radius: 99px; background: #f1eef8; line-height: 1.7; } .bkwho .y { background: #e2f6e4; } .bkwho i { font-style: normal; color: #a96a00; font-size: 12px; }

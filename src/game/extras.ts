@@ -255,7 +255,7 @@ export function growPlay(id: string, from: number, to: number, now = Date.now())
 }
 /** 놀이 기회 1번 쓰기(없으면 false). 20분 충전 기회를 먼저 쓰고, 다 쓰면 보너스 기회를 써요 */
 export function usePlay(id: string, now = Date.now()): boolean {
-  if (id === "__op") return true; // 🛠️ 운영자는 놀이 횟수 제한 없이
+  if (id === "__op") return true; // 🛠️ 관리자는 놀이 횟수 제한 없이
   if (evOn(now) && playMax() >= UNL) return true; // 🎄 이벤트 동안 논 것은 세지 않아요
   const a = playLog(id, now);
   if (playMax() <= 0) return false; // 부모님이 놀이방을 쉬게 했어요
