@@ -5,7 +5,7 @@
 # - 열쇠는 환경의 네트워크 비밀(texttospeech.googleapis.com)이 붙여 줘요
 import base64, json, os, sys, threading, time, urllib.request, urllib.error
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
-R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R); DST = os.path.join(R, "../../public/voice/st"); USE = os.path.join(R, "google_usage.json")
+R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R); DST = os.path.join(R, "../../public/voice/st"); USE = os.path.join(R, os.environ.get("USAGE", "google_usage.json"))   # 여러 창에서 함께 만들 때는 창마다 한도를 나눠 따로 적어요(탐험지도: google_usage_map.json)
 VOICE, RATE = "ko-KR-Chirp3-HD-Sulafat", float(os.environ.get("RATE", "1.0")); lock = threading.Lock(); U = json.load(open(USE)); RAW = os.environ["RAW"]; os.makedirs(RAW, exist_ok=True); os.makedirs(DST, exist_ok=True)
 last = [0.0]
 
@@ -13,8 +13,12 @@ def book(n):
     """보내기 전에 먼저 적어요(실패해도 센 채로 둬요: 넘치는 것보다 나아요)"""
     with lock:
         if U["used"] + n > U["limit"]: return False
-        U["used"] += n; json.dump(U, open(USE + ".tmp", "w"), indent=1); os.replace(USE + ".tmp", USE); w = max(0, last[0] + .32 - time.time()); last[0] = time.time() + w
+        U["used"] += n; json.dump(U, open(USE + ".tmp", "w"), indent=1); os.replace(USE + ".tmp", USE); w = max(0, last[0] + float(os.environ.get("PACE", ".32")) - time.time()); last[0] = time.time() + w
     time.sleep(w); return True
+
+def back(n):
+    """너무 많이 보내서 돌려보낸 것(429)은 읽지 않은 글이라 빼요"""
+    with lock: U["used"] -= n; json.dump(U, open(USE + ".tmp", "w"), indent=1); os.replace(USE + ".tmp", USE)
 
 def fetch(a):
     from say_ko import read
@@ -25,7 +29,7 @@ def fetch(a):
         if not book(len(x)): return h, "한도"
         try: r = json.load(urllib.request.urlopen(urllib.request.Request("https://texttospeech.googleapis.com/v1/text:synthesize", b, {"content-type": "application/json"}), timeout=60))
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 503): time.sleep(float(e.headers.get("retry-after") or 15 * (k + 1))); continue
+            if e.code in (429, 500, 503): back(len(x)) if e.code == 429 else None; time.sleep(float(e.headers.get("retry-after") or 15 * (k + 1))); continue
             return h, f"{e.code} {e.read()[:200]!r}"
         except Exception as e: time.sleep(3); continue
         open(f + ".t", "wb").write(base64.b64decode(r["audioContent"])); os.replace(f + ".t", f); return h, "ok"

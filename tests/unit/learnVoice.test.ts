@@ -42,6 +42,6 @@ test("학습방 글 모으기", () => {
 }, 600000);
 
 test("📊 구글 목소리 사용량은 사용자가 정한 90만 글자를 넘지 않아요", () => {
-  const u = JSON.parse(readFileSync("scripts/voice/google_usage.json", "utf8"));
-  expect(u.limit).toBe(900000); expect(u.used).toBeLessThanOrEqual(u.limit);
+  const [u, m] = ["google_usage", "google_usage_map"].map((f) => JSON.parse(readFileSync(`scripts/voice/${f}.json`, "utf8"))); // 학습방 · 탐험지도
+  expect(u.limit).toBe(900000); expect(u.used + m.used).toBeLessThanOrEqual(900000);
 });

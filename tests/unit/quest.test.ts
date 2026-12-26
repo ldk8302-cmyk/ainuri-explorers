@@ -102,6 +102,13 @@ test("이야기 모험의 말과 동물 소리는 모두 녹음이 있어요", (
   for (const w of Object.values(OPEN()).flatMap((q) => q.ep.flatMap((e) => e.make().flatMap((x) => (x.k === "pick" && x.en ? [x.en] : x.k === "talk" ? x.todo.flatMap((t) => [t.en, ...t.opts.map((o) => o[0])]) : []))))) expect(en.has(voiceHash(w))).toBe(true);
 });
 
+test("탐험지도의 말은 모두 학습방과 같은 목소리(voice/st)로도 녹음이 있어요", () => {
+  // 새로 만들기: 녹음 목록을 비우고 QUEST_OUT 으로 모아 → USAGE=google_usage_map.json scripts/voice/google_tts.py (docs/voice-google.md)
+  const M: Record<string, string> = {}; for (const t of LINES()) M[voiceHash(t)] = t;
+  const st = new Set<string>(JSON.parse(readFileSync("public/voice/st/index.json", "utf8")));
+  expect(Object.entries(M).filter(([h]) => !st.has(h)).map(([, t]) => t)).toEqual([]);
+});
+
 test("미로는 어디서든 도착할 수 있고 주울 것 셋도 모두 갈 수 있어요", () => {
   const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   for (let k = 0; k < 200; k++) {

@@ -1,8 +1,8 @@
-# 🎙️ 학습방 목소리(구글)
+# 🎙️ 학습방 · 탐험지도 목소리(구글)
 
 - 목소리: Google Cloud Text-to-Speech `ko-KR-Chirp3-HD-Sulafat` · 보통 빠르기. 미리 만든 녹음 파일만 앱에 넣고, 앱이 구글에 연결하지는 않아요.
-- 쓰는 곳: 학습방(단계 문제 · 보기 · 힌트 · 칭찬 · 주제 카드 · 주제 퀴즈)에서만. 파일은 `public/voice/st/`.
-- 사용량: 모두 합쳐 **90만 글자까지**(사용자가 정한 한도). `scripts/voice/google_usage.json`에 쌓이고, 닿으면 도구가 멈춰요.
+- 쓰는 곳: 학습방(단계 문제 · 보기 · 힌트 · 칭찬 · 주제 카드 · 주제 퀴즈)과 탐험지도(이야기 모험 · 섬 이야기)에서만. 파일은 `public/voice/st/`.
+- 사용량: 모두 합쳐 **90만 글자까지**(사용자가 정한 한도). `scripts/voice/google_usage.json`(학습방)과 `google_usage_map.json`(탐험지도, 그중 10만까지)에 쌓이고, 닿으면 도구가 멈춰요.
 - 보내지 않는 것: 반 친구 이름이 들어간 글.
 
 ## ⚠️ 정식으로 쓰기 전에 확인할 것
@@ -15,5 +15,6 @@
 ```
 LEARN_OUT=learn.json npx vitest run learnVoice     # 학습방 문제 글(자주 나오는 차례)
 TOPIC_OUT=topic.json npx vitest run topicCards     # 주제 카드 글
-RAW=<작업 폴더> python3 scripts/voice/google_tts.py need.json   # {열쇠: 글}
+QUEST_OUT=q.json npx vitest run quest             # 탐험지도 글(ko/index.json 을 잠깐 []로 두면 모두 모아요)
+RAW=<작업 폴더> python3 scripts/voice/google_tts.py need.json   # {열쇠: 글} · 탐험지도는 USAGE=google_usage_map.json
 ```

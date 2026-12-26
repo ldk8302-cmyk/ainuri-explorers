@@ -84,7 +84,7 @@ const app = () => document.getElementById("app")!;
 function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : "#5b579e"); }
 function render() {
   if (st.playing || st.hold) return;
-  studyRoom(ui.view === "learn");
+  studyRoom(ui.view === "learn" || ui.view === "map"); // 학습방 · 탐험지도(섬 이야기)는 같은 목소리
   try {
     play.stop();
     let html: string;
