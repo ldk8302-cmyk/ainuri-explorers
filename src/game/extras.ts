@@ -8,7 +8,7 @@ import { josa } from "../core/hangul";
 import type { Q } from "../quiz/types";
 import { groupDone, randomSticker, STK_BY, STK_GROUP, tierOf, TIER_NAME } from "../data/stickers";
 import { seasonOf, IT, ITEMS, RETIRED } from "../data/items";
-import { BOX_PT, DUP_STK_PT, GIFT_PT, GOAL_PT, STAMP, TOPIC_BADGE } from "./rewards";
+import { BOX_PT, DUP_STK_PT, GIFT_PT, GIFT_PATH, goalPt, MIX_PT, STAMP, TOPIC_BADGE, type MixKind } from "./rewards";
 import { itemOpen } from "./unlock";
 import type { Player } from "./player";
 import { TK_MAX } from "../config";
@@ -138,11 +138,29 @@ export function goalStep(p: Player, t = today(), noTk = false): string[] {
   // 2단계째: 응원 티켓 1장(하루 1번)
   if (p.dg === WARM && !p.gk && warmTicket(p, t)) return ["🎟️ 2단계 완료! 응원 티켓 +1 (한 단계 더 하면 오늘의 목표 달성!)"];
   if (p.dg >= GOAL && !p.gk) {
-    p.gk = 1; p.pt += GOAL_PT; p.xp += GOAL_PT; addTicket(p);
+    const pt = goalPt(streakOf(p.att, t)); p.gk = 1; p.pt += pt; p.xp += pt; addTicket(p);
     const got = giveSticker(p, "xg") ? "xg" : luckySticker(p);
-    return [`🎯 오늘 목표 달성! +${GOAL_PT}P · 🎟️ +1${got ? ` · ${STK_BY[got][1]}` : ""}`];
+    return [`🎯 오늘 목표 달성! +${pt}P · 🎟️ +1${got ? ` · ${STK_BY[got][1]}` : ""}`];
   }
   return [];
+}
+
+// ── 🌈 골고루 보너스: 하루에 서로 다른 공부를 할수록 커져요 ──
+const MXK = (id: string) => "kk-mix-" + id;
+export const MIX_NAME: Record<MixKind, [string, string]> = { map: ["🗺️", "모험"], learn: ["✏️", "학습방"], book: ["📖", "책"], aloud: ["🎤", "말하기"], cards: ["👑", "위인"] };
+/** 오늘 한 공부 갈래 */
+export function mixToday(id: string, t = today()): MixKind[] {
+  try { const o = JSON.parse(localStorage.getItem(MXK(id)) || "{}"); return o && o.d === t && Array.isArray(o.k) ? o.k.filter((k: string) => k in MIX_NAME) : []; } catch { return []; }
+}
+export function mixBonus(p: Player, k: MixKind, t = today()): string[] {
+  const L = mixToday(p.id, t);
+  if (L.includes(k)) return [];
+  L.push(k);
+  try { localStorage.setItem(MXK(p.id), JSON.stringify({ d: t, k: L })); } catch { return []; }
+  const pt = MIX_PT[L.length] ?? 0;
+  if (!pt) return [];
+  p.pt += pt; p.xp += pt;
+  return [`🌈 골고루 ${L.length}가지! ${L.map((x) => MIX_NAME[x][0]).join("")} +${pt}P`];
 }
 
 // ── 복습 문제(이 기기에만 저장) ──
@@ -185,8 +203,7 @@ export const BH_MAX = 20;
 export function addHints(p: Player, n: number) { p.bh = Math.min(BH_MAX, (p.bh || 0) + n); }
 /** 꾸미기 선물: 지금 열려 있고 아직 없는 아이템 하나(값이 싼 것 위주). 없으면 포인트 */
 export function giftItem(p: Player, cap = 150): string {
-  const pg = N(p.pg);
-  const L = ITEMS.filter((i) => !i.ss && !RETIRED.has(i.id) && !p.own.includes(i.id) && (cap > 150 || itemOpen(i, pg)) && i.price <= cap);
+  const L = ITEMS.filter((i) => !i.ss && !RETIRED.has(i.id) && !GIFT_PATH[i.id] && !p.own.includes(i.id) && (cap > 150 || itemOpen(i, p)) && i.price <= cap);
   if (!L.length) { const v = cap > 150 ? GIFT_PT.big : GIFT_PT.small; p.pt += v; return `💰 ${v}P`; }
   // 특별 선물(도전 섬)은 비싼 아이템 위주
   L.sort((a, b) => (cap > 150 ? b.price - a.price : a.price - b.price));

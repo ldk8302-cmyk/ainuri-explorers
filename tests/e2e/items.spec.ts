@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { enter, LOCAL, noHorizontalOverflow, subj } from "./helpers";
 
 const me = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me]; });
-const rich = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 9000, pg: 60 }); k.render(); });
+const rich = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 9000, pg: 60, lo: 60 }); k.render(); });
 
 test.describe("2단계: 일러스트·아이템", () => {
   test("문제·화면의 이모지가 Fluent 일러스트로 보여요(깨진 그림 없음)", async ({ page: p }) => {
@@ -71,7 +71,7 @@ test.describe("2단계: 일러스트·아이템", () => {
     await noHorizontalOverflow(p);
     for (const id of ["o_dino", "t_dino", "d_dino"]) {
       await p.locator(`.setcard [data-act=preview][data-arg=${id}]`).first().click();
-      await p.locator("[data-act=buy]").click();
+      await p.locator(id === "d_dino" ? "[data-act=claim]" : "[data-act=buy]").click(); // 공룡 장난감은 새싹 섬 보물(도전 선물)
     }
     await p.locator("[data-act=previewSet][data-arg=dino]").click();
     await p.locator("[data-act=wearSet][data-arg=dino]").click();
@@ -127,4 +127,17 @@ test("기본 옷은 상점 옷 칸 맨 위에서 언제든 골라 입어요", as
   await p.locator(`.item[data-arg=${mine}]`).click();
   await p.locator(`[data-act=wear][data-arg=${mine}]`).click();
   await expect(p.locator(".pvbar")).toContainText("입고 있어요");
+});
+
+test("🏅 도전 선물: 책을 읽으면 포인트 없이 받고, 아직이면 무엇을 하면 되는지 알려 줘요", async ({ page: p }) => {
+  await p.goto(LOCAL); await enter(p, "선물친구");
+  await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { pt: 5, bk: { jungle: 3 } }); k.render(); });
+  await p.locator(".tabs [data-arg=shop]").click(); await p.locator(".cats .giftb").click();
+  await expect(p.locator(".giftc")).toHaveCount(6);
+  await p.locator(".item[data-arg=o_general]").click();
+  await expect(p.locator(".lockmsg")).toContainText("위인 15명을 만나면"); await expect(p.locator(".waygo")).toContainText("위인");
+  await p.locator(".item[data-arg=d_pu_wave]").click(); await p.locator("[data-act=claim]").click();
+  await expect(p.locator(".item[data-arg=d_pu_wave]")).toContainText("착용 중");
+  const m = await me(p); expect(m.own).toEqual(["d_pu_wave"]); expect(m.pt).toBe(5);
+  await noHorizontalOverflow(p);
 });

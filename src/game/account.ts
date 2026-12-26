@@ -15,7 +15,7 @@ export function resetScores(p: Player, now = Date.now()) {
 }
 
 /** 이 기기에 따로 저장된 그 친구의 기록(복습·놀이 기회·펫·스티커 기록 등, all이면 그림·인형 방까지 모두) */
-const DEV_KEYS = ["kk-rv-", "kk-play-", "kk-et-", "kk-lp-", "kk-lq-", "kk-lh-", "kk-ls-", "kk-xq-", "kk-bk-", "kk-bp-", "kk-bx-", "kk-care-", "kk-cs-", "kk-gseen-", "kk-hs-", "kk-nr-", "kk-nt-", "kk-nudge-", "kk-nv-", "kk-pb-", "kk-prac-", "kk-sd-", "kk-tb-", "kk-wt-", "kk-bd-", "kk-ra-", "kk-rae-", "kk-sk-", "kk-stkg-", "kk-tc-"];
+const DEV_KEYS = ["kk-rv-", "kk-play-", "kk-et-", "kk-lp-", "kk-lq-", "kk-lh-", "kk-ls-", "kk-xq-", "kk-bk-", "kk-bp-", "kk-bx-", "kk-care-", "kk-cs-", "kk-gseen-", "kk-hs-", "kk-nr-", "kk-nt-", "kk-nudge-", "kk-nv-", "kk-pb-", "kk-prac-", "kk-sd-", "kk-tb-", "kk-wt-", "kk-bd-", "kk-ra-", "kk-rae-", "kk-sk-", "kk-stkg-", "kk-tc-", "kk-mix-", "kk-gn-"];
 export function clearDevice(id: string, all: boolean) {
   const keys = all ? [...DEV_KEYS, "kk-gal-"] : ["kk-rv-", "kk-play-", "kk-et-", "kk-lp-"];
   for (const k of keys) { try { localStorage.removeItem(k + id); } catch { /* */ } }

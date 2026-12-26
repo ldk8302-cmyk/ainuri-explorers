@@ -3,7 +3,7 @@ import { HERO_OPEN, BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, R
 import { PETS, sceneBody } from "../../src/art/extras";
 import { blank, lookOf, lookWith, normalize } from "../../src/game/player";
 import { av } from "../../src/art/avatar";
-import { itemNeed } from "../../src/game/unlock";
+import { itemCond } from "../../src/game/unlock";
 import { owns } from "../../src/game/xmas";
 import { WORN_FIT } from "../../src/art/shopPics";
 import { existsSync, readFileSync } from "node:fs";
@@ -67,12 +67,12 @@ describe("아이템", () => {
     }
   });
   test("등급이 한쪽에 쏠리지 않아요: 치마 · 겉옷 · 인형도 처음부터 살 수 있는 것이 있고, 등급과 열리는 단계가 맞아요", () => {
-    for (const i of ITEMS.filter((x) => !x.ss)) expect([[0, 4, 8], [12, 20], [32, 44]][tierOf(i) - 1], i.name).toContain(itemNeed(i));
+    for (const i of ITEMS.filter((x) => !x.ss)) expect([["", "reg:0", "reg:1", "reg:2"], ["reg:3", "ch:0"], ["ch:1", "ch:2"]][tierOf(i) - 1], i.name).toContain(itemCond(i));
     const groups: [string, (i: (typeof ITEMS)[number]) => boolean][] = [["치마", (i) => i.slot === "ot" && ["dress", "gown", "fairy", "hanbok"].includes(i.v.t)], ["겉옷·운동복", (i) => i.slot === "ot" && ["hoodie", "sport"].includes(i.v.t)], ["인형", (i) => i.slot === "dl"]];
     for (const [n, f] of groups) {
       const L = ITEMS.filter((i) => !i.ss && f(i));
       expect(L.filter((i) => tierOf(i) === 1).length / L.length, n + " 기본").toBeGreaterThanOrEqual(0.25);
-      expect(L.filter((i) => itemNeed(i) === 0).length, n + " 처음부터").toBeGreaterThanOrEqual(3);
+      expect(L.filter((i) => itemCond(i) === "").length, n + " 처음부터").toBeGreaterThanOrEqual(3);
     }
   });
   test("펫·배경 그림이 모두 있어요", () => {

@@ -7,7 +7,7 @@ const M = (p: Page) => p.evaluate(() => { const m = (window as any).__kk.games.m
 async function open(p: Page) {
   await p.goto(LOCAL);
   await enter(p, "미로왕");
-  await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 9, pg: 60 }); k.render(); });
+  await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 9, pg: 60, lo: 60 }); k.render(); });
   await p.locator(".rooms [data-act=games]").click();
   await p.locator("[data-act=gstart][data-arg=maze]").click();
   await expect(p.locator(".mzcard")).toHaveCount(10);

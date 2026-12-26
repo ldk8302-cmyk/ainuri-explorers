@@ -138,7 +138,7 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
   test("놀이 기회를 다 쓰면 잠기고, 시간이 지나면 다시 채워져요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "조절왕");
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 5; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 5; k.st.P[k.st.me].lo = 60; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
     await expect(p.locator(".rooms [data-act=games] .rplay")).toHaveText(/2\//);
     for (const g of ["memory", "draw"]) {
       await p.locator("[data-act=games]").first().click();

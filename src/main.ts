@@ -4,7 +4,7 @@ import { cheer } from "./data/cheer";
 import { seeGames, visited } from "./game/hub";
 import { micOn, micPref, setMicPref } from "./core/listen";
 import { applyLite, litePref, setLite } from "./ui/fx";
-import { GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace, itemOpen, itemNeed } from "./game/unlock";
+import { GAME_COND, TK_PRICE, claimGift, condAt, condSay, gameOpen, giftCond, itemCond, itemOpen, tkBuyOpen } from "./game/unlock";
 import { todayMission } from "./game/missions";
 import { finishAloud, finishBook, finishPerson } from "./game/activity";
 import { TREAT_PT } from "./game/rewards";
@@ -30,7 +30,7 @@ import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, reapplyStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { stageHtml, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
+import { stageHtml, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, GIFT_TAB, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
 import { loadCare, saveCare, eat, play as carePlay, toilet, shot, tickle, wish, needs, mood, restHours, ILL_TXT, MEAL, SNACK, type CareResult } from "./game/care";
 import { isOp, OP_ID, opPlayer, opWipe } from "./game/op";
@@ -115,7 +115,7 @@ function render() {
       }
       const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView()
         : ui.view === "map" ? mapView() : ui.view === "toys" ? (tb ? tb.shelf() : toysWait()) : ui.view === "learn" ? learnView()
-        : ui.view === "book" ? bookView() : ui.view === "games" ? (!gm ? gamesWait() : gm.gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id), N(me.pg), N(me.pt))) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 홈으로</button></p>` : homeView();
+        : ui.view === "book" ? bookView() : ui.view === "games" ? (!gm ? gamesWait() : gm.gamesMenu(me, playLeft(me.id), playWait(me.id))) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 홈으로</button></p>` : homeView();
       html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
@@ -674,7 +674,7 @@ async function pwPick(i: number) {
 function buy(id: string) {
   const p = get(st.me!), it = IT[id];
   if (!it || owns(p, id)) return;
-  if (!itemOpen(it, N(p.pg))) { st.msg = `🔒 탐험 지도 ${needPlace(itemNeed(it))}를 통과하면 살 수 있어요!`; return render(); }
+  if (!itemOpen(it, p)) { st.msg = giftCond(id) ? `🏅 ${condSay(giftCond(id))} 받아요!` : `🔒 ${condSay(itemCond(it))} 살 수 있어요!`; return render(); }
   if (p.pt < it.price) { st.msg = "포인트가 조금 모자라요. 문제를 더 풀어 볼까요? 💪"; return render(); }
   p.pt -= it.price; p.own.push(id); equip(p.eq, it); p.ts = Date.now();
   sfx("coin"); flag.wear();
@@ -805,6 +805,15 @@ const ACT: Record<string, (arg: string) => void> = {
   hint: () => play.hint(),
   sayOpt: (i) => play.sayOpt(Number(i)),
   sayAll: () => play.sayAll(),
+  giftTab: () => { ui.cat = GIFT_TAB; ui.pvs = null; ACT.tab("shop"); },
+  /** 🏅 도전 선물 받기 */
+  claim: (id) => {
+    const p = get(st.me!), it = claimGift(p, id);
+    if (!it) return;
+    equip(p.eq, it); flag.wear(); sfx("fanfare"); ui.pv = id; ui.pvs = null;
+    st.msg = `🏅 ${josa(it.name, "을/를")} 받았어요!`; say(cheer("win"));
+    saveMe(); render();
+  },
   seasonGo: () => { ui.cat = SEASON_TAB; ui.pv = null; ui.pvs = null; ACT.tab("shop"); },
   cat: (i) => { ui.cat = Number(i) || 0; ui.pv = null; ui.pvs = null; st.msg = ""; render(); },
   preview: (id) => { ui.pv = ui.pv === id ? null : id; ui.pvs = null; st.msg = ""; render(); },
@@ -842,7 +851,7 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!gm) { loadGames().then(() => ACT.gstart(k)).catch(() => { st.msg = "📡 놀이를 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); }); return; }
     if (!studyGate()) return;
     const p = get(st.me);
-    if (!gameOpen(k, N(p.pg))) { st.msg = `🔒 탐험 지도 ${needPlace(GAME_NEED[k])}를 통과하면 열려요!`; ui.view = "games"; return render(); }
+    if (!gameOpen(k, p)) { st.msg = `🔒 ${condSay(GAME_COND[k])} 열려요!`; ui.view = "games"; return render(); }
     const EV = evOn();
     if (k !== "draw" && !EV) {
       if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 오늘 2단계를 하면 받을 수 있어요"; return render(); }
@@ -865,10 +874,10 @@ const ACT: Record<string, (arg: string) => void> = {
   tbGo: (a) => { const [id, lv] = a.split(":"); ui.view = "toys"; if (studyGate()) tb?.go(id, Number(lv)); else tb?.closeSheet(); },
   questGo: (a) => { const [i, e] = a.split(":").map(Number); document.getElementById("regm")?.remove(); ui.mapCh = -1; if (studyGate()) adventure(i, e); },
   gRetry: () => { gmErr = false; render(); },
-  glock: (k) => { st.msg = `🔒 탐험 지도 ${needPlace(GAME_NEED[k] || 0)}를 통과하면 열려요! 지도를 더 탐험해 봐요 🗺️`; render(); },
+  glock: (k) => { const c = GAME_COND[k], [a, b] = condAt(get(st.me!), c); st.msg = `🔒 ${condSay(c)} 열려요! (지금 ${a}/${b})`; render(); },
   buyTk: () => {
     const p = get(st.me!);
-    if (N(p.pg) < TK_BUY_NEED || N(p.tk) >= TK_MAX) return;
+    if (!tkBuyOpen(p) || N(p.tk) >= TK_MAX) return;
     if (N(p.pt) < TK_PRICE) { st.msg = `포인트가 ${TK_PRICE - N(p.pt)}P 모자라요. 문제를 더 풀어 볼까요? 💪`; return render(); }
     p.pt = N(p.pt) - TK_PRICE; addTicket(p); p.ts = Date.now(); sfx("coin");
     st.msg = "🎟️ 티켓을 1장 샀어요!"; saveMe(); render();

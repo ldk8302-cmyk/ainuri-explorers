@@ -138,12 +138,12 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     await expect(p.locator(".gmenu h2")).toContainText("잠겨");
     if (ti.project.name === "w390") await shot(p, "11-놀이상자-잠김");
     await setMe(p, { pg: 4, tk: 3, pt: 200 });
-    await expect(p.locator(".gbtn.lockd")).toHaveCount(7); // 그림·카드·미로·풍선만 열려요(퍼즐은 6단계)
+    await expect(p.locator(".gbtn.lockd")).toHaveCount(8); // 그림·카드(첫 모험)·미로(무지개 마을)만 열려요 — 나머지는 책 · 학습방 별 · 다른 마을
     await expect(p.locator("[data-act=buyTk]")).toBeEnabled();
     await p.locator("[data-act=buyTk]").click();
     expect((await me(p)).tk).toBe(4); expect((await me(p)).pt).toBe(140);
     await p.locator(".gbtn.lockd").first().click({ force: true });
-    await expect(p.locator(".note", { hasText: "통과하면 열려요" })).toBeVisible();
+    await expect(p.locator(".note", { hasText: /면 열려요/ })).toBeVisible();
     if (ti.project.name === "w390") await shot(p, "12-놀이상자-일부열림");
     // 꾸미기: 비싼 아이템은 잠겨 있어요
     await p.locator(".tabs [data-arg=shop]").click();

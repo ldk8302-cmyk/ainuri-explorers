@@ -14,7 +14,8 @@ import { chDone, chOpen, lockReason, nextReg, regOpen, steps } from "../game/map
 import { THEMES } from "../quiz/themes";
 import { installBtn, installSnd } from "./install";
 import { GAMES } from "./gameList";
-import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED, boxOpen } from "../game/unlock";
+import { COND_ORDER, boxOpen, claimable, condAt, condGo, condIcon, condMet, condSay, condTag, giftCond, itemCond, itemOpen } from "../game/unlock";
+import { GIFT_KIND, GIFT_PATH } from "../game/rewards";
 import { TOYS, toysOf } from "../game/toybox";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
 import { ACTIVITY, BADGE, DAILY } from "../game/rewards";
@@ -158,8 +159,8 @@ export function pwView(w: PwState) {
 export function tabs() {
   // 아래쪽 탭: 홈 · 탐험지도 · 상점 · 스티커북 · 친구 (선생님 탭은 비밀번호로 연 기기에서만)
   const p = st.me && st.P[st.me] ? get(st.me) : null;
-  // 빨간 알림 숫자: 지금 살 수 있는 꾸미기 수
-  const nb = p ? buyable(p) : 0;
+  // 빨간 알림 숫자: 지금 살 수 있는 꾸미기 + 받을 수 있는 도전 선물 수
+  const nb = p ? buyable(p) + claimable(p).length : 0;
   // 탐험지도는 홈의 🚀 모험 카드(🗺️ 지도 버튼)에서 열어요. ⚙️ 설정은 맨 오른쪽
   const T: [string, string, string, number, string][] = [["home", "🏠", "홈", 0, "#ffd6e8"], ["shop", "🛍️", "상점", nb, "#fff1b8"], ["book", "🌟", "스티커북", 0, "#ece0ff"], ["board", "🤝", "친구", 0, "#d6f7e9"], ...(teacherOpen() ? [["admin", "📋", "관리자", 0, "#ffe2cc"] as [string, string, string, number, string]] : [])];
   const cur = ["learn", "map", "toys"].includes(ui.view) ? "home" : ui.view;
@@ -234,7 +235,7 @@ function goCard(p: Player, a: number[], nx: number, all: boolean, boss: boolean)
 
 /** 학습방 · 놀이방 · 영어 명작방(41단계: 그림책방에서 이름 바꿈) */
 function rooms(p: Player) {
-  const pg = N(p.pg), boxOn = boxOpen(pg), ng = boxOn ? newGames(p) : 0, rd = readCount(p.id);
+  const pg = N(p.pg), boxOn = boxOpen(p), ng = boxOn ? newGames(p) : 0, rd = readCount(p.id);
   const gsub = !boxOn ? "🔒" : `${evOn() ? "🎄 모두 열림" : `🎟️ ${N(p.tk)}`}</small><small class="rplay">⚡ ${unlimitedPlay() ? "♾️" : `${playLeft(p.id)}/${playMax()}`}`;
   const gnb = !boxOn ? "" : ng ? `<span class="nb">NEW!</span>` : "";
   return `<div class="rooms">
@@ -533,8 +534,15 @@ export function tryVerb(slot: string): string {
   return "입어";
 }
 
+/** 🔒 무엇을 하면 되는지 + 지금 얼마나 했는지 + 바로 가기 */
+function wayTo(p: Player, c: string, then: string) {
+  const [a, b] = condAt(p, c), go = condGo(p, c);
+  return `<p class="tiny lockmsg">${condIcon(c)} <b>${condSay(c)}</b> ${then} <small>(지금 ${a}/${b})</small></p>${go ? `<button class="waygo" data-act="${go[0]}" data-arg="${go[1]}">${go[2]}</button>` : ""}`;
+}
 /** 계절 한정 탭 번호(세트 탭 다음) */
 export const SEASON_TAB = SET_TAB + 1;
+/** 🏅 도전 선물 탭 */
+export const GIFT_TAB = SET_TAB + 2;
 export function shopView() {
   const p = get(st.me!);
   const setTab = ui.cat === SET_TAB;
@@ -553,9 +561,11 @@ export function shopView() {
       ? `<div class="pvbar"><b>${pv.name}</b><span class="tag on">입고 있어요 ✨</span></div>`
       : owned
       ? `<div class="pvbar"><b>${pv.name}${badge}</b><button class="${wearing ? "" : "pri"}" data-act="wear" data-arg="${pv.id}">${wearing ? wearWords(pv.slot)[1] : wearWords(pv.slot)[0] + " ✨"}</button></div>`
-      : !itemOpen(pv, N(p.pg))
-        ? `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="buy" disabled aria-disabled="true">🔒 ${pv.price}P</button></div><p class="tiny lockmsg">🔒 🗺️ <b>${needPlace(itemNeed(pv))}</b> 통과하면 살 수 있어요!</p>`
-        : `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="pri buy" data-act="buy" data-arg="${pv.id}" ${p.pt < pv.price ? "disabled" : ""}>${ico("coin", 22)} ${pv.price}P 사기</button></div>${p.pt < pv.price ? `<p class="tiny">💪 ${pv.price - p.pt}P 더 모아요!</p>` : ""}`;
+      : giftCond(pv.id) && condMet(p, giftCond(pv.id))
+        ? `<div class="pvbar"><b>${pv.name}${badge}</b><button class="pri claim" data-act="claim" data-arg="${pv.id}">🎁 선물 받기!</button></div>`
+      : !itemOpen(pv, p)
+        ? `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b>${giftCond(pv.id) ? "" : `<button class="buy" disabled aria-disabled="true">🔒 ${pv.price}P</button>`}</div>${wayTo(p, giftCond(pv.id) || itemCond(pv), giftCond(pv.id) ? "선물로 받아요!" : "살 수 있어요!")}`
+        : `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="pri buy" data-act="buy" data-arg="${pv.id}" ${p.pt < pv.price ? "disabled" : ""}>${ico("coin", 22)} ${pv.price}P 사기</button></div>${p.pt < pv.price ? `<p class="tiny">💪 ${pv.price - p.pt}P 더 모아요!</p>` : ""}${giftCond(pv.id) ? wayTo(p, giftCond(pv.id), "그냥 받아요!") : ""}`;
   } else if (pset) {
     const have = pset.items.filter((id) => owns(p, id)).length;
     action = `<div class="pvbar"><b>${pset.name} 미리보기</b>${have === pset.items.length ? `<button class="pri" data-act="wearSet" data-arg="${pset.id}">세트 입기 ✨</button>` : `<span class="tiny">🎁 ${have}/${pset.items.length}</span>`}</div>`;
@@ -566,13 +576,21 @@ export function shopView() {
   const sw = ""; // 40단계: 옷이 그린 그림이 되면서 옷 색깔 바꾸기는 없앴어요
   const tile = (i: typeof ITEMS[number]) => {
     const own = owns(p, i.id), on = isOn(i), t = tierOf(i);
-    const lk = !own && !itemOpen(i, N(p.pg));
-    const tag = on ? `<span class="tag on">착용 중</span>` : own ? (EV && !isBasic(i.id) && !p.own.includes(i.id) ? `<span class="tag own evt">🎄 써 봐요</span>` : `<span class="tag own">내 것</span>`) : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
+    const gc = own ? "" : giftCond(i.id), got = !!gc && !EV && condMet(p, gc), lk = !own && !got && !itemOpen(i, p);
+    const tag = on ? `<span class="tag on">착용 중</span>` : own ? (EV && !isBasic(i.id) && !p.own.includes(i.id) ? `<span class="tag own evt">🎄 써 봐요</span>` : `<span class="tag own">내 것</span>`) : got ? `<span class="tag gift">🎁 받아요!</span>` : gc && lk ? `<span class="tag want">${condIcon(gc)} ${condTag(gc)}</span>` : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
     const tierTag = i.ss ? `<span class="tier ss">${SEASON_INFO[i.ss].icon} 한정</span>` : t > 1 ? `<span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
-    return `<button class="item t${t} ${i.ss ? "season" : ""} ${ui.pv === i.id ? "sel" : ""} ${on ? "worn" : ""} ${lk ? "lockd" : ""}" data-act="preview" data-arg="${i.id}">${tierTag}<span class="thumb">${thumb(i.id, p)}</span><span class="iname">${i.name}</span>${tag}</button>`;
+    return `<button class="item t${t} ${i.ss ? "season" : ""} ${ui.pv === i.id ? "sel" : ""} ${on ? "worn" : ""} ${lk ? (gc ? "goal" : "lockd") : ""}" data-act="preview" data-arg="${i.id}">${tierTag}<span class="thumb">${thumb(i.id, p)}</span><span class="iname">${i.name}</span>${tag}</button>`;
   };
   let grid: string;
-  if (setTab) {
+  if (ui.cat === GIFT_TAB) {
+    grid = GIFT_KIND.map(([k, ic, t]) => {
+      const xs = ITEMS.filter((i) => GIFT_PATH[i.id]?.startsWith(k + ":")).sort((a, b) => Number(GIFT_PATH[a.id].split(":")[1]) - Number(GIFT_PATH[b.id].split(":")[1]));
+      const nx = xs.find((i) => !owns(p, i.id) && !condMet(p, GIFT_PATH[i.id])), c = nx ? GIFT_PATH[nx.id] : "", [a, b] = condAt(p, c), go = c && condGo(p, c);
+      return `<section class="card giftc"><h3 class="subcat">${ic} ${t} <small>${xs.filter((i) => owns(p, i.id)).length}/${xs.length}</small></h3>
+        ${nx ? `<div class="gprog"><span class="gbar" role="img" aria-label="${b} 가운데 ${a}"><i style="width:${Math.round((a / b) * 100)}%"></i></span><b>${a}/${b}</b>${go ? `<button data-act="${go[0]}" data-arg="${go[1]}">${go[2]}</button>` : ""}</div>` : ""}
+        <div class="g3">${xs.map(tile).join("")}</div></section>`;
+    }).join("");
+  } else if (setTab) {
     const worn = new Set(wornSets(eqOf(p)).map((x) => x.id));
     grid = SETS.filter((x) => x.items.every((id) => IT[id] && inShop(IT[id], EV ? [id] : p.own))).map((x) => {
       const have = x.items.filter((id) => owns(p, id)).length;
@@ -588,14 +606,15 @@ export function shopView() {
     const list = ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, EV ? [i.id] : p.own));
     // 39단계: 인형 칸은 💗 Pu언니 묶음을 먼저 보여 줘요
     // 40단계: 지금 살 수 있는 것 먼저(값 순), 그다음 🔒 열리는 단계 순으로 묶어 보여 줘요
-    const pg = N(p.pg);
     const byOpen = (xs: typeof list) => {
-      const srt = [...xs].sort((a, b) => itemNeed(a) - itemNeed(b) || a.price - b.price);
-      const open = srt.filter((i) => owns(p, i.id) || itemOpen(i, pg));
-      const lock = srt.filter((i) => !open.includes(i));
-      const groups = [...new Set(lock.map((i) => itemNeed(i)))];
+      const ord = (i: (typeof list)[number]) => COND_ORDER.indexOf(itemCond(i));
+      const srt = [...xs].sort((a, b) => ord(a) - ord(b) || a.price - b.price);
+      const open = srt.filter((i) => owns(p, i.id) || itemOpen(i, p) || (giftCond(i.id) && condMet(p, giftCond(i.id))));
+      const lock = srt.filter((i) => !open.includes(i) && !giftCond(i.id)), gift = srt.filter((i) => !open.includes(i) && giftCond(i.id));
+      const groups = [...new Set(lock.map(itemCond))];
       return (open.length ? `<div class="g3">${open.map(tile).join("")}</div>` : "") +
-        groups.map((n) => `<h4 class="lockh">🔒 🗺️ ${needPlace(n)} 통과하면 열려요 <small>(지금 ${Math.min(pg, n)}/${n})</small></h4><div class="g3">${lock.filter((i) => itemNeed(i) === n).map(tile).join("")}</div>`).join("");
+        (gift.length ? `<h4 class="lockh gifth">🏅 해내면 선물로 받아요</h4><div class="g3">${gift.map(tile).join("")}</div>` : "") +
+        groups.map((c) => { const [a, b] = condAt(p, c); return `<h4 class="lockh">🔒 ${condIcon(c)} ${condSay(c)} 열려요 <small>(지금 ${a}/${b})</small></h4><div class="g3">${lock.filter((i) => itemCond(i) === c).map(tile).join("")}</div>`; }).join("");
     };
     const pu = list.filter((i) => isPu(i.id)), ko = list.filter((i) => isKo(i.id));
     // 42단계: 악세사리는 핀 → 안경 → 머리띠 → 모자 순으로 묶어서
@@ -613,6 +632,7 @@ export function shopView() {
         ? ACC_H.map((h, g) => { const xs = list.filter((i) => accG(i) === g); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
         : byOpen(list);
   }
+  const gn = claimable(p).length;
   const ss = seasonOf();
   const banner = ss ? `<div class="seasonbar">${SEASON_INFO[ss].icon} <b>${SEASON_INFO[ss].name}</b> 한정! ⏰</div>` : "";
   return `<div class="card shopstage">
@@ -620,9 +640,9 @@ export function shopView() {
       <div class="chips"><span>${ico("coin", 22)} ${N(p.pt)}P</span></div>
       ${action}
     </div>
-    <div class="cats">${CATS.map((c, i) => `<button class="${ui.cat === i ? "on" : ""}" data-act="cat" data-arg="${i}">${c[0]}</button>`).join("")}<button class="${setTab ? "on" : ""}" data-act="cat" data-arg="${SET_TAB}">🎁 세트</button>${seasonOf() ? `<button class="${ui.cat === SEASON_TAB ? "on" : ""} sstab" data-act="cat" data-arg="${SEASON_TAB}">${SEASON_INFO[seasonOf()!].icon} 한정</button>` : ""}</div>
+    <div class="cats">${EV ? "" : `<button class="giftb ${ui.cat === GIFT_TAB ? "on" : ""}" data-act="cat" data-arg="${GIFT_TAB}">🏅 도전 선물${gn ? `<i class="tbadge">${gn}</i>` : ""}</button>`}${CATS.map((c, i) => `<button class="${ui.cat === i ? "on" : ""}" data-act="cat" data-arg="${i}">${c[0]}</button>`).join("")}<button class="${setTab ? "on" : ""}" data-act="cat" data-arg="${SET_TAB}">🎁 세트</button>${seasonOf() ? `<button class="${ui.cat === SEASON_TAB ? "on" : ""} sstab" data-act="cat" data-arg="${SEASON_TAB}">${SEASON_INFO[seasonOf()!].icon} 한정</button>` : ""}</div>
     ${EV ? evBar("모두 입어 봐요!") : banner}
-    ${EV ? "" : `<p class="tiny shoplock">🔒 = 🗺️ 더 가면 열려요</p>`}
+    ${EV ? "" : `<p class="tiny shoplock">${ui.cat === GIFT_TAB ? "🏅 포인트 없이, 해내면 선물로 받아요!" : "🔒 = 모험하면 열려요 · 🏅 = 해내면 선물"}</p>`}
     ${sw}
     ${grid}`;
 }
@@ -903,9 +923,9 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <li>🚀 <b>모험</b>: 섬 여섯 곳을 다니며 이야기 속 문제를 풀어요. 섬을 다 깨면 별 조각을 받아요.</li>
       <li>✏️ <b>학습방</b>: 과목마다 5단계예요. ${LV_PASS}점을 넘을 때마다 ⭐ 하나, 단계마다 다섯 개까지 모아요.</li>
       <li>📖 <b>영어 명작방</b>: 한글·영어로 읽어 주는 그림책이에요.</li>
-      <li>🎮 <b>놀이방</b>: 🎟️ 티켓 1장으로 한 번 놀아요. 티켓은 선생님 미션과 오늘의 ⭐ 목표로 받아요. 문제를 읽지 않고 찍으면 못 받아요.</li>
+      <li>🎮 <b>놀이방</b>: 🎟️ 티켓 1장으로 한 번 놀아요. 모험 · 책 · 학습방을 하면 놀이가 하나씩 열려요. 티켓은 선생님 미션과 오늘의 ⭐ 목표로 받아요. 문제를 읽지 않고 찍으면 못 받아요.</li>
       <li>🥚 <b>누리</b>: 문제를 풀어 모은 💰 포인트로 밥을 주면 자라요. 간식을 너무 많이 주거나 돌보지 않으면 아파요.</li>
-      <li>🛍️ <b>상점 · 스티커북</b>: 포인트로 옷을 사고, 공부하며 스티커를 모아요.</li>
+      <li>🛍️ <b>상점 · 스티커북</b>: 섬과 마을을 통과하면 새 물건이 열려요. 포인트로 사거나, 책 · 별 · 위인 · 출석 · 스티커로 🏅 도전 선물을 받아요.</li>
     </ul>
     <details class="rwguide"><summary>🎁 무엇을 하면 무엇을 받나요?</summary><ul class="acctl">${[...Object.values(ACTIVITY).map((a) => [a.icon, a.name, a.gives]), ...DAILY].map(([i, n, g]) => `<li>${i} <b>${n}</b>: ${g}</li>`).join("")}</ul></details>
     <button class="ghost wide" data-act="acctStep" data-arg="more">← 더 보기</button></div>`;
@@ -960,10 +980,12 @@ export function reportModal(p: Player) {
 }
 
 /** 📢 업데이트 소식(이 업데이트 뒤 처음 들어온 친구에게 한 번만) */
-export const NEWS_VER = "29";
+export const NEWS_VER = "30";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
   const L = [
+    ["🏅", "<b>도전 선물</b>: 책을 읽고, 별을 모으고, 위인을 만나면 멋진 옷과 친구를 <b>그냥 받아요</b>!"],
+    ["🗺️", "상점과 놀이방이 <b>마을 · 섬을 통과할 때마다</b> 새로 열려요 · 🌈 골고루 공부하면 포인트가 더!"],
     ["🥚", "<b>누리 키우기</b>: 이제 <b>밥과 간식</b>을 먹으면 자라요. 가는 길에 <b>🎁 간식 상자</b>!"],
     ["🍚", "<b>누리 돌보기</b>: 밥 · 간식 · 🚽 화장실 · ⚽ 놀이! 안 돌보면 🤒 아파서 💉 주사를 맞아요"],
     ["🌈", "스티커에 <b>특별·희귀·레어·전설</b> 등급이 생겼어요. 반짝반짝, 잘 안 나와요!"],

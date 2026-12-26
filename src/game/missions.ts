@@ -46,13 +46,14 @@ const hash = (s: string) => { let h = 7; for (const ch of s) h = (h * 31 + ch.ch
 export const todayMission = (t: number, day = today()): Mission => { const L = MISSIONS[t]; return L[hash(day + ":" + t) % L.length]; };
 
 /** 성과에 따른 보상 안내 */
-export const REWARD_GUIDE = `100점 🎟️티켓+${MISSION_PT}P · 90점↑ 🎟️티켓 · 성공 💡힌트 2개`;
+export const REWARD_GUIDE = `100점 🎟️티켓+${MISSION_PT.perfect}P · 90점↑ 🎟️티켓+${MISSION_PT.good}P · 성공 💡힌트 2개+${MISSION_PT.ok}P`;
 
 /** 미션 보상: 점수가 높을수록 좋은 선물 → 안내 문구 */
 export function missionReward(p: Player, sc: number, noTk = false): string {
   if (noTk) { addHints(p, 1); return "💡 힌트 +1 (찍어서 푼 단계라 티켓 대신)"; }
-  if (sc >= 100) { addTicket(p); p.pt += MISSION_PT; return `🎟️ 티켓 +1 · 💰 +${MISSION_PT}P`; }
-  if (sc >= 90) { addTicket(p); return "🎟️ 티켓 +1"; }
-  addHints(p, 2); return "💡 힌트 +2";
+  const pt = sc >= 100 ? MISSION_PT.perfect : sc >= 90 ? MISSION_PT.good : MISSION_PT.ok;
+  p.pt += pt;
+  if (sc >= 90) { addTicket(p); return `🎟️ 티켓 +1 · 💰 +${pt}P`; }
+  addHints(p, 2); return `💡 힌트 +2 · 💰 +${pt}P`;
 }
 

@@ -4,7 +4,7 @@ import { SPOTS } from "../../src/data/spots";
 import { ANIMAL_PAGES, COLOR_PAGES } from "../../src/data/colorPages";
 import { HIDES } from "../../src/data/hides";
 import { GAMES, ZONES } from "../../src/ui/gameList";
-import { GAME_NEED } from "../../src/game/unlock";
+import { GAME_COND } from "../../src/game/unlock";
 import { ARC, ARCS, BAND, arcStars } from "../../src/ui/arcade";
 import { HIT_SAMPLES, INST_SAMPLES } from "../../src/data/instSamples";
 import { hideApart, pickHides, pickSpots } from "../../src/ui/games";
@@ -14,7 +14,7 @@ const inside = (...v: number[]) => v.every((n) => n >= 0 && n <= 100);
 describe("🎪 새 놀이방", () => {
   test("두 마당에 놀이 11가지가 한 번씩만 있고, 여는 단계도 모두 있어요", () => {
     const all = ZONES.flatMap((z) => z[2]); expect([...all].sort()).toEqual(GAMES.map((g) => g[0]).sort()); expect(new Set(all).size).toBe(11);
-    expect(Object.keys(GAME_NEED).sort()).toEqual([...all].sort());
+    expect(Object.keys(GAME_COND).sort()).toEqual([...all].sort());
   });
   test("코드가 부르는 그림 파일이 모두 있어요", () => {
     const src = readFileSync("src/ui/arcade.ts", "utf8"), found = new Set<string>();

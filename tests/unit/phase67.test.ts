@@ -22,10 +22,10 @@ describe("67단계: 🎄 크리스마스 선물 이벤트", () => {
     const p = blank("p1"); p.n = "하나"; p.own = ["o_tee"]; p.eq = { ot: "o_tee" }; p.pt = 77; p.tk = 0;
     at("2026-12-23T20:00:00+09:00");
     const before = JSON.stringify(p), look = JSON.stringify(lookOf(p)), max = playMax();
-    expect(owns(p, "o_santa")).toBe(false); expect(boxOpen(0)).toBe(false); expect(usePlay("p1")).toBe(true); const left = playLeft("p1");
+    expect(owns(p, "o_santa")).toBe(false); expect(boxOpen(p)).toBe(false); expect(usePlay("p1")).toBe(true); const left = playLeft("p1");
     at("2026-12-25T23:59:00+09:00");
     for (const i of ITEMS) expect(owns(p, i.id)).toBe(!RETIRED.has(i.id));
-    for (const k of ["run", "band", "hidden"]) expect(gameOpen(k, 0)).toBe(true);
+    for (const k of ["run", "band", "hidden"]) expect(gameOpen(k, p)).toBe(true);
     expect(evWear(p, ["t_santa", "o_santa", "g_snow"].map((i) => IT[i]))).toBe(true);
     expect(eqOf(p).ot).toBe("o_santa"); expect(JSON.stringify(lookOf(p))).not.toBe(look);
     expect(evWear(p, [IT.o_santa], true)).toBe(false); expect(eqOf(p).ot).toBeUndefined();
@@ -35,7 +35,7 @@ describe("67단계: 🎄 크리스마스 선물 이벤트", () => {
     at("2026-12-26T00:00:00+09:00");
     expect(owns(p, "o_santa")).toBe(false); expect(eqOf(p)).toEqual({ ot: "o_tee" }); expect(JSON.stringify(lookOf(p))).toBe(look);
     expect(JSON.stringify(normalize("p1", JSON.parse(JSON.stringify(p))).eq)).toBe(JSON.stringify({ ot: "o_tee" }));
-    expect(playMax()).toBe(max); expect(playLeft("p1")).toBeGreaterThanOrEqual(left); expect(boxOpen(0)).toBe(false);
+    expect(playMax()).toBe(max); expect(playLeft("p1")).toBeGreaterThanOrEqual(left); expect(boxOpen(p)).toBe(false);
     p.pg = 1; expect(newGames(p)).toBeGreaterThan(0);
     expect(evClean()).toBe(true); expect(evClean()).toBe(false);
   });

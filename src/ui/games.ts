@@ -9,6 +9,7 @@ import { esc, rp, sh, R } from "../core/util";
 import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
 import { finishGame } from "../game/activity";
+import { N } from "../core/util";
 import { GAME_PT } from "../game/rewards";
 import { music, sfx } from "../core/sound";
 import { say, hush } from "../core/speech";
@@ -29,7 +30,6 @@ export { gamesMenu } from "./playMenu";
 
 import { GAMES, type GameKind } from "./gameList";
 export { GAMES, type GameKind };
-const REWARD = GAME_PT;
 const isArc = (k: string): k is ArcKind => ARCS.includes(k as ArcKind);
 
 let G: any = null;
@@ -122,7 +122,7 @@ function win(extra = "") {
   G.done = true;
   clearTimers();
   const p = get(st.me!);
-  finishGame(p);
+  const pt = finishGame(p);
   const sid = luckySticker(p), news = takeStkNews(), tr = sid ? tierOf(sid) : 0;
   saveLocal(); saveMe().catch(() => {});
   sfx("fanfare");
@@ -133,7 +133,8 @@ function win(extra = "") {
       ${extra ? `<p class="msg">${extra}</p>` : ""}
       ${s ? `<div class="stkwin"><span class="stkbig t${tr}">${stkPic(s[0])}</span><b>${tr >= 1 ? `<span class="tierchip t${tr}">${TIER_NAME[tr]}</span> ` : ""}${esc(s[2])} 스티커를 받았어요!</b></div>` : ""}
       ${news.map((l) => `<p class="msg">${l}</p>`).join("")}
-      <div class="pts">💰 +${REWARD}P</div>
+      <div class="pts">💰 +${pt}P</div>
+      <p class="msg gwhy">${N(p.dg) ? `📚 오늘 공부 ${Math.min(GAME_PT.max, N(p.dg))}번 → 놀이 포인트가 커졌어요!` : "📚 공부를 먼저 하면 놀이 포인트가 더 커져요!"}</p>
       <button class="${s ? "pri big " : ""}wide" data-act="book">📒 스티커북 보기</button>
       <button class="wide" data-act="games">🎮 다른 놀이 하기</button>
       <button class="ghost wide" data-act="gquit">🏠 홈으로</button>

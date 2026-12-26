@@ -17,7 +17,7 @@ export const isOp = (id: string | null | undefined) => id === OP_ID;
 export function opPlayer(g: "m" | "f" = "f"): Player {
   const p = normalize(OP_ID, Object.assign(blank(OP_ID), { n: "관리자", g }));
   setSteps(p, Array(REG_N).fill(4));
-  p.xp = 99999; p.pt = 999999; p.stars = 999; p.tk = 999; p.nu = GROW_AT[GROW_AT.length - 1];
+  p.lo = REG_N * 4; p.xp = 99999; p.pt = 999999; p.stars = 999; p.tk = 999; p.nu = GROW_AT[GROW_AT.length - 1];
   p.own = ITEMS.map((i) => i.id);
   p.stk = STK.map((s) => s[0]);
   p.ts = Date.now();
