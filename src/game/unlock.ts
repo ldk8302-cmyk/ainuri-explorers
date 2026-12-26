@@ -3,11 +3,12 @@ import { boxMode } from "./parent";
 /** 탐험 지도 진행(pg)으로 열리는 것들: 꾸미기 아이템 · 놀이방 놀이 · 티켓 사기 */
 import type { Item } from "../data/items";
 
-/** 아이템 값에 따라 필요한 지도 단계 수 */
+/** 아이템 값에 따라 필요한 지도 단계 수 — 등급과 맞춰요
+ *  기본(~110P): 0 · 4 · 8단계 / 특별(120~210P): 12 · 20단계 / 전설(220P~): 32 · 44단계 */
 export function itemNeed(i: Pick<Item, "price" | "ss">): number {
   if (i.ss) return 0; // 계절 한정 아이템은 기간 동안 누구나
   const p = i.price;
-  return p <= 80 ? 0 : p <= 100 ? 4 : p <= 120 ? 8 : p <= 150 ? 12 : p <= 200 ? 20 : p <= 260 ? 32 : 44;
+  return p <= 80 ? 0 : p <= 100 ? 4 : p < 120 ? 8 : p <= 150 ? 12 : p < 220 ? 20 : p <= 260 ? 32 : 44;
 }
 export const itemOpen = (i: Pick<Item, "price" | "ss">, pg: number) => pg >= itemNeed(i);
 

@@ -3,6 +3,7 @@ import { BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, RETIRED, SET
 import { PETS, sceneBody } from "../../src/art/extras";
 import { blank, lookOf, lookWith, normalize } from "../../src/game/player";
 import { av } from "../../src/art/avatar";
+import { itemNeed } from "../../src/game/unlock";
 import { owns } from "../../src/game/xmas";
 import { WORN_FIT } from "../../src/art/shopPics";
 import { existsSync, readFileSync } from "node:fs";
@@ -65,13 +66,22 @@ describe("아이템", () => {
       expect(+m[2] + +m[3], ot.id).toBeLessThanOrEqual(V[1] + V[3]);
     }
   });
+  test("등급이 한쪽에 쏠리지 않아요: 치마 · 겉옷 · 인형도 처음부터 살 수 있는 것이 있고, 등급과 열리는 단계가 맞아요", () => {
+    for (const i of ITEMS.filter((x) => !x.ss)) expect([[0, 4, 8], [12, 20], [32, 44]][tierOf(i) - 1], i.name).toContain(itemNeed(i));
+    const groups: [string, (i: (typeof ITEMS)[number]) => boolean][] = [["치마", (i) => i.slot === "ot" && ["dress", "gown", "fairy", "hanbok"].includes(i.v.t)], ["겉옷·운동복", (i) => i.slot === "ot" && ["hoodie", "sport"].includes(i.v.t)], ["인형", (i) => i.slot === "dl"]];
+    for (const [n, f] of groups) {
+      const L = ITEMS.filter((i) => !i.ss && f(i));
+      expect(L.filter((i) => tierOf(i) === 1).length / L.length, n + " 기본").toBeGreaterThanOrEqual(0.25);
+      expect(L.filter((i) => itemNeed(i) === 0).length, n + " 처음부터").toBeGreaterThanOrEqual(3);
+    }
+  });
   test("펫·배경 그림이 모두 있어요", () => {
     for (const i of ITEMS.filter((x) => x.slot === "pe" && !x.id.startsWith("e_ko"))) expect(PETS[i.v], i.id).toBeTruthy();
     for (const i of ITEMS.filter((x) => x.slot === "sc")) expect(sceneBody(i.v), i.id).not.toBe("");
   });
   test("등급: 가격에 따라 기본·특별·전설", () => {
     expect(tierOf(IT.h_short)).toBe(1);
-    expect(tierOf(IT.o_hood)).toBe(2);
+    expect(tierOf(IT.o_rain)).toBe(2);
     expect(tierOf(IT.o_gown)).toBe(3);
   });
   test("왕관과 머리를 누르는 모자는 같이 쓰지 않아요(머리띠는 괜찮아요)", () => {
