@@ -58,6 +58,32 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
     await expect(p.locator(".gwin")).toBeVisible({ timeout: 6000 });
   });
 
+  test("그림 퍼즐: 조각을 끌어다 놓으면 바뀌고, 맞은 조각은 붙고, 밖에 놓으면 돌아와요", async ({ page: p }, ti) => {
+    await p.goto(LOCAL); await enter(p, "끌기왕");
+    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6 }); k.render(); });
+    await open(p, "puzzle"); await p.locator('[data-arg="n:4"]').click(); await expect(p.locator(".pz")).toHaveCount(16);
+    const ord = async (): Promise<number[]> => (await G(p)).order;
+    const mid = async (i: number) => { const b = (await p.locator(`[data-arg="z:${i}"]`).boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2]; };
+    const drag = async (a: number, to: number[], pic = "") => { const m = await mid(a); await p.mouse.move(m[0], m[1]); await p.mouse.down(); await p.mouse.move((m[0] + to[0]) / 2, (m[1] + to[1]) / 2, { steps: 3 }); await p.mouse.move(to[0], to[1], { steps: 3 }); if (pic) await shot(p, pic); await p.mouse.up(); await p.waitForTimeout(230); };
+    const o0 = await ord(), bad = o0.findIndex((v, i) => v !== i);
+    await drag(bad, [5, 5]); expect(await ord()).toEqual(o0); await expect(p.locator(".pz.drag, .pz.sel, .pz.aim")).toHaveCount(0); // 밖에 놓기
+    let first = true;
+    for (let i = 0; i < 16; i++) { const o = await ord(); if (o[i] === i) continue; const j = o.indexOf(i); await drag(j, await mid(i), first && ti.project.name === "w390" ? "puzzle-끌기" : ""); first = false; const q = await ord(); expect(q[i]).toBe(i); if (q.every((v, k) => v === k)) break;
+      if (i === 5) { const k = q.findIndex((v, x) => v !== x); await drag(k, await mid(5)); expect(await ord()).toEqual(q); await drag(5, await mid(k)); expect(await ord()).toEqual(q); } } // 맞은 조각은 안 움직여요
+    await expect(p.locator(".pzgrid.done")).toBeVisible(); await expect(p.locator(".gwin")).toBeVisible({ timeout: 6000 });
+  });
+
+  test("그림 퍼즐: 손가락 터치로 끌어도 화면이 밀리지 않고 조각이 바뀌어요", async ({ page: p }) => {
+    await p.goto(LOCAL); await enter(p, "터치왕");
+    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6 }); k.render(); });
+    await open(p, "puzzle");
+    const o: number[] = (await G(p)).order, i = o.findIndex((v, k) => v !== k), j = o.indexOf(i), y0 = await p.evaluate(() => scrollY);
+    const mid = async (k: number) => { const b = (await p.locator(`[data-arg="z:${k}"]`).boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+    const a = await mid(j), b = await mid(i), c = await p.context().newCDPSession(p), t = (type: string, q?: { x: number; y: number }) => c.send("Input.dispatchTouchEvent", { type, touchPoints: q ? [q] : [] } as any);
+    await t("touchStart", a); for (let k = 1; k <= 6; k++) await t("touchMove", { x: a.x + ((b.x - a.x) * k) / 6, y: a.y + ((b.y - a.y) * k) / 6 }); await t("touchEnd");
+    await expect.poll(async () => (await G(p)).order[i]).toBe(i); expect(await p.evaluate(() => scrollY)).toBe(y0);
+  });
+
   test("그림 그리기: 밑그림이 70가지 넘고, 채우기는 선 안쪽만 칠해요 · 되돌리기 · 저장", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "색칠왕");
