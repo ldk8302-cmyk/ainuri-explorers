@@ -595,10 +595,14 @@ export function shopView() {
     // 42단계: 악세사리는 핀 → 안경 → 머리띠 → 모자 순으로 묶어서
     const accG = (i: (typeof list)[number]) => (i.slot === "pn" ? 0 : i.slot === "ac" ? 1 : i.slot === "ht" && i.name.includes("머리띠") ? 2 : 3);
     const ACC_H = ["📌 핀", "👓 안경", "🎀 머리띠", "🎩 모자·왕관"];
+    // 옷은 종류별로 묶어서(옷이 많아져서 찾기 쉽게)
+    const OT_H: [string, string[]][] = [["👕 티셔츠", ["tee"]], ["🧥 후드·운동복", ["hoodie", "sport"]], ["👗 원피스·드레스", ["dress", "gown", "fairy", "hanbok"]], ["🚀 멋진 직업 옷", ["astro", "fire"]]];
     grid = pu.length
       ? `<h3 class="subcat pu">💗 Pu언니</h3>${byOpen(pu)}<h3 class="subcat">🧸 인형·장난감</h3>${byOpen(list.filter((i) => !isPu(i.id)))}`
       : ko.length
       ? `<h3 class="subcat pu">🐱 코로</h3>${byOpen(ko)}<h3 class="subcat">🐾 동물 친구들</h3>${byOpen(list.filter((i) => !isKo(i.id)))}`
+      : slots.includes("ot")
+        ? OT_H.map(([h, ts]) => { const xs = list.filter((i) => ts.includes(i.v.t)); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
       : slots.includes("pn") && slots.includes("ac")
         ? ACC_H.map((h, g) => { const xs = list.filter((i) => accG(i) === g); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
         : byOpen(list);
