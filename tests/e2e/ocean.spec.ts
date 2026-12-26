@@ -28,7 +28,7 @@ const fits = (p: Page) => p.evaluate(() => {
 test("🔒 파랑새반이 아니면(미리 보기 주소도 없으면) 바다 이야기는 보이지 않아요", async ({ page: p }, info) => {
   test.skip(info.project.name !== "w390", "한 번만");
   await p.goto(LOCAL); await enter(p, "바다");
-  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 13");
+  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 14");
   await shelf(p);
   await expect(p.locator('[data-s="o:ocean"]')).toHaveCount(0);
   await expect(p.locator(".shelf")).not.toContainText("파랑새반 이야기");
@@ -42,7 +42,7 @@ test("🌊 바다 이야기: 휴대폰 · 태블릿, 세로 · 가로 모두 잘
   // 시험용 브라우저는 전체 화면이 되면 크기를 바꿀 수 없어서, 전체 화면 요청만 끄고 확인해요
   await p.addInitScript(() => { for (const P of [Element.prototype, HTMLElement.prototype] as any[]) { Object.defineProperty(P, "requestFullscreen", { value: undefined, configurable: true }); Object.defineProperty(P, "webkitRequestFullscreen", { value: undefined, configurable: true }); } });
   await p.goto(LOCAL + "?preview=on"); await enter(p, "바다");
-  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 18");
+  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 19");
   await shelf(p);
   await expect(p.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   await p.screenshot({ path: "shots/ocean/shelf.png" });
