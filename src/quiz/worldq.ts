@@ -6,6 +6,7 @@ import { rp, sh } from "../core/util";
 import { o4 } from "./common";
 import { match, sort } from "./interactive";
 import { COUNTRIES, FLAG_NEAR, WEATHER, flagPic, landPic, type Bundle, type Country, type Weather } from "../data/countries";
+import { LAND_STORY, WOW_NEAR } from "../data/landStory";
 import type { QIn } from "./types";
 
 type TQ = QIn & { t: string };
@@ -32,8 +33,11 @@ const helloBad = (x: Country, y: Country) => x.hello === y.hello, monBad = (x: C
 
 function landQ(d: number): TQ {
   const L = pool(d), a = rp(L), O = others(a, L, 3, landBad);
-  switch (rp(["pic", "pic", "feat", "feat", "match"])) {
+  switch (rp(["pic", "pic", "feat", "match", "cap", "wow", "ask", "ask"])) {
     case "feat": return T("t:wfeat", { big: "🌏", sub: `${a.feat} 어느 나라일까요?`, opts: sh(nm([a, ...O])), ans: a.name, long: true });
+    case "cap": return T("t:wcap", { big: img(flagPic(a.k), "flq"), bk: "html", sub: `${a.name}의 수도는 어디일까요?`, opts: sh([a, ...O]).map((c) => LAND_STORY[c.k].cap), ans: LAND_STORY[a.k].cap });
+    case "wow": { const W = others(a, L, 3, (x, y) => near(WOW_NEAR, x, y)); return T("t:wwow", { big: "💡", sub: `${LAND_STORY[a.k].wow} 어느 나라일까요?`, opts: sh(nm([a, ...W])), ans: a.name, long: true }); }
+    case "ask": { const q = rp(LAND_STORY[a.k].quiz); return T("t:wask", { big: img(landPic(a.k), "phq"), bk: "html", sub: q[0], opts: sh([q[1], ...q[2].split("|")]), ans: q[1], long: true }); }
     case "match": return { ...match("t:wmatch", "사진과 어울리는 나라를 이어요", [a, ...O.slice(0, 2)].map((c) => [img(landPic(c.k), "lmsm"), c.name] as [string, string])), t: "t:wmatch" };
     default: return T("t:wpic", { big: img(landPic(a.k), "phq"), bk: "html", sub: "사진과 어울리는 나라는 어디일까요?", opts: sh(nm([a, ...O])), ans: a.name });
   }

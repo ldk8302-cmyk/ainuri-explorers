@@ -8,7 +8,8 @@ import { o4 } from "./common";
 import { match, slots, sort } from "./interactive";
 import { PEOPLE, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic, type Flower } from "../data/flowers";
-import { PLACES, placePic } from "../data/places";
+import { PLACES, placePic, whereAsk } from "../data/places";
+import { PLACE_STORY } from "../data/placeStory";
 import type { QIn, QOut } from "./types";
 
 type TQ = QIn & { t: string };
@@ -61,10 +62,11 @@ export function flowerQ(d: number): TQ {
 export function placeQ(sd?: Side): TQ {
   const a = rp(sideOf(PLACES, sd)), side = PLACES.filter((x) => x.kr === a.kr), big = img(placePic(a.k), "phq");
   const names = side.map((x) => x.name);
-  let k = rp(["name", "name", "at", "tell", "pick", "match", sd ? "old" : "sort"]);
+  let k = rp(["name", "name", "at", "tell", "ask", "ask", "pick", "match", sd ? "old" : "sort"]);
   if (k === "at" && a.name.includes(a.at)) k = "name"; // 이름에 답이 들어 있는 곳(서울시청 · 수원 화성)은 묻지 않아요
   switch (k) {
-    case "at": return T("t:pwhere", { big, bk: "html", sub: a.kr ? `${josa(a.name, "은/는")} 어디에 있을까요?` : `${josa(a.name, "은/는")} 어느 나라에 있을까요?`, opts: o4(a.at, side.map((x) => x.at)), ans: a.at });
+    case "at": return T("t:pwhere", { big, bk: "html", sub: whereAsk(a), opts: o4(a.at, side.map((x) => x.at).filter((x) => !(a.near ?? []).includes(x))), ans: a.at });
+    case "ask": { const q = rp(PLACE_STORY[a.k].quiz); return T("t:pask", { big, bk: "html", sub: q[0], opts: sh([q[1], ...q[2].split("|")]), ans: q[1], long: true }); }
     case "tell": return T("t:ptell", { big: a.kr ? "🏯" : "🌍", sub: `${a.tell} 어디일까요?`, opts: o4(a.name, names), ans: a.name });
     case "pick": return T("t:ppick", { big: "", sub: `${josa(a.name, "을/를")} 찾아봐요`, opts: sh([a, ...sh(side.filter((x) => x !== a)).slice(0, 3)]).map((x) => optPic(placePic(x.k), "장소 사진")), ans: optPic(placePic(a.k), "장소 사진") });
     case "match": return { ...match("t:pmatch", "사진과 이름을 이어요", sh([...side]).slice(0, 3).map((x) => [img(placePic(x.k), "lmsm"), x.name] as [string, string])), t: "t:pmatch" };

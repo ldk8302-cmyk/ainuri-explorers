@@ -793,7 +793,7 @@ const ACT: Record<string, (arg: string) => void> = {
     document.getElementById("lvm")?.remove();
     if (!studyGate()) return;
     const go = (g: string) => { if (studyGate()) play.start("x", false, g); };
-    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (left) => { const g = finishPerson(get(st.me!), left); saveLocal(); saveMe(); return g; }); else go(k);
+    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (kind, left) => { const g = finishPerson(get(st.me!), left, kind); saveLocal(); saveMe(); return g; }); else go(k);
   },
   mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(`오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`); },
   mgo: (t) => {

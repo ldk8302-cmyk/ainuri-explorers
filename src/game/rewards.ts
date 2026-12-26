@@ -72,7 +72,7 @@ export const ACTIVITY: Record<string, Activity> = {
   learn: { icon: "✏️", name: "학습방", gives: "💰 · 단계마다 ⭐과 스티커 · 박사 배지", pt: 30, min: 4, ui: "play" },
   book: { icon: "📖", name: "책 읽기", gives: `처음 ${BOOK.first + BOOK.firstStar * 3}P까지 · 다시 읽어도 하루 한 번 ${BOOK.again + BOOK.againStar * 3}P까지`, pt: BOOK.first + BOOK.firstStar * 2, min: 20, ui: "stories" },
   aloud: { icon: "🎤", name: "말하기 · 영어 읽기", gives: `하루 첫 번 ${ALOUD}P`, pt: ALOUD, min: 5, ui: "readAloud" },
-  cards: { icon: "👑", name: "위인 카드", gives: `한 명 끝낼 때마다 ${PERSON_PT}P`, pt: PERSON_PT, min: 2, ui: "topicCards" },
+  cards: { icon: "👑", name: "위인 · 나라 · 유명한 곳 카드", gives: `한 장 끝낼 때마다 ${PERSON_PT}P · 다 모으면 ${PERSON_ALL}P`, pt: PERSON_PT, min: 2, ui: "topicCards" },
   games: { icon: "🎮", name: "놀이방", gives: `${GAME_PT}P · 가끔 스티커`, pt: GAME_PT, min: 3, ui: "games" },
   toybox: { icon: "🎁", name: "놀이 상자", gives: `한 판 ${TOYBOX.pt[0]}~${TOYBOX.pt[2]}P · 하루 ${TOYBOX.perDay}판 · 황금 장난감은 스티커`, pt: TOYBOX.pt[1], min: 1.5, ui: "toybox" }
 };
