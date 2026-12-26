@@ -5,7 +5,7 @@
  *   그래서 26일 0시가 되면 되돌릴 것 없이 이벤트 전 모습 그대로 돌아와요(이벤트 동안 공부해서 진짜로 받은 것은 남아요)
  * - 이벤트 동안 입은 옷은 이 기기에만 따로 적어 두고(kk-xq-), 끝나면 지워요
  */
-import { equip, IT, type Item, RETIRED } from "../data/items";
+import { equip, isBasic, IT, type Item, RETIRED } from "../data/items";
 import type { Player } from "./player";
 
 export const EV_FROM = Date.parse("2026-12-24T00:00:00+09:00");
@@ -28,7 +28,7 @@ function evEq(id: string): Record<string, string> | null {
 /** 지금 보여 줄 차림: 이벤트 동안은 이벤트 옷, 아니면 진짜 옷 */
 export const eqOf = (p: Player): Record<string, string> => (evOn() && evEq(p.id)) || p.eq;
 /** 지금 쓸 수 있는 아이템인가요? */
-export const owns = (p: Player, id: string) => p.own.includes(id) || (evOn() && !!IT[id] && !RETIRED.has(id));
+export const owns = (p: Player, id: string) => isBasic(id) || p.own.includes(id) || (evOn() && !!IT[id] && !RETIRED.has(id));
 /** 이벤트 옷 갈아입기: toggle 이면 입은 것을 다시 눌렀을 때 벗어요 → 입었으면 true */
 export function evWear(p: Player, items: Item[], toggle = false): boolean {
   const eq = { ...eqOf(p) };

@@ -42,7 +42,7 @@ test("🌊 바다 이야기: 휴대폰 · 태블릿, 세로 · 가로 모두 잘
   // 시험용 브라우저는 전체 화면이 되면 크기를 바꿀 수 없어서, 전체 화면 요청만 끄고 확인해요
   await p.addInitScript(() => { for (const P of [Element.prototype, HTMLElement.prototype] as any[]) { Object.defineProperty(P, "requestFullscreen", { value: undefined, configurable: true }); Object.defineProperty(P, "webkitRequestFullscreen", { value: undefined, configurable: true }); } });
   await p.goto(LOCAL + "?preview=on"); await enter(p, "바다");
-  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 21");
+  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 22");
   await shelf(p);
   await expect(p.locator(".shelfh").first()).toContainText("파랑새반 이야기");
   await p.screenshot({ path: "shots/ocean/shelf.png" });

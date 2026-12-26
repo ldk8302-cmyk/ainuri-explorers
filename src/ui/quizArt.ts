@@ -16,6 +16,13 @@ export const QUIZ_ART: Record<string, QA[]> = {
     ["15", "16", ["💛", "🔥", "🍞"]],
     ["09", "18", ["🏠🏠", "🏠", "🏠🏠🏠"]]
   ],
+  pu2: [
+    ["01b", "02c", ["🧸", "🛏️", "🍳"]],
+    ["06", "07b", ["⭐", "🌳", "☂️"]],
+    ["06b", "09b", ["🧶", "🎀", "☁️"]],
+    ["15b", "19", ["😢", "🍞", "😴"]],
+    ["18c", "18", ["🎵", "🏃", "✋"]]
+  ],
   dino: [["05", "06"], ["07", "07b"], ["04", "09c"], ["12", "15", ["🍖", "🦶", "😴"]], ["19", "20b", ["🎩", "⭐", "🧣"]]],
   ocean: [
     ["15", "16b", ["🐙", "🐢", "🐠"]],
@@ -99,7 +106,7 @@ export function twoLang(t: string): { en: string; ko: string } {
 
 /** 책마다 다른 배경: 밤하늘 마을 · 바다 · 정글 · 공룡 숲 · 눈 · 명작 · 전래동화 */
 export const quizTheme = (s: Story): string =>
-  ["pu", "dino", "ocean", "jungle", "santa"].includes(s.k) ? s.k : s.cat === "korea" ? "korea" : s.cat === "world" ? "world" : "pic";
+  s.k === "pu2" ? "pu" : ["pu", "dino", "ocean", "jungle", "santa"].includes(s.k) ? s.k : s.cat === "korea" ? "korea" : s.cat === "world" ? "world" : "pic";
 
 /** 화면 맨 뒤 배경(언덕 두 겹 + 별 · 물방울 · 눈) */
 export function quizBg(s: Story | null): string {
