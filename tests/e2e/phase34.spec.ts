@@ -280,7 +280,11 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await expect(p.locator("#rest")).toBeVisible();
     await expect(p.locator("#restBtn")).toBeDisabled();
     if (ti.project.name === "w390") await shot(p, "4-눈쉬기");
+    // 글이 칸 밖으로 넘치거나 두 줄로 나뉘지 않아요
+    expect(await p.locator("#rest .rdo li").evaluateAll((l) => l.filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
+    expect(await p.locator("#rest h2").evaluate((h) => h.getBoundingClientRect().height)).toBeLessThan(45);
     await expect(p.locator("#restBtn")).toBeEnabled({ timeout: 4000 });
+    await expect(p.locator("#rest .rdo li.ok")).toHaveCount(3);
     await p.locator("#restBtn").click();
     await expect(p.locator("#rest")).toHaveCount(0);
   });

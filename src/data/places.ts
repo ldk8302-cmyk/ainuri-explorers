@@ -2,10 +2,11 @@
  * 🏛️ 유명한 곳(우리나라 · 세계): 진짜 사진을 보고 이름과 있는 곳을 익혀요. 사진 출처와 허가: docs/photos.md
  * at: 있는 곳(보기로 써요) · tell: 어떤 곳인지(이름은 넣지 않아요 — 문제와 힌트로 써요)
  */
+import { josa } from "../core/hangul";
 /** 묶음: 역사적인 곳 · 아름다운 자연 · 신나는 관광지 · 멋진 건물 */
 export type PlaceKind = "old" | "nat" | "fun" | "new";
 export const PLACE_KINDS: [PlaceKind, string, string][] = [["old", "🏯", "역사적인 곳"], ["nat", "🏞️", "아름다운 자연"], ["fun", "🎡", "신나는 관광지"], ["new", "🏙️", "멋진 건물"]];
-export interface Place { k: string; name: string; at: string; tell: string; kr: boolean; /** 묶음 */ kind: PlaceKind }
+export interface Place { k: string; name: string; at: string; tell: string; kr: boolean; /** 묶음 */ kind: PlaceKind; /** "어디에 있을까요?" 보기에 함께 내지 않는 곳 */ near?: string[] }
 export const PLACES: Place[] = [
   { k: "gbg", name: "경복궁", at: "서울", tell: "조선의 임금님이 살던 큰 궁궐이에요.", kr: true, kind: "old" },
   { k: "seokgul", name: "석굴암", at: "경주", tell: "돌로 만든 동굴 안에 커다란 부처님이 앉아 있어요.", kr: true, kind: "old" },
@@ -62,8 +63,8 @@ export const PLACES: Place[] = [
   { k: "forbid", name: "자금성", at: "중국", tell: "옛날 황제가 살던, 방이 아주 많은 궁궐이에요.", kr: false, kind: "old" },
   { k: "petra", name: "페트라", at: "요르단", tell: "붉은 바위 절벽을 깎아서 만든 옛 도시예요.", kr: false, kind: "old" },
   { k: "grand", name: "그랜드 캐니언", at: "미국", tell: "강물이 오랫동안 땅을 깎아 만든 깊은 골짜기예요.", kr: false, kind: "nat" },
-  { k: "niag", name: "나이아가라 폭포", at: "캐나다", tell: "미국과 캐나다 사이에 있는 아주 넓은 폭포예요.", kr: false, kind: "nat" },
-  { k: "everest", name: "에베레스트산", at: "네팔", tell: "세계에서 가장 높은 산이에요. 늘 눈이 덮여 있어요.", kr: false, kind: "nat" },
+  { k: "niag", name: "나이아가라 폭포", at: "캐나다", tell: "미국과 캐나다 사이에 있는 아주 넓은 폭포예요.", kr: false, kind: "nat", near: ["미국"] },
+  { k: "everest", name: "에베레스트산", at: "네팔", tell: "세계에서 가장 높은 산이에요. 늘 눈이 덮여 있어요.", kr: false, kind: "nat", near: ["중국"] },
   { k: "uyuni", name: "우유니 소금사막", at: "볼리비아", tell: "땅이 온통 하얀 소금이에요. 비가 오면 거울처럼 하늘이 비쳐요.", kr: false, kind: "nat" },
   { k: "halong", name: "하롱베이", at: "베트남", tell: "초록빛 바다에 바위섬이 이천 개쯤 솟아 있어요.", kr: false, kind: "nat" },
   { k: "matter", name: "마터호른", at: "스위스", tell: "세모난 초콜릿처럼 뾰족한 알프스의 산이에요.", kr: false, kind: "nat" },
@@ -85,4 +86,6 @@ export const PLACES: Place[] = [
   { k: "guggen", name: "빌바오 구겐하임 미술관", at: "스페인", tell: "은빛 물고기 비늘처럼 반짝이는 미술관이에요.", kr: false, kind: "new" },
   { k: "skytree", name: "도쿄 스카이트리", at: "일본", tell: "육백 미터가 넘는, 세계에서 가장 높은 전파 탑이에요.", kr: false, kind: "new" }
 ];
+/** 있는 곳을 묻는 글(문제와 카드 퀴즈가 같은 녹음을 써요) */
+export const whereAsk = (p: Place) => `${josa(p.name, "은/는")} ${p.kr ? "어디에" : "어느 나라에"} 있을까요?`;
 export const placePic = (k: string) => `art/places/${k}.webp`;
