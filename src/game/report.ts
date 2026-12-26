@@ -8,7 +8,8 @@ import { SUBJ_INFO, MAP_TOTAL } from "../data/regions";
 import type { Subj } from "../quiz/types";
 import { accuracy, type Player } from "./player";
 import { prevDay } from "./extras";
-import { readCount } from "./hub";
+import { GONE, readCount } from "./hub";
+import { booksOf } from "./books";
 
 /** 판단에 필요한 최소 문제 수 */
 export const MIN_SUBJ = 5;
@@ -45,7 +46,7 @@ export function buildReport(p: Player, t = today()): Report {
   let days30 = 0, d = t;
   const att = new Set(p.att);
   for (let i = 0; i < 30; i++) { if (att.has(d)) days30++; d = prevDay(d); }
-  return { name: p.n, date: t, subj, good, weak, play, pg: N(p.pg), books: readCount(p.id), days30 };
+  return { name: p.n, date: t, subj, good, weak, play, pg: N(p.pg), books: Math.max(readCount(p.id), Object.keys(booksOf(p)).filter((k) => !GONE.has(k)).length), days30 };
 }
 
 /** 요즘 한 일 [그림, 이름, 값]. 읽은 책은 이 기기에만 적혀 있어서, 기록이 있을 때만 보여요 */

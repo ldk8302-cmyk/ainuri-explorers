@@ -1,4 +1,6 @@
+import { loadBookList, toggleBook } from "./ui/bookAdmin";
 import { evClean, evOn, evWear, owns } from "./game/xmas";
+import { cheer } from "./data/cheer";
 import { seeGames, visited } from "./game/hub";
 import { micOn, micPref, setMicPref } from "./core/listen";
 import { applyLite, litePref, setLite } from "./ui/fx";
@@ -112,17 +114,18 @@ function render() {
         if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
       }
       const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView()
-        : ui.view === "map" ? mapView() : ui.view === "learn" ? learnView()
+        : ui.view === "map" ? mapView() : ui.view === "toys" ? (tb ? tb.shelf() : toysWait()) : ui.view === "learn" ? learnView()
         : ui.view === "book" ? bookView() : ui.view === "games" ? (!gm ? gamesWait() : gm.gamesMenu(N(me.tk), playLeft(me.id), playWait(me.id), N(me.pg), N(me.pt))) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 홈으로</button></p>` : homeView();
       html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
+    if (ui.view === "admin") loadBookList(() => { if (ui.view === "admin") render(); });
     skyBar(); homeSky();
     showStamp();
     showNews();
     showGrow();
     // 🎵 41단계: 화면마다 다른 곡(한 곡만 재생)
-    music(meOk ? ({ map: "adventure", learn: "study", shop: "shop", book: "sticker", games: "playroom" } as Record<string, string>)[ui.view] || "home" : "home");
+    music(meOk ? ({ map: "adventure", learn: "study", shop: "shop", book: "sticker", games: "playroom", toys: "playroom" } as Record<string, string>)[ui.view] || "home" : "home");
     if (st.me && st.P[st.me] && ui.view === "home" && document.getElementById("sbub")) startIdle(get(st.me)); else stopIdle();
   } catch (e) {
     app().innerHTML = `<div class="card center"><p>앗, 화면을 그리다 문제가 생겼어요.</p><div class="err">⚠ ${errText(e)}</div><button class="pri wide" data-act="tab" data-arg="home">처음으로</button></div>`;
@@ -574,7 +577,7 @@ function whenFree(fn: () => void, tries = 0) {
 }
 
 // ───────── 🎁 41단계: 처음 한 번, 5분 동안 모든 콘텐츠 체험 ─────────
-// 운영자 모드처럼 기록을 남기지 않는 임시 캐릭터로 들어가요. 5분이 지나면 원래 캐릭터로 돌아와요(이 기기에서 딱 한 번)
+// 관리자 모드처럼 기록을 남기지 않는 임시 캐릭터로 들어가요. 5분이 지나면 원래 캐릭터로 돌아와요(이 기기에서 딱 한 번)
 const TRIAL_MS = 5 * 60 * 1000;
 let trialEnd = 0, trialTimer = 0, trialBack: string | null = null;
 function offerTrial() {
@@ -688,6 +691,12 @@ function wear(id: string) {
 
 /** 탐험 지도 모험: 고른 지역(reg) → 아니면 다음 갈 곳 → 모두 깼으면 아무 지역 다시 하기 */
 let qm: typeof import("./ui/quest") | null = null;
+/** 🎁 놀이 상자는 처음 열 때 불러와요 */
+let tb: typeof import("./ui/toybox") | null = null, tbErr = false;
+function toysWait() {
+  if (!tbErr) Promise.all([import("./ui/toybox"), import("./ui/quest")]).then(([m, q]) => { tb = m; qm = q; m.setBack(() => ACT.toys("")); if (ui.view === "toys") { render(); m.hello(); } }).catch(() => { tbErr = true; if (ui.view === "toys") render(); });
+  return tbErr ? `<div class="card center"><h2>📡 놀이 상자를 못 불러왔어요</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요</p><button class="pri" data-act="toys">🔄 다시 불러오기</button></div>` : `<div class="card center gload"><h2>🎁 놀이 상자를 여는 중…</h2></div>`;
+}
 function adventure(reg = -1, ep = -1) {
   const a = steps(get(st.me!));
   let i = reg >= 0 && regOpen(a, reg) ? reg : nextReg(a, ui.lastReg);
@@ -756,13 +765,14 @@ const ACT: Record<string, (arg: string) => void> = {
   pwUndo: () => { if (ui.pw && !ui.pw.busy) { ui.pw.picks.pop(); render(); } },
   pwBack: () => { ui.pw = null; ui.view = "home"; render(); },
   pwSkip: () => { ui.pw = null; ui.pwSkip = true; ui.view = "home"; render(); },
-  // 🛠️ 운영자 모드: 선생님 화면에서만 · 기록을 남기지 않아요
-  opEnter: (g) => { if (!teacherOpen()) return; st.P[OP_ID] = opPlayer(g === "m" ? "m" : "f"); st.me = OP_ID; ui.view = "home"; st.msg = "🛠️ 운영자 모드예요. 모든 것이 열려 있고, 기록은 남지 않아요."; render(); window.scrollTo(0, 0); },
+  // 🛠️ 관리자 모드: 선생님 화면에서만 · 기록을 남기지 않아요
+  opEnter: (g) => { if (!teacherOpen()) return; st.P[OP_ID] = opPlayer(g === "m" ? "m" : "f"); st.me = OP_ID; ui.view = "home"; st.msg = "🛠️ 관리자 모드예요. 모든 것이 열려 있고, 기록은 남지 않아요."; render(); window.scrollTo(0, 0); },
   opExit: () => { delete st.P[OP_ID]; opWipe(); st.me = LS.get("kk-me"); if (st.me && !st.P[st.me]) st.me = null; ui.view = "home"; st.msg = ""; render(); window.scrollTo(0, 0); },
   notMe: () => { if (st.me) untrust(st.me); document.getElementById("acctm")?.remove(); acctNow = null; st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
   titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
+  bkOpen: (k) => { toggleBook(k); render(); },
   tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 관리자 화면을 잠갔어요"; render(); },
   tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false, undefined, -1, 0, !!st.me && (LV_ALL as string[]).includes(s) && hardOn(get(st.me), s as LvSubj)); },
@@ -847,6 +857,12 @@ const ACT: Record<string, (arg: string) => void> = {
   g: (a) => gm?.gAct(a),
   q: (a) => qm?.qAct(a),
   qquit: () => qm?.quit(),
+  // 🎁 91단계: 놀이 상자
+  toys: () => { if (gameState()) exitGameQuiet(); st.hold = false; tbErr = false; hush(); ui.view = "toys"; st.msg = ""; render(); if (tb) tb.hello(); window.scrollTo(0, 0); },
+  tbPick: (id) => tb?.pickSheet(id),
+  tbX: () => tb?.closeSheet(),
+  tbLock: (id) => { const t = tb?.locked(id); if (t) nuriToast(t, false); },
+  tbGo: (a) => { const [id, lv] = a.split(":"); ui.view = "toys"; if (studyGate()) tb?.go(id, Number(lv)); else tb?.closeSheet(); },
   questGo: (a) => { const [i, e] = a.split(":").map(Number); document.getElementById("regm")?.remove(); ui.mapCh = -1; if (studyGate()) adventure(i, e); },
   gRetry: () => { gmErr = false; render(); },
   glock: (k) => { st.msg = `🔒 탐험 지도 ${needPlace(GAME_NEED[k] || 0)}를 통과하면 열려요! 지도를 더 탐험해 봐요 🗺️`; render(); },
@@ -862,7 +878,7 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!st.me) return;
     const p = get(st.me);
     app().innerHTML = `<div class="result"><div class="cong">📜 인증서를 만들고 있어요…</div></div>`;
-    makeCert(p).then((u) => { if (st.hold) app().innerHTML = emojify(certView(u, p.n)); say("축하해요! 탐험가 인증서예요!"); }).catch(() => { app().innerHTML = certView("", p.n); });
+    makeCert(p).then((u) => { if (st.hold) app().innerHTML = emojify(certView(u, p.n)); say(cheer("cert")); }).catch(() => { app().innerHTML = certView("", p.n); });
   },
   delArt: (i) => { if (st.me && confirm("이 그림을 지울까요?")) { delDrawing(st.me, Number(i)); render(); } },
   friend: (id: string) => showFriend(id),
@@ -1077,7 +1093,7 @@ setInterval(() => {
 /** 버튼 효과음: 따로 소리가 있는 버튼은 빼요 */
 /** 🔔 41단계: 닫기·뒤로는 '뒤로' 소리, 방에 들어가기·시작은 '선택' 소리, 나머지 버튼은 '톡' */
 const BACK_ACT = /(X|Close|close|quit|No|Back|cancel|Exit)$/;
-const SELECT_ACT = new Set(["games", "learn", "stories", "start", "gstart", "regGo", "questGo", "adventure", "mgo", "seasonGo", "trialGo", "enter"]);
+const SELECT_ACT = new Set(["games", "toys", "tbGo", "learn", "stories", "start", "gstart", "regGo", "questGo", "adventure", "mgo", "seasonGo", "trialGo", "enter"]);
 const QUIET = new Set(["careMeal", "careSnack", "carePlay", "careToilet", "careShot", "careIll", "pick", "poke", "petpoke", "buy", "wear", "wearSet", "sfxT", "ix", "g", "q", "replay", "hint", "sayOpt", "sayAll", "titleTap"]);
 /** 💾 백업 도우미 */
 let pendingBak: Backup | null = null;
@@ -1186,7 +1202,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 // 학습방·탐험지도에서 시작한 퀴즈는 끝나면 그 방으로 돌아가요
-play.setHome(() => { st.hold = false; if (ui.view !== "learn" && ui.view !== "map") ui.view = "home"; render(); });
+play.setHome(() => { st.hold = false; if (!["learn", "map", "toys"].includes(ui.view)) ui.view = "home"; render(); });
 // 첫 화면이 뜬 뒤 쉬는 틈에 놀이방을 미리 받아 둬요(오프라인 대비)
 setTimeout(() => { loadGames().catch(() => {}); }, 4000);
 setTimeout(() => { try { preloadVoice(); preloadVoice("nu"); } catch { /* */ } }, 1500);

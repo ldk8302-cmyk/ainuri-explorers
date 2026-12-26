@@ -16,6 +16,13 @@ export const QUIZ_ART: Record<string, QA[]> = {
     ["15", "16", ["💛", "🔥", "🍞"]],
     ["09", "18", ["🏠🏠", "🏠", "🏠🏠🏠"]]
   ],
+  pu2: [
+    ["01b", "02c", ["🧸", "🛏️", "🍳"]],
+    ["06", "07b", ["⭐", "🌳", "☂️"]],
+    ["06b", "09b", ["🧶", "🎀", "☁️"]],
+    ["15b", "19", ["😢", "🍞", "😴"]],
+    ["18c", "18", ["🎵", "🏃", "✋"]]
+  ],
   dino: [["05", "06"], ["07", "07b"], ["04", "09c"], ["12", "15", ["🍖", "🦶", "😴"]], ["19", "20b", ["🎩", "⭐", "🧣"]]],
   ocean: [
     ["15", "16b", ["🐙", "🐢", "🐠"]],
@@ -33,6 +40,20 @@ export const QUIZ_ART: Record<string, QA[]> = {
     ["05", "06", ["😌", "📢", "🙈"]],
     ["16b", "16", ["🧭", "🖍️", "🥚"]],
     ["08b", "08", ["🍪🍪", "😋", "🗑️"]]
+  ],
+  magpie: [
+    ["03b", "03", ["@bigsnake", "🦉", "🐱"]],
+    ["07", "08b", ["⛵", "@hut", "🌳"]],
+    ["13b", "15", ["🔔", "🔔🔔", "🔔🔔🔔"]],
+    ["11", "13b", ["@magpies", "🐰", "🐵"]],
+    ["16", "16b", ["🍎", "@riceball", "🐟"]]
+  ],
+  patjuk: [
+    ["01b", "04", ["@redbean", "🥕", "🌽"]],
+    ["10", "18", ["@ricecake", "@patjuk", "🍜"]],
+    ["11b", "07b", ["@chestnut", "@strawmat", "@softturtle"]],
+    ["13b", "14", ["@poop", "🍌", "🧊"]],
+    ["15b", "16", ["@millstone", "@jige", "@patgranny"]]
   ],
   snowqueen: [
     ["02", "01b", ["🌹", "🌻", "🌷"]],
@@ -63,7 +84,12 @@ export const QUIZ_ART: Record<string, QA[]> = {
 };
 
 /** 그림이 따로 없는 보기: 파란 단추(구멍 네 개) · 나무 사다리 */
-export const DRAWN: Record<string, string> = { "@button": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><circle cx="24" cy="25.5" r="19" fill="#1f5fae"/><circle cx="24" cy="23.5" r="19" fill="#3f8fe6"/><circle cx="24" cy="23.5" r="13.5" fill="#5aa7f2" stroke="#2f78cc" stroke-width="2"/><path d="M10 16a17 17 0 0 1 11-9" fill="none" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round"/><g fill="#1d4f94"><circle cx="19.5" cy="19" r="2.7"/><circle cx="28.5" cy="19" r="2.7"/><circle cx="19.5" cy="28" r="2.7"/><circle cx="28.5" cy="28" r="2.7"/></g></svg>`,
+export const DRAWN: Record<string, string> = {
+  "@hut": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M10 25h28v15H10z" fill="#ecd3a4" stroke="#8a5f35" stroke-width="1.8"/><path d="M20 28h8.5v12H20z" fill="#fff6df" stroke="#8a5f35" stroke-width="1.6"/><path d="M24.2 28v12M20 32h8.5M20 36h8.5M13 29.5h4v4h-4zM32 29.5h4v4h-4z" fill="none" stroke="#8a5f35" stroke-width="1.1"/><path d="M3.5 27C7 15 14 9.5 24 9.5S41 15 44.5 27c-6-2.6-13-3.4-20.5-3.4S9.500 24.400 3.500 27z" fill="#d8ab58" stroke="#8a5f35" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 17l-3 6M18 13l-2 9M24 12v10M30 13l2 9M36 17l3 6" stroke="#b28338" stroke-width="1.4" stroke-linecap="round"/><path d="M6 41h36" stroke="#9c8a63" stroke-width="2" stroke-linecap="round"/></svg>`,
+  "@riceball": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M4 33c8-7 32-7 40 0-6 8-34 8-40 0z" fill="#6fa653" stroke="#41702f" stroke-width="1.8"/><path d="M7 33.500h34" stroke="#41702f" stroke-width="1.200"/><circle cx="24" cy="22.500" r="13.500" fill="#fffdf6" stroke="#c9b58f" stroke-width="1.800"/><g fill="none" stroke="#e2d6bb" stroke-width="1.800" stroke-linecap="round"><path d="M17 18l2-1.500M23 14.500h2.200M29.500 18l1.600 1.600M19 25l2 1.200M26 23l2.200-.8M31 27l-1.500 1.500M23 30.500h2.200M16 23.500v1.800"/></g></svg>`,
+  "@redbean": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><g fill="#8f2230" stroke="#5e1420" stroke-width="1.6"><ellipse cx="17" cy="19" rx="8" ry="6" transform="rotate(-24 17 19)"/><ellipse cx="32" cy="21" rx="8" ry="6" transform="rotate(20 32 21)"/><ellipse cx="24" cy="33" rx="8.5" ry="6.2" transform="rotate(-6 24 33)"/></g><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M13 18.5l4-2M29 18l4 1M21 31.5h5"/></g></svg>`,
+  "@patjuk": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M5 22h38c0 11-7 18-19 18S5 33 5 22z" fill="#c08a4e" stroke="#7d5228" stroke-width="2"/><ellipse cx="24" cy="22" rx="19" ry="7" fill="#7c2530" stroke="#7d5228" stroke-width="2"/><g fill="#fff" stroke="#e3d3c4"><circle cx="17" cy="21.5" r="3.2"/><circle cx="26" cy="24" r="3.2"/><circle cx="32" cy="20.5" r="3"/></g><path d="M18 11c-2-3 2-4 0-7M29 11c-2-3 2-4 0-7" stroke="#b9a99a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  "@button": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><circle cx="24" cy="25.5" r="19" fill="#1f5fae"/><circle cx="24" cy="23.5" r="19" fill="#3f8fe6"/><circle cx="24" cy="23.5" r="13.5" fill="#5aa7f2" stroke="#2f78cc" stroke-width="2"/><path d="M10 16a17 17 0 0 1 11-9" fill="none" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round"/><g fill="#1d4f94"><circle cx="19.5" cy="19" r="2.7"/><circle cx="28.5" cy="19" r="2.7"/><circle cx="19.5" cy="28" r="2.7"/><circle cx="28.5" cy="28" r="2.7"/></g></svg>`,
   "@ladder": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><g transform="rotate(12 24 24)" stroke-linecap="round" fill="none"><path d="M17 5v38M31 5v38" stroke="#8a5a2b" stroke-width="5.5"/><path d="M17 5v38M31 5v38" stroke="#c98f4e" stroke-width="3"/><path d="M17 12h14M17 20h14M17 28h14M17 36h14" stroke="#8a5a2b" stroke-width="5"/><path d="M18 11.6h12M18 19.6h12M18 27.6h12M18 35.6h12" stroke="#e2b176" stroke-width="2.6"/></g></svg>` };
 
 /** 질문 장면 그림 주소(when: 묻는 동안 · 맞힌 뒤) · 없으면 "" */
@@ -82,7 +108,7 @@ export function twoLang(t: string): { en: string; ko: string } {
 
 /** 책마다 다른 배경: 밤하늘 마을 · 바다 · 정글 · 공룡 숲 · 눈 · 명작 · 전래동화 */
 export const quizTheme = (s: Story): string =>
-  ["pu", "dino", "ocean", "jungle", "santa"].includes(s.k) ? s.k : s.cat === "korea" ? "korea" : s.cat === "world" ? "world" : "pic";
+  s.k === "pu2" ? "pu" : ["pu", "dino", "ocean", "jungle", "santa"].includes(s.k) ? s.k : s.cat === "korea" ? "korea" : s.cat === "world" ? "world" : "pic";
 
 /** 화면 맨 뒤 배경(언덕 두 겹 + 별 · 물방울 · 눈) */
 export function quizBg(s: Story | null): string {

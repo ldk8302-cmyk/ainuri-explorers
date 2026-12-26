@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { THEMES, THEME_KEYS, themeQ } from "../../src/quiz/themes";
+import { THEMES, PHOTO_KEYS, THEME_KEYS, themeQ } from "../../src/quiz/themes";
 import { finish, validate, pickTheme } from "../../src/quiz";
 import { REG, MAP_TOTAL, CHAPTERS, regionAt } from "../../src/data/regions";
 import { blank, normalize } from "../../src/game/player";
@@ -15,16 +15,16 @@ describe("탐험 지도 확장: 6개 섬 · 36개 지역 · 144단계", () => {
     for (let c = 0; c < 6; c++) expect(REG.filter((r) => r.ch === c).length).toBe(6);
     for (const r of REG) {
       expect(r.name).not.toMatch(/한글|숫자|수학/);
-      for (const t of r.th) expect(THEME_KEYS).toContain(t);
+      for (const t of r.th) expect([...THEME_KEYS, ...PHOTO_KEYS]).toContain(t);
     }
     expect(new Set(REG.map((r) => r.name)).size).toBe(36);
     for (const r of REG) expect(r.desc.length).toBeGreaterThan(5);
     expect(regionAt(0)).toBe(0); expect(regionAt(23)).toBe(5); expect(regionAt(24)).toBe(6); expect(regionAt(999)).toBe(35);
   });
-  test("테마 31개 모두 쓰이고, 문제는 레벨 1~5에서 항상 올바르게 만들어져요", () => {
+  test("테마 31개(과목에 섞이는 것 27개 + 카드 주제 4개) 모두 쓰이고, 문제는 레벨 1~5에서 항상 올바르게 만들어져요", () => {
     const used = new Set(REG.flatMap((r) => r.th));
-    expect(used.size).toBe(31); expect(THEME_KEYS.length).toBe(31);
-    for (const k of THEME_KEYS) {
+    expect(used.size).toBe(31); expect(THEME_KEYS.length).toBe(27); for (const k of THEME_KEYS) expect(used.has(k), k).toBe(true);
+    for (const k of used) {
       const kinds = new Set<string>(), keys = new Set<string>();
       for (let d = 1; d <= 5; d++) for (let i = 0; i < 120; i++) {
         const raw = themeQ(k, d);

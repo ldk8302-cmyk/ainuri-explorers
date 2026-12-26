@@ -45,6 +45,7 @@ function note(r: Result, p: Player) {
   if (r.prac || ri < 0) return "";
   if (r.mapPass === false) return `🎯 ${(r.need || 75) - r.sc}점만 더 모아요`;
   if (r.lines.some((l) => l.startsWith("⭐ 별 조각"))) return "⭐ 별 조각을 찾았어요!";
+  if (r.toy) return `🎁 새 장난감 <b>${r.toy}</b>`;
   const n = Math.min(4, steps(p)[ri] || 0);
   return `<span class="rwhere">${REG[ri].name}</span><span class="rdots" role="img" aria-label="네 개 중 ${n}개 깼어요">${[0, 1, 2, 3].map((i) => `<i class="${i < n ? "d" : ""}"></i>`).join("")}</span>`;
 }
@@ -61,7 +62,8 @@ function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | un
     else main = { act: "regGo", arg: String(nx), ic: nx === ri ? (quest ? "📖" : "▶️") : isCastle(nx) ? "🏰" : "🧭", t: nx === ri ? (quest ? "다음 이야기" : "다음 단계") : REG[nx].name };
     sub.push({ act: "rgo", arg: "map", ic: "🗺️", t: "탐험 지도" });
     if (quest && main !== again) sub.push(again);
-    if (nd?.k === "s" && buyable(p) > 0) sub.push({ act: "tab", arg: "shop", ic: "👗", t: "꾸미기" });
+    if (r.toy) sub.push({ act: "toys", ic: "🎁", t: "놀이 상자" });
+    else if (nd?.k === "s" && buyable(p) > 0) sub.push({ act: "tab", arg: "shop", ic: "👗", t: "꾸미기" });
     else if (canPlay) sub.push({ act: "games", ic: "🎮", t: "놀이방" });
   } else if (LS) {
     const next: Btn | null = LL < 5 ? { act: "lvGo", arg: `${LS}:${LL + 1}`, ic: "▶️", t: `${LL + 1}단계 도전` } : null, re: Btn = { act: "lvGo", arg: `${LS}:${LL}`, ic: "✨", t: "새 문제 10개 더", pics };

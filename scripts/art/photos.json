@@ -562,5 +562,1198 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Moscow_July_2011-4a.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Moscow_July_2011-4a.jpg/960px-Moscow_July_2011-4a.jpg"
+ },
+ "art/people/kimgu.webp": {
+  "name": "김구",
+  "by": "미상 Unknown author",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Kim_Gu_in_1949.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Kim_Gu_in_1949.jpg/500px-Kim_Gu_in_1949.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/ahn.webp": {
+  "name": "안중근",
+  "by": "미상 Unknown author",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:An_Jung-geun.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/An_Jung-geun.JPG/500px-An_Jung-geun.JPG",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/yundj.webp": {
+  "name": "윤동주",
+  "by": "미상 Unknown author",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Yoon_Dong-ju.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Yoon_Dong-ju.jpg/500px-Yoon_Dong-ju.jpg"
+ },
+ "art/people/paik.webp": {
+  "name": "백남준",
+  "by": "김언호",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Paik_Nam_June_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Paik_Nam_June_%28cropped%29.jpg/500px-Paik_Nam_June_%28cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/jo.webp": {
+  "name": "조수미",
+  "by": "kimmimi.net",
+  "lic": "CC BY 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:151001_%EC%A1%B0%EC%88%98%EB%AF%B8_03.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/151001_%EC%A1%B0%EC%88%98%EB%AF%B8_03.jpg/500px-151001_%EC%A1%B0%EC%88%98%EB%AF%B8_03.jpg",
+  "crop": [
+   0.52,
+   0.4,
+   0.75
+  ]
+ },
+ "art/people/ban.webp": {
+  "name": "반기문",
+  "by": "Chatham House",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Ban_Ki-moon_February_2016.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Ban_Ki-moon_February_2016.jpg/500px-Ban_Ki-moon_February_2016.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/bong.webp": {
+  "name": "봉준호",
+  "by": "Dick Thomas Johnson from Tokyo, Japan",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Bong_Joon-ho_2017.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Bong_Joon-ho_2017.jpg/500px-Bong_Joon-ho_2017.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/han.webp": {
+  "name": "한강",
+  "by": "John Sears",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Han_Kang%2C_2024_Nobel_Prize_Laureate_in_Literature_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Han_Kang%2C_2024_Nobel_Prize_Laureate_in_Literature_%28cropped%29.jpg/500px-Han_Kang%2C_2024_Nobel_Prize_Laureate_in_Literature_%28cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/yuna.webp": {
+  "name": "김연아",
+  "by": "Sfcphoto.KeunHwa",
+  "lic": "CC BY 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:YuNaKimInVancouver.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/YuNaKimInVancouver.jpg/500px-YuNaKimInVancouver.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/jisung.webp": {
+  "name": "박지성",
+  "by": "Magnus D",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Ji-Sung_Park_vs_Fulham_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Ji-Sung_Park_vs_Fulham_%28cropped%29.jpg/500px-Ji-Sung_Park_vs_Fulham_%28cropped%29.jpg",
+  "crop": [
+   0.55,
+   0.42,
+   0.75
+  ]
+ },
+ "art/people/son.webp": {
+  "name": "손흥민",
+  "by": "Ujishadow",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:BFA_2023_-2_Heung-Min_Son_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/BFA_2023_-2_Heung-Min_Son_%28cropped%29.jpg/500px-BFA_2023_-2_Heung-Min_Son_%28cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/bts.webp": {
+  "name": "방탄소년단",
+  "by": "TenAsia",
+  "lic": "CC BY 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:170529_BTS_at_a_press_conference_for_the_BBMAs_3.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/170529_BTS_at_a_press_conference_for_the_BBMAs_3.jpg/500px-170529_BTS_at_a_press_conference_for_the_BBMAs_3.jpg",
+  "fit": 1
+ },
+ "art/people/faker.webp": {
+  "name": "페이커",
+  "by": "Marie Claire",
+  "lic": "CC BY 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:T1_Faker_Lee_Sang-Hyeok_in_a_2026_Interview.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/T1_Faker_Lee_Sang-Hyeok_in_a_2026_Interview.png/500px-T1_Faker_Lee_Sang-Hyeok_in_a_2026_Interview.png",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/vinci.webp": {
+  "name": "레오나르도 다빈치",
+  "by": "레오나르도 다 빈치 (1452–1519)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_presumed_self-portrait_-_WGA12798.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Leonardo_da_Vinci_-_presumed_self-portrait_-_WGA12798.jpg/500px-Leonardo_da_Vinci_-_presumed_self-portrait_-_WGA12798.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/newton.webp": {
+  "name": "뉴턴",
+  "by": "고드프리 넬러 (1646–1723)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton%2C_1689_%28brightened%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Portrait_of_Sir_Isaac_Newton%2C_1689_%28brightened%29.jpg/500px-Portrait_of_Sir_Isaac_Newton%2C_1689_%28brightened%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/mozart.webp": {
+  "name": "모차르트",
+  "by": "바르바라 크라프트 (1764–1825)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Wolfgang-amadeus-mozart_1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Wolfgang-amadeus-mozart_1.jpg/500px-Wolfgang-amadeus-mozart_1.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/beet.webp": {
+  "name": "베토벤",
+  "by": "요제프 카를 슈틸러 (1781–1858)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Beethoven.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Beethoven.jpg/500px-Beethoven.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/ander.webp": {
+  "name": "안데르센",
+  "by": "Thora Hallager (1821–1884)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Hans_Christian_Andersen_by_Thora_Hallager_1869.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Hans_Christian_Andersen_by_Thora_Hallager_1869.jpg/500px-Hans_Christian_Andersen_by_Thora_Hallager_1869.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/lincoln.webp": {
+  "name": "링컨",
+  "by": "Alexander Gardner (1821–1882)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_O-77_matte_collodion_print.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Abraham_Lincoln_O-77_matte_collodion_print.jpg/500px-Abraham_Lincoln_O-77_matte_collodion_print.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/gogh.webp": {
+  "name": "반 고흐",
+  "by": "빈센트 반 고흐 (1853–1890)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_%28454045%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_%28454045%29.jpg/500px-Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_%28454045%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/gandhi.webp": {
+  "name": "간디",
+  "by": "Elliott & Fry ( fl. 1880년)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Mahatma-Gandhi%2C_studio%2C_1931.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Mahatma-Gandhi%2C_studio%2C_1931.jpg/500px-Mahatma-Gandhi%2C_studio%2C_1931.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/schw.webp": {
+  "name": "슈바이처",
+  "by": "미상 Unknown",
+  "lic": "CC BY-SA 3.0 de",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-D0116-0041-019%2C_Albert_Schweitzer.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Bundesarchiv_Bild_183-D0116-0041-019%2C_Albert_Schweitzer.jpg/500px-Bundesarchiv_Bild_183-D0116-0041-019%2C_Albert_Schweitzer.jpg",
+  "crop": [
+   0.5,
+   0.72,
+   1
+  ]
+ },
+ "art/people/chap.webp": {
+  "name": "찰리 채플린",
+  "by": "Strauss-Peyton Studio",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Charlie_Chaplin_portrait_Getty_1739411952.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Charlie_Chaplin_portrait_Getty_1739411952.jpg/500px-Charlie_Chaplin_portrait_Getty_1739411952.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/disney.webp": {
+  "name": "월트 디즈니",
+  "by": "Boy Scouts of America",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Walt_Disney_1946.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Walt_Disney_1946.JPG/500px-Walt_Disney_1946.JPG",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/teresa.webp": {
+  "name": "테레사 수녀",
+  "by": "Kingkongphoto & www.celebrity-photos.com from Laurel Maryland, USA",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Mother_Teresa_1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Mother_Teresa_1.jpg/500px-Mother_Teresa_1.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/mandela.webp": {
+  "name": "넬슨 만델라",
+  "by": "Kingkongphoto & www.celebrity-photos.com from 로럴",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Nelson_Mandela_1994.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Nelson_Mandela_1994.jpg/500px-Nelson_Mandela_1994.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/king.webp": {
+  "name": "마틴 루서 킹",
+  "by": "Dick DeMarsico ( fl. 1950년대 date QS:P,+1950–00–00T00:00:00Z/8 / 1960년대 date QS:P",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Martin_Luther_King_Jr_NYWTS_%283x4_close_cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Martin_Luther_King_Jr_NYWTS_%283x4_close_cropped%29.jpg/500px-Martin_Luther_King_Jr_NYWTS_%283x4_close_cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/arm.webp": {
+  "name": "닐 암스트롱",
+  "by": "미상 Unknown author",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Neil_Armstrong_pose.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Neil_Armstrong_pose.jpg/500px-Neil_Armstrong_pose.jpg",
+  "crop": [
+   0.55,
+   0.45,
+   0.9
+  ]
+ },
+ "art/people/hawk.webp": {
+  "name": "스티븐 호킹",
+  "by": "elhombredenegro",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Stephen_hawking.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Stephen_hawking.jpg/500px-Stephen_hawking.jpg",
+  "crop": [
+   0.95,
+   0.5,
+   0.85
+  ]
+ },
+ "art/people/goodall.webp": {
+  "name": "제인 구달",
+  "by": "U.S. Mission Uganda",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Jane_Goodall_visits_United_States_Mission_Uganda_on_4_April_2022_-_5.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Jane_Goodall_visits_United_States_Mission_Uganda_on_4_April_2022_-_5.jpg/500px-Jane_Goodall_visits_United_States_Mission_Uganda_on_4_April_2022_-_5.jpg",
+  "crop": [
+   0.68,
+   0.5,
+   1
+  ]
+ },
+ "art/people/jobs.webp": {
+  "name": "스티브 잡스",
+  "by": "Matthew Yohe ( talk )",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Steve_Jobs_Headshot_2010-CROP_%28cropped_2%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Steve_Jobs_Headshot_2010-CROP_%28cropped_2%29.jpg/500px-Steve_Jobs_Headshot_2010-CROP_%28cropped_2%29.jpg"
+ },
+ "art/people/gates.webp": {
+  "name": "빌 게이츠",
+  "by": "Bogdan Hoyaux / European Union",
+  "lic": "CC BY 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Bill_Gates_at_the_European_Commission_-_2025_-_P067383-987995_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Bill_Gates_at_the_European_Commission_-_2025_-_P067383-987995_%28cropped%29.jpg/500px-Bill_Gates_at_the_European_Commission_-_2025_-_P067383-987995_%28cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/mj.webp": {
+  "name": "마이클 잭슨",
+  "by": "Zoran Veselinovic",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Michael_Jackson_in_1988.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Michael_Jackson_in_1988.jpg/500px-Michael_Jackson_in_1988.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   0.95
+  ]
+ },
+ "art/people/jordan.webp": {
+  "name": "마이클 조던",
+  "by": "DOD photo by D. Myles Cullen",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Michael_Jordan_in_2014.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Michael_Jordan_in_2014.jpg/500px-Michael_Jordan_in_2014.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/messi.webp": {
+  "name": "리오넬 메시",
+  "by": "Bryan Berlin",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Lionel_Messi_Argentina_v_Egypt_7_July_2026-112%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Lionel_Messi_Argentina_v_Egypt_7_July_2026-112%28cropped%29.jpg/500px-Lionel_Messi_Argentina_v_Egypt_7_July_2026-112%28cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/bolt.webp": {
+  "name": "우사인 볼트",
+  "by": "Augustas Didžgalvis",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Usain_Bolt_by_Augustas_Didzgalvis_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Usain_Bolt_by_Augustas_Didzgalvis_%28cropped%29.jpg/500px-Usain_Bolt_by_Augustas_Didzgalvis_%28cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/malala.webp": {
+  "name": "말랄라",
+  "by": "Jonathan Mazin",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Malala_at_the_2026_Nobel_Peace_Prize_Ceremony_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Malala_at_the_2026_Nobel_Peace_Prize_Ceremony_%28cropped%29.jpg/500px-Malala_at_the_2026_Nobel_Peace_Prize_Ceremony_%28cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/people/pele.webp": {
+  "name": "펠레",
+  "by": "미상 Unknown author",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Pele_con_brasil_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Pele_con_brasil_%28cropped%29.jpg/500px-Pele_con_brasil_%28cropped%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/places/changdeok.webp": {
+  "name": "창덕궁",
+  "by": "문화재청",
+  "lic": "공공누리 1유형(출처 표시)",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EC%B0%BD%EB%8D%95%EA%B6%81_%EC%A0%84%EA%B2%BD_%282012%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/%EC%B0%BD%EB%8D%95%EA%B6%81_%EC%A0%84%EA%B2%BD_%282012%29.jpg/500px-%EC%B0%BD%EB%8D%95%EA%B6%81_%EC%A0%84%EA%B2%BD_%282012%29.jpg"
+ },
+ "art/places/haein.webp": {
+  "name": "해인사",
+  "by": "Bernard Gagnon",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeinsa_Temple_01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Haeinsa_Temple_01.jpg/500px-Haeinsa_Temple_01.jpg"
+ },
+ "art/places/hahoe.webp": {
+  "name": "안동 하회마을",
+  "by": "Bernard Gagnon",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Hahoe_Folk_Village_02.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Hahoe_Folk_Village_02.jpg/500px-Hahoe_Folk_Village_02.jpg"
+ },
+ "art/places/jeonju.webp": {
+  "name": "전주 한옥마을",
+  "by": "Songk1122",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EC%A0%84%EC%A3%BC%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84_%EC%A0%84%EA%B2%BD.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/%EC%A0%84%EC%A3%BC%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84_%EC%A0%84%EA%B2%BD.JPG/500px-%EC%A0%84%EC%A3%BC%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84_%EC%A0%84%EA%B2%BD.JPG"
+ },
+ "art/places/dolmen.webp": {
+  "name": "고창 고인돌",
+  "by": "Steve46814",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Korea-Gwangju-Gochang_Dolmens_5349-06.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Korea-Gwangju-Gochang_Dolmens_5349-06.JPG/500px-Korea-Gwangju-Gochang_Dolmens_5349-06.JPG"
+ },
+ "art/places/gwanghwa.webp": {
+  "name": "광화문",
+  "by": "*Youngjin",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Gwanghwamun_20240413.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Gwanghwamun_20240413.jpg/500px-Gwanghwamun_20240413.jpg"
+ },
+ "art/places/halla.webp": {
+  "name": "한라산",
+  "by": "English: Korea.net / Korean Culture and Information Service 한국어: 코리아넷 / 해외문화홍보원",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:KOCIS_Halla_Mountain_in_Jeju-do_%286387785543%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/KOCIS_Halla_Mountain_in_Jeju-do_%286387785543%29.jpg/500px-KOCIS_Halla_Mountain_in_Jeju-do_%286387785543%29.jpg"
+ },
+ "art/places/seorak.webp": {
+  "name": "설악산",
+  "by": "Juliana Ng from Singapore",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Korea_Seoraksan.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Korea_Seoraksan.jpg/500px-Korea_Seoraksan.jpg"
+ },
+ "art/places/suncheon.webp": {
+  "name": "순천만",
+  "by": "Jjw",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:20181231_Suncheon_Bay_002.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/20181231_Suncheon_Bay_002.jpg/500px-20181231_Suncheon_Bay_002.jpg"
+ },
+ "art/places/cheonji.webp": {
+  "name": "천지연폭포",
+  "by": "Martin Chen",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Korea-Jeju-Cheonjiyeon_Waterfall-01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Korea-Jeju-Cheonjiyeon_Waterfall-01.jpg/500px-Korea-Jeju-Cheonjiyeon_Waterfall-01.jpg"
+ },
+ "art/places/haeundae.webp": {
+  "name": "해운대",
+  "by": "StephNurnberg",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_in_Busan.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Haeundae_Beach_in_Busan.jpg/500px-Haeundae_Beach_in_Busan.jpg"
+ },
+ "art/places/nami.webp": {
+  "name": "남이섬",
+  "by": "Nami Island",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Nami_island_winter.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Nami_island_winter.jpg/500px-Nami_island_winter.jpg"
+ },
+ "art/places/everland.webp": {
+  "name": "에버랜드",
+  "by": "Roller Coaster Philosophy, Jeremy Thompson",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:T_Express_Everland_Resort.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/T_Express_Everland_Resort.jpg/500px-T_Express_Everland_Resort.jpg"
+ },
+ "art/places/cheonggye.webp": {
+  "name": "청계천",
+  "by": "Sgroey",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheonggyecheon_stream_4.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Cheonggyecheon_stream_4.jpg/500px-Cheonggyecheon_stream_4.jpg"
+ },
+ "art/places/museum.webp": {
+  "name": "국립중앙박물관",
+  "by": "sarahkim (A Flickr user)",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:National_Museum_of_Korea.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/National_Museum_of_Korea.jpg/500px-National_Museum_of_Korea.jpg"
+ },
+ "art/places/gamcheon.webp": {
+  "name": "감천문화마을",
+  "by": "Ken Eckert",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Gamcheon_Colored_Houses%2C_Busan%2C_Korea.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Gamcheon_Colored_Houses%2C_Busan%2C_Korea.jpg/500px-Gamcheon_Colored_Houses%2C_Busan%2C_Korea.jpg"
+ },
+ "art/places/ddp.webp": {
+  "name": "동대문디자인플라자",
+  "by": "Eugene Lim",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Dongdaemun_Design_Plaza_at_night%2C_Seoul%2C_Korea.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Dongdaemun_Design_Plaza_at_night%2C_Seoul%2C_Korea.jpg/500px-Dongdaemun_Design_Plaza_at_night%2C_Seoul%2C_Korea.jpg"
+ },
+ "art/places/incheonbr.webp": {
+  "name": "인천대교",
+  "by": "Cameron Henderson",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Incheon_Grand_Bridge.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Incheon_Grand_Bridge.jpg/500px-Incheon_Grand_Bridge.jpg"
+ },
+ "art/places/airport.webp": {
+  "name": "인천국제공항",
+  "by": "Korea Aerospace Research Institute",
+  "lic": "공공누리 1유형(출처 표시)",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%B2%9C%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD_%281472%29.jpeg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/%EC%9D%B8%EC%B2%9C%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD_%281472%29.jpeg/500px-%EC%9D%B8%EC%B2%9C%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD_%281472%29.jpeg"
+ },
+ "art/places/gwangan.webp": {
+  "name": "광안대교",
+  "by": "Glabb",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Gwangan_Bridge1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Gwangan_Bridge1.jpg/500px-Gwangan_Bridge1.jpg"
+ },
+ "art/places/b63.webp": {
+  "name": "63빌딩",
+  "by": "Sebastian Hoering",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:63_Building.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/63_Building.jpg/500px-63_Building.jpg"
+ },
+ "art/places/wcs.webp": {
+  "name": "서울월드컵경기장",
+  "by": "Photo and Share CC",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:AFC_Champions_League_Final_1st_leg.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/AFC_Champions_League_Final_1st_leg.jpg/500px-AFC_Champions_League_Final_1st_leg.jpg"
+ },
+ "art/places/angkor.webp": {
+  "name": "앙코르와트",
+  "by": "Kheng Vungvuthy",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Ankor_Wat_temple.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Ankor_Wat_temple.jpg/500px-Ankor_Wat_temple.jpg"
+ },
+ "art/places/moai.webp": {
+  "name": "모아이",
+  "by": "Ian Sewell",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:AhuTongariki.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/AhuTongariki.JPG/500px-AhuTongariki.JPG"
+ },
+ "art/places/forbid.webp": {
+  "name": "자금성",
+  "by": "N509FZ",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Hall_of_Supreme_Harmony_%2820241127120000%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Hall_of_Supreme_Harmony_%2820241127120000%29.jpg/500px-Hall_of_Supreme_Harmony_%2820241127120000%29.jpg"
+ },
+ "art/places/petra.webp": {
+  "name": "페트라",
+  "by": "Bernard Gagnon",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Al_Khazneh_01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Al_Khazneh_01.jpg/500px-Al_Khazneh_01.jpg"
+ },
+ "art/places/grand.webp": {
+  "name": "그랜드 캐니언",
+  "by": "Tuxyso",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Sun_rays_at_Hopi_Point_Grand_Canyon_2013.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Sun_rays_at_Hopi_Point_Grand_Canyon_2013.jpg/500px-Sun_rays_at_Hopi_Point_Grand_Canyon_2013.jpg",
+  "crop": [
+   0.75,
+   0.55,
+   0.9
+  ]
+ },
+ "art/places/niag.webp": {
+  "name": "나이아가라 폭포",
+  "by": "Thomaswm",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Canadian_Falls_%28Horseshoe_Falls%29_and_the_Hornblower_Niagara_Cruises_boat%3B_Niagara_Falls.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Aerial_view_of_the_Canadian_Falls_%28Horseshoe_Falls%29_and_the_Hornblower_Niagara_Cruises_boat%3B_Niagara_Falls.JPG/500px-Aerial_view_of_the_Canadian_Falls_%28Horseshoe_Falls%29_and_the_Hornblower_Niagara_Cruises_boat%3B_Niagara_Falls.JPG"
+ },
+ "art/places/everest.webp": {
+  "name": "에베레스트산",
+  "by": "Mount_Everest_as_seen_from_Drukair2.jpg : shrimpo1967 derivative work: Papa Lima",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Mount_Everest_as_seen_from_Drukair2_PLW_edit_Cropped.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Mount_Everest_as_seen_from_Drukair2_PLW_edit_Cropped.jpg/500px-Mount_Everest_as_seen_from_Drukair2_PLW_edit_Cropped.jpg"
+ },
+ "art/places/uyuni.webp": {
+  "name": "우유니 소금사막",
+  "by": "Luca Galuzzi ( Lucag )",
+  "lic": "CC BY-SA 2.5",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Watching_Sunset_Salar_de_Uyuni_Bolivia_Luca_Galuzzi_2006.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Watching_Sunset_Salar_de_Uyuni_Bolivia_Luca_Galuzzi_2006.jpg/500px-Watching_Sunset_Salar_de_Uyuni_Bolivia_Luca_Galuzzi_2006.jpg"
+ },
+ "art/places/halong.webp": {
+  "name": "하롱베이",
+  "by": "Thierry Borie colour adjusted by Lycaon",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Halong_ensemble_%28colour_corrected%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Halong_ensemble_%28colour_corrected%29.jpg/500px-Halong_ensemble_%28colour_corrected%29.jpg"
+ },
+ "art/places/venice.webp": {
+  "name": "베네치아",
+  "by": "Andreas Tille",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:VeniceCanalGrandeMariaSalute.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/VeniceCanalGrandeMariaSalute.jpg/500px-VeniceCanalGrandeMariaSalute.jpg"
+ },
+ "art/places/santo.webp": {
+  "name": "산토리니",
+  "by": "Skigo Wedding Stories",
+  "lic": "CC BY 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Oia_Santorini_2023.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Oia_Santorini_2023.jpg/500px-Oia_Santorini_2023.jpg"
+ },
+ "art/places/golden.webp": {
+  "name": "금문교",
+  "by": "Rich Niewiroski Jr.",
+  "lic": "CC BY 2.5",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:GoldenGateBridge-001.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/GoldenGateBridge-001.jpg/500px-GoldenGateBridge-001.jpg"
+ },
+ "art/places/times.webp": {
+  "name": "타임스 스퀘어",
+  "by": "Terabass",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:New_york_times_square-terabass.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/New_york_times_square-terabass.jpg/500px-New_york_times_square-terabass.jpg"
+ },
+ "art/places/londoneye.webp": {
+  "name": "런던 아이",
+  "by": "Khamtran",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:London-Eye-2009.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/London-Eye-2009.JPG/500px-London-Eye-2009.JPG"
+ },
+ "art/places/burj.webp": {
+  "name": "부르즈 할리파",
+  "by": "Tim Reckmann from Hamm, Deutschland",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Dubai_Skyline_mit_Burj_Khalifa_%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Dubai_Skyline_mit_Burj_Khalifa_%28cropped%29.jpg/500px-Dubai_Skyline_mit_Burj_Khalifa_%28cropped%29.jpg"
+ },
+ "art/places/marina.webp": {
+  "name": "마리나 베이 샌즈",
+  "by": "Someformofhuman",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_in_the_evening_-_20101120.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Marina_Bay_Sands_in_the_evening_-_20101120.jpg/500px-Marina_Bay_Sands_in_the_evening_-_20101120.jpg"
+ },
+ "art/places/sagrada.webp": {
+  "name": "사그라다 파밀리아",
+  "by": "Canaan",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:SF_maig_2_cropped.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/SF_maig_2_cropped.jpg/500px-SF_maig_2_cropped.jpg",
+  "crop": [
+   0.5,
+   0.55,
+   1
+  ]
+ },
+ "art/places/petronas.webp": {
+  "name": "페트로나스 트윈 타워",
+  "by": "Someformofhuman",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Petronas_Panorama_II.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Petronas_Panorama_II.jpg/500px-Petronas_Panorama_II.jpg",
+  "crop": [
+   0.5,
+   0.62,
+   1
+  ]
+ },
+ "art/places/taipei.webp": {
+  "name": "타이베이 101",
+  "by": "AnthonySantiago101",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Tower_of_Taipei_101%28cropped%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Tower_of_Taipei_101%28cropped%29.jpg/500px-Tower_of_Taipei_101%28cropped%29.jpg"
+ },
+ "art/places/empire.webp": {
+  "name": "엠파이어 스테이트 빌딩",
+  "by": "Sam Valadi",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Empire_State_Building_%28aerial_view%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Empire_State_Building_%28aerial_view%29.jpg/500px-Empire_State_Building_%28aerial_view%29.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/places/guggen.webp": {
+  "name": "빌바오 구겐하임 미술관",
+  "by": "Photograph taken by User:MykReeve .",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Guggenheim-bilbao-jan05.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Guggenheim-bilbao-jan05.jpg/500px-Guggenheim-bilbao-jan05.jpg"
+ },
+ "art/places/skytree.webp": {
+  "name": "도쿄 스카이트리",
+  "by": "Akonnchiroll",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2023.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Tokyo_Skytree_2023.jpg/500px-Tokyo_Skytree_2023.jpg",
+  "crop": [
+   0.5,
+   0.6,
+   1
+  ]
+ },
+ "art/lands/kr.webp": {
+  "name": "대한민국(한복)",
+  "by": "English: Korea.net / Korean Culture and Information Service (Jeon Han) Français ",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Korea_Spring_of_Insadong_23_%2813326968084%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Korea_Spring_of_Insadong_23_%2813326968084%29.jpg/500px-Korea_Spring_of_Insadong_23_%2813326968084%29.jpg"
+ },
+ "art/lands/jp.webp": {
+  "name": "일본(초밥)",
+  "by": "chidorian from Japan",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sushi_platter.jpg/500px-Sushi_platter.jpg"
+ },
+ "art/lands/cn.webp": {
+  "name": "중국(판다)",
+  "by": "PhotoStockEditor",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Panda_eating.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/A_Panda_eating.jpg/500px-A_Panda_eating.jpg"
+ },
+ "art/lands/mn.webp": {
+  "name": "몽골(게르)",
+  "by": "Mark Fischer",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Mongolian_Ger.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Mongolian_Ger.jpg/500px-Mongolian_Ger.jpg"
+ },
+ "art/lands/ph.webp": {
+  "name": "필리핀(지프니)",
+  "by": "en:User:Not home",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Manila-jeepney.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Manila-jeepney.jpg/500px-Manila-jeepney.jpg"
+ },
+ "art/lands/in.webp": {
+  "name": "인도(카레)",
+  "by": "Flickr user: kspoddar https://www.flickr.com/photos/feastguru_kirti/2242523634",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Curry_-_Indian_cuisine.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Curry_-_Indian_cuisine.jpg/500px-Curry_-_Indian_cuisine.jpg"
+ },
+ "art/lands/sa.webp": {
+  "name": "사우디아라비아(사막)",
+  "by": "Nepenthes",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Rub_al_Khali_002.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Rub_al_Khali_002.JPG/500px-Rub_al_Khali_002.JPG"
+ },
+ "art/lands/tr.webp": {
+  "name": "튀르키예(열기구)",
+  "by": "Arian Zwegers from Brussels, Belgium",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Cappadocia_balloon_trip%2C_Ortahisar_Castle_%2811893715185%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Cappadocia_balloon_trip%2C_Ortahisar_Castle_%2811893715185%29.jpg/500px-Cappadocia_balloon_trip%2C_Ortahisar_Castle_%2811893715185%29.jpg"
+ },
+ "art/lands/eg.webp": {
+  "name": "이집트(낙타)",
+  "by": "기계가 읽을 수 있는 저자가 제공되지 않았으나, Pierrepoitevin~commonswiki (으)로 추정됨 (저작권 주장에 근거함)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Dromadaire4478.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Dromadaire4478.jpg/500px-Dromadaire4478.jpg"
+ },
+ "art/lands/za.webp": {
+  "name": "남아프리카공화국(아프리카펭귄)",
+  "by": "Charles J. Sharp 다른 이름 Charles James Sharp",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:African_penguins_Boulder_Bay_1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/African_penguins_Boulder_Bay_1.jpg/500px-African_penguins_Boulder_Bay_1.jpg"
+ },
+ "art/lands/fr.webp": {
+  "name": "프랑스(바게트)",
+  "by": "jules / stonesoup",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Baguettes_-_stonesoup.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Baguettes_-_stonesoup.jpg/500px-Baguettes_-_stonesoup.jpg"
+ },
+ "art/lands/de.webp": {
+  "name": "독일(프레첼)",
+  "by": "Sundar1",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:BrezelnSalz02_%28cropped%29.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/BrezelnSalz02_%28cropped%29.JPG/500px-BrezelnSalz02_%28cropped%29.JPG"
+ },
+ "art/lands/es.webp": {
+  "name": "스페인(플라멩코)",
+  "by": "Diego Delso (1974–)",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Flamenco_en_el_Palacio_Andaluz%2C_Sevilla%2C_Espa%C3%B1a%2C_2015-12-06%2C_DD_07.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Flamenco_en_el_Palacio_Andaluz%2C_Sevilla%2C_Espa%C3%B1a%2C_2015-12-06%2C_DD_07.JPG/500px-Flamenco_en_el_Palacio_Andaluz%2C_Sevilla%2C_Espa%C3%B1a%2C_2015-12-06%2C_DD_07.JPG"
+ },
+ "art/lands/ch.webp": {
+  "name": "스위스(퐁뒤)",
+  "by": "JHG ( Julien29 )",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Swiss_fondue_2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Swiss_fondue_2.jpg/500px-Swiss_fondue_2.jpg"
+ },
+ "art/lands/gr.webp": {
+  "name": "그리스(그리스 샐러드)",
+  "by": "User:Jpatokal",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Greece_Food_Horiatiki.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Greece_Food_Horiatiki.JPG/500px-Greece_Food_Horiatiki.JPG"
+ },
+ "art/lands/no.webp": {
+  "name": "노르웨이(피오르)",
+  "by": "Ximonic (Simo Räsänen)",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen%2C_2013_June.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Geirangerfjord_from_%C3%98rnesvingen%2C_2013_June.jpg/500px-Geirangerfjord_from_%C3%98rnesvingen%2C_2013_June.jpg"
+ },
+ "art/lands/ru.webp": {
+  "name": "러시아(마트료시카)",
+  "by": "기계가 읽을 수 있는 저자가 제공되지 않았으나, Fanghong (으)로 추정됨 (저작권 주장에 근거함)",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Russian-Matroshka.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Russian-Matroshka.jpg/500px-Russian-Matroshka.jpg"
+ },
+ "art/lands/mx.webp": {
+  "name": "멕시코(타코)",
+  "by": "Larry Miller",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg/500px-001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg"
+ },
+ "art/lands/ar.webp": {
+  "name": "아르헨티나(탱고)",
+  "by": "Jenny Mealing",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Tango-Show-Buenos-Aires-01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tango-Show-Buenos-Aires-01.jpg/500px-Tango-Show-Buenos-Aires-01.jpg"
+ },
+ "art/lands/pe.webp": {
+  "name": "페루(알파카)",
+  "by": "Philippe Lavoie",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Alpacas.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Alpacas.JPG/500px-Alpacas.JPG"
+ },
+ "art/lands/au.webp": {
+  "name": "호주(캥거루)",
+  "by": "Drs",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Kangur.rudy.drs.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Kangur.rudy.drs.jpg/500px-Kangur.rudy.drs.jpg",
+  "crop": [
+   0.98,
+   0.5,
+   1
+  ]
+ },
+ "art/places/boseong.webp": {
+  "name": "보성 녹차밭",
+  "by": "by Fred Ojardias",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Korea-Boseong-Green.tea-02.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Korea-Boseong-Green.tea-02.jpg/500px-Korea-Boseong-Green.tea-02.jpg"
+ },
+ "art/places/stone.webp": {
+  "name": "스톤헨지",
+  "by": "ExtraMilePhotoUK",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Stonehenge_from_the_Distance.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Stonehenge_from_the_Distance.jpg/500px-Stonehenge_from_the_Distance.jpg"
+ },
+ "art/places/parth.webp": {
+  "name": "파르테논 신전",
+  "by": "Steve Swayne",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/The_Parthenon_in_Athens.jpg/500px-The_Parthenon_in_Athens.jpg"
+ },
+ "art/places/matter.webp": {
+  "name": "마터호른",
+  "by": "Original file: Marcel Wiesweg derivative work: Zacharie Grossen",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Matterhorn-EastAndNorthside-viewedFromZermatt_landscapeformat-2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Matterhorn-EastAndNorthside-viewedFromZermatt_landscapeformat-2.jpg/500px-Matterhorn-EastAndNorthside-viewedFromZermatt_landscapeformat-2.jpg"
+ },
+ "art/places/vict.webp": {
+  "name": "빅토리아 폭포",
+  "by": "John Walker",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Victoriaf%C3%A4lle.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Victoriaf%C3%A4lle.jpg/500px-Victoriaf%C3%A4lle.jpg"
+ },
+ "art/places/brand.webp": {
+  "name": "브란덴부르크 문",
+  "by": "Pedelecs ( 토론 · 기여 )",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Berlin_Brandenburger_Tor_Abend.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Berlin_Brandenburger_Tor_Abend.jpg/500px-Berlin_Brandenburger_Tor_Abend.jpg"
+ },
+ "art/places/christ.webp": {
+  "name": "예수상",
+  "by": "Sean Vivek Crasto",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Rio.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Cristo_Redentor_-_Rio.jpg/500px-Cristo_Redentor_-_Rio.jpg",
+  "crop": [
+   0.5,
+   0.55,
+   1
+  ]
+ },
+ "art/lands/ke.webp": {
+  "name": "케냐(기린)",
+  "by": "HasselbladWhisperer",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Masai_Mara_Giraffe.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Masai_Mara_Giraffe.jpg/500px-Masai_Mara_Giraffe.jpg",
+  "crop": [
+   0.85,
+   0.55,
+   0.6
+  ]
+ },
+ "art/lands/it.webp": {
+  "name": "이탈리아(피자)",
+  "by": "igorovsyannykov",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Pizza-3007395.jpg/500px-Pizza-3007395.jpg"
+ },
+ "art/lands/us.webp": {
+  "name": "미국(햄버거)",
+  "by": "Evan-Amos",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:NYC-Diner-Bacon-Cheeseburger.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/NYC-Diner-Bacon-Cheeseburger.jpg/500px-NYC-Diner-Bacon-Cheeseburger.jpg"
+ },
+ "art/places/guell.webp": {
+  "name": "구엘 공원",
+  "by": "essetefano",
+  "lic": "CC BY 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Parc_guell_-_panoramio.jpg/500px-Parc_guell_-_panoramio.jpg"
+ },
+ "art/lands/ca.webp": {
+  "name": "캐나다(메이플 시럽)",
+  "by": "User:Miguel Andrade",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Maple_syrup.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Maple_syrup.jpg/500px-Maple_syrup.jpg",
+  "fit": 1
+ },
+ "art/lands/vn.webp": {
+  "name": "베트남(쌀국수)",
+  "by": "androog",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Pho_in_Saigon.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pho_in_Saigon.jpg/500px-Pho_in_Saigon.jpg"
+ },
+ "art/lands/nl.webp": {
+  "name": "네덜란드(풍차)",
+  "by": "Lucas Hirschegger",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:KinderdijkMolens02.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/KinderdijkMolens02.jpg/500px-KinderdijkMolens02.jpg"
+ },
+ "art/lands/gb.webp": {
+  "name": "영국(이층 버스)",
+  "by": "Chris Sampson",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Routemaster_RML2588_%28JJD_588D%29%2C_6_March_2004.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Routemaster_RML2588_%28JJD_588D%29%2C_6_March_2004.jpg/500px-Routemaster_RML2588_%28JJD_588D%29%2C_6_March_2004.jpg"
+ },
+ "art/lands/nz.webp": {
+  "name": "뉴질랜드(키위새)",
+  "by": "Judi Lapsley Miller",
+  "lic": "CC BY 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:20180703_kiwi-sonya9_959_DxO.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/20180703_kiwi-sonya9_959_DxO.jpg/500px-20180703_kiwi-sonya9_959_DxO.jpg"
+ },
+ "art/lands/br.webp": {
+  "name": "브라질(삼바 축제)",
+  "by": "Fernando Frazão/Agência Brasil",
+  "lic": "CC BY 3.0 br",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Desfile_Portela_2014_%28906185%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Desfile_Portela_2014_%28906185%29.jpg/500px-Desfile_Portela_2014_%28906185%29.jpg"
+ },
+ "art/lands/th.webp": {
+  "name": "태국(툭툭)",
+  "by": "Dan Taylor from London, UK",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Tuk_Tuk_Thailand_02-2003.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Bangkok_Tuk_Tuk_Thailand_02-2003.jpg/500px-Bangkok_Tuk_Tuk_Thailand_02-2003.jpg"
+ },
+ "art/places/cinema.webp": {
+  "name": "영화의전당",
+  "by": "399scout",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Busan_Cinema_Center.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Busan_Cinema_Center.jpg/500px-Busan_Cinema_Center.jpg"
  }
 }

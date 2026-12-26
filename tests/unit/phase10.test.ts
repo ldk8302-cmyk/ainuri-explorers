@@ -15,15 +15,15 @@ import { today } from "../../src/core/util";
 describe("10단계: 배낭 섬 · 주제 연습", () => {
   test("4번째 섬 ‘배낭 섬’과 새 주제 5개", () => {
     expect(CHAPTERS[3].name).toBe("배낭 섬");
-    for (const k of ["school", "money", "digital", "mybody", "coding"]) expect(THEME_KEYS).toContain(k);
-    expect(REG.filter((r) => r.ch === 3).map((r) => r.th[0])).toEqual(["school", "money", "digital", "mybody", "coding", "school"]);
+    for (const k of ["school", "shop", "digital", "mybody", "coding"]) expect([...THEME_KEYS, ...PHOTO_KEYS]).toContain(k);
+    expect(REG.filter((r) => r.ch === 3).map((r) => r.th[0])).toEqual(["school", "shop", "digital", "mybody", "coding", "school"]);
   });
   test("동전 세기 정답은 동전 합과 같아요", () => {
     for (let i = 0; i < 300; i++) {
-      const raw = themeQ("money", 4);
-      if (raw.t !== "t:coin") continue;
-      const sum = [...String(raw.big).matchAll(/class="coin c(\d+)"/g)].reduce((a, m) => a + Number(m[1]), 0);
-      expect(raw.ans).toBe(sum + "원");
+      const raw = themeQ("shop-coin", 1 + (i % 5));
+      if (raw.t !== "t:mcount") continue;
+      const sum = [...String(raw.big).matchAll(/art\/money\/(\d+)\.webp/g)].reduce((a, m) => a + Number(m[1]), 0);
+      expect(raw.ans).toBe(sum.toLocaleString("en-US") + "원");
     }
   });
   test("로봇 길 찾기: 정답 화살표대로 가면 별에 닿아요", () => {
@@ -39,11 +39,11 @@ describe("10단계: 배낭 섬 · 주제 연습", () => {
     }
   });
   test("주제 연습: 10문제 모두 그 묶음 주제에서 나오고, 레벨은 오르지 않아요", () => {
-    expect(GROUPS.filter((g) => !g.hide).map((g) => g.k)).toEqual(["clock", "cal", "shop", "world", "korea", "spot", "great", "flower"]);
+    expect(GROUPS.filter((g) => !g.hide).map((g) => g.k)).toEqual(["clock", "cal", "shop", "world", "spot", "great", "flower"]);
     for (const g of GROUPS) for (const k of g.th) expect([...THEME_KEYS, ...PHOTO_KEYS]).toContain(k);
     const p = blank("pg1", "주제");
-    const S = startStage(p, "x", false, "korea");
-    for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); expect(q.t).toMatch(/^t:(korea|place|j)/); S.pts += 10; recordDone(S, p, true); }
+    const S = startStage(p, "x", false, "world-flag");
+    for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); expect(q.t).toMatch(/^t:wf/); S.pts += 10; recordDone(S, p, true); }
     const hL = p.hL; finishStage(S, p); expect(p.hL).toBe(hL);
   });
 });

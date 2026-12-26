@@ -8,7 +8,7 @@
 import { R, rp, sh } from "../core/util";
 import { callName, josa, topic } from "../core/hangul";
 import { bank, classify, o4, type BankRow, type Cat } from "./common";
-import { clock, coins } from "../art/quizArt";
+import { clock } from "../art/quizArt";
 import { FRIENDS } from "./fun";
 import type { QIn } from "./types";
 
@@ -227,63 +227,6 @@ export function codeQ(d: number): TQ {
   return codeLoop(d);
 }
 
-// ─────────────────────────── 🛒 돈·가게 놀이 ───────────────────────────
-const GOODS: [string, string, number][] = [
-  ["🍭", "막대 사탕", 30], ["🍬", "사탕", 20], ["🍪", "쿠키", 50], ["🥛", "우유", 70], ["🍌", "바나나", 40], ["✏️", "연필", 60], ["🧃", "주스", 80],
-  ["🍦", "아이스크림", 90], ["🎈", "풍선", 50], ["🍎", "사과", 60], ["📒", "공책", 80], ["🧸", "곰 인형", 400], ["🚗", "장난감 자동차", 300], ["🍩", "도넛", 70],
-  ["⚽", "공", 250], ["🖍️", "크레파스", 200], ["🍞", "빵", 150], ["🥤", "음료수", 120]
-];
-const SAVE_B: BankRow[] = [
-  ["크레파스가 짧아졌어요. 어떻게 할까요?", "끝까지 아껴 써요", "바로 버려요", "친구 것을 가져와요", "🖍️"], ["장난감이 조금 망가졌어요.", "고쳐서 다시 써요", "바로 새로 사 달라고 해요", "던져 버려요", "🔧"],
-  ["용돈을 받았어요. 먼저 할 일은?", "저금통에 조금 넣어요", "한 번에 다 써요", "잃어버려요", "🐷"], ["가게에서 사고 싶은 게 많아요.", "꼭 필요한 것부터 사요", "보이는 것을 다 사요", "울면서 떼써요", "🛒"],
-  ["돈을 모아서 갖고 싶은 것을 사려면?", "조금씩 저금해요", "매일 과자를 사요", "돈을 숨겨요", "💰"], ["물건을 사고 거스름돈을 받으면?", "잘 세어 보고 지갑에 넣어요", "세지 않고 버려요", "바닥에 둬요", "👛"],
-  ["가게에서 물건을 살 때 꼭 해야 하는 것은?", "돈을 내요", "그냥 들고 나가요", "물건을 숨겨요", "🏪"],
-  ["물건에 붙은 가격표를 보면 무엇을 알 수 있을까요?", "물건값", "물건 무게", "만든 날", "🏷️"], ["돈을 잃어버리지 않으려면?", "지갑에 넣어 잘 챙겨요", "손에 들고 흔들며 다녀요", "아무 데나 둬요", "👛"],
-  ["사고 싶은 물건값보다 가진 돈이 적으면?", "돈을 더 모은 뒤에 사요", "몰래 가져가요", "떼를 써요", "🐷"]
-];
-const won = (n: number) => n + "원";
-/** 동전 묶음 → 그림 */
-const coinArt = (list: number[]) => coins(list);
-
-function shopQ(d: number): TQ {
-  const k = R(0, d >= 2 ? 6 : 4);
-  if (k === 0) {
-    // 동전 구별하기
-    const v = rp(d >= 2 ? [10, 50, 100, 500] : [10, 50, 100]);
-    const set = d >= 2 ? [10, 50, 100, 500] : [10, 50, 100];
-    const ask = rp(["big", "small", "one"] as const);
-    if (ask === "one") return T("t:scoin", { big: coinArt([v]), bk: "svg", sub: "이 동전은 얼마일까요?", opts: o4(won(v), set.map(won)), ans: won(v) });
-    const ans = ask === "big" ? Math.max(...set) : Math.min(...set);
-    return T("t:scoin2", { big: coinArt(sh(set)), bk: "svg", sub: ask === "big" ? "가장 큰 돈은 어느 동전일까요?" : "가장 작은 돈은 어느 동전일까요?", opts: sh(set.map(won)), ans: won(ans) });
-  }
-  if (k === 1) {
-    // 동전 바꾸기: 100원 = 10원 × 10
-    const r = rp<[number, number, number]>(d >= 3 ? [[100, 10, 10], [100, 50, 2], [500, 100, 5], [50, 10, 5]] : [[100, 50, 2], [50, 10, 5], [100, 10, 10]]);
-    const [big, small, n] = r;
-    return T("t:sswap", { big: coinArt([big]), bk: "svg", sub: `${won(big)}은 ${won(small)}짜리 동전 몇 개와 같을까요?`, opts: o4(n + "개", [n - 1, n + 1, n + 2, n * 2, Math.max(1, n - 2)].filter((x) => x > 0 && x !== n).map((x) => x + "개")), ans: n + "개" });
-  }
-  if (k === 2 || k === 3) {
-    // 물건 사고 거스름돈 받기
-    const cheap = GOODS.filter((g) => g[2] < 100), g = rp(d >= 3 && Math.random() < 0.5 ? GOODS.filter((x) => x[2] < 500 && x[2] >= 100) : cheap);
-    const pay = g[2] < 100 ? 100 : 500, ch = pay - g[2], f = friend();
-    const opts = o4(won(ch), [ch + 10, ch - 10, ch + 50, ch - 50, g[2], ch + 100].filter((x) => x > 0 && x !== ch).map(won));
-    return T("t:schange", { big: `<div class="shop"><span class="gd">${g[0]}<small>${won(g[2])}</small></span><span class="pay">➡️ ${coinArt([pay])}</span></div>`, bk: "html", sub: `${nmJ(f, "이/가")} ${won(g[2])}짜리 ${josa(g[1], "을/를")} 사고 ${won(pay)}을 냈어요. 거스름돈은 얼마일까요?`, opts, ans: won(ch), voice: `${nmJ(f, "이/가")} ${g[2]}원짜리 ${josa(g[1], "을/를")} 사고 ${pay}원을 냈어요. 거스름돈은 얼마일까요?`, long: true });
-  }
-  if (k === 4) return T("t:ssave", { ...bank(SAVE_B), long: true });
-  if (k === 5) {
-    // 가진 돈으로 살 수 있는 것
-    const money = rp([100, 200, 300, 500]);
-    const can = GOODS.filter((g) => g[2] <= money && g[2] > money / 3), cant = GOODS.filter((g) => g[2] > money);
-    if (!can.length || cant.length < 3) return T("t:ssave", { ...bank(SAVE_B), long: true });
-    const a = rp(can), lab = (g: (typeof GOODS)[number]) => `${g[0]} ${g[1]} ${won(g[2])}`;
-    return T("t:scan", { big: "👛", sub: `지갑에 ${won(money)}이 있어요. 살 수 있는 것은?`, opts: sh([lab(a), ...sh(cant).slice(0, 3).map(lab)]), ans: lab(a), long: true });
-  }
-  // 두 가지 사면 모두 얼마?
-  const [a, b] = sh(GOODS.filter((g) => g[2] <= (d >= 3 ? 300 : 90)));
-  const sum = a[2] + b[2];
-  return T("t:ssum", { big: `<div class="shop"><span class="gd">${a[0]}<small>${won(a[2])}</small></span><span class="gd">${b[0]}<small>${won(b[2])}</small></span></div>`, bk: "html", sub: `${josa(a[1], "과/와")} ${josa(b[1], "을/를")} 함께 사면 모두 얼마일까요?`, opts: o4(won(sum), [sum + 10, sum - 10, sum + 100, sum - 20, a[2], b[2]].filter((x) => x > 0 && x !== sum).map(won)), ans: won(sum), long: true });
-}
-
 // ─────────────────────────── 👩‍🚒 직업 탐험 ───────────────────────────
 export interface Job { i: string; n: string; does: string; tool: string; place: string; say: string; want: string }
 export const JOBS: Job[] = [
@@ -329,7 +272,6 @@ function jobQ(d: number): TQ {
 /** 12단계 테마 */
 export const LIFE_THEMES = {
   code2: { s: "m" as const, name: "코딩 놀이", g: codeQ },
-  shop: { s: "m" as const, name: "돈·가게 놀이", g: shopQ },
   // 직업 그림(👩‍🚒 같은 합친 이모지)도 한 글자처럼 크게 보여요
   job2: { s: "a" as const, name: "직업 탐험", g: (d: number): TQ => { const q = jobQ(d); return q.f ? q : { ...q, bk: "one" }; } }
 };

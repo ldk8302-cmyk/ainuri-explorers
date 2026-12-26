@@ -2,8 +2,10 @@
  * 👑 위인 · 🌸 꽃 이름 · 🏛️ 유명한 곳: 사진 카드를 먼저 보고 퀴즈를 풀어요
  * - 위인: 목록 → 사진 · 한 일(소리로 읽어 줘요) → 그 사람 퀴즈 3문제 → ⭐
  * - 꽃 · 유명한 곳: 사진첩 → 누르면 크게 보며 이름 듣기
- * - 아래 큰 버튼은 여러 카드를 섞은 10문제 주제 연습(보상은 그대로 stage.ts)
+ * - 🌏 지구촌 여행: 나라 카드 + 국기 · 인사말 · 날씨 · 돈 묶음, 💰 돈 세기: 동전과 지폐 · 마트 · 영수증
+ * - 아래 큰 버튼은 지금 탭의 카드로 푸는 10문제 주제 연습(보상은 그대로 stage.ts)
  */
+import { cheer } from "../data/cheer";
 import { say, hush, warmVoice } from "../core/speech";
 import { sfx } from "../core/sound";
 import { sh } from "../core/util";
@@ -11,7 +13,11 @@ import { josa } from "../core/hangul";
 import { emojify } from "./emoji";
 import { DRAWN, DRAWN_CAP, PEOPLE, PERSON, personPhoto, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic } from "../data/flowers";
-import { PLACES, placePic } from "../data/places";
+import { PLACES, PLACE_KINDS, placePic } from "../data/places";
+import { BUNDLES, COUNTRIES, COUNTRY, WEATHER, flagPic, landPic, type Bundle, type Country, type Weather } from "../data/countries";
+import { GOODS, MONEY, RECEIPT_INFO, won } from "../data/money";
+import { billCoin } from "../art/moneyArt";
+import { slipHtml, type Slip } from "../quiz/moneyq";
 import type { Gain } from "../game/activity";
 
 /** 이름은 낱말만 뚝 읽지 않고 문장으로("수국이에요.") */
@@ -20,18 +26,39 @@ export const nameSay = (n: string) => josa(n, "이에요/예요") + ".";
 export const introSay = (p: Person) => `${p.name}, ${josa(p.who, "이에요/예요")}.`;
 export const objSay = (p: Person) => `사진은 ${josa(p.cap, "이에요/예요")}.`;
 export const doneSay = (p: Person) => `${p.name} 이야기를 다 들었어요! 별을 받았어요!`;
-export const OK_SAY = "딩동댕! 맞았어요", NO_SAY = "다시 생각해 봐요";
-export type CardTopic = "great" | "flower" | "spot";
-const TITLE: Record<CardTopic, string> = { great: "👑 위인", flower: "🌸 꽃 이름", spot: "🏛️ 유명한 곳" };
-const HELLO: Record<CardTopic, string> = { great: "만나고 싶은 위인을 골라요!", flower: "꽃을 누르면 이름을 들려줘요!", spot: "가 보고 싶은 곳을 골라요!" };
+export const NO_SAY = "다시 생각해 봐요";
+export type CardTopic = "great" | "flower" | "spot" | "world" | "shop";
+const TITLE: Record<CardTopic, string> = { great: "👑 위인", flower: "🌸 꽃 이름", spot: "🏛️ 유명한 곳", world: "🌏 지구촌 여행", shop: "💰 돈 세기" };
+export const HELLO: Record<CardTopic, string> = { great: "만나고 싶은 위인을 골라요!", flower: "꽃을 누르면 이름을 들려줘요!", spot: "가 보고 싶은 곳을 골라요!", world: "어느 나라로 떠나 볼까요?", shop: "진짜 돈과 영수증을 살펴봐요!" };
+/** 위쪽 탭: 탭마다 그 묶음만 묻는 퀴즈가 있어요(주제 열쇠 "주제-탭") */
+type Tab = readonly [string, string, string, string]; // 열쇠, 그림, 이름, 퀴즈 버튼
+export const TABS: Partial<Record<CardTopic, readonly Tab[]>> = {
+  great: [["kr", "🇰🇷", "국내", "👑 국내 위인 퀴즈"], ["w", "🌍", "해외", "👑 해외 위인 퀴즈"]],
+  spot: [["kr", "🇰🇷", "국내", "🏛️ 국내 어디일까? 퀴즈"], ["w", "🌍", "해외", "🏛️ 해외 어디일까? 퀴즈"]],
+  world: BUNDLES.map(([k, i, n]) => [k, i, n, `${i} ${n} 퀴즈`] as const),
+  shop: [["coin", "🟡", "동전과 지폐", "🟡 동전과 지폐 퀴즈"], ["mart", "🛒", "마트", "🛒 마트 장보기 퀴즈"], ["slip", "🧾", "영수증", "🧾 영수증 퀴즈"]]
+};
+/** 나라 카드에서 읽어 주는 글 */
+export const flagSay = (c: Country) => `${c.name} 국기예요. ${c.flag}`;
+export const helloSay = (c: Country) => `${c.name}에서는 ${c.hello}, 하고 인사해요.`;
+export const weaSay = (c: Country) => `${c.name}의 날씨예요. ${c.weather}`;
+export const monSay = (c: Country) => `${c.name} 돈은 ${josa(c.money, "이에요/예요")}.`;
+const FACT: Record<Exclude<Bundle, "all">, (c: Country) => string> = { flag: flagSay, hello: helloSay, weather: weaSay, money: monSay };
+export const landSay = (c: Country) => [nameSay(c.name), c.feat, flagSay(c), helloSay(c), weaSay(c), monSay(c)];
+/** 돈 · 마트 · 영수증에서 읽어 주는 글 */
+export const goodSay = (g: (typeof GOODS)[number]) => `${josa(g[1], "은/는")} ${won(g[2])}이에요.`;
+export const MART_STEP: [string, string][] = [["📝", "살 물건을 미리 적어 가요."], ["🏷️", "가격표를 보고 값을 알아봐요."], ["🧺", "살 물건을 바구니에 담아요."], ["💳", "계산대에서 돈이나 카드로 값을 내요."], ["🧾", "거스름돈과 영수증을 받아 확인해요."]];
+/** 영수증 예시(늘 같은 것) */
+const SLIP: Slip = { items: [[GOODS[0], 1], [GOODS[8], 2], [GOODS[4], 1]], total: 8000, paid: 10000, day: "5월 5일" };
 /** 사진첩(누르면 크게 보며 이름 듣기) */
-interface Card { k: string; name: string; src: string; sub: string; tell: string }
+interface Card { k: string; name: string; src: string; sub: string; tell: string; kr?: boolean; kind?: string }
 const ALBUM: Record<"flower" | "spot", Card[]> = {
   flower: FLOWERS.map((f) => ({ k: f.k, name: f.name, src: flowerPic(f.k), sub: `🗓️ ${f.when}`, tell: f.look })),
-  spot: PLACES.map((p) => ({ k: p.k, name: p.name, src: placePic(p.k), sub: `📍 ${p.at}`, tell: p.tell }))
+  spot: PLACES.map((p) => ({ k: p.k, name: p.name, src: placePic(p.k), sub: `📍 ${p.at}`, tell: p.tell, kr: p.kr, kind: p.kind }))
 };
-const album = () => ALBUM[C!.k === "spot" ? "spot" : "flower"];
-interface State { who: string; go: (k: CardTopic) => void; k: CardTopic; at: string; page: "list" | "card" | "quiz" | "done"; qi: number; opts: string[]; wrong: Set<string>; ok: boolean; run: number; reward?: (left: number) => Gain; gain?: Gain }
+/** 지금 탭에 보이는 사진 카드 */
+const album = () => (C!.k === "spot" ? PLACE_KINDS.flatMap(([d]) => ALBUM.spot.filter((p) => p.kr === (C!.tab === "kr") && p.kind === d)) : ALBUM.flower);
+interface State { who: string; go: (grp: string) => void; k: CardTopic; tab: string; at: string; page: "list" | "card" | "quiz" | "done"; qi: number; opts: string[]; wrong: Set<string>; ok: boolean; run: number; reward?: (left: number) => Gain; gain?: Gain }
 let C: State | null = null;
 const KEY = (id: string) => "kk-tc-" + id;
 const seen = (id: string): string[] => { try { const a = JSON.parse(localStorage.getItem(KEY(id)) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
@@ -39,9 +66,9 @@ const mark = (id: string, k: string) => { try { localStorage.setItem(KEY(id), JS
 const root = () => document.getElementById("tcm");
 const pic = (src: string, cls = "") => `<img class="tcpic ${cls}" src="${src}" alt="" draggable="false" loading="lazy">`;
 
-export function openCards(k: CardTopic, who: string, go: (k: CardTopic) => void, reward?: (left: number) => Gain) {
+export function openCards(k: CardTopic, who: string, go: (grp: string) => void, reward?: (left: number) => Gain) {
   root()?.remove();
-  C = { who, go, k, at: "", page: "list", qi: 0, opts: [], wrong: new Set(), ok: false, run: 0, reward };
+  C = { who, go, k, tab: TABS[k]?.[0][0] ?? "", at: "", page: "list", qi: 0, opts: [], wrong: new Set(), ok: false, run: 0, reward };
   const m = document.createElement("div");
   m.id = "tcm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", TITLE[k].replace(/^\S+ /, ""));
   m.addEventListener("click", onClick);
@@ -53,20 +80,56 @@ export function closeCards() { if (!C) return; C = null; hush(); root()?.remove(
 
 function paint() {
   const m = root(); if (!m || !C) return;
-  m.innerHTML = emojify(`<div class="mbox tcbox ${C.k}">${C.page === "list" ? list() : C.k !== "great" ? photo() : C.page === "card" ? person() : C.page === "quiz" ? quiz() : done()}</div>`);
+  m.innerHTML = emojify(`<div class="mbox tcbox tk-${C.k}">${C.page === "list" ? list() : C.k === "world" ? land() : C.k === "shop" ? coinCard() : C.k !== "great" ? photo() : C.page === "card" ? person() : C.page === "quiz" ? quiz() : done()}</div>`);
   m.scrollTop = 0;
 }
 const X = `<button class="mx" data-tc="x" aria-label="닫기">✕</button>`;
+const h3 = (t: string) => `<h3 class="tch3">${t}</h3>`, grid = (L: string[], c = "") => `<div class="tcgrid ${c}">${L.join("")}</div>`;
+const tabs = () => { const L = TABS[C!.k]; return L ? `<div class="tctabs" role="tablist">${L.map(([k, i, n]) => `<button role="tab" aria-selected="${k === C!.tab}" class="${k === C!.tab ? "on" : ""}" data-tc="tab:${k}"><i>${i}</i>${n}</button>`).join("")}</div>` : ""; };
 function list() {
-  const got = new Set(seen(C!.who)), G = C!.k === "great";
-  const cells = G
-    ? PEOPLE.map((p) => `<button class="tcc" data-tc="open:${p.k}">${pic(personPic(p.k))}<b>${p.name}</b>${got.has(p.k) ? `<i class="tcstar">⭐</i>` : ""}</button>`)
-    : album().map((f) => `<button class="tcc" data-tc="open:${f.k}">${pic(f.src)}<b>${f.name}</b></button>`);
-  const nk = PLACES.filter((p) => p.kr).length;
-  const grid = (L: string[]) => `<div class="tcgrid">${L.join("")}</div>`;
-  return `${X}<h2>${TITLE[C!.k]}</h2>${C!.k === "spot" ? `<h3 class="tch3">🇰🇷 우리나라</h3>${grid(cells.slice(0, nk))}<h3 class="tch3">🌍 세계</h3>${grid(cells.slice(nk))}` : grid(cells)}
-    <div class="tcfoot"><button class="pri big wide" data-tc="go">${G ? "👑 위인 퀴즈" : C!.k === "spot" ? "🏛️ 어디일까? 퀴즈" : "🌸 꽃 이름 맞히기"} ▶</button></div>`;
+  const t = TABS[C!.k]?.find((x) => x[0] === C!.tab);
+  const body = C!.k === "great" ? greatList() : C!.k === "world" ? landList() : C!.k === "shop" ? shopList() : C!.k === "spot" ? spotList() : grid(album().map(cell));
+  return `${X}<h2>${TITLE[C!.k]}</h2>${tabs()}${body}<div class="tcfoot"><button class="pri big wide" data-tc="go">${t ? t[3] : "🌸 꽃 이름 맞히기"} ▶</button></div>`;
 }
+const cell = (f: Card) => `<button class="tcc" data-tc="open:${f.k}">${pic(f.src)}<b>${f.name}</b></button>`;
+const spotList = () => PLACE_KINDS.map(([d, i, n]) => h3(`${i} ${n}`) + grid(album().filter((p) => p.kind === d).map(cell))).join("");
+function greatList() {
+  const got = new Set(seen(C!.who)), P = PEOPLE.filter((p) => p.kr === (C!.tab === "kr"));
+  return [false, true].map((now) => h3(now ? "🌟 요즘 위인" : "📜 옛날 위인") + grid(P.filter((p) => p.now === now).map((p) => `<button class="tcc" data-tc="open:${p.k}">${pic(personPic(p.k))}<b>${p.name}</b>${got.has(p.k) ? `<i class="tcstar">⭐</i>` : ""}</button>`))).join("");
+}
+const PARTS = [...new Set(COUNTRIES.map((c) => c.part))];
+const flag = (c: Country, cls = "") => `<img class="tcflag ${cls}" src="${flagPic(c.k)}" alt="" draggable="false" loading="lazy">`;
+function landList() {
+  const t = C!.tab, tap = (c: Country, mid: string) => `<button class="tcl" data-tc="fact:${c.k}">${flag(c)}<span><small>${c.name}</small><b>${mid}</b></span><i>🔊</i></button>`;
+  if (t === "all") return PARTS.map((p) => h3(p) + grid(COUNTRIES.filter((c) => c.part === p).map((c) => `<button class="tcc" data-tc="open:${c.k}">${pic(landPic(c.k))}<b>${flag(c, "sm")} ${c.name}</b></button>`))).join("");
+  if (t === "flag") return PARTS.map((p) => h3(p) + grid(COUNTRIES.filter((c) => c.part === p).map((c) => `<button class="tcc" data-tc="fact:${c.k}">${flag(c, "lg")}<b>${c.name}</b></button>`))).join("");
+  if (t === "weather") return (Object.keys(WEATHER) as Weather[]).map((w) => h3(WEATHER[w].join(" ")) + `<div class="tcls">${COUNTRIES.filter((c) => c.w === w).map((c) => tap(c, c.weather)).join("")}</div>`).join("");
+  return `<div class="tcls two">${COUNTRIES.map((c) => tap(c, t === "hello" ? `${c.hello}${c.native === c.hello ? "" : `<em>${c.native}</em>`}` : c.money)).join("")}</div>`;
+}
+function shopList() {
+  if (C!.tab === "coin") return [false, true].map((b) => h3(b ? "💵 지폐" : "🟡 동전") + grid(MONEY.filter((m) => m.bill === b).map((m) => `<button class="tcc" data-tc="open:${m.v}">${billCoin(m.v)}<b>${m.name}</b></button>`), "two")).join("");
+  if (C!.tab === "mart") return h3("🛍️ 이렇게 장을 봐요") + `<ol class="tcdid">${MART_STEP.map(([i, t], n) => `<li data-tc="mart:${n}" data-i="${n}">${i} ${t}</li>`).join("")}</ol>` + h3("🏷️ 가격표를 눌러 봐요") + grid(GOODS.map((g, i) => `<button class="tcc good" data-tc="good:${i}"><span class="gi">${g[0]}</span><b>${g[1]}</b><small>${won(g[2])}</small></button>`));
+  return `<p class="tcwho">영수증을 한 줄씩 눌러 봐요</p><div class="tcslip">${slipHtml(SLIP)}</div><p class="tclook" id="tcslipt">${RECEIPT_INFO[0][2]}</p>`;
+}
+/** 🌏 나라 카드: 사진 · 특징 · 국기 · 인사말 · 날씨 · 돈 */
+function land() {
+  const c = COUNTRY[C!.at], row = (i: number, ic: string, t: string, b: string) => `<li data-tc="line:${i}" data-i="${i}"><i>${ic}</i><span><small>${t}</small>${b}</span></li>`;
+  return `${X}<h2>${c.name}</h2>${pic(landPic(c.k), "big")}<p class="tccap">${c.thing}</p>
+    <ol class="tcdid fact">${row(1, "🧳", "특징", c.feat)}${row(2, flag(c), "국기", c.flag)}${row(3, "👋", "인사말", `<b>${c.hello}</b>${c.native === c.hello ? "" : ` <em>${c.native}</em>`}`)}${row(4, WEATHER[c.w][0], "날씨", c.weather)}${row(5, "💰", "돈", `<b>${c.money}</b>`)}</ol>${steps()}`;
+}
+function coinCard() {
+  const m = MONEY.find((x) => String(x.v) === C!.at)!;
+  return `${X}<h2>${m.name}</h2><div class="tcmny">${billCoin(m.v)}<img class="mny ${m.bill ? "bill" : "coin"}" src="art/money/${m.v}b.webp" alt="" draggable="false"></div>${m.bill ? `<p class="tccap">한국은행이 만든 진짜 돈 그림이에요. ‘보기’는 연습용이라는 표시예요.</p>` : ""}<p class="tcwho">${won(m.v)}</p><p class="tclook">${m.tell}</p>${steps()}`;
+}
+const steps = () => `<div class="tcrow"><button class="ghost" data-tc="step:-1" aria-label="앞 카드">◀</button><button class="ghost" data-tc="list">목록</button><button class="ghost" data-tc="read">🔊 듣기</button><button class="ghost" data-tc="step:1" aria-label="다음 카드">▶</button></div>`;
+/** ◀ ▶ 로 넘기는 차례 */
+const order = (): string[] => (C!.k === "world" ? COUNTRIES.map((c) => c.k) : C!.k === "shop" ? MONEY.map((m) => String(m.v)) : album().map((f) => f.k));
+/** 지금 카드에서 읽을 줄 */
+const lines = (): string[] => {
+  if (C!.k === "world") return landSay(COUNTRY[C!.at]);
+  if (C!.k === "shop") { const m = MONEY.find((x) => String(x.v) === C!.at)!; return [nameSay(m.name), m.tell]; }
+  const f = album().find((x) => x.k === C!.at)!; return [nameSay(f.name), f.tell];
+};
 function person() {
   const p = PERSON[C!.at];
   return `${X}<h2>${p.name}</h2><p class="tcwhen">${p.when}</p>${pic(personPic(p.k), "big")}<p class="tccap">${DRAWN.includes(p.k) ? DRAWN_CAP : p.cap}</p>
@@ -82,14 +145,13 @@ function quiz() {
     ${C!.ok ? `<button class="pri big wide" data-tc="next">다음 ▶</button>` : `<button class="ghost" data-tc="card">◀ 다시 읽어 보기</button>`}`;
 }
 function done() {
-  const p = PERSON[C!.at], rest = PEOPLE.find((x) => !seen(C!.who).includes(x.k));
+  const p = PERSON[C!.at], rest = PEOPLE.find((x) => x.kr === p.kr && !seen(C!.who).includes(x.k));
   return `${X}<h2>⭐ ${p.name} 이야기 끝!</h2>${pic(personPic(p.k), "mid")}<p class="tcwho">${p.who}</p>${C!.gain ? `<p class="tcgain">💰 +${C!.gain.pt}P${C!.gain.lines.map((l) => `<br>${l}`).join("")}</p>` : ""}
     ${rest ? `<button class="pri big wide" data-tc="open:${rest.k}">다음 위인: ${rest.name} ▶</button>` : `<button class="pri big wide" data-tc="go">👑 위인 퀴즈 ▶</button>`}<button class="ghost wide" data-tc="list">목록으로</button>`;
 }
 function photo() {
   const f = album().find((x) => x.k === C!.at)!;
-  return `${X}<h2>${f.name}</h2>${pic(f.src, "big")}<p class="tcwho">${f.sub}</p><p class="tclook">${f.tell}</p>
-    <div class="tcrow"><button class="ghost" data-tc="step:-1" aria-label="앞 사진">◀</button><button class="ghost" data-tc="list">목록</button><button class="ghost" data-tc="read">🔊 듣기</button><button class="ghost" data-tc="step:1" aria-label="다음 사진">▶</button></div>`;
+  return `${X}<h2>${f.name}</h2>${pic(f.src, "big")}<p class="tcwho">${f.sub}</p><p class="tclook">${f.tell}</p>${steps()}`;
 }
 /** 여러 줄을 차례로 읽으며 읽는 줄을 밝혀요 */
 function read(lines: string[], i = 0, run = ++C!.run, on: (i: number) => void = light) {
@@ -113,29 +175,37 @@ function readQuiz() {
 function onClick(ev: Event) {
   const m = root(); if (!C || !m) return;
   if (ev.target === m) { closeCards(); return; }
+  const r = C.page === "list" ? (ev.target as HTMLElement).closest<HTMLElement>("[data-r]") : null;
+  if (r) { // 🧾 영수증 한 줄 누르기
+    const t = RECEIPT_INFO.find((v) => v[0] === r.dataset.r)![2];
+    m.querySelectorAll("[data-r]").forEach((e) => e.classList.toggle("on", e === r)); m.querySelector("#tcslipt")!.textContent = t; stop(); say(t); return;
+  }
   const el = (ev.target as HTMLElement).closest<HTMLElement>("[data-tc]"); if (!el) return;
   ev.stopPropagation();
   const [a, x = ""] = el.dataset.tc!.split(":");
-  stop();
+  stop(); m.querySelectorAll(".tcl.on,.tcc.on,.tcdid li.on").forEach((e) => e.classList.remove("on"));
   if (a === "x") return closeCards();
-  if (a === "go") { const { go, k } = C; closeCards(); return go(k); }
+  if (a === "go") { const { go, k, tab } = C; closeCards(); return go(tab ? `${k}-${tab}` : k); }
+  if (a === "tab") { C.tab = x; sfx("tap"); return paint(); }
+  if (a === "fact") { const c = COUNTRY[x]; el.classList.add("on"); say(FACT[C.tab as Exclude<Bundle, "all">](c), "ko-KR", () => el.classList.remove("on")); return; }
+  if (a === "good" || a === "mart") { el.classList.add("on"); say(a === "good" ? goodSay(GOODS[Number(x)]) : MART_STEP[Number(x)][1], "ko-KR", () => el.classList.remove("on")); return; }
   if (a === "list") { C.page = "list"; sfx("tap"); return paint(); }
-  if (a === "step") { const L = album(), n = L.length; return show(L[(L.findIndex((f) => f.k === C!.at) + Number(x) + n) % n].k); }
+  if (a === "step") { const L = order(), n = L.length; return show(L[(L.indexOf(C.at) + Number(x) + n) % n]); }
   if (a === "open") return show(x);
   if (a === "card") { C.page = "card"; return paint(); }
   if (a === "read") return readNow();
-  if (a === "line") { light(Number(x)); say(PERSON[C.at].did[Number(x)], "ko-KR", () => light(-1)); return; }
+  if (a === "line") { light(Number(x)); say(C.k === "great" ? PERSON[C.at].did[Number(x)] : lines()[Number(x)], "ko-KR", () => light(-1)); return; }
   if (a === "hear") return readQuiz();
   if (a === "quiz") { C.qi = 0; return ask(); }
   if (a === "pick") {
     const o = C.opts[Number(x)], p = PERSON[C.at];
-    if (o === p.quiz[C.qi][1]) { C.ok = true; sfx("ok"); paint(); read([OK_SAY, o], 0, undefined, () => { /* */ }); } else { C.wrong.add(o); sfx("no"); paint(); say(NO_SAY); }
+    if (o === p.quiz[C.qi][1]) { C.ok = true; sfx("ok"); paint(); read([cheer("ok"), o], 0, undefined, () => { /* */ }); } else { C.wrong.add(o); sfx("no"); paint(); say(NO_SAY); }
     return;
   }
   if (a === "next") { if (++C.qi < PERSON[C.at].quiz.length) return ask(); const first = !seen(C.who).includes(C.at); mark(C.who, C.at); C.gain = first ? C.reward?.(PEOPLE.filter((x) => !seen(C!.who).includes(x.k)).length) : undefined; C.page = "done"; sfx("sparkle"); paint(); say(doneSay(PERSON[C.at])); }
 }
 function show(k: string) { C!.at = k; C!.page = "card"; sfx("tap"); paint(); readNow(); }
 function readNow() {
-  if (C!.k !== "great") { const f = album().find((x) => x.k === C!.at)!; read([nameSay(f.name), f.tell]); }
+  if (C!.k !== "great") read(lines());
   else { const p = PERSON[C!.at]; read([introSay(p), ...p.did, ...(DRAWN.includes(p.k) ? [objSay(p)] : [])], 0, undefined, (i) => light(i - 1)); }
 }

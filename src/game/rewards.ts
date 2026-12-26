@@ -23,6 +23,8 @@ export const ALOUD = 20;
 export const PERSON_PT = 10;
 export const PERSON_ALL = 50;
 export const GAME_PT = 20;
+/** 🎁 놀이 상자 한 판(쉬움 · 보통 · 어려움) · 하루에 포인트를 주는 판 수(오늘의 장난감은 두 배) */
+export const TOYBOX = { pt: [6, 9, 12], perDay: 8 } as const;
 // ── 📅 날마다 ──
 export const GOAL_PT = 20;
 export const MISSION_PT = 20;
@@ -42,8 +44,8 @@ export const TREAT_PT = 50;
 export const GROW_PT = 50;
 
 // ── 🏅 배지 ──
-/** 주제 연습 80점 → 그 주제 박사 배지 */
-export const TOPIC_BADGE: Record<string, string> = { clock: "xt", cal: "xy", shop: "xs", world: "xw", korea: "xj", spot: "xp", great: "xu", flower: "xf", code: "xc" };
+/** 주제 연습 80점 → 그 주제 박사 배지(열쇠가 "주제-탭"이면 그 탭만의 배지) */
+export const TOPIC_BADGE: Record<string, string> = { clock: "xt", cal: "xy", shop: "xs", world: "xw", spot: "xp", "spot-kr": "xj", great: "xu", flower: "xf", code: "xc" };
 /** 과목 5단계를 모두 습득 → 과목 박사 배지 */
 export const SUBJ_BADGE: Record<LvSubj, string> = { h: "xh", m: "xq", e: "xe", s: "xz", a: "xa", c: "xr" };
 /** 배지마다 [얻는 법, 바로 가기 동작, 값] — 스티커북 빈 칸을 누르면 나와요 */
@@ -52,8 +54,8 @@ export const BADGE: Record<string, [string, string, string]> = {
   xm: ["크리스마스에 와요!", "", ""], xn: ["설날에 와요!", "", ""], xk: ["어린이날에 와요!", "", ""],
   xl: ["레벨 업 하기!", "tab", "map"], xb: ["도전 보스 이기기!", "tab", "map"], xi: ["섬 하나 다 깨기!", "tab", "map"],
   xo: [`책 ${BOOK.badgeAt}권 다 읽기!`, "stories", ""],
-  xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시계 읽기 주제 80점!", "topic", "clock"], xs: ["돈 세기 주제 80점!", "topic", "shop"], xj: ["우리나라 주제 80점!", "topic", "korea"],
-  xy: ["달력·날짜 주제 80점!", "topic", "cal"], xw: ["세계 나라 주제 80점!", "topic", "world"], xp: ["유명한 곳 퀴즈 80점!", "topic", "spot"], xu: ["위인 퀴즈 80점!", "topic", "great"], xf: ["꽃 이름 퀴즈 80점!", "topic", "flower"],
+  xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시계 읽기 주제 80점!", "topic", "clock"], xs: ["돈 세기 주제 80점!", "topic", "shop"], xj: ["국내 유명한 곳 퀴즈 80점!", "topic", "spot-kr"],
+  xy: ["달력·날짜 주제 80점!", "topic", "cal"], xw: ["지구촌 여행 퀴즈 80점!", "topic", "world"], xp: ["유명한 곳 퀴즈 80점!", "topic", "spot"], xu: ["위인 퀴즈 80점!", "topic", "great"], xf: ["꽃 이름 퀴즈 80점!", "topic", "flower"],
   xh: ["국어 5단계 끝!", "tab", "learn"], xq: ["수학 5단계 끝!", "tab", "learn"], xe: ["영어 5단계 끝!", "tab", "learn"],
   xz: ["과학 5단계 끝!", "tab", "learn"], xa: ["예체능 5단계 끝!", "tab", "learn"], xr: ["코딩 5단계 끝!", "tab", "learn"]
 };
@@ -71,7 +73,8 @@ export const ACTIVITY: Record<string, Activity> = {
   book: { icon: "📖", name: "책 읽기", gives: `처음 ${BOOK.first + BOOK.firstStar * 3}P까지 · 다시 읽어도 하루 한 번 ${BOOK.again + BOOK.againStar * 3}P까지`, pt: BOOK.first + BOOK.firstStar * 2, min: 20, ui: "stories" },
   aloud: { icon: "🎤", name: "말하기 · 영어 읽기", gives: `하루 첫 번 ${ALOUD}P`, pt: ALOUD, min: 5, ui: "readAloud" },
   cards: { icon: "👑", name: "위인 카드", gives: `한 명 끝낼 때마다 ${PERSON_PT}P`, pt: PERSON_PT, min: 2, ui: "topicCards" },
-  games: { icon: "🎮", name: "놀이방", gives: `${GAME_PT}P · 가끔 스티커`, pt: GAME_PT, min: 3, ui: "games" }
+  games: { icon: "🎮", name: "놀이방", gives: `${GAME_PT}P · 가끔 스티커`, pt: GAME_PT, min: 3, ui: "games" },
+  toybox: { icon: "🎁", name: "놀이 상자", gives: `한 판 ${TOYBOX.pt[0]}~${TOYBOX.pt[2]}P · 하루 ${TOYBOX.perDay}판 · 황금 장난감은 스티커`, pt: TOYBOX.pt[1], min: 1.5, ui: "toybox" }
 };
 /** 날마다 받는 것(게임 안내) */
 export const DAILY: [string, string, string][] = [

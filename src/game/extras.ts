@@ -12,6 +12,7 @@ import { BOX_PT, DUP_STK_PT, GIFT_PT, GOAL_PT, STAMP, TOPIC_BADGE } from "./rewa
 import { itemOpen } from "./unlock";
 import type { Player } from "./player";
 import { TK_MAX } from "../config";
+import { topicOf } from "../data/regions";
 import { playMax, refillMin, UNL } from "./parent";
 
 export const GOAL = 3;        // 오늘의 목표: 하루 3단계
@@ -50,7 +51,7 @@ export function takeStkNews(): string[] { const a = stkNews; stkNews = []; retur
 export const stkLabel = (id: string) => { const t = tierOf(id); return `${t >= 1 ? `[${TIER_NAME[t]}] ` : ""}${STK_BY[id]?.[1] ?? ""} ${STK_BY[id]?.[2] ?? ""}`; };
 /** 주제 연습 80점 이상 → 그 주제 박사 스티커(처음 한 번) */
 export function masterSticker(p: Player, grp: string | undefined, sc: number): string | null {
-  const id = grp ? TOPIC_BADGE[grp] : undefined;
+  const id = grp ? TOPIC_BADGE[grp] ?? TOPIC_BADGE[topicOf(grp)] : undefined;
   if (!id || sc < 80 || !giveSticker(p, id)) return null;
   return `🏅 ${STK_BY[id][1]} ${STK_BY[id][2]} 스티커!`;
 }
@@ -254,7 +255,7 @@ export function growPlay(id: string, from: number, to: number, now = Date.now())
 }
 /** 놀이 기회 1번 쓰기(없으면 false). 20분 충전 기회를 먼저 쓰고, 다 쓰면 보너스 기회를 써요 */
 export function usePlay(id: string, now = Date.now()): boolean {
-  if (id === "__op") return true; // 🛠️ 운영자는 놀이 횟수 제한 없이
+  if (id === "__op") return true; // 🛠️ 관리자는 놀이 횟수 제한 없이
   if (evOn(now) && playMax() >= UNL) return true; // 🎄 이벤트 동안 논 것은 세지 않아요
   const a = playLog(id, now);
   if (playMax() <= 0) return false; // 부모님이 놀이방을 쉬게 했어요

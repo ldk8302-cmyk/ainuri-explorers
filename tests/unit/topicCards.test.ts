@@ -2,9 +2,12 @@ import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { DRAWN, PEOPLE, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
-import { doneSay, introSay, nameSay, NO_SAY, objSay, OK_SAY } from "../../src/ui/topicCards";
+import { doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, TABS } from "../../src/ui/topicCards";
 import { canSay, optText } from "../../src/ui/play";
 import { PLACES, placePic } from "../../src/data/places";
+import { COUNTRIES, FLAG_NEAR, flagPic, landPic } from "../../src/data/countries";
+import { GOODS, MONEY, RECEIPT_INFO } from "../../src/data/money";
+import { change, slip } from "../../src/quiz/moneyq";
 import { PHOTO_KEYS, themeQ, themesOf } from "../../src/quiz/themes";
 import { finish, validate, voiceOf } from "../../src/quiz";
 import { smartHint } from "../../src/quiz/hint";
@@ -13,17 +16,23 @@ import { GROUPS, REG } from "../../src/data/regions";
 
 /** 위인 · 꽃에서 읽어 주는 모든 글. 녹음 새로 만들기: TOPIC_OUT=t.json npx vitest run topicCards → scripts/voice/story_ko.py t.json … */
 function corpus() {
-  const S = new Set<string>(["만나고 싶은 위인을 골라요!", "꽃을 누르면 이름을 들려줘요!", "가 보고 싶은 곳을 골라요!"]);
+  const S = new Set<string>(Object.values(HELLO));
   for (const p of PEOPLE) { for (const t of [introSay(p), ...(DRAWN.includes(p.k) ? [objSay(p)] : []), doneSay(p), ...p.did, ...p.quiz.flatMap((q) => [q[0], q[1], ...q[2].split("|")])]) S.add(t); }
-  S.add(OK_SAY); S.add(NO_SAY);
+  S.add(NO_SAY);
   for (const f of FLOWERS) { S.add(nameSay(f.name)); S.add(f.look); }
   for (const p of PLACES) { S.add(nameSay(p.name)); S.add(p.tell); }
+  for (const c of COUNTRIES) for (const t of landSay(c)) S.add(t);
+  for (const m of MONEY) { S.add(nameSay(m.name)); S.add(m.tell); }
+  for (const g of GOODS) S.add(goodSay(g));
+  for (const x of MART_STEP) S.add(x[1]);
+  for (const x of RECEIPT_INFO) S.add(x[2]);
   for (const k of PHOTO_KEYS) for (let i = 0; i < 4000; i++) { const r = themeQ(k, 1 + (i % 5)); const q = finish(r.s, r); S.add(voiceOf(q).text); if (canSay(q)) for (const o of q.opts) S.add(optText(o)); }
   return Object.fromEntries([...S].sort().map((t) => [voiceHash(t), t]));
 }
 describe("👑 위인 · 🌸 꽃 이름", () => {
   test("위인마다 한 일 4줄 · 퀴즈 3문제, 꽃 이름은 겹치지 않아요", () => {
-    expect(PEOPLE.length).toBe(12); expect(FLOWERS.length).toBe(24); expect(PLACES.filter((p) => p.kr).length).toBe(12); expect(PLACES.length).toBe(24);
+    expect(PEOPLE.filter((p) => p.kr).length).toBe(19); expect(PEOPLE.length).toBe(50); expect(FLOWERS.length).toBe(24); expect(PLACES.filter((p) => p.kr).length).toBe(36); expect(PLACES.length).toBe(77);
+    for (const L of [PEOPLE, PLACES]) { expect(new Set(L.map((x) => x.k)).size).toBe(L.length); expect(new Set(L.map((x) => x.name)).size).toBe(L.length); }
     for (const p of PLACES) expect(p.tell).not.toContain(p.name);
     for (const p of PEOPLE) {
       expect(p.did.length, p.name).toBe(4); expect(p.quiz.length, p.name).toBe(3);
@@ -41,15 +50,33 @@ describe("👑 위인 · 🌸 꽃 이름", () => {
         expect(validate(q), q.t + q.sub).toBeNull(); keys.add(q.key);
         if (["t:fname", "t:gface", "t:gwho", "t:flook", "t:pname", "t:ptell", "t:pwhere"].includes(q.t)) expect(smartHint(q), q.t).not.toContain(q.ans);
       }
-      expect(keys.size).toBeGreaterThan(40);
+      expect(keys.size, k).toBeGreaterThan(k === "world-weather" ? 30 : 40);
       for (const s of ["h", "m", "e", "s", "a"] as const) expect(themesOf(s)).not.toContain(k);
-      expect(REG.some((r) => r.th.includes(k))).toBe(false);
-      expect(GROUPS.some((g) => g.th.includes(k) && g.cards)).toBe(true);
+      // 주제 버튼(카드) 또는 카드 안 탭의 퀴즈로 이어져요
+      const [top, tab] = k.split("-"), g = GROUPS.find((x) => x.k === k)!;
+      expect(g.th, k).toEqual([k]); expect(GROUPS.find((x) => x.k === top)!.cards).toBe(true); expect(!!g.hide, k).toBe(!!tab);
+      if (tab) expect(TABS[top as "spot"]!.some((t) => t[0] === tab), k).toBe(true);
     }
   });
   test("모든 카드에 진짜 사진이 있고, 출처와 허가가 적혀 있어요", () => {
     const doc = existsSync("docs/photos.md") ? readFileSync("docs/photos.md", "utf8") : "";
-    for (const u of [...PEOPLE.flatMap((p) => [personPic(p.k), personPhoto(p.k)]), ...FLOWERS.map((f) => flowerPic(f.k)), ...PLACES.map((p) => placePic(p.k))]) { expect(existsSync("public/" + u), u).toBe(true); expect(doc, u).toContain("`" + u + "`"); }
+    for (const u of [...PEOPLE.flatMap((p) => [personPic(p.k), personPhoto(p.k)]), ...FLOWERS.map((f) => flowerPic(f.k)), ...PLACES.map((p) => placePic(p.k)), ...COUNTRIES.map((c) => landPic(c.k))]) { expect(existsSync("public/" + u), u).toBe(true); expect(doc, u).toContain("`" + u + "`"); }
+    for (const m of MONEY) for (const b of ["", "b"]) expect(existsSync(`public/art/money/${m.v}${b}.webp`), String(m.v)).toBe(true); // 출처: docs/money.md
+  });
+  test("🌏 나라 문제: 보기에 답이 둘 있지 않아요(같은 인사말 · 같은 돈 · 닮은 국기)", () => {
+    const by = (n: string) => COUNTRIES.find((c) => c.name === n)!;
+    for (const c of COUNTRIES) { expect(existsSync("public/" + flagPic(c.k)), c.k).toBe(true); for (const t of [c.feat, c.flag]) expect(t).not.toContain(c.name); }
+    for (let i = 0; i < 6000; i++) {
+      const q = themeQ("world", 1 + (i % 5)), rest = q.opts.filter((o) => o !== q.ans);
+      if (q.t === "t:whwho") for (const o of rest) expect(by(o).hello).not.toBe(by(q.ans).hello);
+      if (q.t === "t:wmwho") for (const o of rest) expect(by(o).money).not.toBe(by(q.ans).money);
+      if (q.t === "t:wflag") for (const o of rest) expect(FLAG_NEAR.some((g) => g.includes(by(o).k) && g.includes(by(q.ans).k)), q.ans + o).toBe(false);
+    }
+  });
+  test("💰 돈 문제: 거스름돈 · 합계가 맞고, 돈과 상관없는 문제는 없어요", () => {
+    for (let i = 0; i < 500; i++) { const s = slip(2 + (i % 2)); expect(s.items.reduce((a, [g, n]) => a + g[2] * n, 0)).toBe(s.total); expect(s.paid).toBeGreaterThan(s.total); }
+    for (const n of [500, 1500, 12600, 67810]) expect(change(n).reduce((a, b) => a + b, 0)).toBe(n);
+    for (let i = 0; i < 3000; i++) { const q = themeQ("shop", 1 + (i % 5)); expect(q.sub + (q.big ?? ""), q.t).toMatch(/돈|원|얼마|물건|영수증|동전|지폐|합계|값/); expect(q.t).toMatch(/^t:[mr]/); }
   });
   test("읽어 주는 글은 모두 녹음이 있어요", () => {
     const M = corpus();

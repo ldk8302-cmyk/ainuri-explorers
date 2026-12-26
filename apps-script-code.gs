@@ -122,12 +122,12 @@ function clean_(d) {
     hc: num_(d.hc, 0, 1e7), ht: num_(d.ht, 0, 1e7), mc: num_(d.mc, 0, 1e7), mt: num_(d.mt, 0, 1e7),
     q: { e: pair_(q.e), s: pair_(q.s), a: pair_(q.a) },
     done: num_(d.done, 0, 1e7), pg: num_(d.pg, 0, 200),
-    own: strArr_(d.own, 20, 200), eq: eq,
+    own: strArr_(d.own, 20, 500), eq: eq,
     ocol: /^#[0-9a-fA-F]{6}$/.test(d.ocol || '') ? d.ocol : '',
     seen: strArr_(d.seen, 40, SEEN_LIMIT),
     day: String(d.day || '').slice(0, 10), th: d.th ? 1 : 0, tm: d.tm ? 1 : 0, tj: d.tj ? 1 : 0,
     ts: num_(d.ts, 0, 1e13), wk: String(d.wk || '').slice(0, 10), wx: num_(d.wx, 0, 1e9),
-    fq: fq, tk: num_(d.tk, 0, 99), stk: strArr_(d.stk, 4, 140).filter(function (x) { return /^[a-z][a-z0-9]{1,3}$/.test(x); }), att: att,
+    fq: fq, tk: num_(d.tk, 0, 99), stk: strArr_(d.stk, 4, 300).filter(function (x) { return /^[a-z][a-z0-9]{1,3}$/.test(x); }), att: att,
     dg: num_(d.dg, 0, 99), gk: d.gk ? 1 : 0, rz: num_(d.rz, 0, 1e13), gs: num_(d.gs, 0, 1e13),
     bh: num_(d.bh, 0, 20), ac: num_(d.ac, 0, 100000),
     // 지역별 통과 단계(지역마다 0~4 숫자 한 글자)
@@ -282,7 +282,8 @@ function doPost(e) {
     applyGrants_(d, grantsBy_(cls, id)[id] || []);
     var correct = d.hc + d.mc + d.q.e[0] + d.q.s[0] + d.q.a[0];
     var data = JSON.stringify(d);
-    if (data.length > 45000) { d.seen = d.seen.slice(-800); data = JSON.stringify(d); }
+    // 시트 한 칸은 5만 자까지: 길면 '본 문제' 기록만 줄여요(아이템 · 스티커는 그대로)
+    for (var keep = 800; data.length > 45000 && keep >= 50; keep = Math.floor(keep / 2)) { d.seen = d.seen.slice(-keep); data = JSON.stringify(d); }
     var row = [id, d.n, d.xp, d.stars, d.pt, d.hL, d.mL, correct, d.done, d.pg, new Date(), data];
     if (rowNo > 0) sh.getRange(rowNo, 1, 1, row.length).setValues([row]);
     else sh.appendRow(row);

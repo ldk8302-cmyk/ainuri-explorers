@@ -78,7 +78,7 @@ export function useClass(code: string) {
 /** 다른 반 코드로 들어가기(코드 입력 화면으로) */
 export function leaveClass() { st.code = ""; LS.del("kk-code"); st.pwv = false; st.pwk = []; }
 
-/** 🛠️ 운영자(__op)는 저장하지 않아요 */
+/** 🛠️ 관리자(__op)는 저장하지 않아요 */
 export function saveLocal() { const { __op: _, ...rest } = st.P; LS.set("kk-p", JSON.stringify(rest)); }
 
 export const players = () => Object.values(st.P).filter((p) => p.n && p.id !== "__op");

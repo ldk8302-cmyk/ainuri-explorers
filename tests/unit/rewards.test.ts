@@ -38,7 +38,8 @@ describe("빠진 보상이 없어요", () => {
     for (const u of ui) expect(existsSync(`src/ui/${u}.ts`), `없어진 활동 → ACTIVITY 에서 ${u} 빼기`).toBe(true);
   });
   test("주제마다 박사 배지가 있고, 없어진 주제의 배지는 없어요", () => {
-    expect(Object.keys(TOPIC_BADGE).sort()).toEqual(GROUPS.map((g) => g.k).sort());
+    expect(Object.keys(TOPIC_BADGE).filter((k) => !k.includes("-")).sort()).toEqual(GROUPS.map((g) => g.k).filter((k) => !k.includes("-")).sort());
+    for (const k of Object.keys(TOPIC_BADGE)) expect(GROUP_BY[k], k).toBeTruthy(); // "주제-탭" 배지도 진짜 있는 탭만
   });
   test("배지마다 얻는 길과 얻는 법 글 · 그림이 있어요", () => {
     const code = SRC.filter(([f]) => f !== "src/data/stickers.ts" && f !== "src/game/rewards.ts").map((x) => x[1]).join("\n");
@@ -54,7 +55,7 @@ describe("빠진 보상이 없어요", () => {
   test("선생님 미션은 지금 있는 주제만 가리키고, 주제마다 미션이 있어요", () => {
     const all = MISSIONS.flat(), grp = all.map((m) => m.go.grp).filter(Boolean) as string[];
     for (const g of grp) expect(GROUP_BY[g], `없어진 주제 미션: ${g}`).toBeTruthy();
-    for (const g of GROUPS) expect(grp, `미션이 없는 주제: ${g.name}`).toContain(g.k);
+    for (const g of GROUPS.filter((x) => !x.k.includes("-"))) expect(grp, `미션이 없는 주제: ${g.name}`).toContain(g.k);
     expect(all.some((m) => m.go.book)).toBe(true);
     expect(new Set(all.map((m) => m.id)).size).toBe(all.length);
   });
@@ -93,8 +94,12 @@ describe("화면에 보이는 것 = 진짜 받는 것", () => {
     const pt = p.pt; expect(giftItem(p, 400)).toContain("P"); expect(p.pt).toBeGreaterThan(pt);
     const q = seq("g2"); q.stk = STK.map((s) => s[0]); giveRandomSticker(q); expect(q.pt).toBeGreaterThan(0);
   });
-  test("서버가 기억하는 칸을 넘지 않아요(스티커 140 · 아이템 200)", () => {
+  test("서버가 기억하는 칸을 넘지 않아요(지금 배포된 서버: 스티커 140 · 아이템 200)", () => {
     const gs = readFileSync("apps-script-code.gs", "utf8");
+    // 코드는 스티커 300 · 아이템 500까지 늘렸어요. 사용자가 Apps Script를 다시 배포했다고 알려 주면 LIVE 를 바꿔요
+    // (그 전에 넘기면 먼저 산 아이템부터 서버에서 사라져요!)
+    const LIVE = { stk: 140, own: 200 };
+    expect(STK.length).toBeLessThanOrEqual(LIVE.stk); expect(ITEMS.length).toBeLessThanOrEqual(LIVE.own);
     expect(STK.length).toBeLessThanOrEqual(Number(/strArr_\(d\.stk, 4, (\d+)\)/.exec(gs)![1]));
     expect(ITEMS.length).toBeLessThanOrEqual(Number(/strArr_\(d\.own, 20, (\d+)\)/.exec(gs)![1]));
   });

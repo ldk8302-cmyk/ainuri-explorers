@@ -661,4 +661,75 @@ SNOWQUEEN = """
 87|saebom||
 """
 
-CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN)}
+# 🍲 전래동화 「팥죽 할멈과 호랑이」(줄 번호는 scripts/story/patjuk.py 의 화면 차례, 0부터) · 새 목소리 없이 있는 목소리로
+PATJUK = """
+3|grandma||
+6|tiger||
+9|grandma||
+10|grandma||
+11|tiger||
+13|tiger||
+19|grandma||
+23|grandma||
+26|kongi||
+27|grandma||
+28|kongi||
+31|frog||
+33|frog||
+36|grandma||
+37|monkey||
+41|baker||
+42|grandma||
+46|mongi||
+52|tiger||
+54|grandma||
+56|tiger||
+59|tiger||
+62|tiger||
+67|tiger||
+68|monkey||
+74|tiger||
+77|roun||
+79|tiger||
+81|grandma||
+82|kongi||
+84|grandma||
+"""
+
+# 🐦 전래동화 「은혜 갚은 까치」(줄 번호는 scripts/story/magpie.py 의 화면 차례, 0부터) · 새 목소리 없이 있는 목소리로
+MAGPIE = """
+4|rprince||
+7|mama||
+11|rwitch||
+13|kongi||
+15|rprince||
+19|rwitch||
+23|rprince||
+25|mama||
+27|dad||
+28|rprince||
+32|rprince||
+36|rprince||
+43|rwitch||
+44|rprince||
+45|rwitch||
+46|rprince||
+48|rwitch||
+49|rwitch||
+52|rprince||
+54|dad||
+56|dad||
+58|siwoo||
+62|mama||
+64|dad||
+69|mama||
+74|siwoo||
+75|rwitch||
+76|rprince||
+78|rwitch||
+82|rprince||
+83|mama||
+88|kongi||
+"""
+
+CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK), "magpie": _read(MAGPIE)}

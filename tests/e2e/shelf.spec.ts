@@ -10,7 +10,7 @@ for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["작은 휴대폰", 3
     await p.locator("[data-act=stories]").first().click();
     await expect(p.locator(".sbook").first()).toBeVisible();
     const ks = await p.locator(".shelfg").first().locator(".sbook").evaluateAll((l) => l.map((b) => (b as HTMLElement).dataset.s));
-    expect(ks).toEqual(["o:pu", "o:dino", "o:ocean", "o:santa", "o:jungle"]);
+    expect(ks).toEqual(["o:pu2", "o:pu", "o:dino", "o:ocean", "o:santa", "o:jungle"]);
     // 제목이 책 밖으로 넘치지 않고, 책장이 옆으로 넘치지 않아요
     const bad = await p.evaluate(() => {
       const out = [...document.querySelectorAll<HTMLElement>(".sbook .bkt")].filter((t) => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1).map((t) => t.textContent);
