@@ -45,8 +45,8 @@ export function seasonOf(d = new Date()): Season | null {
 }
 
 /** 🦸 히어로 · 용사 옷 12벌(우리만의 새 디자인, 이순신 장군은 역사 속 위인).
- *  서버가 아이템을 200개 넘게 기억하는지 확인되면 HERO_OPEN 을 true 로, tests/unit/rewards.test.ts 의 LIVE.own 을 500 으로 바꿔요. */
-export const HERO_OPEN: boolean = false;
+ *  서버 아이템 칸 500개 배포를 사용자가 확인해 줘서 켰어요. */
+export const HERO_OPEN: boolean = true;
 export const HERO: Item[] = [
   it("o_basket", "ot", "농구 선수 옷", 80, { t: "tee", c: "#f58a2a", d: "" }),
   it("o_baseball", "ot", "야구 선수 옷", 90, { t: "tee", c: "#f7f7f7", d: "" }),
