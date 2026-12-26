@@ -156,7 +156,23 @@ Children's picture book illustration, square 1:1 (1024x1024), soft colored penci
 - 함께 올릴 그림: 지금 `patjuk-p05` 1장
 - 확인: 축 처진 어깨 · 걱정스러운 얼굴
 ```
-Edit the attached picture. Keep the same place, light, colors, clothes, things and drawing style. Change ONLY the faces, the body poses and what is named below. STORY MOMENT. Just before: winter has come, and tonight the tiger will come to eat her. Right now: on the longest night she cooks porridge, but she can only think of the tiger. Next: she will start to cry. THE FACES TELL THE STORY. Draw every feeling big and clear, so that a five-year-old who cannot read understands it at once. The attached pictures show only how the characters look: do NOT copy their smiles or poses. The old woman feels heavy-hearted and afraid of tonight: she stirs slowly, her shoulders hang. Her brows are slanted up in the middle, her tired eyes look down into the pot, her mouth is closed and turned down. Nobody in this picture smiles. CAMERA: the same as now. If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night. LOOKS: the old woman is a small round Korean grandmother, silver-gray hair in a low bun with a wooden hairpin, mustard-yellow hanbok jacket, long sky-blue skirt, white apron, straw shoes. Every head, hand, paw and foot is fully inside the frame with some space above and below. No text, no letters, no speech bubbles, no borders, no logos. Original designs only; do not copy any movie or cartoon character.
+Edit the attached picture. It is one page of a picture book for children. THE FACES ARE WRONG for this moment of the story. Repaint the faces and the body language exactly as written here.
+
+FACES (the most important part; draw every feeling big and clear):
+1. The old woman: HEAVY-HEARTED AND AFRAID OF TONIGHT. She stirs slowly, her shoulders hang. Her brows are slanted up in the middle, her tired eyes look down into the pot, her mouth is closed and turned down.
+NO SMILE for the old woman: no upturned mouth corners, no happy cheeks.
+
+STORY MOMENT:
+Before: winter has come, and tonight the tiger will come to eat her.
+Now: on the longest night she cooks porridge, but she can only think of the tiger.
+Next: she will start to cry.
+
+ALSO: If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night.
+
+KEEP EXACTLY AS IT IS: the place, light, colors, drawing style, clothes, hair, body sizes, all things, the number of characters, the camera and the picture shape (square 1:1). Characters not listed above do not change.
+
+CHECK BEFORE YOU FINISH: Does the old woman look heavy-hearted and afraid of tonight? A five-year-old who cannot read must see it at once. If not, make the face stronger.
+No text, letters, speech bubbles, borders or logos. Original designs only.
 ```
 
 ### `patjuk-p05b.png` — 눈물을 닦는 할머니
@@ -165,7 +181,23 @@ Edit the attached picture. Keep the same place, light, colors, clothes, things a
 - 함께 올릴 그림: 지금 `patjuk-p05b` 1장
 - 확인: 눈물 두 뺨 · 아래로 처진 입
 ```
-Edit the attached picture. Keep the same place, light, colors, clothes, things and drawing style. Change ONLY the faces, the body poses and what is named below. STORY MOMENT. Just before: she thought: 'What if this is my last porridge?' Right now: she cannot hold it any more and cries quietly. Next: a little chestnut will hear her crying. THE FACES TELL THE STORY. Draw every feeling big and clear, so that a five-year-old who cannot read understands it at once. The attached pictures show only how the characters look: do NOT copy their smiles or poses. The old woman feels very sad and lonely: she presses the white cloth to one eye, her back is bent. Her eyes are half closed with big tears on both cheeks, her brows are slanted up in the middle, her mouth trembles and is turned down, she looks at the floor. Nobody in this picture smiles. CAMERA: the same as now. If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night. LOOKS: the old woman is a small round Korean grandmother, silver-gray hair in a low bun with a wooden hairpin, mustard-yellow hanbok jacket, long sky-blue skirt, white apron, straw shoes. Every head, hand, paw and foot is fully inside the frame with some space above and below. No text, no letters, no speech bubbles, no borders, no logos. Original designs only; do not copy any movie or cartoon character.
+Edit the attached picture. It is one page of a picture book for children. THE FACES ARE WRONG for this moment of the story. Repaint the faces and the body language exactly as written here.
+
+FACES (the most important part; draw every feeling big and clear):
+1. The old woman: VERY SAD AND LONELY. She presses the white cloth to one eye, her back is bent. Her eyes are half closed with big tears on both cheeks, her brows are slanted up in the middle, her mouth trembles and is turned down, she looks at the floor.
+NO SMILE for the old woman: no upturned mouth corners, no happy cheeks.
+
+STORY MOMENT:
+Before: she thought: 'What if this is my last porridge?'
+Now: she cannot hold it any more and cries quietly.
+Next: a little chestnut will hear her crying.
+
+ALSO: If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night.
+
+KEEP EXACTLY AS IT IS: the place, light, colors, drawing style, clothes, hair, body sizes, all things, the number of characters, the camera and the picture shape (square 1:1). Characters not listed above do not change.
+
+CHECK BEFORE YOU FINISH: Does the old woman look very sad and lonely? A five-year-old who cannot read must see it at once. If not, make the face stronger.
+No text, letters, speech bubbles, borders or logos. Original designs only.
 ```
 
 ### `patjuk-p06.png` — 울고 있는 할머니에게 온 알밤
@@ -174,7 +206,25 @@ Edit the attached picture. Keep the same place, light, colors, clothes, things a
 - 함께 올릴 그림: 지금 `patjuk-p06` 1장
 - 확인: 걱정하는 알밤 · 눈물 젖은 할머니
 ```
-Edit the attached picture. Keep the same place, light, colors, clothes, things and drawing style. Change ONLY the faces, the body poses and what is named below. STORY MOMENT. Just before: the old woman was crying alone. Right now: the chestnut has just rolled in and sees her tears. She tells it that the tiger comes tonight. Spoken now: the chestnut asks softly: 'Grandma, why are you crying?' She answers: 'A tiger is coming to eat me tonight.' Next: the chestnut will promise to help. THE FACES TELL THE STORY. Draw every feeling big and clear, so that a five-year-old who cannot read understands it at once. The attached pictures show only how the characters look: do NOT copy their smiles or poses. The chestnut feels worried about her: it stands close to her knee, one tiny hand on her skirt. Its eyes are big and look up at her face, its brows are slanted up in the middle, its mouth is a small open o. The old woman feels sad and frightened: tears are on her cheeks, one hand is on her heart. Her wet eyes look down at the chestnut, her brows are slanted up in the middle, her mouth is open because she speaks, turned down. Nobody in this picture smiles. CAMERA: the same as now. If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night. LOOKS: the chestnut is one small shiny brown chestnut, as big as a fist, with a face and tiny arms and legs; the old woman is a small round Korean grandmother, silver-gray hair in a low bun with a wooden hairpin, mustard-yellow hanbok jacket, long sky-blue skirt, white apron, straw shoes. Every head, hand, paw and foot is fully inside the frame with some space above and below. No text, no letters, no speech bubbles, no borders, no logos. Original designs only; do not copy any movie or cartoon character.
+Edit the attached picture. It is one page of a picture book for children. THE FACES ARE WRONG for this moment of the story. Repaint the faces and the body language exactly as written here.
+
+FACES (the most important part; draw every feeling big and clear):
+1. The chestnut: WORRIED ABOUT HER. It stands close to her knee, one tiny hand on her skirt. Its eyes are big and look up at her face, its brows are slanted up in the middle, its mouth is a small open o.
+2. The old woman: SAD AND FRIGHTENED. Tears are on her cheeks, one hand is on her heart. Her wet eyes look down at the chestnut, her brows are slanted up in the middle, her mouth is open because she speaks, turned down.
+NO SMILE for the chestnut, the old woman: no upturned mouth corners, no happy cheeks.
+
+STORY MOMENT:
+Before: the old woman was crying alone.
+Now: the chestnut has just rolled in and sees her tears. She tells it that the tiger comes tonight.
+Words spoken now: the chestnut asks softly: 'Grandma, why are you crying?' She answers: 'A tiger is coming to eat me tonight.'
+Next: the chestnut will promise to help.
+
+ALSO: If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night.
+
+KEEP EXACTLY AS IT IS: the place, light, colors, drawing style, clothes, hair, body sizes, all things, the number of characters, the camera and the picture shape (square 1:1). Characters not listed above do not change.
+
+CHECK BEFORE YOU FINISH: Does the chestnut look worried about her? Does the old woman look sad and frightened? A five-year-old who cannot read must see it at once. If not, make the face stronger.
+No text, letters, speech bubbles, borders or logos. Original designs only.
 ```
 
 ### `patjuk-p07.png` — 엉금엉금 기어 온 자라
@@ -183,7 +233,25 @@ Edit the attached picture. Keep the same place, light, colors, clothes, things a
 - 함께 올릴 그림: 지금 `patjuk-p07` 1장
 - 확인: 빨간 눈의 할머니 · 걱정하는 자라
 ```
-Edit the attached picture. Keep the same place, light, colors, clothes, things and drawing style. Change ONLY the faces, the body poses and what is named below. STORY MOMENT. Just before: she cried so much that her eyes are red. Right now: the turtle has crawled in and notices her red eyes. She tells it about the tiger. Spoken now: the turtle asks: 'Grandma, why are your eyes so red?' Next: the turtle will promise to help, too. THE FACES TELL THE STORY. Draw every feeling big and clear, so that a five-year-old who cannot read understands it at once. The attached pictures show only how the characters look: do NOT copy their smiles or poses. The turtle feels surprised and worried: it stretches its neck up to her. Its eyes are round and look at her red eyes, its brows are slanted up, its mouth is a small open o, one front foot is raised. The old woman feels sad, but thankful that somebody asks: she bends down, one hand on her cheek. Her eyes are red and wet and look at the turtle, her brows are slanted up in the middle, her mouth is small and turned down. Nobody in this picture smiles. CAMERA: the same as now. If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night. LOOKS: the turtle is one small olive-green soft-shelled turtle with a pointed nose; the old woman is a small round Korean grandmother, silver-gray hair in a low bun with a wooden hairpin, mustard-yellow hanbok jacket, long sky-blue skirt, white apron, straw shoes. Every head, hand, paw and foot is fully inside the frame with some space above and below. No text, no letters, no speech bubbles, no borders, no logos. Original designs only; do not copy any movie or cartoon character.
+Edit the attached picture. It is one page of a picture book for children. THE FACES ARE WRONG for this moment of the story. Repaint the faces and the body language exactly as written here.
+
+FACES (the most important part; draw every feeling big and clear):
+1. The turtle: SURPRISED AND WORRIED. It stretches its neck up to her. Its eyes are round and look at her red eyes, its brows are slanted up, its mouth is a small open o, one front foot is raised.
+2. The old woman: SAD, BUT THANKFUL THAT SOMEBODY ASKS. She bends down, one hand on her cheek. Her eyes are red and wet and look at the turtle, her brows are slanted up in the middle, her mouth is small and turned down.
+NO SMILE for the turtle, the old woman: no upturned mouth corners, no happy cheeks.
+
+STORY MOMENT:
+Before: she cried so much that her eyes are red.
+Now: the turtle has crawled in and notices her red eyes. She tells it about the tiger.
+Words spoken now: the turtle asks: 'Grandma, why are your eyes so red?'
+Next: the turtle will promise to help, too.
+
+ALSO: If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night.
+
+KEEP EXACTLY AS IT IS: the place, light, colors, drawing style, clothes, hair, body sizes, all things, the number of characters, the camera and the picture shape (square 1:1). Characters not listed above do not change.
+
+CHECK BEFORE YOU FINISH: Does the turtle look surprised and worried? Does the old woman look sad, but thankful that somebody asks? A five-year-old who cannot read must see it at once. If not, make the face stronger.
+No text, letters, speech bubbles, borders or logos. Original designs only.
 ```
 
 ### `patjuk-p09b.png` — 부엌문 위에 올라간 맷돌
@@ -192,7 +260,23 @@ Edit the attached picture. Keep the same place, light, colors, clothes, things a
 - 함께 올릴 그림: 지금 `patjuk-p09b` 1장
 - 확인: 망보는 진지한 얼굴
 ```
-Edit the attached picture. Keep the same place, light, colors, clothes, things and drawing style. Change ONLY the faces, the body poses and what is named below. STORY MOMENT. Just before: the grinding stone ate its porridge and climbed up above the door. Right now: it waits for the tiger in the dark. Quiet and tense. Next: later it will drop on the tiger's head. THE FACES TELL THE STORY. Draw every feeling big and clear, so that a five-year-old who cannot read understands it at once. The attached pictures show only how the characters look: do NOT copy their smiles or poses. The grinding stone feels serious and watchful, like a guard: it sits very still on the beam, both hands on its knees. Its brows are straight and low, its narrow eyes look down at the open door, its mouth is a firm closed line. Nobody in this picture smiles. CAMERA: the same as now. If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night. LOOKS: the grinding stone is two thick round gray stones stacked, one wooden handle on top, a face and short legs, only as high as the tiger's knee. Every head, hand, paw and foot is fully inside the frame with some space above and below. No text, no letters, no speech bubbles, no borders, no logos. Original designs only; do not copy any movie or cartoon character.
+Edit the attached picture. It is one page of a picture book for children. THE FACES ARE WRONG for this moment of the story. Repaint the faces and the body language exactly as written here.
+
+FACES (the most important part; draw every feeling big and clear):
+1. The grinding stone: SERIOUS AND WATCHFUL, LIKE A GUARD. It sits very still on the beam, both hands on its knees. Its brows are straight and low, its narrow eyes look down at the open door, its mouth is a firm closed line.
+NO SMILE for the grinding stone: no upturned mouth corners, no happy cheeks.
+
+STORY MOMENT:
+Before: the grinding stone ate its porridge and climbed up above the door.
+Now: it waits for the tiger in the dark. Quiet and tense.
+Next: later it will drop on the tiger's head.
+
+ALSO: If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night.
+
+KEEP EXACTLY AS IT IS: the place, light, colors, drawing style, clothes, hair, body sizes, all things, the number of characters, the camera and the picture shape (square 1:1). Characters not listed above do not change.
+
+CHECK BEFORE YOU FINISH: Does the grinding stone look serious and watchful, like a guard? A five-year-old who cannot read must see it at once. If not, make the face stronger.
+No text, letters, speech bubbles, borders or logos. Original designs only.
 ```
 
 ### `patjuk-p10b.png` — 마당에 누운 멍석과 담 옆의 지게
@@ -201,5 +285,22 @@ Edit the attached picture. Keep the same place, light, colors, clothes, things a
 - 함께 올릴 그림: 지금 `patjuk-p10b` 1장
 - 확인: 숨죽인 두 친구 · 옆을 살피는 눈
 ```
-Edit the attached picture. Keep the same place, light, colors, clothes, things and drawing style. Change ONLY the faces, the body poses and what is named below. STORY MOMENT. Just before: they finished their porridge. The night gets deeper and the tiger comes soon. Right now: both hide: the mat pretends to be a normal mat, the carrier pretends to be a normal carrier. They hold their breath. Next: they will hear footsteps in the snow. THE FACES TELL THE STORY. Draw every feeling big and clear, so that a five-year-old who cannot read understands it at once. The attached pictures show only how the characters look: do NOT copy their smiles or poses. The straw mat feels tense, trying not to move: it lies completely flat on the ground. Only its two eyes are open and look sideways to the dark path, its brows are up, its mouth is a tiny tight line. The wooden carrier feels tense and alert: it stands stiff and still by the stone wall, straps hanging down. Its eyes look sideways to the dark path, its brows are low, its mouth is pressed shut. Nobody in this picture smiles. CAMERA: the same as now. Old Korean mountain village, Joseon era, straw-roofed cottages only, never tiled roofs, not Japanese or Chinese. Dark snowy winter night outside, dark-blue sky. LOOKS: the straw mat is one golden straw mat with a face; the wooden carrier is a Korean A-frame back carrier (jige) of two long wooden poles with straw straps, a face in the middle, the two pole ends are its legs. Every head, hand, paw and foot is fully inside the frame with some space above and below. No text, no letters, no speech bubbles, no borders, no logos. Original designs only; do not copy any movie or cartoon character.
+Edit the attached picture. It is one page of a picture book for children. THE FACES ARE WRONG for this moment of the story. Repaint the faces and the body language exactly as written here.
+
+FACES (the most important part; draw every feeling big and clear):
+1. The straw mat: TENSE, TRYING NOT TO MOVE. It lies completely flat on the ground. Only its two eyes are open and look sideways to the dark path, its brows are up, its mouth is a tiny tight line.
+2. The wooden carrier: TENSE AND ALERT. It stands stiff and still by the stone wall, straps hanging down. Its eyes look sideways to the dark path, its brows are low, its mouth is pressed shut.
+NO SMILE for the straw mat, the wooden carrier: no upturned mouth corners, no happy cheeks.
+
+STORY MOMENT:
+Before: they finished their porridge. The night gets deeper and the tiger comes soon.
+Now: both hide: the mat pretends to be a normal mat, the carrier pretends to be a normal carrier. They hold their breath.
+Next: they will hear footsteps in the snow.
+
+ALSO: Old Korean mountain village, Joseon era, straw-roofed cottages only, never tiled roofs, not Japanese or Chinese. Dark snowy winter night outside, dark-blue sky.
+
+KEEP EXACTLY AS IT IS: the place, light, colors, drawing style, clothes, hair, body sizes, all things, the number of characters, the camera and the picture shape (square 1:1). Characters not listed above do not change.
+
+CHECK BEFORE YOU FINISH: Does the straw mat look tense, trying not to move? Does the wooden carrier look tense and alert? A five-year-old who cannot read must see it at once. If not, make the face stronger.
+No text, letters, speech bubbles, borders or logos. Original designs only.
 ```

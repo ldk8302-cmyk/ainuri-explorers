@@ -20,3 +20,20 @@ def scene(name, cast, before, now, line, faces, after, cam, extra="", smile=(), 
     if extra: o.append(extra + " ")
     o.append("LOOKS: " + "; ".join(f"{cast[k][0]} is {cast[k][1]}" for k in faces) + ".")
     return re.sub(r"(?<=[.!?] )[a-z]", lambda m: m.group().upper(), "".join(o)) + RULE
+
+def fix(name, cast, before, now, line, faces, after, extra="", smile=(), kids=False, ratio="square 1:1"):
+    """이미 있는 그림의 표정만 고치기: 표정을 맨 앞에 · 이야기 · 그대로 둘 것 · 끝내기 전 확인(줄을 나눠 읽기 쉽게)"""
+    scene(name, cast, before, now, line, faces, after, "-", extra, smile)  # 빠진 것 · 웃는 말 검사
+    N = {k: cast[k][0] for k in faces}; up = lambda t: re.sub(r"(?<=[.!?] )[a-z]", lambda m: m.group().upper(), t[0].upper() + t[1:])
+    o = ["Edit the attached picture. It is one page of a picture book for children. THE FACES ARE WRONG for this moment of the story. Repaint the faces and the body language exactly as written here.", "",
+         "FACES (the most important part; draw every feeling big and clear):"]
+    o += [f"{i}. {up(N[k])}: {f.upper()}. {up(how)}" for i, (k, (f, how)) in enumerate(faces.items(), 1)]
+    no = [N[k] for k in faces if k not in smile]
+    if no: o.append("NO SMILE for " + ", ".join(no) + ": no upturned mouth corners, no happy cheeks.")
+    o += ["", "STORY MOMENT:", up("Before: " + before), up("Now: " + now)] + ([up("Words spoken now: " + line)] if line else []) + [up("Next: " + after)]
+    if extra: o += ["", "ALSO: " + extra]
+    o += ["", f"KEEP EXACTLY AS IT IS: the place, light, colors, drawing style, clothes, hair, body sizes, all things, the number of characters, the camera and the picture shape ({ratio}). Characters not listed above do not change."]
+    if kids: o.append("The children must stay recognizable: the same face shape, eyes, hair, age and clothes. Only their feelings change.")
+    o += ["", "CHECK BEFORE YOU FINISH: " + " ".join(f"Does {n} look {f}?" for n, f in ((N[k], faces[k][0]) for k in faces)) + " A five-year-old who cannot read must see it at once. If not, make the face stronger.",
+          "No text, letters, speech bubbles, borders or logos. Original designs only."]
+    return "\n".join(o)

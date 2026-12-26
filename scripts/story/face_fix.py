@@ -1,9 +1,8 @@
 # 🎭 모든 책 표정 고치기 프롬프트. python3 -B scripts/story/face_fix.py <books.json> → docs/art/prompts/face-{world,korea,blue}.md
 #   한 장 = (책, 그림, 꼭 고치기 1/고치면 좋음 0, 왜, 앞, 지금, 대사, 얼굴들, 뒤, 확인, 덧붙임). 얼굴 = (누구, 마음, 눈·눈썹·입·보는 곳[, 1=웃어도 됨])
 import json, os, re, sys
-from moment import scene
-E = "Edit the attached picture. Keep the same place, light, colors, clothes, things, number of characters and drawing style. Change ONLY the faces, the body poses and what is named below. "
-KEEP = "Everybody who is not described here stays exactly as now."
+from moment import fix
+KEEP = ""  # "적지 않은 인물은 그대로"는 fix() 가 늘 넣어요
 X = []
 def f(k, n, must, why, before, now, line, faces, after, chk, extra=""): X.append((k, n, must, why, before, now, line, faces, after, chk, extra))
 
@@ -139,14 +138,18 @@ f("gyeonu", "09", 0, "강 양쪽으로 헤어지는데 웃고 있어요", "they 
   [("the young woman", "missing him already", "she holds the cloth to her chest. Her wet eyes look across the river at him, her brows are slanted up in the middle, her mouth is small and turned down."), ("the young man", "missing her already", "he stops and turns back, one hand on the ox. His sad eyes look across the river at her, his brows are slanted up in the middle, his mouth is closed and turned down."), ("the ox", "sad with him", "it hangs its head. Its big eyes look at the young man, its brows are slanted up, its mouth is closed.")], "they will work hard and wait for the seventh day.", "서로 돌아보는 그리운 눈")
 
 # ── 파랑새반
-SAMEKID = "Keep each child's face shape, hair, age and clothes exactly the same, so that everybody recognizes them."
+SAMEKID = ""  # 아이 얼굴 지키기는 fix(kids=True) 가 넣어요
+f("pu", "16b", 1, "“우리 언니가 최고”라고 자랑한 좋은 기억인데 얼굴이 슬퍼요", "to light the lantern the two sisters must remember something good. The little one remembers a day at home with her teddy bear.", "in her memory she tells her teddy bear a proud, happy secret about her big sister.", "she whispers to the bear: 'My big sister is the best!'",
+  [("the little sister", "proud and full of love for her big sister", "she holds the bear's face close and tells it her secret. Her eyes are bright, curved and sparkling and look at the bear, her brows are high and relaxed, her mouth is open in a big sweet smile with raised round cheeks.", 1), ("the yellow teddy bear", "happy to hear it", "it listens. Its eyes look at the girl, its brows are high, its mouth is the same gentle smile as now.", 1)], "her big sister hears this and is deeply touched.", "반짝이는 눈 · 자랑스럽게 웃는 동생", "No tears and no sad eyebrows anywhere. Keep the soft white faded edge of the picture, because it is a memory.")
+f("pu2", "17", 1, "그림자를 숨죽여 살피는데 동생이 싱글벙글해요", "the bear used up all her strength while protecting them, and the little sister promised to guard her. A huge dark shadow stands right behind them.", "the big sister watches very quietly and discovers that the blue yarn goes under the shadow. Everybody holds their breath.", "",
+  [("the little sister", "tense and curious, guarding the sleepy bear", "she hugs the bear tightly with both arms and hides a little behind her big sister. Her eyes are wide and look at the end of the blue yarn, her brows are slanted up in the middle, her mouth is a small closed line."), ("the big sister", "calm, brave and very attentive", "one finger points at the yarn. Her sharp eyes look along the yarn to the two small blue feet, her brows are slightly drawn together, her mouth is closed.")], "they will see two tiny trembling feet at the end of the yarn.", "숨죽이고 파란 실 끝을 보는 동생", "The yellow bear stays asleep in the little sister's arms, exactly as now. The big shadow stays exactly as now.")
 f("jungle", "04", 0, "무서운 소리를 듣는데 분홍 · 줄무늬 옷 아이가 웃어요", "a strange rumbling sound came out of the dark.", "they stop and guess what it was.", "they ask: 'What is that sound? A lion? A bear?'",
   [("the girl in the pink T-shirt", "scared", "she holds on to her friend. Her wide eyes look into the dark, her brows are slanted up in the middle, her mouth is a small open o."), ("the boy in the striped T-shirt", "flustered", "he waves both hands 'it was not me'. His round eyes look at his friends, his brows are high, his mouth is open, speaking."), ("the girl in the yellow T-shirt", "careful and brave", "she points into the dark. Her wide eyes look there, her brows are drawn together, her mouth is closed and firm.")], "they will follow the sound together.", "분홍 · 줄무늬 옷 아이도 놀란 얼굴", KEEP + " " + SAMEKID)
 f("jungle", "10c", 1, "“너무 깜깜해” 하고 겁내는데 보라 옷 아이가 웃어요", "they followed the sound to a dark cave.", "the sound comes from inside and it is very dark.", "the boy in stripes: 'The sound comes from here!' The boy in purple: 'It is so dark.'",
   [("the boy in the purple T-shirt", "really scared", "he hides behind his friend and squeezes his teddy bear. His wide eyes look into the cave, his brows are slanted up in the middle, his mouth is a small wavy line turned down."), ("the boy in the striped T-shirt", "surprised", "he points at the cave. His round eyes look into the cave, his brows are high, his mouth is open, speaking.")], "their friends will light a flashlight.", "곰 인형을 꼭 안고 겁먹은 얼굴", SAMEKID)
-f("jungle", "11b", 1, "“호랑이다!” 하고 놀라 물러나는데 주황 · 빨강 옷 아이가 웃어요", "they lit up the dark cave with the flashlight.", "a tiger sits right there! Everybody jumps back.", "they all scream: 'A tiger!'",
-  [("the girl in the orange T-shirt", "terrified", "she hugs the lunch cloth and leans back. Her huge eyes look at the tiger, her brows are slanted up in the middle, her mouth is wide open in a scream, corners down."), ("the boy in the red T-shirt", "terrified", "he leans far back and the flashlight shakes in his hand. His huge eyes look at the tiger, his brows are high and slanted up, his mouth is wide open in a scream, corners down.")], "they will see that the tiger is crying.", "모두 똑같이 깜짝 놀란 얼굴", KEEP + " " + SAMEKID)
-f("jungle", "11", 1, "호랑이가 배고파 우는데 주황 · 빨강 옷 아이가 웃어요", "the tiger said it would not hurt them, and one boy went close.", "the boy asks the crying tiger what is wrong.", "the boy in purple: 'Tiger, why are you crying?' The tiger: 'I am so hungry.'",
+f("jungle", "11b", 1, "“호랑이다!” 하고 놀라 물러나는데 주황 · 빨강 옷 아이가 웃어요", "they lit up the dark cave with the flashlight.", "a baby tiger sits right there! Everybody jumps back.", "they all scream: 'A tiger!'",
+  [("the girl in the orange T-shirt", "terrified", "she hugs the lunch cloth and leans back. Her huge eyes look at the tiger, her brows are slanted up in the middle, her mouth is wide open in a scream, corners down."), ("the boy in the red T-shirt", "terrified", "he leans far back and the flashlight shakes in his hand. His huge eyes look at the tiger, his brows are high and slanted up, his mouth is wide open in a scream, corners down.")], "they will see that the little tiger is crying.", "모두 똑같이 깜짝 놀란 얼굴", KEEP + " " + SAMEKID)
+f("jungle", "11", 1, "호랑이가 배고파 우는데 주황 · 빨강 옷 아이가 웃어요", "the baby tiger said it would not hurt them, and one boy went close.", "the boy asks the crying tiger what is wrong.", "the boy in purple: 'Tiger, why are you crying?' The tiger: 'I am so hungry.'",
   [("the girl in the orange T-shirt", "sorry for the tiger", "she holds the lunch cloth to her chest. Her soft eyes look down at the tiger, her brows are slanted up in the middle, her mouth is small and turned down."), ("the boy in the red T-shirt", "sorry for the tiger", "he lowers the flashlight. His eyes look down at the tiger, his brows are slanted up in the middle, his mouth is slightly open and turned down."), ("the boy in the purple T-shirt", "caring", "he pats the tiger gently. His eyes look at the tiger's tears, his brows are slanted up in the middle, his mouth is slightly open, asking.")], "they will share their lunch.", "모두 안쓰러워하는 얼굴", KEEP + " " + SAMEKID)
 f("jungle", "06d", 0, "“어떡해! 신발이 더러워졌어” 하는데 즐겁게 웃어요", "they walked through deep mud.", "the girl discovers that her shoes are dirty. The boys show their mud, too.", "the girl in orange: 'Oh no! My shoes are dirty!' The boy in red: 'Look at me! Mud on my face, too!'",
   [("the girl in the orange T-shirt", "upset about her shoes", "she lifts one muddy shoe. Her wide eyes look at the shoe, her brows are slanted up in the middle, her mouth is open and turned down."), ("the boy in the striped T-shirt", "surprised", "he points at his own shoes. His round eyes look down at them, his brows are high, his mouth is a small open o."), ("the boy in the red T-shirt", "finding it funny", "he points at his cheek. His eyes look at the girl, his brows are high, his mouth is open, laughing.", 1)], "they will wash in the stream.", "울상인 주황 옷 아이", SAMEKID)
@@ -187,16 +190,17 @@ f("dino", "19b", 0, "“에이, 꿈이었잖아” 하고 아쉬운데 웃어요
 f("dino", "20", 0, "“아까는 미안해” 하고 사과하는데 웃어요", "earlier he threw his toy T. rex around.", "after his dream he runs to the toy and says sorry.", "he says: 'I am sorry about before. Your foot hurt a lot, didn't it?'",
   [("the boy in the navy T-shirt", "sorry and gentle", "he strokes the toy's foot with one finger. His soft eyes look at the foot, his brows are slanted up in the middle, his mouth is slightly open, speaking softly, not smiling.")], "he will put the toy back carefully.", "미안해하며 발을 쓰다듬기", SAMEKID)
 
-FILES = [("face-world", "🌍 세계 명작", "cinderella snowwhite aladdin pigs redhood jack race rapunzel snowqueen"), ("face-korea", "🐯 전래 동화", "sunmoon heungbu axe kongjwi jara magpie gyeonu"), ("face-blue", "🐦 파랑새 책", "jungle santa ocean dino")]
+KIDS = ("pu", "pu2", "jungle", "santa", "ocean", "dino")
+FILES = [("face-world", "🌍 세계 명작", "cinderella snowwhite aladdin pigs redhood jack race rapunzel snowqueen"), ("face-korea", "🐯 전래 동화", "sunmoon heungbu axe kongjwi jara magpie gyeonu"), ("face-blue", "🐦 파랑새 책", "pu pu2 jungle santa ocean dino")]
 def main(src):
     B = {b["k"]: (b["title"], {p["n"]: " / ".join(l[1] for l in p["l"]) for p in b["pics"]}) for b in json.load(open(src))}
     d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "art", "prompts"); tot = 0
     assert len({x[:2] for x in X}) == len(X)
     for name, title, ks in FILES:
         ks = ks.split(); me = [x for x in X if x[0] in ks]; m = sum(x[2] for x in me); tot += len(me)
-        o = [f"# 🎭 표정 고치기 — {title} {len(me)}장", "", f"그림마다 **앞뒤 사정 · 지금 하는 말 · 누가 어떤 마음인지 · 눈 · 눈썹 · 입 · 보는 곳**을 적었어요. ⭐ **꼭 고치기 {m}장** 먼저, ☆ 고치면 더 좋은 그림 {len(me)-m}장은 나중에 하면 돼요.", "",
+        o = [f"# 🎭 표정 고치기 — {title} {len(me)}장", "", f"그림마다 **표정(마음 · 눈 · 눈썹 · 입 · 보는 곳)을 맨 앞에** 쓰고, 앞뒤 사정 · 지금 하는 말 · 그대로 둘 것 · 마지막 확인을 이어 적었어요. ⭐ **꼭 고치기 {m}장** 먼저, ☆ 고치면 더 좋은 그림 {len(me)-m}장은 나중에 하면 돼요.", "",
              "## 만드는 법", "1. **지금 그림 1장만** 올리고(이름을 누르면 그림이 열려요), 아래 영어 글을 그대로 붙여 넣어요.", "2. 받은 그림이 「확인」과 같은지 봐요. 표정이 다르면 `The face is wrong. Read the feelings again and change only the faces.`라고 말해 주세요.",
-             "3. 다른 곳까지 바뀌었으면 `Keep everything else exactly the same as the first picture.`라고 말해 주세요.", "4. **같은 이름으로** 그 책 폴더 `public/art/tales/<책>/`에 올려 주세요. 정사각형이면 돼요.", "", "| 책 | ⭐ 꼭 | ☆ 나중 |", "|---|---|---|"]
+             "3. 다른 곳까지 바뀌었으면 `Keep everything else exactly the same as the first picture.`라고 말해 주세요.", "4. **같은 이름으로** 그 책 폴더 `public/art/tales/<책>/`에 올려 주세요. 푸언니 책만 가로 4:3, 나머지는 정사각형이에요.", "", "| 책 | ⭐ 꼭 | ☆ 나중 |", "|---|---|---|"]
         o += [f"| {B[k][0]} | {' '.join(x[1] for x in me if x[0]==k and x[2]) or '-'} | {' '.join(x[1] for x in me if x[0]==k and not x[2]) or '-'} |" for k in ks]
         for must, h in ((1, "⭐ 꼭 고치기"), (0, "☆ 고치면 더 좋아요")):
             o += ["", f"# {h}"]
@@ -206,12 +210,10 @@ def main(src):
                 for _, n, _, why, before, now, line, faces, after, chk, extra in q:
                     assert n in B[k][1], (k, n)
                     cast = {str(i): (a[0], "the same as in the attached picture") for i, a in enumerate(faces)}
-                    p = scene(k + n, cast, before, now, line, {str(i): a[1:3] for i, a in enumerate(faces)}, after, "the same as now.", extra, tuple(str(i) for i, a in enumerate(faces) if len(a) > 3), E)
-                    if "stay exactly as now" in p or "stays exactly as now" in p or "faces stay as now" in p: p = p.replace("Nobody in this picture smiles. ", "None of the characters described above smiles. ")
-                    p = p.replace("Every head, hand, paw and foot is fully inside the frame with some space above and below.", "Keep the same framing as now.")
-                    for w in ("the baby birds", "the two children", "the mother and the grandmother"): p = re.sub(w + " feels", w + " feel", p, flags=re.I)
-                    p = p.split("LOOKS: ")[0] + "LOOKS: everybody has the same face shape, hair, body and clothes as in the attached picture; only the feelings change." + p[p.index("LOOKS: "):].split("attached picture.", 1)[1]
-                    o += ["", f"### `{k}-p{n}`", f"- 지금 그림: [{k}-p{n}](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/{k}/{k}-p{n}.webp)", "- 고칠 곳: " + why, "- 이 그림에서 읽는 글: " + B[k][1][n], "- 확인: " + chk, "```", p, "```"]
+                    fc = {str(i): a[1:3] for i, a in enumerate(faces)}; pu = k.startswith("pu")
+                    p = fix(k + n, cast, before, now, line, fc, after, re.sub(" +", " ", extra).strip(), tuple(str(i) for i, a in enumerate(faces) if len(a) > 3), k in KIDS, "landscape 4:3" if pu else "square 1:1")
+                    p = re.sub(r"Does (the baby birds|the two children|the mother and the grandmother) look", r"Do \1 look", p)
+                    o += ["", f"### `{k}-p{n}`", f"- 지금 그림: [{k}-p{n}](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/{k}/{k}-p{n}.webp)", "- 고칠 곳: " + why, "- 이 그림에서 읽는 글: " + B[k][1][n], "- 확인: " + chk + (" · **가로 4:3 그대로**" if pu else ""), "```", p, "```"]
         open(os.path.join(d, name + ".md"), "w").write("\n".join(o) + "\n"); print(name, len(me), "꼭", m)
     print("모두", tot, len(X)); assert tot == len(X)
 if __name__ == "__main__": main(sys.argv[1])

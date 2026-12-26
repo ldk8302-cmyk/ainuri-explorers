@@ -4,7 +4,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from patjuk import PAGES
 from patjuk_art import A
-from moment import STYLE, RULE, scene
+from moment import STYLE, RULE, scene, fix
 TL = ("a HUGE grown-up storybook tiger, more than twice as tall as the old woman, giant head, big heavy belly, thin funny back legs, orange fur with black stripes, very thick black eyebrows, small yellow eyes close together, big round nose, ONE long crooked fang, messy fur on top of the head, striped tail, no clothes; a funny picture book villain, not a cute cub and not a realistic wild animal")
 CAST = {"T": ("the tiger", TL),
  "G": ("the old woman", "a small round Korean grandmother, silver-gray hair in a low bun with a wooden hairpin, mustard-yellow hanbok jacket, long sky-blue skirt, white apron, straw shoes"),
@@ -80,7 +80,6 @@ X = [  # 이름, 그릴 이, 인자
           "R": ("relieved and glad", "it stands on the bank and waves goodbye with one arm. Its eyes are bright, its brows are relaxed, it has a friendly smile on its mouth and looks at the tiger.")},
    after="all the friends will go back to the old woman.", cam="from behind the carrier on the snowy bank, looking over the river; the tiger is big in the water, splashes around him, the empty straw mat on the snow.", extra=OLD + "Early dawn, first pink light, wide river without ice, bare trees.", smile=("R",)), "싹싹 비는 호랑이 · 머리 위 물고기 1마리"),
 ]
-E = "Edit the attached picture. Keep the same place, light, colors, clothes, things and drawing style. Change ONLY the faces, the body poses and what is named below. "
 W = "If houses can be seen outside the window or door, they are small straw-roofed cottages, not tiled roofs, and the sky is dark night."
 F = [  # 표정이 글과 안 맞는 그림
  ("p05", "마지막이 될지도 모를 팥죽을 쑤는데 즐겁게 웃고 있어요", dict(before="winter has come, and tonight the tiger will come to eat her.", now="on the longest night she cooks porridge, but she can only think of the tiger.", line="",
@@ -120,7 +119,7 @@ def main():
     o += ["", f"## 3. 표정 고치기 {len(F)}장"]
     for n, why, a, chk in F:
         t, L = read(n)
-        o += ["", f"### `patjuk-{n}.png` — {t}", "- 고칠 곳: " + why, "- 이 그림에서 읽는 글: " + L, f"- 함께 올릴 그림: 지금 `patjuk-{n}` 1장", "- 확인: " + chk, "```", scene(n, CAST, edit=E, **a), "```"]
+        o += ["", f"### `patjuk-{n}.png` — {t}", "- 고칠 곳: " + why, "- 이 그림에서 읽는 글: " + L, f"- 함께 올릴 그림: 지금 `patjuk-{n}` 1장", "- 확인: " + chk, "```", fix(n, CAST, **{k: v for k, v in a.items() if k != 'cam'}), "```"]
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "art", "prompts", "patjuk-tiger.md")
     open(p, "w").write("\n".join(o) + "\n"); print("호랑이 1 + 장면", len(X), "+ 표정", len(F), "가장 긴 글", max(map(len, o)))
 if __name__ == "__main__": main()
