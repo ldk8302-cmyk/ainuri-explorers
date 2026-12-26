@@ -38,7 +38,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃 이름 · 유명한 곳)
     await noHorizontalOverflow(p); if (s) await shot(p, "3-세종"); await p.locator('[data-tc="list"]').click();
     await p.locator('[data-tc="tab:w"]').click(); await expect(p.locator("#tcm .tcc")).toHaveCount(31);
     await p.locator('[data-tc="open:keller"]').click();
-    await expect(p.locator(".tcdid li")).toHaveCount(4);
+    await expect(p.locator(".tcdid li")).toHaveCount((await import("../../src/data/people")).PERSON.keller.did.length);
     expect(await p.locator("#tcm .tcpic.big").evaluate((e: HTMLImageElement) => e.decode().then(() => e.naturalWidth))).toBe(480);
     if (s) await shot(p, "3-위인");
     await p.locator('[data-tc="quiz"]').click();
