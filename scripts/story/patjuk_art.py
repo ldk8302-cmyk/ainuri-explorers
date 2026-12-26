@@ -2,6 +2,7 @@
 #   python3 -B scripts/story/patjuk_art.py
 # ✅ 점검: 배경 · 옷 · 부엌은 옛 조선 시골 모습(기모노 · 기와 궁궐 · 서양 난로 금지). 호랑이는 만화 · 시리얼 · 영화 속 호랑이와 닮지 않게(옷 · 스카프 없음)
 #   숨은 친구들은 숨은 자리에 있어야 해요: 알밤=아궁이 · 자라=물항아리 · 개똥=항아리 앞 바닥 · 맷돌=부엌문 위 · 멍석=마당 · 지게=담 옆
+#   🐯 호랑이는 크고 무섭게(아기처럼 작고 귀여우면 안 돼요). 다시 그린 프롬프트는 patjuk_tiger.py
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from patjuk import PAGES, TITLE, TITLE_EN
@@ -11,7 +12,7 @@ BASE = STYLE
 STYLE = BASE + "Setting: an old Korean mountain village long ago (Korean folk tale, Joseon era), NOT Japanese or Chinese. "
 C = {
  "G": "the old woman (a small, round, kind Korean grandmother, silver-gray hair in a low bun with a wooden hairpin, rosy cheeks, traditional Korean hanbok: mustard-yellow jacket, long soft-blue skirt, white apron, straw shoes)",
- "T": "the tiger (a big chubby orange tiger with black stripes, a white round belly, very thick funny eyebrows, small round ears and a long striped tail, silly and greedy rather than scary, no clothes)",
+ "T": "the tiger (a gigantic, powerful full-grown Korean mountain tiger, much bigger than a person, long heavy muscular body, broad head, deep-orange fur with bold black stripes and a white chest, narrow glowing amber eyes under a heavy dark brow, big white fangs, long white whiskers, enormous paws with claws and a long thick striped tail, fierce and frightening, no clothes)",
  "B": "the chestnut (one small shiny brown chestnut, as big as a fist, with a cute smiling face and tiny arms and legs)",
  "J": "the turtle (a small olive-green soft-shelled turtle with a smooth flat round shell, a pointed little nose and a cheeky smile, no clothes)",
  "P": "the poop (a small soft brown swirl of dog poop, as big as a bowl, with a cute laughing face and tiny legs, clean and funny, not disgusting)",
@@ -21,14 +22,14 @@ C = {
 }
 V = "an old Korean farm kitchen with an earthen floor, clay walls, a low clay stove with an open fire hole and ONE big black iron pot on top, and ONE big brown clay water jar"
 Y = "a small Korean straw-roofed cottage with clay walls, paper-covered wooden doors and a low stone wall around the yard"
-CHARS = [("ch-patgranny", "팥죽 할머니", "G", "smiling warmly, holding a wooden ladle"), ("ch-pattiger", "호랑이", "T", "sitting on his bottom, one paw on his belly, silly hungry grin"),
+CHARS = [("ch-patgranny", "팥죽 할머니", "G", "smiling warmly, holding a wooden ladle"), ("ch-pattiger", "호랑이", "T", "standing on four legs, head low, growling with bared fangs"),
  ("ch-chestnut", "알밤", "B", "standing with hands on hips, brave smile"), ("ch-softturtle", "자라", "J", "standing on four legs, head up"), ("ch-poop", "개똥", "P", "giggling"),
  ("ch-millstone", "맷돌", "M", "standing firmly"), ("ch-strawmat", "멍석", "S", "standing, one hand waving"), ("ch-jige", "지게", "R", "standing tall, ready to help")]
 NAME = {k: f for f, _, k, _ in CHARS}
 A = [
  [("봄 밭에 팥을 심는 할머니", "G", 3, "Sunny spring morning in the mountains with pink azaleas. {G} crouches in a small field and pulls weeds with a small Korean hand hoe; tiny green bean sprouts grow in neat rows. Behind her is "+Y+".", "1명 · 초가집"),
   ("새싹을 쓰다듬으며 웃는 할머니", "G", 2, "Close, warm view. {G} smiles and gently touches one little green bean sprout. Small drops of sweat on her forehead.", "1명")],
- [("밭에 나타난 호랑이", "TG", 3, "In the spring bean field. {T} stands on four legs at the edge of the field with his mouth open in a loud roar. {G} jumps in surprise and drops her small hand hoe. Funny, not scary.", "할머니 1명 · 호랑이 1마리"),
+ [("밭에 나타난 호랑이", "TG", 3, "In the spring bean field. {T} stands on four legs at the edge of the field with his mouth open in a loud roar. {G} jumps in surprise and drops her small hand hoe.", "할머니 1명 · 호랑이 1마리"),
   ("꾀를 떠올린 할머니", "GT", 2, "{G} raises one finger with a clever smile and talks to {T}, who sits in front of her and tilts his head. The green bean sprouts are between them.", "할머니 1명 · 호랑이 1마리")],
  [("침을 삼키는 호랑이", "TG", 3, "{T} sits in the field, looks up dreamily, licks his lips and holds his belly with both paws. {G} stands beside him and talks. No thought bubbles.", "할머니 1명 · 호랑이 1마리"),
   ("산으로 돌아가는 호랑이", "T", 2, "Orange sunset. {T}, seen from behind, walks happily up a mountain path with his long tail swinging. The small straw-roofed cottage is far below.", "호랑이 1마리")],
@@ -46,7 +47,7 @@ A = [
   ("부엌문 위에 올라간 맷돌", "M", 1, "Low view looking up at the kitchen door from inside. {M} sits on a thick wooden beam above the open door and looks down, waiting quietly.", "맷돌 1개 · 문 바로 위")],
  [("팥죽을 먹는 멍석과 지게", "SRG", 3, "Snowy evening on the wooden porch of "+Y+". {S} and {R} sit side by side and blow on hot bowls of red bean porridge. {G} stands beside them and smiles.", "할머니 1명 · 멍석 1개 · 지게 1개"),
   ("마당에 누운 멍석과 담 옆의 지게", "SR", 2, "Moonlit yard with a little snow, in front of the kitchen door. {S} is spread out completely flat on the ground, only its two eyes open. {R} stands very still by the low stone wall.", "멍석 1개 · 지게 1개")],
- [("눈 속을 걸어온 호랑이", "T", 3, "Quiet dark-blue winter night with a big full moon. {T} walks through deep snow toward "+Y+", grinning. Paw prints behind him. The windows glow warm yellow. Exciting, not scary.", "호랑이 1마리 · 보름달"),
+ [("눈 속을 걸어온 호랑이", "T", 3, "Quiet dark-blue winter night with a big full moon. {T} walks through deep snow toward "+Y+", grinning. Paw prints behind him. The windows glow warm yellow. ", "호랑이 1마리 · 보름달"),
   ("부엌을 가리키는 할머니", "GT", 2, "Night at the cottage door. {G} stands bravely and points to the kitchen with a clever smile. {T} shivers with cold, snow on his head.", "할머니 1명 · 호랑이 1마리")],
  [("아궁이 앞에서 불을 쬐는 호랑이", "T", 2, "In "+V+". {T} crouches in front of the fire hole, warms his front paws and blows on the fire with puffed cheeks.", "호랑이 1마리"),
   ("코에 부딪힌 알밤", "BT", 3, "Funny action view. {B} pops out of the fire hole with tiny sparks and bumps the nose of {T}, who falls back with wide eyes and holds up his paws. No fire on the tiger, not hurt badly.", "호랑이 1마리 · 알밤 1개 · 불붙지 않음")],
