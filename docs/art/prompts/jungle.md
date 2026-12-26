@@ -201,7 +201,7 @@
 
 | # | 동그라미 | 한글 | English |
 |---|---|---|---|
-| 1 | 호랑이 | 동굴 안에 커다란 호랑이가 있었어요! | There is a big tiger in the cave! |
+| 1 | 호랑이 | 동굴 안에 아기 호랑이가 있었어요! | There is a baby tiger in the cave! |
 | 2 | 모두 | 모두: 호랑이다! | Everyone: "A tiger!" |
 | 3 | 모두 | 친구들은 깜짝 놀라 뒤로 물러났어요. | The friends jump back. |
 | 4 | 호랑이 | 호랑이: 가지 마. 나는 너희를 해치지 않아. | Tiger: "Don't go. I won't hurt you." |
