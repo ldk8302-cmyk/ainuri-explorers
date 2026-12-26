@@ -35,6 +35,18 @@ N = [
  ('ballet', '발레복', 'skirt', '연분홍 발레 윗옷 + 겹겹이 튤 치마', 'A pale pink ballet dress: smooth bodice with short puffed sleeves of sheer tulle, one small satin bow at the centre of the waist, and a soft knee-length skirt of three layered tulle tiers. ', 'The skirt keeps the same width and ends at exactly the same height as in the reference.'),
  ('school', '체크 교복 원피스', 'skirt', '하얀 반팔 블라우스 + 남색 체크 점퍼스커트 + 빨간 리본', 'A navy-and-burgundy checked pinafore dress over a white blouse with short puffed sleeves and a rounded collar. One small red ribbon bow under the collar, two gold buttons on the bodice, and wide soft pleats in the skirt. ', 'The skirt keeps the same width and ends at exactly the same height as in the reference.'),
 ]
+SK = 'The skirt keeps the same width and ends at exactly the same height as in the reference. Do not keep the hearts, lace trim or waist bow of the reference dress; draw only the details described here.'
+# 🎀 치마 옷 7벌(서버 아이템 200칸을 꽉 채워요) → outfits-skirt.md
+G = [
+ ('strawdress', '딸기 원피스', 'skirt', '빨간 딸기 원피스 + 초록 잎 깃, 크림색 씨앗 무늬', 'A sweet strawberry dress: warm red with small, evenly spaced cream seed shapes, short puffed sleeves, a flat rounded collar made of soft leaf shapes in deep olive green, and a slightly rounded, full skirt with a narrow cream hem. ', SK),
+ ('denimskirt', '데이지 멜빵치마', 'skirt', '하얀 퍼프 블라우스 + 하늘색 청 멜빵치마, 데이지 자수', 'A light blue denim pinafore skirt over a white blouse with short puffed sleeves and a small round collar. Two denim straps fasten on the bib with two round yellow buttons. Three small embroidered white daisies on the bib and a few daisies along the hem of the A-line skirt. ', SK),
+ ('rainskirt', '무지개 샤랄라 치마', 'skirt', '하얀 반팔 티(노란 별) + 파스텔 무지개 튤 치마', 'A plain white short-sleeved T-shirt with one small yellow star on the chest, tucked into a fluffy tulle skirt. The skirt has five soft horizontal tiers in pastel rainbow order from top to bottom: pink, peach, butter yellow, sky blue, lavender. A simple satin waistband in pink. The tulle is opaque, not see-through. ', SK),
+ ('bee', '꿀벌 원피스', 'skirt', '노랑 · 갈색 줄무늬 꿀벌 원피스, 하얀 깃', 'A cute honeybee dress: butter yellow with three wide, soft dark-brown horizontal bands around the bodice and skirt, short puffed yellow sleeves, a small white rounded collar, one tiny embroidered bee on the chest, and a full rounded skirt with a scalloped hem. No wings, no antennae. ', SK),
+ ('mermaid', '바다 인어 치마', 'skirt', '크림색 윗옷(진주 · 불가사리) + 파란 물결 비늘 치마', 'An original sea-themed outfit, not from any film: a cream short-sleeved top with a row of tiny pearls along the neckline and one small coral starfish at the waist, and a flared knee-length skirt covered with neat rounded fish-scale shapes that fade from sky blue at the waist to deep blue-violet at the hem, with a soft pearly shine. A normal skirt with an open hem, not a fish tail. ', SK),
+ ('coatdress', '겨울 코트 원피스', 'skirtlong', '분홍 긴팔 코트 원피스 + 크림색 털 깃 · 소매 · 밑단', 'A warm dusty-pink winter coat dress with long sleeves, a low fluffy cream collar lying flat on the shoulders, matching fluffy cream trim at the wrists and hem, two rows of three round cream buttons, and a flared skirt part. ', SK),
+ ('magician', '꼬마 마법사 치마', 'skirtlong', '보라 긴팔 원피스 + 금빛 별 무늬, 어깨 짧은 망토', 'A friendly little magician dress, an original design: deep violet with long sleeves, a short plum capelet lying flat on the shoulders and closed with one round golden star button, a thin gold belt, and a full skirt scattered with small golden stars and two crescent moons. No hat, no wand, no broom. ', SK),
+]
+B['skirtlong'] = (B['skirt'][0], '반팔 원피스(긴 소매로 바꿔 그려요)', 'long sleeves that cover the arms of the reference completely and end at the wrists, only the hands showing')
 def prompt(b, en, hem):
     return f"""Edit the attached picture. It shows a small child character's outfit with both arms and hands, already placed for a dress-up game. The head, neck, legs and shoes are added later by the game, so they are missing on purpose.
 CHANGE ONLY THE CLOTHES. Replace the outfit with the new outfit described below, as if the same child had simply changed clothes.
@@ -61,9 +73,22 @@ SHOP = """Use the attached picture only as the design reference. Draw the SAME o
 No arms, no hands, no body, no mannequin, no hanger, no letters or numbers.
 Style: clean, warm children's picture-book illustration, soft shading with a very fine coloured-pencil grain, even dark brown outline, never pure black.
 Square 1:1, 1024x1024. The whole outfit is centred with about 8% empty space on every side. Background is one completely flat chroma green (#00FF00), no shadow, no glow. Do not use this bright green in the clothes."""
+HEAD_G = """# 🎀 여자아이 치마 옷 7벌
+
+> 지난 20벌과 **똑같은 방법**이에요. 지금 캐릭터가 입은 그림을 올리고 "옷만" 갈아입혀요.
+
+1. **입은 그림**: [`base-skirt.png`](outfit-base/base-skirt.png) **1장만** 올리고(7벌 모두 같은 그림) 회색 상자를 통째로 붙여 넣어요 → `wr-o_….png`
+2. **상점 그림**: 1번에서 나온 그림을 올리고 맨 아래 **[상점 그림 프롬프트]**를 붙여 넣어요 → `it-shop-o_….png`
+3. 옷마다 **새 대화**에서 시작하고, 다 되면 14장을 `public/art/outfits/`에 올려 주세요.
+
+**확인**: 바탕과 같은 자리 · 손 두 개에 손가락 다섯 개씩 · 머리와 다리 없음 · 바탕 옷의 하트 무늬가 남지 않음 · 6번과 7번은 소매가 손목까지 옴(맨팔이 보이면 안 돼요).
+
+**어긋나면**: `Keep the new clothes, but put the hands, shoulders and neckline back in exactly the same position and size as in the first picture.`
+"""
 def main():
     os.makedirs(D + 'outfit-base', exist_ok=True)
     for n, (o, _, _) in B.items():
+        if n == 'skirtlong': continue  # 그림은 base-skirt 와 같아요
         x, y, w, h = FIT[o]; im = Image.open(f'public/art/wear/wr-{"o_snavy" if o == "o_sport" else o}.webp').convert('RGBA').resize((round(w * K), round(h * K)), Image.LANCZOS)
         c = Image.new('RGBA', (1024, 1024), (0, 255, 0, 255)); c.alpha_composite(im, (round(512 + (x - 50) * K), round(730 + (y - 99.2) * K))); c.convert('RGB').save(f'{D}outfit-base/base-{n}.png')
     o = [f"""# 👕 새 모양 옷 {len(N)}벌 — 캐릭터가 진짜 입은 것처럼
@@ -80,7 +105,7 @@ def main():
 
 | 바탕 그림 | 언제 |
 |---|---|
-""" + '\n'.join(f'| [`base-{n}.png`](outfit-base/base-{n}.png) | {v[1]} |' for n, v in B.items()) + """
+""" + '\n'.join(f'| [`base-{n}.png`](outfit-base/base-{n}.png) | {v[1]} |' for n, v in B.items() if n != 'skirtlong') + """
 
 ## 받은 그림 확인
 
@@ -97,8 +122,11 @@ def main():
 
 ## 옷 프롬프트
 """]
-    for i, (id, ko, b, sm, en, hem) in enumerate(N, 1):
-        o.append(f"### {i}. {ko} — `wr-o_{id}.png` · `it-shop-o_{id}.png`\n\n- 요약: {sm}\n- 함께 올릴 그림: [`base-{b}.png`](outfit-base/base-{b}.png) ({B[b][1]})\n\n```text\n{prompt(B[b][2], en, hem)}\n```\n")
-    o.append(f"## [상점 그림 프롬프트] — 모든 옷에 똑같이\n\n- 함께 올릴 그림: 방금 만든 `wr-o_….png`\n\n```text\n{SHOP}\n```\n")
-    open(D + 'outfits-new.md', 'w').write('\n'.join(o))
+    each = lambda L: [one(i, *x) for i, x in enumerate(L, 1)]
+    def one(i, id, ko, b, sm, en, hem):
+        f = 'skirt' if b == 'skirtlong' else b
+        return (f"### {i}. {ko} — `wr-o_{id}.png` · `it-shop-o_{id}.png`\n\n- 요약: {sm}\n- 함께 올릴 그림: [`base-{f}.png`](outfit-base/base-{f}.png) ({B[b][1]})\n\n```text\n{prompt(B[b][2], en, hem)}\n```\n")
+    shop = (f"## [상점 그림 프롬프트] — 모든 옷에 똑같이\n\n- 함께 올릴 그림: 방금 만든 `wr-o_….png`\n\n```text\n{SHOP}\n```\n")
+    open(D + 'outfits-new.md', 'w').write('\n'.join(o + each(N) + [shop]))
+    open(D + 'outfits-skirt.md', 'w').write('\n'.join([HEAD_G] + each(G) + [shop]))
 if __name__ == '__main__': main()
