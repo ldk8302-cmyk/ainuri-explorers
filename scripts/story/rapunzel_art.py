@@ -3,7 +3,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rapunzel import PAGES, TITLE, TITLE_EN
-STYLE = ("Children's picture book illustration, square 1:1 (1024x1024). Match the drawing style of the attached style reference picture exactly: soft colored pencil and gouache texture, warm brown outlines, gentle warm light, round friendly faces with rosy cheeks. "
+STYLE = ("Children's picture book illustration, square 1:1 (1024x1024). Match the drawing style of the attached style reference picture exactly: soft colored pencil and gouache texture, warm brown outlines, gentle warm light, expressive storybook faces whose feeling exactly fits the story moment. "
          "Only copy the STYLE of the reference, not its characters. ")
 RULE = (" Keep all heads, hands and feet fully inside the frame with some space above the heads and below the feet. The top right corner is a natural part of the background. No text, no letters, no numbers, no speech bubbles, no borders, no logos. "
         "Original character designs only; do not copy any movie or cartoon character.")
