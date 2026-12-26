@@ -12,10 +12,11 @@ import { REG, GROUP_BY, TEACHERS, CHAPTERS, type StageSub } from "../data/region
 import { chDone, chOpen, isHard, nextReg, passOf, setSteps, steps } from "./map";
 import { rp } from "../core/util";
 import { rollDay, type Player } from "./player";
-import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, masterSticker, surpriseBox, takeStkNews, stkLabel } from "./extras";
+import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, masterSticker, mixBonus, surpriseBox, takeStkNews, stkLabel } from "./extras";
 import { STK_BY } from "../data/stickers";
 import type { MissionCtx } from "./missions";
 import { checkMissions } from "./activity";
+import { giftNews } from "./unlock";
 import { STAGE, STAGE_MUL } from "./rewards";
 import { PRAC_RATE, pracStamp, powersOf } from "./hub";
 
@@ -309,7 +310,8 @@ export function finishStage(S: Stage, p: Player): Result {
     for (const t of tickets) { addTicket(p); lines.push(`🎟️ ${t} +1`); }
     lines.push(...goalStep(p));
   }
-  lines.push(...takeStkNews());
+  if (!noTk) lines.push(...mixBonus(p, S.map ? "map" : "learn"));
+  lines.push(...takeStkNews(), ...giftNews(p));
   const msg = sc === 100 ? "우와! 100점이야! 너는 최고의 탐험가야!" : sc >= 90 ? "정말 대단해! 거의 다 맞혔어!" : sc >= 70 ? "아주 잘했어! 멋진 탐험가야!" : sc >= 50 ? "잘했어! 조금만 더 하면 별이 더 생겨!" : "끝까지 해낸 네가 정말 멋져! 우리 같이 또 해 보자!";
   return { sc, stars, bonus, got, lines, win: sc >= 70, levelUp, mapPass, msg, ev, tk: tkGot, pt: ptGot + (lvg?.pt || 0), noTk, need: S.need, re: S.re, play, ri: S.ri, box, prac, lvg, lh: S.lh, lv: S.lv, lsub: S.lv ? S.sub : undefined };
 }

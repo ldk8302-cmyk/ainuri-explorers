@@ -60,9 +60,9 @@ describe("15단계: 놀이 상자·꾸미기 알림", () => {
   it("새 놀이: 열린 놀이를 놀이 상자에서 보면 알림이 사라지고, 더 열리면 다시 생겨요", () => {
     const p = quiet("g1"); p.pg = 0;
     expect(newGames(p)).toBe(0);
-    p.pg = 1; expect(newGames(p)).toBe(gamesOpenCount(1));
+    p.pg = 1; expect(newGames(p)).toBe(gamesOpenCount(p)); const one = gamesOpenCount(p);
     seeGames(p); expect(newGames(p)).toBe(0);
-    p.pg = 4; expect(newGames(p)).toBe(gamesOpenCount(4) - gamesOpenCount(1));
+    p.pg = 4; expect(newGames(p)).toBe(gamesOpenCount(p) - one); expect(newGames(p)).toBeGreaterThan(0);
   });
 });
 

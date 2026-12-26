@@ -120,7 +120,7 @@ export const DINOS: DinoCard[] = [
 ];
 export const dinoPic = (k: string) => `art/dinos/${k}.webp`;
 /** 실사 그림이 들어온 공룡(public/art/dinos). 열쇠를 더하면 카드와 퀴즈가 저절로 열려요 — 프롬프트: prompts 가지 dino-photos.md */
-export const DINO_READY: string[] = [];
+export const DINO_READY: string[] = ["trex", "tri", "ptera"];
 export const DINOS_ON = DINOS.filter((x) => DINO_READY.includes(x.k));
 
 /** 🐶 개와 고양이의 종류: 개 · 고양이 카드에서 이어서 볼 수 있어요 */

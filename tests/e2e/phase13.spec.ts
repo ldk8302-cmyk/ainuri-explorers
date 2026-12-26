@@ -118,8 +118,8 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await enter(p, "얼굴이", "f");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 2000; k.st.P[k.st.me].pg = 10; k.render(); });
     await p.locator(".tabs [data-arg=shop]").click();
-    await expect(p.locator(".cats [data-act=cat]").nth(2)).toHaveText("얼굴");
-    await expect(p.locator(".cats [data-act=cat]").nth(3)).toHaveText("메이크업");
+    await expect(p.locator(".cats [data-act=cat]").nth(3)).toHaveText("얼굴");
+    await expect(p.locator(".cats [data-act=cat]").nth(4)).toHaveText("메이크업");
     await p.locator(".cats [data-act=cat][data-arg='2']").click();
     await expect(p.locator(".item")).toHaveCount(16);
     if (ti.project.name === "w390") await shot(p, "7-얼굴-아이템");

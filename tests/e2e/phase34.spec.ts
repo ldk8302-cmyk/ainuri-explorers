@@ -143,7 +143,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await p.locator("[data-act=stampOk]").click();
     await expect(p.locator(".aday.today.on")).toHaveCount(1);
     if (ti.project.name === "w390") await shot(p, "4-홈", true);
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 1; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); }); // 목표를 달성했다고 치고
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 1; k.st.P[k.st.me].lo = 60; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); }); // 목표를 달성했다고 치고
     await p.locator(".rooms [data-act=games]").click();
     await expect(p.locator(".gmenu")).toContainText("티켓 1장");
     if (ti.project.name === "w390") await shot(p, "4-놀이상자", true);
@@ -179,7 +179,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
   test("다른 그림·숨은 그림·카드 짝·비눗방울·그림 그리기 모두 끝까지 할 수 있어요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "놀이왕");
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 10; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 10; k.st.P[k.st.me].lo = 60; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
     const open = async (g: string) => {
       // 놀이 기회(한 번에 2번)는 따로 시험해요: 여기서는 매번 채워 둬요
       await p.evaluate(() => { const k = (window as any).__kk; localStorage.removeItem("kk-play-" + k.st.me); });
@@ -280,7 +280,11 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await expect(p.locator("#rest")).toBeVisible();
     await expect(p.locator("#restBtn")).toBeDisabled();
     if (ti.project.name === "w390") await shot(p, "4-눈쉬기");
+    // 글이 칸 밖으로 넘치거나 두 줄로 나뉘지 않아요
+    expect(await p.locator("#rest .rdo li").evaluateAll((l) => l.filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
+    expect(await p.locator("#rest h2").evaluate((h) => h.getBoundingClientRect().height)).toBeLessThan(45);
     await expect(p.locator("#restBtn")).toBeEnabled({ timeout: 4000 });
+    await expect(p.locator("#rest .rdo li.ok")).toHaveCount(3);
     await p.locator("#restBtn").click();
     await expect(p.locator("#rest")).toHaveCount(0);
   });
@@ -290,7 +294,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await p.goto(LOCAL);
     await enter(p, "산타");
     await expect(p.locator(".today .seasonbar")).toContainText("크리스마스");
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 3000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 3000; k.st.P[k.st.me].lo = 60; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); k.render(); });
     await p.locator(".tabs [data-arg=shop]").click();
     await p.locator("[data-act=cat][data-arg=\"4\"]").click();
     await expect(p.locator(".item.season")).toHaveCount(2);

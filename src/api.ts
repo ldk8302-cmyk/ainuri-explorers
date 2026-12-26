@@ -170,7 +170,7 @@ export async function saveMe(id = st.me) {
   if (!API_URL || !st.code) return;
   st.lastSave = Date.now();
   try {
-    await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ c: st.code, id, d: { ...p, eq: { ...packEq(p.eq), nu: encNu(p.nu), zb: encBk(p.bk) } } }) });
+    await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ c: st.code, id, d: { ...p, eq: { ...packEq(p.eq), nu: encNu(p.nu), zo: "l" + encNu(p.lo).slice(1), zb: encBk(p.bk) } } }) });
     st.net = "";
   } catch {
     st.net = "점수 저장이 잠깐 안 됐어요. 인터넷을 확인해 주세요.";

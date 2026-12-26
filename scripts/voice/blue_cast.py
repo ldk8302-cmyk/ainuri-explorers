@@ -768,4 +768,35 @@ TOOTS = """
 86|rapunzel||
 """
 
-CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK), "magpie": _read(MAGPIE), "toots": _read(TOOTS)}
+# 🌌 전래동화 「견우와 직녀」(줄 번호는 scripts/story/gyeonu.py 의 화면 차례, 0부터) · 새 목소리 없이 있는 목소리로
+GYEONU = """
+4|rapunzel||
+7|rprince||
+13|rprince||
+18|rapunzel||
+19|rprince||
+21|grandpa||
+27|rprince||
+34|grandpa||
+35|rprince||
+37|grandpa||
+38|grandpa||
+43|rprince||
+44|rapunzel||
+49|rapunzel||
+53|rprince||
+58|siwoo||
+59|kongi||
+60|kongi||
+61|frog||
+67|kongi||
+68|rapunzel||
+71|rapunzel||
+72|rprince||
+79|grandpa||
+82|kongi||
+86|harin||
+88|grandma||
+"""
+
+CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK), "magpie": _read(MAGPIE), "toots": _read(TOOTS), "gyeonu": _read(GYEONU)}

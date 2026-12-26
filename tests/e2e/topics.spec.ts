@@ -53,7 +53,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await p.locator('#tcm [data-tc="go"]').click(); await expect(p.locator("#tcm")).toHaveCount(0);
     await expect(p.locator(".psubj")).toContainText("위인");
   });
-  for (const [g, n, first, types] of [["ani", 48, "dog", ["t:zname", "t:zpick", "t:zlook", "t:ztile", "t:zmatch", "t:zborn", "t:zeat"]], ["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:ppick", "t:pmatch", "t:psort"]], ["great", 19, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
+  for (const [g, n, first, types] of [["ani", 48, "dog", ["t:zname", "t:zpick", "t:zlook", "t:ztile", "t:zmatch", "t:zborn", "t:zeat"]], ["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:pask", "t:ppick", "t:pmatch", "t:psort"]], ["great", 19, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
     test(`${g}: 사진첩 → 크게 보기 → 문제 종류마다 화면이 잘 보여요`, async ({ page: p }, ti) => {
       await p.goto(LOCAL); await enter(p, "사진왕"); await toTopics(p);
       const s = ti.project.name === "w390";
@@ -89,10 +89,27 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await p.goto(LOCAL); await enter(p, "한줄이"); await toTopics(p); await noHorizontalOverflow(p);
     for (const b of await p.locator(".tpb b, .tpb .lvtag").all()) expect(await b.evaluate((e) => { const c = e.getBoundingClientRect(), q = e.closest("button")!.getBoundingClientRect(); return c.height < parseFloat(getComputedStyle(e).fontSize) * 1.9 && c.right <= q.right - 4 && e.scrollWidth <= e.clientWidth + 1; }), await b.innerText()).toBe(true);
   });
+  // 나라 · 유명한 곳도 위인처럼: 이야기 → 카드 퀴즈 → ⭐, 나라에서 유명한 곳으로 갔다가 돌아오기
+  test("나라 카드: 사진 3장 · 이야기 → 카드 퀴즈 → ⭐, 그 나라의 유명한 곳도 가 봐요", async ({ page: p }, ti) => {
+    await p.goto(LOCAL); await enter(p, "여행왕"); await toTopics(p); const s = ti.project.name === "w390";
+    const { cardQuiz } = await import("../../src/ui/topicCards"); const solve = async (k: "world" | "spot", id: string) => {
+      await p.locator('#tcm [data-tc="quiz"]').click();
+      const Q = cardQuiz(k, id); for (const q of Q) { await expect(p.locator(".tcq")).toContainText(q[0]); await noHorizontalOverflow(p); if (s) await shot(p, `10-${id}-${Q.indexOf(q)}`); await p.locator(".tcopts .opt").getByText(q[1], { exact: true }).click(); await p.locator('[data-tc="next"]').click(); }
+      await expect(p.locator("#tcm h2")).toContainText("이야기 끝"); await expect(p.locator(".tcgain")).toContainText("+10P"); if (s) await shot(p, `10-${id}-끝`);
+    };
+    await p.locator("[data-act=topic][data-arg=world]").click(); await expect(p.locator(".tcprog")).toContainText("0 / 31");
+    await p.locator('[data-tc="open:fr"]').click(); await expect(p.locator(".tcpics img")).toHaveCount(3); await expect(p.locator(".tcdid li")).toHaveCount(11);
+    for (const e of await p.locator(".tcpics img").all()) expect(await e.evaluate((x: HTMLImageElement) => { x.loading = "eager"; return x.decode().then(() => x.naturalWidth); })).toBe(480);
+    await noHorizontalOverflow(p); if (s) await p.locator("#tcm .mbox").screenshot({ path: "shots/topics/10-fr.png" });
+    await p.locator('[data-tc="visit:eiffel"]').click(); await expect(p.locator("#tcm h2")).toContainText("에펠탑"); await expect(p.locator(".tcdid li")).toHaveCount(4); if (s) await p.locator("#tcm .mbox").screenshot({ path: "shots/topics/10-eiffel.png" });
+    await solve("spot", "eiffel"); await p.locator('[data-tc="back"]').click(); await expect(p.locator("#tcm h2")).toContainText("프랑스");
+    await solve("world", "fr"); await p.locator('[data-tc="list"]').click(); await expect(p.locator(".tcstar")).toHaveCount(1); await expect(p.locator(".tcprog")).toContainText("1 / 31"); if (s) await shot(p, "10-목록");
+    await p.locator('[data-tc="x"]').click(); await p.locator("[data-act=topic][data-arg=spot]").click(); await expect(p.locator(".tcprog")).toContainText("1 / 77");
+  });
   // 🌏 세계 여행 · 💰 돈 세기: 탭마다 카드 → 그 묶음 퀴즈
   const TABQ: [string, string, string, string[]][] = [
     ["flower", "pla", "식물 이름", ["t:lname", "t:lpick", "t:llook", "t:ltile", "t:lmatch"]],
-    ["world", "all", "나라 특징", ["t:wpic", "t:wfeat", "t:wmatch"]], ["world", "flag", "국기", ["t:wflag", "t:wfpick", "t:wflook", "t:wfmatch"]], ["world", "hello", "인사말", ["t:whello", "t:whwho", "t:whmatch"]],
+    ["world", "all", "나라 특징", ["t:wpic", "t:wfeat", "t:wmatch", "t:wcap", "t:wwow", "t:wask"]], ["world", "flag", "국기", ["t:wflag", "t:wfpick", "t:wflook", "t:wfmatch"]], ["world", "hello", "인사말", ["t:whello", "t:whwho", "t:whmatch"]],
     ["world", "weather", "날씨", ["t:wwea", "t:wwwho", "t:wwsort"]], ["world", "money", "돈", ["t:wmon", "t:wmwho", "t:wmmatch"]],
     ["shop", "coin", "동전과 지폐", ["t:mwhat", "t:mcount", "t:mbig", "t:mswap", "t:mwho", "t:msort"]], ["shop", "mart", "마트 장보기", ["t:mprice", "t:mhigh", "t:mcan", "t:mexact", "t:msum", "t:mchange"]], ["shop", "slip", "영수증", ["t:rsum", "t:rchange", "t:rmany", "t:rnot", "t:rday", "t:rwhy"]]
   ];

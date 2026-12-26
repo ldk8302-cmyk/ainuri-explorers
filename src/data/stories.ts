@@ -1425,7 +1425,7 @@ export const SEA: Story[] = [
     ["채빈이의 눈이 동그래졌어요.", "chaebin2", "Chaebin’s eyes got big.", 15],
     ["채빈이는 채은이와 푸언니를 함께 꼭 안고, 자장노래를 불렀어요.", "chaebin2", "She hugged Chae-eun and Pu Unni together and sang a bedtime song.", 15],
     ["화아아악! 큰 등불이 환하게 켜졌어요!", "chaebin2", "FLASH! The big lantern was bright again!", 15],
-    ["할머니 곰이 하늘을 보며 외쳤어요. \"사랑한다, 우리 아들!\" 반짝!", "p-folk", "A grandma bear looked up and shouted, “I love you, my son!” Blink!", 16],
+    ["푸언니 할머니가 하늘을 보며 외쳤어요. \"사랑한다, 우리 손녀!\" 반짝!", "p-folk", "Pu Unni’s grandma looked up and shouted, “I love you, my sweet girl!” Blink!", 16],
     ["몽이도 외쳤어요. \"네가 최고야, 내 친구야!\" 반짝!", "p-mongi", "Mongi shouted, too, “You are the best, my friend!” Blink!", 16],
     ["노란 등불이 모두 켜지고, 이불 길도 다시 나타났어요.", "p-mongi", "All the yellow lanterns came on. The blanket road came back!", 16],
     ["마을이 밤하늘처럼 반짝였어요.", "p-mongi", "The village was shining like the night sky.", 16],

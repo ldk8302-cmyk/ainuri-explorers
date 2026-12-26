@@ -31,6 +31,7 @@ open(os.path.join(ROOT, "docs/photos.md"), "w", encoding="utf-8").write("""# �
 
 - 고친 점: 정사각형으로 자르기 · 480px로 줄이기 · webp로 바꾸기. CC BY-SA 사진은 고친 것도 같은 허가로 나누어요.
 - 얼굴 사진이 없는 옛 위인 네 분은 이 앱을 위해 새로 그린 상상 그림(Muse 제작)을 얼굴로 쓰고, 그분이 남긴 물건이나 그림의 진짜 사진을 카드에 함께 보여 줘요: `art/great/great-sejong.webp` · `art/great/great-yi.webp` · `art/great/great-jang.webp` · `art/great/great-shin.webp`
+- 공룡과 공룡 시대의 이웃(`art/dinos/`)은 사진을 찍을 수 없어서, 화석 연구를 바탕으로 이 앱을 위해 새로 만든 사진 같은 그림(Muse 제작)이에요. 카드에도 그림이라고 적어 두었어요.
 
 | 파일 | 이름 | 만든 이 | 허가 | 받은 곳 |
 |---|---|---|---|---|

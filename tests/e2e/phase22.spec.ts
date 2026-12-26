@@ -23,7 +23,7 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
     test.setTimeout(240_000);
     await p.goto(LOCAL);
     await enter(p, "그림책");
-    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 9, pg: 60 }); k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 9, pg: 60, lo: 60 }); k.render(); });
     await p.locator(".rooms [data-act=games]").click();
     await expect(p.locator(".gbtn .gi.art.pv")).toHaveCount(11); // 놀이마다 미리보기 그림
     await shot(p, "0-놀이상자");
@@ -43,7 +43,7 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
   test("그림 퍼즐: 조각 두 개를 눌러 바꾸면 완성돼요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "퍼즐왕");
-    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6 }); k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6, lo: 6 }); k.render(); });
     await open(p, "puzzle");
     await expect(p.locator(".pz")).toHaveCount(9);
     for (let i = 0; i < 9; i++) {
@@ -60,7 +60,7 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
 
   test("그림 퍼즐: 조각을 끌어다 놓으면 바뀌고, 맞은 조각은 붙고, 밖에 놓으면 돌아와요", async ({ page: p }, ti) => {
     await p.goto(LOCAL); await enter(p, "끌기왕");
-    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6 }); k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6, lo: 6 }); k.render(); });
     await open(p, "puzzle"); await p.locator('[data-arg="n:4"]').click(); await expect(p.locator(".pz")).toHaveCount(16);
     const ord = async (): Promise<number[]> => (await G(p)).order;
     const mid = async (i: number) => { const b = (await p.locator(`[data-arg="z:${i}"]`).boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2]; };
@@ -75,7 +75,7 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
 
   test("그림 퍼즐: 손가락 터치로 끌어도 화면이 밀리지 않고 조각이 바뀌어요", async ({ page: p }) => {
     await p.goto(LOCAL); await enter(p, "터치왕");
-    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6 }); k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6, lo: 6 }); k.render(); });
     await open(p, "puzzle");
     const o: number[] = (await G(p)).order, i = o.findIndex((v, k) => v !== k), j = o.indexOf(i), y0 = await p.evaluate(() => scrollY);
     const mid = async (k: number) => { const b = (await p.locator(`[data-arg="z:${k}"]`).boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
@@ -87,7 +87,7 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
   test("그림 그리기: 밑그림이 70가지 넘고, 채우기는 선 안쪽만 칠해요 · 되돌리기 · 저장", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "색칠왕");
-    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6 }); k.render(); });
+    await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { tk: 3, pg: 6, lo: 6 }); k.render(); });
     await open(p, "draw");
     const n = await p.evaluate(() => (window as any).__kk.games.sketches().length);
     expect(n).toBeGreaterThanOrEqual(70);

@@ -7,6 +7,7 @@ import { questOf } from "../data/quests";
 import { nextReg, steps } from "../game/map";
 import { buyable, type Nudge } from "../game/hub";
 import { hasHard, STAR_MAX } from "../game/levels";
+import { claimable } from "../game/unlock";
 import type { LvSubj } from "../quiz/levels";
 import type { Result, Stage } from "../game/stage";
 import { N } from "../core/util";
@@ -54,6 +55,7 @@ function note(r: Result, p: Player) {
 function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | undefined, LL: number, canPlay: boolean, pics: string[]) {
   const ri = r.ri ?? -1, sub: Btn[] = [];
   let main: Btn;
+  const gn = claimable(p).length, gf: Btn | null = gn ? { act: "giftTab", ic: "🏅", t: "선물 받기" } : null;
   const again: Btn = { ...ag, ic: "🔁", t: "다시 하기" };
   if (!r.prac && ri >= 0) {
     const a = steps(p), nx = nextReg(a, ri), quest = !!questOf(ri);
@@ -62,7 +64,8 @@ function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | un
     else main = { act: "regGo", arg: String(nx), ic: nx === ri ? (quest ? "📖" : "▶️") : isCastle(nx) ? "🏰" : "🧭", t: nx === ri ? (quest ? "다음 이야기" : "다음 단계") : REG[nx].name };
     sub.push({ act: "rgo", arg: "map", ic: "🗺️", t: "탐험 지도" });
     if (quest && main !== again) sub.push(again);
-    if (r.toy) sub.push({ act: "toys", ic: "🎁", t: "놀이 상자" });
+    if (gf) sub.push(gf);
+    else if (r.toy) sub.push({ act: "toys", ic: "🎁", t: "놀이 상자" });
     else if (nd?.k === "s" && buyable(p) > 0) sub.push({ act: "tab", arg: "shop", ic: "👗", t: "꾸미기" });
     else if (canPlay) sub.push({ act: "games", ic: "🎮", t: "놀이방" });
   } else if (LS) {
@@ -73,7 +76,7 @@ function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | un
     // 기본에서 90점을 넘으면 🔥 도전을 권하고, 도전이 많이 어려웠으면 🌱 기본으로 돌아갈 길을 보여 줘요
     if (!r.lh && r.sc >= 90 && hasHard(LS)) sub.push({ act: "lvTry", arg: `${LS}:${LL}:1`, ic: "🔥", t: "도전" });
     if (r.lh && r.sc < 60) sub.push({ act: "lvTry", arg: `${LS}:${LL}:0`, ic: "🌱", t: "기본으로" });
-    sub.push({ act: "rgo", arg: "learn", ic: "📚", t: "학습방" });
+    sub.push(gf ?? { act: "rgo", arg: "learn", ic: "📚", t: "학습방" });
   } else {
     main = { ...again, t: "한 번 더" };
     sub.push({ act: "rgo", arg: "map", ic: "🗺️", t: "탐험 지도" }, { act: "rgo", arg: "learn", ic: "📚", t: "학습방" });

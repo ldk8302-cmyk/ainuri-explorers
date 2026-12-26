@@ -33,6 +33,7 @@ export interface Player {
   gs: number;   // 받은 선생님 선물 번호(이 번호까지 받았어요)
   rg: string;   // 지역별 통과 단계 수(지역마다 0~4 숫자 한 글자). pg 는 이 합이에요
   bk: Books;    // 📖 다 읽은 책 → 별(다른 기기에서 읽은 것까지 · 이 기기 기록은 kk-bk-)
+  lo: number;   // 🔓 예전 규칙(지도 단계 수)일 때의 지도 기록: 그때 열려 있던 상점 · 놀이는 계속 열어 둬요(새 친구는 0)
   nu: number;   // 누리가 밥·간식을 먹은 횟수(누리는 이만큼 자라요)
   ls: string;   // ⭐ 단계마다 모은 별(0~5): 기본 30칸 + 도전 30칸(과목 차례: 국어·수학·영어·과학·예체능·코딩)
   lh: string;   // 🔥 도전: [국어·수학·영어·과학·예체능·코딩 도전 켬 6칸] + 과목마다 1~5단계 기록 30칸
@@ -52,7 +53,7 @@ export const LQ_RE = /^[1-5]{3}[0-3]{15}$/;
 export const blank = (id = ""): Player => ({
   id, n: "", g: "m", xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
   q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, bk: {}, ocol: "", seen: [],
-  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0", lp: LP0, lq: LQ0, lh: LH0, ls: LS0, nu: 0
+  day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0", lp: LP0, lq: LQ0, lh: LH0, ls: LS0, nu: 0, lo: 0
 });
 
 /** 진행 비교: 끝낸 단계 → 경험치 순서(초기화한 기록이 더 새것이면 그쪽이 이겨요) */
@@ -73,6 +74,7 @@ export function normalize(id: string, raw: any): Player {
   p.nu = clampI(typeof r.nu === "number" ? r.nu : decNu(r.eq?.nu) ?? fromXp(p.xp), 0, 1e6);
   p.hL = clampI(r.hL || 1, 1, 5); p.mL = clampI(r.mL || 1, 1, 5);
   p.pg = clampI(r.pg, 0, MAP_TOTAL);
+  p.lo = clampI(typeof r.lo === "number" ? r.lo : decNu(typeof r.eq?.zo === "string" ? r.eq.zo.replace(/^l_/, "n_") : null) ?? p.pg, 0, MAP_TOTAL);
   // 지역별 진행(예전 기록은 pg 로 앞에서부터 채워요)
   const sg = fillTo(steps({ rg: typeof r.rg === "string" ? r.rg.slice(0, 60) : "", pg: p.pg }), p.pg);
   p.rg = encode(sg); p.pg = total(sg);

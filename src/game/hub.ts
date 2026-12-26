@@ -1,7 +1,7 @@
 /** 본게임(탐험 지도) · 연습장 · 보물(놀이방·꾸미기) 사이를 이어 주는 것들 */
 import { evOn } from "./xmas";
 import { ITEMS, SETS, inShop } from "../data/items";
-import { GAME_NEED, gameOpen, itemOpen, boxOpen } from "./unlock";
+import { GAME_COND, gameOpen, itemOpen, boxOpen } from "./unlock";
 import { addHints } from "./extras";
 import { PRAC_GIFT, STAGE_MUL } from "./rewards";
 import { N } from "../core/util";
@@ -33,11 +33,11 @@ export function pracStamp(p: Player, sc: number): string[] {
 /** 지금 포인트로 바로 살 수 있는 꾸미기 아이템 수 */
 export function buyable(p: Player): number {
   if (evOn()) return 0; // 🎄 이벤트 동안은 사지 않아도 다 입어 봐요
-  const pg = N(p.pg), pt = N(p.pt);
-  return ITEMS.filter((i) => !p.own.includes(i.id) && inShop(i, p.own) && itemOpen(i, pg) && i.price <= pt).length;
+  const pt = N(p.pt);
+  return ITEMS.filter((i) => !p.own.includes(i.id) && inShop(i, p.own) && itemOpen(i, p) && i.price <= pt).length;
 }
 /** 열린 놀이 수 */
-export const gamesOpenCount = (pg: number) => (!boxOpen(pg) ? 0 : Object.keys(GAME_NEED).filter((k) => gameOpen(k, pg)).length);
+export const gamesOpenCount = (p: Player) => (!boxOpen(p) ? 0 : Object.keys(GAME_COND).filter((k) => gameOpen(k, p)).length);
 
 const GSK = (id: string) => "kk-gseen-" + id;
 /** 놀이방에 아직 안 본 새 놀이 수 */
@@ -45,11 +45,11 @@ export function newGames(p: Player): number {
   if (evOn()) return 0;
   let seen = 0;
   try { seen = Number(localStorage.getItem(GSK(p.id))) || 0; } catch { /* */ }
-  return Math.max(0, gamesOpenCount(N(p.pg)) - seen);
+  return Math.max(0, gamesOpenCount(p) - seen);
 }
 export function seeGames(p: Player) {
   if (evOn()) return; // 이벤트로 잠깐 열린 놀이는 ‘봤어요’로 적지 않아요
-  try { localStorage.setItem(GSK(p.id), String(gamesOpenCount(N(p.pg)))); } catch { /* */ }
+  try { localStorage.setItem(GSK(p.id), String(gamesOpenCount(p))); } catch { /* */ }
 }
 
 // ── 살짝 알려 주기: 탐험만 계속하면 놀이방으로 쉬어 가기 · 포인트가 쌓이면 꾸미기 ──
@@ -75,7 +75,7 @@ export function nudgeAfterMap(p: Player, canPlay: boolean): Nudge | null {
   if (o.s >= NUDGE_EVERY && N(p.pt) >= NUDGE_PT && nb > 0) {
     n = { k: "s", text: `포인트가 ${N(p.pt)}P나 모였어요! 👗 꾸미기에서 새 옷을 입어 볼까요? 지금 ${nb}개를 살 수 있어요`, btn: "👗 꾸미기 하러 가기" };
     o.s = 0;
-  } else if (o.g >= NUDGE_EVERY && boxOpen(N(p.pg)) && canPlay) {
+  } else if (o.g >= NUDGE_EVERY && boxOpen(p) && canPlay) {
     n = { k: "g", text: `탐험을 ${o.g}번이나 했네요! 열심히 했으니 🎮 놀이방에서 잠깐 쉬어 갈까요?`, btn: "🎮 놀이방에서 쉬기" };
     o.g = 0;
   }

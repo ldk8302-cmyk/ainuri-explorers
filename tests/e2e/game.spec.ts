@@ -140,13 +140,13 @@ test.describe("입장·꾸미기", () => {
   test("상점: 미리보기 → 사기 → 착용/해제, 가로 넘침 없음·좌우 여백 같음", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "멋쟁이", "f");
-    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 5000; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
+    await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].pt = 5000; k.st.P[k.st.me].lo = 60; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
     await p.locator(".tabs [data-arg=shop]").click();
     const cats = await p.locator("[data-act=cat]").count();
     const ss = await p.evaluate(() => !!(window as any).__kk.seasonOf());
-    expect(cats).toBe(10 + (ss ? 1 : 0)); // 9가지 분류(얼굴·메이크업 포함) + 세트 (+ 계절 한정 탭)
+    expect(cats).toBe(11 + (ss ? 1 : 0)); // 도전 선물 + 9가지 분류(얼굴·메이크업 포함) + 세트 (+ 계절 한정 탭)
     for (let c = 0; c < cats; c++) {
-      await p.locator(`[data-act=cat][data-arg="${c}"]`).click();
+      await p.locator("[data-act=cat]").nth(c).click();
       await noHorizontalOverflow(p);
       const m = await p.evaluate(() => {
         const g = document.querySelector(".g3")!.getBoundingClientRect();

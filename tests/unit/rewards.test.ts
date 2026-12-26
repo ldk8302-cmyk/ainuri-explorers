@@ -1,21 +1,25 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, test } from "vitest";
-import { ACTIVITY, BADGE, BOOK, GAME_PT, GOAL_PT, LV, MISSION_PT, STAMP, SUBJ_BADGE, TOPIC_BADGE } from "../../src/game/rewards";
-import { finishAloud, finishBook, finishPerson } from "../../src/game/activity";
+import { ACTIVITY, BADGE, BOOK, GIFT_KIND, GIFT_PATH, gamePt, goalPt, LV, MISSION_PT, MIX_PT, STAMP, SUBJ_BADGE, TOPIC_BADGE } from "../../src/game/rewards";
+import { finishAloud, finishBook, finishGame, finishPerson } from "../../src/game/activity";
 import { giftItem, giveRandomSticker, stampToday, STAMP_GIFTS, takeStkNews } from "../../src/game/extras";
 import { MISSIONS } from "../../src/game/missions";
-import { blank } from "../../src/game/player";
+import { blank, normalize } from "../../src/game/player";
 import { clearDevice } from "../../src/game/account";
-import { GAME_NEED, itemNeed, TK_PRICE } from "../../src/game/unlock";
+import { claimable, claimGift, condAt, condGo, condSay, GAME_COND, giftNews, itemCond, itemOpen, gameOpen, TK_PRICE } from "../../src/game/unlock";
 import { GAMES } from "../../src/ui/gameList";
-import { GROUPS, GROUP_BY, REG } from "../../src/data/regions";
+import { CHAPTERS, GROUPS, GROUP_BY, REG } from "../../src/data/regions";
 import { ITEMS, RETIRED, SETS } from "../../src/data/items";
 import { STK } from "../../src/data/stickers";
 import { SET_POWER } from "../../src/game/hub";
 import { MEAL } from "../../src/game/care";
 import { PT_RATE } from "../../src/config";
 import { STORIES } from "../../src/data/stories";
+import { PEOPLE } from "../../src/data/people";
+import { COUNTRIES } from "../../src/data/countries";
+import { PLACES } from "../../src/data/places";
+import { encNu } from "../../src/game/grow";
 
 const mem = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, String(v)), removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear(), key: (i: number) => [...mem.keys()][i] ?? null, get length() { return mem.size; } };
@@ -60,7 +64,7 @@ describe("빠진 보상이 없어요", () => {
     expect(new Set(all.map((m) => m.id)).size).toBe(all.length);
   });
   test("놀이방 놀이와 열리는 조건이 똑같이 맞아요", () => {
-    expect(Object.keys(GAME_NEED).sort()).toEqual(GAMES.map((g) => g[0]).sort());
+    expect(Object.keys(GAME_COND).sort()).toEqual(GAMES.map((g) => g[0]).sort());
   });
   test("아이템 세트에는 모두 효과가 있어요", () => {
     expect(Object.keys(SET_POWER).sort()).toEqual(SETS.map((s) => s.id).sort());
@@ -94,11 +98,11 @@ describe("화면에 보이는 것 = 진짜 받는 것", () => {
     const pt = p.pt; expect(giftItem(p, 400)).toContain("P"); expect(p.pt).toBeGreaterThan(pt);
     const q = seq("g2"); q.stk = STK.map((s) => s[0]); giveRandomSticker(q); expect(q.pt).toBeGreaterThan(0);
   });
-  test("서버가 기억하는 칸을 넘지 않아요(지금 배포된 서버: 스티커 140 · 아이템 500)", () => {
+  test("서버가 기억하는 칸을 넘지 않아요(지금 배포된 서버: 스티커 300 · 아이템 500)", () => {
     const gs = readFileSync("apps-script-code.gs", "utf8");
-    // 아이템 500칸은 사용자가 새 버전으로 배포했다고 확인했어요. 스티커 300칸은 아직 확인 전이라 140 그대로예요
+    // 스티커 300칸 · 아이템 500칸 모두 사용자가 배포를 확인해 줬어요
     // (그 전에 넘기면 먼저 산 아이템부터 서버에서 사라져요!)
-    const LIVE = { stk: 140, own: 500 };
+    const LIVE = { stk: 300, own: 500 };
     expect(STK.length).toBeLessThanOrEqual(LIVE.stk); expect(ITEMS.length).toBeLessThanOrEqual(LIVE.own);
     expect(STK.length).toBeLessThanOrEqual(Number(/strArr_\(d\.stk, 4, (\d+)\)/.exec(gs)![1]));
     expect(ITEMS.length).toBeLessThanOrEqual(Number(/strArr_\(d\.own, 20, (\d+)\)/.exec(gs)![1]));
@@ -126,15 +130,68 @@ describe("책 · 말하기 · 위인 카드 보상", () => {
 describe("균형", () => {
   test("걸리는 시간에 비슷하게 받아요(1분에 2~15P)", () => {
     for (const a of Object.values(ACTIVITY)) { const r = a.pt / a.min; expect(r, a.name).toBeGreaterThanOrEqual(2); expect(r, a.name).toBeLessThanOrEqual(15); }
-    expect(TK_PRICE, "티켓을 사서 놀이만 되풀이하면 손해여야 해요").toBeGreaterThan(GAME_PT);
+    expect(TK_PRICE, "티켓을 사서 놀이만 되풀이하면 손해여야 해요").toBeGreaterThan(gamePt(9));
   });
   test("하루 30분쯤 하는 친구: 밥을 주고도 며칠에 하나씩 살 수 있고, 상점은 두 달에서 일곱 달 동안 즐겨요", () => {
-    const day = 3 * (85 * PT_RATE + 5) + GOAL_PT + MISSION_PT + STAMP.reduce((a, g) => a + (g.pt ?? 0), 0) / 7, left = day - 4 * MEAL.price;
-    const shop = ITEMS.filter((i) => !i.ss && !RETIRED.has(i.id)), sum = shop.reduce((a, i) => a + i.price, 0), mid = shop.map((i) => i.price).sort((a, b) => a - b)[shop.length >> 1];
+    const day = 3 * (85 * PT_RATE + 5) + goalPt(3) + MISSION_PT.good + STAMP.reduce((a, g) => a + (g.pt ?? 0), 0) / 7, left = day - 4 * MEAL.price;
+    const shop = ITEMS.filter((i) => !i.ss && !RETIRED.has(i.id) && !GIFT_PATH[i.id]), sum = shop.reduce((a, i) => a + i.price, 0), mid = shop.map((i) => i.price).sort((a, b) => a - b)[shop.length >> 1];
     expect(mid / left).toBeLessThan(3); expect(sum / left).toBeGreaterThan(60); expect(sum / left).toBeLessThan(210);
     expect(LV.hardFirst).toBeGreaterThan(LV.first * 2);
   });
   test("상점 아이템은 모두 탐험 지도 안에서 열려요", () => {
-    for (const i of ITEMS) expect(itemNeed(i), i.name).toBeLessThanOrEqual(REG.length * 4);
+    const all = normalize("map", { n: "가", rg: "4".repeat(REG.length), lo: 0 });
+    for (const i of ITEMS) if (!GIFT_PATH[i.id]) expect(itemOpen(i, all), i.name).toBe(true);
+  });
+});
+
+describe("🏅 도전 선물: 포인트 말고도 얻는 길", () => {
+  const ids = Object.keys(GIFT_PATH), num = (c: string) => Number(c.split(":")[1]);
+  test("진짜 있는 아이템이고, 앱 안에서 모두 해낼 수 있는 조건이에요", () => {
+    const max: Record<string, number> = { book: STORIES.filter((s) => s.cat !== "blue" && !s.pre).length, star: 150, man: PEOPLE.length, trip: COUNTRIES.length + PLACES.length, day: 60, stk: 110, ch: CHAPTERS.length - 1 };
+    for (const id of ids) {
+      expect(ITEMS.some((i) => i.id === id && !i.ss && !RETIRED.has(id)), id).toBe(true);
+      const [k] = GIFT_PATH[id].split(":"); expect(max[k], id).toBeDefined(); expect(num(GIFT_PATH[id]), id).toBeLessThanOrEqual(max[k]);
+      expect(condSay(GIFT_PATH[id])).toMatch(/면$/);
+    }
+    expect([...new Set(ids.map((i) => GIFT_PATH[i].split(":")[0]))].sort()).toEqual(GIFT_KIND.map((k) => k[0]).sort());
+    CHAPTERS.forEach((_, c) => expect(Object.values(GIFT_PATH), "섬마다 보물 하나").toContain("ch:" + c));
+    for (const c of Object.values(GAME_COND)) expect(condGo(blank("z"), c), "놀이마다 바로 가기").toBeTruthy();
+  });
+  test("책을 읽으면 포인트 없이 한 번만 받아요 · 조건 전에는 못 받아요", () => {
+    const p = seq("gf"); expect(claimable(p)).toEqual([]); expect(claimGift(p, "d_pu_wave")).toBeNull();
+    p.bk = { jungle: 3 }; expect(condAt(p, "book:3")).toEqual([1, 3]);
+    expect(giftNews(p).join()).toContain("인사하는 Pu언니"); expect(giftNews(p)).toEqual([]);
+    expect(claimGift(p, "d_pu_wave")?.id).toBe("d_pu_wave"); expect(p.own).toEqual(["d_pu_wave"]); expect(p.pt).toBe(0); expect(claimGift(p, "d_pu_wave")).toBeNull();
+  });
+  test("위인과 나라 · 명소 카드는 따로 세요", () => {
+    const p = seq("cd"); localStorage.setItem("kk-tc-cd", JSON.stringify(["yi", "world:kr", "spot:gyeongbok", "world:us"]));
+    expect(condAt(p, "man:3")).toEqual([1, 3]); expect(condAt(p, "trip:5")).toEqual([3, 5]);
+  });
+  test("무작위 꾸미기 선물에는 도전 선물이 섞이지 않아요", () => {
+    const p = seq("rg"); p.pg = 144; for (let i = 0; i < ITEMS.length; i++) giftItem(p, 400);
+    for (const id of ids) expect(p.own).not.toContain(id);
+  });
+  test("예전에 열려 있던 상점 · 놀이는 다시 잠기지 않아요(서버에 다녀와도)", () => {
+    const old = normalize("old", { n: "가", rg: "0000000044444444444", pg: 44 }); expect(old.lo).toBe(44);
+    for (const i of ITEMS) expect(itemOpen(i, old), i.name).toBe(true);
+    for (const k of Object.keys(GAME_COND)) expect(gameOpen(k, old), k).toBe(true);
+    // 서버는 정해진 칸만 돌려줘요 → eq.zo 로 이어져요(그 뒤 더 나아가도 그대로 · 새 친구는 0)
+    const zo = (n: number) => "l" + encNu(n).slice(1); expect(zo(44)).toMatch(/^[a-z]_[a-z]+$/);
+    expect(normalize("old", { n: "가", rg: "4".repeat(15), eq: { zo: zo(44) } }).lo).toBe(44);
+    const nw = normalize("nw", { n: "나", rg: "4".repeat(15), eq: { zo: zo(0) } }); expect(nw.lo).toBe(0);
+    expect(itemOpen(ITEMS.find((i) => i.id === "o_gown")!, nw)).toBe(false); expect(blank("n").lo).toBe(0);
+  });
+});
+
+describe("💰 포인트가 늘 20P가 아니에요", () => {
+  test("골고루 하면 커지고, 같은 공부는 하루 한 번만 세요", () => {
+    const p = seq("mx"); expect(finishAloud(p, "h").lines.join()).not.toContain("골고루");
+    expect(finishPerson(p, 5).lines.join()).toContain(`+${MIX_PT[2]}P`); expect(finishPerson(p, 5).lines.join()).not.toContain("골고루");
+    expect(finishBook(p, { first: true, star: 3, full: true, count: 1 }).lines.join()).toContain(`+${MIX_PT[3]}P`);
+  });
+  test("공부한 만큼 놀이 포인트가 커지고, 목표 선물은 이어서 올수록 커져요", () => {
+    const p = seq("gm"), a = finishGame(p); p.dg = 3; expect(finishGame(p)).toBeGreaterThan(a);
+    expect(goalPt(5)).toBeGreaterThan(goalPt(1)); expect(goalPt(99)).toBe(goalPt(7));
+    expect(MISSION_PT.ok).toBeLessThan(MISSION_PT.good); expect(MISSION_PT.good).toBeLessThan(MISSION_PT.perfect);
   });
 });

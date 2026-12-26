@@ -6,7 +6,7 @@ const shot = (p: Page, ti: { project: { name: string } }, n: string) => p.screen
 const arc = (p: Page) => p.evaluate(() => { const a = (window as any).__kk.games.arc(); return a && { score: a.score, on: a.on, over: a.over, left: a.left, dy: a.dy, bx: a.bx, showing: a.showing, len: a.len, pos: a.pos, seq: [...a.seq], daze: a.daze, sp: a.sp.map((s: any) => ({ k: s.k, x: s.x, y: s.y, w: s.w })), up: a.holes.map((h: any) => (h.s === 1 && h.up > 0.8 ? h.k : "")) }; });
 async function start(p: Page, k: string) {
   await p.goto(LOCAL); await enter(p, "오락왕");
-  await p.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 9, pg: 60 }); q.render(); });
+  await p.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 9, pg: 60, lo: 60 }); q.render(); });
   await p.locator(".rooms [data-act=games]").click();
   await p.locator(`[data-act=gstart][data-arg=${k}]`).click();
   await expect(p.locator(`.arc-${k}`)).toBeVisible();
@@ -24,7 +24,7 @@ test("메뉴: 두 마당 · 놀이 11가지 부스 · 놀이마다 미리보기 
   await p.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 3, pg: 14 }); q.render(); });
   await p.locator(".rooms [data-act=games]").click();
   await expect(p.locator(".gbtn .pv")).toHaveCount(11); await expect(p.locator(".fzone")).toHaveCount(2);
-  await expect(p.locator(".gbtn.lockd")).toHaveCount(3); // 음악대 16 · 숨은 그림 20 · 달리기 28
+  await expect(p.locator(".gbtn.lockd")).toHaveCount(6); // 세 마을 통과: 그림 · 카드 · 미로 · 퍼즐 · 두더지만 — 나머지는 책 · 학습방 별 · 새싹 섬
   await p.locator(".gbtn").last().scrollIntoViewIfNeeded();
   await expect.poll(() => p.evaluate(() => [...document.querySelectorAll<HTMLImageElement>(".gmenu img")].filter((i) => i.complete && !i.naturalWidth).map((i) => i.src))).toEqual([]);
   await noHorizontalOverflow(p);
@@ -88,7 +88,7 @@ test("하다가 ✕를 눌러도 깨끗이 끝나요", async ({ page: p }) => {
 });
 test("색칠: 그림책 밑그림 16장이 다 뜨고, 칸을 누르면 그 칸만 채워져요 · 저장", async ({ page: p }, ti) => {
   await p.goto(LOCAL); await enter(p, "색칠왕");
-  await p.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 9, pg: 60 }); q.render(); });
+  await p.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 9, pg: 60, lo: 60 }); q.render(); });
   await p.locator(".rooms [data-act=games]").click(); await p.locator("[data-act=gstart][data-arg=draw]").click(); await expect(p.locator(".sk img")).toHaveCount(16);
   for (const e of await p.locator(".sk img").all()) { await e.scrollIntoViewIfNeeded(); await expect.poll(() => e.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1024); }
   await p.screenshot({ path: `shots/arcade/${ti.project.name}-색칠고르기.png`, fullPage: true });
@@ -104,7 +104,7 @@ test("색칠: 그림책 밑그림 16장이 다 뜨고, 칸을 누르면 그 칸�
 
 test("색칠: 동물 밑그림 25장이 다 뜨고, 이은 선(사자 땅·해님)에서 색이 새지 않아요", async ({ page: p }, ti) => {
   await p.goto(LOCAL); await enter(p, "동물왕");
-  await p.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 9, pg: 60 }); q.render(); });
+  await p.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 9, pg: 60, lo: 60 }); q.render(); });
   await p.locator(".rooms [data-act=games]").click(); await p.locator("[data-act=gstart][data-arg=draw]").click();
   await p.locator('[data-arg="k:동물"]').click(); await expect(p.locator(".sk img")).toHaveCount(25); await expect(p.locator(".sk svg")).toHaveCount(0);
   for (const e of await p.locator(".sk img").all()) { await e.scrollIntoViewIfNeeded(); await expect.poll(() => e.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1024); }

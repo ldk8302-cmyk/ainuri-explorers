@@ -684,7 +684,7 @@ function endStage(ep = -1) {
       ${starRow(lg.stars ?? 0, lg.star)}
     </div>` : "";
   const stars = [0, 1, 2].map((i) => `<span class="${i < r.stars ? "on" : "off"}" style="animation-delay:${(0.5 + i * 0.4).toFixed(2)}s">${starSvg(i < r.stars)}</span>`).join("");
-  const canPlay = boxOpen(N(p.pg)) && newGames(p) > 0;
+  const canPlay = boxOpen(p) && newGames(p) > 0;
   app().innerHTML = emojify((r.sc >= 50 || lg?.first ? confetti(lg?.first || lg?.perfect ? 90 : r.sc === 100 ? 60 : 36) : "") + resultHtml({ p, r, nd, ag, lvWin, stars, er, canPlay: canPlay || !!r.tk, LS, LL, pics: LS && (lg?.stars ?? 0) < STAR_MAX ? nextPics(p, LS, LL, r.lh) : [] }));
   try { window.scrollTo(0, 0); } catch { /* */ }
   const el = () => document.getElementById("sc");

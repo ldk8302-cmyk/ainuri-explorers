@@ -13,7 +13,7 @@ import { startStage, finishStage } from "../../src/game/stage";
 import { HINTS_PER_STAGE } from "../../src/game/teacher";
 import { setParent, playMax, UNL, boxMode, setBoxMode, studyMax, PLAY_OPTS, STUDY_OPTS, BREAK_OPTS, REFILL_OPTS } from "../../src/game/parent";
 import { usePlay, playLeft, growPlay } from "../../src/game/extras";
-import { gameOpen, boxOpen, GAME_NEED } from "../../src/game/unlock";
+import { gameOpen, boxOpen, GAME_COND } from "../../src/game/unlock";
 import { powersOf, SET_POWER } from "../../src/game/hub";
 import { SETS } from "../../src/data/items";
 import { today } from "../../src/core/util";
@@ -53,10 +53,10 @@ describe("16단계: 부모님 무제한 · 놀이 상자 열기", () => {
   });
   it("처음부터 모두 열기를 고르면 탐험 지도와 상관없이 놀이가 다 열려요", () => {
     expect(boxMode()).toBe("map");
-    expect(boxOpen(0)).toBe(false); expect(gameOpen("run", 0)).toBe(false);
+    expect(boxOpen(blank("z"))).toBe(false); expect(gameOpen("run", blank("z"))).toBe(false);
     setBoxMode("all");
-    expect(boxOpen(0)).toBe(true);
-    for (const k of Object.keys(GAME_NEED)) expect(gameOpen(k, 0)).toBe(true);
+    expect(boxOpen(blank("z"))).toBe(true);
+    for (const k of Object.keys(GAME_COND)) expect(gameOpen(k, blank("z"))).toBe(true);
     expect(setBoxMode("zzz")).toBe(false);
   });
 });

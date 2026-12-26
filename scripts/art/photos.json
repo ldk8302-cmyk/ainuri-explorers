@@ -1756,6 +1756,507 @@
   "page": "https://commons.wikimedia.org/wiki/File:Busan_Cinema_Center.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Busan_Cinema_Center.jpg/500px-Busan_Cinema_Center.jpg"
  },
+ "art/lands/kr-eat.webp": {
+  "name": "대한민국(비빔밥)",
+  "by": "Chloe Lim",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Bibimbap_6.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Bibimbap_6.jpg/500px-Bibimbap_6.jpg"
+ },
+ "art/lands/kr-see.webp": {
+  "name": "대한민국(설악산)",
+  "by": "Steve46814 (talk)",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Korea-Seoraksan-Mount_Gwongeumseong-01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Korea-Seoraksan-Mount_Gwongeumseong-01.jpg/500px-Korea-Seoraksan-Mount_Gwongeumseong-01.jpg"
+ },
+ "art/lands/jp-eat.webp": {
+  "name": "일본(우동)",
+  "by": "기계가 읽을 수 있는 저자가 제공되지 않았으나, Fg2(으)로 추정됨 (저작권 주장에 근거함)",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Udon-M1336.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Udon-M1336.jpg/500px-Udon-M1336.jpg"
+ },
+ "art/lands/jp-see.webp": {
+  "name": "일본(온천 하는 원숭이)",
+  "by": "Yosemite",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Jigokudani_hotspring_in_Nagano_Japan_001.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Jigokudani_hotspring_in_Nagano_Japan_001.jpg/500px-Jigokudani_hotspring_in_Nagano_Japan_001.jpg"
+ },
+ "art/lands/cn-eat.webp": {
+  "name": "중국(만두)",
+  "by": "Bioniclepluslotr",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:BoiledDumplings.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/BoiledDumplings.jpg/500px-BoiledDumplings.jpg"
+ },
+ "art/lands/cn-see.webp": {
+  "name": "중국(사자춤)",
+  "by": "Jnzl's Public Domain Photos",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Hok_San_Association_Singapore_-_Lion_Dance.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Hok_San_Association_Singapore_-_Lion_Dance.jpg/500px-Hok_San_Association_Singapore_-_Lion_Dance.jpg"
+ },
+ "art/lands/mn-eat.webp": {
+  "name": "몽골(몽골 만두 보즈)",
+  "by": "Mizu_Basyo",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Buuz.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Buuz.jpg/500px-Buuz.jpg"
+ },
+ "art/lands/mn-see.webp": {
+  "name": "몽골(혹이 두 개인 낙타)",
+  "by": "Alexandr frolov",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Camelus_bactrianus_in_western_Mongolia_01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Camelus_bactrianus_in_western_Mongolia_01.jpg/500px-Camelus_bactrianus_in_western_Mongolia_01.jpg"
+ },
+ "art/lands/vn-eat.webp": {
+  "name": "베트남(월남쌈)",
+  "by": "Yuchinkay",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Summer_roll.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Summer_roll.jpg/500px-Summer_roll.jpg"
+ },
+ "art/lands/vn-see.webp": {
+  "name": "베트남(수상 인형극)",
+  "by": "Gryffindor",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Thang_Long_Water_Puppet_Theatre2.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Thang_Long_Water_Puppet_Theatre2.JPG/500px-Thang_Long_Water_Puppet_Theatre2.JPG"
+ },
+ "art/lands/th-eat.webp": {
+  "name": "태국(똠얌꿍)",
+  "by": "Takeaway",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Tom_yam_kung_maenam.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Tom_yam_kung_maenam.jpg/500px-Tom_yam_kung_maenam.jpg"
+ },
+ "art/lands/th-see.webp": {
+  "name": "태국(코끼리)",
+  "by": "KOSIN SUKHUM",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Kui_Buri_National_Park_%28Prachuap_Khiri_Khan_Province%2C_Thailand.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Kui_Buri_National_Park_%28Prachuap_Khiri_Khan_Province%2C_Thailand.jpg/500px-Kui_Buri_National_Park_%28Prachuap_Khiri_Khan_Province%2C_Thailand.jpg"
+ },
+ "art/lands/ph-eat.webp": {
+  "name": "필리핀(망고)",
+  "by": "Yug",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Mangoes-left.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Mangoes-left.jpg/500px-Mangoes-left.jpg"
+ },
+ "art/lands/ph-see.webp": {
+  "name": "필리핀(안경원숭이)",
+  "by": "Magalhães",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Philippine_Tarsier.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Philippine_Tarsier.jpg/500px-Philippine_Tarsier.jpg"
+ },
+ "art/lands/in-eat.webp": {
+  "name": "인도(난)",
+  "by": "Fatfoodie",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Butter_Garlic_Naan.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Butter_Garlic_Naan.jpg/500px-Butter_Garlic_Naan.jpg"
+ },
+ "art/lands/in-see.webp": {
+  "name": "인도(공작새)",
+  "by": "Kandukuru Nagarjun from Bangalore, India",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Peacock_on_tree_%2852077240794%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Peacock_on_tree_%2852077240794%29.jpg/500px-Peacock_on_tree_%2852077240794%29.jpg"
+ },
+ "art/lands/sa-eat.webp": {
+  "name": "사우디아라비아(대추야자)",
+  "by": "Suyash Dwivedi",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Dates_for_sale_in_basket.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Dates_for_sale_in_basket.jpg/500px-Dates_for_sale_in_basket.jpg"
+ },
+ "art/lands/sa-see.webp": {
+  "name": "사우디아라비아(낙타)",
+  "by": "Florian Prischl",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Camelus_dromedarius_in_Nuweiba.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Camelus_dromedarius_in_Nuweiba.jpg/500px-Camelus_dromedarius_in_Nuweiba.jpg"
+ },
+ "art/lands/tr-eat.webp": {
+  "name": "튀르키예(케밥)",
+  "by": "E4024",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%C5%9Ei%C5%9F_kebap_and_pilav.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/%C5%9Ei%C5%9F_kebap_and_pilav.jpg/500px-%C5%9Ei%C5%9F_kebap_and_pilav.jpg"
+ },
+ "art/lands/tr-see.webp": {
+  "name": "튀르키예(버섯처럼 생긴 바위)",
+  "by": "Theugursevinc",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Monks_Valley.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Monks_Valley.jpg/500px-Monks_Valley.jpg"
+ },
+ "art/lands/gb-eat.webp": {
+  "name": "영국(생선튀김과 감자튀김)",
+  "by": "Matthias Meckel",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Fish_and_chips_blackpool.jpg/500px-Fish_and_chips_blackpool.jpg"
+ },
+ "art/lands/gb-see.webp": {
+  "name": "영국(네스호)",
+  "by": "Sam Fentress",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:LochNessUrquhart.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/LochNessUrquhart.jpg/500px-LochNessUrquhart.jpg"
+ },
+ "art/lands/fr-eat.webp": {
+  "name": "프랑스(크루아상)",
+  "by": "Petr Kratochvil",
+  "lic": "CC0 1.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Croissant-Petr_Kratochvil.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Croissant-Petr_Kratochvil.jpg/500px-Croissant-Petr_Kratochvil.jpg"
+ },
+ "art/lands/de-eat.webp": {
+  "name": "독일(소시지)",
+  "by": "Gerbis",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:German_Bratw%C3%BCrste.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/German_Bratw%C3%BCrste.jpg/500px-German_Bratw%C3%BCrste.jpg"
+ },
+ "art/lands/de-see.webp": {
+  "name": "독일(크리스마스 시장)",
+  "by": "ReneS at flickr",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:ChristmasMarketJena.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/ChristmasMarketJena.jpg/500px-ChristmasMarketJena.jpg"
+ },
+ "art/lands/it-eat.webp": {
+  "name": "이탈리아(젤라토)",
+  "by": "Maksym Kozlenko",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Gelato_in_Italy.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Gelato_in_Italy.jpg/500px-Gelato_in_Italy.jpg"
+ },
+ "art/lands/it-see.webp": {
+  "name": "이탈리아(에트나산)",
+  "by": "BenAveling",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Mt_Etna_and_Catania1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Mt_Etna_and_Catania1.jpg/500px-Mt_Etna_and_Catania1.jpg"
+ },
+ "art/lands/es-eat.webp": {
+  "name": "스페인(파에야)",
+  "by": "Jan Harenburg",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:01_Paella_Valenciana_original.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/01_Paella_Valenciana_original.jpg/500px-01_Paella_Valenciana_original.jpg"
+ },
+ "art/lands/es-see.webp": {
+  "name": "스페인(올리브나무)",
+  "by": "Veinticuatro de Jahén",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Panor%C3%A1mica_olivar_Ja%C3%A9n01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Panor%C3%A1mica_olivar_Ja%C3%A9n01.jpg/500px-Panor%C3%A1mica_olivar_Ja%C3%A9n01.jpg"
+ },
+ "art/lands/nl-eat.webp": {
+  "name": "네덜란드(시럽 와플)",
+  "by": "Takeaway",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Stroopwafels_01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Stroopwafels_01.jpg/500px-Stroopwafels_01.jpg"
+ },
+ "art/lands/nl-see.webp": {
+  "name": "네덜란드(튤립 꽃밭)",
+  "by": "Balou46",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:NL-keukenhof-01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/NL-keukenhof-01.jpg/500px-NL-keukenhof-01.jpg"
+ },
+ "art/lands/ch-eat.webp": {
+  "name": "스위스(초콜릿 가게)",
+  "by": "Kristina D.C. Hoeppner",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Chocolate_Wall.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Chocolate_Wall.jpg/500px-Chocolate_Wall.jpg"
+ },
+ "art/lands/ch-see.webp": {
+  "name": "스위스(알펜호른)",
+  "by": "Cristo Vlahos",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Alphorns_Grindelwald.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Alphorns_Grindelwald.jpg/500px-Alphorns_Grindelwald.jpg"
+ },
+ "art/lands/gr-eat.webp": {
+  "name": "그리스(요구르트 소스)",
+  "by": "Nikodem Nijaki",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Tzatziki_meze_or_appetizer%2C_also_used_as_a_sauce.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Tzatziki_meze_or_appetizer%2C_also_used_as_a_sauce.jpg/500px-Tzatziki_meze_or_appetizer%2C_also_used_as_a_sauce.jpg"
+ },
+ "art/lands/gr-see.webp": {
+  "name": "그리스(파란 바다)",
+  "by": "kallerna",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Navagio_beach_Zakynthos.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Navagio_beach_Zakynthos.jpg/500px-Navagio_beach_Zakynthos.jpg"
+ },
+ "art/lands/no-eat.webp": {
+  "name": "노르웨이(연어)",
+  "by": "Marlith",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Salmon_Fish.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Salmon_Fish.JPG/500px-Salmon_Fish.JPG"
+ },
+ "art/lands/no-see.webp": {
+  "name": "노르웨이(순록)",
+  "by": "Are G Nilsen",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Reinbukken_p%C3%A5_frisk_gr%C3%B8nt_beite._-_panoramio.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Reinbukken_p%C3%A5_frisk_gr%C3%B8nt_beite._-_panoramio.jpg/500px-Reinbukken_p%C3%A5_frisk_gr%C3%B8nt_beite._-_panoramio.jpg",
+  "crop": [
+   0.62,
+   0.55,
+   0.95
+  ]
+ },
+ "art/lands/ru-eat.webp": {
+  "name": "러시아(블리니)",
+  "by": "원래 올린이는 리투아니아어 위키백과의 Hugo.arg",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Blini_Tanya.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Blini_Tanya.jpg/500px-Blini_Tanya.jpg"
+ },
+ "art/lands/ru-see.webp": {
+  "name": "러시아(바이칼호)",
+  "by": "Аркадий Зарубин",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Chayki_v_Chivyrkuyskom_zalive.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Chayki_v_Chivyrkuyskom_zalive.JPG/500px-Chayki_v_Chivyrkuyskom_zalive.JPG"
+ },
+ "art/lands/eg-eat.webp": {
+  "name": "이집트(콩 요리와 빵)",
+  "by": "Zachbe at en.wikipedia",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Ful_medames.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Ful_medames.jpg/500px-Ful_medames.jpg"
+ },
+ "art/lands/eg-see.webp": {
+  "name": "이집트(나일강의 돛단배)",
+  "by": "Marc Ryckaert (MJJR)",
+  "lic": "CC BY 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Felucca_R02.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Felucca_R02.jpg/500px-Felucca_R02.jpg"
+ },
+ "art/lands/ke-eat.webp": {
+  "name": "케냐(우갈리)",
+  "by": "Paresh Jai from Nairobi, Kenya",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Ugali_%26_Sukuma_Wiki.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Ugali_%26_Sukuma_Wiki.jpg/500px-Ugali_%26_Sukuma_Wiki.jpg"
+ },
+ "art/lands/ke-see.webp": {
+  "name": "케냐(누와 얼룩말)",
+  "by": "Key45",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:GnusAndZebrasInMaraMasai.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/GnusAndZebrasInMaraMasai.jpg/500px-GnusAndZebrasInMaraMasai.jpg"
+ },
+ "art/lands/za-eat.webp": {
+  "name": "남아프리카공화국(브라이)",
+  "by": "영어 위키백과의 Conrad88",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Braai_Boerewors.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Braai_Boerewors.JPG/500px-Braai_Boerewors.JPG"
+ },
+ "art/lands/za-see.webp": {
+  "name": "남아프리카공화국(코뿔소)",
+  "by": "Komencanto, modified by ArtMechanic",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Rhinoceros_in_South_Africa_adjusted.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Rhinoceros_in_South_Africa_adjusted.jpg/500px-Rhinoceros_in_South_Africa_adjusted.jpg"
+ },
+ "art/lands/us-eat.webp": {
+  "name": "미국(칠면조 구이)",
+  "by": "Gatorfan252525",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:A_whole_smoked_turkey_cooked_for_Thanksgiving_dinner.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/A_whole_smoked_turkey_cooked_for_Thanksgiving_dinner.jpg/500px-A_whole_smoked_turkey_cooked_for_Thanksgiving_dinner.jpg"
+ },
+ "art/lands/us-see.webp": {
+  "name": "미국(흰머리수리)",
+  "by": "Andy Morffew from Itchen Abbas, Hampshire, UK",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg/500px-Bald_eagle_about_to_fly_in_Alaska_%282016%29.jpg"
+ },
+ "art/lands/ca-eat.webp": {
+  "name": "캐나다(팬케이크)",
+  "by": "Mae Mu",
+  "lic": "CC0 1.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg/500px-Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg"
+ },
+ "art/lands/ca-see.webp": {
+  "name": "캐나다(비버)",
+  "by": "Steve from Washington, DC, USA",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:American_Beaver.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/American_Beaver.jpg/500px-American_Beaver.jpg"
+ },
+ "art/lands/mx-eat.webp": {
+  "name": "멕시코(카카오 열매)",
+  "by": "Photo by Medicaster.",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Cocoa_Pods.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Cocoa_Pods.JPG/500px-Cocoa_Pods.JPG"
+ },
+ "art/lands/mx-see.webp": {
+  "name": "멕시코(제왕나비)",
+  "by": "Kenneth Dwain Harrelson",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Monarch_In_May.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Monarch_In_May.jpg/500px-Monarch_In_May.jpg"
+ },
+ "art/lands/br-eat.webp": {
+  "name": "브라질(치즈 빵)",
+  "by": "Murilo manzini",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheesebread.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Cheesebread.jpg/500px-Cheesebread.jpg"
+ },
+ "art/lands/br-see.webp": {
+  "name": "브라질(큰부리새)",
+  "by": "Ludwinsiles",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Tucan_toto.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Tucan_toto.jpg/500px-Tucan_toto.jpg"
+ },
+ "art/lands/ar-eat.webp": {
+  "name": "아르헨티나(아사도)",
+  "by": "Luis Argerich",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Preparing_the_Asado.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Preparing_the_Asado.jpg/500px-Preparing_the_Asado.jpg"
+ },
+ "art/lands/ar-see.webp": {
+  "name": "아르헨티나(빙하)",
+  "by": "Fernando",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_2023.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Perito_Moreno_Glacier_2023.jpg/500px-Perito_Moreno_Glacier_2023.jpg"
+ },
+ "art/lands/pe-eat.webp": {
+  "name": "페루(여러 가지 감자)",
+  "by": "Avodrocc",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Papas_de_colores_de_Chiloe.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Papas_de_colores_de_Chiloe.jpg/500px-Papas_de_colores_de_Chiloe.jpg"
+ },
+ "art/lands/pe-see.webp": {
+  "name": "페루(나스카 땅 그림)",
+  "by": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;c",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:L%C3%ADneas_de_Nazca%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_52.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/L%C3%ADneas_de_Nazca%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_52.JPG/500px-L%C3%ADneas_de_Nazca%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_52.JPG"
+ },
+ "art/lands/au-eat.webp": {
+  "name": "호주(구운 소시지)",
+  "by": "Alpha",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Sausage_Sizzle_-_Snowy_Valley_Resort_AUD3.50.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Sausage_Sizzle_-_Snowy_Valley_Resort_AUD3.50.jpg/500px-Sausage_Sizzle_-_Snowy_Valley_Resort_AUD3.50.jpg"
+ },
+ "art/lands/au-see.webp": {
+  "name": "호주(코알라)",
+  "by": "Diliff",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Koala_climbing_tree.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Koala_climbing_tree.jpg/500px-Koala_climbing_tree.jpg"
+ },
+ "art/lands/nz-eat.webp": {
+  "name": "뉴질랜드(키위)",
+  "by": "Ivar Leidus",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Kiwifruit_cross_section.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Kiwifruit_cross_section.jpg/500px-Kiwifruit_cross_section.jpg"
+ },
+ "art/lands/nz-see.webp": {
+  "name": "뉴질랜드(하카 춤)",
+  "by": "Henryhbk",
+  "lic": "퍼블릭 도메인",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Maori_dancers.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Maori_dancers.jpg/500px-Maori_dancers.jpg"
+ },
+ "art/lands/fr-see.webp": {
+  "name": "프랑스(라벤더 꽃밭)",
+  "by": "Nuno Alves",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Lavender_fileds_in_Valensole.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Lavender_fileds_in_Valensole.jpg/500px-Lavender_fileds_in_Valensole.jpg"
+ },
  "art/animals/horse.webp": {
   "name": "말",
   "by": "Trey Philips",

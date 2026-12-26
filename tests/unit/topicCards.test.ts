@@ -3,8 +3,10 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { DRAWN, PEOPLE, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
 import { ANIMALS, DINOS, DINOS_ON, DINO_READY, PETS, PETS_ON, PET_READY, PLANTS, animalPic, dinoPic, petPic, plantPic } from "../../src/data/nature";
-import { FLOWER_MORE, LAND_MORE, PLACE_MORE } from "../../src/data/tellMore";
-import { ALL_CARDS, cardSay, doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, TABS } from "../../src/ui/topicCards";
+import { FLOWER_MORE } from "../../src/data/tellMore";
+import { LAND_STORY } from "../../src/data/landStory";
+import { PLACE_STORY } from "../../src/data/placeStory";
+import { ALL_CARDS, capAsk, capSay, cardQuiz, cardSay, CARD_DONE, doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, placeSay, TABS } from "../../src/ui/topicCards";
 import { canSay, optText } from "../../src/ui/play";
 import { PLACES, placePic } from "../../src/data/places";
 import { COUNTRIES, FLAG_NEAR, flagPic, landPic } from "../../src/data/countries";
@@ -25,7 +27,9 @@ function corpus() {
   for (const f of ALL_CARDS) for (const t of cardSay(f)) S.add(t);
   // 아직 그림을 기다리는 공룡 · 종류도 녹음은 미리 해 둬요(그림만 넣으면 열려요)
   for (const x of [...DINOS, ...PETS]) for (const t of [...cardSay({ ...x, tell: x.look }), `${josa(x.name, "을/를")} 찾아봐요`, `${x.look} 누구일까요?`, x.name]) S.add(t);
-  for (const c of COUNTRIES) for (const t of landSay(c)) S.add(t);
+  S.add(CARD_DONE);
+  for (const c of COUNTRIES) { for (const t of landSay(c)) S.add(t); S.add(LAND_STORY[c.k].cap); }
+  for (const [k, L] of [["world", COUNTRIES], ["spot", PLACES]] as const) for (const x of L) for (const q of cardQuiz(k, x.k)) for (const t of [q[0], q[1], ...q[2].split("|")]) S.add(t);
   for (const m of MONEY) { S.add(nameSay(m.name)); S.add(m.tell); }
   for (const g of GOODS) S.add(goodSay(g));
   for (const x of MART_STEP) S.add(x[1]);
@@ -54,8 +58,8 @@ describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
     }
   });
   test("유명한 곳 · 나라 · 꽃 이야기도 빠짐없이 넉넉하고, 한 줄은 45자까지예요", () => {
-    for (const [L, M, n] of [[PLACES, PLACE_MORE, 3], [COUNTRIES, LAND_MORE, 3], [FLOWERS, FLOWER_MORE, 2]] as const) { expect(Object.keys(M).sort()).toEqual(L.map((x) => x.k).sort()); for (const k in M) expect(M[k].length, k).toBeGreaterThanOrEqual(n); }
-    const all = [...ALL_CARDS.flatMap((c) => [c.tell, ...c.more]), ...Object.values(LAND_MORE).flat()];
+    for (const [L, M, n] of [[FLOWERS, FLOWER_MORE, 2]] as const) { expect(Object.keys(M).sort()).toEqual(L.map((x) => x.k).sort()); for (const k in M) expect(M[k].length, k).toBeGreaterThanOrEqual(n); }
+    const all = ALL_CARDS.flatMap((c) => [c.tell, ...c.more]);
     for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(45); expect(t).toMatch(/[.!?]$/); }
     for (const c of ALL_CARDS) expect(new Set([c.tell, ...c.more]).size, c.name).toBe(1 + c.more.length);
   });
@@ -75,9 +79,20 @@ describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
       if (tab) expect(TABS[top as "spot"]!.some((t) => t[0] === tab), k).toBe(true);
     }
   });
+  test("🌏 나라 · 🏛️ 유명한 곳 카드: 이야기가 넉넉하고, 퀴즈 답은 하나예요", () => {
+    expect(Object.keys(LAND_STORY).sort()).toEqual(COUNTRIES.map((c) => c.k).sort()); expect(Object.keys(PLACE_STORY).sort()).toEqual(PLACES.map((p) => p.k).sort());
+    for (const c of COUNTRIES) {
+      expect(landSay(c).length, c.name).toBe(12); expect(LAND_STORY[c.k].wow).not.toContain(c.name); expect(cardQuiz("world", c.k)[0][0]).toBe(capAsk(c.name));
+      const s = LAND_STORY[c.k]; for (const t of [c.feat, capSay(c), s.eat, s.wild, s.fun, s.wow]) expect(t.length, t).toBeLessThanOrEqual(48);
+    }
+    for (const p of PLACES) { expect(placeSay(p.k).length, p.name).toBe(5); for (const t of placeSay(p.k)) expect(t.length, t).toBeLessThanOrEqual(45); }
+    for (const [k, L] of [["world", COUNTRIES], ["spot", PLACES]] as const) for (const x of L) for (let i = 0; i < 20; i++) {
+      const Q = cardQuiz(k, x.k); expect(Q.length, x.name).toBeGreaterThanOrEqual(2); for (const q of Q) expect(new Set([q[1], ...q[2].split("|")]).size, q[0]).toBe(3);
+    }
+  });
   test("모든 카드에 진짜 사진이 있고, 출처와 허가가 적혀 있어요", () => {
     const doc = existsSync("docs/photos.md") ? readFileSync("docs/photos.md", "utf8") : "";
-    for (const u of [...PEOPLE.flatMap((p) => [personPic(p.k), personPhoto(p.k)]), ...FLOWERS.map((f) => flowerPic(f.k)), ...ANIMALS.map((a) => animalPic(a.k)), ...PLANTS.map((a) => plantPic(a.k)), ...PETS_ON.map((a) => petPic(a.k)), ...PLACES.map((p) => placePic(p.k)), ...COUNTRIES.map((c) => landPic(c.k))]) { expect(existsSync("public/" + u), u).toBe(true); expect(doc, u).toContain("`" + u + "`"); }
+    for (const u of [...PEOPLE.flatMap((p) => [personPic(p.k), personPhoto(p.k)]), ...FLOWERS.map((f) => flowerPic(f.k)), ...ANIMALS.map((a) => animalPic(a.k)), ...PLANTS.map((a) => plantPic(a.k)), ...PETS_ON.map((a) => petPic(a.k)), ...PLACES.map((p) => placePic(p.k)), ...COUNTRIES.flatMap((c) => ["", "-eat", "-see"].map((x) => landPic(c.k + x)))]) { expect(existsSync("public/" + u), u).toBe(true); expect(doc, u).toContain("`" + u + "`"); }
     for (const [R, L] of [[PET_READY, PETS_ON], [DINO_READY, DINOS_ON]] as const) expect(L.length).toBe(R.length);
     for (const k of DINO_READY) expect(existsSync("public/" + dinoPic(k)), k).toBe(true);
     for (const m of MONEY) for (const b of ["", "b"]) expect(existsSync(`public/art/money/${m.v}${b}.webp`), String(m.v)).toBe(true); // 출처: docs/money.md

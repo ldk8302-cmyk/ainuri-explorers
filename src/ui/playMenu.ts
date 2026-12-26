@@ -1,7 +1,9 @@
 /** 🎡 놀이방 고르기 화면 — 놀이공원 간판 + 놀이 부스(놀이마다 진짜 놀이 장면을 미리 보여 줘요) */
 import { evOn } from "../game/xmas";
 import { playMax, refillMin } from "../game/parent";
-import { boxOpen, BOX_NEED, GAME_NEED, TK_BUY_NEED, TK_PRICE, gameOpen, needPlace } from "../game/unlock";
+import { boxOpen, BOX_COND, GAME_COND, TK_PRICE, condIcon, condSay, condTag, gameOpen, tkBuyOpen } from "../game/unlock";
+import type { Player } from "../game/player";
+import { N } from "../core/util";
 import { TK_MAX } from "../config";
 import { GAMES, ZONES, type GameKind } from "./gameList";
 import { ARCS, arcBest, type ArcKind } from "./arcade";
@@ -34,24 +36,25 @@ const head = (sub: string) => `<div class="fhead"><img class="fpark" src="${SC("
   <img class="fch c1" src="${Q("talk/act-run")}" alt=""><img class="fch c2" src="${Q("mine/mole")}" alt=""><img class="fch c3" src="${Q("farm/nuri-joy")}" alt=""></div>`;
 
 /** tk: 티켓, left: 남은 놀이 기회, wait: 다음 기회까지 남은 밀리초 */
-export function gamesMenu(tk: number, left = playMax(), wait = 0, pg = 99, pt = 0) {
-  const PM = playMax(), EV = evOn(), open = boxOpen(pg), unl = PM >= 999, rest = open && left <= 0;
+export function gamesMenu(p: Player, left = playMax(), wait = 0) {
+  const tk = N(p.tk), pt = N(p.pt);
+  const PM = playMax(), EV = evOn(), open = boxOpen(p), unl = PM >= 999, rest = open && left <= 0;
   const mins = Math.max(1, Math.ceil(wait / 60_000));
   const booth = (k: GameKind, i: number) => {
-    const nm = GAMES.find((g) => g[0] === k)![2], art = `<span class="gi art pv" aria-hidden="true">${PV[k]()}</span>`, ok = open && gameOpen(k, pg);
-    if (!ok) return `<button class="gbtn off lockd t${i % 6}" ${open ? `data-act="glock" data-arg="${k}"` : ""} aria-disabled="true">${art}<b>${nm}</b><small>🔒${open ? " " + needPlace(GAME_NEED[k]) : ""}</small></button>`;
+    const nm = GAMES.find((g) => g[0] === k)![2], art = `<span class="gi art pv" aria-hidden="true">${PV[k]()}</span>`, ok = open && gameOpen(k, p);
+    if (!ok) return `<button class="gbtn off lockd t${i % 6}" ${open ? `data-act="glock" data-arg="${k}"` : ""} aria-disabled="true">${art}<b>${nm}</b><small class="gwant">🔒${open ? ` ${condIcon(GAME_COND[k])} ${condTag(GAME_COND[k])}` : ""}</small></button>`;
     const free = k === "draw", off = left <= 0 || (!free && !EV && tk <= 0), best = ARCS.includes(k as ArcKind) ? arcBest(k as ArcKind) : 0;
     return `<button class="gbtn${off ? " off" : ""} t${i % 6}" data-act="gstart" data-arg="${k}" ${off ? 'aria-disabled="true"' : ""}>${art}<b>${nm}</b>${free ? '<em class="free">무료</em>' : best ? `<em class="best">🏆 ${k === "band" ? best + 1 : best}</em>` : ""}</button>`;
   };
   const zones = ZONES.map(([ic, nm, ks], z) => {
-    // 열린 놀이가 먼저, 그다음은 빨리 열리는 순서
-    const l = [...ks].sort((a, b) => Number(!gameOpen(a, pg)) - Number(!gameOpen(b, pg)) || (GAME_NEED[a] - GAME_NEED[b]) * Number(!gameOpen(a, pg)));
+    // 열린 놀이가 먼저
+    const l = [...ks].sort((a, b) => Number(!gameOpen(a, p)) - Number(!gameOpen(b, p)));
     return `<h3 class="fzone z${z}"><span>${ic} ${nm}</span></h3><div class="glist z${z}">${l.map((k, i) => booth(k, i + z * 2)).join("")}</div>`;
   }).join("");
-  if (!open) return `<div class="gmenu fun">${head("🔒 잠겨 있어요")}<div class="restnote">🔒 🗺️ <b>${needPlace(BOX_NEED)}</b> 통과하면 열려요!</div>
+  if (!open) return `<div class="gmenu fun">${head("🔒 잠겨 있어요")}<div class="restnote">🔒 🚀 <b>${condSay(BOX_COND)}</b> 열려요!</div>
     <button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>${zones}</div>`;
   const pips = unl ? "" : [...Array(Math.min(12, Math.max(PM, left)))].map((_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("");
-  const buy = !EV && pg >= TK_BUY_NEED ? `<button class="tkbuy" data-act="buyTk" ${pt < TK_PRICE || tk >= TK_MAX ? 'disabled aria-disabled="true"' : ""} aria-label="티켓 사기 ${TK_PRICE}포인트">${tk >= TK_MAX ? "가득!" : `＋ ${TK_PRICE}P`}</button>` : "";
+  const buy = !EV && tkBuyOpen(p) ? `<button class="tkbuy" data-act="buyTk" ${pt < TK_PRICE || tk >= TK_MAX ? 'disabled aria-disabled="true"' : ""} aria-label="티켓 사기 ${TK_PRICE}포인트">${tk >= TK_MAX ? "가득!" : `＋ ${TK_PRICE}P`}</button>` : "";
   return `<div class="gmenu fun">${head("")}
     <div class="fbar"><div class="ftk"><span>${EV ? "🎄 티켓 없이 놀아요" : `🎟️ 티켓 ${tk}장`}</span>${buy}</div>
       <div class="pchance"><b>⚡ 놀이 기회</b>${unl ? "<em>♾️ 무제한</em>" : `<span class="pips" role="img" aria-label="${left}번 남았어요">${pips}</span>`}</div></div>

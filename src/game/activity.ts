@@ -2,10 +2,11 @@
 import { today, N } from "../core/util";
 import { TEACHERS } from "../data/regions";
 import { STK_BY } from "../data/stickers";
-import { giftItem, giveSticker, goalStep, takeStkNews } from "./extras";
+import { giftItem, giveSticker, goalStep, mixBonus, takeStkNews } from "./extras";
+import { giftNews } from "./unlock";
 import { missionReward, todayMission, type MissionCtx } from "./missions";
 import { rollDay, type Player } from "./player";
-import { ALOUD, BOOK, GAME_PT, PERSON_ALL, PERSON_PT } from "./rewards";
+import { ALOUD, BOOK, gamePt, PERSON_ALL, PERSON_PT } from "./rewards";
 
 export interface Gain { pt: number; lines: string[] }
 /** 포인트와 경험치를 함께(이번 주 점수에도 세요) */
@@ -36,26 +37,27 @@ export function finishBook(p: Player, o: { first: boolean; star: number; full: b
   const lines: string[] = [];
   if (o.count >= BOOK.badgeAt && giveSticker(p, "xo")) lines.push(`🏅 ${STK_BY.xo[1]} ${STK_BY.xo[2]} 배지!`);
   if (o.first || o.full) { // 휙휙 넘긴 책은 오늘의 목표 · 미션으로 세지 않아요
-    lines.push(...checkMissions(p, { sub: "x", map: false, mapPass: null, sc: s >= 3 ? 100 : 90, hu: 0, first: 0, book: true }), ...goalStep(p));
+    lines.push(...checkMissions(p, { sub: "x", map: false, mapPass: null, sc: s >= 3 ? 100 : 90, hu: 0, first: 0, book: true }), ...goalStep(p), ...mixBonus(p, "book"));
   }
-  return { pt, lines: [...lines, ...takeStkNews()] };
+  return { pt, lines: [...lines, ...takeStkNews(), ...giftNews(p)] };
 }
 
 /** 문장 10개 말하기 · 읽기 끝: 하루 첫 번만 포인트와 오늘의 목표 */
 export function finishAloud(p: Player, lang: "h" | "e"): Gain {
   rollDay(p);
   if (!firstToday((lang === "e" ? "kk-rae-" : "kk-ra-") + p.id)) return { pt: 0, lines: takeStkNews() };
-  add(p, ALOUD);
-  return { pt: ALOUD, lines: [`${lang === "e" ? "📖 오늘의 영어 읽기" : "🎤 오늘의 말하기"} +${ALOUD}P`, ...goalStep(p), ...takeStkNews()] };
+  const pt = ALOUD[lang]; add(p, pt);
+  return { pt, lines: [`${lang === "e" ? "📖 오늘의 영어 읽기" : "🎤 오늘의 말하기"} +${pt}P`, ...goalStep(p), ...mixBonus(p, "aloud"), ...takeStkNews(), ...giftNews(p)] };
 }
 
-/** 위인 한 명의 이야기와 퀴즈를 처음 끝냈을 때(left: 아직 안 만난 위인 수) */
-export function finishPerson(p: Player, left: number): Gain {
+const CARD_ALL: Record<string, string> = { great: "👑 위인을 모두 만났어요!", world: "🌏 모든 나라를 여행했어요!", spot: "🏛️ 유명한 곳을 모두 가 봤어요!" };
+/** 위인 · 나라 · 유명한 곳 카드 한 장의 이야기와 퀴즈를 처음 끝냈을 때(left: 아직 ⭐이 없는 카드 수) */
+export function finishPerson(p: Player, left: number, kind = "great"): Gain {
   rollDay(p);
   const pt = PERSON_PT + (left <= 0 ? PERSON_ALL : 0);
   add(p, pt);
-  return { pt, lines: left <= 0 ? [`👑 위인을 모두 만났어요! +${PERSON_ALL}P`] : [] };
+  return { pt, lines: [...(left <= 0 ? [`${CARD_ALL[kind]} +${PERSON_ALL}P`] : []), ...mixBonus(p, "cards"), ...giftNews(p)] };
 }
 
-/** 놀이 하나 완성 */
-export function finishGame(p: Player): number { p.pt = N(p.pt) + GAME_PT; p.xp = N(p.xp) + GAME_PT; p.ts = Date.now(); return GAME_PT; }
+/** 놀이 하나 완성: 오늘 공부한 만큼 더 받아요 */
+export function finishGame(p: Player): number { rollDay(p); const pt = gamePt(N(p.dg)); p.pt = N(p.pt) + pt; p.xp = N(p.xp) + pt; p.ts = Date.now(); return pt; }

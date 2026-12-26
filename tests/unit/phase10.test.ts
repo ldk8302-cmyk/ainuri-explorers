@@ -7,9 +7,10 @@ import { finishStage, nextQuestion, recordDone, startStage } from "../../src/gam
 import { stampToday, stampSlots, STAMP_GIFTS, giftItem } from "../../src/game/extras";
 import { finishBook } from "../../src/game/activity";
 import { MISSIONS, todayMission, missionReward } from "../../src/game/missions";
-import { itemNeed, itemOpen, gameOpen, GAME_NEED, needPlace } from "../../src/game/unlock";
+import { itemCond, itemOpen, gameOpen, GAME_COND, condSay } from "../../src/game/unlock";
 import { GAMES } from "../../src/ui/games";
 import { ITEMS } from "../../src/data/items";
+import { GIFT_PATH } from "../../src/game/rewards";
 import { today } from "../../src/core/util";
 
 describe("10단계: 배낭 섬 · 주제 연습", () => {
@@ -73,10 +74,10 @@ describe("10단계: 출석 도장판 · 선생님 미션", () => {
     const ids = new Set(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"].map((d) => todayMission(1, d).id));
     expect(ids.size).toBeGreaterThan(1);
   });
-  test("미션 보상은 성과에 따라: 100점 티켓+20P(28단계: 스티커는 드물게), 90점 티켓, 그 외 힌트 2개", () => {
-    const a = blank("pa"); const pt0 = a.pt; missionReward(a, 100); expect(a.tk).toBe(1); expect(a.stk.length).toBe(0); expect(a.pt).toBe(pt0 + 20);
-    const b = blank("pb"); missionReward(b, 92); expect(b.tk).toBe(1); expect(b.stk.length).toBe(0);
-    const c = blank("pc"); missionReward(c, 75); expect(c.tk).toBe(0); expect(c.bh).toBe(2);
+  test("미션 보상은 성과에 따라: 100점 티켓+40P(28단계: 스티커는 드물게), 90점 티켓+20P, 그 외 힌트 2개+10P", () => {
+    const a = blank("pa"); const pt0 = a.pt; missionReward(a, 100); expect(a.tk).toBe(1); expect(a.stk.length).toBe(0); expect(a.pt).toBe(pt0 + 40);
+    const b = blank("pb"); missionReward(b, 92); expect(b.tk).toBe(1); expect(b.stk.length).toBe(0); expect(b.pt).toBe(20);
+    const c = blank("pc"); missionReward(c, 75); expect(c.tk).toBe(0); expect(c.bh).toBe(2); expect(c.pt).toBe(10);
   });
   test("‘바로 하기’ 단계를 100점으로 끝내면 두 미션 + 공동 미션(꾸미기 선물)", () => {
     const p = blank("pm", "미션"); p.day = today();
@@ -96,19 +97,24 @@ describe("10단계: 출석 도장판 · 선생님 미션", () => {
 
 describe("10단계: 지도 진행으로 열기", () => {
   test("싼 아이템은 처음부터, 비싼 아이템은 지도를 깨야", () => {
-    const cheap = ITEMS.filter((i) => !i.ss && i.price <= 80), dear = ITEMS.filter((i) => !i.ss && i.price >= 300);
-    expect(cheap.length).toBeGreaterThan(10);
-    for (const i of cheap) expect(itemOpen(i, 0)).toBe(true);
-    for (const i of dear) { expect(itemOpen(i, 0)).toBe(false); expect(itemOpen(i, 96)).toBe(true); expect(itemNeed(i)).toBeLessThanOrEqual(96); }
+    const at = (rg: string) => normalize("pmap", { n: "가", rg, lo: 0 });
+    const cheap = ITEMS.filter((i) => !i.ss && i.price < 80 && !GIFT_PATH[i.id]), dear = ITEMS.filter((i) => !i.ss && i.price >= 300 && !GIFT_PATH[i.id]);
+    expect(cheap.length).toBeGreaterThan(10); expect(dear.length).toBeGreaterThan(0);
+    for (const i of cheap) expect(itemOpen(i, at("0"))).toBe(true);
+    for (const i of dear) { expect(itemOpen(i, at("0"))).toBe(false); expect(itemOpen(i, at("4".repeat(18)))).toBe(true); expect(itemCond(i)).toBe("ch:2"); }
+    // 섬은 어느 섬이든 먼저 가도 돼요: 수정 섬만 다 깨도 수정 섬 물건이 열려요
+    for (const i of dear) expect(itemOpen(i, at("0".repeat(12) + "444444"))).toBe(true);
   });
   test("꾸미기 선물은 열린 아이템 중에서", () => {
     const p = blank("pgf"); const g = giftItem(p); expect(g).toContain("꾸미기 선물");
-    const it = ITEMS.find((i) => i.id === p.own[0])!; expect(itemOpen(it, 0)).toBe(true);
+    const it = ITEMS.find((i) => i.id === p.own[0])!; expect(itemOpen(it, blank("pgf0"))).toBe(true);
   });
-  test("놀이 11가지는 모두 열리는 단계가 있고, 지도 안에서 다 열려요", () => {
+  test("놀이 11가지는 모두 여는 길이 있고, 모험 · 책 · 학습방을 골고루 하면 열려요", () => {
     expect(GAMES.length).toBe(11);
-    for (const [k] of GAMES) { expect(GAME_NEED[k]).toBeGreaterThan(0); expect(gameOpen(k, 96)).toBe(true); }
-    expect(gameOpen("memory", 0)).toBe(false); expect(gameOpen("memory", 1)).toBe(true); expect(gameOpen("run", 27)).toBe(false);
-    expect(needPlace(1)).toBe("1단계"); expect(needPlace(28)).toBe("28단계"); expect(needPlace(0)).toBe("");
+    const p = blank("pgo"); for (const [k] of GAMES) { expect(GAME_COND[k]).toBeTruthy(); expect(gameOpen(k, p)).toBe(false); }
+    expect(new Set(Object.values(GAME_COND).map((c) => c.split(":")[0]))).toEqual(new Set(["go", "reg", "ch", "book", "star"]));
+    const q = normalize("pgo2", { n: "가", rg: "1", lo: 0 }); expect(gameOpen("memory", q)).toBe(true); expect(gameOpen("run", q)).toBe(false); expect(gameOpen("bubble", q)).toBe(false);
+    q.bk = { jungle: 3 }; expect(gameOpen("bubble", q)).toBe(true);
+    expect(condSay("reg:0")).toBe("무지개 마을을 통과하면"); expect(condSay("ch:0")).toBe("새싹 섬을 모두 통과하면"); expect(condSay("book:3")).toBe("책 3권을 다 읽으면"); expect(condSay("")).toBe("");
   });
 });
