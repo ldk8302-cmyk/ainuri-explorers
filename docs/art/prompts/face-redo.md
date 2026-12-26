@@ -1,46 +1,62 @@
 # 🎭 표정 고치기 — 다시 4장
 
-⭐ 19장 가운데 15장은 합격이에요. 이 4장만 한 번 더 고쳐요. 그림은 **적힌 순서대로** 올리고, **같은 이름으로** 바꿔 올려 주세요.
+⭐ 19장 가운데 15장은 합격이에요. 이 4장만 한 번 더 고쳐요. 공룡 2장은 **숨는 자리**도 함께 바꿔요. 자리가 또 틀리면 `The rock must be between the boy and the T. rex.`라고 말해 주세요. 그림은 **적힌 순서대로** 올리고, **같은 이름으로** 바꿔 올려 주세요.
 
 ### `dino-p13b`
-- 고칠 곳: 입꼬리가 위로 올라가고 이가 보여서 아직 웃는 것 같아요
-- 함께 올릴 그림: ① [dino-p13b](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/dino/dino-p13b.webp) ② [dino-p14b](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/dino/dino-p14b.webp)(보고 그릴 그림)
-- 확인: 입이 다물어지고 입꼬리가 아래로
+- 고칠 곳: ① 아이가 바위의 티라노 쪽에 있어서 숨은 게 아니에요 ② 티라노 입이 웃는 것 같아요
+- 함께 올릴 그림: ① [dino-p13b](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/dino/dino-p13b.webp) ② [dino-p14b](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/dino/dino-p14b.webp)(입 모양을 보고 그릴 그림)
+- 확인: 왼쪽부터 **아이 → 바위 → 티라노** · 아이가 바위 너머로 티라노를 봄 · 처진 입
 ```text
-Edit the FIRST attached picture. The SECOND attached picture shows the correct mouth of the same T. rex: copy that mouth.
+Redraw the FIRST attached picture with a NEW ARRANGEMENT. Use it only for the place, light, colors, drawing style, the boy and the T. rex. Do NOT copy where they stand. The SECOND attached picture shows the correct sad mouth of the same T. rex: copy that mouth.
 
-WRONG NOW: the long mouth of the T. rex curves UP toward the cheek and a row of teeth shows, so it looks as if it smiles. It must look sad and in pain.
+WRONG NOW: the boy is on the SAME side of the rock as the T. rex, so he is not hidden at all. The rock must stand BETWEEN the boy and the T. rex, like a wall.
 
-FIX ONLY THE HEAD OF THE T. REX:
-1. MOUTH: closed. The back corner of the mouth bends DOWN like a sad frown, exactly as in the second picture. Remove the line that rises into the cheek. No row of teeth, at most one or two tiny tips.
-2. EYES: half closed and wet.
-3. BROWS: the inner ends are raised, the outer ends hang down, worried. Not angry.
-4. HEAD: hangs low, it looks down at its sore foot.
+WHERE EVERYBODY IS (side view, like a stage):
+- MIDDLE-LEFT: one big mossy rock, as high as the boy's chin when he crouches.
+- LEFT of the rock: the boy. He crouches close behind it, both hands on top of the rock. Only his eyes, nose and hair rise above the top edge. We see his face from the side, three-quarter view.
+- RIGHT of the rock, farther away on the forest path: the T. rex, whole body, walking slowly to the right.
+- He looks to the RIGHT, over the rock, straight at the T. rex.
 
-STORY MOMENT: the boy peeks over the rock and sees the T. rex limping. Its foot hurts very much.
+THE BOY: scared but curious. His eyes are wide and round and look at the T. rex, his brows are slanted up in the middle, his mouth is a small closed line. His shoulders are pulled up.
 
-KEEP EXACTLY AS IT IS: the place, light, colors, drawing style, clothes, hair, body sizes, all things, the number of characters, the camera and the square picture shape. The children must stay recognizable and do not change unless named above.
+THE T. REX: in pain and sad, not angry and not smiling. The mouth is closed and its back corner bends DOWN like a frown, as in the second picture; no line rising into the cheek, no row of teeth. The eyes are half closed and wet. The inner ends of the brows are raised, the outer ends hang down. The head hangs low and it looks at its sore foot, which it holds up a little off the ground. It does NOT see the boy. It keeps its huge realistic body, four or more times as tall as the boy.
+
+STORY MOMENT:
+Before: everybody hid from the roaring T. rex. The magic book said: 'Do not look only at the name. Look at the heart.'
+Now: the boy peeks over the rock. Thump... limp. Thump... limp. He notices that the T. rex is limping.
+Next: he will see tears in its eyes.
+
+KEEP: the same boy (same face shape, short black hair, age, navy blue T-shirt), exactly 1 boy and 1 T. rex, the sunny green dinosaur jungle, the same painted picture-book style, square 1:1.
+CHECK BEFORE YOU FINISH: Draw a straight line from the boy to the T. rex. Does it go through the ROCK? It must. If the T. rex looked up, the rock would hide the boy's body. Does the T. rex look sad and hurt?
 No text, letters, speech bubbles, borders or logos. Original designs only.
 ```
 
 ### `dino-p13c`
-- 고칠 곳: 눈물은 흐르는데 입이 웃는 모양이에요
-- 함께 올릴 그림: ① [dino-p13c](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/dino/dino-p13c.webp) ② [dino-p14b](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/dino/dino-p14b.webp)(보고 그릴 그림)
-- 확인: 눈물 + 아래로 처진 입
+- 고칠 곳: ① 아이가 바위의 티라노 쪽에 있어요 ② 눈물은 흐르는데 입이 웃어요
+- 함께 올릴 그림: ① [dino-p13c](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/dino/dino-p13c.webp) ② [dino-p14b](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/dino/dino-p14b.webp)(입 모양을 보고 그릴 그림)
+- 확인: 앞에서부터 **아이 → 바위 → 티라노** · 아이 뒷모습 너머로 보임 · 눈물과 처진 입
 ```text
-Edit the FIRST attached picture. The SECOND attached picture shows the correct mouth of the same T. rex: copy that mouth.
+Redraw the FIRST attached picture with a NEW ARRANGEMENT. Use it only for the place, light, colors, drawing style, the boy and the T. rex. Do NOT copy where they stand. The SECOND attached picture shows the correct sad mouth of the same T. rex: copy that mouth.
 
-WRONG NOW: the long mouth of the T. rex curves UP toward the cheek and a row of teeth shows, so it looks as if it smiles. It must look sad and in pain.
+WRONG NOW: the boy is on the SAME side of the rock as the T. rex, so he is not hidden at all. The rock must stand BETWEEN the boy and the T. rex, like a wall.
 
-FIX ONLY THE HEAD OF THE T. REX:
-1. MOUTH: closed. The back corner of the mouth bends DOWN like a sad frown, exactly as in the second picture. Remove the line that rises into the cheek. No row of teeth, at most one or two tiny tips.
-2. EYES: half closed, with the same big tears as now.
-3. BROWS: the inner ends are raised, the outer ends hang down, worried. Not angry.
-4. HEAD: hangs low, it looks down at its sore foot.
+WHERE EVERYBODY IS (view from BEHIND the boy, over his shoulder):
+- VERY FRONT, bottom left, closest to us: the boy. We see the back of his head, his shoulder and his navy T-shirt, and his face turned a little to the side so that one eye, his brow and his mouth can be seen.
+- DIRECTLY IN FRONT OF HIM, farther from us than the boy: the big mossy rock. His hands lie on top of it and he looks over it.
+- BEYOND the rock, on the sunny forest path: the T. rex, whole body, big enough that its sad face and its tears can be seen clearly.
+- The order from us into the distance is: boy, rock, T. rex. The rock must NOT be between us and the boy.
 
-STORY MOMENT: the boy sees the tears and understands: 'It is not angry. Its foot hurts!'
+THE BOY: surprised and full of pity. His visible eye is wide and looks at the T. rex, his brow is slanted up in the middle, his mouth is a small open o.
 
-KEEP EXACTLY AS IT IS: the place, light, colors, drawing style, clothes, hair, body sizes, all things, the number of characters, the camera and the square picture shape. The children must stay recognizable and do not change unless named above.
+THE T. REX: in pain and sad, not angry and not smiling. The mouth is closed and its back corner bends DOWN like a frown, as in the second picture; no line rising into the cheek, no row of teeth. The eyes are half closed and full of big tears, one tear runs down the cheek. The inner ends of the brows are raised, the outer ends hang down. The head hangs low and it looks at its sore foot, which it holds up a little off the ground. It does NOT see the boy. It keeps its huge realistic body, four or more times as tall as the boy.
+
+STORY MOMENT:
+Before: the boy noticed that the T. rex is limping.
+Now: he sees its tears and understands. He says: 'It is not angry. Its foot hurts!'
+Next: he will come out from behind the rock and walk up to it, although he is afraid.
+
+KEEP: the same boy (same face shape, short black hair, age, navy blue T-shirt), exactly 1 boy and 1 T. rex, the sunny green dinosaur jungle, the same painted picture-book style, square 1:1.
+CHECK BEFORE YOU FINISH: Draw a straight line from the boy to the T. rex. Does it go through the ROCK? It must. If the T. rex looked up, the rock would hide the boy's body. Does the T. rex look sad and hurt?
 No text, letters, speech bubbles, borders or logos. Original designs only.
 ```
 
