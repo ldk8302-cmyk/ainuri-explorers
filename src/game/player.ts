@@ -1,4 +1,5 @@
 import { eqOf, owns } from "./xmas";
+import { cleanBk, decBk, joinBk, type Books } from "./books";
 import { cleanName, N, today, weekId } from "../core/util";
 import { applyItem, BASE, equip, isBasic, IT, PAL, unpackId, type Look } from "../data/items";
 import { SEEN_LIMIT } from "../config";
@@ -31,6 +32,7 @@ export interface Player {
   ac: number;   // 출석 도장 찍은 날 수(도장판 칸)
   gs: number;   // 받은 선생님 선물 번호(이 번호까지 받았어요)
   rg: string;   // 지역별 통과 단계 수(지역마다 0~4 숫자 한 글자). pg 는 이 합이에요
+  bk: Books;    // 📖 다 읽은 책 → 별(다른 기기에서 읽은 것까지 · 이 기기 기록은 kk-bk-)
   nu: number;   // 누리가 밥·간식을 먹은 횟수(누리는 이만큼 자라요)
   ls: string;   // ⭐ 단계마다 모은 별(0~5): 기본 30칸 + 도전 30칸(과목 차례: 국어·수학·영어·과학·예체능·코딩)
   lh: string;   // 🔥 도전: [국어·수학·영어·과학·예체능·코딩 도전 켬 6칸] + 과목마다 1~5단계 기록 30칸
@@ -49,7 +51,7 @@ export const LQ_RE = /^[1-5]{3}[0-3]{15}$/;
 
 export const blank = (id = ""): Player => ({
   id, n: "", g: "m", xp: 0, pt: 0, stars: 0, hL: 1, mL: 1, hc: 0, ht: 0, mc: 0, mt: 0,
-  q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, ocol: "", seen: [],
+  q: { e: [0, 0], s: [0, 0], a: [0, 0] }, done: 0, pg: 0, own: [], eq: {}, bk: {}, ocol: "", seen: [],
   day: "", th: 0, tm: 0, tj: 0, ts: 0, wk: "", wx: 0, fq: {}, tk: 0, stk: [], att: [], dg: 0, gk: 0, rz: 0, bh: 0, ac: 0, gs: 0, rg: "0", lp: LP0, lq: LQ0, lh: LH0, ls: LS0, nu: 0
 });
 
@@ -84,6 +86,7 @@ export function normalize(id: string, raw: any): Player {
       if (item && (isBasic(item.id) || p.own.includes(item.id))) p.eq[item.slot] = item.id; // 왕관은 예전 ac 칸 → cr 칸으로 옮겨요
     }
   }
+  p.bk = joinBk(cleanBk(r.bk), decBk(r.eq?.zb)); // 이 기기 기록 · 서버 기록(eq.zb)
   p.ocol = PAL.includes(r.ocol) ? r.ocol : "";
   p.seen = Array.isArray(r.seen) ? r.seen.filter((x: unknown) => typeof x === "string" && (x as string).length < 40).slice(-SEEN_LIMIT) : [];
   p.day = typeof r.day === "string" ? r.day.slice(0, 10) : "";

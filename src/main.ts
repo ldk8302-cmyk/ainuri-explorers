@@ -1,3 +1,4 @@
+import { loadBookList, toggleBook } from "./ui/bookAdmin";
 import { evClean, evOn, evWear, owns } from "./game/xmas";
 import { cheer } from "./data/cheer";
 import { seeGames, visited } from "./game/hub";
@@ -118,6 +119,7 @@ function render() {
       html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
+    if (ui.view === "admin") loadBookList(() => { if (ui.view === "admin") render(); });
     skyBar(); homeSky();
     showStamp();
     showNews();
@@ -575,7 +577,7 @@ function whenFree(fn: () => void, tries = 0) {
 }
 
 // ───────── 🎁 41단계: 처음 한 번, 5분 동안 모든 콘텐츠 체험 ─────────
-// 운영자 모드처럼 기록을 남기지 않는 임시 캐릭터로 들어가요. 5분이 지나면 원래 캐릭터로 돌아와요(이 기기에서 딱 한 번)
+// 관리자 모드처럼 기록을 남기지 않는 임시 캐릭터로 들어가요. 5분이 지나면 원래 캐릭터로 돌아와요(이 기기에서 딱 한 번)
 const TRIAL_MS = 5 * 60 * 1000;
 let trialEnd = 0, trialTimer = 0, trialBack: string | null = null;
 function offerTrial() {
@@ -763,13 +765,14 @@ const ACT: Record<string, (arg: string) => void> = {
   pwUndo: () => { if (ui.pw && !ui.pw.busy) { ui.pw.picks.pop(); render(); } },
   pwBack: () => { ui.pw = null; ui.view = "home"; render(); },
   pwSkip: () => { ui.pw = null; ui.pwSkip = true; ui.view = "home"; render(); },
-  // 🛠️ 운영자 모드: 선생님 화면에서만 · 기록을 남기지 않아요
-  opEnter: (g) => { if (!teacherOpen()) return; st.P[OP_ID] = opPlayer(g === "m" ? "m" : "f"); st.me = OP_ID; ui.view = "home"; st.msg = "🛠️ 운영자 모드예요. 모든 것이 열려 있고, 기록은 남지 않아요."; render(); window.scrollTo(0, 0); },
+  // 🛠️ 관리자 모드: 선생님 화면에서만 · 기록을 남기지 않아요
+  opEnter: (g) => { if (!teacherOpen()) return; st.P[OP_ID] = opPlayer(g === "m" ? "m" : "f"); st.me = OP_ID; ui.view = "home"; st.msg = "🛠️ 관리자 모드예요. 모든 것이 열려 있고, 기록은 남지 않아요."; render(); window.scrollTo(0, 0); },
   opExit: () => { delete st.P[OP_ID]; opWipe(); st.me = LS.get("kk-me"); if (st.me && !st.P[st.me]) st.me = null; ui.view = "home"; st.msg = ""; render(); window.scrollTo(0, 0); },
   notMe: () => { if (st.me) untrust(st.me); document.getElementById("acctm")?.remove(); acctNow = null; st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
   titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
+  bkOpen: (k) => { toggleBook(k); render(); },
   tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 관리자 화면을 잠갔어요"; render(); },
   tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false, undefined, -1, 0, !!st.me && (LV_ALL as string[]).includes(s) && hardOn(get(st.me), s as LvSubj)); },
