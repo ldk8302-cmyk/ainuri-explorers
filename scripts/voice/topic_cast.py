@@ -17,8 +17,9 @@ def num(n):
         if k: o+=("" if k==1 else D[k])+w
     return (o+(D[n] if n else "")).strip()
 CNT={1:"한",2:"두",3:"세",4:"네",5:"다섯",6:"여섯",7:"일곱",8:"여덟",9:"아홉",10:"열"}; MON={6:"유",10:"시"}
+SAY=json.load(open(R+"/topic_say.json"))  # 받침을 잘못 이어 읽는 낱말만 소리 나는 대로 적어 줘요(화면 글은 그대로)
 def say(t):
-    t=c.speak(t,"ko"); t=re.sub(r"(\d+)월",lambda x:MON.get(int(x[1]),num(int(x[1])))+"월",t); t=re.sub(r"(\d+)(개|장|명|마리)",lambda x:(CNT.get(int(x[1])) or num(int(x[1])))+" "+x[2],t)
+    t=c.speak(t,"ko"); t=re.sub("|".join(sorted(SAY,key=len,reverse=True)),lambda x:SAY[x[0]],t); t=re.sub(r"(\d+)월",lambda x:MON.get(int(x[1]),num(int(x[1])))+"월",t); t=re.sub(r"(\d+)(개|장|명|마리)",lambda x:(CNT.get(int(x[1])) or num(int(x[1])))+" "+x[2],t)
     t=re.sub(r"\d[\d,]*",lambda x:num(int(x[0].replace(",",""))),t).replace("만원","만 원"); return t if t[-1] in ".?!" else t+"."
 y0=sf.read(c.REFS+"/narr.ogg",dtype="float32")[0]; pr=m.create_voice_clone_prompt(ref_audio=(y0,c.SR),ref_text=c.VOICES["narr"][1]); f0=c.pitch(y0)[0]
 def emb(y): e=m.model.extract_speaker_embedding(audio=y,sr=c.SR).float().numpy(); return e/np.linalg.norm(e)
@@ -45,7 +46,7 @@ for rnd in range(int(os.environ.get("ROUNDS","4"))):
         B=todo[i:i+BS]; X=[(CAR if tiny(M[h]) else '')+say(M[h]) for h in B]; t0=time.time(); torch.manual_seed(1000*rnd+i+7); a,sr=m.generate_voice_clone(text=X,language=["Korean"]*len(B),voice_clone_prompt=pr*len(B),temperature=.7 if rnd<2 else .55,subtalker_temperature=.7,max_new_tokens=max(c.opts(x)["max_new_tokens"] for x in X)); t1=time.time(); bad=0
         for h,x,y in zip(B,X,a):
             try:
-                y=c.tidy(y,sr); (f,wd),(q,hh)=c.pitch(y),heard(y,x); sim,dp,per=float(emb(y)@e0),12*np.log2(f/f0),len(y)/c.SR/max(4,len(c.norm(x)))
+                y=c.tidy(y,sr); (f,wd),(q,hh)=c.pitch(y),max(heard(y,x),heard(y,M[h])) if say(M[h])!=M[h] and any(k in M[h] for k in SAY) else heard(y,x); sim,dp,per=float(emb(y)@e0),12*np.log2(f/f0),len(y)/c.SR/max(4,len(c.norm(x)))
                 sc=q-max(0,.93-sim)*4-max(0,abs(dp)-3.5)*.05-max(0,per-.45)*2
             except Exception as ex: sc,hh,q,sim,dp=-1,"오류 "+str(ex)[:40],0,0,0
             if tiny(M[h]):
