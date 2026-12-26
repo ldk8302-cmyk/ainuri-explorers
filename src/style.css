@@ -833,7 +833,7 @@ td.lt { text-align: left; font-size: 14px; }
 /* 바탕화면에 추가 */
 .instb { white-space: nowrap; }
 .mbox.inst { text-align: left; max-height: 86vh; overflow-y: auto; }
-.mbox.inst h2, .mbox.inst > .sub { text-align: center; }
+.mbox.inst h2, .mbox.inst > .sub { display: block; text-align: center; word-break: keep-all; } .mbox.inst .ghost { margin-top: 14px; }
 .instico { display: block; margin: 0 auto 4px; border-radius: 18px; box-shadow: 0 4px 10px #0002; }
 .insth { margin: 12px 0 6px; font-size: 17px; color: var(--pri2); }
 .steps { margin: 0; padding-left: 0; list-style: none; counter-reset: st; display: grid; gap: 8px; }
@@ -2065,7 +2065,17 @@ svg.scn { border-radius: 16px; }
 .gzoom .htargets { flex: none; }
 
 /* 🎁 41단계: 5분 체험 */
-.trialq .trbig { font-size: 3.4rem; line-height: 1; }
+.mbox.trialq { max-width: 340px; padding: 26px 20px 20px; }
+.trialq .trbig { width: 116px; height: 116px; margin: 0 auto; border-radius: 50%; background: #f1ecff; display: grid; place-items: center; font-size: 62px; line-height: 1; }
+.trialq .trbig img.emo { width: 70px; height: 70px; margin: 0; }
+.mbox.trialq h2 { display: block; text-align: center; margin: 14px 0 4px; font-size: 25px; word-break: keep-all; }
+.trialq .sub { margin: 0 0 16px; text-align: center; word-break: keep-all; }
+.trialq .rdo li { background: #fff7dc; }
+.trialq .pri { font-size: 20px; } .trialq .ghost { margin-top: 14px; }
+@media (max-height: 460px) { /* 휴대폰 가로: 선물은 작게, 버튼은 나란히 */
+  .mbox.trialq { max-width: 520px; padding: 14px 18px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } .trialq > :not(button) { grid-column: 1 / 3; }
+  .trialq .trbig { width: 64px; height: 64px; } .trialq .trbig img.emo { width: 40px; height: 40px; } .mbox.trialq h2 { margin: 4px 0 0; } .trialq .sub { margin-bottom: 8px; } .trialq .rdo { margin-bottom: 10px; } .trialq .rdo li { padding: 6px 2px; } .trialq .ghost { margin-top: 0; }
+}
 #trialc { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 70; padding: 6px 16px; border-radius: 999px; background: linear-gradient(90deg, #ff7eb3, #ffb347); color: #fff; font-weight: 800; font-size: 1.05rem; box-shadow: 0 4px 14px rgba(255, 110, 150, .4); pointer-events: none; font-variant-numeric: tabular-nums; }
 #trialc.soon { animation: hint 0.9s ease-in-out infinite; }
 

@@ -587,7 +587,8 @@ function offerTrial() {
     LS.set("kk-trial", "1");
     const m = document.createElement("div");
     m.id = "trialq"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "5분 체험");
-    m.innerHTML = emojify(`<div class="mbox trialq"><div class="trbig">🎁</div><h2>5분 동안 모두 열어 줄게요!</h2><p class="sub">처음 온 친구 선물! (딱 한 번)<br><b>모든 지역 · 놀이 · 꾸미기</b>를 마음껏 해 봐요.</p><button class="pri wide" data-act="trialGo">🎉 체험할래요</button><button class="ghost wide" data-act="trialNo">다음에 안 할게요</button></div>`);
+    const all = [["🗺️", "모든 지역"], ["🎮", "모든 놀이"], ["👗", "꾸미기"]];
+    m.innerHTML = emojify(`<div class="mbox trialq"><div class="trbig">🎁</div><h2>5분 동안 모두 열려요!</h2><p class="sub">처음 온 친구에게 딱 한 번 주는 선물</p><ul class="rdo">${all.map(([e, t]) => `<li><span>${e}</span>${t}</li>`).join("")}</ul><button class="pri big wide" data-act="trialGo">체험할래요</button><button class="ghost wide" data-act="trialNo">안 할게요</button></div>`);
     document.body.appendChild(m);
   });
 }
