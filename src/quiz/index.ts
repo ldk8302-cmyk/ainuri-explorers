@@ -148,7 +148,7 @@ export function pickTheme(k: string, level: number, ctx: PickCtx, tries = 120): 
   let oldest: Q | null = null, oldestAt = Infinity;
   for (let t = 0; t < tries; t++) {
     let q: Q;
-    try { const raw = themeQ(k, level); q = finish(raw.s, raw); } catch { continue; }
+    try { const raw = themeQ(k, level); q = finish(raw.s, raw); q.th = k; } catch { continue; }
     if (validate(q) || cantHere(q) || ctx.used.has(q.key)) continue;
     const at = ctx.seenAt.get(q.key);
     if (at === undefined) return q;

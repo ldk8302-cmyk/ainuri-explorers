@@ -21,6 +21,7 @@ export interface Q {
   f?: Fmt;            // 형식(없으면 고르기)
   x?: any;            // 형식별 자료
   rv?: boolean;       // 복습 문제
+  th?: string;        // 주제 문제면 주제 이름(달력 cal · 시계 clock …) — 주제 연습의 복습은 같은 주제만 내요
   ko?: string;        // 영어 지시문 문제의 한국어 도움말(🇰🇷 버튼으로 읽어 줘요)
 }
 

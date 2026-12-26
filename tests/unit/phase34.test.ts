@@ -4,12 +4,13 @@ import { finish, validate, pickIx } from "../../src/quiz";
 import { GENX, genIx } from "../../src/quiz/interactive";
 import { GLYPH, CONS, VOWS, DIGS, UPS, LOWS, glyphOf, scoreTrace, sample, type Pt } from "../../src/data/strokes";
 import { ixAct, ixReveal } from "../../src/ui/widgets";
-import { newIx, nextQuestion, startStage, recordDone, pickIxSlots, finishStage, type Stage } from "../../src/game/stage";
+import { reviewFits, newIx, nextQuestion, startStage, recordDone, pickIxSlots, finishStage, type Stage } from "../../src/game/stage";
 import { blank, normalize } from "../../src/game/player";
 import { streakOf, stampToday, goalStep, addReview, dueReview, doneReview, prevDay, giveRandomSticker } from "../../src/game/extras";
 import { seasonOf, inShop, IT } from "../../src/data/items";
 import { STK } from "../../src/data/stickers";
 import type { Q, Subj } from "../../src/quiz/types";
+import { GROUPS } from "../../src/data/regions";
 
 // localStorage 흉내(복습 문제 저장)
 const mem: Record<string, string> = {};
@@ -263,6 +264,19 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
     expect(dueReview("pr", "2026-12-16").map((x) => x.key)).toEqual([q.key]);
     doneReview("pr", q.key);
     expect(dueReview("pr", "2026-12-16")).toEqual([]);
+  });
+  test("주제 연습(달력·시계…)에는 그 주제 문제만 나와요: 다른 과목·다른 주제 복습은 섞이지 않아요", () => {
+    const stray = (s: Subj, k: string, th?: string): Q => ({ ...finish(s, { t: "x", big: "1 + 1 = ?", sub: k, opts: ["1", "2"], ans: "2" }), key: k, ...(th ? { th } : {}) });
+    for (const g of GROUPS) for (let n = 0; n < 6; n++) {
+      const p = blank("pt" + n), S = startStage(p, "x", false, g.k);
+      S.rv = [stray("a", "몸으로"), stray("m", "예전 기록"), stray("m", "다른 주제", "zoo"), stray("m", "같은 주제", g.th[0])];
+      const seen: Q[] = [];
+      for (let i = 0; i < 10; i++) { const q = nextQuestion(S, p); seen.push(q); recordDone(S, p, true); }
+      for (const q of seen) expect(g.th, g.k + " " + q.key).toContain(q.th);
+      expect(seen.filter((q) => q.rv).map((q) => q.key)).toEqual(["같은 주제"]);
+    }
+    const p = blank("pm"), S = startStage(p, "m", false);
+    expect(reviewFits(S, stray("m", "a"))).toBe(true); expect(reviewFits(S, stray("a", "b"))).toBe(false); expect(reviewFits(startStage(p, "x", false), stray("a", "c"))).toBe(true);
   });
   test("스티커는 없는 것부터 주고, 저장 데이터는 정리돼요", () => {
     const p = blank("p7");

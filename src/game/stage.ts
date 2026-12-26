@@ -134,6 +134,9 @@ export function startStage(p: Player, sub: StageSub, map: boolean, grp?: string,
 
 export const subjectAt = (S: Stage): Subj => (S.plan && S.plan[S.i] && !S.plan[S.i].startsWith("o") ? (S.plan[S.i] as Subj) : S.sub === "x" ? SUBJ_ORDER[S.i % 5] : S.sub);
 
+/** 이 복습 문제가 지금 단계에 어울리나요? 주제 연습(달력·시계…)은 같은 주제만, 과목 연습은 같은 과목만 */
+export const reviewFits = (S: Stage, q: Q) => (S.grp ? !!q.th && S.th.includes(q.th) : S.sub === "x" || q.s === S.sub);
+
 export function nextQuestion(S: Stage, p: Player): Q {
   const seenAt = new Map<string, number>();
   p.seen.forEach((k, i) => seenAt.set(k, i));
@@ -153,9 +156,9 @@ export function nextQuestion(S: Stage, p: Player): Q {
     if (!q && (o === "s" || o === "a") && Math.random() < 0.6) q = pickLevel(o, S.d, { used: S.used, seenAt, weak });
     if (!q) q = o === "s" || o === "a" ? pickQuestion(o, S.d, { used: S.used, seenAt, fun: FUN_RATE_MAP }) : pickQuestion(rp(SUBJ_ORDER), S.d, { used: S.used, seenAt, fun: 1, theme: false });
   }
-  // 복습 문제: 단계 앞쪽에 하나씩(이번 단계 과목과 같은 것만)
+  // 복습 문제: 단계 앞쪽에 하나씩(이번 단계 주제·과목과 같은 것만)
   if (!q && !S.plan && S.rv.length && S.i < 3) {
-    const k = S.rv.findIndex((r) => (S.sub === "x" || r.s === S.sub) && !S.used.has(r.key));
+    const k = S.rv.findIndex((r) => reviewFits(S, r) && !S.used.has(r.key));
     if (k >= 0) { q = { ...S.rv[k], rv: true }; S.rv.splice(k, 1); }
   }
   const fun = S.map ? FUN_RATE_MAP : FUN_RATE;
