@@ -20,7 +20,7 @@ import { isOp } from "../game/op";
 import type { Gain } from "../game/activity";
 import { BOOK } from "../game/rewards";
 import { dinoStars, dinoEnglish, DINO_ADULT } from "./dinoExtra";
-import { puChap, puEnglish, PU_ADULT, PU_END, PU_SLOW } from "./puExtra";
+import { isPu, puChap, puDone, puEnglish, PU_SLOW } from "./puExtra";
 
 export interface StoryCtx { id: string; name: string; reward: (o: { first: boolean; star: number; full: boolean; count: number }) => Gain; onClose: () => void }
 
@@ -83,6 +83,8 @@ function togglePlay() {
   hold = false; read(langOf(), playSt === "off" ? at0 : null);
 }
 /* ── ▶▶ 자동 재생: 다 읽으면 저절로 다음 화면으로(마지막 화면에서는 멈춰서 질문을 기다려요) ── */
+/** 다 읽었을 때 하는 말(2편부터 받침에 맞게 을/를 — 앞 책은 녹음이 "를"로 되어 있어 그대로 둬요) */
+export const doneSay = (s: Story) => `${s.title}${s.k === "pu2" ? "을" : "를"} 다 읽었어요! 정말 잘했어요`;
 /** 🕒 이 책을 펼쳐 읽은 지 몇 분 지났는지 — 자동 재생 단추 옆에 같은 모양으로 보여요(앱을 내려 둔 동안은 세지 않아요) */
 let readMs = 0, readTick = 0;
 const readFor = () => { const m = Math.floor(readMs / 60000); return m < 1 ? "방금 시작" : `${m}분 지남`; };
@@ -219,15 +221,15 @@ const isNew = (s: Story) => !!s.on && Date.now() - Date.parse(s.on) < 14 * 864e5
 /** 📕 진짜 책처럼: 책등 · 표지 그림 · 제목 */
 const CLOTH = ["#b5483d", "#2f6f73", "#7a4f9a", "#3c6aa8", "#a8632a", "#4d7a3a", "#a63f6b", "#4a5a8c"];
 /** 파랑새반 책은 그림에 어울리는 색 */
-const CLOTH_OF: Record<string, string> = { pu: "#3b4590", dino: "#4c8a3c", ocean: "#1c7bb0", santa: "#b9403d", jungle: "#38865a", rapunzel: "#6b7f3a", snowqueen: "#4a5fa5" };
+const CLOTH_OF: Record<string, string> = { pu: "#3b4590", pu2: "#2f62a8", dino: "#4c8a3c", ocean: "#1c7bb0", santa: "#b9403d", jungle: "#38865a", rapunzel: "#6b7f3a", snowqueen: "#4a5fa5" };
 function bookFace(s: Story, size: number, en = false) {
-  const wide = s.k === "pu", art = cover(s, size); // 푸언니 책은 그림이 4:3
+  const wide = isPu(s.k), art = cover(s, size); // 푸언니 책은 그림이 4:3
   return `<span class="bk${wide ? " wide" : ""}" style="--bc:${CLOTH_OF[s.k] || CLOTH[STORIES.indexOf(s) % CLOTH.length]}"><span class="bkart">${art}</span><span class="bkt"><b>${s.title}</b>${en ? `<i lang="en">${s.en}</i>` : ""}</span></span>`;
 }
 /** 표지·장면 그림 */
 /** 표지로 쓸 장면(쪽 번호 0부터, 중간 그림 글자) */
 const COVER_OF: Record<string, [number, string]> = { rapunzel: [6, "b"], snowqueen: [4, "b"] };
-const cover = (s: Story, size: number) => (COVER_OF[s.k] ? taleArt(s.k, COVER_OF[s.k][0], size, "book", COVER_OF[s.k][1]) : s.k === "ocean" || s.k === "dino" || s.k === "pu" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
+const cover = (s: Story, size: number) => (COVER_OF[s.k] ? taleArt(s.k, COVER_OF[s.k][0], size, "book", COVER_OF[s.k][1]) : s.k === "ocean" || s.k === "dino" || isPu(s.k) ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
 /** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
 const pic = (k: string, size: number) => {
   // 세계 명작·옛이야기는 새로 그린 그림(그림이 있는 친구·물건만)
@@ -239,7 +241,7 @@ const pic = (k: string, size: number) => {
 /** 🐦 파랑새반 이야기 친구들 이름 */
 const BLUE_N: Record<string, string> = { jall: "일곱 친구", chaebin: "채빈", hayul: "하율", jia: "지아", somin: "소민", roun: "로운", juhwan: "주환", siwoo: "시우", jfrog: "개구리", jelephant: "아기 코끼리", jmonkey: "원숭이", jparrot: "앵무새", jsloth: "나무늘보", jtiger: "호랑이", chaebin2: "채빈", hayul2: "하율", jia2: "지아", somin2: "소민", roun2: "로운", juhwan2: "주환", siwoo2: "시우", sall: "일곱 친구", chaeeun: "채은", harin: "하린", yunsik: "윤식", somi: "소미 선생님", hyangkyung: "향경 선생님", xsanta: "산타 할아버지", rudolph: "루돌프", rounmom: "로운이 엄마", jiamom: "지아 엄마", "pu-basic": "푸언니" };
 /** 🌊 바다 이야기 동그라미 이름 · 그림이 오기 전 대신 보일 그림 친구 */
-const SEA_N: Record<string, string> = { "p-mom": "푸언니 엄마", "p-dad": "푸언니 아빠", "p-kongi": "콩이", "p-mongi": "몽이", "p-apple": "사과푸", "p-folk": "마을 곰", chaeeun: "채은", "o-gyeol": "결", "o-saebom": "새봄", "o-mom": "엄마", "o-twins": "결이와 새봄이", "o-trio": "엄마와 쌍둥이", "o-orca": "범고래", "o-turtle": "바다거북", "o-clown": "흰동가리", "o-seahorse": "분홍 해마", "o-puffer": "복어", "o-mandarin": "만다린피시", "o-frogfish": "씬벵이", "o-babyocto": "아기 문어", "o-redocto": "빨간 문어", "o-manta": "만타가오리", "o-babymanta": "아기 만타" };
+const SEA_N: Record<string, string> = { "p-mom": "푸언니 엄마", "p-dad": "푸언니 아빠", "p-kongi": "콩이", "p-mongi": "몽이", "p-apple": "사과푸", "p-folk": "마을 곰", "p-appleb": "사과푸", "p-moon": "달님", "p-blue": "파랑이", "p-owl": "부엉이 할머니", "p-ghost": "하얀 유령", "p-shadow": "그림자 대장", "p-whale": "털실 고래", chaeeun: "채은", "o-gyeol": "결", "o-saebom": "새봄", "o-mom": "엄마", "o-twins": "결이와 새봄이", "o-trio": "엄마와 쌍둥이", "o-orca": "범고래", "o-turtle": "바다거북", "o-clown": "흰동가리", "o-seahorse": "분홍 해마", "o-puffer": "복어", "o-mandarin": "만다린피시", "o-frogfish": "씬벵이", "o-babyocto": "아기 문어", "o-redocto": "빨간 문어", "o-manta": "만타가오리", "o-babymanta": "아기 만타" };
 const picN = (k: string) => BLUE_N[k] || SEA_N[k] || CLASSIC_N[k] || TOYS[k]?.n || picName(k) || k;
 
 /** 몇 번째 그림인지(0부터): 명작은 장면 번호, 그림책은 화면마다 하나 */
@@ -386,7 +388,7 @@ function showPage() {
       <button class="pri${lk}" data-s="next"${lk ? ' aria-disabled="true"' : ""}>${nextT}</button>
     </div>
   </div>`);
-  el()?.classList.toggle("bk-pu", B.k === "pu"); // 🏮 푸언니 이야기: 그림 칸이 4:3
+  el()?.classList.toggle("bk-pu", isPu(B.k)); // 🏮 푸언니 이야기: 그림 칸이 4:3
   el()?.classList.toggle("bk-dino", B.k === "dino"); // 🦖 공룡 이야기: 숲 초록 + 금빛 바탕
   const wait = big ? turnPage(g0, document.getElementById("bigv"), wasBack) : turnArt(a0, document.querySelector(".reader .sart"), wasBack);
   if (hold) { readSeq++; at0 = null; where = () => null; paintPlay("off"); }
@@ -681,10 +683,10 @@ function finish() {
     ${lines.length ? `<ul class="bonus">${lines.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
     <p class="tiny">읽은 책 ${n}/${shown().length}권${n >= shown().length ? " · 모든 명작을 읽었어요! 📚👑" : ""}</p>
     ${B.k === "dino" ? `<p><button class="pri dEngB" data-s="deng">📘 오늘의 영어</button></p><p class="tiny dadultS"><b>읽어 주는 어른께</b> · ${DINO_ADULT}</p>` : ""}
-    ${B.k === "pu" ? `<p class="pend"><b>${PU_END[0]}</b><small>${PU_END[1]}</small></p><p><button class="pri dEngB" data-s="deng">📘 오늘의 영어</button></p><p class="tiny dadultS"><b>읽어 주는 어른께</b> · ${PU_ADULT}</p>` : ""}
+    ${puDone(B.k)}
     <div class="snav"><button class="ghost" data-s="shelf">📚 다른 책</button><button class="pri" data-s="x">🏠 홈으로</button></div>
   </div>`);
-  say("끝까지 다 읽었어요! 정말 잘했어요!");
+  say(doneSay(B));
 }
 
 /** ✕ 책 닫기: 책 고르는 화면으로 돌아가요(읽던 책이 보이는 자리로) */
@@ -774,7 +776,7 @@ function onClick(e: Event) {
   if (a.startsWith("read:")) { const v = a.slice(5); return read(v === "en" ? "en" : v === "ko" ? "ko" : "both"); }
   if (a.startsWith("lang:")) { const v = a.slice(5); LS.set("kk-slang", v === "ko" || v === "en" ? v : "both"); hush(); hold = false; return showPage(); }
   // 🦖 공룡 이야기: 오늘의 영어(낱말·문장을 누르면 영어로 들려줘요)
-  if (a === "deng") { hush(); doneHtml = el()?.innerHTML || ""; mount(B?.k === "pu" ? puEnglish() : dinoEnglish()); return; }
+  if (a === "deng") { hush(); doneHtml = el()?.innerHTML || ""; mount(B && isPu(B.k) ? puEnglish(B.k) : dinoEnglish()); return; }
   if (a === "dback") { hush(); if (doneHtml) { const m = el(); if (m) m.innerHTML = doneHtml; } return; }
   if (a.startsWith("den:")) { hush(); say(a.slice(4), "en-US"); return; }
   if (a === "qread") { sayQ(); return; }
