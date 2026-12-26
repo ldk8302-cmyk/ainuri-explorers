@@ -15,7 +15,7 @@ export const itemOpen = (i: Pick<Item, "price" | "ss">, pg: number) => pg >= ite
 export const BOX_NEED = 1;
 /** 놀이마다 필요한 지도 단계 수 */
 export const GAME_NEED: Record<string, number> = {
-  draw: 1, memory: 1, maze: 2, balloon: 4, puzzle: 6, spot: 8, num: 10, dots: 12, simon: 16, hidden: 20, shadow: 28
+  draw: 1, memory: 1, maze: 2, bubble: 4, puzzle: 6, spot: 8, mole: 10, catch: 12, band: 16, hidden: 20, run: 28
 };
 /** 부모님이 ‘처음부터 모두’를 고르면 탐험 지도와 상관없이 다 열려요 */
 export const gameOpen = (k: string, pg: number) => evOn() || boxMode() === "all" || pg >= (GAME_NEED[k] ?? 0);

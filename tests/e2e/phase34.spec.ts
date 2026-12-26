@@ -176,7 +176,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await expect(p.locator(".note", { hasText: "티켓이 필요해요" })).toBeVisible();
   });
 
-  test("다른 그림·숨은 그림·점 잇기·풍선·그림 그리기 모두 끝까지 할 수 있어요", async ({ page: p }, ti) => {
+  test("다른 그림·숨은 그림·카드 짝·비눗방울·그림 그리기 모두 끝까지 할 수 있어요", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "놀이왕");
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].tk = 10; k.st.P[k.st.me].pg = Math.max(k.st.P[k.st.me].pg || 0, 60); });
@@ -193,36 +193,29 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await open("spot");
     if (ti.project.name === "w390") await shot(p, "4-다른그림");
     await noHorizontalOverflow(p);
-    const sp = (await G()).items as { m: string }[];
-    for (let i = 0; i < sp.length; i++) if (sp[i].m) await p.locator(`.sphit[data-arg="c:${i}"]`).first().click({ force: true });
+    const sp = (await G()).items as unknown[]; expect(sp).toHaveLength(5);
+    for (let i = 0; i < sp.length; i++) await p.locator(`.sphit[data-arg="c:${i}"]`).first().click({ force: true });
     await finish();
 
     await open("hidden");
     if (ti.project.name === "w390") await shot(p, "4-숨은그림");
     const items = (await G()).items as { t: number }[];
-    for (let t = 0; t < items.length; t++) await p.locator(`[data-arg="i:${items.findIndex((x) => x.t === t)}"]`).click({ force: true });
+    for (let t = 0; t < 8; t++) await p.locator(`[data-arg="i:${items.findIndex((x) => x.t === t)}"]`).click({ force: true });
     await finish();
 
-    await open("dots");
-    const n = (await G()).pts.length;
-    await p.locator(`[data-arg="d:3"]`).click({ force: true }); // 순서가 아니면 그대로
-    expect((await G()).next).toBe(1);
-    for (let i = 1; i <= n; i++) {
-      if (i === 5 && ti.project.name === "w390") await shot(p, "4-점잇기");
-      await p.locator(`[data-arg="d:${i}"]`).click({ force: true });
-    }
+    await open("memory");
+    const cards = (await G()).cards as string[];
+    for (const c of new Set(cards)) for (const i of cards.map((x, k) => (x === c ? k : -1)).filter((x) => x >= 0)) await p.locator(`[data-arg="m:${i}"]`).click({ force: true });
     await finish();
 
-    await open("balloon");
-    await p.evaluate(() => { (window as any).__kk.games.gameState().end = Date.now() + 2500; });
-    await expect(p.locator(".bal").first()).toBeVisible();
-    if (ti.project.name === "w390") await shot(p, "4-풍선");
-    await p.locator(".bal").first().click({ force: true });
+    await open("bubble");
+    await expect(p.locator(".bub").first()).toBeVisible({ timeout: 6000 });
+    await p.evaluate(() => { (window as any).__kk.games.arc().left = 0.3; });
     await finish();
     expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].stk.filter((x: string) => !x.startsWith("x")).length; })).toBe(3); // 배지(이벤트) 빼고 · 28단계: 처음엔 하루 3개까지(그 뒤 놀이는 포인트만)
 
     await open("draw");
-    await expect(p.locator(".sk")).toHaveCount(12); // 그림책 장면 12가지
+    await expect(p.locator(".sk")).toHaveCount(16); // 그림책 장면 16가지
     await p.locator(".sk").first().click();
     await p.locator("[data-arg='o:brush']").click();
     const box = (await p.locator("#dcv").boundingBox())!;

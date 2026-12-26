@@ -12,6 +12,7 @@ import { emojify } from "./emoji";
 import { DRAWN, DRAWN_CAP, PEOPLE, PERSON, personPhoto, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic } from "../data/flowers";
 import { PLACES, placePic } from "../data/places";
+import type { Gain } from "../game/activity";
 
 /** 이름은 낱말만 뚝 읽지 않고 문장으로("수국이에요.") */
 export const nameSay = (n: string) => josa(n, "이에요/예요") + ".";
@@ -30,7 +31,7 @@ const ALBUM: Record<"flower" | "spot", Card[]> = {
   spot: PLACES.map((p) => ({ k: p.k, name: p.name, src: placePic(p.k), sub: `📍 ${p.at}`, tell: p.tell }))
 };
 const album = () => ALBUM[C!.k === "spot" ? "spot" : "flower"];
-interface State { who: string; go: (k: CardTopic) => void; k: CardTopic; at: string; page: "list" | "card" | "quiz" | "done"; qi: number; opts: string[]; wrong: Set<string>; ok: boolean; run: number }
+interface State { who: string; go: (k: CardTopic) => void; k: CardTopic; at: string; page: "list" | "card" | "quiz" | "done"; qi: number; opts: string[]; wrong: Set<string>; ok: boolean; run: number; reward?: (left: number) => Gain; gain?: Gain }
 let C: State | null = null;
 const KEY = (id: string) => "kk-tc-" + id;
 const seen = (id: string): string[] => { try { const a = JSON.parse(localStorage.getItem(KEY(id)) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
@@ -38,9 +39,9 @@ const mark = (id: string, k: string) => { try { localStorage.setItem(KEY(id), JS
 const root = () => document.getElementById("tcm");
 const pic = (src: string, cls = "") => `<img class="tcpic ${cls}" src="${src}" alt="" draggable="false" loading="lazy">`;
 
-export function openCards(k: CardTopic, who: string, go: (k: CardTopic) => void) {
+export function openCards(k: CardTopic, who: string, go: (k: CardTopic) => void, reward?: (left: number) => Gain) {
   root()?.remove();
-  C = { who, go, k, at: "", page: "list", qi: 0, opts: [], wrong: new Set(), ok: false, run: 0 };
+  C = { who, go, k, at: "", page: "list", qi: 0, opts: [], wrong: new Set(), ok: false, run: 0, reward };
   const m = document.createElement("div");
   m.id = "tcm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", TITLE[k].replace(/^\S+ /, ""));
   m.addEventListener("click", onClick);
@@ -82,7 +83,7 @@ function quiz() {
 }
 function done() {
   const p = PERSON[C!.at], rest = PEOPLE.find((x) => !seen(C!.who).includes(x.k));
-  return `${X}<h2>⭐ ${p.name} 이야기 끝!</h2>${pic(personPic(p.k), "mid")}<p class="tcwho">${p.who}</p>
+  return `${X}<h2>⭐ ${p.name} 이야기 끝!</h2>${pic(personPic(p.k), "mid")}<p class="tcwho">${p.who}</p>${C!.gain ? `<p class="tcgain">💰 +${C!.gain.pt}P${C!.gain.lines.map((l) => `<br>${l}`).join("")}</p>` : ""}
     ${rest ? `<button class="pri big wide" data-tc="open:${rest.k}">다음 위인: ${rest.name} ▶</button>` : `<button class="pri big wide" data-tc="go">👑 위인 퀴즈 ▶</button>`}<button class="ghost wide" data-tc="list">목록으로</button>`;
 }
 function photo() {
@@ -131,7 +132,7 @@ function onClick(ev: Event) {
     if (o === p.quiz[C.qi][1]) { C.ok = true; sfx("ok"); paint(); read([OK_SAY, o], 0, undefined, () => { /* */ }); } else { C.wrong.add(o); sfx("no"); paint(); say(NO_SAY); }
     return;
   }
-  if (a === "next") { if (++C.qi < PERSON[C.at].quiz.length) return ask(); mark(C.who, C.at); C.page = "done"; sfx("sparkle"); paint(); say(doneSay(PERSON[C.at])); }
+  if (a === "next") { if (++C.qi < PERSON[C.at].quiz.length) return ask(); const first = !seen(C.who).includes(C.at); mark(C.who, C.at); C.gain = first ? C.reward?.(PEOPLE.filter((x) => !seen(C!.who).includes(x.k)).length) : undefined; C.page = "done"; sfx("sparkle"); paint(); say(doneSay(PERSON[C.at])); }
 }
 function show(k: string) { C!.at = k; C!.page = "card"; sfx("tap"); paint(); readNow(); }
 function readNow() {

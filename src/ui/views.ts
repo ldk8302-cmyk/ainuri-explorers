@@ -16,6 +16,7 @@ import { installBtn, installSnd } from "./install";
 import { GAMES } from "./gameList";
 import { GAME_NEED, itemNeed, itemOpen, needPlace, BOX_NEED, TK_BUY_NEED, boxOpen } from "../game/unlock";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
+import { ACTIVITY, BADGE, DAILY } from "../game/rewards";
 import { st, get, players, serverMode, isBaseClass, isBlueClass, isPreview, LS } from "../store";
 import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treatReady } from "../game/nuri";
 import { loadCare, mood, wish, restHours, ILL_TXT, MEAL, SNACK, LOVE_GOAL, type Ill } from "../game/care";
@@ -448,15 +449,7 @@ export function stkGuideModal() {
 }
 /** 빈 칸: 이 스티커 얻는 법 한 줄 + 바로 가기 [글, 동작, 값] */
 export function stkHow(id: string): [string, string, string] {
-  const M: Record<string, [string, string, string]> = {
-    x3: ["3일 연속 출석!", "", ""], x7: ["7일 연속 출석!", "", ""], xg: ["오늘의 목표 해내기!", "tab", "home"],
-    xm: ["크리스마스에 와요!", "", ""], xn: ["설날에 와요!", "", ""], xk: ["어린이날에 와요!", "", ""],
-    xl: ["레벨 업 하기!", "tab", "map"], xb: ["도전 보스 이기기!", "tab", "map"], xi: ["섬 하나 다 깨기!", "tab", "map"],
-    xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시계 읽기 주제 80점!", "topic", "clock"], xs: ["돈 세기 주제 80점!", "topic", "shop"], xj: ["우리나라 주제 80점!", "topic", "korea"],
-    xh: ["국어 5단계 끝!", "tab", "learn"], xq: ["수학 5단계 끝!", "tab", "learn"], xe: ["영어 5단계 끝!", "tab", "learn"],
-    xz: ["과학 5단계 끝!", "tab", "learn"], xa: ["예체능 5단계 끝!", "tab", "learn"], xr: ["코딩 5단계 끝!", "tab", "learn"]
-  };
-  return M[id] ?? ["모험하면 나와요!", "tab", "map"];
+  return BADGE[id] ?? ["모험하면 나와요!", "tab", "map"];
 }
 export function stkHowModal(id: string) {
   const [t, a, v] = stkHow(id), tier = sTier(id), mys = tier >= 3;
@@ -903,6 +896,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <li>🥚 <b>누리</b>: 문제를 풀어 모은 💰 포인트로 밥을 주면 자라요. 간식을 너무 많이 주거나 돌보지 않으면 아파요.</li>
       <li>🛍️ <b>상점 · 스티커북</b>: 포인트로 옷을 사고, 공부하며 스티커를 모아요.</li>
     </ul>
+    <details class="rwguide"><summary>🎁 무엇을 하면 무엇을 받나요?</summary><ul class="acctl">${[...Object.values(ACTIVITY).map((a) => [a.icon, a.name, a.gives]), ...DAILY].map(([i, n, g]) => `<li>${i} <b>${n}</b>: ${g}</li>`).join("")}</ul></details>
     <button class="ghost wide" data-act="acctStep" data-arg="more">← 더 보기</button></div>`;
   if (step === "share") return `<div class="mbox acct">
     <h2>💌 지인에게 소개하기</h2>
