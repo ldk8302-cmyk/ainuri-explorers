@@ -674,7 +674,7 @@ td.lt { text-align: left; font-size: 14px; }
 .mcard.up { transform: rotateY(180deg); }
 .mcard.ok .front { border-color: #2fbf9b; background: #e9fbf4; }
 @keyframes rise { to { transform: translateY(calc(-62vh - 240px)); } }
-.dpad { position: relative; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1; border-radius: 20px; overflow: hidden; border: 4px solid #fff; box-shadow: var(--shadow); background: #fff; }
+.dpad { position: relative; width: 100%; max-width: clamp(320px, 62dvh, 536px); margin: 0 auto; aspect-ratio: 1; border-radius: 20px; overflow: hidden; border: 4px solid #fff; box-shadow: var(--shadow); background: #fff; }
 .dpad canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .dpad .tpl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 6px; }
@@ -1311,7 +1311,7 @@ svg.toy { display: block; overflow: visible; }
 .skcat.on { background: #ff6fa5; color: #fff; border-color: #ff6fa5; }
 .skgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .sk { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; padding: 6px; border-radius: 18px; background: #fff; border: 3px solid #f1e8ff; box-shadow: 0 3px 0 rgba(61, 51, 85, 0.08); color: var(--ink); }
-.sk svg { width: 100%; aspect-ratio: 1; height: auto; }
+.sk svg, .sk img { width: 100%; aspect-ratio: 1; height: auto; }
 .sk small { font-size: 13px; }
 .dpad .tpl { mix-blend-mode: multiply; }
 .dtools { display: flex; gap: 6px; justify-content: center; margin: 10px 0 2px; }
@@ -3099,7 +3099,7 @@ body:has(.gmenu.fun) #sky { opacity: 0; }
 .arcfx i { position: absolute; width: 11px; height: 11px; margin: -5px; border-radius: 50%; background: #fff; transform: rotate(var(--a)); animation: arcspk .5s ease-out forwards; } .arcfx.big i { background: #ffe14d; } .arcfx.hi i { display: none; } @keyframes arcspk { to { transform: rotate(var(--a)) translateY(-54px) scale(.2); opacity: 0; } }
 .hole { position: absolute; overflow: hidden; cursor: pointer; } .hole .mo { position: absolute; left: 50%; bottom: 27%; width: 88%; height: auto; transform: translate(-50%, 155%); } .hole .mo.gold { filter: drop-shadow(0 0 9px #ffd23f); } .hole .cv { position: absolute; left: 50%; bottom: 0; width: 100%; height: 56%; object-fit: contain; object-position: 50% 100%; translate: -50% 0; } .hole.hit .cv { animation: shake .3s; }
 .arcbear { transform-origin: 50% 100%; bottom: 0; top: auto; aspect-ratio: 1 / 1.3; } .arcbear .br { position: absolute; left: 5%; bottom: 24%; width: 90%; } .arcbear .bk { position: absolute; left: 0; bottom: -6%; width: 100%; filter: drop-shadow(0 -2px 3px #0003); }
-.arcdog .dg { width: 100%; display: block; filter: drop-shadow(0 4px 3px #0003); } .arcdog.ouch { animation: fblink .2s steps(2, jump-none) infinite; }
+.arcdog .dg { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; } .arcdog .dg.on { visibility: visible; }
 .arcroll { position: absolute; inset: 0; will-change: transform; } .arcroll img { position: absolute; top: 0; height: 100%; }
 .blk.bonk { animation: none; filter: brightness(1.1) saturate(.7); }
 .arc-band { background: radial-gradient(circle at 50% 40%, #7fb069, #24502f); } .arc-band .arcbg { filter: blur(18px) brightness(.62); inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); }

@@ -29,7 +29,9 @@ const GERM = ["yum/germ-a", "yum/germ-b", "yum/germ-c"].map(Q);
 const COVER = ["farm/bush", "farm/hay", "farm/bush", "farm/crate", "farm/bush", "farm/basket"].map(Q);
 const PAL: [string, string][] = [[Q("farm/chick"), "병아리"], [Q("farm/lamb"), "아기 양"], [Q("farm/piglet"), "아기 돼지"]];
 const BLOCK: [string, number, number][] = [[Q("farm/bush"), 0.9, 0.79], [Q("farm/hay"), 0.95, 0.78], [Q("farm/crate"), 0.8, 0.61], [Q("sea/rock"), 0.8, 0.62]]; // 그림, 너비, 높이(강아지 키에 견주어)
-const DOG = Q("talk/act-run"), BEAR = Q("yum/bear"), BEARSAD = Q("yum/bear-sad"), BASKET = Q("market/mk-basket"), STAR = IT("star");
+/** 강아지 동작: 달리기 3장 · 폴짝 · 아이쿠(같은 크기, 발바닥 높이를 맞춰 둔 그림) */
+const DOGS = ["run1", "run2", "run3", "jump", "oops"].map((k) => `${import.meta.env.BASE_URL}art/playroom/dog-${k}.webp`);
+const BEAR = Q("yum/bear"), BEARSAD = Q("yum/bear-sad"), BASKET = Q("market/mk-basket"), STAR = IT("star");
 const MOLE = Q("mine/mole"), WOW = Q("mine/mole-wow"), GOLD = Q("mine/mole-gold");
 /** 음악대: 장면 그림 속 연주자 자리(%)와 진짜 악기 소리 */
 export const BAND: [string, string, number, number, number, string][] = [
@@ -114,7 +116,7 @@ export function mountArc() {
     if (A.kind === "catch" && e.key.startsWith("Arrow")) A.to = Math.min(0.94, Math.max(0.06, A.to + (e.key === "ArrowLeft" ? -0.12 : e.key === "ArrowRight" ? 0.12 : 0)));
   });
   if (a.kind === "catch") { const w = box("arcbear"); w.id = "arcbear"; w.append(pic(BEAR, "br"), pic(BASKET, "bk")); f.appendChild(w); }
-  if (a.kind === "run") { const d = box("arcdog"); d.id = "arcdog"; d.appendChild(pic(DOG, "dg")); f.appendChild(d); }
+  if (a.kind === "run") { const d = box("arcdog"); d.id = "arcdog"; DOGS.forEach((u, i) => d.appendChild(pic(u, "dg" + (i ? "" : " on")))); f.appendChild(d); }
   if (a.kind === "band") { a.seq = [R(0, 5), R(0, 5)]; bandPro(); }
   let last = 0;
   const loop = (now: number) => {
@@ -241,11 +243,13 @@ function roll() {
 function jump() { const a = A!; if (!a.on || a.jumps >= 2) return; a.jumps++; a.vy = -unit() * (a.jumps === 1 ? 2.05 : 1.6); sfx("tap"); }
 function stRun(dt: number) {
   const a = A!, U = unit(), D = U * 0.3, gy = H * 0.8, dx = W * 0.22 + D * 0.2; a.daze = Math.max(0, a.daze - dt);
-  const v = U * (0.72 + hard() * 0.42) * (a.daze ? 0.45 : 1);
+  const v = U * (0.72 + hard() * 0.42) * (a.daze ? 0.25 : 1);
   a.off += v * dt; a.vy += U * 5.2 * dt; a.dy += a.vy * dt; if (a.dy >= 0) { a.dy = 0; a.vy = 0; a.jumps = 0; }
   const r = $("arcroll"); if (r) r.style.transform = `translateX(${-((a.off * 0.55) % Number(r.dataset.w || 1))}px)`;
-  const dg = $("arcdog"); if (dg) { const g = !a.dy; dg.style.width = D + "px"; dg.classList.toggle("ouch", !!a.daze); dg.style.transform = `translate(${dx - D / 2}px, ${(gy - D * 0.88 + a.dy + (g ? -Math.abs(Math.sin(a.off / D * 3.4)) * D * 0.09 : 0)).toFixed(1)}px) rotate(${(g ? Math.sin(a.off / D * 3.4) * 5 : Math.max(-16, Math.min(18, a.vy / U * 9))).toFixed(1)}deg)`; }
-  if ((a.next -= dt * (a.daze ? 0.45 : 1)) <= 0) {
+  const dg = $("arcdog"); if (dg) { const g = !a.dy, w = D * 1.4, n = !g ? 3 : a.daze ? 4 : Math.floor(a.off / (D * 0.44)) % 3;
+    if (!dg.children[n].classList.contains("on")) [...dg.children].forEach((e, i) => e.classList.toggle("on", i === n));
+    dg.style.width = w + "px"; dg.style.height = w * 0.8 + "px"; dg.style.transform = `translate(${(dx - w * 0.54).toFixed(1)}px, ${(gy - w * 0.8 + D * 0.05 + a.dy).toFixed(1)}px) rotate(${(g ? 0 : Math.max(-10, Math.min(20, a.vy / U * 9))).toFixed(1)}deg)`; }
+  if ((a.next -= dt * (a.daze ? 0.25 : 1)) <= 0) {
     a.next = 1.75 - hard() * 0.5 + Math.random() * 0.35; a.id++;
     const [src, bw, bh] = rp(BLOCK), w = D * bw * 0.72, h = D * bh * 0.72, arc = a.id % 3 !== 0;
     sprite(pic(src, "blk"), { x: W + w, y: gy - h / 2 + D * 0.05, vx: 1, vy: 0, w, h, k: "blk" });
