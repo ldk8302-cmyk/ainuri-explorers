@@ -1303,11 +1303,12 @@ function showRest(sec = 20) {
   if (document.getElementById("rest")) return;
   const d = document.createElement("div");
   d.id = "rest"; d.className = "modal rest"; d.setAttribute("role", "dialog");
-  d.innerHTML = emojify(`<div class="mbox"><div class="restart"><span class="eye">👀</span><span class="body">🙆</span></div>
-    <h2>눈이 쉬어야 할 시간이에요!</h2>
-    <p>20분 동안 열심히 했어요 👏<br>창밖 먼 곳을 보고, 기지개를 쭈욱 켜 봐요!</p>
-    <ol class="stretch"><li>🙆 두 팔을 위로 쭈욱</li><li>🤸 몸을 옆으로 쓰윽</li><li>😌 눈을 감고 숨을 후~</li></ol>
-    <button class="pri big wide" data-act="restOk" disabled id="restBtn">⏳ <span id="restSec">${sec}</span>초 쉬어요</button></div>`);
+  // 누리 둘레의 고리가 줄어들고, 할 일 세 칸이 차례로 켜져요
+  const DO = [["🌳", "먼 곳 보기"], ["🙆", "기지개 켜기"], ["😌", "눈 감고 후~"]];
+  d.innerHTML = emojify(`<div class="mbox"><div class="rring" style="--s:${sec}s"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="on" cx="60" cy="60" r="54" pathLength="100"/></svg><img src="${import.meta.env.BASE_URL}art/quest/farm/nuri.webp" alt=""></div>
+    <h2>잠깐, 눈을 쉬어요</h2>
+    <ol class="rdo">${DO.map(([e, t], k) => `<li${k ? "" : ' class="on"'}><span>${e}</span>${t}</li>`).join("")}</ol>
+    <button class="pri big wide" data-act="restOk" disabled id="restBtn"><span id="restSec">${sec}</span>초 남았어요</button></div>`);
   document.body.appendChild(d);
   hush();
   say("눈이 쉬어야 할 시간이에요. 먼 곳을 보고 기지개를 쭉 켜 봐요!");
@@ -1316,9 +1317,11 @@ function showRest(sec = 20) {
     n--;
     const b = document.getElementById("restBtn"), t = document.getElementById("restSec");
     if (!b) return clearInterval(iv);
+    const step = n > 0 ? Math.min(2, Math.floor((1 - n / sec) * 3)) : 3;
+    d.querySelectorAll(".rdo li").forEach((l, k) => { l.classList.toggle("on", k === step); l.classList.toggle("ok", k < step); });
     if (n > 0) { if (t) t.textContent = String(n); return; }
     clearInterval(iv);
-    b.removeAttribute("disabled"); b.innerHTML = "다 쉬었어요! 다시 놀기 ▶";
+    b.removeAttribute("disabled"); b.innerHTML = "다 쉬었어요!";
   }, 1000);
 }
 
