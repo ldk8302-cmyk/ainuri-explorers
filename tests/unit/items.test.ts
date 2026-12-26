@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { BASICS, CATS, conflicts, equip, IT, ITEMS, SETS, tierOf, wornSets } from "../../src/data/items";
+import { BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, RETIRED, SETS, tierOf, wornSets } from "../../src/data/items";
 import { PETS, sceneBody } from "../../src/art/extras";
 import { blank, lookOf, lookWith, normalize } from "../../src/game/player";
 import { av } from "../../src/art/avatar";
 import { owns } from "../../src/game/xmas";
 import { WORN_FIT } from "../../src/art/shopPics";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 describe("아이템", () => {
   test("모든 아이템은 꾸미기 분류 중 하나에 들어 있고 id가 겹치지 않아요", () => {
@@ -16,7 +16,7 @@ describe("아이템", () => {
   test("예전 아이템 id 72개가 모두 그대로 있어요(기존 기록 호환)", () => {
     const old = ["h_short", "h_bob", "h_long", "h_pig", "h_bun", "h_pony", "h_curly", "h_spike", "c_black", "c_brown", "c_pink", "c_blue", "c_gold", "c_purple", "c_red", "c_mint", "o_tee", "o_dino", "o_car", "o_robot", "o_ball", "o_sport", "o_hood", "o_rain", "o_bear", "o_dress", "o_heart", "o_flower", "o_gown", "o_ice", "o_star", "m_blush", "m_lip", "m_shadow", "m_shpink", "m_shblue", "m_glitter", "t_cap", "t_magic", "t_straw", "t_grad", "p_ribbon", "p_flower", "p_star", "p_heart", "p_bfly", "p_berry", "p_rainbow", "a_glass", "a_sun", "a_heart", "a_crown", "b_pack", "b_bag", "s_white", "s_red", "s_blue", "s_pink", "s_boot", "k_red", "k_blue", "k_purple", "d_bear", "d_bunny", "d_uni", "d_robot", "d_dino", "d_car", "d_fairy", "d_princess", "d_cat", "d_rocket"];
     expect(old.filter((id) => !IT[id])).toEqual([]);
-    expect(ITEMS.length).toBe(176); // Pu언니 인형 13가지 · 코로 동물 친구 8가지 · 새 옷 34벌 + 3벌
+    expect(ITEMS.length).toBe(193); // Pu언니 인형 13가지 · 코로 동물 친구 8가지 · 새 옷 34벌 + 새 모양 20벌
     expect(ITEMS.filter((i) => i.ss).length).toBe(7);
   });
   test("세트 아이템은 모두 있는 아이템이고, 세트를 다 입으면 세트로 인식돼요", () => {
@@ -43,6 +43,16 @@ describe("아이템", () => {
       expect(q.eq.ot).toBe(b.id); expect(q.own).toEqual(["o_gown"]);
       expect(av(lookOf(q))).toContain(`wr-o_base_${b.id.slice(-1)}.webp`);
       expect(b.id).toMatch(/^[a-z]_[a-z]+$/); // 서버(Apps Script)가 받아 주는 모양
+    }
+  });
+  test("☁️ 입고 데리고 있는 아이템은 모두 서버에 다녀와도 그대로예요(Pu언니 인형 · 코로도)", () => {
+    const gs = readFileSync("apps-script-code.gs", "utf8"), re = new RegExp(/typeof d\.eq\[k\] === 'string' && \/(.+?)\/\.test\(d\.eq\[k\]\)/.exec(gs)![1]);
+    const all = [...ITEMS, ...BASICS];
+    expect(new Set(all.map((i) => packId(i.id))).size).toBe(all.length); // 서로 겹치지 않아요
+    for (const i of all.filter((x) => !RETIRED.has(x.id))) {
+      const sent = packEq({ [i.slot]: i.id });
+      expect(sent[i.slot], i.id).toMatch(re);
+      expect(normalize("x", { ...blank("x"), n: "테스트", own: [i.id], eq: sent }).eq, i.id).toEqual({ [i.slot]: i.id });
     }
   });
   test("인형은 캐릭터 오른쪽 아래에 있어요", () => {

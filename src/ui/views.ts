@@ -601,7 +601,7 @@ export function shopView() {
     const accG = (i: (typeof list)[number]) => (i.slot === "pn" ? 0 : i.slot === "ac" ? 1 : i.slot === "ht" && i.name.includes("머리띠") ? 2 : 3);
     const ACC_H = ["📌 핀", "👓 안경", "🎀 머리띠", "🎩 모자·왕관"];
     // 옷은 종류별로 묶어서(옷이 많아져서 찾기 쉽게)
-    const OT_H: [string, string[]][] = [["👕 티셔츠", ["tee"]], ["🧥 후드·운동복", ["hoodie", "sport"]], ["👗 원피스·드레스", ["dress", "gown", "fairy", "hanbok"]], ["🚀 멋진 직업 옷", ["astro", "fire"]]];
+    const OT_H: [string, string[]][] = [["👕 티셔츠", ["tee"]], ["🧥 겉옷·후드·운동복", ["hoodie", "sport"]], ["👗 원피스·드레스·한복", ["dress", "gown", "fairy", "hanbok"]], ["🚀 직업·변신 옷", ["astro", "fire"]]];
     grid = pu.length
       ? `<h3 class="subcat pu">💗 Pu언니</h3>${byOpen(pu)}<h3 class="subcat">🧸 인형·장난감</h3>${byOpen(list.filter((i) => !isPu(i.id)))}`
       : ko.length
