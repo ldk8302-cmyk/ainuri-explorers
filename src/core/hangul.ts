@@ -53,3 +53,5 @@ export const jo = (word: string, pair: string) => josa(word, pair).slice(word.le
 /** 받침 있는 친구 이름은 "이"를 붙여 불러요: 하준 → 하준이 */
 export const callName = (n: string) => (/[가-힣]$/.test(n) && hasJong(n) ? n + "이" : n);
 export const topic = (w: string) => josa(w, "은/는");
+/** 긴 공룡 이름은 뜻이 나뉘는 자리에서만 줄을 바꿔요: 스테고/사우루스(보여 줄 때만 써요) */
+export const soft = (h: string) => h.replace(/^([가-힣]{2,})(사우루스|케라톱스|롤로푸스)$/, (_, a, b) => `<span class="soft">${a}<wbr>${b}</span>`);

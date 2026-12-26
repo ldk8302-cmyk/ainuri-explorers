@@ -33,7 +33,7 @@ import { countWith, countables, lineOf, mark, nuriBar, stopHelp } from "./nurihe
 import { againOf, resultHtml, starRow } from "./result";
 import { pickLevel } from "../quiz";
 import { smartHint, wayOf } from "../quiz/hint";
-import { jo } from "../core/hangul";
+import { jo, soft } from "../core/hangul";
 import { GUESS_MAX } from "../game/stage";
 import type { Q, Subj } from "../quiz/types";
 import { HARD_STK, STAR_MAX } from "../game/levels";
@@ -631,7 +631,7 @@ function playHtml(S: Stage) {
     ${q.f === "listen" && typeof q.x?.say === "string" && ttsNotice() !== "ok" ? `<details class="ttscap"><summary>🔤 소리가 안 들리면 글자로 보기</summary><b lang="${q.x.lang || "ko-KR"}">${q.x.say.replace(/[<>&]/g, "")}</b></details>` : ""}
     ${isIx ? `<div class="ix f-${q.f}">${ixHtml(S)}</div>` : `<div class="opts ${cls}${rd ? " rd" : ""}">${q.opts.map((o, i) => {
       const off = rev || S.bad.has(i) || S.hid.has(i);
-      const b = `<button class="opt c${i % 4} ${rev ? (o === q.ans ? "right" : "dim") : S.bad.has(i) ? "wrong" : S.hid.has(i) ? "hoff" : ""}" data-act="pick" data-arg="${i}" ${off ? 'aria-disabled="true"' : ""}>${o}</button>`;
+      const b = `<button class="opt c${i % 4} ${rev ? (o === q.ans ? "right" : "dim") : S.bad.has(i) ? "wrong" : S.hid.has(i) ? "hoff" : ""}" data-act="pick" data-arg="${i}" ${off ? 'aria-disabled="true"' : ""}>${soft(o)}</button>`;
       return rd ? `<div class="optw">${b}<button class="sayopt" data-act="sayOpt" data-arg="${i}" aria-label="${i + 1}번 보기 듣기">🔊</button></div>` : b;
     }).join("")}</div>`}
     <div class="fb ${rev ? "good" : S.w ? "soft" : ""}" role="status">${S.fb}</div>

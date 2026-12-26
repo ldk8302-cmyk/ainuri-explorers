@@ -2937,5 +2937,300 @@
   "src": "iNaturalist",
   "page": "https://www.inaturalist.org/observations/335853290",
   "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/610210686/large.jpg"
+ },
+ "art/pets/jindo.webp": {
+  "name": "진돗개",
+  "by": "울프파크",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:1131107_(25)%EC%9B%90%EB%B3%B8.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/1131107_%2825%29%EC%9B%90%EB%B3%B8.jpg/960px-1131107_%2825%29%EC%9B%90%EB%B3%B8.jpg",
+  "crop": [
+   0.77,
+   0.6,
+   0.85
+  ]
+ },
+ "art/pets/golden.webp": {
+  "name": "골든 리트리버",
+  "by": "localpups",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:3052-Golden-Retriever-2_(20505649281).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/3052-Golden-Retriever-2_%2820505649281%29.jpg/960px-3052-Golden-Retriever-2_%2820505649281%29.jpg",
+  "crop": [
+   0.75,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/poodle.webp": {
+  "name": "푸들",
+  "by": "Dorian Wallender from Lake Havasu City, Arizona, USA",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:BELLA_(32393810908).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/BELLA_%2832393810908%29.jpg/960px-BELLA_%2832393810908%29.jpg",
+  "crop": [
+   0.5,
+   0.62,
+   1
+  ]
+ },
+ "art/pets/maltese.webp": {
+  "name": "몰티즈",
+  "by": "SheltieBoy",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:01_AKC_Maltese_Dog_Show_2013.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/01_AKC_Maltese_Dog_Show_2013.jpg/960px-01_AKC_Maltese_Dog_Show_2013.jpg",
+  "crop": [
+   1.02,
+   0.54,
+   0.9
+  ]
+ },
+ "art/pets/shihtzu.webp": {
+  "name": "시추",
+  "by": "Mostafameraji",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Shih_Tzu_Dog_In_Iran,_Canon_Photography,_Mostafa_Meraji_06.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Shih_Tzu_Dog_In_Iran%2C_Canon_Photography%2C_Mostafa_Meraji_06.jpg/960px-Shih_Tzu_Dog_In_Iran%2C_Canon_Photography%2C_Mostafa_Meraji_06.jpg",
+  "crop": [
+   0.9,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/pome.webp": {
+  "name": "포메라니안",
+  "by": "daveynin",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:01Particolor_Pomeranian_Dog_Show.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/01Particolor_Pomeranian_Dog_Show.jpg/960px-01Particolor_Pomeranian_Dog_Show.jpg",
+  "crop": [
+   0.72,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/corgi.webp": {
+  "name": "웰시 코기",
+  "by": "Capersfish",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:2_year_old_male_corgi.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/2_year_old_male_corgi.jpg/960px-2_year_old_male_corgi.jpg",
+  "crop": [
+   0.55,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/dachs.webp": {
+  "name": "닥스훈트",
+  "by": "Idk48",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:1_Year_Old_Miniature_Dachshund.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/1_Year_Old_Miniature_Dachshund.jpg/960px-1_Year_Old_Miniature_Dachshund.jpg",
+  "fit": 1
+ },
+ "art/pets/bichon.webp": {
+  "name": "비숑 프리제",
+  "by": "Alex D Stewart",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Bichon_Frise_1.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Bichon_Frise_1.jpg/960px-Bichon_Frise_1.jpg",
+  "crop": [
+   0.5,
+   0.84,
+   1
+  ]
+ },
+ "art/pets/husky.webp": {
+  "name": "시베리안 허스키",
+  "by": "localpups",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:3218-siberian-husky-dog_(19881570453).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/3218-siberian-husky-dog_%2819881570453%29.jpg/960px-3218-siberian-husky-dog_%2819881570453%29.jpg",
+  "crop": [
+   0.5,
+   0.6,
+   1
+  ]
+ },
+ "art/pets/border.webp": {
+  "name": "보더 콜리",
+  "by": "Maurizio Ceol",
+  "lic": "CC BY 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:(flash)_gordon_-_panoramio.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/%28flash%29_gordon_-_panoramio.jpg/960px-%28flash%29_gordon_-_panoramio.jpg",
+  "crop": [
+   0.62,
+   0.49,
+   0.7
+  ]
+ },
+ "art/pets/beagle.webp": {
+  "name": "비글",
+  "by": "Slyronit",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:A_beagle_at_Cha-Am_Beach_19.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/A_beagle_at_Cha-Am_Beach_19.jpg/960px-A_beagle_at_Cha-Am_Beach_19.jpg",
+  "crop": [
+   0.72,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/chihua.webp": {
+  "name": "치와와",
+  "by": "Tim Massey",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:0h,_running_Bucky.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/0h%2C_running_Bucky.jpg/960px-0h%2C_running_Bucky.jpg",
+  "crop": [
+   0.44,
+   0.5,
+   0.95
+  ]
+ },
+ "art/pets/dalma.webp": {
+  "name": "달마티안",
+  "by": "Acabashi",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Dalmatian_at_Easton_Lodge_Gardens_open_day,_Little_Easton,_Essex,_England_02.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Dalmatian_at_Easton_Lodge_Gardens_open_day%2C_Little_Easton%2C_Essex%2C_England_02.jpg/960px-Dalmatian_at_Easton_Lodge_Gardens_open_day%2C_Little_Easton%2C_Essex%2C_England_02.jpg",
+  "crop": [
+   0.63,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/koshort.webp": {
+  "name": "코리안 숏헤어",
+  "by": "Sadopaul",
+  "lic": "CC BY 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_shorthair_at_Yongmun.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Korean_shorthair_at_Yongmun.jpg/960px-Korean_shorthair_at_Yongmun.jpg",
+  "crop": [
+   0.8,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/persian.webp": {
+  "name": "페르시안",
+  "by": "8ortiz4",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Gato_persa.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Gato_persa.jpg/960px-Gato_persa.jpg",
+  "crop": [
+   0.5,
+   0.6,
+   1
+  ]
+ },
+ "art/pets/siam.webp": {
+  "name": "샴",
+  "by": "Philipp Vujic",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Seal_point_Blue_Eyed_Cat.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Seal_point_Blue_Eyed_Cat.jpg/960px-Seal_point_Blue_Eyed_Cat.jpg",
+  "crop": [
+   0.55,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/rusblue.webp": {
+  "name": "러시안 블루",
+  "by": "Doug Miller",
+  "lic": "CC BY 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Russian_Blue_Cat_American_type.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Russian_Blue_Cat_American_type.jpg/960px-Russian_Blue_Cat_American_type.jpg",
+  "crop": [
+   0.55,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/ragdoll.webp": {
+  "name": "랙돌",
+  "by": "Cgomez766",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Gato_Ragdoll_Breedingcat.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Gato_Ragdoll_Breedingcat.jpg/960px-Gato_Ragdoll_Breedingcat.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/scot.webp": {
+  "name": "스코티시 폴드",
+  "by": "Mila Chibireva",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%B8%D1%81%D0%B0..jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/%D0%90%D0%BB%D0%B8%D1%81%D0%B0..jpg",
+  "crop": [
+   0.5,
+   0.78,
+   1
+  ]
+ },
+ "art/pets/bengal.webp": {
+  "name": "벵갈",
+  "by": "CATCREST",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Bengal_Cat_catcrest1_(cropped).JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Bengal_Cat_catcrest1_%28cropped%29.JPG/960px-Bengal_Cat_catcrest1_%28cropped%29.JPG",
+  "crop": [
+   0.8,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/mainec.webp": {
+  "name": "메인쿤",
+  "by": "Eepiphany",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Maine_coon_ung_hane_svart_smoke.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Maine_coon_ung_hane_svart_smoke.jpg/960px-Maine_coon_ung_hane_svart_smoke.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/pets/sphynx.webp": {
+  "name": "스핑크스",
+  "by": "Quinton Moran from Scottsdale, USA",
+  "lic": "CC BY-SA 2.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Arete-Alert_position_(3563533796).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Arete-Alert_position_%283563533796%29.jpg/960px-Arete-Alert_position_%283563533796%29.jpg",
+  "crop": [
+   0.72,
+   0.5,
+   1
+  ]
  }
 }

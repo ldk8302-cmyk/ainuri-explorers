@@ -86,7 +86,7 @@ const plantQ = (d: number) => natQ("l", "식물", PLANTS, plantPic, d);
 const animalQ = (d: number) => natQ("z", "동물", ANIMALS, animalPic, d, ["born", "eat"]);
 /** 보기는 강아지끼리 · 고양이끼리 */
 const petQ = (d: number) => { const k = rp(["dog", "cat"]); return natQ("b", k === "dog" ? "강아지" : "고양이", PETS_ON.filter((x) => x.kind === k), petPic, Math.max(2, d), ["kind"]); };
-const dinoQ = (d: number) => natQ("d", "공룡", DINOS_ON.filter((x) => d > 2 || x.kind !== "이웃"), dinoPic, d, ["deat"]);
+const dinoQ = (d: number) => natQ("d", "공룡", DINOS_ON.filter((x) => x.kind !== "이웃"), dinoPic, d, ["deat"]); // 익룡 · 바다 이웃은 공룡이 아니라서 카드로만 만나요
 /** 🏛️ 유명한 곳: 우리나라는 도시, 세계는 나라를 물어봐요(보기는 우리나라끼리 · 세계끼리) */
 export function placeQ(sd?: Side): TQ {
   const a = rp(sideOf(PLACES, sd)), side = PLACES.filter((x) => x.kr === a.kr), big = img(placePic(a.k), "phq");

@@ -108,6 +108,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
   });
   // 🌏 세계 여행 · 💰 돈 세기: 탭마다 카드 → 그 묶음 퀴즈
   const TABQ: [string, string, string, string[]][] = [
+    ["ani", "pet", "개와 고양이", ["t:bname", "t:bpick", "t:blook", "t:btile", "t:bmatch"]], ["ani", "din", "공룡", ["t:dname", "t:dpick", "t:dlook", "t:dtile", "t:dmatch"]],
     ["flower", "pla", "식물 이름", ["t:lname", "t:lpick", "t:llook", "t:ltile", "t:lmatch"]],
     ["world", "all", "나라 특징", ["t:wpic", "t:wfeat", "t:wmatch", "t:wcap", "t:wwow", "t:wask"]], ["world", "flag", "국기", ["t:wflag", "t:wfpick", "t:wflook", "t:wfmatch"]], ["world", "hello", "인사말", ["t:whello", "t:whwho", "t:whmatch"]],
     ["world", "weather", "날씨", ["t:wwea", "t:wwwho", "t:wwsort"]], ["world", "money", "돈", ["t:wmon", "t:wmwho", "t:wmmatch"]],

@@ -2946,6 +2946,8 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .tcbox h2 { text-align: center; font-size: 26px; }
 .tcgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .tcc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 0; padding: 6px 4px 8px; border-radius: 18px; background: #fff; border: 2px solid #f0e6ff; box-shadow: 0 4px 0 #e2d6f7; color: #4b3f6b; font-size: 16px; }
+.tcbox [data-tc="kin"] { margin: 10px 0 14px; }
+.soft { word-break: keep-all; overflow-wrap: normal; }
 .tcc b { font-size: 15px; line-height: 1.2; word-break: keep-all; }
 .mbox.tcbox .tch3 { font-size: 18px; margin: 14px 0 0; text-align: left; }
 .tcc .tcpic { width: 100%; aspect-ratio: 1; }

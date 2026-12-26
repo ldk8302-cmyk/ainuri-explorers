@@ -325,3 +325,26 @@
 | `art/plants/pumpk.webp` | 호박 | Sandy Wolkenberg | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/31089745) |
 | `art/plants/straw.webp` | 딸기 | mantasink | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/301871889) |
 | `art/plants/grape.webp` | 포도 | zebedeugalinha | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/335853290) |
+| `art/pets/jindo.webp` | 진돗개 | 울프파크 | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1131107_(25)%EC%9B%90%EB%B3%B8.jpg) |
+| `art/pets/golden.webp` | 골든 리트리버 | localpups | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:3052-Golden-Retriever-2_(20505649281).jpg) |
+| `art/pets/poodle.webp` | 푸들 | Dorian Wallender from Lake Havasu City, Arizona, USA | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BELLA_(32393810908).jpg) |
+| `art/pets/maltese.webp` | 몰티즈 | SheltieBoy | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:01_AKC_Maltese_Dog_Show_2013.jpg) |
+| `art/pets/shihtzu.webp` | 시추 | Mostafameraji | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shih_Tzu_Dog_In_Iran,_Canon_Photography,_Mostafa_Meraji_06.jpg) |
+| `art/pets/pome.webp` | 포메라니안 | daveynin | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:01Particolor_Pomeranian_Dog_Show.jpg) |
+| `art/pets/corgi.webp` | 웰시 코기 | Capersfish | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2_year_old_male_corgi.jpg) |
+| `art/pets/dachs.webp` | 닥스훈트 | Idk48 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1_Year_Old_Miniature_Dachshund.jpg) |
+| `art/pets/bichon.webp` | 비숑 프리제 | Alex D Stewart | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bichon_Frise_1.jpg) |
+| `art/pets/husky.webp` | 시베리안 허스키 | localpups | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:3218-siberian-husky-dog_(19881570453).jpg) |
+| `art/pets/border.webp` | 보더 콜리 | Maurizio Ceol | CC BY 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:(flash)_gordon_-_panoramio.jpg) |
+| `art/pets/beagle.webp` | 비글 | Slyronit | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_beagle_at_Cha-Am_Beach_19.jpg) |
+| `art/pets/chihua.webp` | 치와와 | Tim Massey | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:0h,_running_Bucky.jpg) |
+| `art/pets/dalma.webp` | 달마티안 | Acabashi | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dalmatian_at_Easton_Lodge_Gardens_open_day,_Little_Easton,_Essex,_England_02.jpg) |
+| `art/pets/koshort.webp` | 코리안 숏헤어 | Sadopaul | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Korean_shorthair_at_Yongmun.jpg) |
+| `art/pets/persian.webp` | 페르시안 | 8ortiz4 | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gato_persa.jpg) |
+| `art/pets/siam.webp` | 샴 | Philipp Vujic | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Seal_point_Blue_Eyed_Cat.jpg) |
+| `art/pets/rusblue.webp` | 러시안 블루 | Doug Miller | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Russian_Blue_Cat_American_type.jpg) |
+| `art/pets/ragdoll.webp` | 랙돌 | Cgomez766 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gato_Ragdoll_Breedingcat.jpg) |
+| `art/pets/scot.webp` | 스코티시 폴드 | Mila Chibireva | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%B8%D1%81%D0%B0..jpg) |
+| `art/pets/bengal.webp` | 벵갈 | CATCREST | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bengal_Cat_catcrest1_(cropped).JPG) |
+| `art/pets/mainec.webp` | 메인쿤 | Eepiphany | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maine_coon_ung_hane_svart_smoke.jpg) |
+| `art/pets/sphynx.webp` | 스핑크스 | Quinton Moran from Scottsdale, USA | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arete-Alert_position_(3563533796).jpg) |

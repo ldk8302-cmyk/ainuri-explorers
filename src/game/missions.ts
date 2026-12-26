@@ -36,7 +36,7 @@ export const MISSIONS: Mission[][] = [
     { id: "s70", kid: "🔬 과학 70점", text: "과학 연습 70점 넘기", why: "‘왜 그럴까?’ 궁금해하는 마음이 과학자의 시작이에요", go: { sub: "s" }, ok: (c) => pure(c, "s") && c.sc >= 70 },
     { id: "gc", kid: "⏰ 시계 읽기 70점", text: "‘시계 읽기’ 주제 연습 70점", why: "시계를 볼 줄 알면 하루를 스스로 챙길 수 있어요", go: { sub: "x", grp: "clock" }, ok: (c) => topicOf(c.grp) === "clock" && c.sc >= 70 },
     { id: "gf", kid: "🌸 꽃과 식물 70점", text: "‘꽃과 식물’ 주제 연습 70점", why: "꽃과 나무를 알면 산책길이 더 재미있어요", go: { sub: "x", grp: "flower" }, ok: (c) => topicOf(c.grp) === "flower" && c.sc >= 70 },
-    { id: "gz", kid: "🦁 동물 친구 70점", text: "동물 주제 연습 70점", why: "동물을 잘 알면 더 아끼고 사랑하게 돼요", go: { sub: "x", grp: "ani" }, ok: (c) => topicOf(c.grp) === "ani" && c.sc >= 70 },
+    { id: "gz", kid: "🦁 동물·공룡 70점", text: "동물·공룡 주제 연습 70점", why: "동물을 잘 알면 더 아끼고 사랑하게 돼요", go: { sub: "x", grp: "ani" }, ok: (c) => topicOf(c.grp) === "ani" && c.sc >= 70 },
     { id: "gm", kid: "🛒 돈 세기 70점", text: "‘돈 세기’ 주제 연습 70점", why: "돈을 셀 줄 알면 가게에서 물건을 살 수 있어요", go: { sub: "x", grp: "shop" }, ok: (c) => topicOf(c.grp) === "shop" && c.sc >= 70 },
     { id: "gd", kid: "📅 달력 70점", text: "‘달력·날짜’ 주제 연습 70점", why: "달력을 보면 기다리는 날이 며칠 남았는지 알 수 있어요", go: { sub: "x", grp: "cal" }, ok: (c) => topicOf(c.grp) === "cal" && c.sc >= 70 },
     { id: "gr", kid: "🤖 코딩 70점", text: "‘코딩’ 주제 연습 70점", why: "차례대로 생각하면 어려운 일도 척척 풀려요", go: { sub: "x", grp: "code" }, ok: (c) => topicOf(c.grp) === "code" && c.sc >= 70 }

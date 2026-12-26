@@ -13,7 +13,7 @@ import { cheer } from "../data/cheer";
 import { say, hush, warmVoice } from "../core/speech";
 import { sfx } from "../core/sound";
 import { sh } from "../core/util";
-import { josa } from "../core/hangul";
+import { josa, soft } from "../core/hangul";
 import { emojify } from "./emoji";
 import { DRAWN, DRAWN_CAP, PEOPLE, PERSON, personPhoto, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic } from "../data/flowers";
@@ -147,7 +147,7 @@ function list() {
 const star = (k: string) => (seen(C!.who).includes(sid(k)) ? `<i class="tcstar">⭐</i>` : "");
 /** ⭐ 모은 만큼 */
 const prog = () => { const n = allOf(C!.k).length, g = n - left(C!.k); return `<p class="tcprog">⭐ ${g} / ${n}<span><i style="width:${Math.round((g / n) * 100)}%"></i></span></p>`; };
-const cell = (f: Card) => `<button class="tcc" data-tc="open:${f.k}">${pic(f.src)}<b>${f.name}</b>${C!.k === "spot" ? star(f.k) : ""}</button>`;
+const cell = (f: Card) => `<button class="tcc" data-tc="open:${f.k}">${pic(f.src)}<b>${soft(f.name)}</b>${C!.k === "spot" ? star(f.k) : ""}</button>`;
 const albumList = () => { const L = album(), K = KINDS[C!.tab]; return K ? K.map(([d, i, n]) => h3(`${i} ${n}`) + grid(L.filter((p) => p.kind === d).map(cell))).join("") : grid(L.map(cell)); };
 function greatList() {
   const P = PEOPLE.filter((p) => p.kr === (C!.tab === "kr"));
