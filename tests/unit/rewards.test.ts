@@ -93,8 +93,12 @@ describe("화면에 보이는 것 = 진짜 받는 것", () => {
     const pt = p.pt; expect(giftItem(p, 400)).toContain("P"); expect(p.pt).toBeGreaterThan(pt);
     const q = seq("g2"); q.stk = STK.map((s) => s[0]); giveRandomSticker(q); expect(q.pt).toBeGreaterThan(0);
   });
-  test("서버가 기억하는 칸을 넘지 않아요(스티커 140 · 아이템 200)", () => {
+  test("서버가 기억하는 칸을 넘지 않아요(지금 배포된 서버: 스티커 140 · 아이템 200)", () => {
     const gs = readFileSync("apps-script-code.gs", "utf8");
+    // 코드는 스티커 300 · 아이템 500까지 늘렸어요. 사용자가 Apps Script를 다시 배포했다고 알려 주면 LIVE 를 바꿔요
+    // (그 전에 넘기면 먼저 산 아이템부터 서버에서 사라져요!)
+    const LIVE = { stk: 140, own: 200 };
+    expect(STK.length).toBeLessThanOrEqual(LIVE.stk); expect(ITEMS.length).toBeLessThanOrEqual(LIVE.own);
     expect(STK.length).toBeLessThanOrEqual(Number(/strArr_\(d\.stk, 4, (\d+)\)/.exec(gs)![1]));
     expect(ITEMS.length).toBeLessThanOrEqual(Number(/strArr_\(d\.own, 20, (\d+)\)/.exec(gs)![1]));
   });
