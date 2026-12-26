@@ -72,7 +72,7 @@ test("모든 문제는 풀 수 있고 그림 · 배경이 다 있어요", () => 
 });
 
 test("할 때마다 새 문제가 나와요", () => {
-  for (const t of TOYS) for (const lv of [0, 1, 2]) { const S = new Set(Array.from({ length: 40 }, () => JSON.stringify(makeBox(t.id, lv), (k, v) => (["done", "bg"].includes(k) ? 0 : v)))); expect(S.size, t.name + lv).toBeGreaterThan(["band", "light"].includes(t.id) ? 0 : 5); }
+  for (const t of TOYS) for (const lv of [0, 1, 2]) { const S = new Set(Array.from({ length: 150 }, () => JSON.stringify(makeBox(t.id, lv), (k, v) => (["done", "bg"].includes(k) ? 0 : v)))); expect(S.size, t.name + lv).toBeGreaterThan(["band", "light"].includes(t.id) ? 0 : 5); }
 });
 
 /** 놀이 상자에서 들리는 말 모두 */

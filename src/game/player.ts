@@ -1,7 +1,7 @@
 import { eqOf, owns } from "./xmas";
 import { cleanBk, decBk, joinBk, type Books } from "./books";
 import { cleanName, N, today, weekId } from "../core/util";
-import { applyItem, BASE, equip, isBasic, IT, PAL, type Look } from "../data/items";
+import { applyItem, BASE, equip, isBasic, IT, PAL, unpackId, type Look } from "../data/items";
 import { SEEN_LIMIT } from "../config";
 import { STK_IDS } from "../data/stickers";
 import { MAP_TOTAL } from "../data/regions";
@@ -82,7 +82,7 @@ export function normalize(id: string, raw: any): Player {
   p.eq = {};
   if (r.eq && typeof r.eq === "object") {
     for (const s in r.eq) {
-      const item = IT[r.eq[s]];
+      const item = IT[unpackId(r.eq[s])];
       if (item && (isBasic(item.id) || p.own.includes(item.id))) p.eq[item.slot] = item.id; // 왕관은 예전 ac 칸 → cr 칸으로 옮겨요
     }
   }

@@ -12,6 +12,7 @@ import { BOX_PT, DUP_STK_PT, GIFT_PT, GOAL_PT, STAMP, TOPIC_BADGE } from "./rewa
 import { itemOpen } from "./unlock";
 import type { Player } from "./player";
 import { TK_MAX } from "../config";
+import { topicOf } from "../data/regions";
 import { playMax, refillMin, UNL } from "./parent";
 
 export const GOAL = 3;        // 오늘의 목표: 하루 3단계
@@ -50,7 +51,7 @@ export function takeStkNews(): string[] { const a = stkNews; stkNews = []; retur
 export const stkLabel = (id: string) => { const t = tierOf(id); return `${t >= 1 ? `[${TIER_NAME[t]}] ` : ""}${STK_BY[id]?.[1] ?? ""} ${STK_BY[id]?.[2] ?? ""}`; };
 /** 주제 연습 80점 이상 → 그 주제 박사 스티커(처음 한 번) */
 export function masterSticker(p: Player, grp: string | undefined, sc: number): string | null {
-  const id = grp ? TOPIC_BADGE[grp] : undefined;
+  const id = grp ? TOPIC_BADGE[grp] ?? TOPIC_BADGE[topicOf(grp)] : undefined;
   if (!id || sc < 80 || !giveSticker(p, id)) return null;
   return `🏅 ${STK_BY[id][1]} ${STK_BY[id][2]} 스티커!`;
 }

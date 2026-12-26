@@ -44,8 +44,8 @@ export const TREAT_PT = 50;
 export const GROW_PT = 50;
 
 // ── 🏅 배지 ──
-/** 주제 연습 80점 → 그 주제 박사 배지 */
-export const TOPIC_BADGE: Record<string, string> = { clock: "xt", cal: "xy", shop: "xs", world: "xw", korea: "xj", spot: "xp", great: "xu", flower: "xf", code: "xc" };
+/** 주제 연습 80점 → 그 주제 박사 배지(열쇠가 "주제-탭"이면 그 탭만의 배지) */
+export const TOPIC_BADGE: Record<string, string> = { clock: "xt", cal: "xy", shop: "xs", world: "xw", spot: "xp", "spot-kr": "xj", great: "xu", flower: "xf", code: "xc" };
 /** 과목 5단계를 모두 습득 → 과목 박사 배지 */
 export const SUBJ_BADGE: Record<LvSubj, string> = { h: "xh", m: "xq", e: "xe", s: "xz", a: "xa", c: "xr" };
 /** 배지마다 [얻는 법, 바로 가기 동작, 값] — 스티커북 빈 칸을 누르면 나와요 */
@@ -54,8 +54,8 @@ export const BADGE: Record<string, [string, string, string]> = {
   xm: ["크리스마스에 와요!", "", ""], xn: ["설날에 와요!", "", ""], xk: ["어린이날에 와요!", "", ""],
   xl: ["레벨 업 하기!", "tab", "map"], xb: ["도전 보스 이기기!", "tab", "map"], xi: ["섬 하나 다 깨기!", "tab", "map"],
   xo: [`책 ${BOOK.badgeAt}권 다 읽기!`, "stories", ""],
-  xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시계 읽기 주제 80점!", "topic", "clock"], xs: ["돈 세기 주제 80점!", "topic", "shop"], xj: ["우리나라 주제 80점!", "topic", "korea"],
-  xy: ["달력·날짜 주제 80점!", "topic", "cal"], xw: ["세계 나라 주제 80점!", "topic", "world"], xp: ["유명한 곳 퀴즈 80점!", "topic", "spot"], xu: ["위인 퀴즈 80점!", "topic", "great"], xf: ["꽃 이름 퀴즈 80점!", "topic", "flower"],
+  xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시계 읽기 주제 80점!", "topic", "clock"], xs: ["돈 세기 주제 80점!", "topic", "shop"], xj: ["국내 유명한 곳 퀴즈 80점!", "topic", "spot-kr"],
+  xy: ["달력·날짜 주제 80점!", "topic", "cal"], xw: ["지구촌 여행 퀴즈 80점!", "topic", "world"], xp: ["유명한 곳 퀴즈 80점!", "topic", "spot"], xu: ["위인 퀴즈 80점!", "topic", "great"], xf: ["꽃 이름 퀴즈 80점!", "topic", "flower"],
   xh: ["국어 5단계 끝!", "tab", "learn"], xq: ["수학 5단계 끝!", "tab", "learn"], xe: ["영어 5단계 끝!", "tab", "learn"],
   xz: ["과학 5단계 끝!", "tab", "learn"], xa: ["예체능 5단계 끝!", "tab", "learn"], xr: ["코딩 5단계 끝!", "tab", "learn"]
 };

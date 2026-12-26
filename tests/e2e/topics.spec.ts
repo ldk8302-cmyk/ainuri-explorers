@@ -31,11 +31,12 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃 이름 · 유명한 곳)
     const s = ti.project.name === "w390";
     await noHorizontalOverflow(p); if (s) await shot(p, "1-주제");
     await p.locator("[data-act=topic][data-arg=great]").click();
-    await expect(p.locator("#tcm .tcc")).toHaveCount(12); if (s) { await p.waitForTimeout(500); await shot(p, "2-위인목록"); }
+    await expect(p.locator("#tcm .tcc")).toHaveCount(19); if (s) { await p.waitForTimeout(500); await shot(p, "2-위인목록"); }
     // 사진이 없는 옛 위인: 상상 그림 + 진짜 유물 사진
     await p.locator('[data-tc="open:sejong"]').click(); await expect(p.locator(".tccap")).toContainText("상상해서 그린"); await expect(p.locator(".tcobj")).toContainText("훈민정음");
     for (const e of await p.locator("#tcm .tcpic").all()) expect(await e.evaluate((x: HTMLImageElement) => { x.loading = "eager"; return x.decode().then(() => x.naturalWidth); })).toBeGreaterThan(400);
     await noHorizontalOverflow(p); if (s) await shot(p, "3-세종"); await p.locator('[data-tc="list"]').click();
+    await p.locator('[data-tc="tab:w"]').click(); await expect(p.locator("#tcm .tcc")).toHaveCount(31);
     await p.locator('[data-tc="open:keller"]').click();
     await expect(p.locator(".tcdid li")).toHaveCount(4);
     expect(await p.locator("#tcm .tcpic.big").evaluate((e: HTMLImageElement) => e.decode().then(() => e.naturalWidth))).toBe(480);
@@ -52,7 +53,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃 이름 · 유명한 곳)
     await p.locator('#tcm [data-tc="go"]').click(); await expect(p.locator("#tcm")).toHaveCount(0);
     await expect(p.locator(".psubj")).toContainText("위인");
   });
-  for (const [g, n, first, types] of [["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 24, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:ppick", "t:pmatch", "t:psort"]], ["great", 12, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
+  for (const [g, n, first, types] of [["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:ppick", "t:pmatch", "t:psort"]], ["great", 19, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
     test(`${g}: 사진첩 → 크게 보기 → 문제 종류마다 화면이 잘 보여요`, async ({ page: p }, ti) => {
       await p.goto(LOCAL); await enter(p, "사진왕"); await toTopics(p);
       const s = ti.project.name === "w390";
@@ -67,6 +68,30 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃 이름 · 유명한 곳)
         expect(await p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [g, t]), t).toBe(true);
         await expect(p.locator(".card.play")).toBeVisible(); await noHorizontalOverflow(p);
         if (s) { await p.waitForTimeout(400); await shot(p, `7-${t.slice(2)}`); }
+      }
+    });
+  }
+  // 🌏 지구촌 여행 · 💰 돈 세기: 탭마다 카드 → 그 묶음 퀴즈
+  const TABQ: [string, string, string, string[]][] = [
+    ["world", "all", "나라 특징", ["t:wpic", "t:wfeat", "t:wmatch"]], ["world", "flag", "국기", ["t:wflag", "t:wfpick", "t:wflook", "t:wfmatch"]], ["world", "hello", "인사말", ["t:whello", "t:whwho", "t:whmatch"]],
+    ["world", "weather", "날씨", ["t:wwea", "t:wwwho", "t:wwsort"]], ["world", "money", "돈", ["t:wmon", "t:wmwho", "t:wmmatch"]],
+    ["shop", "coin", "동전과 지폐", ["t:mwhat", "t:mcount", "t:mbig", "t:mswap", "t:mwho", "t:msort"]], ["shop", "mart", "마트 장보기", ["t:mprice", "t:mhigh", "t:mcan", "t:mexact", "t:msum", "t:mchange"]], ["shop", "slip", "영수증", ["t:rsum", "t:rchange", "t:rmany", "t:rnot", "t:rday", "t:rwhy"]]
+  ];
+  for (const [g, tab, name, types] of TABQ) {
+    test(`${g} · ${name}: 정보 카드 → 그 묶음 퀴즈, 화면이 잘 보여요`, async ({ page: p }, ti) => {
+      await p.goto(LOCAL); await enter(p, "여행자"); await toTopics(p); const s = ti.project.name === "w390";
+      await p.locator(`[data-act=topic][data-arg=${g}]`).click(); await p.locator(`[data-tc="tab:${tab}"]`).click();
+      await expect(p.locator(".tctabs .on")).toHaveCount(1); await noHorizontalOverflow(p);
+      if (s) { await p.waitForTimeout(500); await shot(p, `8-${g}-${tab}`); }
+      const card = p.locator('#tcm [data-tc^="open:"]').first();
+      if (await card.count()) { await card.click(); await expect(p.locator("#tcm .tcrow")).toBeVisible(); await noHorizontalOverflow(p); if (s) { await p.waitForTimeout(300); await shot(p, `8-${g}-${tab}-카드`); } await p.locator('[data-tc="list"]').click(); }
+      if (tab === "slip") { await p.locator('.tcslip [data-r="change"]').click(); await expect(p.locator("#tcslipt")).toContainText("돌려받은"); }
+      await p.locator('#tcm [data-tc="go"]').click(); await expect(p.locator(".psubj")).toContainText(name);
+      for (const t of types) {
+        expect(await p.evaluate(([k, t]) => (window as any).__kk.demoTheme(k, t), [`${g}-${tab}`, t]), t).toBe(true);
+        await expect(p.locator(".card.play")).toBeVisible(); await noHorizontalOverflow(p);
+        for (const e of await p.locator(".card.play img").all()) expect(await e.evaluate((x: HTMLImageElement) => x.decode().then(() => x.naturalWidth > 0, () => false)), t).toBe(true);
+        if (s) { await p.waitForTimeout(300); await shot(p, `9-${t.slice(2)}`); }
       }
     });
   }

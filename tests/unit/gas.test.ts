@@ -49,6 +49,18 @@ describe("apps-script-code.gs 3·4단계 필드", () => {
   });
 });
 
+describe("apps-script-code.gs 아이템 · 스티커 칸", () => {
+  it("아이템 500개 · 스티커 300개까지 기억하고, 기록이 길어도 시트 한 칸(5만 자)을 넘지 않아요", () => {
+    const g = makeGas("우리반"), L = "abcdefghijklmnopqrstuvwxyz";
+    const own = Array.from({ length: 500 }, (_, i) => "o_" + "abcdefghijklmnop" + L[i % 26] + L[Math.floor(i / 26)]), stk = Array.from({ length: 300 }, (_, i) => "z" + (100 + i));
+    const seen = Array.from({ length: 1500 }, (_, i) => "q".repeat(34) + (1000 + i));
+    g.post(JSON.stringify({ c: "우리반", id: "pbig", d: { n: "부자", ts: 1, own, stk, seen } }));
+    const p = g.get("우리반").players.pbig;
+    expect(p.own).toEqual(own); expect(p.stk).toEqual(stk);
+    expect(JSON.stringify(p).length).toBeLessThan(50000); expect(p.seen.at(-1)).toBe(seen.at(-1));
+  });
+});
+
 describe("apps-script-code.gs 캐릭터 지우기", () => {
   it("지우면 줄이 없어지고, 지우기 전 옛 기록은 다시 저장되지 않아요", () => {
     const g = makeGas("우리반");

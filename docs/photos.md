@@ -1,6 +1,6 @@
 # 📷 주제 사진 출처
 
-학습방 주제 「위인」 · 「꽃 이름」 · 「유명한 곳」의 사진은 모두 진짜 사진이고, 누구나 쓸 수 있게 허가된 것(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA · 공공누리 1유형)만 써요.
+학습방 주제 「위인」 · 「꽃 이름」 · 「유명한 곳」 · 「지구촌 여행」의 사진은 모두 진짜 사진이고, 누구나 쓸 수 있게 허가된 것(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA · 공공누리 1유형)만 써요.
 이 표는 `scripts/art/photos.py`가 `scripts/art/photos.json`으로 만들어요.
 
 - 고친 점: 정사각형으로 자르기 · 480px로 줄이기 · webp로 바꾸기. CC BY-SA 사진은 고친 것도 같은 허가로 나누어요.
@@ -68,3 +68,125 @@
 | `art/people/bang.webp` | 방정환 | 모름 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%EB%B0%A9%EC%A0%95%ED%99%98.JPG) |
 | `art/people/wright.webp` | 라이트 형제 | John T. Daniels | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:First_flight2.jpg) |
 | `art/places/basil.webp` | 성 바실리 대성당 | Alvesgaspar | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Moscow_July_2011-4a.jpg) |
+| `art/people/kimgu.webp` | 김구 | 미상 Unknown author | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kim_Gu_in_1949.jpg) |
+| `art/people/ahn.webp` | 안중근 | 미상 Unknown author | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:An_Jung-geun.JPG) |
+| `art/people/yundj.webp` | 윤동주 | 미상 Unknown author | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Yoon_Dong-ju.jpg) |
+| `art/people/paik.webp` | 백남준 | 김언호 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Paik_Nam_June_%28cropped%29.jpg) |
+| `art/people/jo.webp` | 조수미 | kimmimi.net | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:151001_%EC%A1%B0%EC%88%98%EB%AF%B8_03.jpg) |
+| `art/people/ban.webp` | 반기문 | Chatham House | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ban_Ki-moon_February_2016.jpg) |
+| `art/people/bong.webp` | 봉준호 | Dick Thomas Johnson from Tokyo, Japan | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bong_Joon-ho_2017.jpg) |
+| `art/people/han.webp` | 한강 | John Sears | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Han_Kang%2C_2024_Nobel_Prize_Laureate_in_Literature_%28cropped%29.jpg) |
+| `art/people/yuna.webp` | 김연아 | Sfcphoto.KeunHwa | CC BY 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:YuNaKimInVancouver.jpg) |
+| `art/people/jisung.webp` | 박지성 | Magnus D | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ji-Sung_Park_vs_Fulham_%28cropped%29.jpg) |
+| `art/people/son.webp` | 손흥민 | Ujishadow | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BFA_2023_-2_Heung-Min_Son_%28cropped%29.jpg) |
+| `art/people/bts.webp` | 방탄소년단 | TenAsia | CC BY 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:170529_BTS_at_a_press_conference_for_the_BBMAs_3.jpg) |
+| `art/people/faker.webp` | 페이커 | Marie Claire | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:T1_Faker_Lee_Sang-Hyeok_in_a_2026_Interview.png) |
+| `art/people/vinci.webp` | 레오나르도 다빈치 | 레오나르도 다 빈치 (1452–1519) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_presumed_self-portrait_-_WGA12798.jpg) |
+| `art/people/newton.webp` | 뉴턴 | 고드프리 넬러 (1646–1723) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton%2C_1689_%28brightened%29.jpg) |
+| `art/people/mozart.webp` | 모차르트 | 바르바라 크라프트 (1764–1825) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Wolfgang-amadeus-mozart_1.jpg) |
+| `art/people/beet.webp` | 베토벤 | 요제프 카를 슈틸러 (1781–1858) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Beethoven.jpg) |
+| `art/people/ander.webp` | 안데르센 | Thora Hallager (1821–1884) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hans_Christian_Andersen_by_Thora_Hallager_1869.jpg) |
+| `art/people/lincoln.webp` | 링컨 | Alexander Gardner (1821–1882) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_O-77_matte_collodion_print.jpg) |
+| `art/people/gogh.webp` | 반 고흐 | 빈센트 반 고흐 (1853–1890) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_%28454045%29.jpg) |
+| `art/people/gandhi.webp` | 간디 | Elliott & Fry ( fl. 1880년) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mahatma-Gandhi%2C_studio%2C_1931.jpg) |
+| `art/people/schw.webp` | 슈바이처 | 미상 Unknown | CC BY-SA 3.0 de | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-D0116-0041-019%2C_Albert_Schweitzer.jpg) |
+| `art/people/chap.webp` | 찰리 채플린 | Strauss-Peyton Studio | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Charlie_Chaplin_portrait_Getty_1739411952.jpg) |
+| `art/people/disney.webp` | 월트 디즈니 | Boy Scouts of America | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Walt_Disney_1946.JPG) |
+| `art/people/teresa.webp` | 테레사 수녀 | Kingkongphoto & www.celebrity-photos.com from Laurel Maryland, USA | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mother_Teresa_1.jpg) |
+| `art/people/mandela.webp` | 넬슨 만델라 | Kingkongphoto & www.celebrity-photos.com from 로럴 | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nelson_Mandela_1994.jpg) |
+| `art/people/king.webp` | 마틴 루서 킹 | Dick DeMarsico ( fl. 1950년대 date QS:P,+1950–00–00T00:00:00Z/8 / 1960년대 date QS:P | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Martin_Luther_King_Jr_NYWTS_%283x4_close_cropped%29.jpg) |
+| `art/people/arm.webp` | 닐 암스트롱 | 미상 Unknown author | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Neil_Armstrong_pose.jpg) |
+| `art/people/hawk.webp` | 스티븐 호킹 | elhombredenegro | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stephen_hawking.jpg) |
+| `art/people/goodall.webp` | 제인 구달 | U.S. Mission Uganda | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jane_Goodall_visits_United_States_Mission_Uganda_on_4_April_2022_-_5.jpg) |
+| `art/people/jobs.webp` | 스티브 잡스 | Matthew Yohe ( talk ) | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Steve_Jobs_Headshot_2010-CROP_%28cropped_2%29.jpg) |
+| `art/people/gates.webp` | 빌 게이츠 | Bogdan Hoyaux / European Union | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bill_Gates_at_the_European_Commission_-_2025_-_P067383-987995_%28cropped%29.jpg) |
+| `art/people/mj.webp` | 마이클 잭슨 | Zoran Veselinovic | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Michael_Jackson_in_1988.jpg) |
+| `art/people/jordan.webp` | 마이클 조던 | DOD photo by D. Myles Cullen | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Michael_Jordan_in_2014.jpg) |
+| `art/people/messi.webp` | 리오넬 메시 | Bryan Berlin | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lionel_Messi_Argentina_v_Egypt_7_July_2026-112%28cropped%29.jpg) |
+| `art/people/bolt.webp` | 우사인 볼트 | Augustas Didžgalvis | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Usain_Bolt_by_Augustas_Didzgalvis_%28cropped%29.jpg) |
+| `art/people/malala.webp` | 말랄라 | Jonathan Mazin | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Malala_at_the_2026_Nobel_Peace_Prize_Ceremony_%28cropped%29.jpg) |
+| `art/people/pele.webp` | 펠레 | 미상 Unknown author | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pele_con_brasil_%28cropped%29.jpg) |
+| `art/places/changdeok.webp` | 창덕궁 | 문화재청 | 공공누리 1유형(출처 표시) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%EC%B0%BD%EB%8D%95%EA%B6%81_%EC%A0%84%EA%B2%BD_%282012%29.jpg) |
+| `art/places/haein.webp` | 해인사 | Bernard Gagnon | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Haeinsa_Temple_01.jpg) |
+| `art/places/hahoe.webp` | 안동 하회마을 | Bernard Gagnon | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hahoe_Folk_Village_02.jpg) |
+| `art/places/jeonju.webp` | 전주 한옥마을 | Songk1122 | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%EC%A0%84%EC%A3%BC%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84_%EC%A0%84%EA%B2%BD.JPG) |
+| `art/places/dolmen.webp` | 고창 고인돌 | Steve46814 | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Korea-Gwangju-Gochang_Dolmens_5349-06.JPG) |
+| `art/places/gwanghwa.webp` | 광화문 | *Youngjin | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gwanghwamun_20240413.jpg) |
+| `art/places/halla.webp` | 한라산 | English: Korea.net / Korean Culture and Information Service 한국어: 코리아넷 / 해외문화홍보원 | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:KOCIS_Halla_Mountain_in_Jeju-do_%286387785543%29.jpg) |
+| `art/places/seorak.webp` | 설악산 | Juliana Ng from Singapore | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Korea_Seoraksan.jpg) |
+| `art/places/suncheon.webp` | 순천만 | Jjw | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:20181231_Suncheon_Bay_002.jpg) |
+| `art/places/cheonji.webp` | 천지연폭포 | Martin Chen | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Korea-Jeju-Cheonjiyeon_Waterfall-01.jpg) |
+| `art/places/haeundae.webp` | 해운대 | StephNurnberg | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Haeundae_Beach_in_Busan.jpg) |
+| `art/places/nami.webp` | 남이섬 | Nami Island | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nami_island_winter.jpg) |
+| `art/places/everland.webp` | 에버랜드 | Roller Coaster Philosophy, Jeremy Thompson | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:T_Express_Everland_Resort.jpg) |
+| `art/places/cheonggye.webp` | 청계천 | Sgroey | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cheonggyecheon_stream_4.jpg) |
+| `art/places/museum.webp` | 국립중앙박물관 | sarahkim (A Flickr user) | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:National_Museum_of_Korea.jpg) |
+| `art/places/gamcheon.webp` | 감천문화마을 | Ken Eckert | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gamcheon_Colored_Houses%2C_Busan%2C_Korea.jpg) |
+| `art/places/ddp.webp` | 동대문디자인플라자 | Eugene Lim | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dongdaemun_Design_Plaza_at_night%2C_Seoul%2C_Korea.jpg) |
+| `art/places/incheonbr.webp` | 인천대교 | Cameron Henderson | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Incheon_Grand_Bridge.jpg) |
+| `art/places/airport.webp` | 인천국제공항 | Korea Aerospace Research Institute | 공공누리 1유형(출처 표시) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%B2%9C%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD_%281472%29.jpeg) |
+| `art/places/gwangan.webp` | 광안대교 | Glabb | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gwangan_Bridge1.jpg) |
+| `art/places/b63.webp` | 63빌딩 | Sebastian Hoering | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:63_Building.jpg) |
+| `art/places/wcs.webp` | 서울월드컵경기장 | Photo and Share CC | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:AFC_Champions_League_Final_1st_leg.jpg) |
+| `art/places/angkor.webp` | 앙코르와트 | Kheng Vungvuthy | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ankor_Wat_temple.jpg) |
+| `art/places/moai.webp` | 모아이 | Ian Sewell | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:AhuTongariki.JPG) |
+| `art/places/forbid.webp` | 자금성 | N509FZ | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hall_of_Supreme_Harmony_%2820241127120000%29.jpg) |
+| `art/places/petra.webp` | 페트라 | Bernard Gagnon | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Al_Khazneh_01.jpg) |
+| `art/places/grand.webp` | 그랜드 캐니언 | Tuxyso | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sun_rays_at_Hopi_Point_Grand_Canyon_2013.jpg) |
+| `art/places/niag.webp` | 나이아가라 폭포 | Thomaswm | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Canadian_Falls_%28Horseshoe_Falls%29_and_the_Hornblower_Niagara_Cruises_boat%3B_Niagara_Falls.JPG) |
+| `art/places/everest.webp` | 에베레스트산 | Mount_Everest_as_seen_from_Drukair2.jpg : shrimpo1967 derivative work: Papa Lima | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mount_Everest_as_seen_from_Drukair2_PLW_edit_Cropped.jpg) |
+| `art/places/uyuni.webp` | 우유니 소금사막 | Luca Galuzzi ( Lucag ) | CC BY-SA 2.5 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Watching_Sunset_Salar_de_Uyuni_Bolivia_Luca_Galuzzi_2006.jpg) |
+| `art/places/halong.webp` | 하롱베이 | Thierry Borie colour adjusted by Lycaon | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Halong_ensemble_%28colour_corrected%29.jpg) |
+| `art/places/venice.webp` | 베네치아 | Andreas Tille | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:VeniceCanalGrandeMariaSalute.jpg) |
+| `art/places/santo.webp` | 산토리니 | Skigo Wedding Stories | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Oia_Santorini_2023.jpg) |
+| `art/places/golden.webp` | 금문교 | Rich Niewiroski Jr. | CC BY 2.5 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:GoldenGateBridge-001.jpg) |
+| `art/places/times.webp` | 타임스 스퀘어 | Terabass | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:New_york_times_square-terabass.jpg) |
+| `art/places/londoneye.webp` | 런던 아이 | Khamtran | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:London-Eye-2009.JPG) |
+| `art/places/burj.webp` | 부르즈 할리파 | Tim Reckmann from Hamm, Deutschland | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dubai_Skyline_mit_Burj_Khalifa_%28cropped%29.jpg) |
+| `art/places/marina.webp` | 마리나 베이 샌즈 | Someformofhuman | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_in_the_evening_-_20101120.jpg) |
+| `art/places/sagrada.webp` | 사그라다 파밀리아 | Canaan | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SF_maig_2_cropped.jpg) |
+| `art/places/petronas.webp` | 페트로나스 트윈 타워 | Someformofhuman | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Petronas_Panorama_II.jpg) |
+| `art/places/taipei.webp` | 타이베이 101 | AnthonySantiago101 | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tower_of_Taipei_101%28cropped%29.jpg) |
+| `art/places/empire.webp` | 엠파이어 스테이트 빌딩 | Sam Valadi | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Empire_State_Building_%28aerial_view%29.jpg) |
+| `art/places/guggen.webp` | 빌바오 구겐하임 미술관 | Photograph taken by User:MykReeve . | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Guggenheim-bilbao-jan05.jpg) |
+| `art/places/skytree.webp` | 도쿄 스카이트리 | Akonnchiroll | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2023.jpg) |
+| `art/lands/kr.webp` | 대한민국(한복) | English: Korea.net / Korean Culture and Information Service (Jeon Han) Français | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Korea_Spring_of_Insadong_23_%2813326968084%29.jpg) |
+| `art/lands/jp.webp` | 일본(초밥) | chidorian from Japan | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg) |
+| `art/lands/cn.webp` | 중국(판다) | PhotoStockEditor | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_Panda_eating.jpg) |
+| `art/lands/mn.webp` | 몽골(게르) | Mark Fischer | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mongolian_Ger.jpg) |
+| `art/lands/ph.webp` | 필리핀(지프니) | en:User:Not home | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Manila-jeepney.jpg) |
+| `art/lands/in.webp` | 인도(카레) | Flickr user: kspoddar https://www.flickr.com/photos/feastguru_kirti/2242523634 | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Curry_-_Indian_cuisine.jpg) |
+| `art/lands/sa.webp` | 사우디아라비아(사막) | Nepenthes | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rub_al_Khali_002.JPG) |
+| `art/lands/tr.webp` | 튀르키예(열기구) | Arian Zwegers from Brussels, Belgium | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cappadocia_balloon_trip%2C_Ortahisar_Castle_%2811893715185%29.jpg) |
+| `art/lands/eg.webp` | 이집트(낙타) | 기계가 읽을 수 있는 저자가 제공되지 않았으나, Pierrepoitevin~commonswiki (으)로 추정됨 (저작권 주장에 근거함) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dromadaire4478.jpg) |
+| `art/lands/za.webp` | 남아프리카공화국(아프리카펭귄) | Charles J. Sharp 다른 이름 Charles James Sharp | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:African_penguins_Boulder_Bay_1.jpg) |
+| `art/lands/fr.webp` | 프랑스(바게트) | jules / stonesoup | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Baguettes_-_stonesoup.jpg) |
+| `art/lands/de.webp` | 독일(프레첼) | Sundar1 | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BrezelnSalz02_%28cropped%29.JPG) |
+| `art/lands/es.webp` | 스페인(플라멩코) | Diego Delso (1974–) | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flamenco_en_el_Palacio_Andaluz%2C_Sevilla%2C_Espa%C3%B1a%2C_2015-12-06%2C_DD_07.JPG) |
+| `art/lands/ch.webp` | 스위스(퐁뒤) | JHG ( Julien29 ) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Swiss_fondue_2.jpg) |
+| `art/lands/gr.webp` | 그리스(그리스 샐러드) | User:Jpatokal | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Greece_Food_Horiatiki.JPG) |
+| `art/lands/no.webp` | 노르웨이(피오르) | Ximonic (Simo Räsänen) | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen%2C_2013_June.jpg) |
+| `art/lands/ru.webp` | 러시아(마트료시카) | 기계가 읽을 수 있는 저자가 제공되지 않았으나, Fanghong (으)로 추정됨 (저작권 주장에 근거함) | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Russian-Matroshka.jpg) |
+| `art/lands/mx.webp` | 멕시코(타코) | Larry Miller | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg) |
+| `art/lands/ar.webp` | 아르헨티나(탱고) | Jenny Mealing | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tango-Show-Buenos-Aires-01.jpg) |
+| `art/lands/pe.webp` | 페루(알파카) | Philippe Lavoie | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Alpacas.JPG) |
+| `art/lands/au.webp` | 호주(캥거루) | Drs | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kangur.rudy.drs.jpg) |
+| `art/places/boseong.webp` | 보성 녹차밭 | by Fred Ojardias | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Korea-Boseong-Green.tea-02.jpg) |
+| `art/places/stone.webp` | 스톤헨지 | ExtraMilePhotoUK | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stonehenge_from_the_Distance.jpg) |
+| `art/places/parth.webp` | 파르테논 신전 | Steve Swayne | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg) |
+| `art/places/matter.webp` | 마터호른 | Original file: Marcel Wiesweg derivative work: Zacharie Grossen | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Matterhorn-EastAndNorthside-viewedFromZermatt_landscapeformat-2.jpg) |
+| `art/places/vict.webp` | 빅토리아 폭포 | John Walker | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Victoriaf%C3%A4lle.jpg) |
+| `art/places/brand.webp` | 브란덴부르크 문 | Pedelecs ( 토론 · 기여 ) | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Berlin_Brandenburger_Tor_Abend.jpg) |
+| `art/places/christ.webp` | 예수상 | Sean Vivek Crasto | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Rio.jpg) |
+| `art/lands/ke.webp` | 케냐(기린) | HasselbladWhisperer | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Masai_Mara_Giraffe.jpg) |
+| `art/lands/it.webp` | 이탈리아(피자) | igorovsyannykov | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg) |
+| `art/lands/us.webp` | 미국(햄버거) | Evan-Amos | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:NYC-Diner-Bacon-Cheeseburger.jpg) |
+| `art/places/guell.webp` | 구엘 공원 | essetefano | CC BY 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg) |
+| `art/lands/ca.webp` | 캐나다(메이플 시럽) | User:Miguel Andrade | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maple_syrup.jpg) |
+| `art/lands/vn.webp` | 베트남(쌀국수) | androog | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pho_in_Saigon.jpg) |
+| `art/lands/nl.webp` | 네덜란드(풍차) | Lucas Hirschegger | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:KinderdijkMolens02.jpg) |
+| `art/lands/gb.webp` | 영국(이층 버스) | Chris Sampson | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Routemaster_RML2588_%28JJD_588D%29%2C_6_March_2004.jpg) |
+| `art/lands/nz.webp` | 뉴질랜드(키위새) | Judi Lapsley Miller | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:20180703_kiwi-sonya9_959_DxO.jpg) |
+| `art/lands/br.webp` | 브라질(삼바 축제) | Fernando Frazão/Agência Brasil | CC BY 3.0 br | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Desfile_Portela_2014_%28906185%29.jpg) |
+| `art/lands/th.webp` | 태국(툭툭) | Dan Taylor from London, UK | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bangkok_Tuk_Tuk_Thailand_02-2003.jpg) |
+| `art/places/cinema.webp` | 영화의전당 | 399scout | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Busan_Cinema_Center.jpg) |
