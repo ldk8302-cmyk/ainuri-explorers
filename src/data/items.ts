@@ -177,7 +177,16 @@ export const ITEMS: Item[] = [
   it("t_party", "ht", "고깔모자", 90, "party", "kids")
 ];
 
-export const IT: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+/** 👕 기본 옷: 처음부터 누구나 입을 수 있어요(값 0 · 모은 아이템 수와 보상 계산에는 넣지 않게 ITEMS 밖에 둬요).
+ *  id는 서버가 기억하는 모양(글자_글자)이어야 해요 */
+export const BASICS: Item[] = [
+  it("o_basem", "ot", "기본 공룡 티셔츠", 0, { t: "tee", c: "#3a86ff", d: "dino" }),
+  it("o_basef", "ot", "기본 하트 원피스", 0, { t: "dress", c: "#ff8fb8", d: "heart" })
+];
+export const isBasic = (id: string) => BASICS.some((i) => i.id === id);
+/** 아무 옷도 고르지 않았을 때 입고 있는 기본 옷 */
+export const basicOf = (g: "m" | "f") => (g === "f" ? "o_basef" : "o_basem");
+export const IT: Record<string, Item> = Object.fromEntries([...ITEMS, ...BASICS].map((i) => [i.id, i]));
 
 export const CATS: [string, Slot[]][] = [
   ["머리", ["hs", "hc"]],
@@ -246,7 +255,7 @@ export function applyItem(c: Look, item: Item) {
   if (RETIRED.has(item.id)) return; // 책가방은 없앴어요
   const v = item.v;
   switch (item.slot) {
-    case "ot": c.ot = v.t; c.oc = v.c; c.dc = v.d; c.oi = item.id; break;
+    case "ot": c.ot = v.t; c.oc = v.c; c.dc = v.d; c.oi = isBasic(item.id) ? undefined : item.id; break; // 기본 옷은 처음 모습과 똑같이
     case "sh": c.st = v.t; c.sh = v.c; break;
     default: (c as any)[item.slot] = v;
   }

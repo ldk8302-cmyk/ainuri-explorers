@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { CATS, conflicts, equip, IT, ITEMS, SETS, tierOf, wornSets } from "../../src/data/items";
+import { BASICS, CATS, conflicts, equip, IT, ITEMS, SETS, tierOf, wornSets } from "../../src/data/items";
 import { PETS, sceneBody } from "../../src/art/extras";
-import { blank, lookOf, lookWith } from "../../src/game/player";
+import { blank, lookOf, lookWith, normalize } from "../../src/game/player";
 import { av } from "../../src/art/avatar";
+import { owns } from "../../src/game/xmas";
 import { WORN_FIT } from "../../src/art/shopPics";
 import { existsSync } from "node:fs";
 
@@ -31,6 +32,17 @@ describe("아이템", () => {
       expect(existsSync(`public/art/items/it-shop-${i.id}.webp`), i.id).toBe(true);
       expect(existsSync(`public/art/wear/wr-${i.id}.webp`), i.id).toBe(true);
       expect(WORN_FIT[i.id], i.id).toBeTruthy();
+    }
+  });
+  test("기본 옷은 처음부터 누구나 골라 입고, 저장했다 불러와도 그대로예요", () => {
+    for (const g of ["m", "f"] as const) for (const b of BASICS) {
+      const p = { ...blank("x"), n: "테스트", g, own: ["o_gown"], eq: { ot: "o_gown" } as Record<string, string> };
+      expect(owns(p, b.id)).toBe(true);
+      equip(p.eq, b);
+      const q = normalize("x", JSON.parse(JSON.stringify(p)));
+      expect(q.eq.ot).toBe(b.id); expect(q.own).toEqual(["o_gown"]);
+      expect(av(lookOf(q))).toContain(`wr-o_base_${b.id.slice(-1)}.webp`);
+      expect(b.id).toMatch(/^[a-z]_[a-z]+$/); // 서버(Apps Script)가 받아 주는 모양
     }
   });
   test("인형은 캐릭터 오른쪽 아래에 있어요", () => {

@@ -7,7 +7,7 @@ import { micPref, micSupported } from "../core/listen";
 import { litePref } from "./fx";
 import { av } from "../art/avatar";
 import { ico } from "../art/icons";
-import { BASE, CATS, IT, ITEMS, PAL, SET_TAB, SETS, TIER_NAME, tierOf, wornSets, inShop, seasonOf, SEASON_INFO, type Look } from "../data/items";
+import { BASE, BASICS, basicOf, isBasic, CATS, IT, ITEMS, PAL, SET_TAB, SETS, TIER_NAME, tierOf, wornSets, inShop, seasonOf, SEASON_INFO, type Look } from "../data/items";
 import { pet, scene } from "../art/extras";
 import { REG, MAP_TOTAL, SUBJ_INFO, TEACHERS, CHAPTERS, GROUPS, isCastle } from "../data/regions";
 import { chDone, chOpen, lockReason, nextReg, regOpen, steps } from "../game/map";
@@ -494,6 +494,7 @@ export function stageHtml(look: Look, aura: boolean, size: number, cls: string, 
 
 function thumb(id: string, p: Player) {
   const it = IT[id];
+  if (isBasic(id)) return `<img class="tpic pic" src="art/wear/wr-o_base_${id.slice(-1)}.webp" alt="" draggable="false" loading="lazy" decoding="async">`;
   const su = shopPicUrl(id); // 38단계: 그린 상점 그림
   if (su) return `<img class="tpic pic" src="${su}" alt="" draggable="false" loading="lazy" decoding="async">`;
   if (it.slot === "pe") return pet(it.v, 60, "tpet");
@@ -539,14 +540,17 @@ export function shopView() {
   const pv = ui.pv && IT[ui.pv] ? IT[ui.pv] : null;
   const EV = evOn(), wq = eqOf(p);
   const owned = pv && owns(p, pv.id);
-  const wearing = pv && wq[pv.slot] === pv.id;
+  const isOn = (i: { id: string; slot: string }) => wq[i.slot] === i.id || (!wq[i.slot] && i.id === basicOf(p.g)); // 아무것도 안 골랐으면 내 기본 옷을 입고 있어요
+  const wearing = pv && isOn(pv);
   const pset = ui.pvs ? SETS.find((x) => x.id === ui.pvs) : null;
   const vb = tryVerb(pv ? pv.slot : (CATS[ui.cat]?.[1][0] ?? "ot"));
   let action = `<p class="sub">👆 누르면 👀 ${vb} 봐요</p>`;
   if (pv) {
     const t = tierOf(pv);
     const badge = t > 1 ? ` <span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
-    action = owned
+    action = wearing && pv.id === basicOf(p.g)
+      ? `<div class="pvbar"><b>${pv.name}</b><span class="tag on">입고 있어요 ✨</span></div>`
+      : owned
       ? `<div class="pvbar"><b>${pv.name}${badge}</b><button class="${wearing ? "" : "pri"}" data-act="wear" data-arg="${pv.id}">${wearing ? wearWords(pv.slot)[1] : wearWords(pv.slot)[0] + " ✨"}</button></div>`
       : !itemOpen(pv, N(p.pg))
         ? `<div class="pvbar"><b>${pv.name} 미리보기${badge}</b><button class="buy" disabled aria-disabled="true">🔒 ${pv.price}P</button></div><p class="tiny lockmsg">🔒 🗺️ <b>${needPlace(itemNeed(pv))}</b> 통과하면 살 수 있어요!</p>`
@@ -560,9 +564,9 @@ export function shopView() {
   const aura = !!pset || wornSets(eqOf(p)).length > 0;
   const sw = ""; // 40단계: 옷이 그린 그림이 되면서 옷 색깔 바꾸기는 없앴어요
   const tile = (i: typeof ITEMS[number]) => {
-    const own = owns(p, i.id), on = wq[i.slot] === i.id, t = tierOf(i);
+    const own = owns(p, i.id), on = isOn(i), t = tierOf(i);
     const lk = !own && !itemOpen(i, N(p.pg));
-    const tag = on ? `<span class="tag on">착용 중</span>` : own ? (EV && !p.own.includes(i.id) ? `<span class="tag own evt">🎄 써 봐요</span>` : `<span class="tag own">내 것</span>`) : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
+    const tag = on ? `<span class="tag on">착용 중</span>` : own ? (EV && !isBasic(i.id) && !p.own.includes(i.id) ? `<span class="tag own evt">🎄 써 봐요</span>` : `<span class="tag own">내 것</span>`) : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
     const tierTag = i.ss ? `<span class="tier ss">${SEASON_INFO[i.ss].icon} 한정</span>` : t > 1 ? `<span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
     return `<button class="item t${t} ${i.ss ? "season" : ""} ${ui.pv === i.id ? "sel" : ""} ${on ? "worn" : ""} ${lk ? "lockd" : ""}" data-act="preview" data-arg="${i.id}">${tierTag}<span class="thumb">${thumb(i.id, p)}</span><span class="iname">${i.name}</span>${tag}</button>`;
   };
@@ -603,7 +607,7 @@ export function shopView() {
       : ko.length
       ? `<h3 class="subcat pu">🐱 코로</h3>${byOpen(ko)}<h3 class="subcat">🐾 동물 친구들</h3>${byOpen(list.filter((i) => !isKo(i.id)))}`
       : slots.includes("ot")
-        ? OT_H.map(([h, ts]) => { const xs = list.filter((i) => ts.includes(i.v.t)); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
+        ? `<h3 class="subcat">🌱 기본 옷</h3><div class="g3">${BASICS.map(tile).join("")}</div>` + OT_H.map(([h, ts]) => { const xs = list.filter((i) => ts.includes(i.v.t)); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
       : slots.includes("pn") && slots.includes("ac")
         ? ACC_H.map((h, g) => { const xs = list.filter((i) => accG(i) === g); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
         : byOpen(list);
