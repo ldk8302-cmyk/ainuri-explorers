@@ -85,7 +85,7 @@ def main():
         for j, (ko, who, cnt, en, chk) in enumerate(two):
             L = pg[at:at + cnt]; at += cnt
             assert all("{%s}" % w in en for w in who) and all(w in who for w in C if "{%s}" % w in en), (i, j)
-            txt = en
+            txt = ("Dark snowy winter night outside: dark-blue sky, falling snow, no green leaves, no daylight. " if 6 <= i <= 15 else "") + en
             for w in C:  # 첫 번째만 자세히, 두 번째부터는 이름만
                 a = "{%s}" % w
                 if a in txt: x, y = txt.split(a, 1); txt = x + C[w] + y.replace(a, C[w].split(" (")[0])
