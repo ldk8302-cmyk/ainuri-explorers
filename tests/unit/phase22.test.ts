@@ -43,10 +43,10 @@ describe("22단계", () => {
     expect(CH_STORY.length).toBe(CHAPTERS.length);
     CH_STORY.forEach((c, i) => { expect(c.lines.length).toBe(3); expect(existsSync(`public/art/islands/is-${i + 1}.webp`)).toBe(true); });
   });
-  it("책 17권(세계 명작 9 · 전래동화 8): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
+  it("책 18권(세계 명작 9 · 전래동화 9): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
     // 🐦 파랑새반 이야기는 파랑새반 코드로 들어왔을 때만 보여요(맨 뒤에 따로)
     const pub = STORIES.filter((s) => s.cat !== "blue" && !s.pre); // 🔒 미리 보기 책(pre)은 따로
-    expect(pub.length).toBe(17);
+    expect(pub.length).toBe(18);
     expect(pub.length).toBe(STORY_N);
     expect(STORIES.filter((s) => s.cat === "blue").map((s) => s.k)).toEqual(["jungle", "santa", "ocean", "dino", "pu", "pu2"]);
     expect(STORIES.slice(0, 7).every((s) => s.cat === "world")).toBe(true); // 새 이야기가 맨 앞
@@ -77,7 +77,7 @@ describe("22단계", () => {
       for (const [t, k, , sc] of s.pages) { expect(t.length).toBeGreaterThan(5); expect(has(k) || ((s.k === "ocean" || s.k === "pu" || s.k === "pu2") && has(SEA_FB[k])), k).toBe(true); if (s.cat) expect(typeof sc).toBe("number"); }
       for (const pg of s.pages) { expect(pg[2].replace(/\s*⭐/gu, ""), s.k).toMatch(/^[A-Z"“][^가-힣]+[.!?"”]$/); }
       expect(s.en).toMatch(/^[A-Z]/);
-      expect(s.quiz.length).toBe(s.k === "ocean" || s.k === "dino" || s.k === "pu" || s.k === "pu2" || s.k === "rapunzel" || s.k === "snowqueen" || s.k === "patjuk" || s.k === "magpie" || s.k === "toots" ? 5 : 3); // 바다 · 공룡 · 푸언니 마을 이야기는 받은 퀴즈 5개
+      expect(s.quiz.length).toBe(s.k === "ocean" || s.k === "dino" || s.k === "pu" || s.k === "pu2" || s.k === "rapunzel" || s.k === "snowqueen" || s.k === "patjuk" || s.k === "magpie" || s.k === "toots" || s.k === "gyeonu" ? 5 : 3); // 바다 · 공룡 · 푸언니 마을 이야기는 받은 퀴즈 5개
       for (const q of s.quiz) {
         expect(q.opts).toContain(q.a);
         expect(new Set(q.opts).size).toBe(q.opts.length);
