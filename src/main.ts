@@ -63,7 +63,7 @@ import { seasonOf } from "./data/items";
 import { questOf } from "./data/quests";
 import * as play from "./ui/play";
 import { openCards, type CardTopic } from "./ui/topicCards";
-import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, unlockVoice } from "./core/speech";
+import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, studyRoom, unlockVoice } from "./core/speech";
 import { startHtml } from "./ui/start";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref, tryAutoStart, soundReady } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
@@ -84,6 +84,7 @@ const app = () => document.getElementById("app")!;
 function skyBar() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.querySelector("#tapgo:not(.bye), .cvpage") ? "#1d2160" : "#5b579e"); }
 function render() {
   if (st.playing || st.hold) return;
+  studyRoom(ui.view === "learn");
   try {
     play.stop();
     let html: string;
@@ -299,7 +300,7 @@ function showAcct(step: AcctStep) {
   acctNow = step;
   document.getElementById("acctm")?.remove();
   const m = document.createElement("div");
-  m.id = "acctm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", step === "set" ? "설정" : "부모님 메뉴");
+  m.id = "acctm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", step === "set" ? "설정" : step === "cls" ? "반 바꾸기" : "부모님 메뉴");
   m.innerHTML = emojify(acctModal(step, get(st.me), gateQ));
   // 어떤 화면에서든 바로 닫을 수 있게 오른쪽 위에 ✕ 버튼
   m.querySelector(".mbox")?.insertAdjacentHTML("afterbegin", `<button class="mx" data-act="acctX" aria-label="닫기">✕</button>`);
@@ -760,7 +761,7 @@ const ACT: Record<string, (arg: string) => void> = {
   admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del" | "pwr", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
   chgClass: () => { document.getElementById("acctm")?.remove(); acctNow = null; leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
-  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv", "guide", "more"].includes(k) ? k : "set") as AcctStep),
+  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv", "guide", "more", "cls"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctClose: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },

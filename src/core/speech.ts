@@ -96,13 +96,13 @@ export function voiceHash(t: string): string {
   for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(16).padStart(8, "0");
 }
-/* 녹음 묶음: 영어(voice/…) · 한국어 그림책 낭독(voice/ko/…) · 누리의 아기 목소리(voice/nuri/…) */
-type VL = "en" | "ko" | "nu";
+/* 녹음 묶음: 영어(voice/…) · 한국어 그림책 낭독(voice/ko/…) · 누리의 아기 목소리(voice/nuri/…) · 학습방 목소리(voice/st/…) */
+type VL = "en" | "ko" | "nu" | "st";
 /** say(글, NURI): 누리가 하는 말. 녹음이 없으면 기기 한국어 목소리를 높여서 읽어요 */
 export const NURI = "nuri";
-const vDir = (l: VL) => (l === "ko" ? "voice/ko/" : l === "nu" ? "voice/nuri/" : "voice/");
-const vSet: Record<VL, Set<string> | null> = { en: null, ko: null, nu: null };
-const vLoading: Record<VL, boolean> = { en: false, ko: false, nu: false };
+const vDir = (l: VL) => (l === "ko" ? "voice/ko/" : l === "nu" ? "voice/nuri/" : l === "st" ? "voice/st/" : "voice/");
+const vSet: Record<VL, Set<string> | null> = { en: null, ko: null, nu: null, st: null };
+const vLoading: Record<VL, boolean> = { en: false, ko: false, nu: false, st: false };
 function voicePack(l: VL = "en"): Set<string> | null {
   if (vSet[l] || vLoading[l] || typeof fetch === "undefined") return vSet[l];
   vLoading[l] = true;
@@ -111,10 +111,23 @@ function voicePack(l: VL = "en"): Set<string> | null {
   return null;
 }
 const vlOf = (lang: string): VL => (lang === NURI ? "nu" : lang.toLowerCase().startsWith("en") ? "en" : "ko");
+/* ✏️ 학습방 목소리: 학습방(단계 문제 · 주제 카드 · 주제 퀴즈)에서는 한 목소리(voice/st/)로만 읽어요.
+ * 그림책 · 모험과 같은 낱말을 함께 써도 그쪽 목소리는 바뀌지 않게 묶음을 따로 뒀어요. 여기 없는 글은 예전 녹음 → 기기 목소리 차례예요. */
+let room = false;
+/** 학습방에 들어갔을 때 true, 다른 곳으로 가면 false */
+export function studyRoom(on: boolean) { room = on; if (on) preloadVoice("st"); }
+/** 학습방에서는 학습방 목소리를 먼저 찾아요(목록을 받는 중이면 st 로 기다려요) */
+function roomOf(l: VL, t: string, waited = false): VL {
+  if (l !== "ko" || !room || !recOn("ko")) return l;
+  const v = voicePack("st");
+  return v ? (v.has(voiceHash(t)) ? "st" : "ko") : vLoading.st && !waited ? "st" : "ko";
+}
+/** 학습방에서 이 글이 학습방 목소리로 나오나요? 학습방이 아니거나 목록을 아직 모르면 true(문제를 고를 때 막지 않아요) */
+export const roomHas = (t: string) => !room || !vSet.st?.size || vSet.st.has(voiceHash(t));
 /** 녹음 목소리를 쓸까? 선생님이 기기 목소리를 골랐으면 그걸 따라요. 자동 시험에서는 kk-vo가 있을 때만. */
 function recOn(l: VL = "en"): boolean {
   try {
-    if (chosen[l]) return false;
+    if (chosen[l === "st" ? "ko" : l]) return false;
     if ((navigator as any).webdriver && !localStorage.getItem("kk-vo")) return false;
     return typeof Audio !== "undefined";
   } catch { return false; }
@@ -129,6 +142,7 @@ export function preloadVoice(l: VL = "en") { if (recOn(l)) voicePack(l); }
 const warmed = new Set<string>();
 export function warmVoice(t: string, l: VL) {
   try {
+    l = roomOf(l, t, true);
     if (!recOn(l) || !whole(t, l)) return;
     const u = vDir(l) + voiceHash(t) + ".mp3";
     if (warmed.has(u) || warmed.size > 60) return;
@@ -178,7 +192,7 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
   try {
     fault("say");
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
-    const l = vlOf(lang);
+    const l = roomOf(vlOf(lang), text, !!(hooks as { _w?: number } | undefined)?._w);
     stopAudio();
     if (text && recOn(l)) {
       const set = voicePack(l), h = voiceHash(text);

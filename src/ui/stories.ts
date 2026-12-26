@@ -11,7 +11,7 @@ import { taleArt, picArt, picName, seaCover } from "../art/tales";
 import { ghost, openCover, turnArt, turnPage } from "./pageTurn";
 import { DRAWN, quizBg, quizIcon, quizScene, twoLang } from "./quizArt";
 import { paintedPic, paintedScene, imgSvg } from "../art/painted";
-import { say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
+import { studyRoom, say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
 import { sfx, music, holdStory } from "../core/sound";
 import { emojify } from "./emoji";
 import { LS, isBlueClass, isPreview } from "../store";
@@ -173,6 +173,7 @@ function mount(html: string) {
 }
 
 export function openShelf(ctx: StoryCtx) {
+  studyRoom(false); // 그림책은 그림책 목소리로
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice(); preloadVoice("ko");
   holdStory(true); music("story"); // 📖 47단계: 명작방 곡(책장에서는 보통) · 49단계: 열려 있는 동안 다른 곡이 끼어들지 않게
   const done = readBooks(ctx.id), pos = allPos();
