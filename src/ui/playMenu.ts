@@ -57,6 +57,7 @@ export function gamesMenu(tk: number, left = playMax(), wait = 0, pg = 99, pt = 
       <div class="pchance"><b>⚡ 놀이 기회</b>${unl ? "<em>♾️ 무제한</em>" : `<span class="pips" role="img" aria-label="${left}번 남았어요">${pips}</span>`}</div></div>
     ${rest && !PM ? `<div class="restnote">👨‍👩‍👧 부모님이 놀이방을 쉬게 했어요</div>` : rest ? `<div class="restnote">⏰ <b>${mins}분 뒤</b>에 또 놀아요!</div>` : tk || EV ? "" : `<p class="restnote gnotk">🎟️ 0 · 📚 공부하면 🎟️ 받아요!</p>`}
     ${rest ? `<button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>` : ""}
+    <button class="tbgo" data-act="toys"><span aria-hidden="true">🎁</span><b>놀이 상자</b><em>이야기 놀이</em></button>
     ${zones}
     ${!unl && PM && refillMin() ? `<p class="tiny">⚡ 놀이 기회는 ${refillMin()}분마다 1번 채워져요</p>` : ""}</div>`;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { SPOTS } from "../../src/data/spots";
-import { COLOR_PAGES } from "../../src/data/colorPages";
+import { ANIMAL_PAGES, COLOR_PAGES } from "../../src/data/colorPages";
 import { HIDES } from "../../src/data/hides";
 import { GAMES, ZONES } from "../../src/ui/gameList";
 import { GAME_NEED } from "../../src/game/unlock";
@@ -42,6 +42,8 @@ describe("🎪 새 놀이방", () => {
   });
   test("색칠 밑그림 16장과 강아지 동작 5장이 모두 있어요", () => {
     expect(COLOR_PAGES).toHaveLength(16); expect(new Set(COLOR_PAGES.map((c) => c[1])).size).toBe(16);
+    expect(ANIMAL_PAGES).toHaveLength(25); expect(new Set(ANIMAL_PAGES.flat()).size).toBe(50);
+    for (const [k] of ANIMAL_PAGES) expect(existsSync(`public/art/playroom/col-a-${k}.webp`), k).toBe(true);
     for (const [k] of COLOR_PAGES) expect(existsSync(`public/art/playroom/col-${k}.webp`), k).toBe(true);
     for (const k of ["run1", "run2", "run3", "jump", "oops"]) expect(existsSync(`public/art/playroom/dog-${k}.webp`), k).toBe(true);
   });

@@ -3,6 +3,7 @@
  * 그림은 모두 이미 그린 그림책 그림, 음악대 소리는 실제 악기 녹음(docs/inst.md)이에요.
  * 실패는 없어요: 시간이 다 되면 별 1~3개와 내 최고 기록을 보여 줘요.
  */
+import { cheer } from "../data/cheer";
 import { R, rp } from "../core/util";
 import { sfx, instrument, prepInst } from "../core/sound";
 import { say } from "../core/speech";
@@ -284,7 +285,7 @@ function showBand(wait: number) {
 function bandTap(t: HTMLElement) {
   const a = A!, el = t.closest<HTMLElement>(".bdp"); if (!el || a.showing || !a.on) return;
   const k = Number(el.dataset.i); light(k);
-  if (k !== a.seq[a.pos]) { a.showing = true; a.miss++; bandMsg("괜찮아요! 다시 들려줄게요"); say("괜찮아! 다시 들려줄게!"); return showBand(1500); }
+  if (k !== a.seq[a.pos]) { a.showing = true; a.miss++; bandMsg("괜찮아요! 다시 들려줄게요"); say(cheer("look")); return showBand(1500); }
   if (++a.pos < a.len) return;
   a.score = a.len - 1; hud(); a.showing = true; bandMsg("🎉 딩동댕!", "go");
   if (a.len >= BAND_MAX || (a.miss >= 4 && a.len > 2)) { a.over = true; bandPro(); host.later(() => { if (A === a) end(); }, 800); return; }

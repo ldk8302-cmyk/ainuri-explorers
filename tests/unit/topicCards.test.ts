@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { DRAWN, PEOPLE, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
-import { doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, OK_SAY, TABS } from "../../src/ui/topicCards";
+import { doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, TABS } from "../../src/ui/topicCards";
 import { canSay, optText } from "../../src/ui/play";
 import { PLACES, placePic } from "../../src/data/places";
 import { COUNTRIES, FLAG_NEAR, flagPic, landPic } from "../../src/data/countries";
@@ -18,7 +18,7 @@ import { GROUPS, REG } from "../../src/data/regions";
 function corpus() {
   const S = new Set<string>(Object.values(HELLO));
   for (const p of PEOPLE) { for (const t of [introSay(p), ...(DRAWN.includes(p.k) ? [objSay(p)] : []), doneSay(p), ...p.did, ...p.quiz.flatMap((q) => [q[0], q[1], ...q[2].split("|")])]) S.add(t); }
-  S.add(OK_SAY); S.add(NO_SAY);
+  S.add(NO_SAY);
   for (const f of FLOWERS) { S.add(nameSay(f.name)); S.add(f.look); }
   for (const p of PLACES) { S.add(nameSay(p.name)); S.add(p.tell); }
   for (const c of COUNTRIES) for (const t of landSay(c)) S.add(t);

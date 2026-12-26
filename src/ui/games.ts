@@ -4,6 +4,7 @@
  * 🧩 생각 놀이터: 미로(maze.ts) · 다른 그림 · 숨은 그림 · 카드 짝 · 그림 퍼즐 · 그림 그리기(여기)
  * 놀이마다 탐험 지도를 일정 단계 깨야 열려요(game/unlock.ts) · 고르기 화면은 playMenu.ts
  */
+import { cheer } from "../data/cheer";
 import { esc, rp, sh, R } from "../core/util";
 import { st, get, saveLocal } from "../store";
 import { saveMe } from "../api";
@@ -17,7 +18,7 @@ import { luckySticker, saveDrawing, GOAL, takeStkNews } from "../game/extras";
 import { tierOf, TIER_NAME } from "../data/stickers";
 import { STK_BY, stkPic } from "../data/stickers";
 import { TOYS, TOY_KEYS, ANIMALS, lineArt } from "../art/toy";
-import { COLOR_PAGES, colorUrl } from "../data/colorPages";
+import { ANIMAL_PAGES, COLOR_PAGES, colorUrl } from "../data/colorPages";
 import { toyPic } from "../art/playPics";
 import { josa } from "../core/hangul";
 import { initMaze, mazeHtml, mountMaze, mazeAct, leaveMaze, mazeState, MAZES } from "./maze";
@@ -137,7 +138,7 @@ function win(extra = "") {
       <button class="wide" data-act="games">🎮 다른 놀이 하기</button>
       <button class="ghost wide" data-act="gquit">🏠 홈으로</button>
     </div>`);
-    say(s ? `우와! ${tn}${s[2]} 스티커를 받았어요!` : `놀이 완성! ${REWARD}포인트를 받았어요!`);
+    say(cheer(s ? "sticker" : "game"));
   }, 700);
 }
 
@@ -228,7 +229,7 @@ function hiddenHtml() {
 function hiddenTap(i: number) {
   const it = G.items[i], T = G.targets as HidePos[];
   if (!it || G.found.includes(it.t)) return;
-  G.found.push(it.t); sfx("pop"); say(`${T[it.t][0]} 찾았다!`); G.hint = -1;
+  G.found.push(it.t); sfx("pop"); say(cheer("found")); G.hint = -1;
   if (G.found.length === T.length) { G.zoom = false; paint(); win("숨은 그림을 모두 찾았어요! 명탐정이에요!"); return; }
   paint(); hintLater("hidden", hidLeft);
 }
@@ -253,7 +254,7 @@ function memoryTap(i: number) {
     G.moves++;
     const [a, b] = G.open;
     if (G.cards[a] === G.cards[b]) {
-      G.matched.push(a, b); G.open = []; sfx("pop"); say(`${TOYS[G.cards[a]].n} 짝!`);
+      G.matched.push(a, b); G.open = []; sfx("pop"); say(cheer("pair"));
       paint(); setStatus();
       if (G.matched.length === G.cards.length) win(`${G.moves}번 만에 모두 찾았어요!`);
       return;
@@ -272,12 +273,13 @@ const RAINBOW = "rainbow";
 /** img 가 있으면 그린 선 그림(투명 webp), 없으면 SVG 선 */
 export interface Sketch { id: string; n: string; cat: string; vb: string; inner: string; img?: string }
 let SKETCHES: Sketch[] | null = null;
-/** 밑그림 목록: 그림책 장면 16 + 그림 친구 112가지 */
+/** 밑그림 목록: 그림책 장면 16 + 동물 25 + 그림 친구 87가지 */
 export function sketches(): Sketch[] {
   if (SKETCHES) return SKETCHES;
   SKETCHES = [
     ...COLOR_PAGES.map(([k, n]) => ({ id: "c:" + k, n, cat: "장면", vb: "", inner: "", img: colorUrl(k) })),
-    ...TOY_KEYS.map((k) => ({ id: "t:" + k, n: TOYS[k].n, cat: TOYS[k].cat, vb: "-4 -4 108 108", inner: lineArt(TOYS[k].d(TOYS[k].pal[0])) }))
+    ...ANIMAL_PAGES.map(([k, n]) => ({ id: "a:" + k, n, cat: "동물", vb: "", inner: "", img: colorUrl("a-" + k) })),
+    ...TOY_KEYS.filter((k) => TOYS[k].cat !== "동물").map((k) => ({ id: "t:" + k, n: TOYS[k].n, cat: TOYS[k].cat, vb: "-4 -4 108 108", inner: lineArt(TOYS[k].d(TOYS[k].pal[0])) }))
   ];
   return SKETCHES;
 }
@@ -459,7 +461,7 @@ function puzzleSwap(a: number, b: number) {
   paint(); setStatus();
   pzSlide(b, ra, 6); pzSlide(a, rb, 5);
   for (const p of hit) pzEl(p)?.classList.add("snap");
-  if (puzzleDone()) { say(`${scName(G.key)} 그림을 완성했어요!`); later(() => win(`${G.moves}번 만에 그림 퍼즐 완성!`), 1100); }
+  if (puzzleDone()) { say(cheer("draw")); later(() => win(`${G.moves}번 만에 그림 퍼즐 완성!`), 1100); }
 }
 function pzSlide(p: number, from: DOMRect | undefined, z: number) {
   const e = pzEl(p); if (!e || !from || !e.animate) return;

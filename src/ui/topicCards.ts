@@ -5,6 +5,7 @@
  * - 🌏 지구촌 여행: 나라 카드 + 국기 · 인사말 · 날씨 · 돈 묶음, 💰 돈 세기: 동전과 지폐 · 마트 · 영수증
  * - 아래 큰 버튼은 지금 탭의 카드로 푸는 10문제 주제 연습(보상은 그대로 stage.ts)
  */
+import { cheer } from "../data/cheer";
 import { say, hush, warmVoice } from "../core/speech";
 import { sfx } from "../core/sound";
 import { sh } from "../core/util";
@@ -25,7 +26,7 @@ export const nameSay = (n: string) => josa(n, "이에요/예요") + ".";
 export const introSay = (p: Person) => `${p.name}, ${josa(p.who, "이에요/예요")}.`;
 export const objSay = (p: Person) => `사진은 ${josa(p.cap, "이에요/예요")}.`;
 export const doneSay = (p: Person) => `${p.name} 이야기를 다 들었어요! 별을 받았어요!`;
-export const OK_SAY = "딩동댕! 맞았어요", NO_SAY = "다시 생각해 봐요";
+export const NO_SAY = "다시 생각해 봐요";
 export type CardTopic = "great" | "flower" | "spot" | "world" | "shop";
 const TITLE: Record<CardTopic, string> = { great: "👑 위인", flower: "🌸 꽃 이름", spot: "🏛️ 유명한 곳", world: "🌏 지구촌 여행", shop: "💰 돈 세기" };
 export const HELLO: Record<CardTopic, string> = { great: "만나고 싶은 위인을 골라요!", flower: "꽃을 누르면 이름을 들려줘요!", spot: "가 보고 싶은 곳을 골라요!", world: "어느 나라로 떠나 볼까요?", shop: "진짜 돈과 영수증을 살펴봐요!" };
@@ -198,7 +199,7 @@ function onClick(ev: Event) {
   if (a === "quiz") { C.qi = 0; return ask(); }
   if (a === "pick") {
     const o = C.opts[Number(x)], p = PERSON[C.at];
-    if (o === p.quiz[C.qi][1]) { C.ok = true; sfx("ok"); paint(); read([OK_SAY, o], 0, undefined, () => { /* */ }); } else { C.wrong.add(o); sfx("no"); paint(); say(NO_SAY); }
+    if (o === p.quiz[C.qi][1]) { C.ok = true; sfx("ok"); paint(); read([cheer("ok"), o], 0, undefined, () => { /* */ }); } else { C.wrong.add(o); sfx("no"); paint(); say(NO_SAY); }
     return;
   }
   if (a === "next") { if (++C.qi < PERSON[C.at].quiz.length) return ask(); const first = !seen(C.who).includes(C.at); mark(C.who, C.at); C.gain = first ? C.reward?.(PEOPLE.filter((x) => !seen(C!.who).includes(x.k)).length) : undefined; C.page = "done"; sfx("sparkle"); paint(); say(doneSay(PERSON[C.at])); }

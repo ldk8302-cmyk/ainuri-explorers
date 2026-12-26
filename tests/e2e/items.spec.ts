@@ -112,3 +112,19 @@ test("아이템 모아 보기 이미지", async ({ page: p }, info) => {
     await p.locator("#sh").screenshot({ path: `shots/items/${String(g + 1).padStart(2, "0")}-${name}.png`, animations: "disabled" });
   }
 });
+test("기본 옷은 상점 옷 칸 맨 위에서 언제든 골라 입어요", async ({ page: p }, ti) => {
+  await p.goto(LOCAL); await enter(p, "기본옷");
+  await p.locator("[data-act=tab][data-arg=shop]").first().click();
+  await p.locator("[data-act=cat]").getByText("옷", { exact: true }).click();
+  const g = await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].g; });
+  const [mine, other] = g === "f" ? ["o_basef", "o_basem"] : ["o_basem", "o_basef"];
+  await expect(p.locator(`.item[data-arg=${mine}]`)).toContainText("착용 중");
+  await p.locator(`.item[data-arg=${other}]`).click();
+  await p.locator(`[data-act=wear][data-arg=${other}]`).click();
+  await expect(p.locator(`.item[data-arg=${other}]`)).toContainText("착용 중");
+  await expect(p.locator(`.item[data-arg=${mine}]`)).toContainText("내 것");
+  await p.waitForTimeout(500); await p.screenshot({ path: `shots/items/${ti.project.name}-basic.png` });
+  await p.locator(`.item[data-arg=${mine}]`).click();
+  await p.locator(`[data-act=wear][data-arg=${mine}]`).click();
+  await expect(p.locator(".pvbar")).toContainText("입고 있어요");
+});

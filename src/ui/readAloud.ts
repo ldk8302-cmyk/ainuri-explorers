@@ -5,6 +5,7 @@
  * - 문장은 책장에 보이는 책에서만 골라요(파랑새반 이야기는 파랑새반에서만).
  * - 별 하나 = 읽은 다음 맞는지 끝까지 들어 본 것. 별 10개를 모으면 한 번 해낸 거예요(그냥 막 넘기면 별이 안 차요).
  */
+import { cheer } from "../data/cheer";
 import { STORIES, cutAt, type Story } from "../data/stories";
 import { bookPainted } from "../art/bookPainted";
 import { taleArt } from "../art/tales";
@@ -154,7 +155,7 @@ function finish() {
     ${got.lines.length ? `<ul class="bonus">${got.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
     <div class="snav"><button class="ghost" data-r="x">🏠 홈으로</button><button class="pri" data-r="more">✨ 새 문장 10개 더</button></div>
   </div>`);
-  say(`${en() ? "영어 " : ""}문장 열 개를 큰소리로 읽었어요! 목소리가 정말 멋져요!`);
+  say(cheer("read"));
 }
 
 function close() {

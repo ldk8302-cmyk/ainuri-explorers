@@ -1164,6 +1164,19 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - **오락실**(`src/ui/arcade.ts`, 전체 화면 · 40초 · 별 1~3개 · 다섯 번 이어서 맞히면 덤): 🐳 비눗방울 팡팡 · 두더지 까꿍 · 과일 받기 · 강아지 달리기 · 숲속 음악대(진짜 악기 녹음, 출처 `docs/inst.md`). 져서 끝나는 일은 없어요.
 - **생각 놀이터**: 미로 · 다른 그림(장면 12곳, 5군데) · 숨은 그림(장면 16곳, 8개 — 그림 속에 진짜 그려진 것만) · 카드 짝 · 퍼즐 · 그림 그리기. 찾기 놀이는 40초 동안 못 찾으면 힌트가 나와요.
 - 자료: 다른 그림은 `python3 -I scripts/art/spots.py` → `public/art/spot/` · `src/data/spots.ts`(opencv 필요). 숨은 그림 자리는 `src/data/hides.ts`, 확인 그림은 `scripts/art/hides.py`.
-- 🎨 색칠 밑그림 16장 · 🐶 강아지 동작 5장: 원본은 `docs/art/playroom-src/`, 만들기는 `python3 -I scripts/art/playroom3.py`(끊긴 선 잇기 `FIX`, 강아지 발 높이 맞추기) → `public/art/playroom/` · `src/data/colorPages.ts`.
+- 🎨 색칠 밑그림 41장(장면 16 · 동물 25) · 🐶 강아지 동작 5장: 원본은 `docs/art/playroom-src/`, 만들기는 `python3 -I scripts/art/playroom3.py`(끊긴 선 잇기 `FIX`, 햇살 잇기 `SUN`, 강아지 발 높이 맞추기) → `public/art/playroom/` · `src/data/colorPages.ts`.
 - 뺀 놀이: 점 잇기 · 숫자 징검다리 · 그림자 짝 · 옛 풍선 · 따라 하기. 최고 기록은 이 기기에만 남아요.
 - 시험: `tests/unit/arcade.test.ts` · `tests/e2e/arcade.spec.ts`.
+
+## 4-91. 🎁 놀이 상자 (91단계)
+- **섬 이야기를 끝내면 그 이야기의 장난감이 상자에 모여요**(모두 27개). 탐험 지도와 놀이방의 `🎁 놀이 상자` 버튼으로 들어가 언제든 다시 놀아요. 아직 못 만난 장난감은 그림자로 보여요.
+- **열 때마다 새 문제**: 문제는 `src/data/playbox.ts`가 그때그때 만들어요. 단계는 🌱 쉬움 · 🌿 보통 · 🔥 어려움.
+- **별**: 실수 1번까지 별 3개, 4번까지 2개, 그보다 많으면 1개(가장 좋은 기록이 남아요). 세 단계가 모두 별 3개면 **황금 장난감**이 되고 스티커를 하나 줘요.
+- **포인트**: 6 · 9 · 12P, 하루 8판까지. 날마다 바뀌는 `오늘의 장난감`은 두 배예요. 숫자는 `src/game/rewards.ts`, 규칙은 `src/game/toybox.ts`, 화면은 `src/ui/toybox.ts`.
+- 기록은 이 기기에만 저장돼요(`kk-tb-…`). Apps Script는 다시 배포하지 않아도 돼요.
+- 시험: `tests/unit/playbox.test.ts`(모든 문제가 풀리는지 · 녹음이 있는지), `tests/e2e/phase91.spec.ts`(27가지를 끝까지 해 봐요).
+
+## 4-92. 🎉 칭찬하는 목소리
+- 정답 · 점수 · 메달 · 스티커 · 놀이 완성처럼 **축하하는 말은 모두 `src/data/cheer.ts`** 에 있어요. 신나게 웃으며 축하하는 목소리로 녹음했고, 같은 말이 바로 되풀이되지 않게 번갈아 나와요.
+- 점수(`85점이에요!`)처럼 바뀌는 말은 소리로 읽지 않아요. 녹음이 없으면 휴대폰의 기계 목소리로 나오기 때문이에요. 점수는 화면에 크게 보여요.
+- 말을 더하거나 고치면 `scripts/voice/cheer.py`로 녹음해요(쓰는 법은 파일 맨 위). 목소리는 Qwen3-TTS(Apache 2.0)로 새로 만든 것이고 기준은 `scripts/voice/cast/cheer.ogg`예요. `tests/unit/cheer.test.ts`가 빠진 녹음을 찾아요.

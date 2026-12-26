@@ -661,4 +661,39 @@ SNOWQUEEN = """
 87|saebom||
 """
 
-CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN)}
+# 🍲 전래동화 「팥죽 할멈과 호랑이」(줄 번호는 scripts/story/patjuk.py 의 화면 차례, 0부터) · 새 목소리 없이 있는 목소리로
+PATJUK = """
+3|grandma||
+6|tiger||
+9|grandma||
+10|grandma||
+11|tiger||
+13|tiger||
+19|grandma||
+23|grandma||
+26|kongi||
+27|grandma||
+28|kongi||
+31|frog||
+33|frog||
+36|grandma||
+37|monkey||
+41|baker||
+42|grandma||
+46|mongi||
+52|tiger||
+54|grandma||
+56|tiger||
+59|tiger||
+62|tiger||
+67|tiger||
+68|monkey||
+74|tiger||
+77|roun||
+79|tiger||
+81|grandma||
+82|kongi||
+84|grandma||
+"""
+
+CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK)}

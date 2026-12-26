@@ -3,6 +3,7 @@
  * - 그림과 벽 · 길은 scripts/art/maze.py 가 만들어요(좌표 1200×1800)
  * - 선은 벽을 넘지 못하고 벽을 따라 미끄러져요. 끊어 그은 선도 서로 닿으면 이어진 길로 봐요
  */
+import { cheer } from "../data/cheer";
 import { MAZE_GEO, type MazeGeo } from "../data/mazes";
 import { sfx } from "../core/sound";
 import { say } from "../core/speech";
@@ -199,7 +200,7 @@ export function mountMaze() {
 /** 도착! 친구가 길을 따라 걸어가요 */
 function finish() {
   if (won || !M) return;
-  won = true; sfx("ok"); say("딩동댕! 길을 찾았어요!");
+  won = true; sfx("ok"); say(cheer("maze"));
   const m = M, q = F.m.path, pts: P[] = []; for (let i = 0; i < q.length; i += 2) pts.push([q[i], q[i + 1]]);
   const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + dist(pts[i - 1], pts[i]));
   const all = at[at.length - 1], T = 3600, t0 = performance.now(), who = document.getElementById("mzwho");

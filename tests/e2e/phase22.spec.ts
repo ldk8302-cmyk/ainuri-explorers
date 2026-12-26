@@ -94,16 +94,22 @@ test.describe("21단계: 놀이 상자 그림책 그림", () => {
     for (const c of ["동물", "탈것"]) { await p.locator(`[data-arg="k:${c}"]`).click(); await expect(p.locator(".sk").first()).toBeVisible(); }
     if (ti.project.name === "w390") await shot(p, "draw-고르기");
     await p.locator(`[data-arg="k:동물"]`).click();
-    await p.locator('[data-arg="t:t:bear"]').click();
+    // 그림 친구(SVG 선) 밑그림도 칸 하나만 칠해져요
+    await p.locator(`[data-arg="k:음식"]`).click(); await p.locator('[data-arg="t:t:apple"]').click(); await p.waitForTimeout(600);
+    const b0 = (await p.locator("#dcv").boundingBox())!; await p.mouse.click(b0.x + b0.width / 2, b0.y + b0.height * 0.6);
+    const part = () => p.evaluate(() => { const d = (document.getElementById("dcv") as HTMLCanvasElement).getContext("2d")!.getImageData(0, 0, 640, 640).data; let k = 0; for (let i = 2; i < d.length; i += 4) if (d[i] < 200) k++; return k / 409600; });
+    await expect.poll(part).toBeGreaterThan(0.05); expect(await part()).toBeLessThan(0.8);
+    await p.locator("[data-arg='x:pick']").click(); await p.locator(`[data-arg="k:동물"]`).click();
+    await p.locator('[data-arg="t:a:bear"]').click();
     await expect(p.locator("#dcv")).toBeVisible();
     await expect(p.locator(".dtool.on")).toContainText("채우기");
     // 곰 얼굴 가운데(볼 근처)를 노랑으로 채워요: 바깥 하얀 곳은 그대로
     await p.locator("[data-arg='c:#ffd23f']").click();
     const box = (await p.locator("#dcv").boundingBox())!;
     const px = async (x: number, y: number) => p.evaluate(([x, y]) => { const c = (document.getElementById("dcv") as HTMLCanvasElement).getContext("2d")!; return Array.from(c.getImageData(x, y, 1, 1).data); }, [x, y]);
-    // 밑그림 선 지도가 준비될 때까지 기다렸다가 채워요(viewBox -4..104 → 곰 머리 (50,42)는 캔버스의 약 (326,281)
+    // 밑그림 선 지도가 준비될 때까지 기다렸다가 채워요(곰 이마는 640 캔버스의 (370,150)쯤)
     await p.waitForTimeout(600);
-    const cx = (50 + 4) / 108, cy = (32 + 4) / 108;
+    const cx = 370 / 640, cy = 150 / 640;
     await p.mouse.click(box.x + box.width * cx, box.y + box.height * cy);
     await expect.poll(() => px(Math.round(640 * cx), Math.round(640 * cy))).toEqual([255, 210, 63, 255]);
     expect(await px(10, 10)).toEqual([255, 255, 255, 255]); // 그림 바깥은 칠해지지 않아요

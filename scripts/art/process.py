@@ -109,7 +109,7 @@ def write_list():
     """목록은 public/art 에 실제로 있는 파일로 만들어요(일부만 다시 다듬어도 목록이 맞게)"""
     ls = lambda d: sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(PUB, d)) if f.endswith(".webp")) if os.path.isdir(os.path.join(PUB, d)) else []
     chars = [k[3:] for k in ls("chars")]; items = [k[3:] for k in ls("items")]; emo = ls("emoji")
-    pages = {b: [k.rsplit("-p", 1)[1] for k in ls(os.path.join("tales", b))] for b in sorted(os.listdir(os.path.join(PUB, "tales")))}
+    pages = {b: [k.rsplit("-p", 1)[1] for k in ls(os.path.join("tales", b)) if "-p" in k] for b in sorted(os.listdir(os.path.join(PUB, "tales")))}
     scenes = {b: [int(p) for p in v if p.isdigit()] for b, v in pages.items()}
     cuts = {b: c for b, v in pages.items() if (c := sorted(p for p in v if not p.isdigit()))}
     ts = ["// scripts/art/process.py 가 만들어요. 손으로 고치지 마세요",

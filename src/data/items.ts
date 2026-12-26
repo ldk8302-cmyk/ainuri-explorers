@@ -74,6 +74,45 @@ export const ITEMS: Item[] = [
   it("o_astro", "ot", "우주복", 260, { t: "astro", c: "#f4f6fb", d: "" }),
   it("o_fire", "ot", "소방관 옷", 220, { t: "fire", c: "#e63946", d: "" }),
   it("o_fairy", "ot", "요정 드레스", 260, { t: "fairy", c: "#9be3c0", d: "" }),
+  // 👕 새 옷 34벌: 그린 옷의 색 · 무늬 · 가슴 그림을 바꿔 만들었어요(scripts/art/outfit_variants.py)
+  it("o_stripe", "ot", "줄무늬 티셔츠", 70, { t: "tee", c: "#ffffff", d: "" }),
+  it("o_dotty", "ot", "물방울 티셔츠", 70, { t: "tee", c: "#a9dcf5", d: "" }),
+  it("o_check", "ot", "체크 티셔츠", 80, { t: "tee", c: "#f7a6a0", d: "" }),
+  it("o_rbow", "ot", "무지개 줄무늬 티셔츠", 90, { t: "tee", c: "#ff8f8f", d: "" }),
+  it("o_berry", "ot", "딸기 티셔츠", 80, { t: "tee", c: "#fff1ee", d: "" }),
+  it("o_train", "ot", "기차 티셔츠", 90, { t: "tee", c: "#ffe08a", d: "" }),
+  it("o_lion", "ot", "사자 티셔츠", 90, { t: "tee", c: "#ffb765", d: "" }),
+  it("o_whale", "ot", "고래 티셔츠", 100, { t: "tee", c: "#9fd4f7", d: "" }),
+  it("o_rocket", "ot", "로켓 티셔츠", 100, { t: "tee", c: "#3d4d86", d: "" }),
+  it("o_uni", "ot", "유니콘 티셔츠", 100, { t: "tee", c: "#d9c6f7", d: "" }),
+  it("o_koro", "ot", "코로 티셔츠", 110, { t: "tee", c: "#a8e2cf", d: "" }),
+  it("o_puu", "ot", "Pu언니 티셔츠", 110, { t: "tee", c: "#ffc4d6", d: "" }),
+  it("o_bred", "ot", "빨강 축구복", 120, { t: "sport", c: "#e4534f", d: "" }),
+  it("o_bgreen", "ot", "초록 축구복", 120, { t: "sport", c: "#3f9b6d", d: "" }),
+  it("o_spink", "ot", "분홍 체육복", 110, { t: "sport", c: "#f590b0", d: "" }),
+  it("o_snavy", "ot", "남색 체육복", 110, { t: "sport", c: "#43599c", d: "" }),
+  it("o_sorange", "ot", "주황 체육복", 110, { t: "sport", c: "#f79a4b", d: "" }),
+  it("o_hpink", "ot", "토끼 후드티", 130, { t: "hoodie", c: "#ffb3c9", d: "" }),
+  it("o_hsky", "ot", "펭귄 후드티", 130, { t: "hoodie", c: "#a6d6f5", d: "" }),
+  it("o_hlemon", "ot", "거북이 후드티", 130, { t: "hoodie", c: "#ffe07d", d: "" }),
+  it("o_hnight", "ot", "별밤 후드티", 150, { t: "hoodie", c: "#3f4a86", d: "" }),
+  it("o_bpink", "ot", "분홍 곰 후드", 150, { t: "hoodie", c: "#f7b3c6", d: "" }),
+  it("o_bgray", "ot", "회색 곰 후드", 150, { t: "hoodie", c: "#b9bfcc", d: "" }),
+  it("o_fsky", "ot", "하늘 꽃 원피스", 140, { t: "dress", c: "#a4d5f3", d: "" }),
+  it("o_flav", "ot", "보라 꽃 원피스", 140, { t: "dress", c: "#cfb9f0", d: "" }),
+  it("o_fwhite", "ot", "하얀 꽃 원피스", 150, { t: "dress", c: "#fff6e8", d: "" }),
+  it("o_hmint", "ot", "초록 하트 원피스", 160, { t: "dress", c: "#7fcdb6", d: "" }),
+  it("o_hblue", "ot", "파랑 하트 원피스", 160, { t: "dress", c: "#5f86cf", d: "" }),
+  it("o_hanblue", "ot", "파랑 한복", 180, { t: "hanbok", c: "#7ea6e0", d: "" }),
+  it("o_rescue", "ot", "구조대원 옷", 200, { t: "fire", c: "#f58a2c", d: "" }),
+  it("o_fpink", "ot", "벚꽃 요정 드레스", 250, { t: "fairy", c: "#f3b6e0", d: "" }),
+  it("o_fblue", "ot", "바다 요정 드레스", 250, { t: "fairy", c: "#9fe3ea", d: "" }),
+  it("o_gmint", "ot", "민트 공주 드레스", 280, { t: "gown", c: "#9fe8d8", d: "" }),
+  it("o_gnight", "ot", "밤하늘 드레스", 300, { t: "gown", c: "#4a5bd0", d: "" }),
+  // 👕 새 모양 옷(뮤즈 그림, docs/art/prompts/outfits-new.md → scripts/art/outfit_add.py)
+  it("o_over", "ot", "멜빵바지", 120, { t: "tee", c: "#6f98bd", d: "" }),
+  it("o_raincoat", "ot", "노란 비옷", 140, { t: "hoodie", c: "#ffd52e", d: "" }),
+  it("o_ballet", "ot", "발레복", 200, { t: "dress", c: "#f6b3c4", d: "" }),
   // 화장 6
   it("m_blush", "bl", "볼터치", 70, 1), it("m_lip", "lp", "립스틱", 90, 1),
   it("m_shadow", "sd", "보라 아이섀도", 90, "#c9a0ff"), it("m_shpink", "sd", "분홍 아이섀도", 90, "#ff9ec7"),
@@ -142,7 +181,16 @@ export const ITEMS: Item[] = [
   it("t_party", "ht", "고깔모자", 90, "party", "kids")
 ];
 
-export const IT: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+/** 👕 기본 옷: 처음부터 누구나 입을 수 있어요(값 0 · 모은 아이템 수와 보상 계산에는 넣지 않게 ITEMS 밖에 둬요).
+ *  id는 서버가 기억하는 모양(글자_글자)이어야 해요 */
+export const BASICS: Item[] = [
+  it("o_basem", "ot", "기본 공룡 티셔츠", 0, { t: "tee", c: "#3a86ff", d: "dino" }),
+  it("o_basef", "ot", "기본 하트 원피스", 0, { t: "dress", c: "#ff8fb8", d: "heart" })
+];
+export const isBasic = (id: string) => BASICS.some((i) => i.id === id);
+/** 아무 옷도 고르지 않았을 때 입고 있는 기본 옷 */
+export const basicOf = (g: "m" | "f") => (g === "f" ? "o_basef" : "o_basem");
+export const IT: Record<string, Item> = Object.fromEntries([...ITEMS, ...BASICS].map((i) => [i.id, i]));
 
 export const CATS: [string, Slot[]][] = [
   ["머리", ["hs", "hc"]],
@@ -211,7 +259,7 @@ export function applyItem(c: Look, item: Item) {
   if (RETIRED.has(item.id)) return; // 책가방은 없앴어요
   const v = item.v;
   switch (item.slot) {
-    case "ot": c.ot = v.t; c.oc = v.c; c.dc = v.d; c.oi = item.id; break;
+    case "ot": c.ot = v.t; c.oc = v.c; c.dc = v.d; c.oi = isBasic(item.id) ? undefined : item.id; break; // 기본 옷은 처음 모습과 똑같이
     case "sh": c.st = v.t; c.sh = v.c; break;
     default: (c as any)[item.slot] = v;
   }

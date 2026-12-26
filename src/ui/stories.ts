@@ -2,6 +2,7 @@
  * 📚 그림책 읽기: 책장 → 장면 그림 + 한 쪽씩 읽어 주기(읽는 낱말이 빛나요) → 질문 3개 → 보상
  * 처음 불러올 때 따로 받아요(첫 화면을 가볍게)
  */
+import { cheer } from "../data/cheer";
 import { STORIES, SEA_FB, cutAt, type Story } from "../data/stories";
 import { bookPainted, bookPaintUrl } from "../art/bookPainted";
 import { toyArt, TOYS } from "../art/toy";
@@ -219,14 +220,14 @@ const isNew = (s: Story) => !!s.on && Date.now() - Date.parse(s.on) < 14 * 864e5
 /** 📕 진짜 책처럼: 책등 · 표지 그림 · 제목 */
 const CLOTH = ["#b5483d", "#2f6f73", "#7a4f9a", "#3c6aa8", "#a8632a", "#4d7a3a", "#a63f6b", "#4a5a8c"];
 /** 파랑새반 책은 그림에 어울리는 색 */
-const CLOTH_OF: Record<string, string> = { pu: "#3b4590", dino: "#4c8a3c", ocean: "#1c7bb0", santa: "#b9403d", jungle: "#38865a", rapunzel: "#6b7f3a", snowqueen: "#4a5fa5" };
+const CLOTH_OF: Record<string, string> = { pu: "#3b4590", dino: "#4c8a3c", ocean: "#1c7bb0", santa: "#b9403d", jungle: "#38865a", rapunzel: "#6b7f3a", snowqueen: "#4a5fa5", patjuk: "#a4472f" };
 function bookFace(s: Story, size: number, en = false) {
   const wide = s.k === "pu", art = cover(s, size); // 푸언니 책은 그림이 4:3
   return `<span class="bk${wide ? " wide" : ""}" style="--bc:${CLOTH_OF[s.k] || CLOTH[STORIES.indexOf(s) % CLOTH.length]}"><span class="bkart">${art}</span><span class="bkt"><b>${s.title}</b>${en ? `<i lang="en">${s.en}</i>` : ""}</span></span>`;
 }
 /** 표지·장면 그림 */
 /** 표지로 쓸 장면(쪽 번호 0부터, 중간 그림 글자) */
-const COVER_OF: Record<string, [number, string]> = { rapunzel: [6, "b"], snowqueen: [4, "b"] };
+const COVER_OF: Record<string, [number, string]> = { rapunzel: [6, "b"], snowqueen: [4, "b"], patjuk: [2, "a"] };
 const cover = (s: Story, size: number) => (COVER_OF[s.k] ? taleArt(s.k, COVER_OF[s.k][0], size, "book", COVER_OF[s.k][1]) : s.k === "ocean" || s.k === "dino" || s.k === "pu" ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
 /** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
 const pic = (k: string, size: number) => {
@@ -653,7 +654,7 @@ function answer(i: number) {
     if (im && u) { im.src = u; im.classList.add("pop"); }
     document.getElementById("sqyes")?.removeAttribute("hidden");
     const fb = document.getElementById("sfb"); if (fb) fb.textContent = "딩동댕! 맞았어요 🎉";
-    say("딩동댕! 맞았어요");
+    say(cheer("ok"));
     setTimeout(() => { qi++; if (qi < B!.quiz.length) showQ(); else finish(); }, 2200); // 정답 장면을 볼 틈
   } else {
     tried = true;
@@ -684,7 +685,7 @@ function finish() {
     ${B.k === "pu" ? `<p class="pend"><b>${PU_END[0]}</b><small>${PU_END[1]}</small></p><p><button class="pri dEngB" data-s="deng">📘 오늘의 영어</button></p><p class="tiny dadultS"><b>읽어 주는 어른께</b> · ${PU_ADULT}</p>` : ""}
     <div class="snav"><button class="ghost" data-s="shelf">📚 다른 책</button><button class="pri" data-s="x">🏠 홈으로</button></div>
   </div>`);
-  say("끝까지 다 읽었어요! 정말 잘했어요!");
+  say(cheer("book"));
 }
 
 /** ✕ 책 닫기: 책 고르는 화면으로 돌아가요(읽던 책이 보이는 자리로) */
