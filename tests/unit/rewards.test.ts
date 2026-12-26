@@ -89,16 +89,16 @@ describe("화면에 보이는 것 = 진짜 받는 것", () => {
     });
   });
   test("없앤 아이템은 선물로 나오지 않아요 · 다 모은 친구는 포인트로 받아요", () => {
-    const p = seq("g1"); p.pg = 144; for (let i = 0; i < 200; i++) giftItem(p, 400);
+    const p = seq("g1"); p.pg = 144; for (let i = 0; i < ITEMS.length; i++) giftItem(p, 400);
     for (const id of RETIRED) expect(p.own).not.toContain(id);
     const pt = p.pt; expect(giftItem(p, 400)).toContain("P"); expect(p.pt).toBeGreaterThan(pt);
     const q = seq("g2"); q.stk = STK.map((s) => s[0]); giveRandomSticker(q); expect(q.pt).toBeGreaterThan(0);
   });
-  test("서버가 기억하는 칸을 넘지 않아요(지금 배포된 서버: 스티커 140 · 아이템 200)", () => {
+  test("서버가 기억하는 칸을 넘지 않아요(지금 배포된 서버: 스티커 140 · 아이템 500)", () => {
     const gs = readFileSync("apps-script-code.gs", "utf8");
-    // 코드는 스티커 300 · 아이템 500까지 늘렸어요. 사용자가 Apps Script를 다시 배포했다고 알려 주면 LIVE 를 바꿔요
+    // 아이템 500칸은 사용자가 새 버전으로 배포했다고 확인했어요. 스티커 300칸은 아직 확인 전이라 140 그대로예요
     // (그 전에 넘기면 먼저 산 아이템부터 서버에서 사라져요!)
-    const LIVE = { stk: 140, own: 200 };
+    const LIVE = { stk: 140, own: 500 };
     expect(STK.length).toBeLessThanOrEqual(LIVE.stk); expect(ITEMS.length).toBeLessThanOrEqual(LIVE.own);
     expect(STK.length).toBeLessThanOrEqual(Number(/strArr_\(d\.stk, 4, (\d+)\)/.exec(gs)![1]));
     expect(ITEMS.length).toBeLessThanOrEqual(Number(/strArr_\(d\.own, 20, (\d+)\)/.exec(gs)![1]));
