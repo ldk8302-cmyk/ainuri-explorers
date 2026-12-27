@@ -42,12 +42,11 @@ test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () =
     const ko = ["딩동댕! 맞았어요", "다시 생각해 봐요", "이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")];
     writeFileSync(process.env.BOOK_OUT, JSON.stringify({ ko: [...new Set(ko.filter(Boolean).map(voiceHash))], en: [...new Set(en.flatMap((t) => have.has(voiceHash(t)) ? [t] : voiceParts(t)).map(voiceHash))] }));
   }
-  // 🎙️ 파랑새반 책 설명(Leda): BLUE_OUT=blue.json → scripts/voice/chirp_ko.py
+  // 🎙️ 파랑새반 책 설명과 퀴즈 질문(Leda · 보기는 학습방 · 카드와 녹음을 같이 써서 빼요): BLUE_OUT=blue.json → scripts/voice/chirp_ko.py
   if (process.env.BLUE_OUT) {
-    const other = new Set(STORIES.filter((b) => b.cat !== "blue").flatMap((b) => optLines(b, "ko-KR"))), H = (t: string) => [t, voiceHash(t)];
     writeFileSync(process.env.BLUE_OUT, JSON.stringify(Object.fromEntries(STORIES.filter((b) => b.cat === "blue").map((b) => [b.k, {
       lines: [[b.title, b.en], ...b.pages.map((pg) => [pg[0], plain(pg[2])])].map(([ko, en]) => [ko, voiceHash(ko), en]),
-      ask: [...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR").filter((x) => !other.has(x))].map(H) }]))));
+      ask: b.quiz.map((q) => twoLang(q.q).ko).map((t) => [t, voiceHash(t)]) }]))));
   }
   const keys = Object.keys(M), hit = keys.filter((h) => have.has(h)).length;
   expect(keys.length).toBeGreaterThan(1000);

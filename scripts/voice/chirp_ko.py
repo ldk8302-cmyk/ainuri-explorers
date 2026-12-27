@@ -1,5 +1,6 @@
-# 🎙️ 파랑새반 책 여섯 권의 한국어 설명(지문 · 제목 · 퀴즈 질문과 보기) — Google Cloud Text-to-Speech「Chirp 3: HD」Leda
+# 🎙️ 파랑새반 책 여섯 권의 한국어 설명(지문 · 제목 · 퀴즈 질문) — Google Cloud Text-to-Speech「Chirp 3: HD」Leda
 # 인물 대사는 story_cast.py 로 만든 지금 목소리를 녹음에서 그대로 잘라 써요(대사만 있는 줄은 파일을 건드리지 않아요). 영어는 story_en.py 그대로예요
+# 퀴즈 보기는 학습방 · 카드와 녹음을 같이 써서 바꾸지 않아요(바꾸면 그쪽 목소리가 섞여요)
 #   준비: pip install requests scipy librosa soundfile faster-whisper · 키는 .env 의 GOOGLE_TTS_API_KEY(저장소에 올리지 않아요)
 #   1) BLUE_OUT=/tmp/blue.json npx vitest run tests/unit/voice.test.ts
 #   2) python3 -B scripts/voice/chirp_ko.py make /tmp/blue.json 토막폴더        — 문장 토막을 여러 개씩 동시에. 이미 만든 토막은 건너뛰어요
@@ -95,6 +96,7 @@ def join(path, d, dst, src=None):
             else: y, st = old[j]
             y = even(y); f = W; y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); gap = .12 if j == len(ps) - 1 else .3 if w == "narr" else .4
             tm += [pos + v for v in st]; out += [y, np.zeros(int(gap * SR), np.float32)]; pos += len(y) / SR + gap
+        while len(tm) < len(t.split()) and not norm(t.split()[len(tm)]): tm.append(min(tm[-1] + .3, pos - gap))  # 줄 끝의 그림 글자(⭐)는 소리 없이 지나가요
         assert len(tm) == len(t.split()), (t, len(tm)); x = np.concatenate(out).astype(np.float32); y, g = x, GOAL - loud(x)
         for _ in range(4):
             y = limit(x * 10 ** (g / 20)); e = GOAL - loud(y)
