@@ -23,6 +23,7 @@ def book_parts(k, rows):
     """story_cast.py 의 대본 그대로 [(누구, 글)…]"""
     import story_cast as c
     if k in ("pu", "pu2"): import pu_cast, pu2_cast; c.CAST = (pu_cast if k == "pu" else pu2_cast).CAST; c.ALL, c.TAG = (), {}
+    elif k == "ballet": import ballet_cast; c.CAST, c.ALL, c.TAG = ballet_cast.CAST, (), {}
     else:
         import blue_cast
         if k not in blue_cast.CASTS: return [[("narr", c.speak(ko, "ko"))] for ko, _, _ in rows]

@@ -1,6 +1,6 @@
 import type { Story } from "../data/stories";
 
-/** 🏮 푸언니 이야기(1편 pu · 2편 pu2)의 책 뒤 · 장 제목 */
+/** 🏮 푸언니 이야기(1편 pu · 2편 pu2) · 🩰 손잡고, 하나 둘 셋!(ballet)의 책 뒤 · 장 제목 */
 interface PuBook {
   en: string;
   /** 단어 [영어, 뜻, 나온 쪽] */
@@ -32,10 +32,21 @@ const PU: Record<string, PuBook> = {
     adult: "다 읽고 나서 “잊어버린 것들의 섬에는 너의 무엇이 있을까?” 하고 물어보면 좋아요.<br>푸언니처럼 날거나 높은 곳에서 뛰는 놀이는 이야기 속에서만 할 수 있다고 이야기해 주세요. 진짜 단추와 방울은 어린 동생이 삼킬 수 있으니 손이 닿지 않는 곳에 두세요.",
     end: ["끝 · The End", "……아니, 어쩌면 또 시작 · Or maybe, a new beginning..."],
     chap: { 1: [1, "잊고 있던 파란 단추"], 6: [2, "파란 실을 따라서"], 14: [3, "이번에는 내가 지켜 줄게"], 21: [4, "파란 등불이 켜진 밤"] }
+  },
+  // 「손잡고, 하나 둘 셋!」 — scripts/story/ballet.py
+  ballet: {
+    en: "Hold Hands! One, Two, Three!",
+    words: [["butterfly", "나비", 1], ["book", "책", 2], ["promise", "약속", 3], ["knees", "무릎", 4], ["hungry", "배고픈", 5], ["flower", "꽃", 7], ["wind", "바람", 7], ["bread", "빵", 9], ["scared", "무서운", 11], ["medal", "메달", 18], ["together", "함께", 20], ["sing", "노래하다", 22]],
+    say: [["Hold hands! One, two, three!", "손잡고, 하나, 둘, 셋!"], ["It’s okay! I’ll try again!", "괜찮아! 한 번 더 할래!"], ["Let’s all dance together!", "우리 다섯이 함께 추자!"]],
+    adult: "다 읽고 나서 “떨릴 때 누구의 손을 잡고 싶어?” 하고 물어보면 좋아요.<br>발레 동작은 넓고 미끄럽지 않은 곳에서 천천히 따라 해요.",
+    end: ["끝 · The End", "모두 짝짝짝! · Clap, clap, clap!"],
+    chap: { 1: [1, "나도 할래!"], 6: [2, "빵 발레"], 12: [3, "반짝반짝 대회 날"], 20: [4, "다섯이 함께"] }
   }
 };
-/** 푸언니 이야기 책인가요? */
-export const isPu = (k = ""): boolean => k in PU;
+/** 푸언니 이야기 책인가요?(그림이 4:3) */
+export const isPu = (k = ""): boolean => k === "pu" || k === "pu2";
+/** 책 뒤에 "오늘의 영어"가 이 파일에 있는 책인가요? */
+export const hasEng = (k = ""): boolean => k in PU;
 /** 자동 재생에서 줄 사이를 더 쉬는 쪽(아련한 장면 · 1편) */
 export const PU_SLOW = new Set<number>([]);
 

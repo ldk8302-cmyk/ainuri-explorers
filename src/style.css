@@ -2827,6 +2827,7 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .sq-ocean { --q1: #35b5dc; --q2: #1b6fb0; --h1: #2a86bd; --h2: #1c5f9d; --dot: #d7f6ff; }
 .sq-jungle { --q1: #d8f3b4; --q2: #8fd08d; --h1: #6fbd76; --h2: #4b9f62; --dot: #fffbd0; }
 .sq-dino { --q1: #ffeeb4; --q2: #b9dd8c; --h1: #93c46f; --h2: #6ba75a; --dot: #fff; }
+.sq-ballet { --q1: #fde6f0; --q2: #d5ccf5; --h1: #fbd0e2; --h2: #f6b5d0; --dot: #fff; }
 .sq-santa { --q1: #cfe7fb; --q2: #a9cdf0; --h1: #e6f3ff; --h2: #fff; --dot: #fff; }
 .sq-world { --q1: #ffe1ee; --q2: #d9ccff; --h1: #c9b5f7; --h2: #b39bee; --dot: #fff; }
 .sq-korea { --q1: #fff0cf; --q2: #fbd3b0; --h1: #a9cf9a; --h2: #86b981; --dot: #fff; }
