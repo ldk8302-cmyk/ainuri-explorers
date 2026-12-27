@@ -64,9 +64,9 @@ export const isCastle = (i: number) => i % 6 === 5;
 export const regionAt = (pg: number) => Math.min(REG.length - 1, Math.floor(Math.max(0, pg) / 4));
 export const MAP_TOTAL = REG.length * 4;
 /** 학습방 주제: 과목(국어·수학·영어·과학·예체능·코딩)에서 배우지 않는 생활 내용만 담아요. 과목과 겹치는 묶음(자연·생각 놀이·말놀이)은 뺐어요 */
-export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide?: boolean; cards?: boolean; /** 과목 버튼과 같은 모양: 색 · 짧은 말 */ color?: string; tag?: string }[] = [
-  { k: "clock", icon: "⏰", name: "시계 읽기", th: ["clock"], color: "s-m", tag: "몇 시?" },
-  { k: "cal", icon: "📅", name: "달력·날짜", th: ["cal"], color: "s-e", tag: "며칠?" },
+export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide?: boolean; cards?: boolean; /** 보는 방법 안내를 먼저 보여 줘요(ui/timeGuide.ts) */ guide?: boolean; /** 과목 버튼과 같은 모양: 색 · 짧은 말 */ color?: string; tag?: string }[] = [
+  { k: "clock", icon: "⏰", name: "시계 읽기", th: ["clock"], guide: true, color: "s-m", tag: "몇 시?" },
+  { k: "cal", icon: "📅", name: "달력·날짜", th: ["cal"], guide: true, color: "s-e", tag: "며칠?" },
   // 카드를 먼저 보고 퀴즈를 풀어요(ui/topicCards.ts)
   { k: "shop", icon: "💰", name: "돈 세기", th: ["shop"], cards: true, color: "s-h", tag: "얼마?" },
   { k: "world", icon: "🌏", name: "세계 여행", th: ["world"], cards: true, color: "s-c", tag: "31개 나라" },

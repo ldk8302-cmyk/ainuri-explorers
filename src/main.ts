@@ -6,7 +6,7 @@ import { micOn, micPref, setMicPref } from "./core/listen";
 import { applyLite, litePref, setLite } from "./ui/fx";
 import { GAME_COND, TK_PRICE, claimGift, condAt, condSay, gameOpen, giftCond, itemCond, itemOpen, tkBuyOpen } from "./game/unlock";
 import { todayMission } from "./game/missions";
-import { finishAloud, finishBook, finishPerson } from "./game/activity";
+import { finishAloud, finishBook, finishGuide, finishPerson } from "./game/activity";
 import { TREAT_PT } from "./game/rewards";
 import "@fontsource/jua/400.css";
 import { FUN } from "./quiz/fun";
@@ -64,6 +64,7 @@ import { seasonOf } from "./data/items";
 import { questOf } from "./data/quests";
 import * as play from "./ui/play";
 import { openCards, type CardTopic } from "./ui/topicCards";
+import { openGuide } from "./ui/timeGuide";
 import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, setVoiceName, studyRoom, unlockVoice } from "./core/speech";
 import { startHtml } from "./ui/start";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref, tryAutoStart, soundReady } from "./core/sound";
@@ -836,6 +837,7 @@ const ACT: Record<string, (arg: string) => void> = {
     document.getElementById("lvm")?.remove();
     if (!studyGate()) return;
     const go = (g: string) => { if (studyGate()) { play.start("x", false, g); cardGrp = g; } };
+    if (GROUP_BY[k]?.guide && st.me) return openGuide(k as "clock" | "cal", st.me, () => go(k), () => { const g = finishGuide(get(st.me!)); saveLocal(); saveMe(); return g; }, tab === "back");
     if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (kind, left) => { const g = finishPerson(get(st.me!), left, kind); saveLocal(); saveMe(); return g; }, tab); else go(k);
   },
   mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(`오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`); },
@@ -878,9 +880,9 @@ const ACT: Record<string, (arg: string) => void> = {
   koHelp: () => play.koHelp(),
   // 과목 연습을 그만하면 바로 앞 화면(1~5단계 고르기)으로 돌아가요. 탐험 지도 · 주제 놀이는 하던 대로
   quit: () => {
-    const S = play.currentStage(), s = !S || S.map ? null : S.grp === "code" ? "c" : S.grp ? null : S.sub, card = S?.grp && S.grp === cardGrp && GROUP_BY[topicOf(S.grp)]?.cards ? S.grp : "";
+    const S = play.currentStage(), s = !S || S.map ? null : S.grp === "code" ? "c" : S.grp ? null : S.sub, card = S?.grp && S.grp === cardGrp && (GROUP_BY[topicOf(S.grp)]?.cards || GROUP_BY[S.grp]?.guide) ? S.grp : "";
     play.quit(); cardGrp = "";
-    if (card) return ACT.topic(card); // 주제 카드에서 시작한 퀴즈는 보던 카드 목록으로
+    if (card) return ACT.topic(GROUP_BY[card]?.guide ? card + "-back" : card); // 주제 카드에서 시작한 퀴즈는 보던 카드 목록으로
     if (s && (LV_ALL as string[]).includes(s)) showLevels(s as LvSubj);
   },
   /** 점수 화면에서: 탐험 지도 · 학습방으로 */
