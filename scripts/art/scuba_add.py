@@ -1,6 +1,6 @@
 """🤿 스키 고글 · 물안경 · 스쿠버 마스크 · 오리발 · 잠수복 넣기(scuba.md 로 만든 초록 배경 그림)
 python3 scripts/art/scuba_add.py art-src/scuba → public/art/items/it-shop-*.webp · public/art/wear/*.webp · 자리 값 출력
-숨대롱은 받은 그림의 대롱 질감을 휘어서 입까지 잇고, 입에 무는 고무 마우스피스를 붙여요."""
+숨대롱은 받은 그림의 대롱 질감을 휘어서 얼굴 옆에 달고, 끝에 무는 고무를 붙여요."""
 import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -27,9 +27,9 @@ def lens(c, col, a):
         L[m] = np.dstack([rgb, al * 255])[m]
     g = Image.fromarray(L.clip(0, 255).astype(np.uint8), 'RGBA'); g.alpha_composite(c); return g
 def snorkel(c):
-    """대롱을 아래로 이어 입까지 휘고, 고무 마우스피스를 물려요"""
+    """대롱을 아래로 짧게 이어 뺨 옆에서 고리처럼 휘고, 끝에 무는 고무를 달아요(입에는 물지 않아요)"""
     Z = 2; a = np.asarray(c.convert('RGB')).astype(float); tex = a[110:276, 451:496]  # 곧은 대롱 부분
-    P = np.array([(473, 335), (474, 395), (462, 448), (415, 474), (362, 466), (318, 446), (285, 432)], float)
+    P = np.array([(473, 335), (474, 385), (471, 424), (448, 447), (420, 436), (408, 412)], float)
     # 부드러운 곡선(캣멀롬)
     q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); pts = []
     for i in range(1, len(q) - 2):
@@ -39,24 +39,24 @@ def snorkel(c):
     from scipy.spatial import cKDTree
     yy, xx = np.mgrid[0:512 * Z, 0:512 * Z] / Z; d, k = cKDTree(pts).query(np.stack([xx, yy], -1).reshape(-1, 2)); k = k.reshape(xx.shape)
     v = np.stack([xx, yy], -1) - pts[k]; u = v[..., 0] * -tan[k][..., 1] + v[..., 1] * tan[k][..., 0]; along = s[k] + (v * tan[k]).sum(-1)
-    w = 21 - 5 * np.clip((s[k] - 90) / 70, 0, 1)  # 입 쪽으로 조금 가늘게
+    w = 20 - 5 * np.clip((s[k] - 60) / 60, 0, 1)  # 입 쪽으로 조금 가늘게
     # 휘는 곳은 주름 대롱
-    rib = np.clip((s[k] - 70) / 12, 0, 1) * np.clip((205 - s[k]) / 12, 0, 1); ph = np.cos(along * 2 * np.pi / 13); w = w + rib * ph * 1.6
+    rib = np.clip((s[k] - 58) / 8, 0, 1) * np.clip((s[-1] - 18 - s[k]) / 8, 0, 1); ph = np.cos(along * 2 * np.pi / 12); w = w + rib * ph * 1.6
     U = (-u / w * .5 + .5) * 44; V = np.abs((along % 320) - 160)  # 질감을 접어서 되풀이
     col = np.stack([nd.map_coordinates(tex[..., i], [V.clip(0, 165), U.clip(0, 44)], order=1) for i in range(3)], -1)
     col *= (1 + rib * ph * .11)[..., None]; e = np.clip((np.abs(u) - w + 3.2) / 1.6, 0, 1)[..., None]; col = col * (1 - e) + BROWN * e
     al = np.clip((w - np.abs(u)) * Z + .5, 0, 1) * ((along >= 0) & (along <= s[-1]))
     tube = Image.fromarray(np.dstack([col, al * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
-    # 마우스피스: 오리발 발주머니의 남색 고무 질감
-    rub = np.asarray(SH).astype(float)[722:786, 652:732]; cx, cy, rx, ry = 262, 428, 52, 27
-    x, y = xx - cx, yy - cy - 3.5 * ((xx - cx) / rx) ** 2 * -1
-    f = (np.abs(x) / rx) ** 2.7 + (np.abs(y) / ry) ** 2.7; dd = (1 - f ** (1 / 2.7)) * ry
-    c2 = np.stack([nd.map_coordinates(rub[..., i], [np.abs(yy * 1.0 % 126 - 63), np.abs(xx * 1.0 % 156 - 78)], order=1) for i in range(3)], -1)
-    n = (-y / ry * .8 - x / rx * .35); c2 = c2 * (1.12 + .3 * n)[..., None] + 26 * np.clip(n, 0, 1)[..., None]
-    lip = np.exp(-((dd - 8) / 2.2) ** 2); c2 = c2 * (1 - .3 * lip)[..., None] + 0  # 테두리 안쪽 홈
-    hi = np.exp(-(((x + 20) / 15) ** 2 + ((y + 15) / 3.2) ** 2)); c2 = c2 * (1 - .5 * hi[..., None]) + np.array([170, 190, 235]) * .5 * hi[..., None]
-    e = np.clip((3.2 - dd) / 1.6, 0, 1)[..., None]; c2 = c2 * (1 - e) + np.array([40, 32, 52]) * e; al = np.clip(dd * Z + .5, 0, 1)
-    mp = Image.fromarray(np.dstack([c2, al * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+    # 무는 고무(옆모습): 대롱 끝의 둥근 받침 + 이로 무는 작은 혀. 오리발 발주머니의 남색 고무 질감이에요
+    rub = np.asarray(SH).astype(float)[722:786, 652:732]
+    base = np.stack([nd.map_coordinates(rub[..., i], [np.abs(yy % 126 - 63), np.abs(xx % 156 - 78)], order=1) for i in range(3)], -1)
+    t = tan[-1]; X = (xx - pts[-1][0]) * t[0] + (yy - pts[-1][1]) * t[1]; Y = -(xx - pts[-1][0]) * t[1] + (yy - pts[-1][1]) * t[0]
+    def part(cx, rx, ry, p):
+        x, y = X - cx, Y; f = ((np.abs(x) / rx) ** p + (np.abs(y) / ry) ** p) ** (1 / p); dd = (1 - f) * min(rx, ry)
+        n = -(xx - xx.mean()) * 0 + (-y / ry) * .5 + (x / rx) * .3; c2 = base * (1.12 + .32 * n)[..., None] + 30 * np.clip(n, 0, 1)[..., None]
+        e = np.clip((2.8 - dd) / 1.4, 0, 1)[..., None]; c2 = c2 * (1 - e) + np.array([40, 32, 52]) * e
+        return Image.fromarray(np.dstack([c2, np.clip(dd * Z + .5, 0, 1) * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+    mp = part(17, 11, 11, 3); mp.alpha_composite(part(4, 8.5, 25, 2.6))
     r = Image.new('RGBA', (512 * Z, 512 * Z)); r.alpha_composite(tube); r.alpha_composite(mp); r = r.resize((512, 512), Image.LANCZOS); return r
 def shop(im, n):
     im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 25 else 0).getbbox()); s = 344 / max(im.size); t = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)

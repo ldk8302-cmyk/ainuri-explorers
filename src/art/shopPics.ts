@@ -94,7 +94,7 @@ function legsOf(id: string, l: number, r: number) {
 const GOGGLES: Record<string, [number, number, number, number]> = {
   a_ski: [22.81, 33.16, 54.38, 23.10],
   a_swim: [22.81, 37.37, 54.38, 18.09],
-  a_scuba: [22.81, 13.21, 55.43, 51.69],
+  a_scuba: [22.81, 13.21, 55.43, 48.19],
   a_scubain: [27.36, 32.46, 44.11, 23.80],
 };
 /** 안경 그림을 두 눈(가운데 41·59, 높이 y)에 맞춰 놓아요 */
