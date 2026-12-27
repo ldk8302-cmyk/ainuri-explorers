@@ -106,7 +106,7 @@ export const GIFT_PATH: Record<string, string> = {
   a_sun: "trip:5", b_explorer: "trip:8", g_sea: "trip:12", t_pilot: "trip:18", o_pilot: "trip:25",
   t_straw: "man:3", o_hwarang: "man:8", o_general: "man:15",
   p_rainbow: "day:3", d_pu_birthday: "day:7", o_dobok: "day:14", e_ko8: "day:21", o_ninja: "day:30",
-  m_star: "stk:10", k_purple: "stk:25", d_pu_dancer: "stk:45", e_ko7: "stk:70", o_fairy: "stk:100"
+  m_star: "stk:10", k_purple: "stk:25", d_pu_dancer: "stk:45", e_ko7: "stk:70", o_fairy: "stk:100", t_dino: "stk:130"
 };
 export const GIFT_KIND: [string, string, string][] = [
   ["book", "📖", "책을 읽으면"], ["star", "⭐", "학습방 별을 모으면"], ["ch", "🏝️", "섬을 모두 통과하면"], ["man", "👑", "위인을 만나면"], ["trip", "🌏", "나라 · 명소 카드를 모으면"], ["day", "📅", "날마다 오면"], ["stk", "🧸", "스티커를 모으면"]

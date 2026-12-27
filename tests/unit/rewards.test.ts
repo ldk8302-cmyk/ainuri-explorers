@@ -11,7 +11,7 @@ import { claimable, claimGift, condAt, condGo, condSay, GAME_COND, giftNews, ite
 import { GAMES } from "../../src/ui/gameList";
 import { CHAPTERS, GROUPS, GROUP_BY, REG } from "../../src/data/regions";
 import { ITEMS, RETIRED, SETS } from "../../src/data/items";
-import { STK } from "../../src/data/stickers";
+import { STK, STK_ON } from "../../src/data/stickers";
 import { SET_POWER } from "../../src/game/hub";
 import { MEAL } from "../../src/game/care";
 import { PT_RATE } from "../../src/config";
@@ -147,7 +147,7 @@ describe("균형", () => {
 describe("🏅 도전 선물: 포인트 말고도 얻는 길", () => {
   const ids = Object.keys(GIFT_PATH), num = (c: string) => Number(c.split(":")[1]);
   test("진짜 있는 아이템이고, 앱 안에서 모두 해낼 수 있는 조건이에요", () => {
-    const max: Record<string, number> = { book: STORIES.filter((s) => s.cat !== "blue" && !s.pre).length, star: 150, man: PEOPLE.length, trip: COUNTRIES.length + PLACES.length, day: 60, stk: 110, ch: CHAPTERS.length - 1 };
+    const max: Record<string, number> = { book: STORIES.filter((s) => s.cat !== "blue" && !s.pre).length, star: 150, man: PEOPLE.length, trip: COUNTRIES.length + PLACES.length, day: 60, stk: STK_ON.length, ch: CHAPTERS.length - 1 };
     for (const id of ids) {
       expect(ITEMS.some((i) => i.id === id && !i.ss && !RETIRED.has(id)), id).toBe(true);
       const [k] = GIFT_PATH[id].split(":"); expect(max[k], id).toBeDefined(); expect(num(GIFT_PATH[id]), id).toBeLessThanOrEqual(max[k]);

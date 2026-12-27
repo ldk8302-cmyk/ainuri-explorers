@@ -1,5 +1,7 @@
 # 🤣 새 스티커 64개 — 그림은 16장만(한 장에 4개씩)
 
+> ✅ 64개 모두 넣었어요(`python3 scripts/art/sheet_stickers.py art-src/stickers`).
+
 > 토큰을 아끼려고 **한 장에 4개씩** 그려요. 자르는 것은 Claude가 해요(한 칸 512px라 화질은 그대로예요).
 > 모든 장에 기준 그림 [`sticker-ref/ref-stickers.png`](sticker-ref/ref-stickers.png)를 함께 올려 주세요.
 > 다 되면 저장소 `art-src/stickers/` 에 **적힌 파일 이름 그대로** 올려 주세요(정사각형 1:1, 초록 배경). 몇 장씩 나눠 올려도 돼요.
