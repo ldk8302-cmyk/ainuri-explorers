@@ -4,7 +4,7 @@ import { LOCAL, enter, noHorizontalOverflow, openSettings, openParent, openParen
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(500); return p.screenshot({ path: `shots/phase13/${name}.png`, fullPage: false }); };
 
 test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음악 · 얼굴 꾸미기", () => {
-  test("⚙️ 설정: 맨 위 버튼 하나에 음악·소리·내가 아니에요·부모님 메뉴", async ({ page: p }, ti) => {
+  test("⚙️ 설정: 맨 위 버튼 하나에 음악·소리·로그아웃·부모님 메뉴", async ({ page: p }, ti) => {
     await p.goto(LOCAL);
     await enter(p, "설정이");
     // 놀이터에는 음악·소리·리포트·기록 관리 버튼이 따로 없어요
@@ -21,7 +21,9 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("#acctm [data-act=sfxT]").click();
     // 43단계: 배경음악이 한 곡이라 곡 고르기는 없어요
     await expect(p.locator("#acctm [data-act=song]")).toHaveCount(0);
-    // 내가 아니에요
+    // 로그아웃(이름 바꾸기) · 반 바꾸기는 학급 코드로 들어왔을 때만
+    await expect(p.locator("#acctm [data-act=notMe]")).toContainText("로그아웃");
+    await expect(p.locator("#acctm [data-act=chgClass]")).toHaveCount(0);
     await p.locator("#acctm [data-act=notMe]").click();
     await expect(p.locator("#nm")).toBeVisible();
     await expect(p.locator("#acctm")).toHaveCount(0);

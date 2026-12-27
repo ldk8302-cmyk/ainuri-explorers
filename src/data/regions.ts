@@ -1,3 +1,4 @@
+import { ANIMALS, DINOS_ON, DINO_OPEN, PETS_ON, PET_OPEN } from "./nature";
 import type { Subj } from "../quiz/types";
 export type StageSub = Subj | "x";
 export interface Region { icon: string; name: string; sub: StageSub; color: string; th: string[]; ch: number; desc: string }
@@ -68,14 +69,15 @@ export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide
   { k: "cal", icon: "📅", name: "달력·날짜", th: ["cal"], color: "s-e", tag: "며칠?" },
   // 카드를 먼저 보고 퀴즈를 풀어요(ui/topicCards.ts)
   { k: "shop", icon: "💰", name: "돈 세기", th: ["shop"], cards: true, color: "s-h", tag: "얼마?" },
-  { k: "world", icon: "🌏", name: "지구촌 여행", th: ["world"], cards: true, color: "s-c", tag: "국기·인사말" },
+  { k: "world", icon: "🌏", name: "세계 여행", th: ["world"], cards: true, color: "s-c", tag: "31개 나라" },
   { k: "spot", icon: "🏛️", name: "유명한 곳", th: ["spot"], cards: true, color: "s-g", tag: "국내·해외" },
-  { k: "great", icon: "👑", name: "위인", th: ["great"], cards: true, color: "s-a", tag: "이야기 가득" },
-  { k: "flower", icon: "🌸", name: "꽃 이름", th: ["flower"], cards: true, color: "s-p", tag: "24가지" },
+  { k: "great", icon: "👑", name: "위인", th: ["great"], cards: true, color: "s-a", tag: "50명" },
+  { k: "flower", icon: "🌸", name: "꽃과 식물", th: ["flower"], cards: true, color: "s-p", tag: "48가지" },
+  { k: "ani", icon: "🦁", name: DINO_OPEN ? "동물·공룡" : "동물 친구", th: ["ani"], cards: true, color: "s-s", tag: `${ANIMALS.length + (PET_OPEN ? PETS_ON.length : 0) + (DINO_OPEN ? DINOS_ON.length : 0)}가지` },
   // 카드 안 탭마다 따로 푸는 퀴즈(주제 목록에는 안 보여요). 열쇠는 "주제-탭"
   ...([["shop-coin", "🟡", "동전과 지폐"], ["shop-mart", "🛒", "마트 장보기"], ["shop-slip", "🧾", "영수증"],
     ["world-all", "🧳", "나라 특징"], ["world-flag", "🚩", "국기"], ["world-hello", "👋", "인사말"], ["world-weather", "🌤️", "날씨"], ["world-money", "💱", "나라마다 다른 돈"],
-    ["spot-kr", "🏯", "국내 유명한 곳"], ["spot-w", "🗽", "해외 유명한 곳"], ["great-kr", "👑", "국내 위인"], ["great-w", "👑", "해외 위인"]] as const).map(([k, icon, name]) => ({ k, icon, name, th: [k], hide: true })),
+    ["spot-kr", "🏯", "국내 유명한 곳"], ["spot-w", "🗽", "해외 유명한 곳"], ["flower-flo", "🌸", "꽃 이름"], ["flower-pla", "🌿", "식물 이름"], ["ani-all", "🦁", "동물"], ...(PET_OPEN ? [["ani-pet", "🐶", "개와 고양이"] as const] : []), ...(DINO_OPEN ? [["ani-din", "🦖", "공룡"] as const] : []), ["great-kr", "👑", "국내 위인"], ["great-w", "👑", "해외 위인"]] as const).map(([k, icon, name]) => ({ k, icon, name, th: [k], hide: true })),
   // 과목별 연습의 🤖 코딩 버튼(주제 목록에는 안 보여요)
   { k: "code", icon: "🤖", name: "코딩", th: ["code2", "code2", "coding"], hide: true }
 ];

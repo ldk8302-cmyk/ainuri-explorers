@@ -16,24 +16,25 @@ import { studyMax, breakMin, setParent, adultQ, playMax, setBoxMode } from "./ga
 import { cleanName, errText, esc, N, pid, weekId } from "./core/util";
 import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
-import { setTeachers, teaName, TEACHERS, REG, GROUP_BY, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
+import { setTeachers, teaName, TEACHERS, REG, GROUP_BY, topicOf, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
 import { recordLv, setLv, hardOn, setHard } from "./game/levels";
 import { today } from "./core/util";
 import { genLevel, LV_ALL, type LvSubj } from "./quiz/levels";
 import { nextReg, regOpen, steps } from "./game/map";
 import { buildReport, reportText } from "./game/report";
 import { st, get, loadLocal, LS, players, isBaseClass, saveLocal, serverMode, useClass, leaveClass } from "./store";
-import { adminCall, checkPin, deleteRemote, loadAll, makeClass, loadOrphans, pwCall, saveMe, saveOrphans, type AdminOp } from "./api";
+import { adminCall, checkPin, classList, deleteRemote, loadAll, makeClass, loadOrphans, pwCall, saveMe, saveOrphans, type AdminOp } from "./api";
 import { hasPw, pwActive, pwHash, setLocalPw, trust, trusted, untrust, localPw, PW_LEN } from "./game/pw";
 import { blank, rollDay } from "./game/player";
 import { setClassFriends, FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, reapplyStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
-import { stageHtml, ui, header, codeView, entryView, tabs, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, GIFT_TAB, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
+import { stageHtml, ui, header, codeView, entryView, tabs, opClsBox, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, GIFT_TAB, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
 import { loadCare, saveCare, eat, play as carePlay, toilet, shot, tickle, wish, needs, mood, restHours, ILL_TXT, MEAL, SNACK, type CareResult } from "./game/care";
 import { isOp, OP_ID, opPlayer, opWipe } from "./game/op";
+import { addClasses, device, dropClass, dropDevice, pause, paused, setDevG, setDevice } from "./game/device";
 import { DID, GIFT, NO, OUCH, SHOT, SOON, TALK, WARN } from "./game/nurisay";
 import { NURI_STEPS, nuriNext, nuriStage, nuriGrew, nuriBase, nuriArt, NURI_TREATS, treatReady, treatsGot, markTreat, growGift, CH_STORY, chSeen, markCh } from "./game/nuri";
 import { confetti as confettiHtml } from "./ui/fx";
@@ -134,10 +135,17 @@ function render() {
 
 /** 선생님 비밀번호 확인 */
 let tlockMsg = "";
+/** 주제 카드에서 시작한 퀴즈의 주제 열쇠(그만두면 그 카드 목록으로 돌아가요) */
+let cardGrp = "";
 async function tryPin() {
   const pin = (document.getElementById("tpin") as HTMLInputElement | null)?.value.trim() ?? "";
   const pin2 = (document.getElementById("tpin2") as HTMLInputElement | null)?.value.trim();
-  const ok = () => { openTeacher(serverMode() ? pin : ""); tlockMsg = ""; ui.view = "admin"; render(); if (serverMode()) loadAll().then(() => { if (ui.view === "admin") render(); }); };
+  const mine = !!(document.getElementById("tdev") as HTMLInputElement | null)?.checked;
+  const ok = () => {
+    openTeacher(serverMode() ? pin : ""); tlockMsg = "";
+    if (!mine && serverMode() && device()?.code === st.code) setDevice(pin, st.code); // 바뀐 비밀번호로 새로 기억해요
+    if (mine) { setDevice(serverMode() ? pin : "", st.code); addClasses([[st.code, st.cls]]); enterOp("📱 이 기기는 이제 늘 관리자로 시작해요. 기록은 남지 않아요."); if (serverMode()) { loadAll().then(() => render()); pullClasses(); } return; }
+    ui.view = "admin"; render(); if (serverMode()) loadAll().then(() => { if (ui.view === "admin") render(); }); };
   if (!pin) { tlockMsg = "비밀번호를 써 주세요."; return render(); }
   if (!serverMode()) {
     if (!hasLocalPin()) {
@@ -149,6 +157,7 @@ async function tryPin() {
     tlockMsg = "비밀번호가 달라요."; return render();
   }
   tlockMsg = "확인하는 중… ⏳"; render();
+  const ck = document.getElementById("tdev") as HTMLInputElement | null; if (ck) ck.checked = mine;
   const r = await checkPin(pin);
   tlockMsg = r === "bad" ? "비밀번호가 달라요."
     : r === "wait" ? "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요."
@@ -708,11 +717,36 @@ function adventure(reg = -1, ep = -1) {
   play.start("x", true, undefined, i);
 }
 
+/** 🛠️ 관리자로 들어가기(기록 없음). 이미 관리자면 하던 그대로 */
+function enterOp(msg = "", g = device()?.g || "f") {
+  opWipe(); st.P[OP_ID] = opPlayer(g); st.me = OP_ID; pause(false);
+  ui.pw = null; ui.stamp = null; ui.view = "home"; st.hold = false; st.msg = msg; render(); window.scrollTo(0, 0);
+}
+/** 📱 서버에서 모든 반 목록 받기(예전 Apps Script면 들어가 본 반만 보여요) */
+async function pullClasses() {
+  const d = device(); if (!d || !serverMode()) return;
+  const L = await classList(d.pin, d.code);
+  if (L === "pin") setDevice("", d.code); // 비밀번호가 바뀌었어요: 관리자 화면에서 한 번 더 물어봐요
+  else if (L) addClasses(L);
+}
+const opClsOn = () => document.getElementById("opclsm");
+function drawCls(wait = false, msg = "") {
+  let m = opClsOn();
+  if (!m) { m = document.createElement("div"); m.id = "opclsm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "반 고르기"); document.body.appendChild(m); }
+  const v = (document.getElementById("opCode") as HTMLInputElement | null)?.value || "";
+  m.innerHTML = emojify(opClsBox(wait, msg));
+  const i = document.getElementById("opCode") as HTMLInputElement | null; if (i) i.value = v;
+}
+
 /** 반에 들어가기(코드 확인은 서버가 해요) */
 function joinClass(code: string) {
-  useClass(code); st.msg = ""; ui.cvMsg = "";
+  const op = isOp(st.me) && !trialBack ? st.P[OP_ID] : null;
+  useClass(code);
+  if (op) { st.P[OP_ID] = op; st.me = OP_ID; ui.view = "home"; } // 🛠️ 관리자는 반을 옮겨도 그대로
+  st.msg = ""; ui.cvMsg = "";
   render();
   loadAll().then((r) => {
+    if (r === "badcode") dropClass(code); else if (r === "ok") addClasses([[code, st.cls]]);
     if (r === "badcode") { ui.cvMsg = code === OPEN_CODE ? "모두의반이 아직 열리지 않았어요(관리자가 Apps Script를 새로 배포해야 해요)" : "학급 코드가 달라요. 다시 한 번 확인해 주세요"; st.msg = ""; }
     else { ui.cv = ""; ui.made = null; }
     render();
@@ -757,7 +791,7 @@ const ACT: Record<string, (arg: string) => void> = {
   },
   admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del" | "pwr", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
-  chgClass: () => { document.getElementById("acctm")?.remove(); leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
+  chgClass: () => { document.getElementById("acctm")?.remove(); acctNow = null; leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
   acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv", "guide", "more"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctClose: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
@@ -767,8 +801,15 @@ const ACT: Record<string, (arg: string) => void> = {
   pwBack: () => { ui.pw = null; ui.view = "home"; render(); },
   pwSkip: () => { ui.pw = null; ui.pwSkip = true; ui.view = "home"; render(); },
   // 🛠️ 관리자 모드: 선생님 화면에서만 · 기록을 남기지 않아요
-  opEnter: (g) => { if (!teacherOpen()) return; st.P[OP_ID] = opPlayer(g === "m" ? "m" : "f"); st.me = OP_ID; ui.view = "home"; st.msg = "🛠️ 관리자 모드예요. 모든 것이 열려 있고, 기록은 남지 않아요."; render(); window.scrollTo(0, 0); },
-  opExit: () => { delete st.P[OP_ID]; opWipe(); st.me = LS.get("kk-me"); if (st.me && !st.P[st.me]) st.me = null; ui.view = "home"; st.msg = ""; render(); window.scrollTo(0, 0); },
+  opEnter: (g) => { if (!teacherOpen()) return; const x = g === "m" ? "m" : "f"; setDevG(x); enterOp("🛠️ 관리자 모드예요. 모든 것이 열려 있고, 기록은 남지 않아요.", x); },
+  opBack: () => { if (device()) enterOp(); },
+  opCls: () => { if (!isOp(st.me) && !device()) return; drawCls(!!device()?.pin); if (device()?.pin) pullClasses().then(() => { if (opClsOn()) drawCls(); }); },
+  opClsX: () => { opClsOn()?.remove(); },
+  opGo: (c) => { if (!isOp(st.me) && !device()) return; opClsOn()?.remove(); if (!isOp(st.me)) enterOp(); if (c !== st.code) joinClass(c); },
+  opAdd: () => { const v = (document.getElementById("opCode") as HTMLInputElement | null)?.value.trim() || ""; if (!v) return drawCls(false, "반 코드를 써 주세요"); ACT.opGo(v.slice(0, 30)); },
+  opAdmin: () => { opClsOn()?.remove(); ui.view = teacherOpen() ? "admin" : "tlock"; tlockMsg = ""; render(); window.scrollTo(0, 0); },
+  devOff: () => { dropDevice(); lockTeacher(); ACT.opExit(""); st.msg = "🔒 이 기기의 관리자를 껐어요"; render(); },
+  opExit: () => { if (device()) pause(true); delete st.P[OP_ID]; opWipe(); st.me = LS.get("kk-me"); if (st.me && !st.P[st.me]) st.me = null; ui.view = "home"; st.msg = ""; render(); window.scrollTo(0, 0); },
   notMe: () => { if (st.me) untrust(st.me); document.getElementById("acctm")?.remove(); acctNow = null; st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
   titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
@@ -790,16 +831,18 @@ const ACT: Record<string, (arg: string) => void> = {
     if ((s === "h" || s === "e") && lv === 5) { if (studyGate()) readAloud(s); return; }
     if (studyGate()) play.start(s as StageSub, false, undefined, -1, lv, hardOn(p, s as LvSubj));
   },
-  topic: (k) => {
+  topic: (a) => {
+    const [k, tab] = a.split("-"); // "world-flag" → 그 탭이 열린 카드
     document.getElementById("lvm")?.remove();
     if (!studyGate()) return;
-    const go = (g: string) => { if (studyGate()) play.start("x", false, g); };
-    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (kind, left) => { const g = finishPerson(get(st.me!), left, kind); saveLocal(); saveMe(); return g; }); else go(k);
+    const go = (g: string) => { if (studyGate()) { play.start("x", false, g); cardGrp = g; } };
+    if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (kind, left) => { const g = finishPerson(get(st.me!), left, kind); saveLocal(); saveMe(); return g; }, tab); else go(k);
   },
   mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(`오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`); },
   mgo: (t) => {
     const g = todayMission(Number(t) === 1 ? 1 : 0).go;
     if (!studyGate()) return;
+    cardGrp = "";
     if (g.book) ACT.stories(""); else if (g.map) adventure(); else play.start(g.sub, false, g.grp);
   },
   adventure: () => { ui.mapCh = -1; if (studyGate()) adventure(); },
@@ -835,8 +878,9 @@ const ACT: Record<string, (arg: string) => void> = {
   koHelp: () => play.koHelp(),
   // 과목 연습을 그만하면 바로 앞 화면(1~5단계 고르기)으로 돌아가요. 탐험 지도 · 주제 놀이는 하던 대로
   quit: () => {
-    const S = play.currentStage(), s = !S || S.map ? null : S.grp === "code" ? "c" : S.grp ? null : S.sub;
-    play.quit();
+    const S = play.currentStage(), s = !S || S.map ? null : S.grp === "code" ? "c" : S.grp ? null : S.sub, card = S?.grp && S.grp === cardGrp && GROUP_BY[topicOf(S.grp)]?.cards ? S.grp : "";
+    play.quit(); cardGrp = "";
+    if (card) return ACT.topic(card); // 주제 카드에서 시작한 퀴즈는 보던 카드 목록으로
     if (s && (LV_ALL as string[]).includes(s)) showLevels(s as LvSubj);
   },
   /** 점수 화면에서: 탐험 지도 · 학습방으로 */
@@ -1206,6 +1250,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.isComposing) return;
   const id = (e.target as HTMLElement)?.id;
   if (id === "cc") ACT.setCode("");
+  if (id === "opCode") ACT.opAdd("");
   if (id === "cvPin" || id === "cvName") ACT.cvMake("");
   if (id === "nm") ACT.enter("");
   if (id === "tpin" || id === "tpin2") ACT.tpin("");
@@ -1228,6 +1273,7 @@ function studyTick() {
   const now = Date.now();
   const dt = Math.min(now - lastTick, 6000);
   lastTick = now;
+  if (isOp(st.me) && !(window as any).__kkTrial) return; // 🛠️ 관리자는 쉬는 시간 없이
   if (!document.hidden && st.me) {
     active += dt;
     if (addStudy(dt, now) === "warn") nuriToast(warnTalk(), !reading());
@@ -1351,6 +1397,8 @@ try { (window as any).speechSynthesis?.addEventListener?.("voiceschanged", () =>
 initInstall(() => { if (!st.playing) render(); });
 loadLocal();
 if (location.hash === "#teacher") ui.view = "tlock";
+// 📱 내 기기 관리자: 바로 관리자 모드로 시작해요(이어하기 코드로 연 때는 빼고)
+else if (device() && !paused() && !location.hash.startsWith("#r=")) { opWipe(); st.P[OP_ID] = opPlayer(device()!.g); st.me = OP_ID; }
 applyLite();
 render();
 tapStart(); // 저장된 친구를 불러온 다음이라야 들어와 있는지 알 수 있어요
@@ -1363,7 +1411,7 @@ if (!LS.get("kk-ok") && (!navigator.webdriver || LS.get("kk-cf"))) {
 }
 // 📥 QR·링크로 받은 이어하기 코드
 if (location.hash.startsWith("#r=")) fromText(location.hash).then(askRestore, () => { st.msg = "❌ 이어하기 코드가 맞지 않아요"; render(); });
-if (studyState().mode === "break") showBreak();
+if (studyState().mode === "break" && !isOp(st.me)) showBreak();
 if (serverMode() && st.code) loadAll().then(() => render());
 setInterval(() => {
   if (st.playing || !serverMode() || !st.code) return;

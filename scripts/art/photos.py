@@ -1,4 +1,4 @@
-# 📷 주제(위인 · 꽃 이름 · 유명한 곳) 사진 다듬기: 원본을 받아 정사각형 480px webp 로 저장하고 docs/photos.md 를 만들어요
+# 📷 주제(위인 · 꽃과 식물 · 동물·공룡 · 유명한 곳) 사진 다듬기: 원본을 받아 정사각형 480px webp 로 저장하고 docs/photos.md 를 만들어요
 #   python3 scripts/art/photos.py   (목록: scripts/art/photos.json — 받은 곳 · 만든 이 · 허가 · 자르는 자리)
 # crop: [가운데 x, 가운데 y, 크기] — 그림의 짧은 변을 1로 본 비율(없으면 한가운데 정사각형)
 import json, os, re, subprocess, sys, tempfile
@@ -26,11 +26,12 @@ clean = lambda t: re.sub(r"\s+", " ", re.sub(r"<[^>]*>", "", t or "")).replace("
 rows = [f"| `{p}` | {m['name']} | {clean(m['by'])} | {m['lic']} | [{m['src']}]({m['page']}) |" for p, m in M.items()]
 open(os.path.join(ROOT, "docs/photos.md"), "w", encoding="utf-8").write("""# 📷 주제 사진 출처
 
-학습방 주제 「위인」 · 「꽃 이름」 · 「유명한 곳」 · 「지구촌 여행」의 사진은 모두 진짜 사진이고, 누구나 쓸 수 있게 허가된 것(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA · 공공누리 1유형)만 써요.
+학습방 주제 「위인」 · 「꽃과 식물」 · 「동물·공룡」 · 「유명한 곳」 · 「세계 여행」의 사진은 모두 진짜 사진이고, 누구나 쓸 수 있게 허가된 것(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA · 공공누리 1유형)만 써요.
 이 표는 `scripts/art/photos.py`가 `scripts/art/photos.json`으로 만들어요.
 
 - 고친 점: 정사각형으로 자르기 · 480px로 줄이기 · webp로 바꾸기. CC BY-SA 사진은 고친 것도 같은 허가로 나누어요.
 - 얼굴 사진이 없는 옛 위인 네 분은 이 앱을 위해 새로 그린 상상 그림(Muse 제작)을 얼굴로 쓰고, 그분이 남긴 물건이나 그림의 진짜 사진을 카드에 함께 보여 줘요: `art/great/great-sejong.webp` · `art/great/great-yi.webp` · `art/great/great-jang.webp` · `art/great/great-shin.webp`
+- 공룡과 공룡 시대의 이웃(`art/dinos/`)은 사진을 찍을 수 없어서, 화석 연구를 바탕으로 이 앱을 위해 새로 만든 사진 같은 그림(Muse 제작)이에요. 카드에도 그림이라고 적어 두었어요.
 
 | 파일 | 이름 | 만든 이 | 허가 | 받은 곳 |
 |---|---|---|---|---|

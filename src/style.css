@@ -1861,6 +1861,10 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .setm .songs button:first-child { grid-column: span 2; }
 .setm .acctb { margin-top: 10px; text-align: left; }
 .setm .acctb:last-child { margin-bottom: 2px; }
+.setm .setrow { display: flex; gap: 8px; }
+.setm .setrow .acctb { flex: 1 1 0; min-width: 0; padding: 12px 10px; margin-bottom: 2px; }
+.setm .setrow .acctb b { font-size: 18px; white-space: nowrap; }
+.setm .setrow .acctb small { word-break: keep-all; }
 
 /* ── 28단계: 👫 함께하는 친구들(순위 대신 꾸민 모습 구경) ── */
 .friends h2 small { font-size: 13px; color: var(--sub); font-weight: 700; }
@@ -2011,7 +2015,12 @@ img.tpic { width: 100%; height: 100%; object-fit: contain; padding: 6%; box-sizi
 .subcat.pu { color: #d6457a; }
 /* 🛠️ 관리자 모드 */
 .note.opbar { background: #2b2d42; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.note.opbar button { padding: 4px 12px; min-height: 0; font-size: 14px; }
+.note.opon { padding: 6px 8px 6px 14px; border: 0; border-radius: 18px; background: #2b2d42d9; } .opon b { font: normal 16px Jua, sans-serif; white-space: nowrap; }
+.opbt { display: flex; gap: 6px; margin-left: auto; }
+.note.opbar button { padding: 4px 12px; min-height: 36px; font-size: 14px; white-space: nowrap; }
+.devck { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 12px 14px; border-radius: 16px; background: #f1ecff; color: #33277c; text-align: left; cursor: pointer; } .devck input { flex: none; width: 24px; height: 24px; accent-color: #6d55d9; } .devck small { display: block; margin-top: 2px; color: #5b5088; font-size: 14px; word-break: keep-all; }
+.opclsb .cvrow { margin: 12px 0; } .opclsb .cvmsg { margin-top: 10px; }
+.opcl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 44vh; overflow-y: auto; padding: 4px; } .opcl button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60px; padding: 8px; border: 2px solid #d9d0fb; border-radius: 18px; background: #fff; color: #33277c; font: normal 18px/1.2 Jua, sans-serif; cursor: pointer; } .opcl button.on { border-color: #6d55d9; background: #ece6ff; } .opcl small { color: #5b5088; font-size: 13px; }
 .opcard .row2 { display: flex; gap: 8px; } .opcard .row2 button { flex: 1; }
 /* 39단계: 그린 스티커 그림 */
 img.stkp { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 2px 2px rgba(122, 74, 44, .25)); }
@@ -2956,6 +2965,8 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .tcbox h2 { text-align: center; font-size: 26px; }
 .tcgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .tcc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 0; padding: 6px 4px 8px; border-radius: 18px; background: #fff; border: 2px solid #f0e6ff; box-shadow: 0 4px 0 #e2d6f7; color: #4b3f6b; font-size: 16px; }
+.tcbox [data-tc="kin"] { margin: 10px 0 14px; }
+.soft { word-break: keep-all; overflow-wrap: normal; }
 .tcc b { font-size: 15px; line-height: 1.2; word-break: keep-all; }
 .mbox.tcbox .tch3 { font-size: 18px; margin: 14px 0 0; text-align: left; }
 .tcc .tcpic { width: 100%; aspect-ratio: 1; }
@@ -2989,7 +3000,8 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 /* 🌈 주제 버튼: 과목 버튼(.subj.lvsub)과 같은 모양 */
 .topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.8dvh, 18px) 12px; }
 .zprac .subj.tpb { min-height: clamp(78px, calc((100dvh - 440px) / 4), 120px); padding: 10px 12px; }
-.zprac .subj.tpb b { font-size: 21px; line-height: 1.15; word-break: keep-all; }
+.zprac .subj.tpb b { font-size: clamp(16px, 4.9vw, 21px); line-height: 1.15; white-space: nowrap; letter-spacing: -0.03em; } /* 이름은 늘 한 줄 */
+.zprac .subj.tpb .lvtag { font-size: 13px; white-space: nowrap; }
 .subj.tpb .si { grid-row: 1 / 3; }
 .topics > .tpb:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
 .s-p { background: linear-gradient(180deg, #ffe6f1, #ffbfd9); box-shadow: 0 5px 0 #ef8db6, 0 8px 12px rgba(0, 0, 0, 0.1); }

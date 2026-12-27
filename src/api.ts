@@ -205,6 +205,17 @@ export async function checkPin(pin: string): Promise<"ok" | "bad" | "wait" | "un
   }
 }
 
+/** 📱 내 기기 관리자: 모든 반 목록([코드, 이름]) — 관리자 비밀번호가 맞아야 알려 줘요. 예전 Apps Script면 null */
+export async function classList(pin: string, code: string): Promise<[string, string][] | "pin" | null> {
+  if (!API_URL || !code || !pin) return null;
+  try {
+    const q = new URLSearchParams({ k: code, pin, op: "cls", id: "*", t: String(Date.now()) });
+    const r = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + q.toString(), { cache: "no-store" });
+    const j = await r.json();
+    return Array.isArray(j?.classes) ? j.classes : j?.error === "pin" && !j.wait ? "pin" : null;
+  } catch { return null; }
+}
+
 /** 🔑 그림 비밀번호 확인·정하기(서버) */
 export async function pwCall(id: string, kind: "pwc" | "pws", h: string): Promise<"ok" | "bad" | "none" | "wait" | "set" | "has" | "neterr"> {
   if (!API_URL || !st.code) return "neterr";

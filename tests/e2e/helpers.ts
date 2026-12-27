@@ -250,7 +250,7 @@ export async function openParentStep(p: Page, step: string) {
   if (step !== "bak") await p.locator("#acctm [data-act=acctStep][data-arg=more]").click();
   if (step !== "more") await p.locator(`#acctm [data-act=acctStep][data-arg=${step}]`).click();
 }
-/** 내가 아니에요(설정 안에 있어요) */
+/** 로그아웃(설정 안에 있어요) */
 export async function notMe(p: Page) {
   await openSettings(p);
   await p.locator("#acctm [data-act=notMe]").click();

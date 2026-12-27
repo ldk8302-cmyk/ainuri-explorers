@@ -1,10 +1,11 @@
 # 📷 주제 사진 출처
 
-학습방 주제 「위인」 · 「꽃 이름」 · 「유명한 곳」 · 「지구촌 여행」의 사진은 모두 진짜 사진이고, 누구나 쓸 수 있게 허가된 것(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA · 공공누리 1유형)만 써요.
+학습방 주제 「위인」 · 「꽃과 식물」 · 「동물·공룡」 · 「유명한 곳」 · 「세계 여행」의 사진은 모두 진짜 사진이고, 누구나 쓸 수 있게 허가된 것(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA · 공공누리 1유형)만 써요.
 이 표는 `scripts/art/photos.py`가 `scripts/art/photos.json`으로 만들어요.
 
 - 고친 점: 정사각형으로 자르기 · 480px로 줄이기 · webp로 바꾸기. CC BY-SA 사진은 고친 것도 같은 허가로 나누어요.
 - 얼굴 사진이 없는 옛 위인 네 분은 이 앱을 위해 새로 그린 상상 그림(Muse 제작)을 얼굴로 쓰고, 그분이 남긴 물건이나 그림의 진짜 사진을 카드에 함께 보여 줘요: `art/great/great-sejong.webp` · `art/great/great-yi.webp` · `art/great/great-jang.webp` · `art/great/great-shin.webp`
+- 공룡과 공룡 시대의 이웃(`art/dinos/`)은 사진을 찍을 수 없어서, 화석 연구를 바탕으로 이 앱을 위해 새로 만든 사진 같은 그림(Muse 제작)이에요. 카드에도 그림이라고 적어 두었어요.
 
 | 파일 | 이름 | 만든 이 | 허가 | 받은 곳 |
 |---|---|---|---|---|
@@ -252,3 +253,98 @@
 | `art/lands/nz-eat.webp` | 뉴질랜드(키위) | Ivar Leidus | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kiwifruit_cross_section.jpg) |
 | `art/lands/nz-see.webp` | 뉴질랜드(하카 춤) | Henryhbk | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maori_dancers.jpg) |
 | `art/lands/fr-see.webp` | 프랑스(라벤더 꽃밭) | Nuno Alves | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lavender_fileds_in_Valensole.jpg) |
+| `art/animals/horse.webp` | 말 | Trey Philips | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/68841097) |
+| `art/animals/rabbit.webp` | 토끼 | george_vaughan | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/191733683) |
+| `art/animals/deer.webp` | 사슴 | Hawk T. | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/388407018) |
+| `art/animals/squir.webp` | 다람쥐 | Bob | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/242151731) |
+| `art/animals/hedge.webp` | 고슴도치 | Justin Cormack | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/121297251) |
+| `art/animals/tiger.webp` | 호랑이 | Morten Ross | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/130812220) |
+| `art/animals/panda.webp` | 판다 | Julien Lepage | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/32575189) |
+| `art/animals/lion.webp` | 사자 | Dave Brown | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/95286309) |
+| `art/animals/eleph.webp` | 코끼리 | dhfischer | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/58665742) |
+| `art/animals/giraf.webp` | 기린 | Tia Offner | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/249706797) |
+| `art/animals/zebra.webp` | 얼룩말 | ecovore | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/226374165) |
+| `art/animals/hippo.webp` | 하마 | Tony King | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/212246796) |
+| `art/animals/rhino.webp` | 코뿔소 | anasacuta | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/78493987) |
+| `art/animals/goril.webp` | 고릴라 | Tony King | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/187534546) |
+| `art/animals/kanga.webp` | 캥거루 | Shane Walker | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/33858538) |
+| `art/animals/koala.webp` | 코알라 | Coen | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/418394339) |
+| `art/animals/camel.webp` | 낙타 | Tero Linjama | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/65803331) |
+| `art/animals/dolph.webp` | 돌고래 | Sydney Dragon | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/84337058) |
+| `art/animals/whale.webp` | 혹등고래 | Charlotte Kirchner | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/122180016) |
+| `art/animals/turtl.webp` | 바다거북 | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/253561127) |
+| `art/animals/shark.webp` | 상어 | Michel Frisch | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/66241741) |
+| `art/animals/seaho.webp` | 해마 | Daniel Eisenhauer | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/206238641) |
+| `art/animals/pengu.webp` | 펭귄 | Tim | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/290946104) |
+| `art/animals/polar.webp` | 북극곰 | Алексей Логинов | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/67694709) |
+| `art/animals/eagle.webp` | 독수리 | Brooke J. | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/346314808) |
+| `art/animals/owl.webp` | 부엉이 | Chrissy McClarren and Andy Reago | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/153342747) |
+| `art/animals/swan.webp` | 백조 | Austin 0201 | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/9600979) |
+| `art/animals/peaco.webp` | 공작 | Brooke J. | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/226862836) |
+| `art/animals/magpi.webp` | 까치 | Andrew Bazdyrev | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/145386938) |
+| `art/animals/crane.webp` | 두루미 | Christoph Moning | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/63813236) |
+| `art/animals/frog.webp` | 개구리 | Kim, Hyun-tae | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/2448587) |
+| `art/animals/butte.webp` | 나비 | Diego González Dopico | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/203770159) |
+| `art/animals/ladyb.webp` | 무당벌레 | Gavin Slater | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/110733852) |
+| `art/animals/drago.webp` | 잠자리 | Paul Prior | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/176813255) |
+| `art/animals/beetl.webp` | 장수풍뎅이 | 烏衣行 | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/221101815) |
+| `art/animals/snail.webp` | 달팽이 | Antoine MARNAT | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/193502260) |
+| `art/animals/ant.webp` | 개미 | Jonghyun Park | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/182921920) |
+| `art/plants/pine.webp` | 소나무 | tuirnee | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/296034238) |
+| `art/plants/ginkg.webp` | 은행나무 | Samuele Papeschi | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/145577104) |
+| `art/plants/maple.webp` | 단풍나무 | Sandy Wolkenberg | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/140204732) |
+| `art/plants/bambo.webp` | 대나무 | Aaron Liston | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/7456907) |
+| `art/plants/willo.webp` | 버드나무 | Wesley Webb | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/112129239) |
+| `art/plants/baoba.webp` | 바오바브나무 | Ioannis Magouras | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/226999567) |
+| `art/plants/water.webp` | 수박 | zebedeugalinha | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/323003030) |
+| `art/plants/clove.webp` | 토끼풀 | Sandy Wolkenberg | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/48588712) |
+| `art/plants/foxta.webp` | 강아지풀 | Cheng-Tao Lin | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/14130040) |
+| `art/plants/fern.webp` | 고사리 | Nick Kleinschmidt | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/196049523) |
+| `art/plants/reed.webp` | 갈대 | Donald Davesne | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/195771037) |
+| `art/plants/cactu.webp` | 선인장 | John Brew | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/22157636) |
+| `art/plants/flytr.webp` | 파리지옥 | Rosario Douglas | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/179262536) |
+| `art/plants/mimos.webp` | 미모사 | Dixie Sommers | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/420354881) |
+| `art/plants/nepen.webp` | 벌레잡이통풀 | Al Kordesch | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/202632425) |
+| `art/animals/cow.webp` | 소 | Jason Leduc | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/194750457) |
+| `art/animals/dog.webp` | 개 | Michelle W. （鍾偉瑋） | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/52225246) |
+| `art/animals/cat.webp` | 고양이 | Sagnik Dutta Roy | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/258563002) |
+| `art/animals/pig.webp` | 돼지 | Dan Riley | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/182510578) |
+| `art/animals/sheep.webp` | 양 | zebedeugalinha | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/419476674) |
+| `art/animals/hen.webp` | 닭 | Sandy Wolkenberg | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/403732174) |
+| `art/animals/bear.webp` | 반달가슴곰 | Peter Preus | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/72183508) |
+| `art/animals/fox.webp` | 여우 | Terry Brunholtz | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/327531235) |
+| `art/animals/octop.webp` | 문어 | Justin Philbois | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/184933472) |
+| `art/animals/parro.webp` | 앵무새 | Diogo Luiz | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/29787449) |
+| `art/animals/bee.webp` | 꿀벌 | Corey Farwell | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/201429383) |
+| `art/plants/coco.webp` | 야자나무 | Donald Davesne | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/49346254) |
+| `art/plants/persi.webp` | 감나무 | Gianni Del Bufalo bygdb | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/101833070) |
+| `art/plants/rice.webp` | 벼 | Kim, Hyun-tae | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/32260452) |
+| `art/plants/corn.webp` | 옥수수 | Yannick ST-Jacques Prescod | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/177307208) |
+| `art/plants/tomat.webp` | 토마토 | Paulo Galvão | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/82611832) |
+| `art/plants/peppe.webp` | 고추 | Emily Luo | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/142851347) |
+| `art/plants/pumpk.webp` | 호박 | Sandy Wolkenberg | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/31089745) |
+| `art/plants/straw.webp` | 딸기 | mantasink | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/301871889) |
+| `art/plants/grape.webp` | 포도 | zebedeugalinha | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/335853290) |
+| `art/pets/jindo.webp` | 진돗개 | 울프파크 | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1131107_(25)%EC%9B%90%EB%B3%B8.jpg) |
+| `art/pets/golden.webp` | 골든 리트리버 | localpups | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:3052-Golden-Retriever-2_(20505649281).jpg) |
+| `art/pets/poodle.webp` | 푸들 | Dorian Wallender from Lake Havasu City, Arizona, USA | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BELLA_(32393810908).jpg) |
+| `art/pets/maltese.webp` | 몰티즈 | SheltieBoy | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:01_AKC_Maltese_Dog_Show_2013.jpg) |
+| `art/pets/shihtzu.webp` | 시추 | Mostafameraji | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shih_Tzu_Dog_In_Iran,_Canon_Photography,_Mostafa_Meraji_06.jpg) |
+| `art/pets/pome.webp` | 포메라니안 | daveynin | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:01Particolor_Pomeranian_Dog_Show.jpg) |
+| `art/pets/corgi.webp` | 웰시 코기 | Capersfish | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2_year_old_male_corgi.jpg) |
+| `art/pets/dachs.webp` | 닥스훈트 | Idk48 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1_Year_Old_Miniature_Dachshund.jpg) |
+| `art/pets/bichon.webp` | 비숑 프리제 | Alex D Stewart | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bichon_Frise_1.jpg) |
+| `art/pets/husky.webp` | 시베리안 허스키 | localpups | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:3218-siberian-husky-dog_(19881570453).jpg) |
+| `art/pets/border.webp` | 보더 콜리 | Maurizio Ceol | CC BY 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:(flash)_gordon_-_panoramio.jpg) |
+| `art/pets/beagle.webp` | 비글 | Slyronit | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_beagle_at_Cha-Am_Beach_19.jpg) |
+| `art/pets/chihua.webp` | 치와와 | Tim Massey | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:0h,_running_Bucky.jpg) |
+| `art/pets/dalma.webp` | 달마티안 | Acabashi | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dalmatian_at_Easton_Lodge_Gardens_open_day,_Little_Easton,_Essex,_England_02.jpg) |
+| `art/pets/koshort.webp` | 코리안 숏헤어 | Sadopaul | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Korean_shorthair_at_Yongmun.jpg) |
+| `art/pets/persian.webp` | 페르시안 | 8ortiz4 | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gato_persa.jpg) |
+| `art/pets/siam.webp` | 샴 | Philipp Vujic | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Seal_point_Blue_Eyed_Cat.jpg) |
+| `art/pets/rusblue.webp` | 러시안 블루 | Doug Miller | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Russian_Blue_Cat_American_type.jpg) |
+| `art/pets/ragdoll.webp` | 랙돌 | Cgomez766 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gato_Ragdoll_Breedingcat.jpg) |
+| `art/pets/scot.webp` | 스코티시 폴드 | Mila Chibireva | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%B8%D1%81%D0%B0..jpg) |
+| `art/pets/bengal.webp` | 벵갈 | CATCREST | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bengal_Cat_catcrest1_(cropped).JPG) |
+| `art/pets/mainec.webp` | 메인쿤 | Eepiphany | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maine_coon_ung_hane_svart_smoke.jpg) |
+| `art/pets/sphynx.webp` | 스핑크스 | Quinton Moran from Scottsdale, USA | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arete-Alert_position_(3563533796).jpg) |

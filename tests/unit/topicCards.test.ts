@@ -2,9 +2,11 @@ import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { DRAWN, PEOPLE, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
+import { ANIMALS, DINOS, DINOS_ON, DINO_READY, PETS, PETS_ON, PET_READY, PLANTS, animalPic, dinoPic, petPic, plantPic } from "../../src/data/nature";
+import { FLOWER_MORE } from "../../src/data/tellMore";
 import { LAND_STORY } from "../../src/data/landStory";
 import { PLACE_STORY } from "../../src/data/placeStory";
-import { capAsk, capSay, cardQuiz, CARD_DONE, doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, placeSay, TABS } from "../../src/ui/topicCards";
+import { ALL_CARDS, capAsk, capSay, cardQuiz, cardSay, CARD_DONE, doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, placeSay, TABS } from "../../src/ui/topicCards";
 import { canSay, optText } from "../../src/ui/play";
 import { PLACES, placePic } from "../../src/data/places";
 import { COUNTRIES, FLAG_NEAR, flagPic, landPic } from "../../src/data/countries";
@@ -14,6 +16,7 @@ import { PHOTO_KEYS, themeQ, themesOf } from "../../src/quiz/themes";
 import { finish, validate, voiceOf } from "../../src/quiz";
 import { smartHint } from "../../src/quiz/hint";
 import { voiceHash } from "../../src/core/speech";
+import { josa } from "../../src/core/hangul";
 import { GROUPS, REG } from "../../src/data/regions";
 
 /** 위인 · 꽃에서 읽어 주는 모든 글. 녹음 새로 만들기: TOPIC_OUT=t.json npx vitest run topicCards → scripts/voice/story_ko.py t.json … */
@@ -21,9 +24,10 @@ function corpus() {
   const S = new Set<string>(Object.values(HELLO));
   for (const p of PEOPLE) { for (const t of [introSay(p), ...(DRAWN.includes(p.k) ? [objSay(p)] : []), doneSay(p), ...p.did, ...p.quiz.flatMap((q) => [q[0], q[1], ...q[2].split("|")])]) S.add(t); }
   S.add(NO_SAY);
-  for (const f of FLOWERS) { S.add(nameSay(f.name)); S.add(f.look); }
+  for (const f of ALL_CARDS) for (const t of cardSay(f)) S.add(t);
+  // 아직 그림을 기다리는 공룡 · 종류도 녹음은 미리 해 둬요(그림만 넣으면 열려요)
+  for (const x of [...DINOS, ...PETS]) for (const t of [...cardSay({ ...x, tell: x.look }), `${josa(x.name, "을/를")} 찾아봐요`, `${x.look} 누구일까요?`, x.name]) S.add(t);
   S.add(CARD_DONE);
-  for (const p of PLACES) for (const t of placeSay(p.k)) S.add(t);
   for (const c of COUNTRIES) { for (const t of landSay(c)) S.add(t); S.add(LAND_STORY[c.k].cap); }
   for (const [k, L] of [["world", COUNTRIES], ["spot", PLACES]] as const) for (const x of L) for (const q of cardQuiz(k, x.k)) for (const t of [q[0], q[1], ...q[2].split("|")]) S.add(t);
   for (const m of MONEY) { S.add(nameSay(m.name)); S.add(m.tell); }
@@ -33,7 +37,7 @@ function corpus() {
   for (const k of PHOTO_KEYS) for (let i = 0; i < 4000; i++) { const r = themeQ(k, 1 + (i % 5)); const q = finish(r.s, r); S.add(voiceOf(q).text); if (canSay(q)) for (const o of q.opts) S.add(optText(o)); }
   return Object.fromEntries([...S].sort().map((t) => [voiceHash(t), t]));
 }
-describe("👑 위인 · 🌸 꽃 이름", () => {
+describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
   test("위인마다 이야기 7~8줄 · 퀴즈 3문제, 꽃 이름은 겹치지 않아요", () => {
     expect(PEOPLE.filter((p) => p.kr).length).toBe(19); expect(PEOPLE.length).toBe(50); expect(FLOWERS.length).toBe(24); expect(PLACES.filter((p) => p.kr).length).toBe(36); expect(PLACES.length).toBe(77);
     for (const L of [PEOPLE, PLACES]) { expect(new Set(L.map((x) => x.k)).size).toBe(L.length); expect(new Set(L.map((x) => x.name)).size).toBe(L.length); }
@@ -46,13 +50,26 @@ describe("👑 위인 · 🌸 꽃 이름", () => {
     expect(new Set(FLOWERS.map((f) => f.name)).size).toBe(24);
     for (const f of FLOWERS) { expect(f.look).not.toContain(f.name); for (const n of f.near ?? []) expect(FLOWERS.some((x) => x.k === n), n).toBe(true); }
   });
+  test("🦁 동물 48 · 🌿 식물 24 · 🐶 개와 고양이 24 · 🦖 공룡 16: 이야기가 넉넉하고 이름이 겹치지 않아요", () => {
+    expect([ANIMALS, PLANTS, PETS, DINOS].map((L) => L.length)).toEqual([48, 24, 24, 16]);
+    for (const L of [ANIMALS, PLANTS, PETS, DINOS] as { k: string; name: string; look: string; more: string[]; near?: string[]; easy?: boolean }[][]) {
+      expect(new Set(L.map((x) => x.k)).size).toBe(L.length); expect(new Set(L.map((x) => x.name)).size).toBe(L.length); expect(L.filter((x) => x.easy).length).toBeGreaterThanOrEqual(8);
+      for (const x of L) { expect(x.look, x.name).not.toContain(x.name); expect(x.more.length, x.name).toBeGreaterThanOrEqual(2); for (const n of x.near ?? []) expect(L.some((y) => y.k === n), n).toBe(true); }
+    }
+  });
+  test("유명한 곳 · 나라 · 꽃 이야기도 빠짐없이 넉넉하고, 한 줄은 45자까지예요", () => {
+    for (const [L, M, n] of [[FLOWERS, FLOWER_MORE, 2]] as const) { expect(Object.keys(M).sort()).toEqual(L.map((x) => x.k).sort()); for (const k in M) expect(M[k].length, k).toBeGreaterThanOrEqual(n); }
+    const all = ALL_CARDS.flatMap((c) => [c.tell, ...c.more]);
+    for (const t of all) { expect(t.length, t).toBeLessThanOrEqual(45); expect(t).toMatch(/[.!?]$/); }
+    for (const c of ALL_CARDS) expect(new Set([c.tell, ...c.more]).size, c.name).toBe(1 + c.more.length);
+  });
   test("문제는 늘 올바르고, 힌트에 정답이 없고, 과목 연습 · 탐험 지도에는 섞이지 않아요", () => {
     for (const k of PHOTO_KEYS) {
       const keys = new Set<string>();
       for (let i = 0; i < 1500; i++) {
         const r = themeQ(k, 1 + (i % 5)), q = finish(r.s, r);
         expect(validate(q), q.t + q.sub).toBeNull(); keys.add(q.key);
-        if (["t:fname", "t:gface", "t:gwho", "t:flook", "t:pname", "t:ptell", "t:pwhere"].includes(q.t)) expect(smartHint(q), q.t).not.toContain(q.ans);
+        if (["t:fname", "t:gface", "t:gwho", "t:flook", "t:pname", "t:ptell", "t:pwhere", ...["l", "z", "b", "d"].flatMap((c) => [`t:${c}name`, `t:${c}look`])].includes(q.t)) expect(smartHint(q), q.t).not.toContain(q.ans);
       }
       expect(keys.size, k).toBeGreaterThan(k === "world-weather" ? 30 : 40);
       for (const s of ["h", "m", "e", "s", "a"] as const) expect(themesOf(s)).not.toContain(k);
@@ -75,7 +92,9 @@ describe("👑 위인 · 🌸 꽃 이름", () => {
   });
   test("모든 카드에 진짜 사진이 있고, 출처와 허가가 적혀 있어요", () => {
     const doc = existsSync("docs/photos.md") ? readFileSync("docs/photos.md", "utf8") : "";
-    for (const u of [...PEOPLE.flatMap((p) => [personPic(p.k), personPhoto(p.k)]), ...FLOWERS.map((f) => flowerPic(f.k)), ...PLACES.map((p) => placePic(p.k)), ...COUNTRIES.flatMap((c) => ["", "-eat", "-see"].map((x) => landPic(c.k + x)))]) { expect(existsSync("public/" + u), u).toBe(true); expect(doc, u).toContain("`" + u + "`"); }
+    for (const u of [...PEOPLE.flatMap((p) => [personPic(p.k), personPhoto(p.k)]), ...FLOWERS.map((f) => flowerPic(f.k)), ...ANIMALS.map((a) => animalPic(a.k)), ...PLANTS.map((a) => plantPic(a.k)), ...PETS_ON.map((a) => petPic(a.k)), ...PLACES.map((p) => placePic(p.k)), ...COUNTRIES.flatMap((c) => ["", "-eat", "-see"].map((x) => landPic(c.k + x)))]) { expect(existsSync("public/" + u), u).toBe(true); expect(doc, u).toContain("`" + u + "`"); }
+    for (const [R, L] of [[PET_READY, PETS_ON], [DINO_READY, DINOS_ON]] as const) expect(L.length).toBe(R.length);
+    for (const k of DINO_READY) expect(existsSync("public/" + dinoPic(k)), k).toBe(true);
     for (const m of MONEY) for (const b of ["", "b"]) expect(existsSync(`public/art/money/${m.v}${b}.webp`), String(m.v)).toBe(true); // 출처: docs/money.md
   });
   test("🌏 나라 문제: 보기에 답이 둘 있지 않아요(같은 인사말 · 같은 돈 · 닮은 국기)", () => {

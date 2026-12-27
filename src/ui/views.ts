@@ -40,6 +40,7 @@ import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, par
 import type { Fmt } from "../quiz/types";
 import { SET_POWER, powersOf, buyable, newGames, gamesOpenCount, pracStamps, PRAC_GOAL, PRAC_PASS, readCount } from "../game/hub";
 import { bookCard } from "./bookAdmin";
+import { device } from "../game/device";
 import { LV_INFO, type LvSubj } from "../quiz/levels";
 import { starRow } from "./result";
 import { hardOn, hardStk, HARD_STK, HARD_REWARD, hasHard, gradeOf, lvOf, masteredCount, LV_PASS, LV_STK, starsOf } from "../game/levels";
@@ -57,7 +58,7 @@ export function header(gear = false, slim = false) {
   const notes: string[] = [];
   if (st.me === "__op") notes.push((window as any).__kkTrial
     ? `<div class="note opbar">🎁 5분 체험 중 · 모든 게 열려 있어요 <button class="ghost" data-act="trialStop">체험 끝내기</button></div>`
-    : `<div class="note opbar">🛠️ 관리자 모드 · 기록 안 남아요 <button class="ghost" data-act="opExit">나가기</button></div>`);
+    : `<div class="note opbar opon"><b>🛠️ 관리자</b><span class="opbt">${serverMode() ? `<button class="ghost opcls" data-act="opCls">🏫 반 바꾸기</button>` : ""}<button class="ghost" data-act="opExit">나가기</button></span></div>`);
   if (st.msg) notes.push(`<div class="note">${esc(st.msg)}</div>`);
   if (serverMode() && st.net) notes.push(`<div class="note warn">${esc(st.net)}</div>`);
   // 홈(slim)에서는 캐릭터·모험 카드가 한 화면에 들어오게 반 이름·기기 안내를 제목 줄 안에 작게 넣어요
@@ -91,7 +92,7 @@ export function codeView() {
     <button class="cvopen" data-act="cvOpen"><img src="art/start/st-nuri.webp" alt="" draggable="false"><span><b>모두의반</b><small>누구나 바로 시작</small></span><i class="cvgo" aria-hidden="true"></i></button>
     <div class="cvrow"><input id="cc" class="inp" autocomplete="off" autocapitalize="off" inputmode="text" maxlength="30" placeholder="우리 반 코드" aria-label="우리 반 코드"><button data-act="setCode">들어가기</button></div>
     ${msg}
-    <button class="cvlink" data-act="cvNew">새 반 만들기</button>`);
+    <button class="cvlink" data-act="cvNew">새 반 만들기</button>${device() ? `<button class="cvlink" data-act="opCls">🛠️ 관리자 · 반 목록</button>` : ""}`);
 }
 
 /** 🛡️ 개인정보 처리 안내(부모님용) */
@@ -135,7 +136,7 @@ export function entryView() {
     <div class="grid2">${gb("m", "남자 친구")}${gb("f", "여자 친구")}</div>
     <button class="pri big wide" data-act="enter">🚪 입장하기</button>
     <p class="tiny">${serverMode() ? "☁️ 같은 이름 + 🔑 그림 비밀번호면<br>어느 기기에서나 기록이 이어져요" : "같은 이름 + 🔑 그림 비밀번호면 기록이 이어져요"}</p>
-  </div>${serverMode() && st.code ? `<button class="ghost wide backcls" data-act="chgClass">🏫 학급 코드 다시 입력하기</button>` : ""}${installBtn("ghost wide")}`;
+  </div>${serverMode() && st.code ? `<button class="ghost wide backcls" data-act="chgClass">🏫 학급 코드 다시 입력하기</button>` : ""}${device() ? `<button class="ghost wide" data-act="opBack">🛠️ 관리자로 들어가기</button>` : ""}${installBtn("ghost wide")}`;
 }
 
 /** 🔑 그림 비밀번호 화면(처음 정하기 · 한 번 더 · 확인) */
@@ -289,7 +290,7 @@ export function mapView() {
 /** ✏️ 학습방: 과목별 · 주제별 연습 */
 export function learnView() {
   const p = get(st.me!), tp = ui.lt === "t";
-  // 과목 6개 · 주제 7개를 한꺼번에 보이지 않게 둘로 나눠요(그림 + 낱말 하나)
+  // 과목 6개 · 주제 8개를 한꺼번에 보이지 않게 둘로 나눠요(그림 + 낱말 하나)
   const dots = (s: LvSubj) => { const m = masteredCount(p, s); return Array.from({ length: 5 }, (_, i) => `<i class="${i < m ? "on" : ""}"></i>`).join(""); };
   const lvBtn = (s: LvSubj) => `<button class="subj s-${s} lvsub" data-act="lvpick" data-arg="${s}"><span class="si">${SUBJ_INFO[s].icon}</span><b>${SUBJ_INFO[s].name}</b><small class="lvtag">Lv.${lvOf(p, s)}</small><span class="lvmed" aria-label="메달 ${masteredCount(p, s)}/5">${dots(s)}</span></button>`;
   return `<div class="roomhead r1"><span class="ric">✏️</span><div><b>학습방</b></div>${pracCard(p)}</div>
@@ -704,9 +705,10 @@ export function boardView() {
 export function adminView() {
   const pc = (v: number) => (v < 0 ? "–" : `<span class="pct ${v >= 80 ? "hi" : v < 50 ? "lo" : ""}">${v}%</span>`);
   const L = players().sort((a, b) => a.n.localeCompare(b.n, "ko"));
-  return `<h2 class="adminh admtop">📋 관리자 화면 <button class="ghost tlockb" data-act="tlock">🔒 잠그기</button></h2>
+  return `<h2 class="adminh admtop">📋 관리자 화면 ${device() ? "" : `<button class="ghost tlockb" data-act="tlock">🔒 잠그기</button>`}</h2>
     <div class="card opcard"><h2>🛠️ 관리자 모드</h2><p class="sub">모든 지역·놀이·아이템·스티커가 열리고 티켓이 넉넉해요.<br><b>기록은 남지 않고</b> 친구 목록에도 안 보여요.</p>
-      <div class="row2"><button class="pri" data-act="opEnter" data-arg="f">👧 여자 캐릭터로</button><button class="pri" data-act="opEnter" data-arg="m">👦 남자 캐릭터로</button></div></div>
+      <div class="row2"><button class="pri" data-act="opEnter" data-arg="f">👧 여자 캐릭터로</button><button class="pri" data-act="opEnter" data-arg="m">👦 남자 캐릭터로</button></div>
+      ${device() ? `<p class="tiny">📱 이 기기는 비밀번호 없이 늘 관리자로 시작해요.</p><button class="ghost wide" data-act="devOff">이 기기에서 끄기</button>` : ""}</div>
     ${manageCard(L)}
     ${teaCard()}
     <div class="card"><h2>📊 과목별 정답률</h2>
@@ -719,6 +721,19 @@ export function adminView() {
     ${attCard(L)}
     ${bookCard(L)}
     ${soundCard()}`;
+}
+
+/** 🏫 관리자: 반 골라 들어가기 */
+export function opClsBox(wait: boolean, msg = "") {
+  const d = device(), L = new Map<string, string>(d?.cls || []);
+  if (st.code) L.set(st.code, st.cls || L.get(st.code) || "지금 반");
+  if (!L.has(OPEN_CODE)) L.set(OPEN_CODE, "모두의반");
+  return `<div class="mbox opclsb"><h2>🏫 어느 반으로 갈까요?</h2>
+    <div class="opcl">${[...L].map(([c, n]) => `<button class="${c === st.code ? "on" : ""}" data-act="opGo" data-arg="${esc(c)}"><b>${esc(n || c)}</b>${c === st.code ? "<small>지금 여기</small>" : ""}</button>`).join("")}</div>
+    ${wait ? `<p class="tiny">반 목록을 불러오는 중…</p>` : ""}${msg ? `<p class="cvmsg" role="status">${esc(msg)}</p>` : ""}
+    <div class="cvrow"><input id="opCode" class="inp" autocomplete="off" autocapitalize="off" maxlength="30" placeholder="다른 반 코드" aria-label="다른 반 코드"><button class="pri" data-act="opAdd">들어가기</button></div>
+    ${st.code ? `<button class="ghost wide" data-act="opAdmin">📋 이 반 관리자 화면</button>` : ""}
+    <button class="ghost wide" data-act="opClsX">닫기</button></div>`;
 }
 
 /** 우리 반 선생님 이름(게임 속 선생님·미션·인증서에 나와요) */
@@ -862,7 +877,7 @@ const parRow = (k: string, name: string, opts: readonly (readonly [string | numb
   `<label class="parrow"><b>${name}</b><select data-par="${k}">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
 const numOpts = (L: number[], lab: (v: number) => string) => L.map((v) => [v, lab(v)] as const);
 /**
- * ⚙️ 설정 창: 음악·소리 · 내가 아니에요 · 👨‍👩‍👧 부모님 메뉴(어른 확인 → 리포트 · 시간 정하기 · 백업 · 더 보기)
+ * ⚙️ 설정 창: 음악·소리 · 로그아웃 · 반 바꾸기 · 👨‍👩‍👧 부모님 메뉴(어른 확인 → 리포트 · 시간 정하기 · 백업 · 더 보기)
  * reset/del 은 이름을 똑같이 써야 실행돼요
  */
 export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number }) {
@@ -877,7 +892,10 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <button class="setb ${litePref() ? "on" : "off"}" data-act="liteT" aria-pressed="${litePref()}"><span>🐢</span><b>효과 줄이기</b><small>${litePref() ? "켜짐" : "꺼짐"}</small></button>
       ${micSupported() ? `<button class="setb ${micPref() ? "on" : "off"}" data-act="micT" aria-pressed="${micPref()}"><span>🎤</span><b>말하기 문제</b><small>${micPref() ? "켜짐" : "꺼짐"}</small></button>` : ""}
     </div>
-    <button class="wide acctb" data-act="notMe"><b>🙋 내가 아니에요</b><small>${nm}${josa(p.n, "이/가").slice(p.n.length)} 아니면 눌러서 내 이름으로 들어가요</small></button>
+    <div class="setrow">
+      <button class="acctb" data-act="notMe"><b>🚪 로그아웃</b><small>이름 바꾸기</small></button>
+      ${serverMode() ? `<button class="acctb" data-act="chgClass"><b>🏫 반 바꾸기</b><small>다른 반으로 들어가기</small></button>` : ""}
+    </div>
     <button class="wide acctb par" data-act="acctStep" data-arg="menu"><b>👨‍👩‍👧 부모님 메뉴 🔒</b><small>성장 리포트 · 시간 정하기</small></button>
     </div>`;
   }
@@ -913,7 +931,6 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <button class="wide acctb" data-act="acctStep" data-arg="guide"><b>📖 게임 안내</b></button>
     <button class="wide acctb" data-act="acctStep" data-arg="share"><b>💌 지인에게 소개하기</b></button>
     <button class="wide acctb" data-act="acctStep" data-arg="priv"><b>🛡️ 개인정보 안내</b></button>
-    ${serverMode() ? `<button class="wide acctb" data-act="chgClass"><b>🏫 다른 반으로 들어가기</b></button>` : ""}
     <button class="wide acctb danger" data-act="acctStep" data-arg="reset"><b>🔄 처음부터 다시 하기</b></button>
     <button class="wide acctb danger" data-act="acctStep" data-arg="del"><b>🗑️ 캐릭터 지우기</b></button>
     <button class="ghost wide" data-act="acctStep" data-arg="menu">← 부모님 메뉴</button></div>`;
@@ -1012,7 +1029,7 @@ export function newsModal(prev = "") {
   );
   if (Number(prev || 0) < 14) L.push(["🔍", "퀴즈를 꼼꼼히 다시 살펴봤어요: 영어 문제의 그림·보기·말투를 다듬었어요"]);
   if (Number(prev || 0) < 13) L.push(
-    ["⚙️", "캐릭터 왼쪽 <b>⚙️ 설정</b> 버튼에 음악·소리·내가 아니에요·부모님 메뉴가 모였어요"],
+    ["⚙️", "캐릭터 왼쪽 <b>⚙️ 설정</b> 버튼에 음악·소리·로그아웃·부모님 메뉴가 모였어요"],
     ["👨‍👩‍👧", "<b>부모님 메뉴</b>: 성장 리포트 · 공부 시간·쉬는 시간 · 놀이방 횟수 정하기 · 지인에게 소개하기 · 기록 관리"],
     ["🎨", "남자 친구는 파란 하늘에 공룡·자동차, 여자 친구는 분홍 하늘에 공주·궁전 바탕화면!"],
     ["🎶", "배경음악 5곡 추가! 소풍 가는 길 · 꼬마 행진 · 회전목마 · 우주 탐험 · 바닷가 산책"],
@@ -1036,6 +1053,7 @@ export function tlockView(msg = "") {
     <p class="tiny">${first ? "이 기기에서 처음 열어요. 어른만 아는 비밀번호를 정해 주세요. (4~12자)" : "관리자 비밀번호를 입력해 주세요."}</p>
     <input id="tpin" class="inp" type="password" autocomplete="off" placeholder="${first ? "새 비밀번호" : "비밀번호"}" maxlength="12">
     ${first ? '<input id="tpin2" class="inp" type="password" autocomplete="off" placeholder="한 번 더" maxlength="12">' : ""}
+    ${device() ? "" : `<label class="devck"><input id="tdev" type="checkbox"><span>📱 <b>내 기기예요</b><small>다음부터 비밀번호 없이 바로 관리자로 시작해요</small></span></label>`}
     ${msg ? `<p class="tmsgx">${esc(msg)}</p>` : ""}
     <button class="pri big wide" data-act="tpin">${first ? "비밀번호 정하고 열기" : "열기"}</button>
     <button class="ghost wide" data-act="tcancel">돌아가기</button>

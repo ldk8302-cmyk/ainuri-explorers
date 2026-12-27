@@ -7,7 +7,7 @@ import type { Stage } from "../game/stage";
 import { ART_BASE, ART_FILL, scoreBlind, glyphOf, glyphCells, LOW_GLYPH, scoreTrace, type Pt } from "../data/strokes";
 import { heardOk } from "../core/listen";
 import { esc } from "../core/util";
-import { josa } from "../core/hangul";
+import { josa, soft } from "../core/hangul";
 import { ACT, HERO, HEROES, SCN, TILE, boardPic, cmdKo, cmdPic, free as openCell, run, runRule, same, solve, stagePic, type Board, type HeroK, type Run, type V } from "../quiz/codeKit";
 
 type Res = "ok" | "bad" | "done" | "";
@@ -67,7 +67,7 @@ export function ixHtml(S: Stage): string {
       }).join("");
       const colR = Rr.map((h, j) => {
         const i = rOf[j], k = i === undefined ? -1 : I.got.indexOf(i);
-        return `<button class="mc${k >= 0 ? " done" : ""}${I.sel === "R:" + j ? " sel" : ""}${shake("R:" + j)}" ${k >= 0 ? `style="--pc:${PAIR[k % 5]}"` : ""} data-act="ix" data-arg="R:${j}" data-drag="R:${j}" data-drop="R:${j}" data-side="R" data-i="${j}"${k >= 0 ? ` data-pair="${i}"` : ""}><span class="dot"></span>${h}</button>`;
+        return `<button class="mc${k >= 0 ? " done" : ""}${I.sel === "R:" + j ? " sel" : ""}${shake("R:" + j)}" ${k >= 0 ? `style="--pc:${PAIR[k % 5]}"` : ""} data-act="ix" data-arg="R:${j}" data-drag="R:${j}" data-drop="R:${j}" data-side="R" data-i="${j}"${k >= 0 ? ` data-pair="${i}"` : ""}><span class="dot"></span>${soft(h)}</button>`;
       }).join("");
       return `<div class="mwrap"><svg class="mlines" aria-hidden="true"></svg><div class="mcol cl">${colL}</div><div class="mcol cr">${colR}</div></div><p class="ixhint">${solved ? "" : "👆 왼쪽 카드를 누르고 짝이 되는 오른쪽 카드를 눌러요 (끌어서 이어도 돼요)"}</p>`;
     }
