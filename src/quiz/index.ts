@@ -1,6 +1,6 @@
 import { hs, R } from "../core/util";
 import { micOn } from "../core/listen";
-import { ttsOk, hasVoice } from "../core/speech";
+import { ttsOk, hasVoice, roomHas } from "../core/speech";
 import { nums } from "./common";
 import { qH } from "./hangul";
 import { qM } from "./math";
@@ -66,8 +66,10 @@ export interface PickCtx {
 export const TYPE_CAP = 2;
 /** 이번 단계에 이 유형이 몇 번 나왔나요(used에 "t:유형#순서"로 적어 둬요) */
 export function typeN(used: Set<string>, t: string) { let n = 0; const pre = "t:" + t + "#"; used.forEach((k) => { if (k.startsWith(pre)) n++; }); return n; }
-/** 고르기 순서: ① 같은 유형이 아직 적은 것 ② 처음 보는 것 ③ 가장 오래전에 본 것 — 작을수록 좋아요 */
-function rank(q: Q, ctx: PickCtx) { const at = ctx.seenAt.get(q.key); return (typeN(ctx.used, q.t) >= TYPE_CAP ? 2e9 : 0) + (at === undefined ? 0 : 1e9 + at); }
+/** 학습방 목소리가 아직 없는 한국어 질문인가요? */
+const noVoice = (q: Q) => { const v = voiceOf(q); return v.lang.startsWith("ko") && !roomHas(v.text); };
+/** 고르기 순서: ① 같은 유형이 아직 적은 것 ② 처음 보는 것 ③ 학습방 목소리가 있는 것 ④ 가장 오래전에 본 것 — 작을수록 좋아요 */
+function rank(q: Q, ctx: PickCtx) { const at = ctx.seenAt.get(q.key); return (typeN(ctx.used, q.t) >= TYPE_CAP ? 2e9 : 0) + (at === undefined ? 0 : 1e9 + at) + (noVoice(q) ? 5e8 : 0); }
 /** 약한 기술 문제를 고를 확률 */
 export const WEAK_RATE = 0.35;
 /** 이 기기에서 풀 수 없는 문제: 마이크가 없는데 말하기 · 읽어 주기가 없는데 듣기 */
@@ -125,7 +127,7 @@ export function pickLevel(s: LvSubj, lv: number, ctx: PickCtx, tries = 200, prog
     for (let t = 0; t < 80; t++) {
       let q: Q;
       try { q = finish(s, genLevel(s, lv, -1, hard)); } catch { continue; }
-      if (!ctx.weak(s, q.t) || validate(q) || ctx.used.has(q.key) || cantHere(q) || typeN(ctx.used, q.t) >= TYPE_CAP) continue;
+      if (!ctx.weak(s, q.t) || validate(q) || ctx.used.has(q.key) || cantHere(q) || typeN(ctx.used, q.t) >= TYPE_CAP || noVoice(q)) continue;
       if (!ctx.seenAt.has(q.key) || t > 40) return q;
     }
   }
@@ -150,8 +152,8 @@ export function pickTheme(k: string, level: number, ctx: PickCtx, tries = 120): 
     let q: Q;
     try { const raw = themeQ(k, level); q = finish(raw.s, raw); q.th = k; } catch { continue; }
     if (validate(q) || cantHere(q) || ctx.used.has(q.key)) continue;
-    const at = ctx.seenAt.get(q.key);
-    if (at === undefined) return q;
+    const at = (ctx.seenAt.has(q.key) ? 1e9 + ctx.seenAt.get(q.key)! : 0) + (noVoice(q) ? 5e8 : 0);
+    if (at === 0) return q;
     if (at < oldestAt) { oldestAt = at; oldest = q; }
   }
   return oldest;

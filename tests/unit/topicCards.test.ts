@@ -115,7 +115,8 @@ describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
   test("읽어 주는 글은 모두 녹음이 있어요", () => {
     const M = corpus();
     if (process.env.TOPIC_OUT) { writeFileSync(process.env.TOPIC_OUT, JSON.stringify(M)); return; }
-    const have = new Set<string>(JSON.parse(readFileSync("public/voice/ko/index.json", "utf8")));
-    for (const h in M) { expect(have.has(h), M[h]).toBe(true); expect(existsSync(`public/voice/ko/${h}.mp3`), M[h]).toBe(true); }
+    // 주제 카드는 학습방에서만 읽어요: 학습방 목소리(voice/st)에 모두 있어야 해요
+    const st = new Set<string>(JSON.parse(readFileSync("public/voice/st/index.json", "utf8")));
+    for (const h in M) { expect(st.has(h), M[h]).toBe(true); expect(existsSync(`public/voice/st/${h}.mp3`), M[h]).toBe(true); }
   });
 });

@@ -6,7 +6,7 @@ import { giftItem, giveSticker, goalStep, mixBonus, takeStkNews } from "./extras
 import { giftNews } from "./unlock";
 import { missionReward, todayMission, type MissionCtx } from "./missions";
 import { rollDay, type Player } from "./player";
-import { ALOUD, BOOK, gamePt, PERSON_ALL, PERSON_PT } from "./rewards";
+import { ALOUD, BOOK, gamePt, GUIDE_PT, PERSON_ALL, PERSON_PT } from "./rewards";
 
 export interface Gain { pt: number; lines: string[] }
 /** 포인트와 경험치를 함께(이번 주 점수에도 세요) */
@@ -58,6 +58,9 @@ export function finishPerson(p: Player, left: number, kind = "great"): Gain {
   add(p, pt);
   return { pt, lines: [...(left <= 0 ? [`${CARD_ALL[kind]} +${PERSON_ALL}P`] : []), ...mixBonus(p, "cards"), ...giftNews(p)] };
 }
+
+/** 시계 · 달력 보는 방법을 처음 끝까지 봤을 때 */
+export function finishGuide(p: Player): Gain { rollDay(p); add(p, GUIDE_PT); return { pt: GUIDE_PT, lines: [...mixBonus(p, "learn"), ...giftNews(p)] }; }
 
 /** 놀이 하나 완성: 오늘 공부한 만큼 더 받아요 */
 export function finishGame(p: Player): number { rollDay(p); const pt = gamePt(N(p.dg)); p.pt = N(p.pt) + pt; p.xp = N(p.xp) + pt; p.ts = Date.now(); return pt; }

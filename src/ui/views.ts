@@ -867,7 +867,7 @@ export function friendModal(f: Player) {
   </div>`;
 }
 
-export type AcctStep = "set" | "gate" | "menu" | "share" | "reset" | "del" | "bak" | "priv" | "guide" | "more";
+export type AcctStep = "set" | "gate" | "menu" | "share" | "reset" | "del" | "bak" | "priv" | "guide" | "more" | "cls";
 /** 지인에게 보내는 소개 글 */
 /** 지인에게 소개하기 주소(짧은 주소) */
 export const SHARE_URL = "https://buly.kr/GP67Dg0";
@@ -897,11 +897,17 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     </div>
     <div class="setrow">
       <button class="acctb" data-act="notMe"><b>🚪 로그아웃</b><small>이름 바꾸기</small></button>
-      ${serverMode() ? `<button class="acctb" data-act="chgClass"><b>🏫 반 바꾸기</b><small>다른 반으로 들어가기</small></button>` : ""}
+      ${serverMode() ? `<button class="acctb" data-act="acctStep" data-arg="cls"><b>🏫 반 바꾸기</b><small>다른 반으로 들어가기</small></button>` : ""}
     </div>
     <button class="wide acctb par" data-act="acctStep" data-arg="menu"><b>👨‍👩‍👧 부모님 메뉴 🔒</b><small>성장 리포트 · 시간 정하기</small></button>
     </div>`;
   }
+  // 실수로 눌러도 괜찮게 한 번 물어봐요(그대로 있기가 큰 버튼)
+  if (step === "cls") return `<div class="mbox acct clsq">
+    <h2>🏫 정말 반을 바꿀까요?</h2>
+    <p>${st.code === OPEN_CODE ? "다른 반으로 가려면 그 반 코드가 있어야 해요." : "다시 돌아오려면 우리 반 코드를 써야 해요."}<br>${nm}의 기록은 그대로 남아 있어요.</p>
+    <button class="pri wide" data-act="acctStep" data-arg="set">아니요, 그대로 있을래요</button>
+    <button class="ghost wide" data-act="chgClass">네, 반을 바꿀래요</button></div>`;
   if (step === "gate") return `<div class="mbox acct">
     <h2>👨‍👩‍👧 어른 확인</h2>
     <p class="tiny">부모님(어른)이 풀어 주세요</p>

@@ -19,6 +19,7 @@ test("5단계 말하기: 문장 → 먼저 큰소리로 읽기 → 맞는지 듣
   await fast(p);
   await p.goto(LOCAL); await enter(p, "말하기반"); await toLearn(p);
   await p.locator('[data-act=lvpick][data-arg="h"]').first().click();
+  await p.waitForTimeout(300); await p.evaluate(() => { (window as any).__played = 0; }); // "국어 단계를 골라요" 안내(녹음)는 세지 않아요
   await p.locator('[data-act=lvGo][data-arg="h:5"]').click();
   await expect(p.locator("#readm .rask")).toContainText("먼저 큰소리로 읽어 보세요");
   const n = () => p.evaluate(() => (window as any).__played as number);

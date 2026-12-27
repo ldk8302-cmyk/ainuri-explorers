@@ -14,7 +14,7 @@ import { startStage, recordDone, gainFor, type Stage } from "../game/stage";
 import { steps } from "../game/map";
 import { st, get } from "../store";
 import { sh } from "../core/util";
-import { say, hush } from "../core/speech";
+import { say, hush, studyRoom } from "../core/speech";
 import { animal, instrument, music, prepAnimals, quietBgm, sfx, stopInstrument } from "../core/sound";
 import { emojify } from "./emoji";
 import { confetti, clearFx } from "./fx";
@@ -110,7 +110,7 @@ export function start(ri: number, ep = -1) {
   const Qs = questOf(ri), p = get(st.me!);
   if (!Qs) return;
   const done = steps(p)[ri], e = ep >= 0 && ep < 4 && ep <= done ? ep : done < 4 ? done : Math.floor(Math.random() * 4);
-  hush(); tok++;
+  hush(); tok++; studyRoom(true); // 탐험지도 이야기도 학습방과 같은 목소리(voice/st)
   const S = startStage(p, "x", true, undefined, ri);
   S.re = e < done; S.boss = e === 3; S.need = 1; // 이야기는 끝까지 하면 통과예요(점수는 별로만)
   X = { ri, ep: e, list: Qs.ep[e].make(), i: 0, S, w: 0, sum: 0, qs: 0, bad: new Set(), lock: false, sel: -1, got: [], g: null, end: false, tip: "", miss: 0 };
@@ -130,7 +130,7 @@ export const questState = () => X;
 function close() { tok++; X = null; quietBgm(false); hush(); stopInstrument(); clearFx(); }
 /** 놀이 상자: 고른 장난감의 판을 이어서 해요 */
 export function startBox(box: BoxRun, ri: number, list: Step[]) {
-  hush(); tok++;
+  hush(); tok++; studyRoom(false);
   X = { box, miss: 0, ri, ep: 0, list, i: 0, S: startStage(get(st.me!), "x", false), w: 0, sum: 0, qs: 0, bad: new Set(), lock: false, sel: -1, got: [], g: null, end: false, tip: "" };
   st.playing = true; st.hold = true;
   music("playroom"); prepAnimals(sounds(list));

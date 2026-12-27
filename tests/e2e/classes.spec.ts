@@ -35,6 +35,14 @@ test("여러 반: 코드마다 시트·순위가 따로, 한 기기에서 반을
   await expect.poll(() => Object.keys(gas.get("blue").players).length).toBe(1);
   // 설정 → 반 바꾸기 → 다른 반 코드로
   await openSettings(p);
+  await p.locator("#acctm [data-act=acctStep][data-arg=cls]").click();
+  // 정말 바꿀지 한 번 물어봐요: "아니요"는 설정으로 돌아가고 반은 그대로예요
+  await expect(p.locator("#acctm .clsq")).toContainText("정말 반을 바꿀까요?");
+  await p.waitForTimeout(500); await p.screenshot({ path: "shots/반-바꾸기-확인.png" });
+  await p.locator("#acctm .clsq [data-act=acctStep][data-arg=set]").click();
+  await expect(p.locator("#acctm .setm")).toBeVisible();
+  await expect(p.locator(".clsname")).toContainText("파랑새반");
+  await p.locator("#acctm [data-act=acctStep][data-arg=cls]").click();
   await p.locator("#acctm [data-act=chgClass]").click();
   await expect(p.locator("#cc")).toBeVisible();
   await p.locator("#cc").fill("sun2027");
@@ -42,10 +50,10 @@ test("여러 반: 코드마다 시트·순위가 따로, 한 기기에서 반을
   await expect(p.locator("#nm")).toBeVisible(); // 해님반에서는 새로 이름을 써요
   await enter(p, "서윤", "f");
   await expect(p.locator(".clsname")).toContainText("해님반");
-  // 해님반 문제에는 해님반 친구 이름만(파랑새반 이름은 안 나와요)
+  // 문제에는 어느 반이든 지어낸 이름만 나와요(실제 친구 이름은 안 나와요)
   const fr = (): Promise<string[]> => p.evaluate(() => (window as any).__kk.friends());
-  expect(await fr()).toContain("서윤");
-  expect(await fr()).not.toContain("지아");
+  expect(await fr()).toContain("콩이");
+  for (const n of ["서윤", "하준", "지아"]) expect(await fr()).not.toContain(n);
   // 해님반 선생님 이름(정하지 않은 칸은 부담임 선생님) · 파랑새반 선생님은 안 나와요
   await expect(p.locator(".card:has(.npc)")).toContainText("민지 선생님");
   await expect(p.locator(".card:has(.npc)")).toContainText("부담임 선생님");
@@ -62,6 +70,7 @@ test("여러 반: 코드마다 시트·순위가 따로, 한 기기에서 반을
   // 다시 파랑새반으로: 하준이로 바로 이어서
   await p.locator("[data-act=tab][data-arg=home]").click();
   await openSettings(p);
+  await p.locator("#acctm [data-act=acctStep][data-arg=cls]").click();
   await p.locator("#acctm [data-act=chgClass]").click();
   await p.locator("#cc").fill("blue");
   await p.locator("[data-act=setCode]").click();
@@ -69,8 +78,7 @@ test("여러 반: 코드마다 시트·순위가 따로, 한 기기에서 반을
   await expect(p.locator(".ribbon")).toContainText("하준");
   await expect(p.locator(".clsname")).toContainText("파랑새반");
   await expect.poll(() => names(p)).toEqual(["하준"]);
-  expect(await fr()).toEqual(expect.arrayContaining(["지아", "하준"])); // 파랑새반: 원래 명단 + 들어온 친구
-  expect(await fr()).not.toContain("서윤");
+  for (const n of ["서윤", "하준", "지아"]) expect(await fr()).not.toContain(n);
   await expect(p.locator("main")).toContainText("소미 선생님");
   await expect(p.locator("main")).not.toContainText("민지 선생님");
   if (info.project.name === "w390") await p.screenshot({ path: "shots/classes-파랑새반.png" });
@@ -95,6 +103,7 @@ test("반 코드가 없던 예전 기기: 다른 반 코드로 들어가도 예�
   // 여러 반 기능 전에 쓰던 기기처럼: 반 표시(kk-pc·kk-mec)가 없어요
   await p.evaluate(() => { localStorage.removeItem("kk-pc"); localStorage.removeItem("kk-mec"); });
   await openSettings(p);
+  await p.locator("#acctm [data-act=acctStep][data-arg=cls]").click();
   await p.locator("#acctm [data-act=chgClass]").click();
   await p.locator("#cc").fill("sun2027");
   await p.locator("[data-act=setCode]").click();

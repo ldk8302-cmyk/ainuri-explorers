@@ -174,12 +174,12 @@ export const DIALOGS: string[][] = [
   ["🧒 Hello!", "👧 Hi! How are you?", "🧒 I'm fine, thank you."],
   ["👩‍🏫 Good morning!", "🧒 Good morning!", "👩‍🏫 How are you?", "🧒 I'm happy!"],
   ["🧒 Happy birthday!", "👧 Thank you!", "🧒 This is for you. 🎁", "👧 Wow! I love it!"],
-  ["🧒 What's your name?", "👧 My name is 지아.", "🧒 Nice to meet you!", "👧 Nice to meet you, too!"],
+  ["🧒 What's your name?", "👧 My name is 나리.", "🧒 Nice to meet you!", "👧 Nice to meet you, too!"],
   ["👩 What do you want?", "🧒 Milk, please.", "👩 Here you are.", "🧒 Thank you!"],
   ["🧒 I'm sorry.", "👧 That's okay.", "🧒 Let's play!", "👧 Okay!"]
 ];
 export const QA_PAIRS: [string, string][] = [
-  ["How are you?", "I'm fine."], ["How old are you?", "I'm six."], ["What's your name?", "My name is 지아."], ["What color is it?", "It's blue."],
+  ["How are you?", "I'm fine."], ["How old are you?", "I'm six."], ["What's your name?", "My name is 나리."], ["What color is it?", "It's blue."],
   ["Thank you!", "You're welcome."], ["I'm sorry.", "That's okay."], ["Do you like milk?", "Yes, I do."], ["How's the weather?", "It's sunny."]
 ];
 export const HEAR: [string, string][] = [["Good night!", "🌙"], ["Happy birthday!", "🎂"], ["Let's eat!", "🍚"], ["Wash your hands.", "🧼"], ["Good morning!", "🌅"], ["Let's play soccer!", "⚽"], ["It's rainy.", "🌧️"], ["I'm sleepy.", "😴"]];

@@ -5,14 +5,15 @@ import { GROUPS, GROUP_BY, REG } from "../../src/data/regions";
 import { STK, STK_BY, STK_GROUP, GOLD_RATE, randomSticker, groupDone } from "../../src/data/stickers";
 import { blank } from "../../src/game/player";
 import { finishStage, startStage, nextQuestion, recordDone } from "../../src/game/stage";
-import { themeQ } from "../../src/quiz/themes";
+import { themeQ, THEMES } from "../../src/quiz/themes";
+import { genLevel } from "../../src/quiz/levels";
 import { finish, validate } from "../../src/quiz";
 import { smartHint } from "../../src/quiz/hint";
 import { runPath, JOBS } from "../../src/quiz/life";
 import { DAYS, hw } from "../../src/quiz/timecal";
 import { BOX_MAX, boxesLeft, giveSticker, masterSticker, surpriseBox, takeStkNews, bonusPlay } from "../../src/game/extras";
 import { today } from "../../src/core/util";
-import { FRIENDS } from "../../src/quiz/fun";
+import { FRIENDS, funQ } from "../../src/quiz/fun";
 
 beforeEach(() => { for (const k of Object.keys(mem)) delete mem[k]; takeStkNews(); });
 const quiet = (id: string) => { const p = blank(id); p.n = "테스트"; p.day = today(); p.th = 1; p.tm = 1; p.tj = 1; p.gk = 1; p.dg = 5; return p; };
@@ -117,7 +118,7 @@ describe("12단계: 📅 시간·달력 · 🛒 돈·가게 놀이 · 👩‍�
       if (q.t === "t:mcan") expect(tags.filter((t) => t <= pay).length).toBe(1);
     }
   });
-  test("직업 탐험: 우리 반 친구가 주인공이고 조사가 자연스러워요", () => {
+  test("직업 탐험: 친구가 주인공이고 조사가 자연스러워요", () => {
     const qs = gen("job2", 200).filter((q) => q.t === "t:jfr" || q.t === "t:jwant" || q.t === "t:jtool" || q.t === "t:jsay");
     expect(qs.length).toBeGreaterThan(50);
     for (const q of qs) expect(FRIENDS.some((f) => q.sub.includes(f)), q.sub).toBe(true);
@@ -185,23 +186,17 @@ describe("12단계: 스티커 · 깜짝 상자", () => {
   });
 });
 
-import { BASE_FRIENDS, STORY_FRIENDS, MIN_FRIENDS, givenName, setClassFriends } from "../../src/quiz/fun";
-describe("12단계: 반마다 그 반 친구 이름", () => {
-  test("이름만 불러요(성은 빼요)", () => {
-    expect(givenName("김지아")).toBe("지아"); expect(givenName("하준")).toBe("하준"); expect(givenName("남궁민수")).toBe("민수");
-    expect(givenName("Tom")).toBeNull(); expect(givenName("")).toBeNull();
-  });
-  test("다른 반은 그 반 친구만, 적으면 이야기 친구로 채워요 · 기존 반은 원래 명단도", () => {
-    setClassFriends(["김서윤", "도윤", "하은", "이준", "시아", "유나", "Tom"], false);
-    expect(FRIENDS).toEqual(["서윤", "도윤", "하은", "이준", "시아", "유나"]); // 두 글자 이름은 그대로
-    setClassFriends(["서윤"], false);
-    expect(FRIENDS[0]).toBe("서윤"); expect(FRIENDS.length).toBeGreaterThanOrEqual(MIN_FRIENDS);
-    expect(FRIENDS.some((n) => BASE_FRIENDS.includes(n))).toBe(false);
-    expect(FRIENDS.slice(1).every((n) => STORY_FRIENDS.includes(n))).toBe(true);
-    // 문제에도 그 반 이름만 나와요
-    for (let i = 0; i < 300; i++) { const raw = themeQ("job2", 3); for (const b of BASE_FRIENDS) expect(raw.sub.includes(b + "가") || raw.sub.includes(b + "는")).toBe(false); }
-    setClassFriends(["하준"], true);
-    expect(FRIENDS).toEqual([...BASE_FRIENDS, "하준"]);
+describe("문제에는 실제 반 친구 이름이 나오지 않아요", () => {
+  test("모든 문제의 친구는 지어낸 이름이에요", () => {
+    const real = ["지아", "유하", "현서", "로운", "시우", "지우", "재이", "주환", "하린", "하율", "채빈", "도현", "소민", "채이"];
+    // 새로운 · 지우개 · 도현(도형) 같은 낱말은 이름이 아니에요: 앞이 한글이 아니고, 뒤에 이름 토씨가 올 때만 봐요
+    const is = new RegExp(`(?<![가-힣])(${real.join("|")})(?=$|[^가-힣]|(이는|이가|이의|이와|는 |가 |의 |와 |은 |이 |에게|야|아))`);
+    for (const f of FRIENDS) expect(real).not.toContain(f);
+    const bad = new Set<string>(), see = (q: any) => { const t = [q.sub, q.voice, q.ans, ...(q.opts || []), q.x?.say, q.x?.hint].filter((x) => typeof x === "string").join(" / ").replace(/<[^>]*>/g, " "); if (is.test(t)) bad.add(t.slice(0, 80)); };
+    for (const s of ["h", "m", "e", "s", "a", "c"] as const) for (let l = 1; l <= 5; l++) for (const h of [false, true]) for (let i = 0; i < 250; i++) { try { see(genLevel(s, l, -1, h)); } catch { /* 어려운 단계가 없는 과목 */ } }
+    for (const k of Object.keys(THEMES)) for (let i = 0; i < 200; i++) see(themeQ(k as any, 1 + (i % 5)));
+    for (let i = 0; i < 2000; i++) { const q = funQ((["h", "m", "e", "s", "a"] as const)[i % 5], 1 + (i % 5)); if (q) see(q); }
+    expect([...bad]).toEqual([]);
   });
 });
 

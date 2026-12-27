@@ -12,6 +12,7 @@ test.describe("46단계: 학습방 주제 정리 · 시계 보기 · 달력", ()
     // 주제 목록에 시간·달력·자연(계절)이 있어요
     await expect(p.locator("[data-act=topic][data-arg=cal]")).toBeVisible();
     await p.locator("[data-act=topic][data-arg=clock]").click();
+    await p.locator('#tgm [data-g="quiz"]').click(); // 보는 방법 안내가 먼저 나와요
     await expect(p.locator(".psubj")).toContainText("시계 읽기");
     const list: [string, string, string][] = [
       ["clock", "t:ckread", "1-시계읽기"], ["clock", "t:cktile", "2-숫자카드"], ["clock", "t:ckpick", "3-시계고르기"], ["clock", "t:ckmatch", "4-줄긋기"],

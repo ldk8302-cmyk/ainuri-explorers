@@ -1,11 +1,12 @@
-# 🎙️ 파랑새반 책 여섯 권의 한국어 설명(지문 · 제목 · 퀴즈 질문) — Google Cloud Text-to-Speech「Chirp 3: HD」Leda
+# 🎙️ 모든 책의 한국어 설명(지문 · 제목 · 퀴즈 질문) — Google Cloud Text-to-Speech「Chirp 3: HD」Leda
 # 인물 대사는 story_cast.py 로 만든 지금 목소리를 녹음에서 그대로 잘라 써요(대사만 있는 줄은 파일을 건드리지 않아요). 영어는 story_en.py 그대로예요
+# 대본(CAST)이 없는 책(신데렐라 · 흥부와 놀부 등 12권)은 처음부터 한 목소리로 읽던 책이라 대사까지 Leda 가 읽어요
 # 퀴즈 보기는 학습방 · 카드와 녹음을 같이 써서 바꾸지 않아요(바꾸면 그쪽 목소리가 섞여요)
 #   준비: pip install requests scipy librosa soundfile faster-whisper · 키는 .env 의 GOOGLE_TTS_API_KEY(저장소에 올리지 않아요)
-#   1) BLUE_OUT=/tmp/blue.json npx vitest run tests/unit/voice.test.ts
-#   2) python3 -B scripts/voice/chirp_ko.py make /tmp/blue.json 토막폴더        — 문장 토막을 여러 개씩 동시에. 이미 만든 토막은 건너뛰어요
-#   3) python3 -B scripts/voice/chirp_ko.py hear /tmp/blue.json 토막폴더 0/4   — 힌트 없이 다시 들어 보고 낱말 시각을 재요(1/4, 2/4 … 는 다른 창에서)
-#   4) python3 -B scripts/voice/chirp_ko.py join /tmp/blue.json 토막폴더 public/voice [원본폴더]
+#   1) BOOKS_OUT=/tmp/books.json npx vitest run tests/unit/voice.test.ts
+#   2) python3 -B scripts/voice/chirp_ko.py make /tmp/books.json 토막폴더        — 문장 토막을 여러 개씩 동시에. 이미 만든 토막은 건너뛰어요
+#   3) python3 -B scripts/voice/chirp_ko.py hear /tmp/books.json 토막폴더 0/4   — 힌트 없이 다시 들어 보고 낱말 시각을 재요(1/4, 2/4 … 는 다른 창에서)
+#   4) python3 -B scripts/voice/chirp_ko.py join /tmp/books.json 토막폴더 public/voice [원본폴더]
 #   5) level.py 로 소리 크기 확인(CLAUDE.md)
 # chirp_ko.json = 이미 앱에 넣은 줄(해시 → 만든 글 · 목소리 · 빠르기). 그대로인 줄은 다음에 건너뛰고, 글이나 목소리가 바뀐 줄만 다시 만들어요
 # 대사가 바뀐 줄은 먼저 story_cast.py 로 그 줄을 새로 녹음하고 chirp_ko.json 에서 그 해시를 지운 뒤 돌려요
@@ -23,7 +24,10 @@ def book_parts(k, rows):
     import story_cast as c
     if k in ("pu", "pu2"): import pu_cast, pu2_cast; c.CAST = (pu_cast if k == "pu" else pu2_cast).CAST; c.ALL, c.TAG = (), {}
     elif k == "ballet": import ballet_cast; c.CAST, c.ALL, c.TAG = ballet_cast.CAST, (), {}
-    else: import blue_cast; c.CAST, c.ALL, c.TAG = blue_cast.CASTS[k], blue_cast.ALL, blue_cast.TAG
+    else:
+        import blue_cast
+        if k not in blue_cast.CASTS: return [[("narr", c.speak(ko, "ko"))] for ko, _, _ in rows]
+        c.CAST, c.ALL, c.TAG = blue_cast.CASTS[k], blue_cast.ALL, blue_cast.TAG
     return [[(w, x if w != "narr" else c.speak(x, "ko")) for w, x, _ in c.parts(n - 1, ko, en, "ko")] for n, (ko, _, en) in enumerate(rows)]
 
 def todo(path):

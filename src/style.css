@@ -1864,6 +1864,7 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .setm .songs button:first-child { grid-column: span 2; }
 .setm .acctb { margin-top: 10px; text-align: left; }
 .setm .acctb:last-child { margin-bottom: 2px; }
+.clsq p { text-align: center; line-height: 1.6; word-break: keep-all; margin: 14px 0 16px; }
 .setm .setrow { display: flex; gap: 8px; }
 .setm .setrow .acctb { flex: 1 1 0; min-width: 0; padding: 12px 10px; margin-bottom: 2px; }
 .setm .setrow .acctb b { font-size: 18px; white-space: nowrap; }
@@ -3255,3 +3256,24 @@ body:has(.gwin) #sky { opacity: 0; } body:has(.gwin) #app { background: none; }
 .gprog { display: flex; align-items: center; gap: 8px; margin: 4px 2px 10px; flex-wrap: wrap; } .gprog b { font-weight: normal; color: #6a4bb0; } .gprog button { min-height: 42px; padding: 6px 12px; font-size: 15px; }
 .gbar { flex: 1 1 90px; height: 14px; border-radius: 9px; background: #ece6f8; overflow: hidden; } .gbar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #ffc64d, #ff8fb8); }
 @media (prefers-reduced-motion: reduce) { .tag.gift { animation: none; } }
+
+/* ⏰📅 시계 · 달력 보는 방법 */
+.mbox.tgbox { border-color: #ffc9a8; }
+.tgfig { display: grid; justify-items: center; gap: 8px; margin: 8px 0; touch-action: manipulation; }
+.tgclock { width: min(66vw, 38vh, 280px); height: auto; aspect-ratio: 1; } .tgcal { width: min(100%, 360px); height: auto; }
+.tgclock text, .tgcal text { pointer-events: none; user-select: none; } .tgn, .tgclock [data-g] { cursor: pointer; } .tgn:active { opacity: .6; }
+.tgknob { cursor: grab; } .tgclock:has(.tgknob) { touch-action: none; }
+.tgglow { opacity: .85; animation: tgg 1s ease-in-out infinite alternate; } .tgup, .tgturn { animation: tgg .8s ease-in-out infinite alternate; }
+@keyframes tgg { from { opacity: .35; } to { opacity: 1; } }
+.mbox.tgbox p.tgsay { margin: 0; padding: 4px 20px; border-radius: 99px; background: #fff1b8; color: #7a3e00; font-size: 26px; font-weight: 800; line-height: 1.35; text-align: center; word-break: keep-all; }
+.tgrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.tgb { flex: 1 1 auto; min-height: 48px; margin: 0; padding: 8px 12px; border-radius: 16px; background: #eef4ff; color: #2b3a67; font-size: 17px; box-shadow: 0 3px 0 #cddcf7; white-space: nowrap; }
+.tgb.on { background: #ffe08a; box-shadow: 0 3px 0 #e8b93c; } .tgrow.five .tgb { padding: 8px 2px; font-size: 16px; flex: 1 1 0; }
+.tgask { display: block; width: 100%; min-height: 44px; margin: 0; padding: 8px 12px; border-radius: 14px; background: #e9fbe9; color: #23663a; font-size: 17px; box-shadow: none; word-break: keep-all; }
+.tgdigi { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 22px; border-radius: 18px; background: #1f2433; box-shadow: inset 0 0 0 4px #3b4257; color: #7cffb2; font-size: 54px; line-height: 1.1; }
+.tgdigi i { font-style: normal; } .tgdigi b { padding: 0 6px; border-radius: 10px; } .tgdigi b.on { background: #ffe08a; color: #1f2433; } .tgeq { font-size: 26px; line-height: 1; color: #8a7fa8; }
+.tgday { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; } .tgday > div { padding: 8px; border-radius: 14px; background: #f4f1fb; text-align: center; } .tgday b, .tgday small { display: block; } .tgday small { font-size: 14px; color: #6b6088; } .tgday .on { background: #ffe08a; }
+.tgsky { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; } .tgsky button { position: relative; min-height: 0; margin: 0; padding: 8px; border-radius: 16px; overflow: hidden; display: grid; justify-items: center; gap: 4px; background: #dff0ff; box-shadow: none; } .tgsky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tgsky .tgclock { position: relative; width: 84px; } .tgsky b { position: relative; padding: 1px 10px; border-radius: 99px; background: #fffffff0; color: #3d3355; font-size: 16px; } .tgsky .on { outline: 4px solid #ff9f1c; outline-offset: -4px; }
+.tgyear { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; } .tgyear button { min-height: 60px; margin: 0; padding: 6px 2px; border-radius: 14px; background: #fff0e6; color: #5a3310; box-shadow: 0 3px 0 #f2d3bd; display: grid; } .tgyear .d30 { background: #e7f3ff; color: #1f3f6b; box-shadow: 0 3px 0 #c5dcf3; } .tgyear .d28 { background: #ffe6f0; color: #7a2450; box-shadow: 0 3px 0 #f2bfd3; } .tgyear b { font-size: 19px; } .tgyear small { font-size: 14px; } .tgyear .on { outline: 4px solid #ff9f1c; outline-offset: -2px; }
+.tcl.tgl { width: 100%; } .tcl.tgl > i { font-style: normal; font-size: 28px; } .tcl.tgl small { font-size: 14px; } .tcl.tgl > em { font-style: normal; font-size: 20px; color: #b7a9d6; } .mbox.tgbox .tcfoot { background: #fff; padding: 10px 0 12px; margin-bottom: -12px; } .tgfoot { display: flex; gap: 8px; } .tgfoot > button { margin: 0; flex: 1 1 auto; min-height: 60px; padding: 10px 8px; font-size: 19px; white-space: nowrap; }
+.tgfig:has(.tgdigi) .tgclock { width: min(50vw, 28vh, 210px); } .tgfig:has(.tgdigi) { gap: 4px; }
