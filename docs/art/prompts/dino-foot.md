@@ -11,7 +11,7 @@
 
 ## 만드는 순서
 
-1. 기준 그림 **A**와 **B**를 먼저 만들어요. 마음에 들면 저에게 보여 주세요. 발과 크기가 맞는지 먼저 볼게요.
+1. 기준 그림 **A**와 **B** — ✅ 다 만들었고 확인도 끝났어요. 그대로 쓰면 돼요.
 2. 1번부터 17번까지는 A나 B와 지금 쪽 그림을 함께 올려요.
 
 ---
@@ -61,7 +61,7 @@ FORMAT: square 1:1, 1024x1024. No text, letters, numbers, lines or logos.
 - **확인**: 오른쪽 뒷발을 살짝 듦 · 아주 큼
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: Juhwan crouches at the left and peeks over the mossy rock. The rock is between him and the T. rex. The gigantic T. rex limps past behind the rock: it holds its hurt foot a little above the ground because it hurts, and stands on the healthy leg. Its head is near the top of the picture.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -79,7 +79,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 뒤쪽에 있어도 나무만큼 큼 · 눈물
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: Juhwan crouches at the left behind the mossy rock and looks up, surprised. The rock is between him and the T. rex. The gigantic T. rex stands just behind the rock and fills the right half of the picture. Big clear tears run down its cheek. Only the toes of its hurt foot touch the ground.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -97,7 +97,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 가까운 쪽 뒷발을 듦
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: Juhwan steps closer, a little scared, and holds out one hand. The gigantic T. rex bends its head down to him and holds its hurt foot above the ground.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -115,7 +115,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 뒷다리 2개 · 가까운 쪽 발바닥 가운데에 가시
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: The big nose of the T. rex is very close to the face of Juhwan. Slowly it lifts its hurt foot forward and turns the SOLE to us, so we can see the thorn. It asks for help with its eyes.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -134,7 +134,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 발바닥 가운데 가시 · 아파서 꾹 참는 얼굴
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: The gigantic T. rex sits on the ground and stretches its hurt leg toward Juhwan, with the sole of the foot turned to him. The foot is almost as tall as Juhwan. Juhwan holds the thorn with both hands and pulls hard with puffed cheeks. The T. rex shuts its eyes tight and holds the pain.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -153,7 +153,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 14c · 15와 똑같은 가시 · 7명
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: The gigantic T. rex sits and stretches its hurt leg out, sole turned to the children. The foot is almost as tall as a child. Juhwan pulls the thorn; behind him the friends hold on in one line: Jia, Siwoo, Somin, Roun, Hayul, Chaebin. Exactly 7 children with the same faces and T-shirt colors as the attached page: Juhwan navy, Chaebin pink (holding her small yellow teddy bear), Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -172,7 +172,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 같은 모양 가시 · 발에 손수건 없음 · 7명
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: The thorn just came out! All 7 children have fallen on the grass and laugh. Juhwan holds up the pulled-out thorn: the same smooth, dark brown, pointed thorn as before. Behind them sits the gigantic T. rex and looks down at them, surprised and relieved. The sole of its hurt foot is free: no thorn, no handkerchief. Exactly 7 children with the same faces and T-shirt colors as the attached page: Juhwan navy, Chaebin pink (holding her small yellow teddy bear), Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -190,7 +190,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 발등과 발바닥을 감싼 손수건 · 발목은 맨살
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: The gigantic T. rex sits and stretches out its hurt leg. The foot rests on its heel on the grass. Juhwan kneels beside the foot and ties the knot of the handkerchief on top of the FOOT with both hands. His hair is still neat.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -209,7 +209,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 티라노 아주 큼 · 가까운 쪽 발에 손수건
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: The gigantic T. rex stands and bends its huge head far down to lick the hair of Juhwan with its big tongue. Juhwan laughs with open arms; his hair goes straight up. The tongue alone is as long as his arm.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -228,7 +228,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 가까운 쪽 발에 손수건 · 별 7개 · 7명
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: All 7 children sit on the grass around the closed green dinosaur book and laugh. Seven glowing stars shine on and above the book. The gigantic T. rex stands behind them at the left and looks down. Its hurt foot is in front, at the lower left, not hidden by any child. Juhwan's hair stands straight up in a spike. Exactly 7 children with the same faces and T-shirt colors as the attached page: Juhwan navy, Chaebin pink (holding her small yellow teddy bear), Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -247,7 +247,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 발에 손수건 · 7명
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: The gigantic T. rex stands behind the children and calls to the forest with its head up and its mouth wide open, happy, not scary. The 7 children stand in front in one row and only reach its knee. Its hurt foot is at the left, not hidden by any child. Juhwan's hair stands straight up in a spike. Exactly 7 children with the same faces and T-shirt colors as the attached page: Juhwan navy, Chaebin pink (holding her small yellow teddy bear), Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -265,7 +265,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 가까운 쪽 발에 손수건 · 7명 · 공룡 4마리
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: The friends walk slowly together to the right: the gigantic T. rex walks right beside the 7 children, who only reach its knee. It steps carefully on its hurt foot. The baby Triceratops walks in front. The even taller Brachiosaurus is behind them. One orange Pteranodon flies in the sky. Juhwan's hair stands straight up in a spike. Exactly 7 children with the same faces and T-shirt colors as the attached page: Juhwan navy, Chaebin pink (holding her small yellow teddy bear), Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -284,7 +284,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 엉덩이부터 발끝까지 이어진 다리 · 별 7개 · 7명
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: Sunset. The 7 children sit in one row on the grass around the open glowing book and look up at seven stars that fly to the sky. The gigantic T. rex sits behind them. Its hurt leg stretches forward at the LEFT side of the picture, beside the children: we see the whole leg from the hip to the toes, and no child sits in front of it. Juhwan's hair stands straight up in a spike. Exactly 7 children with the same faces and T-shirt colors as the attached page: Juhwan navy, Chaebin pink (holding her small yellow teddy bear), Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -303,7 +303,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 뒷발에 손수건 · 앞발은 아주 작고 맨살
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: Sunset. The gigantic T. rex lies on its belly with its head on the grass and its eyes closed. Juhwan hugs its nose; the head is longer than he is tall. The big folded hind leg nearest to us is at the BACK part of the body, near the tail, and the handkerchief is on that hind foot. The tiny arm near the neck is very small and has nothing on it. Juhwan's hair stands straight up in a spike.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
@@ -321,7 +321,7 @@ STYLE: the same picture-book style, light and colors as the attached page. Squar
 - **확인**: 발에 손수건 · 7명
 
 ```text
-The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here.
+The FIRST attached picture is the reference for the T. rex: its look, its size next to Juhwan, and its hurt foot. Do NOT copy the boy or the white background from it. The SECOND attached picture is the page to redraw. Use the attached page for the place, the children, their faces and clothes. Draw the T. rex again as described here, with the olive-brown skin and soft light of the attached page.
 SCENE: Sunset. The 7 children fly up to the sky in a swirl of golden light and wave. They are far away, so they look small. The gigantic T. rex stands on the hill at the lower left, taller than the trees around it, looks up and waves its tiny arms. Juhwan's hair stands straight up in a spike. Exactly 7 children with the same faces and T-shirt colors as the attached page: Juhwan navy, Chaebin pink (holding her small yellow teddy bear), Hayul purple, Jia red, Somin yellow, Roun orange, Siwoo green.
 SIZE (very important): the T. rex is GIGANTIC. When it stands, Juhwan only reaches its KNEE. Its head alone is LONGER than Juhwan is tall. Never draw it only one or two times as tall as a child. The tail or back may run out of the picture, but its whole head and its hurt foot are inside.
 WHICH FOOT (very important): the T. rex faces the RIGHT side of the picture. The hurt foot is its RIGHT HIND FOOT: the big back leg NEAREST TO US, drawn in front of the belly, clearly joined to the hip. The other back leg is behind it and is healthy. The T. rex has exactly 2 big hind legs and 2 tiny arms, no more.
