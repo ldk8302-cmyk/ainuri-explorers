@@ -145,7 +145,8 @@ test.describe("놀이 상자 조절: 한 번에 2번, 20분마다 1번씩 채워
       await p.locator(`[data-act=gstart][data-arg=${g}]`).click();
       await expect(p.locator(`.g-${g}`)).toBeVisible();
       await p.locator("[data-act=gquit]").first().click();
-      await expect(p.locator(".hero")).toBeVisible();
+      await expect(p.locator(".v-games")).toBeVisible(); // ✕는 놀이방으로
+      await p.locator("[data-act=tab][data-arg=home]").first().click(); await expect(p.locator(".hero")).toBeVisible();
     }
     // 티켓은 카드 짝 맞추기에만 1장 썼어요(그림 그리기는 티켓 없이, 기회만 1번)
     expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].tk; })).toBe(4);

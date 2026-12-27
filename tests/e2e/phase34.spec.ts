@@ -188,7 +188,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
       await expect(p.locator(`.g-${g}`)).toBeVisible();
     };
     const G = () => p.evaluate(() => (window as any).__kk.games.gameState());
-    const finish = async () => { await expect(p.locator(".gwin")).toBeVisible({ timeout: 8000 }); await p.locator(".gwin [data-act=gquit]").click(); await expect(p.locator(".hero")).toBeVisible(); };
+    const finish = async () => { await expect(p.locator(".gwin")).toBeVisible({ timeout: 8000 }); await p.locator(".gwin [data-act=home]").click(); await expect(p.locator(".hero")).toBeVisible(); };
 
     await open("spot");
     if (ti.project.name === "w390") await shot(p, "4-다른그림");
