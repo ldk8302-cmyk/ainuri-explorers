@@ -162,11 +162,6 @@ button.big { font-size: 24px; min-height: 66px; border-radius: 24px; }
 .npc .check { font-size: 24px; }
 .npc.ok .bubble { background: #e3f9ef; }
 
-.chps { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: -2px 0 8px; }
-.chp { font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: #f3effa; color: #8a7fa6; display: inline-flex; align-items: center; gap: 3px; }
-.chp.on { background: var(--pri2); color: #fff; }
-.chp.ok:not(.on) { background: #e3f7d9; color: #3f8a2a; }
-.chp .emo { width: 16px; height: 16px; }
 .chname { text-align: center; margin: 0 0 14px; font-size: 18px; }
 .reg .rie { font-size: 40px; line-height: 44px; display: inline-block; height: 44px; }
 .reg .rie .emo, .reg .ri .emo { width: 44px; height: 44px; }
@@ -861,8 +856,6 @@ td.lt { text-align: left; font-size: 14px; }
 .sec2 { margin: 14px 4px 8px; font-size: 18px; }
 .sec2 small { font-size: 13px; color: var(--sub, #8a7fa8); font-weight: 600; }
 /* 10단계: 지도 미리 보기 · 지역 안내 창 */
-.chp { border: 0; min-height: 0; cursor: pointer; }
-.chp.lock:not(.on) { opacity: 0.75; }
 .chname .chlock { display: block; font-size: 12px; font-weight: 600; color: var(--sub); margin-top: 2px; }
 .reg { cursor: pointer; }
 .reg .rlock { position: absolute; top: 4px; right: 6px; font-size: 16px; z-index: 1; }
@@ -927,8 +920,6 @@ button.tkbuy[disabled] { opacity: 0.5; }
 .adminh.admtop { margin: 4px 4px 10px; }
 
 /* ── 11단계: 열린 섬 · 도전 섬 · 찍기 경고 · 도전 문제 그림 ── */
-.chp.hard:not(.on):not(.ok) { background: #ffe9e0; color: #c4532b; }
-.chp.hard.on { background: linear-gradient(135deg, #ff7a59, #c75cff); }
 .chname .chhard, .chname .chfree { display: block; font-size: 12px; font-weight: 700; margin-top: 2px; }
 .chname .chhard { color: #d1492a; }
 .chname .chfree { color: #3f8a2a; }
@@ -1219,7 +1210,7 @@ button.seasonbar { display: block; width: 100%; min-height: 0; border: none; fon
 
 /* ── 18단계: 🎤 말하기 문제 ── */
 .setm .setgrid .setb:nth-child(3):last-child { grid-column: span 2; }
-.spkq { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 2px; }
+.spkq { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 2px; }
 .spheard { margin: 0; min-height: 30px; font-size: 18px; text-align: center; color: #5a4a6a; }
 .spheard.tip { font-size: 16px; color: #8a7a9a; }
 .spheard.ok b { color: #2f9e6b; font-size: 22px; }
@@ -1912,7 +1903,7 @@ html { scroll-padding-bottom: 110px; scroll-padding-top: 10px; }
 .bv-text { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 6px 18px 8px; text-align: left; }
 .bigv .stext { margin: 0 0 10px; font-size: clamp(20px, calc(1.6vw + 1.7vh), 34px); line-height: 1.5; font-weight: 800; color: #33264f; word-break: keep-all; text-align: left; }
 .bigv .stext.en { font-size: clamp(17px, calc(1.3vw + 1.4vh), 28px); line-height: 1.45; font-weight: 600; color: #2a6aa6; }
-.bv-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 12px 10px; }
+.bv-bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 12px 10px; }
 .bv-bar button { min-width: 62px; min-height: 62px; border: 0; border-radius: 20px; font: inherit; font-size: 24px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
 .bv-bar .sprev { background: #fff; color: #7b5cd6; }
 .bv-bar .sprev:disabled { visibility: hidden; }
@@ -2153,9 +2144,6 @@ button.stk { border: 0; cursor: pointer; font: inherit; }
 #brk { z-index: 70; } /* 다른 창(설정·부모님 메뉴·리포트)이 쉬는 화면 위에 떠요 */
 .brk .brkset { margin-top: 10px; font-size: 15px; }
 /* 56단계: 탐험지도 섬 대표 그림 · 그린 퀴즈 장면 */
-.islpic { margin: 4px 0 12px; border-radius: 20px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 4px 0 rgba(91, 70, 54, 0.15); aspect-ratio: 16 / 9; background: #e8f4ff; }
-.islpic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.islpic.lock img { filter: grayscale(0.7) brightness(0.9); }
 svg.qscene { border-radius: 16px; overflow: hidden; }
 
 /* 📖 읽던 곳부터 · 읽을 그림 고르기 */
@@ -2631,7 +2619,7 @@ body:has(.quest) { overflow: hidden; }
 .bigstar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 8px 14px; border-radius: 20px; background: linear-gradient(120deg, #3b3478, #6a55a8); color: #fff; }
 .bigstar svg { width: 62px; height: 62px; flex: none; } .bigstar path { fill: #8f86bd; stroke: #51478c; stroke-width: 2.5; stroke-linejoin: round; } .bigstar .on { fill: #ffd54a; stroke: #e0a21c; } .bigstar.all svg { filter: drop-shadow(0 0 9px #ffe27a); }
 .bigstar p { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; word-break: keep-all; } .bigstar small { display: block; font-size: 14px; font-weight: 600; color: #e6defa; }
-.chp em { font-style: normal; font-size: 12px; opacity: .85; } .chstar { color: #f0a400; letter-spacing: 1px; font-size: 16px; } .chstar i { font-style: normal; color: #dcd4ea; } .chname .chsay { display: block; font-size: 15px; font-weight: 700; color: var(--sub); margin-top: 2px; }
+.chstar { color: #f0a400; letter-spacing: 1px; font-size: 16px; } .chstar i { font-style: normal; color: #dcd4ea; } .chname .chsay { display: block; font-size: 15px; font-weight: 700; color: var(--sub); margin-top: 2px; }
 
 /* 🦖 「공룡 박사 주환이」: 별 일곱 개 · 오늘의 영어 (숲 초록 + 금빛 햇살) */
 .dstars { display: flex; justify-content: center; gap: 4px; margin: 0 0 6px; font-size: 20px; line-height: 1; }
@@ -3283,3 +3271,33 @@ main > .subcat, main > .lockh { width: fit-content; max-width: 100%; padding: 5p
 /* 함께 써 보는 중 */
 .item.tried { box-shadow: 0 0 0 3px #ffb3d1, 0 4px 0 #f090b4; }
 .undress { margin-top: 8px; padding: 7px 16px; font-size: 15px; }
+
+/* 🏝️ 섬 넘겨 보기: 큰 섬 그림을 좌우로 밀어요 */
+.isles { position: relative; margin: 6px -14px 0; }
+.isrow { display: flex; align-items: center; gap: 6px; padding: 6px 8% 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x pan-y; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; position: relative; }
+.isrow::-webkit-scrollbar { display: none; }
+.chp { position: relative; flex: 0 0 100%; aspect-ratio: 3 / 2; min-height: 0; padding: 0; border: 4px solid #fff; border-radius: 26px; overflow: hidden; background: #e8f4ff; box-shadow: 0 5px 0 #d9cfee; scroll-snap-align: center; scroll-snap-stop: always; transform: scale(.92); opacity: .75; transition: transform .28s cubic-bezier(.3, 1.5, .5, 1), opacity .25s; cursor: pointer; }
+.chp.on { transform: none; opacity: 1; border-color: #ffd96a; box-shadow: 0 6px 0 #e9b93a, 0 12px 22px #3b2a8630; }
+.chp > img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.chp.lock > img { filter: saturate(.45) brightness(1.04); }
+.isnm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.isok { position: absolute; right: 10px; top: 8px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: #3b3478; box-shadow: 0 0 0 3px #ffe27a, 0 3px 8px #0003; font-size: 28px; } .isok .emo { width: 30px; height: 30px; }
+.isme { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); line-height: 0; filter: drop-shadow(0 3px 3px #0004); } .chp.on .isme { animation: isme 1.5s ease-in-out infinite; }
+@keyframes isme { 50% { transform: translate(-50%, -7px); } }
+.fog b { position: absolute; width: 62%; height: 44%; border-radius: 50%; background: radial-gradient(closest-side, #fffffff2 45%, #ffffff00); animation: fog 6s ease-in-out infinite alternate; } .fog b:nth-child(1) { left: -8%; top: 44%; } .fog b:nth-child(2) { left: 44%; top: 50%; animation-delay: -2s; } .fog b:nth-child(3) { left: 16%; top: 60%; animation-delay: -4s; } .fog b:nth-child(4) { left: 22%; top: 16%; animation-delay: -3s; }
+@keyframes fog { to { transform: translateX(9%); } }
+.islk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 66px; height: 66px; display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 4px 0 #cfc3ea, 0 8px 16px #0002; font-size: 34px; } .islk .emo { width: 38px; height: 38px; }
+.isbar { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; } .isbar .chname { flex: 1; min-width: 0; margin: 0; }
+.isar { flex: none; width: 52px; height: 54px; min-height: 0; padding: 0 0 6px; border-radius: 20px; background: linear-gradient(180deg, #a98bf5, #7d5bd8); color: #fff; font-size: 40px; line-height: 1; box-shadow: 0 5px 0 #5b3fb0; } .isar:active { transform: translateY(3px); box-shadow: 0 2px 0 #5b3fb0; } .isar:disabled { visibility: hidden; }
+.isdots { display: flex; justify-content: center; gap: 8px; margin: 2px 0 8px; } .isdots i { width: 10px; height: 10px; border-radius: 9px; background: #ddd5ee; transition: width .2s; } .isdots i.ok { background: #ffd04a; } .isdots i.on { width: 28px; background: #8a6be0; }
+.mapcard .chname { font-size: 25px; } .mapcard .chstar { display: inline-block; font-size: 17px; vertical-align: 3px; } .mapcard .chname small { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .isme, .fog b { animation: none !important; } .chp { transition: none; } }
+.mapcard .tbgo { margin-top: 16px; } .mapcard .bigstar { margin: 12px 0 0; }
+/* 🚀 섬 그림 바로 아래 출발 단추: 통통 뛰고, 손가락이 콕콕 */
+.mapcard .isgo { position: relative; display: flex; align-items: center; justify-content: center; margin: 6px 0 20px; padding: 12px 58px 14px 18px; border-radius: 26px; border: 4px solid #fff; background: linear-gradient(180deg, #ff9a3d, #ff5f6d); color: #fff; font-size: 24px; text-shadow: 0 2px 0 #b8323f80; box-shadow: 0 7px 0 #c93a4c, 0 0 0 5px #ffd96a, 0 14px 24px #ff5f6d55; animation: isgo 1.5s ease-in-out infinite; }
+.isgo.boss { background: linear-gradient(180deg, #a77bf7, #6f42d8); box-shadow: 0 7px 0 #4c2aa0, 0 0 0 5px #ffd96a, 0 14px 24px #6f42d855; }
+.isgt { display: block; line-height: 1.25; } .isgo .advsub { display: block; margin-top: 3px; font-size: 15px; opacity: .95; }
+.isgo .point { position: absolute; right: 12px; bottom: 4px; font-size: 40px; line-height: 1; animation: ispt 1.5s ease-in-out infinite; } .isgo .point .emo { width: 44px; height: 44px; }
+@keyframes isgo { 0%, 100% { transform: none; } 50% { transform: scale(1.035); } }
+@keyframes ispt { 0%, 100% { transform: translate(4px, 9px) rotate(-18deg); } 50% { transform: translate(-3px, -1px) rotate(-18deg) scale(.92); } }
+@media (prefers-reduced-motion: reduce) { .isgo, .isgo .point { animation: none !important; } }

@@ -100,10 +100,10 @@ export const DAILY: [string, string, string][] = [
  * 이야기와 어울리게 짝지어요: 책 → 동화 주인공 · 학습방 → 똑똑한 직업 · 섬 → 모험 보물 · 위인 → 역사 옷 · 나라 · 명소 카드 → 여행 물건 · 출석 → 꾸준함 · 스티커 → 반짝이는 것
  */
 export const GIFT_PATH: Record<string, string> = {
-  d_pu_wave: "book:1", t_magic: "book:3", d_princess: "book:5", o_knight: "book:7", o_prince: "book:10", s_glass: "book:12", a_crown: "book:14",
+  d_pu_wave: "book:1", t_magic: "book:3", d_princess: "book:5", o_knight: "book:7", o_prince: "book:10", s_glass: "book:12", a_crown: "book:14", t_wizard: "book:18",
   a_round: "star:3", t_grad: "star:10", o_doctor: "star:20", o_police: "star:35", s_rocket: "star:45", o_robosuit: "star:60",
   d_dino: "ch:0", o_explorer: "ch:1", o_moonhero: "ch:2", o_magician: "ch:3", e_dragon: "ch:4", o_star: "ch:5",
-  a_sun: "trip:5", b_explorer: "trip:8", g_sea: "trip:12", o_pilot: "trip:25",
+  a_sun: "trip:5", b_explorer: "trip:8", g_sea: "trip:12", t_pilot: "trip:18", o_pilot: "trip:25",
   t_straw: "man:3", o_hwarang: "man:8", o_general: "man:15",
   p_rainbow: "day:3", d_pu_birthday: "day:7", o_dobok: "day:14", e_ko8: "day:21", o_ninja: "day:30",
   m_star: "stk:10", k_purple: "stk:25", d_pu_dancer: "stk:45", e_ko7: "stk:70", o_fairy: "stk:100"

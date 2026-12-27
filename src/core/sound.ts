@@ -210,6 +210,12 @@ function edges(b: AudioBuffer): [number, number] {
 type Ch = "main";
 type Room = "adv" | "learn" | "play" | "story";
 const SONG: Record<Ch | Room, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-adventure.mp3", learn: "audio/bgm-learn.mp3", play: "audio/bgm-play.mp3", story: "audio/bgm-story.mp3" };
+/** 🔀 홈 곡 세 가지: 앱을 켜면 아무 곡이나, 한 곡이 끝나면 방금 곡이 아닌 다른 곡으로(셋 다 -17.1 LUFS로 맞춰 둬서 크기가 같아요) */
+export const MAIN_SONGS = [SONG.main, "audio/bgm-cloud.mp3", "audio/bgm-sky.mp3"];
+export const nextMain = (now: string | null) => { const L = MAIN_SONGS.filter((x) => x !== now); return L[Math.floor(Math.random() * L.length)]; };
+let mainNow = nextMain(null);
+/** 다음 곡을 못 받으면 원래 곡으로 */
+const songOf = (c: Ch) => { if (buf[mainNow] === "fail" && mainNow !== SONG[c]) mainNow = SONG[c]; return mainNow; };
 /** 파일마다 실제로 트는 부분의 크기(LUFS) */
 const LUFS: Record<Ch | Room, number> = { main: -17.1, adv: -14.3, learn: -16.1, play: -16.4, story: -14.8 }; // 55단계: 홈 Pastel Lullaby(모노라 두 스피커로 나와 +3dB로 계산) · 모험 Princess's Little Dream
 const TARGET = -24;
@@ -251,14 +257,16 @@ function chStop(c: Ch) {
 /** 홈 곡을 처음부터 틀어요(받는 중이면 받은 뒤에) */
 function chStart(c: Ch, v: number) {
   if (!ctx || !bgmG) return;
-  const hit = buf[SONG[c]];
+  const f = songOf(c), hit = buf[f];
   if (hit === "fail") { fileFail = true; return startLoop(); }
-  if (!hit || hit instanceof Promise) { loadBuf(SONG[c]).then(() => startLoop()); return; }
+  if (!hit || hit instanceof Promise) { loadBuf(f).then(() => startLoop()); return; }
   const b = hit as AudioBuffer, [s, e] = edges(b);
   const n = ctx.createBufferSource(), g = ctx.createGain();
-  n.buffer = b; n.loop = true; n.loopStart = s; n.loopEnd = e;
+  n.buffer = b;
+  // 끝까지 나오면 다른 곡으로(다 쓴 곡은 메모리에서 비워요)
+  n.onended = () => { if (chan[c]?.n !== n) return; chan[c] = null; lvNow[c] = 0; delete buf[f]; delete raw[f]; mainNow = nextMain(f); startLoop(); };
   g.gain.value = 0; n.connect(g); g.connect(bgmG);
-  n.start(ctx.currentTime + 0.02, s);
+  n.start(ctx.currentTime + 0.02, s, e - s);
   chan[c] = { n, g };
   setLv(c, v, 0.15);
 }
@@ -372,7 +380,7 @@ export function initSound() {
   pref.sfx = LS.get("kk-sfx") !== "0";
   // 배경음악·효과음 파일을 화면이 뜬 뒤 바로 받아 두기 시작해요(터치하면 곧바로 나오게)
   try {
-    const pre = () => { if (pref.bgm) fetchRaw(SONG.main).catch(() => {}); if (pref.sfx) for (const f of SFX_FILES) fetchRaw(`audio/sfx-${f}.mp3`).catch(() => {}); };
+    const pre = () => { if (pref.bgm) fetchRaw(mainNow).catch(() => {}); if (pref.sfx) for (const f of SFX_FILES) fetchRaw(`audio/sfx-${f}.mp3`).catch(() => {}); };
     if (document.readyState === "complete") setTimeout(pre, 300); else window.addEventListener("load", () => setTimeout(pre, 300), { once: true });
   } catch { /* */ }
   const opt = { capture: true, passive: true } as AddEventListenerOptions;
@@ -468,7 +476,7 @@ export function sfx(name: Sfx) {
 }
 
 /** 테스트·디버그용 상태 */
-export const soundState = () => ({ storyHold, unlocked, want, playing, file: playing, lv: { ...lvNow }, main: !!chan.main, room: room && room.on ? room.key : null, adv: !!room?.on && room.key === "adv", learn: !!room?.on && room.key === "learn", levels: LEVELS(), loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, quiet: quietOn, inst: Object.keys(buf).filter((k) => k.includes("/inst/") && buf[k] instanceof AudioBuffer).length, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
+export const soundState = () => ({ storyHold, song: mainNow, unlocked, want, playing, file: playing, lv: { ...lvNow }, main: !!chan.main, room: room && room.on ? room.key : null, adv: !!room?.on && room.key === "adv", learn: !!room?.on && room.key === "learn", levels: LEVELS(), loaded: Object.keys(buf).filter((k) => buf[k] instanceof AudioBuffer).length, kind: kindNow, talking, bgm: pref.bgm, sfx: pref.sfx, quiet: quietOn, inst: Object.keys(buf).filter((k) => k.includes("/inst/") && buf[k] instanceof AudioBuffer).length, ctx: ctx?.state || "none", level: bgmG?.gain.value ?? -1 });
 
 // ── 🎻 72단계: 실제 악기 녹음(public/audio/inst, docs/inst.md). 아직 못 받았거나 받기 실패하면 아래의 만든 소리로 대신해요 ──
 const instPath = (f: string) => `audio/inst/${f}.mp3`;

@@ -176,6 +176,9 @@ export const ITEMS: Item[] = [
   it("t_beanie", "ht", "털모자", 90, "beanie"), it("t_bunny", "ht", "토끼 머리띠", 80, "bunnyband"),
   it("t_cat", "ht", "고양이 머리띠", 80, "catband"), it("t_dino", "ht", "공룡 모자", 150, "dinohat"),
   it("t_fire", "ht", "소방관 헬멧", 200, "fire"), it("t_helmet", "ht", "우주 헬멧", 220, "helmet"),
+  // 🎩 새 모자 8
+  it("t_gray", "ht", "포근 비니", 90, "gray"), it("t_bucket", "ht", "벙거지 모자", 100, "bucket"), it("t_bearb", "ht", "곰돌이 비니", 110, "bearb"), it("t_beret", "ht", "화가 베레모", 110, "beret"),
+  it("t_rainb", "ht", "무지개 비니", 130, "rainb"), it("t_flap", "ht", "귀달이 털모자", 150, "flap"), it("t_pilot", "ht", "비행사 모자", 230, "pilot"), it("t_wizard", "ht", "별빛 마법사 모자", 260, "wizard"),
   // 머리핀 7
   it("p_ribbon", "pn", "리본 핀", 60, "bow"), it("p_flower", "pn", "꽃 핀", 60, "flower"),
   it("p_star", "pn", "별 핀", 60, "star"), it("p_heart", "pn", "하트 핀", 60, "heart"),
@@ -282,7 +285,7 @@ export function wornSets(eq: Record<string, string>): ItemSet[] {
 }
 
 /** 같이 쓸 수 없는 것: 머리를 누르는 모자·헬멧 ↔ 왕관 */
-const NO_CROWN = new Set(["cap", "tophat", "strawhat", "gradcap", "beanie", "fire", "dinohat", "helmet", "santa"]);
+const NO_CROWN = new Set(["cap", "tophat", "strawhat", "gradcap", "beanie", "fire", "dinohat", "helmet", "santa", "gray", "bearb", "bucket", "beret", "rainb", "flap", "pilot", "wizard"]);
 export function conflicts(item: Item, eq: Record<string, string>): Slot[] {
   if (item.slot === "cr") { const h = IT[eq.ht]; return h && NO_CROWN.has(h.v) ? ["ht"] : []; }
   if (item.slot === "ht" && NO_CROWN.has(item.v)) return ["cr"];

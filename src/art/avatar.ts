@@ -44,7 +44,9 @@ export interface AvOpt {
 }
 
 /** 머리를 눌러 쓰는 모자(앞머리가 챙 아래로 들어가요) */
-const PRESS = new Set(["cap", "tophat", "strawhat", "gradcap", "beanie", "fire", "dinohat", "santa"]);
+const PRESS = new Set(["cap", "tophat", "strawhat", "gradcap", "beanie", "fire", "santa", "gray", "bearb", "bucket", "beret", "rainb", "flap", "pilot", "wizard"]);
+/** 머리 전체를 감싸는 것(얼굴만 쏙) */
+const HOOD = new Set(["helmet", "dinohat"]);
 /** 머리띠·헬멧처럼 머리를 누르지 않는 것 */
 const BAND = new Set(["bunnyband", "catband", "helmet", "deerband", "party"]);
 
@@ -237,10 +239,13 @@ function sparkle(x: number, y: number, r: number, col = "#fff", op = 0.95) {
 /** 🎩 41단계: 모자 그림 자리 [아래 y, 너비, 세로 비율(1 = 그림 그대로)] — 머리 쪽 좌표(머리 꼭대기 ≈ 17, 이마 ≈ 31).
  *  [4] 이 있으면 그림 위에서부터 그 비율까지만 보여요(졸업 모자 술이 얼굴을 가리지 않게) */
 const HAT_FIT: Record<string, [number, number, number, number?]> = {
-  cap: [34, 56, 0.62], tophat: [36.5, 64, 0.95], strawhat: [33, 78, 0.9], gradcap: [46.2, 60, 1, 0.74], beanie: [35, 54, 0.72],
-  bunnyband: [45, 62, 1.02], catband: [34, 58, 0.85], dinohat: [35, 64, 0.75], fire: [35, 62, 0.65], helmet: [76.5, 70, 0.98],
-  santa: [33, 90, 0.78], deerband: [46, 60, 0.82], party: [21, 34, 0.95],
+  // 앞은 높고 양옆은 귀까지 내려오는 아치 모양 그림(scripts/art/hats_add.py 가 재 준 값)
+  beanie: [45.1, 61, 1], bearb: [48.0, 63, 1], beret: [46.4, 68, 1], bucket: [48.3, 66, 1], cap: [40.9, 62, 1], fire: [49.0, 66, 1], flap: [62.0, 68, 1], gradcap: [51.1, 84, 1], gray: [41.7, 62, 1], tophat: [49.9, 74, 1], party: [30.5, 42, 1], pilot: [55.5, 66, 1], rainb: [43.9, 63, 1], santa: [49.3, 78, 1], strawhat: [52.1, 92, 1], wizard: [53.1, 92, 1],
+  // 얼굴만 나오는 헬멧 · 머리띠
+  dinohat: [84.5, 82, 1.04], helmet: [76.5, 70, 0.98], bunnyband: [45, 62, 1.02], catband: [34, 58, 0.85], deerband: [46, 60, 0.82],
 };
+/** 방울이 한쪽으로 늘어진 모자는 아치 가운데가 얼굴 가운데에 오게 옆으로 */
+const HAT_DX: Record<string, number> = { santa: 8.6 };
 /** 41단계: 입은 옷 그림의 밑단에 맞춰 다리·신발을 아래로 내려요(반바지 밑으로 다리가 보이고, 긴 바지·드레스 밑으로 신발이 보이게)
  *  밑단과 신발 윗부분(≈111.5) 사이 — 반바지 4.5(다리 보임) · 치마 2.5 · 긴 옷 -1.5(신발이 밑단 아래로 살짝) */
 const LONG_WORN = new Set(["o_sport", "o_fire", "o_astro", "o_gown", "o_ice", "o_star"]);
@@ -286,7 +291,7 @@ export function av(c: Look, o: AvOpt = {}): string {
   const size = o.size || 120;
   const wh = o.fill ? 'width="100%" height="100%"' : `width="${size}" height="${Math.round((size * V[3]) / V[2])}"`;
   const pressed = !!c.ht && PRESS.has(c.ht);
-  if (c.ht === "helmet") c = { ...c, hs: ["bun", "spike", "short"].includes(c.hs) ? "short" : "bob" }; // 긴 머리는 헬멧 안에 쏙
+  if (HOOD.has(c.ht || "")) c = { ...c, hs: ["bun", "spike", "short"].includes(c.hs) ? "short" : "bob" }; // 긴 머리는 헬멧 안에 쏙
   const ot = BODY[c.ot] ? c.ot : "tee";
   const bd = BODY[ot];
   // 39단계: 산 옷 그림(상점 그림과 똑같이) — 아이템 기본 색이면 그린 옷을 몸에 맞춰 입혀요
@@ -442,8 +447,8 @@ export function av(c: Look, o: AvOpt = {}): string {
   else if (c.ac === "r") f += '<g fill="#fff" fill-opacity=".15" stroke="#d4a017" stroke-width="1.5"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/></g><path d="M48 45.5Q50 44 52 45.5M34 45L28 43M66 45L72 43" stroke="#d4a017" stroke-width="1.4" fill="none"/>';
 
   const defs = `<defs><linearGradient id="${u}s" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff8e1" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5a3d5c" stop-opacity=".2"/></linearGradient><filter id="${u}bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".9"/></filter><filter id="${u}p" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".38" result="d0"/><feColorMatrix in="d0" type="matrix" values=".86 .1 .04 0 .03  .06 .86 .08 0 .02  .05 .1 .8 0 .02  0 0 0 1 0" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .25  0 0 0 .07 0" result="g"/><feComposite in="g" in2="d" operator="in" result="gr"/><feMerge><feMergeNode in="d"/><feMergeNode in="gr"/></feMerge></filter><radialGradient id="${u}f" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#b8603f" stop-opacity=".18"/></radialGradient><radialGradient id="${u}b" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe3f0"/></radialGradient><linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e1" stop-opacity=".22"/><stop offset="1" stop-color="#4a2f3f" stop-opacity=".2"/></linearGradient></defs>`;
-  const shine = pressed || c.ht === "helmet" ? "" : `<path d="M33 22Q50 13 67 22" stroke="#fff8e1" stroke-opacity=".12" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  const bh = c.ht === "helmet" ? "" : backHair(c, pressed);
+  const shine = pressed || HOOD.has(c.ht || "") ? "" : `<path d="M33 22Q50 13 67 22" stroke="#fff8e1" stroke-opacity=".12" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const bh = HOOD.has(c.ht || "") ? "" : backHair(c, pressed);
   const legs = `<rect x="38" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/><rect x="54" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/>`;
   const neck = `<rect x="44.5" y="58" width="11" height="14" rx="4" fill="${sk}"/><path d="M44.5 68Q50 72 55.5 68V64H44.5Z" fill="#000" fill-opacity=".1"/>`;
   const head = `<circle cx="26.5" cy="47" r="4.2" fill="${sk}" ${OL}/><circle cx="73.5" cy="47" r="4.2" fill="${sk}" ${OL}/>${faceShape(c.fs, `fill="${sk}" ${OL}`)}${faceShape(c.fs, `fill="url(#${u}f)"`)}`;
@@ -451,15 +456,15 @@ export function av(c: Look, o: AvOpt = {}): string {
   // [아래 y, 너비, 높이 비율(1=그림 그대로, 작을수록 납작)]
   const hw = c.ht ? hatWear(c.ht) : "", hf = HAT_FIT[c.ht || ""];
   const hatClip = hw && hf && hf[3] ? (() => { const h = (hf[1] / (WEAR_ASP[hw] || 1)) * hf[2], y0 = hf[0] - h; return `<clipPath id="${u}hc"><rect x="0" y="${(y0 - 1).toFixed(2)}" width="100" height="${(h * hf[3] + 1).toFixed(2)}"/></clipPath>`; })() : "";
-  const hat = hw && hf ? hatClip + wearImg(hw, 50, hf[0], hf[1], hatClip ? ` clip-path="url(#${u}hc)"` : "", hf[2]) : c.ht ? hatSvg(c.ht, u) : "";
+  const hat = hw && hf ? hatClip + wearImg(hw, 50 + (HAT_DX[c.ht!] || 0), hf[0], hf[1], hatClip ? ` clip-path="url(#${u}hc)"` : "", hf[2]) : c.ht ? hatSvg(c.ht, u) : "";
   const band = !!c.ht && BAND.has(c.ht);
   // 40단계: 핀은 상점 그림 그대로(머리 옆에 꽂아요)
   const pinU = c.pn ? pinUrl(c.pn) : "";
   const pinAt = (x: number, y: number, z: number) => `<image href="${pinU}" x="${(x - z / 2).toFixed(1)}" y="${(y - z / 2).toFixed(1)}" width="${z}" height="${z}" transform="rotate(-12 ${x} ${y})"/>`;
-  const pin = c.pn && c.ht !== "helmet" ? (pinU ? (pressed ? pinAt(68, 30, 14) : pinAt(band ? 64 : 62, band ? 22 : 12, 17)) : pressed ? I(c.pn, 68, 30, 0.42) : I(c.pn, band ? 64 : 60, band ? 22 : 7, 0.46)) : "";
+  const pin = c.pn && !HOOD.has(c.ht || "") ? (pinU ? (pressed ? pinAt(68, 30, 14) : pinAt(band ? 64 : 62, band ? 22 : 12, 17)) : pressed ? I(c.pn, 68, 30, 0.42) : I(c.pn, band ? 64 : 60, band ? 22 : 7, 0.46)) : "";
   // 왕관: 머리 위에 작게 얹어요(이마를 가리지 않게, 살짝 기울여서)
   const cw = crownWear();
-  const crown = c.cr && !pressed && c.ht !== "helmet" ? (cw ? wearImg(cw, 50, band ? 13 : 10, 22) : `<g transform="rotate(-6 50 12)">${I("crown", 39.5, band ? 6 : 1.5, 0.53)}</g>`) : "";
+  const crown = c.cr && !pressed && !HOOD.has(c.ht || "") ? (cw ? wearImg(cw, 50, band ? 13 : 10, 22) : `<g transform="rotate(-6 50 12)">${I("crown", 39.5, band ? 6 : 1.5, 0.53)}</g>`) : "";
   const aura = o.aura
     ? `<g class="aura">${sparkle(10, 30, 4, "#ffd23f")}${sparkle(90, 22, 3.5, "#ff8fc8")}${sparkle(8, 78, 3, "#8fd3ff")}${sparkle(92, 70, 4, "#ffd23f")}${sparkle(20, 8, 2.5, "#c9a0ff")}${sparkle(84, 100, 2.6, "#ff8fc8")}</g>`
     : "";
@@ -475,7 +480,7 @@ const palX = o.pal ? 9 : 17, floor = 119.5 + ld;
   const HEAD = `transform="translate(50 ${HEAD_Y}) scale(${HEAD_S}) translate(-50 -${HEAD_Y})"`;
   const pencil = !o.fill && size >= 70;
   const sc = shade(hc, 0.3);
-  const strands = pressed || c.ht === "helmet" ? "" : `<g stroke="${sc}" stroke-opacity=".45" stroke-width=".9" fill="none" stroke-linecap="round"><path d="M38 17Q35 24 33 33"/><path d="M47 14Q45 20 44 27"/><path d="M60 15Q63 21 66 29"/></g>`;
+  const strands = pressed || HOOD.has(c.ht || "") ? "" : `<g stroke="${sc}" stroke-opacity=".45" stroke-width=".9" fill="none" stroke-linecap="round"><path d="M38 17Q35 24 33 33"/><path d="M47 14Q45 20 44 27"/><path d="M60 15Q63 21 66 29"/></g>`;
   return (
     `<svg class="av${ou ? " pw" : ""}" viewBox="${V.join(" ")}" ${wh} preserveAspectRatio="xMidYMid meet" role="img"${label}>${defs}<g${pencil ? ` filter="url(#${u}p)"` : ""}>` +
     (o.bg ? `<circle cx="50" cy="64" r="52" fill="url(#${u}b)"/>` : "") +

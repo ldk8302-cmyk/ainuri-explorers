@@ -269,20 +269,21 @@ export function mapView() {
     const icon = g.icon.length > 2 && /^[a-z]+$/.test(g.icon) ? ico(g.icon, 44) : `<span class="rie">${g.icon}</span>`;
     return `<div class="reg ${cur ? "cur" : ""} ${lock ? "lock" : ""} ${done >= 4 ? "clr" : ""}" style="--rc:${g.color}" data-act="reg" data-arg="${i}" role="button" aria-label="${g.name} 안내">${cur ? '<span class="here">다음 모험!</span>' : ""}${lock ? '<span class="rlock">🔒</span>' : ""}<div class="ri">${icon}</div><b>${g.name}</b>${questOf(i) ? '<span class="rstory">📖 이야기</span>' : ""}<div class="rdots">${dots}</div></div>`;
   }).join("");
-  const chpHtml = CHAPTERS.map((c, k) => {
+  // 🏝️ 섬 넘겨 보기: 큰 섬 그림을 좌우로 밀어요(잠긴 섬은 구름에 가리고, 지금 모험할 섬에는 내 캐릭터가 서 있어요)
+  const isles = CHAPTERS.map((c, k) => {
     const ok = chDone(a, k), lk = !chOpen(a, k);
-    return `<button class="chp ${k === ch ? "on" : ""} ${ok ? "ok" : lk ? "lock" : ""} ${c.hard ? "hard" : ""}" data-act="mapch" data-arg="${k}">${ok ? "✅" : lk ? "🔒" : c.icon} ${c.name}<em>★${k + 1}</em></button>`;
+    return `<button class="chp ${k === ch ? "on" : ""} ${ok ? "ok" : lk ? "lock" : ""}" data-act="mapch" data-arg="${k}"${k === ch ? ' aria-current="true"' : ""}><img src="art/islands/is-${k + 1}.webp?v=3" width="1200" height="675" alt="" draggable="false" decoding="async"><span class="isnm">${c.name}</span>${lk ? '<i class="fog" aria-hidden="true"><b></b><b></b><b></b><b></b></i><span class="islk" aria-label="잠겨 있어요">🔒</span>' : ok ? '<span class="isok" aria-label="모두 통과했어요">⭐</span>' : ""}${k === curCh && !lk && !all ? `<span class="isme" aria-hidden="true">${av(lookOf(p), { size: 58 })}</span>` : ""}</button>`;
   }).join("");
+  const dotsHtml = CHAPTERS.map((_, k) => `<i class="${k === ch ? "on" : ""} ${chDone(a, k) ? "ok" : ""}"></i>`).join("");
   const chNote = chLock ? `<small class="chlock">🔒 ${lockReason(a, REG.findIndex((g) => g.ch === ch))}</small>`
     : C.hard ? `<small class="chhard">🔥 🎯${C.pass}점</small>` : `<small class="chfree">🎯 ${C.pass}점</small>`;
   const R0 = all ? null : REG[nx];
   const theme = R0 && R0.th.length === 1 ? THEMES[R0.th[0]]?.name : "";
   const adv = all ? "🏆 지도에서 골라요" : boss ? `👑 ${R0!.name} 보스 도전!` : `🚀 ${R0!.name} ${a[nx] + 1}단계 출발!`;
   const advSub = all ? "" : `${theme ? `${theme} · ` : ""}🎯 ${CHAPTERS[R0!.ch].pass}점`;
-  // 출발 버튼을 맨 위에 크게: “출발하기” 누르고 바로 한 번 더 누르면 시작
+  // 출발 버튼은 섬 그림 바로 아래에서 통통 뛰어요: 가장 먼저 누르고 싶게
   return `<div class="zone zmain">
-    ${all ? "" : `<button class="pri big wide adv ${boss ? "boss" : ""}" data-act="adventure">${adv}<small class="advsub">${advSub}</small></button>`}
-    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2>${bigStar(a)}<button class="tbgo" data-act="toys"><span aria-hidden="true">🎁</span><b>놀이 상자</b><em>${toysOf(p).length}<small>/${TOYS.length}</small></em></button><div class="chps">${chpHtml}</div><h3 class="chname">${C.icon} ${C.name} <span class="chstar" aria-label="어려움 여섯 가운데 ${ch + 1}">${"★".repeat(ch + 1)}<i>${"★".repeat(CHAPTERS.length - ch - 1)}</i></span><small class="chsay">${C.say}</small>${chNote}</h3><div class="islpic${chLock ? " lock" : ""}"><img src="art/islands/is-${ch + 1}.webp?v=3" width="1200" height="675" alt="${C.name}" draggable="false" decoding="async"></div><div class="map ${C.hard ? "hardmap" : ""}">${region}</div></div>
+    <div class="card mapcard"><h2>🗺️ 탐험 지도 <small>${pg}/${MAP_TOTAL}</small></h2><div class="isbar"><button class="isar l" data-act="isgo" data-arg="-1" aria-label="앞 섬"${ch ? "" : " disabled"}>‹</button><h3 class="chname" aria-live="polite">${C.name} <span class="chstar" aria-label="어려움 여섯 가운데 ${ch + 1}">${"★".repeat(ch + 1)}<i>${"★".repeat(CHAPTERS.length - ch - 1)}</i></span><small class="chsay">${C.say}</small>${chNote}</h3><button class="isar r" data-act="isgo" data-arg="1" aria-label="다음 섬"${ch < CHAPTERS.length - 1 ? "" : " disabled"}>›</button></div><div class="isles"><div class="isrow" id="isrow">${isles}</div></div><div class="isdots" aria-hidden="true">${dotsHtml}</div>${all ? "" : `<button class="pri big wide adv isgo ${boss ? "boss" : ""}" data-act="adventure"><span class="isgt">${adv}<small class="advsub">${advSub}</small></span><span class="point" aria-hidden="true">👆</span></button>`}<div class="map ${C.hard ? "hardmap" : ""}">${region}</div><button class="tbgo" data-act="toys"><span aria-hidden="true">🎁</span><b>놀이 상자</b><em>${toysOf(p).length}<small>/${TOYS.length}</small></em></button>${bigStar(a)}</div>
     ${all ? `<p class="center">${adv}</p>` : ""}
     </div>`;
 }

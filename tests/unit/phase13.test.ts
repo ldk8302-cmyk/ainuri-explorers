@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const mem: Record<string, string> = {};
@@ -10,7 +11,7 @@ import { BREAK_MIN, PLAY_MAX, PLAY_REFILL_MIN, STUDY_MAX_MIN } from "../../src/c
 import { CATS, IT, ITEMS } from "../../src/data/items";
 import { av, EYES, FACES, MOUTHS } from "../../src/art/avatar";
 import { BASE } from "../../src/data/items";
-import { TRACKS, HOME_SONGS, SONG_NAME } from "../../src/core/sound";
+import { MAIN_SONGS, nextMain, TRACKS, HOME_SONGS, SONG_NAME } from "../../src/core/sound";
 
 beforeEach(() => { for (const k of Object.keys(mem)) delete mem[k]; });
 
@@ -76,6 +77,11 @@ describe("😊 얼굴 꾸미기", () => {
 });
 
 describe("🎶 배경음악", () => {
+  test("홈 곡 세 가지가 파일로 있고, 한 곡이 끝나면 방금 곡이 아닌 다른 곡이 나와요", () => {
+    expect(MAIN_SONGS.length).toBe(3);
+    for (const f of MAIN_SONGS) { expect(existsSync("public/" + f), f).toBe(true); for (let i = 0; i < 20; i++) expect(nextMain(f)).not.toBe(f); }
+    expect(new Set(Array.from({ length: 200 }, () => nextMain(null))).size).toBe(3);
+  });
   test("놀이터 6곡 · 문제 3곡 · 놀이 2곡, 모든 곡의 음이 MIDI 범위 안", () => {
     expect(HOME_SONGS.length).toBe(3);
     for (const k of [...HOME_SONGS, "adventure", "study", "playroom", "story", "shop", "sticker"]) {

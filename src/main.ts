@@ -1,3 +1,4 @@
+import { bindIsles, goIsle, stepIsle } from "./ui/isles";
 import { loadBookList, toggleBook } from "./ui/bookAdmin";
 import { evClean, evOn, evWear, owns } from "./game/xmas";
 import { cheer } from "./data/cheer";
@@ -122,7 +123,7 @@ function render() {
     }
     app().innerHTML = emojify(html);
     if (ui.view === "admin") loadBookList(() => { if (ui.view === "admin") render(); });
-    skyBar(); homeSky();
+    skyBar(); homeSky(); bindIsles();
     showStamp();
     showNews();
     showGrow();
@@ -951,7 +952,8 @@ const ACT: Record<string, (arg: string) => void> = {
   instNo: () => { document.getElementById("instq")?.remove(); },
   instYes: () => { document.getElementById("instq")?.remove(); promptInstall().then((shown) => { if (shown) return render(); showInstall(); }); },
   ltab: (k) => { ui.lt = k === "t" ? "t" : "s"; render(); },
-  mapch: (k) => { ui.mapCh = Number(k); render(); },
+  mapch: (k) => goIsle(Number(k)),
+  isgo: (d) => stepIsle(Number(d)),
   reg: (i) => showRegion(Number(i)),
   growX: () => { document.getElementById("growm")?.remove(); hush(); },
   csGo: () => { document.getElementById("csm")?.remove(); hush(); const f = csThen; csThen = null; f?.(); },

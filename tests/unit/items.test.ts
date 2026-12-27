@@ -19,7 +19,7 @@ describe("아이템", () => {
   test("예전 아이템 id 72개가 모두 그대로 있어요(기존 기록 호환)", () => {
     const old = ["h_short", "h_bob", "h_long", "h_pig", "h_bun", "h_pony", "h_curly", "h_spike", "c_black", "c_brown", "c_pink", "c_blue", "c_gold", "c_purple", "c_red", "c_mint", "o_tee", "o_dino", "o_car", "o_robot", "o_ball", "o_sport", "o_hood", "o_rain", "o_bear", "o_dress", "o_heart", "o_flower", "o_gown", "o_ice", "o_star", "m_blush", "m_lip", "m_shadow", "m_shpink", "m_shblue", "m_glitter", "t_cap", "t_magic", "t_straw", "t_grad", "p_ribbon", "p_flower", "p_star", "p_heart", "p_bfly", "p_berry", "p_rainbow", "a_glass", "a_sun", "a_heart", "a_crown", "b_pack", "b_bag", "s_white", "s_red", "s_blue", "s_pink", "s_boot", "k_red", "k_blue", "k_purple", "d_bear", "d_bunny", "d_uni", "d_robot", "d_dino", "d_car", "d_fairy", "d_princess", "d_cat", "d_rocket"];
     expect(old.filter((id) => !IT[id])).toEqual([]);
-    expect(ITEMS.length).toBe(HERO_OPEN ? 226 : 214); // Pu언니 인형 13가지 · 코로 동물 친구 8가지 · 새 옷 34벌 + 새 모양 39벌 · 새 신발 7 · 새 가방 7
+    expect(ITEMS.length).toBe(HERO_OPEN ? 234 : 222); // Pu언니 인형 13가지 · 코로 동물 친구 8가지 · 새 옷 34벌 + 새 모양 39벌 · 새 신발 7 · 새 가방 7 · 새 모자 8
     expect(ITEMS.filter((i) => i.ss).length).toBe(7);
   });
   test("세트 아이템은 모두 있는 아이템이고, 세트를 다 입으면 세트로 인식돼요", () => {
@@ -72,11 +72,11 @@ describe("아이템", () => {
     expect(keepTries(["a_glass"], "t_cap", "t_cap")).toEqual(["a_glass"]); // 또 누르면 그것만 벗기
     expect(keepTries(["a_glass"], "t_cap", "a_crown")).toEqual(["a_glass"]); // 모자와 왕관은 같이 못 써요
   });
-  test("👟👜 신발과 손가방은 모두 상점 그림과 신은 · 든 그림이 있어요", () => {
-    for (const i of ITEMS.filter((x) => ["sh", "bg"].includes(x.slot) && !RETIRED.has(x.id))) {
+  test("👟👜🎩 신발 · 손가방 · 모자는 모두 상점 그림과 신은 · 든 그림이 있어요", () => {
+    for (const i of ITEMS.filter((x) => ["sh", "bg", "ht"].includes(x.slot) && !RETIRED.has(x.id))) {
       expect(existsSync(`public/art/items/it-shop-${i.id}.webp`), i.id).toBe(true);
       const p = blank("신발"); p.own = [i.id]; p.eq = { [i.slot]: i.id };
-      expect(av(lookOf(p)), i.name).toContain(i.slot === "sh" ? `wear/${i.id}.webp` : `it-shop-${i.id}.webp`);
+      expect(av(lookOf(p)), i.name).toContain(i.slot !== "bg" ? `wear/${i.id}.webp` : `it-shop-${i.id}.webp`);
     }
   });
   test("인형은 캐릭터 오른쪽 아래에 있어요", () => {
