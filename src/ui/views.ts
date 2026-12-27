@@ -276,7 +276,7 @@ export function mapView() {
     return `<button class="chp ${k === ch ? "on" : ""} ${ok ? "ok" : lk ? "lock" : ""}" data-act="mapch" data-arg="${k}"${k === ch ? ' aria-current="true"' : ""}><img src="art/islands/is-${k + 1}.webp?v=3" width="1200" height="675" alt="" draggable="false" decoding="async"><span class="isnm">${c.name}</span>${lk ? '<i class="fog" aria-hidden="true"><b></b><b></b><b></b><b></b></i><span class="islk" aria-label="잠겨 있어요">🔒</span>' : ok ? '<span class="isok" aria-label="모두 통과했어요">⭐</span>' : ""}${k === curCh && !lk && !all ? `<span class="isme" aria-hidden="true">${av(lookOf(p), { size: 58 })}</span>` : ""}</button>`;
   }).join("");
   const dotsHtml = CHAPTERS.map((_, k) => `<i class="${k === ch ? "on" : ""} ${chDone(a, k) ? "ok" : ""}"></i>`).join("");
-  const chNote = chLock ? `<small class="chlock">🔒 ${lockReason(a, REG.findIndex((g) => g.ch === ch))}</small>`
+  const chNote = chLock ? `<small class="chlock">🔒 ${CHAPTERS[ch - 1]?.name ?? ""} 다음에 열려요</small>`
     : C.hard ? `<small class="chhard">🔥 🎯${C.pass}점</small>` : `<small class="chfree">🎯 ${C.pass}점</small>`;
   const R0 = all ? null : REG[nx];
   const theme = R0 && R0.th.length === 1 ? THEMES[R0.th[0]]?.name : "";

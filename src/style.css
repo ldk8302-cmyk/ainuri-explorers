@@ -3290,7 +3290,7 @@ main > .subcat, main > .lockh { width: fit-content; max-width: 100%; padding: 5p
 .isbar { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; } .isbar .chname { flex: 1; min-width: 0; margin: 0; }
 .isar { flex: none; width: 52px; height: 54px; min-height: 0; padding: 0 0 6px; border-radius: 20px; background: linear-gradient(180deg, #a98bf5, #7d5bd8); color: #fff; font-size: 40px; line-height: 1; box-shadow: 0 5px 0 #5b3fb0; } .isar:active { transform: translateY(3px); box-shadow: 0 2px 0 #5b3fb0; } .isar:disabled { visibility: hidden; }
 .isdots { display: flex; justify-content: center; gap: 8px; margin: 2px 0 8px; } .isdots i { width: 10px; height: 10px; border-radius: 9px; background: #ddd5ee; transition: width .2s; } .isdots i.ok { background: #ffd04a; } .isdots i.on { width: 28px; background: #8a6be0; }
-.mapcard .chname { font-size: 25px; } .mapcard .chstar { display: inline-block; font-size: 17px; vertical-align: 3px; } .mapcard .chname small { font-size: 15px; }
+.mapcard .chname { font-size: 25px; } .mapcard .chstar { display: block; margin: 2px 0; font-size: 18px; line-height: 1.2; } .mapcard .chname { line-height: 1.25; word-break: keep-all; } .mapcard .chname small { font-size: 15px; line-height: 20px; } .mapcard .chname .chlock { font-size: 14px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .isme, .fog b { animation: none !important; } .chp { transition: none; } }
 .mapcard .tbgo { margin-top: 16px; } .mapcard .bigstar { margin: 12px 0 0; }
 /* 🚀 섬 그림 바로 아래 출발 단추: 통통 뛰고, 손가락이 콕콕 */
