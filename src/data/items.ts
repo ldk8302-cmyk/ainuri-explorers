@@ -89,6 +89,7 @@ export const ITEMS: Item[] = [
   it("o_ice", "ot", "얼음 공주 드레스", 300, { t: "gown", c: "#6ec6ff", d: "snowflake" }),
   it("o_star", "ot", "별빛 드레스", 280, { t: "gown", c: "#9b6bff", d: "star" }),
   it("o_astro", "ot", "우주복", 260, { t: "astro", c: "#f4f6fb", d: "" }),
+  it("o_scuba", "ot", "스쿠버 잠수복", 240, { t: "fire", c: "#25356b", d: "" }),
   it("o_fire", "ot", "소방관 옷", 220, { t: "fire", c: "#e63946", d: "" }),
   it("o_fairy", "ot", "요정 드레스", 260, { t: "fairy", c: "#9be3c0", d: "" }),
   // 👕 새 옷 34벌: 그린 옷의 색 · 무늬 · 가슴 그림을 바꿔 만들었어요(scripts/art/outfit_variants.py)
@@ -187,6 +188,8 @@ export const ITEMS: Item[] = [
   // 안경 3 · 왕관
   it("a_glass", "ac", "안경", 80, "g"), it("a_sun", "ac", "선글라스", 100, "s"), it("a_heart", "ac", "하트 안경", 100, "h"),
   it("a_round", "ac", "금테 안경", 90, "r"),
+  // 🤿 물안경 · 스키 고글 · 스쿠버 마스크(입에 무는 숨대롱)
+  it("a_swim", "ac", "수영 물안경", 100, "swim"), it("a_ski", "ac", "스키 고글", 150, "ski"), it("a_scuba", "ac", "스쿠버 마스크", 180, "scuba"),
   it("a_crown", "cr", "왕관", 250, 1),
   // 가방 2
   it("b_pack", "bg", "책가방", 100, "backpack"), it("b_bag", "bg", "예쁜 가방", 100, "handbag"),
@@ -203,6 +206,7 @@ export const ITEMS: Item[] = [
   // 👟 새 신발 7
   it("s_soccer", "sh", "축구화", 90, { t: "sneaker", c: "#e8413f" }), it("s_dino", "sh", "공룡 운동화", 100, { t: "sneaker", c: "#17636b" }), it("s_ballet", "sh", "발레 슈즈", 100, { t: "shoe", c: "#f3b6c6" }),
   it("s_fur", "sh", "포근 털부츠", 110, { t: "boot", c: "#a9682f" }), it("s_light", "sh", "번쩍번쩍 운동화", 150, { t: "sneaker", c: "#1f55c4" }),
+  it("s_fins", "sh", "첨벙첨벙 오리발", 140, { t: "boot", c: "#45c9b8" }),
   it("s_glass", "sh", "반짝 유리 구두", 240, { t: "shoe", c: "#a9d2f5" }), it("s_rocket", "sh", "로켓 부츠", 260, { t: "boot", c: "#d3d8e0" }),
   // 망토 3
   it("k_red", "cp", "빨강 망토", 150, "#e63946"), it("k_blue", "cp", "파랑 망토", 150, "#3a86ff"),
@@ -268,6 +272,7 @@ export interface ItemSet { id: string; name: string; items: string[]; line: stri
 export const SETS: ItemSet[] = [
   { id: "princess", name: "공주 세트", items: ["o_gown", "a_crown", "s_pink", "d_princess"], line: "공주 세트 완성! 반짝반짝!" },
   { id: "astro", name: "우주비행사 세트", items: ["o_astro", "t_helmet", "s_astro", "d_rocket"], line: "우주비행사 출동! 3, 2, 1 발사!" },
+  { id: "scuba", name: "스쿠버 세트", items: ["o_scuba", "a_scuba", "s_fins"], line: "스쿠버 출동! 바닷속으로 풍덩!" },
   { id: "dino", name: "공룡 세트", items: ["o_dino", "t_dino", "d_dino"], line: "크아앙! 공룡 세트 완성!" },
   { id: "fire", name: "소방관 세트", items: ["o_fire", "t_fire", "s_boot"], line: "소방관 출동! 안전은 내가 지킬게!" },
   { id: "fairy", name: "요정 세트", items: ["o_fairy", "p_bfly", "d_fairy"], line: "요정 세트 완성! 팔랑팔랑!" },

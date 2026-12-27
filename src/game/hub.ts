@@ -88,6 +88,7 @@ export interface SetPower { icon: string; name: string; desc: string; hint?: num
 export const SET_POWER: Record<string, SetPower> = {
   princess: { icon: "👑", name: "공주의 지혜", desc: "단계마다 💡 힌트 +1", hint: 1 },
   astro: { icon: "🚀", name: "우주 부스터", desc: "포인트 +20%", pt: 0.2 },
+  scuba: { icon: "🤿", name: "깊은 바다 숨", desc: "단계마다 💡 힌트 +1 · 경험치 +10%", hint: 1, xp: 0.1 },
   dino: { icon: "🦖", name: "공룡 파워", desc: "경험치 +20%", xp: 0.2 },
   fire: { icon: "🚒", name: "용감한 구조대", desc: "보스를 이기면 +30P 더", boss: 30 },
   fairy: { icon: "🧚", name: "요정 가루", desc: "단계를 끝낼 때마다 +5P", stage: 5 },

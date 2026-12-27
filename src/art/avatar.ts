@@ -208,7 +208,7 @@ function paintedShoes(c: Look, narrow = false) {
   // 로켓 부츠의 옆 날개는 긴바지 밖으로 삐져나오지 않게 발목 아래만 보여요
   const cut = sw === "s_rocket" && (narrow || LONG_WORN.has(BASE_OF[c.oi || ""] || c.oi || ""));
   const id = cut ? "rk" + ++UID : "";
-  return sw ? (cut ? `<clipPath id="${id}"><rect x="0" y="108.5" width="100" height="14"/></clipPath>` : "") + wearImg(sw, 50, 120.2, narrow ? 26 : sw === "s_rocket" ? 34 : c.st === "boot" ? 29 : 30, cut ? ` clip-path="url(#${id})"` : "", c.st === "boot" ? 0.8 : 0.7) : "";
+  return sw ? (cut ? `<clipPath id="${id}"><rect x="0" y="108.5" width="100" height="14"/></clipPath>` : "") + wearImg(sw, 50, 120.2, sw === "s_fins" ? 35 : narrow ? 26 : sw === "s_rocket" ? 34 : c.st === "boot" ? 29 : 30, cut ? ` clip-path="url(#${id})"` : "", c.st === "boot" ? 0.8 : 0.7) : "";
 }
 function shoes(c: Look) {
   const col = c.sh;
@@ -248,7 +248,7 @@ const HAT_FIT: Record<string, [number, number, number, number?]> = {
 const HAT_DX: Record<string, number> = { santa: 8.6 };
 /** 41단계: 입은 옷 그림의 밑단에 맞춰 다리·신발을 아래로 내려요(반바지 밑으로 다리가 보이고, 긴 바지·드레스 밑으로 신발이 보이게)
  *  밑단과 신발 윗부분(≈111.5) 사이 — 반바지 4.5(다리 보임) · 치마 2.5 · 긴 옷 -1.5(신발이 밑단 아래로 살짝) */
-const LONG_WORN = new Set(["o_sport", "o_fire", "o_astro", "o_gown", "o_ice", "o_star"]);
+const LONG_WORN = new Set(["o_sport", "o_fire", "o_astro", "o_scuba", "o_gown", "o_ice", "o_star"]);
 const SKIRT_WORN = new Set(["o_dress", "o_heart", "o_flower", "o_fairy", "o_hanbok", "o_base_f"]);
 function legDrop(oi: string | undefined, wf?: [number, number, number, number]) {
   if (!wf || !oi) return 0;
@@ -439,7 +439,7 @@ export function av(c: Look, o: AvOpt = {}): string {
     ? `<path d="M44.5 56Q50 61.5 55.5 56Q50 58 44.5 56Z" fill="#e63965" stroke="#e63965" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="48" cy="57.4" rx="1.4" ry=".6" fill="#fff" fill-opacity=".6"/>`
     : `<path d="M44 56Q50 62.5 56 56" stroke="#c0605a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   // 40단계: 안경은 상점 그림 그대로 눈 위에 써요(그림이 없으면 아래 그림)
-  const acU = c.ac ? glassesImg(c.ac) : "";
+  const acU = c.ac ? glassesImg(c.ac, 46, HOOD.has(c.ht || "")) : "";
   if (acU) f += acU;
   else if (c.ac === "g") f += '<g fill="#bfe9ff" fill-opacity=".25" stroke="#4a4e69" stroke-width="1.8"><circle cx="41" cy="46" r="7.5"/><circle cx="59" cy="46" r="7.5"/></g><path d="M48.5 46h3M33.5 45L28 43M66.5 45L72 43" stroke="#4a4e69" stroke-width="1.6"/>';
   else if (c.ac === "s") f += '<path d="M32 41H49V48Q49 54 41 54Q32 54 32 48ZM51 41H68V48Q68 54 59 54Q51 54 51 48Z" fill="#23243a"/><path d="M49 43H51M32 42L27 41M68 42L73 41" stroke="#23243a" stroke-width="2"/><path d="M35 43L39 43M54 43L58 43" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>';
