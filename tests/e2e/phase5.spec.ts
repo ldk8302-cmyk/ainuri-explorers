@@ -119,9 +119,12 @@ test.describe("5단계: 순위에서 친구 캐릭터 보기", () => {
     await expect(m).toContainText("지아의 캐릭터");
     await expect(m).toContainText("공주 세트 완성");
     await expect(m.locator(".fit")).toHaveCount(4);
+    await expect(m.locator(".fgot li")).toHaveCount(4); await expect(m).not.toContainText("Lv."); // 단계는 견주지 않아요
+    await expect(m.locator("[data-act=friendX]")).toBeInViewport({ ratio: 1 }); // 옷이 많아도 닫기가 보여요
     await expect(m.locator(".stage svg").first()).toBeVisible();
     await noHorizontalOverflow(p);
     if (ti.project.name === "w390") await shot(p, "5-친구캐릭터");
+    await m.screenshot({ path: `shots/friend-${ti.project.name}.png` });
     // 보기만 해요: 내 꾸미기는 그대로
     const mine = await p.evaluate(() => { const k = (window as any).__kk; return Object.keys(k.st.P[k.st.me].eq).length; });
     await m.locator("[data-act=friendX]").click();
