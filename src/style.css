@@ -2015,7 +2015,12 @@ img.tpic { width: 100%; height: 100%; object-fit: contain; padding: 6%; box-sizi
 .subcat.pu { color: #d6457a; }
 /* 🛠️ 관리자 모드 */
 .note.opbar { background: #2b2d42; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.note.opbar button { padding: 4px 12px; min-height: 0; font-size: 14px; }
+.note.opon { padding: 6px 8px 6px 14px; border: 0; border-radius: 18px; background: #2b2d42d9; } .opon b { font: normal 16px Jua, sans-serif; white-space: nowrap; }
+.opbt { display: flex; gap: 6px; margin-left: auto; }
+.note.opbar button { padding: 4px 12px; min-height: 36px; font-size: 14px; white-space: nowrap; }
+.devck { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 12px 14px; border-radius: 16px; background: #f1ecff; color: #33277c; text-align: left; cursor: pointer; } .devck input { flex: none; width: 24px; height: 24px; accent-color: #6d55d9; } .devck small { display: block; margin-top: 2px; color: #5b5088; font-size: 14px; word-break: keep-all; }
+.opclsb .cvrow { margin: 12px 0; } .opclsb .cvmsg { margin-top: 10px; }
+.opcl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 44vh; overflow-y: auto; padding: 4px; } .opcl button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60px; padding: 8px; border: 2px solid #d9d0fb; border-radius: 18px; background: #fff; color: #33277c; font: normal 18px/1.2 Jua, sans-serif; cursor: pointer; } .opcl button.on { border-color: #6d55d9; background: #ece6ff; } .opcl small { color: #5b5088; font-size: 13px; }
 .opcard .row2 { display: flex; gap: 8px; } .opcard .row2 button { flex: 1; }
 /* 39단계: 그린 스티커 그림 */
 img.stkp { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 2px 2px rgba(122, 74, 44, .25)); }

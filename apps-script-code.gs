@@ -31,6 +31,7 @@
  *        10분에 5번 넘게 틀리면 잠깐 막아요 → { pin: false, wait: true }
  *   GET  ?k=학급코드&pin=비밀번호&op=…  → 선생님 관리(비밀번호가 맞아야 해요)
  *        op=tea&t0=이름&t1=이름 → 이 반 선생님 이름(앱 선생님 화면에서 정해요. 속성 TEACHERS / TEACHERS_반이름)
+ *        op=cls&id=*  → { classes: [[코드, 반이름], …] } 모든 반 목록(TEACHER_PIN 이 맞을 때만. 📱 내 기기 관리자가 써요)
  *        op=give&id=아이id(* = 반 전체)&pt=&tk=&bh=&note=  포인트·티켓·힌트 선물(빼기도 돼요)
  *        op=ren&id=아이id&n=새이름&to=새id                이름 바꾸기(기록은 그대로)
  *        op=del&id=아이id                                 캐릭터 지우기
@@ -362,6 +363,12 @@ function teachers_(cls) {
 function admin_(cls, p) {
   var op = String(p.op || ''), id = String(p.id || '');
   if (id !== '*' && !/^p[0-9a-z]{1,10}$/.test(id)) return { error: 'id' };
+  if (op === 'cls') {
+    // 반 하나의 비밀번호(TEACHER_PIN_반이름)로는 다른 반 코드를 알 수 없어요
+    var ps = PropertiesService.getScriptProperties();
+    if ((cls.sfx && ps.getProperty('TEACHER_PIN' + cls.sfx)) || !ps.getProperty('TEACHER_PIN')) return { error: 'master' };
+    return { ok: true, classes: classes_().map(function (c) { return [c.code, c.name]; }) };
+  }
   if (op === 'tea') {
     var tea = [teaClean_(p.t0), teaClean_(p.t1)];
     PropertiesService.getScriptProperties().setProperty('TEACHERS' + ((cls && cls.sfx) || ''), JSON.stringify(tea));
