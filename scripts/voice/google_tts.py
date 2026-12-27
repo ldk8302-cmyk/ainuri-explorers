@@ -5,20 +5,24 @@
 # - 열쇠는 환경의 네트워크 비밀(texttospeech.googleapis.com)이 붙여 줘요
 import base64, glob, json, os, sys, threading, time, urllib.request, urllib.error
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
-R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R); DST = os.path.join(R, "../../public/voice/st"); USE = os.path.join(R, "google_usage.json")
+R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R); DST = os.path.join(R, "../../public/voice/st"); USE = os.path.join(R, os.environ.get("USAGE", "google_usage.json"))   # 여러 창에서 함께 만들 때는 창마다 한도를 나눠 따로 적어요(탐험지도: google_usage_map.json)
 VOICE, RATE = "ko-KR-Chirp3-HD-Sulafat", float(os.environ.get("RATE", "1.0")); lock = threading.Lock(); U = json.load(open(USE)); RAW = os.environ["RAW"]; os.makedirs(RAW, exist_ok=True); os.makedirs(DST, exist_ok=True)
 last = [0.0]
 
 def others():
-    """다른 작업에서 따로 적은 사용량(google_usage_*.json)도 더해요: 한도는 모두 합친 수예요"""
-    return sum(json.load(open(f))["used"] for f in glob.glob(os.path.join(R, "google_usage_*.json")))
+    """다른 작업에서 따로 적은 사용량(google_usage*.json 가운데 내 것 말고)도 더해요: 한도는 모두 합친 수예요"""
+    return sum(json.load(open(f))["used"] for f in glob.glob(os.path.join(R, "google_usage*.json")) if os.path.basename(f) != os.path.basename(USE))
 
 def book(n):
     """보내기 전에 먼저 적어요(실패해도 센 채로 둬요: 넘치는 것보다 나아요)"""
     with lock:
-        if U["used"] + others() + n > U["limit"]: return False
-        U["used"] += n; json.dump(U, open(USE + ".tmp", "w"), indent=1); os.replace(USE + ".tmp", USE); w = max(0, last[0] + .32 - time.time()); last[0] = time.time() + w
+        if U["used"] + n > U["limit"] or U["used"] + others() + n > 900000: return False   # 창마다 정한 몫 · 모두 합쳐 90만(사용자가 정한 수)
+        U["used"] += n; json.dump(U, open(USE + ".tmp", "w"), indent=1); os.replace(USE + ".tmp", USE); w = max(0, last[0] + float(os.environ.get("PACE", ".32")) - time.time()); last[0] = time.time() + w
     time.sleep(w); return True
+
+def back(n):
+    """너무 많이 보내서 돌려보낸 것(429)은 읽지 않은 글이라 빼요"""
+    with lock: U["used"] -= n; json.dump(U, open(USE + ".tmp", "w"), indent=1); os.replace(USE + ".tmp", USE)
 
 def fetch(a):
     import numpy as np
@@ -30,7 +34,7 @@ def fetch(a):
         b = json.dumps({"input": {"text": x}, "voice": {"languageCode": "ko-KR", "name": VOICE}, "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000, "speakingRate": RATE}}).encode()
         try: r = json.load(urllib.request.urlopen(urllib.request.Request("https://texttospeech.googleapis.com/v1/text:synthesize", b, {"content-type": "application/json"}), timeout=60))
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 503): time.sleep(float(e.headers.get("retry-after") or 15 * (k + 1))); continue
+            if e.code in (429, 500, 503): back(len(x)) if e.code == 429 else None; time.sleep(float(e.headers.get("retry-after") or 15 * (k + 1))); continue
             return h, f"{e.code} {e.read()[:200]!r}"
         except Exception as e: time.sleep(3); continue
         w = base64.b64decode(r["audioContent"]); q = np.frombuffer(w[44:len(w) - len(w) % 2], "<i2")
@@ -47,7 +51,7 @@ def make(h):
     k = np.where(np.abs(y) > max(.004, np.abs(y).max() * .012))[0]
     if not len(k): return h, "빈 소리"
     y = np.concatenate([np.zeros(int(.04 * SR), np.float32), y[max(0, k[0] - int(.03 * SR)):k[-1] + int(.09 * SR)], np.zeros(int(.1 * SR), np.float32)]); g = GOAL - loud(y)
-    for _ in range(3):
+    for _ in range(14):   # 아주 짧은 낱말은 여러 번 맞춰야 크기가 같아져요
         z = limit(y * 10 ** (g / 20)); d = GOAL - loud(z)
         if abs(d) < .4: break
         g += d
