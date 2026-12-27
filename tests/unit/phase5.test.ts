@@ -40,15 +40,15 @@ describe("친구·캐릭터 문제", () => {
     }
     expect([...bad]).toEqual([]);
   });
-  test("우리 반 친구 이름 14명이 문제에 나와요", () => {
-    expect(FRIENDS).toHaveLength(14);
+  test("지어낸 친구 이름 8명이 문제에 골고루 나와요", () => {
+    expect(FRIENDS).toHaveLength(8);
     const seen = new Set<string>();
     for (let i = 0; i < 3000; i++) {
       const s = SUBJ[i % 5], q = funQ(s, 1 + (i % 5));
       if (!q) continue;
       for (const f of FRIENDS) if ((q.sub + q.opts.join("") + String(q.big)).includes(f)) seen.add(f);
     }
-    expect(seen.size).toBe(14);
+    expect(seen.size).toBe(8);
   });
   test("공룡·탈것·공주·티니핑 자료가 서로 겹치지 않아요", () => {
     expect(new Set(DINO.map((d) => d.n)).size).toBe(DINO.length);
