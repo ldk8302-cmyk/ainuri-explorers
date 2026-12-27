@@ -63,7 +63,7 @@ export function useClass(code: string) {
   const pc = LS.get("kk-pc");
   if (pc && pc !== code) {
     LS.set("kk-p@" + pc, LS.get("kk-p") || "{}");
-    LS.set("kk-me@" + pc, JSON.stringify({ me: st.me, nm: LS.get("kk-nm"), g: LS.get("kk-g"), mec: LS.get("kk-mec") }));
+    LS.set("kk-me@" + pc, JSON.stringify({ me: st.me === "__op" ? LS.get("kk-me") : st.me, nm: LS.get("kk-nm"), g: LS.get("kk-g"), mec: LS.get("kk-mec") }));
     LS.set("kk-p", LS.get("kk-p@" + code) || "{}");
     let m: { me?: string | null; nm?: string | null; g?: string | null; mec?: string | null } = {};
     try { m = JSON.parse(LS.get("kk-me@" + code) || "{}") || {}; } catch { m = {}; }

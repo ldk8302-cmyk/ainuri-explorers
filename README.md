@@ -1166,6 +1166,7 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 자료: 다른 그림은 `python3 -I scripts/art/spots.py` → `public/art/spot/` · `src/data/spots.ts`(opencv 필요). 숨은 그림 자리는 `src/data/hides.ts`, 확인 그림은 `scripts/art/hides.py`.
 - 🎨 색칠 밑그림 41장(장면 16 · 동물 25) · 🐶 강아지 동작 5장: 원본은 `docs/art/playroom-src/`, 만들기는 `python3 -I scripts/art/playroom3.py`(끊긴 선 잇기 `FIX`, 햇살 잇기 `SUN`, 강아지 발 높이 맞추기) → `public/art/playroom/` · `src/data/colorPages.ts`.
 - 뺀 놀이: 점 잇기 · 숫자 징검다리 · 그림자 짝 · 옛 풍선 · 따라 하기. 최고 기록은 이 기기에만 남아요.
+- 놀이 중 ✕(그만하기)는 **놀이방 목록**으로 돌아가요. 홈으로는 놀이방이나 결과 화면의 "🏠 홈으로"를 눌러요(`backToGames`, src/main.ts).
 - 시험: `tests/unit/arcade.test.ts` · `tests/e2e/arcade.spec.ts`.
 
 ## 4-91. 🎁 놀이 상자 (91단계)
@@ -1186,3 +1187,10 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 읽은 책은 저장할 때 꾸미기 칸(`eq.zb`)에 글자로 담겨 서버에 올라가요(`src/game/books.ts`). Apps Script는 다시 배포하지 않아도 돼요. 예전에 읽은 책은 그 친구가 읽었던 기기로 다시 들어오면 올라와요.
 - 부르는 이름은 모두 **관리자**로 통일했어요(예전 "운영자 모드" → "관리자 모드").
 - 시험: `tests/unit/books.test.ts` · `tests/e2e/books.spec.ts`.
+
+## 4-94. 📱 내 기기 관리자
+- 관리자 비밀번호를 넣을 때 **📱 내 기기예요**를 고르면 그 기기만 관리자를 기억해요. 다음부터 앱을 열면 바로 관리자 모드(모든 것이 열림 · 기록 안 남음 · 친구 목록에 안 보임)로 시작해요.
+- 위쪽 띠의 **🏫 반 바꾸기**로 어느 반이든 바로 들어가요. 거기서 **📋 이 반 관리자 화면**도 비밀번호 없이 열려요(반마다 따로 정한 비밀번호가 있는 반은 한 번 물어봐요).
+- **나가기**는 이번에 여는 동안만이에요. 완전히 끄려면 관리자 화면 → 관리자 모드 → **이 기기에서 끄기**(기억한 비밀번호와 반 목록도 지워요). 아이들과 함께 쓰는 기기에서는 고르지 마세요.
+- 반 목록: 서버의 `op=cls`가 `TEACHER_PIN`이 맞을 때만 알려 줘요. **`apps-script-code.gs`를 새 버전으로 배포해야** 모든 반이 저절로 나와요. 그 전에는 들어가 본 반과 모두의반만 나오고, 다른 반은 코드를 한 번 쓰면 목록에 남아요.
+- 코드: `src/game/device.ts`(기억 `kk-adm`) · `src/game/teacherLock.ts` · 시험 `tests/e2e/device.spec.ts` · `tests/unit/gas.test.ts`.

@@ -6,3 +6,4 @@ playwright-report
 public/emoji
 
 __pycache__/
+.env

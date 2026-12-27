@@ -3,6 +3,15 @@ import { describe, it, expect } from "vitest";
 import { makeGas } from "../gas-mock.cjs";
 
 describe("apps-script-code.gs", () => {
+  it("모든 반 목록(op=cls)은 관리자 비밀번호 TEACHER_PIN 으로만 받아요", () => {
+    const g = makeGas("blue");
+    Object.assign(g.props, { CLASS_NAME: "파랑새반", CLASSES: "해님반=sun2027", TEACHER_PIN: "7777", "TEACHER_PIN_해님반": "1111" });
+    expect(g.get("blue", { pin: "7777", op: "cls", id: "*" }).classes).toEqual([["blue", "파랑새반"], ["together", "모두의반"], ["sun2027", "해님반"]]);
+    expect(g.get("blue", { pin: "0000", op: "cls", id: "*" })).toEqual({ error: "pin", wait: false });
+    expect(g.get("sun2027", { pin: "1111", op: "cls", id: "*" })).toEqual({ error: "master" });
+    g.props["TEACHER_PIN_해님반"] = "7777"; // 우연히 같아도 반 비밀번호로는 안 돼요
+    expect(g.get("sun2027", { pin: "7777", op: "cls", id: "*" })).toEqual({ error: "master" });
+  });
   it("학급 코드 검사·저장·불러오기·정제", () => {
     const g = makeGas("우리반");
     expect(g.get("틀린코드")).toEqual({ error: "code" });

@@ -137,7 +137,7 @@ function win(extra = "") {
       <p class="msg gwhy">${N(p.dg) ? `📚 오늘 공부 ${Math.min(GAME_PT.max, N(p.dg))}번 → 놀이 포인트가 커졌어요!` : "📚 공부를 먼저 하면 놀이 포인트가 더 커져요!"}</p>
       <button class="${s ? "pri big " : ""}wide" data-act="book">📒 스티커북 보기</button>
       <button class="wide" data-act="games">🎮 다른 놀이 하기</button>
-      <button class="ghost wide" data-act="gquit">🏠 홈으로</button>
+      <button class="ghost wide" data-act="home">🏠 홈으로</button>
     </div>`);
     say(cheer(s ? "sticker" : "game"));
   }, 700);
