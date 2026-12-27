@@ -34,8 +34,8 @@ def fix(p, check):
 
 if __name__ == "__main__":
     H, dst, check = json.load(open(sys.argv[1])), sys.argv[2], "--check" in sys.argv; bad = 0
-    for l in ("ko", "en"):
-        ps = [os.path.join(dst, "ko" if l == "ko" else "", h + ".mp3") for h in H[l]]; no = [p for p in ps if not os.path.exists(p)]
+    for l in H: # ko · en · st(학습방 목소리)
+        ps = [os.path.join(dst, "" if l == "en" else l, h + ".mp3") for h in H[l]]; no = [p for p in ps if not os.path.exists(p)]
         with ThreadPoolExecutor(3) as ex: r = list(ex.map(lambda p: fix(p, check), [p for p in ps if os.path.exists(p)]))
         z = [b if b is not None else a for a, b in r]; far = sum(abs(v - GOAL) > OK for v in z); bad += far
         print(l, "녹음", len(r), "녹음 없음", len(no), "고침", sum(a != b and b is not None for a, b in r), "| 가운데", np.median(z), "가장 작은/큰", min(z), max(z), "| 벗어난 것", far, flush=True)
