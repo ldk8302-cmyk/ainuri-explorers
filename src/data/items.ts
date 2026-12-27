@@ -300,6 +300,15 @@ export function equip(eq: Record<string, string>, item: Item) {
   eq[item.slot] = item.id;
 }
 
+/** 상점 써 보기: 지금까지 써 본 것(tr)과 방금 보던 것(cur) 가운데, 새로 누른 것(next)과 같이 쓸 수 있는 것만 남겨요 */
+export function keepTries(tr: string[], cur: string | null, next: string): string[] {
+  const n = IT[next], off = cur === next; // 같은 것을 또 누르면 그것만 벗어요
+  const all = [...tr, ...(cur && !off ? [cur] : [])].filter((x, i, L) => IT[x] && x !== next && L.indexOf(x) === i);
+  if (!n || off) return all;
+  const out = new Set([n.slot, ...conflicts(n, Object.fromEntries(all.map((x) => [IT[x].slot, x])))]);
+  return all.filter((x) => !out.has(IT[x].slot));
+}
+
 /** 옷 색깔 견본 11가지 */
 export const PAL = ["#ff6fa5", "#ffb3d1", "#ffd23f", "#ff9f1c", "#ef476f", "#4cc9f0", "#3a86ff", "#52b788", "#9b6bff", "#ffffff", "#2b2d42"];
 

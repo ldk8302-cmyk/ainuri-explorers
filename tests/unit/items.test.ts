@@ -1,5 +1,7 @@
+import { palAt } from "../../src/art/avatar";
+import { palBox } from "../../src/art/shopPics";
 import { describe, expect, test } from "vitest";
-import { HERO_OPEN, BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, RETIRED, SETS, tierOf, wornSets } from "../../src/data/items";
+import { keepTries, HERO_OPEN, BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, RETIRED, SETS, tierOf, wornSets } from "../../src/data/items";
 import { PETS, sceneBody } from "../../src/art/extras";
 import { blank, lookOf, lookWith, normalize } from "../../src/game/player";
 import { av } from "../../src/art/avatar";
@@ -61,6 +63,15 @@ describe("아이템", () => {
     const h = av(lookOf(p)), at = (x: string) => { const i = h.indexOf(x); expect(i, x).toBeGreaterThan(0); return i; };
     expect(at("wear/k_red")).toBeGreaterThan(at("wr-o_tee")); expect(at("it-shop-b_bag")).toBeGreaterThan(at("wear/k_red")); expect(at('class="eyes"')).toBeGreaterThan(at("wear/k_red"));
   });
+  test("👓 안경은 모자 · 핀과 함께 써 봐요(써 보기에서도 앞에 쓴 것이 남아요)", () => {
+    for (const h of ITEMS.filter((x) => x.slot === "ht" || x.slot === "pn")) for (const g of ITEMS.filter((x) => x.slot === "ac")) {
+      expect(keepTries([], h.id, g.id), h.name).toEqual([h.id]); expect(keepTries([], g.id, h.id)).toEqual([g.id]);
+      const eq: Record<string, string> = {}; equip(eq, h); equip(eq, g); expect(eq[h.slot]).toBe(h.id); expect(eq.ac).toBe(g.id);
+    }
+    expect(keepTries(["a_glass"], "t_cap", "t_magic")).toEqual(["a_glass"]); // 모자끼리는 바꿔 쓰기
+    expect(keepTries(["a_glass"], "t_cap", "t_cap")).toEqual(["a_glass"]); // 또 누르면 그것만 벗기
+    expect(keepTries(["a_glass"], "t_cap", "a_crown")).toEqual(["a_glass"]); // 모자와 왕관은 같이 못 써요
+  });
   test("👟👜 신발과 손가방은 모두 상점 그림과 신은 · 든 그림이 있어요", () => {
     for (const i of ITEMS.filter((x) => ["sh", "bg"].includes(x.slot) && !RETIRED.has(x.id))) {
       expect(existsSync(`public/art/items/it-shop-${i.id}.webp`), i.id).toBe(true);
@@ -74,8 +85,17 @@ describe("아이템", () => {
       const m = s.match(/it-shop-d_bear\.webp" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/)!;
       const V = s.match(/viewBox="([^"]+)"/)![1].split(" ").map(Number);
       expect(+m[1], ot.id).toBeGreaterThan(60);
-      expect(+m[1] + +m[3], ot.id).toBeLessThanOrEqual(V[0] + V[2]);
-      expect(+m[2] + +m[3], ot.id).toBeLessThanOrEqual(V[1] + V[3]);
+      const [bx, by, bw, bh] = palBox("dl", "bear"), z = +m[3]; // 그림 여백을 뺀 진짜 그림 자리
+      expect(+m[1] + (bx + bw) * z, ot.id).toBeLessThanOrEqual(V[0] + V[2]);
+      expect(+m[2] + (by + bh) * z, ot.id).toBeLessThanOrEqual(V[1] + V[3]);
+    }
+  });
+  test("🐾🧸 동물 친구와 인형은 같은 크기 · 같은 바닥에 좌우 대칭으로 서 있어요", () => {
+    const seen = (slot: "dl" | "pe", v: string, cx: number) => { const q = palAt(slot, v, cx, 119.5), b = palBox(slot, v); expect(b, v).toBeTruthy(); return { mid: q.x + (b[0] + b[2] / 2) * q.z, foot: q.y + (b[1] + b[3]) * q.z, w: b[2] * q.z, h: b[3] * q.z }; };
+    for (const d of ITEMS.filter((i) => i.slot === "dl")) for (const e of ITEMS.filter((i) => i.slot === "pe")) {
+      const D = seen("dl", d.v, 91), E = seen("pe", e.v, 9);
+      expect(D.mid + E.mid, d.id + e.id).toBeCloseTo(100, 1); expect(D.foot).toBeCloseTo(E.foot, 1);
+      for (const x of [D, E]) { expect(x.w).toBeLessThan(34.1); expect(x.h).toBeLessThan(35.1); expect(x.w > 33.9 || x.h > 34.9, d.id + e.id).toBe(true); }
     }
   });
   test("등급이 한쪽에 쏠리지 않아요: 치마 · 겉옷 · 인형도 처음부터 살 수 있는 것이 있고, 등급과 열리는 단계가 맞아요", () => {

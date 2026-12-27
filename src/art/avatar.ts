@@ -1,5 +1,5 @@
 import { ICO } from "./icons";
-import { BASE_OF, WEAR_ASP, WORN_FIT, ARM_AT, glassesImg, pinUrl, capeWear, crownWear, dollUrl, bagUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, starterWorn, shoeWear, wearImg } from "./shopPics";
+import { BASE_OF, WEAR_ASP, WORN_FIT, ARM_AT, glassesImg, pinUrl, capeWear, crownWear, dollUrl, petUrl, palBox, bagUrl, HEM_AT, hatWear, outfitUrl, OUTFIT_BB, starterWorn, shoeWear, wearImg } from "./shopPics";
 import type { Look, Slot } from "../data/items";
 
 /**
@@ -38,6 +38,7 @@ export interface AvOpt {
   vb?: string;       // 잘라 보기(썸네일)
   fill?: boolean;    // width/height 100%
   bg?: boolean;      // 동그란 배경
+  pal?: boolean;     // 무대: 동물 친구도 함께(왼쪽), 인형과 대칭으로 조금 더 바깥에
   aura?: boolean;    // 세트 완성 반짝이
   label?: string;
 }
@@ -237,7 +238,7 @@ function sparkle(x: number, y: number, r: number, col = "#fff", op = 0.95) {
  *  [4] 이 있으면 그림 위에서부터 그 비율까지만 보여요(졸업 모자 술이 얼굴을 가리지 않게) */
 const HAT_FIT: Record<string, [number, number, number, number?]> = {
   cap: [34, 56, 0.62], tophat: [36.5, 64, 0.95], strawhat: [33, 78, 0.9], gradcap: [46.2, 60, 1, 0.74], beanie: [35, 54, 0.72],
-  bunnyband: [45, 62, 1.02], catband: [34, 58, 0.85], dinohat: [35, 64, 0.75], fire: [35, 62, 0.65], helmet: [84, 80, 1],
+  bunnyband: [45, 62, 1.02], catband: [34, 58, 0.85], dinohat: [35, 64, 0.75], fire: [35, 62, 0.65], helmet: [76.5, 70, 0.98],
   santa: [33, 90, 0.78], deerband: [46, 60, 0.82], party: [21, 34, 0.95],
 };
 /** 41단계: 입은 옷 그림의 밑단에 맞춰 다리·신발을 아래로 내려요(반바지 밑으로 다리가 보이고, 긴 바지·드레스 밑으로 신발이 보이게)
@@ -256,8 +257,12 @@ const CAPE_FIT: Record<string, [number, number, number]> = { k_red: [64.5, 68, 0
 const BAG_FIT: [number, number, number] = [27, 96, 25];
 /** 손을 허리께에 모은 긴 드레스는 가방도 그 손에 */
 const BAG_AT: Record<string, [number, number, number]> = { o_gown: [33, 85.5, 25], o_ice: [33, 85.5, 25], o_star: [33, 85.5, 25] };
-/** 인형 크기 */
-const DOLL = 37;
+/** 🐾🧸 동물 친구(왼쪽) · 인형(오른쪽): 그림의 여백을 빼고 진짜 그림이 [너비, 높이] 칸에 꽉 차게, 같은 바닥에 좌우 대칭으로 세워요 */
+const PAL: [number, number] = [34, 35];
+export function palAt(slot: "dl" | "pe", v: string, cx: number, floor: number) {
+  const [bx, by, bw, bh] = palBox(slot, v) || [0.05, 0.05, 0.9, 0.9], z = Math.min(PAL[0] / bw, PAL[1] / bh);
+  return { x: +(cx - (bx + bw / 2) * z).toFixed(2), y: +(floor - (by + bh) * z).toFixed(2), z: +z.toFixed(2) };
+}
 /** 머리 크기: 턱(50, HEAD_Y)을 그대로 두고 HEAD_S배 — 41단계에 1.07 → 0.95(얼굴을 조금 작게) */
 const HEAD_Y = 66, HEAD_S = 0.95;
 /** 모자 꼭대기가 캐릭터 그림 위로 얼마나 나가나요(화면 좌표) → 그만큼 위를 넓혀 잘리지 않게 */
@@ -281,7 +286,7 @@ export function av(c: Look, o: AvOpt = {}): string {
   const size = o.size || 120;
   const wh = o.fill ? 'width="100%" height="100%"' : `width="${size}" height="${Math.round((size * V[3]) / V[2])}"`;
   const pressed = !!c.ht && PRESS.has(c.ht);
-  if (c.ht === "helmet" && ["bun", "spike", "curly"].includes(c.hs)) c = { ...c, hs: c.hs === "curly" ? "bob" : "short" };
+  if (c.ht === "helmet") c = { ...c, hs: ["bun", "spike", "short"].includes(c.hs) ? "short" : "bob" }; // 긴 머리는 헬멧 안에 쏙
   const ot = BODY[c.ot] ? c.ot : "tee";
   const bd = BODY[ot];
   // 39단계: 산 옷 그림(상점 그림과 똑같이) — 아이템 기본 색이면 그린 옷을 몸에 맞춰 입혀요
@@ -438,7 +443,7 @@ export function av(c: Look, o: AvOpt = {}): string {
 
   const defs = `<defs><linearGradient id="${u}s" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff8e1" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5a3d5c" stop-opacity=".2"/></linearGradient><filter id="${u}bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".9"/></filter><filter id="${u}p" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".38" result="d0"/><feColorMatrix in="d0" type="matrix" values=".86 .1 .04 0 .03  .06 .86 .08 0 .02  .05 .1 .8 0 .02  0 0 0 1 0" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .25  0 0 0 .07 0" result="g"/><feComposite in="g" in2="d" operator="in" result="gr"/><feMerge><feMergeNode in="d"/><feMergeNode in="gr"/></feMerge></filter><radialGradient id="${u}f" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#b8603f" stop-opacity=".18"/></radialGradient><radialGradient id="${u}b" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe3f0"/></radialGradient><linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e1" stop-opacity=".22"/><stop offset="1" stop-color="#4a2f3f" stop-opacity=".2"/></linearGradient></defs>`;
   const shine = pressed || c.ht === "helmet" ? "" : `<path d="M33 22Q50 13 67 22" stroke="#fff8e1" stroke-opacity=".12" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  const bh = backHair(c, pressed);
+  const bh = c.ht === "helmet" ? "" : backHair(c, pressed);
   const legs = `<rect x="38" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/><rect x="54" y="102" width="8" height="14" rx="4" fill="${sk}" ${OL}/>`;
   const neck = `<rect x="44.5" y="58" width="11" height="14" rx="4" fill="${sk}"/><path d="M44.5 68Q50 72 55.5 68V64H44.5Z" fill="#000" fill-opacity=".1"/>`;
   const head = `<circle cx="26.5" cy="47" r="4.2" fill="${sk}" ${OL}/><circle cx="73.5" cy="47" r="4.2" fill="${sk}" ${OL}/>${faceShape(c.fs, `fill="${sk}" ${OL}`)}${faceShape(c.fs, `fill="url(#${u}f)"`)}`;
@@ -461,7 +466,11 @@ export function av(c: Look, o: AvOpt = {}): string {
   const label = o.label ? ` aria-label="${o.label}"` : ' aria-hidden="true"';
   const du = c.dl ? dollUrl(c.dl) : "";
   // 인형은 캐릭터 오른쪽 아래, 손 옆 바닥에 서 있어요(옷이 가려지지 않게 — 사용자 요청)
-  const doll = du ? `<image href="${du}" x="${100 - DOLL}" y="${(119.5 + ld - DOLL).toFixed(1)}" width="${DOLL}" height="${DOLL}" preserveAspectRatio="xMidYMax meet"/>` : c.dl ? I(c.dl, 84, 104 + ld, 0.62) : "";
+const palX = o.pal ? 9 : 17, floor = 119.5 + ld;
+  const pic = (slot: "dl" | "pe", v: string, url: string, cx: number) => { const q = palAt(slot, v, cx, floor); return (url ? `href="${url}" ` : "") + `x="${q.x}" y="${q.y}" width="${q.z}" height="${q.z}"`; };
+  const doll = du ? `<image ${pic("dl", c.dl!, du, 100 - palX)}/>` : c.dl ? I(c.dl, 84, 104 + ld, 0.62) : "";
+  const pu = o.pal && c.pe ? petUrl(c.pe) : "";
+  const pal = pu ? `<g class="petwrap" data-act="petpoke" role="button" aria-label="동물 친구"><svg class="pet pic" ${pic("pe", c.pe!, "", palX)} viewBox="0 0 60 60"><image href="${pu}" width="60" height="60"/></svg></g>` : "";
   /** 머리 쪽(뒷머리·얼굴·앞머리·모자·핀·왕관)은 함께 7% 크게 — 귀엽게, 자리는 그대로 */
   const HEAD = `transform="translate(50 ${HEAD_Y}) scale(${HEAD_S}) translate(-50 -${HEAD_Y})"`;
   const pencil = !o.fill && size >= 70;
@@ -474,7 +483,7 @@ export function av(c: Look, o: AvOpt = {}): string {
     (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
     bagBack + (suit ? "" : ld ? legs.replace(/height="14"/g, `height="${14 + ld}"`) : legs) + `<g transform="translate(0 ${ld})">` + (suit ? (c.oi === "o_astro" ? "" : paintedShoes(c, true)) : paintedShoes(c)) + "</g>" +
     `<g ${bt}>${pantsOut || pants}${body}${ou ? "" : bagStrap}${arms}${c.dc && !ou ? I(c.dc, 38, 78, 0.6) : ""}${ou || bagU ? "" : handbag}</g>` +
-    `<g transform="translate(0 ${ld})">` + (suit && c.oi === "o_astro" ? "" : shoes(c)) + "</g>" + hood + neck + paintedOt + (kw ? cape : "") + (ou && !bagU ? `<g ${bt}>${bagStrap}${handbag}</g>` : "") + bagPic + doll + `<g ${HEAD}>` + head + f +
+    `<g transform="translate(0 ${ld})">` + (suit && c.oi === "o_astro" ? "" : shoes(c)) + "</g>" + hood + neck + paintedOt + (kw ? cape : "") + (ou && !bagU ? `<g ${bt}>${bagStrap}${handbag}</g>` : "") + pal + doll + bagPic + `<g ${HEAD}>` + head + f +
     `<g fill="${hc}">${frontHair(c, pressed)}</g>${strands}${shine}${hat}${pin}${crown}</g>${capeClasp}` +
     `</g></svg>`
   );

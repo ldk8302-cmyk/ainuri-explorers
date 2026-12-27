@@ -141,3 +141,27 @@ test("🏅 도전 선물: 책을 읽으면 포인트 없이 받고, 아직이면
   const m = await me(p); expect(m.own).toEqual(["d_pu_wave"]); expect(m.pt).toBe(5);
   await noHorizontalOverflow(p);
 });
+
+test("👟 신발 · 가방 · 망토는 따로 묶여 있고, 저마다 쉬운 것부터 차례로 나와요", async ({ page: p }) => {
+  await p.goto(LOCAL); await enter(p, "정리왕");
+  await p.locator(".tabs [data-act=tab][data-arg=shop]").click(); await p.getByText("신발·가방").first().click();
+  await expect(p.locator(".subcat")).toHaveText([/신발/, /가방/, /망토/]);
+  await expect(p.locator(".lockh")).toHaveCount(0);
+  for (const [n, id] of [[0, "s_"], [1, "b_"], [2, "k_"]] as const) {
+    const ids = await p.locator(".g3").nth(n).locator(".item").evaluateAll((L) => L.map((e) => (e as HTMLElement).dataset.arg!));
+    expect(ids.length).toBeGreaterThan(2); expect(ids.every((x) => x.startsWith(id)), ids.join()).toBe(true);
+  }
+  await p.locator('.item[data-arg="s_rocket"]').click(); await expect(p.locator(".shopstage")).toContainText("별 45개"); // 받는 길은 누르면 나와요
+  await noHorizontalOverflow(p);
+});
+
+test("👓 상점에서 모자 · 안경 · 핀을 차례로 누르면 함께 써 봐요", async ({ page: p }) => {
+  await p.goto(LOCAL); await enter(p, "안경친구");
+  await p.locator(".tabs [data-act=tab][data-arg=shop]").click(); await p.getByText("악세사리").first().click();
+  for (const id of ["t_bunny", "a_glass", "p_star"]) await p.locator(`.item[data-arg=${id}]`).click();
+  const st = p.locator(".shopstage .stagewrap");
+  await expect(st.locator('image[href*="t_bunny"]')).toHaveCount(1); await expect(st.locator('image[href*="a_glass"]')).toHaveCount(1); await expect(st.locator('image[href*="p_star"]')).toHaveCount(1);
+  await p.screenshot({ path: "shots/items/together.png" });
+  await p.locator("[data-act=tryOff]").click(); await expect(st.locator('image[href*="a_glass"]')).toHaveCount(0);
+  await noHorizontalOverflow(p);
+});

@@ -134,7 +134,7 @@ export function petPoke(p: Player) {
   const pe = lookOf(p).pe;
   if (!pe) return;
   const w = document.querySelector(".petwrap");
-  if (w) { w.classList.remove("hop"); void (w as HTMLElement).offsetWidth; w.classList.add("hop"); }
+  if (w) { w.classList.remove("hop"); w.getBoundingClientRect(); w.classList.add("hop"); }
   const t = PET_SAY[pe] || (pe.startsWith("ko") ? "야옹!" : "안녕!");
   setBubble(`${PET_NAME[pe]}: ${t}`);
   sfx("pop");

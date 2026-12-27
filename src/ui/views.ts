@@ -47,7 +47,7 @@ import { starRow } from "./result";
 import { hardOn, hardStk, HARD_STK, HARD_REWARD, hasHard, gradeOf, lvOf, masteredCount, LV_PASS, LV_STK, starsOf } from "../game/levels";
 
 export type PwState = { id: string; n: string; g: "" | "m" | "f"; mode: "set" | "again" | "check"; picks: number[]; first: number[]; tries: number; msg: string; busy: boolean; late: boolean };
-export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastReg: -1, view: "home", lt: "s" as "s" | "t", cat: 0, pv: null as string | null, pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null, cv: "" as "" | "make" | "made", cvMsg: "", made: null as { code: string; name: string } | null };
+export const ui = { pw: null as PwState | null, pwSkip: false, mapCh: -1, lastReg: -1, view: "home", lt: "s" as "s" | "t", cat: 0, pv: null as string | null, /** 상점에서 함께 써 보는 것들(모자 + 안경 + 핀…) */ tr: [] as string[], pvs: null as string | null, ln: "", lg: "" as "" | "m" | "f", stamp: null as Stamp | null, cv: "" as "" | "make" | "made", cvMsg: "", made: null as { code: string; name: string } | null };
 
 /** 선생님 얼굴 액자: 소미 선생님(민트·단발), 향경 선생님(라벤더·웨이브) */
 export const teaAv = (t: number, size = 52) => teacherPic(t, size);
@@ -201,7 +201,6 @@ export function homeView() {
       <div class="stagewrap">
         <div class="sbub" id="sbub" aria-live="polite">안녕?</div>
         ${stageHtml(lookOf(p), wornSets(eqOf(p)).length > 0, 170, "stage alive", `data-act="poke" role="button" aria-label="${esc(p.n)} 캐릭터와 놀기"`, esc(p.n) + " 캐릭터")}
-        ${lookOf(p).pe ? `<div class="petwrap" data-act="petpoke" role="button" aria-label="동물 친구">${pet(lookOf(p).pe!, 66)}</div>` : ""}
       </div>
       <div class="ribbon"><span>${esc(p.n)}</span></div>
     </section>
@@ -493,7 +492,7 @@ export function bookView() {
 /** 썸네일: 내 캐릭터가 그 아이템을 입은 모습을 잘라서 */
 /** 캐릭터 무대: 배경 + 캐릭터(+세트 반짝이) */
 export function stageHtml(look: Look, aura: boolean, size: number, cls: string, attrs = "", label = "") {
-  return `<div class="${cls}${look.sc ? " hasbg" : ""}" ${attrs}>${look.sc ? scene(look.sc) : ""}${av(look, { size, aura, label })}</div>`;
+  return `<div class="${cls}${look.sc ? " hasbg" : ""}" ${attrs}>${look.sc ? scene(look.sc) : ""}${av(look, { size, aura, label, pal: true })}</div>`;
 }
 
 function thumb(id: string, p: Player) {
@@ -573,7 +572,9 @@ export function shopView() {
     action = `<div class="pvbar"><b>${pset.name} 미리보기</b>${have === pset.items.length ? `<button class="pri" data-act="wearSet" data-arg="${pset.id}">세트 입기 ✨</button>` : `<span class="tiny">🎁 ${have}/${pset.items.length}</span>`}</div>`;
   }
   // 무대에 보여 줄 모습
-  const look = pset ? lookWith(p, pset.items) : lookOf(p, pv && !wearing ? pv.id : null);
+  const tr = ui.tr.filter((id) => IT[id] && !isOn(IT[id]) && inShop(IT[id], EV ? [id] : p.own));
+  const look = pset ? lookWith(p, pset.items) : lookWith(p, [...tr, ...(pv && (!wearing || tr.length) && !isBasic(pv.id) ? [pv.id] : pv && !wearing ? [pv.id] : [])]);
+  if (tr.length && !pset) action += `<button class="undress" data-act="tryOff">↩️ 원래 모습으로</button>`;
   const aura = !!pset || wornSets(eqOf(p)).length > 0;
   const sw = ""; // 40단계: 옷이 그린 그림이 되면서 옷 색깔 바꾸기는 없앴어요
   const tile = (i: typeof ITEMS[number]) => {
@@ -581,7 +582,7 @@ export function shopView() {
     const gc = own ? "" : giftCond(i.id), got = !!gc && !EV && condMet(p, gc), lk = !own && !got && !itemOpen(i, p);
     const tag = on ? `<span class="tag on">착용 중</span>` : own ? (EV && !isBasic(i.id) && !p.own.includes(i.id) ? `<span class="tag own evt">🎄 써 봐요</span>` : `<span class="tag own">내 것</span>`) : got ? `<span class="tag gift">🎁 받아요!</span>` : gc && lk ? `<span class="tag want">${condIcon(gc)} ${condTag(gc)}</span>` : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
     const tierTag = i.ss ? `<span class="tier ss">${SEASON_INFO[i.ss].icon} 한정</span>` : t > 1 ? `<span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
-    return `<button class="item t${t} ${i.ss ? "season" : ""} ${ui.pv === i.id ? "sel" : ""} ${on ? "worn" : ""} ${lk ? (gc ? "goal" : "lockd") : ""}" data-act="preview" data-arg="${i.id}">${tierTag}<span class="thumb">${thumb(i.id, p)}</span><span class="iname">${i.name}</span>${tag}</button>`;
+    return `<button class="item t${t} ${i.ss ? "season" : ""} ${ui.pv === i.id ? "sel" : ui.tr.includes(i.id) && !on ? "tried" : ""} ${on ? "worn" : ""} ${lk ? (gc ? "goal" : "lockd") : ""}" data-act="preview" data-arg="${i.id}">${tierTag}<span class="thumb">${thumb(i.id, p)}</span><span class="iname">${i.name}</span>${tag}</button>`;
   };
   let grid: string;
   if (ui.cat === GIFT_TAB) {
@@ -618,6 +619,12 @@ export function shopView() {
         (gift.length ? `<h4 class="lockh gifth">🏅 해내면 선물로 받아요</h4><div class="g3">${gift.map(tile).join("")}</div>` : "") +
         groups.map((c) => { const [a, b] = condAt(p, c); return `<h4 class="lockh">🔒 ${condIcon(c)} ${condSay(c)} 열려요 <small>(지금 ${a}/${b})</small></h4><div class="g3">${lock.filter((i) => itemCond(i) === c).map(tile).join("")}</div>`; }).join("");
     };
+    // 신발 · 가방 · 망토: 종류마다 한 묶음으로 이어서(지금 되는 것 → 🔒 열리는 차례 → 🏅 도전 선물, 저마다 값 순). 여는 길은 누르면 나와요
+    const inRow = (xs: typeof list) => {
+      const at = (i: (typeof list)[number]) => owns(p, i.id) || itemOpen(i, p) || (giftCond(i.id) && condMet(p, giftCond(i.id))) ? -1 : giftCond(i.id) ? 99 : COND_ORDER.indexOf(itemCond(i));
+      return `<div class="g3">${[...xs].sort((a, b) => at(a) - at(b) || a.price - b.price).map(tile).join("")}</div>`;
+    };
+    const BAG_H: [string, string][] = [["👟 신발", "sh"], ["👜 가방", "bg"], ["🧣 망토", "cp"]];
     const pu = list.filter((i) => isPu(i.id)), ko = list.filter((i) => isKo(i.id));
     // 42단계: 악세사리는 핀 → 안경 → 머리띠 → 모자 순으로 묶어서
     const accG = (i: (typeof list)[number]) => (i.slot === "pn" ? 0 : i.slot === "ac" ? 1 : i.slot === "ht" && i.name.includes("머리띠") ? 2 : 3);
@@ -632,13 +639,15 @@ export function shopView() {
         ? `<h3 class="subcat">🌱 기본 옷</h3><div class="g3">${BASICS.map(tile).join("")}</div>` + OT_H.map(([h, ts]) => { const xs = list.filter((i) => ts.includes(i.v.h ? "hero" : i.v.t)); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
       : slots.includes("pn") && slots.includes("ac")
         ? ACC_H.map((h, g) => { const xs = list.filter((i) => accG(i) === g); return xs.length ? `<h3 class="subcat">${h}</h3>${byOpen(xs)}` : ""; }).join("")
+      : slots.includes("sh")
+        ? BAG_H.map(([h, sl]) => { const xs = list.filter((i) => i.slot === sl); return xs.length ? `<h3 class="subcat">${h}</h3>${inRow(xs)}` : ""; }).join("")
         : byOpen(list);
   }
   const gn = claimable(p).length;
   const ss = seasonOf();
   const banner = ss ? `<div class="seasonbar">${SEASON_INFO[ss].icon} <b>${SEASON_INFO[ss].name}</b> 한정! ⏰</div>` : "";
   return `<div class="card shopstage">
-      <div class="stagewrap">${stageHtml(look, aura, 150, "stage small")}${look.pe ? `<div class="petwrap small">${pet(look.pe, 54)}</div>` : ""}</div>
+      <div class="stagewrap">${stageHtml(look, aura, 150, "stage small")}</div>
       <div class="chips"><span>${ico("coin", 22)} ${N(p.pt)}P</span></div>
       ${action}
     </div>
@@ -860,7 +869,7 @@ export function friendModal(f: Player) {
   const LS = LV_ALL.map((s): [string, string, number] => [SUBJ_INFO[s].icon, SUBJ_INFO[s].name, [1, 2, 3, 4, 5].reduce((n, l) => n + starsOf(f, s, l) + starsOf(f, s, l, true), 0)]), sum = LS.reduce((n, x) => n + x[2], 0);
   return `<div class="mbox fbox">
     <h2>${me ? "👑 내 캐릭터" : `${esc(f.n)}의 캐릭터`}</h2>
-    <div class="fscr"><div class="stagewrap">${stageHtml(look, sets.length > 0, 160, "stage")}${look.pe ? `<div class="petwrap small">${pet(look.pe, 54)}</div>` : ""}</div>
+    <div class="fscr"><div class="stagewrap">${stageHtml(look, sets.length > 0, 160, "stage")}</div>
     ${sets.length ? `<p class="fset">✨ ${sets.map((s) => esc(s.name)).join(" · ")} 완성!</p>` : ""}
     <ul class="fgot">${got.map(([i, n, t]) => `<li><span>${i}</span><b>${n}</b><small>${t}</small></li>`).join("")}</ul>
     <h3>학습방에서 모은 별 <small>⭐ ${sum}개</small></h3>

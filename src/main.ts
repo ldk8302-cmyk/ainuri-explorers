@@ -14,7 +14,7 @@ import "./style.css";
 import { REFRESH_MS, TK_MAX } from "./config";
 import { studyMax, breakMin, setParent, adultQ, playMax, setBoxMode } from "./game/parent";
 import { cleanName, errText, esc, N, pid, weekId } from "./core/util";
-import { applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
+import { keepTries, applyItem, BASE, equip, IT, ITEMS, PAL, SETS } from "./data/items";
 import { pet, scene } from "./art/extras";
 import { setTeachers, teaName, TEACHERS, REG, GROUP_BY, topicOf, SUBJ_INFO, CHAPTERS, type StageSub } from "./data/regions";
 import { recordLv, setLv, hardOn, setHard } from "./game/levels";
@@ -819,7 +819,7 @@ const ACT: Record<string, (arg: string) => void> = {
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
   bkOpen: (k) => { toggleBook(k); render(); },
   tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 관리자 화면을 잠갔어요"; render(); },
-  tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
+  tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; ui.tr = []; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false, undefined, -1, 0, !!st.me && (LV_ALL as string[]).includes(s) && hardOn(get(st.me), s as LvSubj)); },
   lvMode: (a) => { const [s, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); saveMe().catch(() => {}); showLevels(s as LvSubj, on === "1" ? "🔥 도전! 두 번 생각해야 풀리는 문제예요. 도전 스티커를 모아 봐요!" : "🌱 기본! 차근차근 배워요."); },
   lvTry: (a) => { const [s, l, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); ACT.lvGo(`${s}:${l}`); },
@@ -863,9 +863,11 @@ const ACT: Record<string, (arg: string) => void> = {
     saveMe(); render();
   },
   seasonGo: () => { ui.cat = SEASON_TAB; ui.pv = null; ui.pvs = null; ACT.tab("shop"); },
-  cat: (i) => { ui.cat = Number(i) || 0; ui.pv = null; ui.pvs = null; st.msg = ""; render(); },
-  preview: (id) => { ui.pv = ui.pv === id ? null : id; ui.pvs = null; st.msg = ""; render(); },
-  previewSet: (id) => { ui.pvs = ui.pvs === id ? null : id; ui.pv = null; st.msg = ""; render(); },
+  cat: (i) => { ui.cat = Number(i) || 0; ui.tr = keepTries(ui.tr, ui.pv, ""); ui.pv = null; ui.pvs = null; st.msg = ""; render(); },
+  /** 써 보기: 앞서 써 본 것 가운데 같이 쓸 수 있는 것은 그대로 두어요(모자 + 안경 + 핀) */
+  preview: (id) => { ui.tr = keepTries(ui.tr, ui.pv, id); ui.pv = ui.pv === id ? null : id; ui.pvs = null; st.msg = ""; render(); },
+  tryOff: () => { ui.tr = []; ui.pv = null; st.msg = ""; render(); },
+  previewSet: (id) => { ui.pvs = ui.pvs === id ? null : id; ui.pv = null; ui.tr = []; st.msg = ""; render(); },
   wearSet: (id) => {
     const p = get(st.me!), set = SETS.find((x) => x.id === id);
     if (!set || !set.items.every((i) => owns(p, i))) return;
@@ -1132,7 +1134,7 @@ function evTick() {
   if (st.playing || st.hold || gameState() || document.querySelector(".modal, .storym")) return;
   const now = evOn(), had = evClean();
   if (now === evWas && !had) return;
-  evWas = now; ui.pv = null; ui.pvs = null;
+  evWas = now; ui.pv = null; ui.tr = []; ui.pvs = null;
   if (!now) st.msg = "🎄 크리스마스 선물 이벤트가 끝났어요. 내 옷과 스티커는 이벤트 전 그대로예요!";
   render();
 }

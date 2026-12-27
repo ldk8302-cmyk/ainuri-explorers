@@ -4,6 +4,7 @@
  * - 꾸민 모습: 인형(dl) · 동물 친구(pe) · 배경(sc)은 몸에 겹치지 않아서 그린 그림으로 보여 줘요
  *   (입는 옷 · 모자 · 머리 · 얼굴은 몸에 맞춰 그려야 해서 그대로 SVG)
  */
+import { PAL_BOX } from "./pals";
 import { ITEMS } from "../data/items";
 import { PAINTED_CHARS, PAINTED_ITEMS, PAINTED_SCENE_BG } from "./painted-list";
 
@@ -24,6 +25,8 @@ export const shopPicUrl = (id: string) => {
 /** 손가방 그림(상점 그림 그대로) */
 export const bagUrl = (v: string) => shopPicUrl(BYV["bg:" + v] || "");
 export const dollUrl = (v: string) => shopPicUrl(BYV["dl:" + v] || "");
+/** 인형 · 동물 그림에서 진짜 그림이 있는 자리 */
+export const palBox = (slot: "dl" | "pe", v: string) => PAL_BOX[BYV[slot + ":" + v] || ""];
 export const petUrl = (v: string) => shopPicUrl(BYV["pe:" + v] || "");
 export const sceneUrl = (v: string) => { const id = BYV["sc:" + v]; return id && SC.has("sc-" + id) ? `art/scenes/sc-${id}.webp` : ""; };
 
