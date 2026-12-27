@@ -291,11 +291,7 @@ export function wornSets(eq: Record<string, string>): ItemSet[] {
 
 /** 같이 쓸 수 없는 것: 머리를 누르는 모자·헬멧 ↔ 왕관 */
 const NO_CROWN = new Set(["cap", "tophat", "strawhat", "gradcap", "beanie", "fire", "dinohat", "helmet", "santa", "gray", "bearb", "bucket", "beret", "rainb", "flap", "pilot", "wizard"]);
-/** 숨대롱은 얼굴을 다 덮는 헬멧 · 공룡 모자 안에 들어가지 않아요 */
-const FULL_HAT = new Set(["helmet", "dinohat"]);
 export function conflicts(item: Item, eq: Record<string, string>): Slot[] {
-  if (item.v === "scuba" && item.slot === "ac") { const h = IT[eq.ht]; return h && FULL_HAT.has(h.v) ? ["ht"] : []; }
-  if (item.slot === "ht" && FULL_HAT.has(item.v) && eq.ac === "a_scuba") return ["ac", ...(NO_CROWN.has(item.v) && eq.cr ? ["cr" as Slot] : [])];
   if (item.slot === "cr") { const h = IT[eq.ht]; return h && NO_CROWN.has(h.v) ? ["ht"] : []; }
   if (item.slot === "ht" && NO_CROWN.has(item.v)) return ["cr"];
   return [];

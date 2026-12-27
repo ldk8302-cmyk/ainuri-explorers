@@ -1,7 +1,7 @@
 import { palAt } from "../../src/art/avatar";
 import { palBox } from "../../src/art/shopPics";
 import { describe, expect, test } from "vitest";
-import { keepTries, HERO_OPEN, BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, RETIRED, SETS, tierOf, wornSets } from "../../src/data/items";
+import { BASE, keepTries, HERO_OPEN, BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, RETIRED, SETS, tierOf, wornSets } from "../../src/data/items";
 import { PETS, sceneBody } from "../../src/art/extras";
 import { blank, lookOf, lookWith, normalize } from "../../src/game/player";
 import { av } from "../../src/art/avatar";
@@ -204,8 +204,9 @@ describe("39단계: 그린 스티커", () => {
 describe("🤿 스쿠버 세트", () => {
   const w = (...ids: string[]) => { const eq: Record<string, string> = {}; ids.forEach((id) => equip(eq, IT[id])); return eq; };
   test("잠수복 · 마스크 · 오리발을 모두 입으면 세트가 돼요", () => { expect(wornSets(w("o_scuba", "a_scuba", "s_fins")).map((s) => s.id)).toContain("scuba"); });
-  test("숨대롱 마스크는 얼굴을 덮는 헬멧과만 같이 못 써요(다른 모자 · 고글은 함께)", () => {
-    expect(w("t_helmet", "a_scuba").ht).toBeUndefined(); expect(w("a_scuba", "t_helmet").ac).toBeUndefined(); expect(w("a_scuba", "a_crown", "t_dino").cr).toBeUndefined();
-    expect(w("t_cap", "a_scuba")).toMatchObject({ ht: "t_cap", ac: "a_scuba" }); expect(w("t_helmet", "a_ski")).toMatchObject({ ht: "t_helmet", ac: "a_ski" });
+  test("고글은 모든 모자와 함께 써요 · 얼굴을 덮는 헬멧에서는 숨대롱만 빼고 마스크만 보여요", () => {
+    for (const h of ["t_helmet", "t_dino", "t_cap"]) for (const a of ["a_scuba", "a_ski", "a_swim"]) expect(w(a, h)).toMatchObject({ ht: h, ac: a });
+    const src = (h: string) => av({ ...BASE.f, ac: "scuba", ht: IT[h].v } as never);
+    expect(src("t_helmet")).toContain("art/wear/a_scubain.webp"); expect(src("t_cap")).toContain("art/wear/a_scuba.webp");
   });
 });

@@ -95,12 +95,13 @@ const GOGGLES: Record<string, [number, number, number, number]> = {
   a_ski: [22.81, 33.16, 54.38, 23.10],
   a_swim: [22.81, 37.37, 54.38, 18.09],
   a_scuba: [22.81, 13.21, 55.43, 51.69],
+  a_scubain: [27.36, 32.46, 44.11, 23.80],
 };
 /** 안경 그림을 두 눈(가운데 41·59, 높이 y)에 맞춰 놓아요 */
-export function glassesImg(v: string, eyeY = 46) {
+export function glassesImg(v: string, eyeY = 46, hood = false) {
   const it = ITEMS.find((i) => i.slot === "ac" && i.v === v), g = it && GLASSES[it.id];
-  const f = it && GOGGLES[it.id];
-  if (f) return `<image href="art/wear/${it!.id}.webp" x="${f[0]}" y="${(f[1] + eyeY - 46).toFixed(2)}" width="${f[2]}" height="${f[3]}" preserveAspectRatio="none"/>`;
+  const gid = it?.id === "a_scuba" && hood ? "a_scubain" : it?.id || "", f = GOGGLES[gid]; // 얼굴을 덮는 헬멧 속에서는 숨대롱을 떼요
+  if (f) return `<image href="art/wear/${gid}.webp" x="${f[0]}" y="${(f[1] + eyeY - 46).toFixed(2)}" width="${f[2]}" height="${f[3]}" preserveAspectRatio="none"/>`;
   if (!g) return "";
   const [asp, l, r, ly] = g, W = 18 / (r - l), H = W / asp, x = 50 - W * ((l + r) / 2), y = eyeY - H * ly;
   const cut = it!.id === "a_glass" ? W * 0.1 : 1.2; // 갈색 안경은 그림에 붙어 있던 짧은 다리를 잘라 냈어요

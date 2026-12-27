@@ -67,6 +67,7 @@ def wear(im, n):
 for n, x, y, col in [('a_ski', 0, 0, ((255, 170, 90), (250, 120, 170))), ('a_swim', 512, 0, ((120, 200, 255), (90, 160, 245))), ('a_scuba', 0, 512, ((150, 225, 255), (110, 195, 235)))]:
     c = cell(x, y); W = lens(c, col, .26); G = lens(c, col, .62)
     if n == 'a_scuba':
+        e = np.asarray(W).copy(); e[:, 440:, 3] = 0; e[:, :62, 3] = 0; wear(Image.fromarray(e), 'a_scubain')  # 헬멧 속: 마스크만
         r = snorkel(c); o = []
         for g in (W, G): b = r.copy(); front = np.asarray(b).copy(); base = Image.new('RGBA', (512, 512)); base.alpha_composite(b); base.alpha_composite(g); o.append(base)
         W, G = o
