@@ -48,7 +48,7 @@ let gm: GamesMod | null = null;
 let gmP: Promise<GamesMod> | null = null;
 function loadGames(): Promise<GamesMod> {
   if (gm) return Promise.resolve(gm);
-  return (gmP ??= import("./ui/games").then((m) => { gm = m; m.setGameExit(goHomeFromGame); return m; }).catch((e) => { gmP = null; throw e; }));
+  return (gmP ??= import("./ui/games").then((m) => { gm = m; m.setGameExit(backToGames); return m; }).catch((e) => { gmP = null; throw e; }));
 }
 const gameState = () => (gm ? gm.gameState() : null);
 const exitGame = () => gm?.exitGame();
@@ -886,7 +886,7 @@ const ACT: Record<string, (arg: string) => void> = {
   /** 점수 화면에서: 탐험 지도 · 학습방으로 */
   rgo: (v) => { st.hold = false; hush(); ui.mapCh = -1; ui.view = v; st.msg = ""; render(); window.scrollTo(0, 0); },
   rgift: () => { const e = document.getElementById("rsheet"); if (e) e.hidden = !e.hidden; },
-  home: () => { if (gameState()) return exitGame(); st.hold = false; ui.view = "home"; hush(); render(); },
+  home: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "home"; hush(); render(); },
   ix: (a) => play.ix(a),
   replay: () => play.replaySound(),
   games: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "games"; try { seeGames(get(st.me!)); visited(st.me!, "g"); } catch { /* */ } hush(); render(); window.scrollTo(0, 0); },
@@ -1190,8 +1190,9 @@ function firstBook() {
   try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch { return; }
   setTimeout(() => { if (ui.view === "book") showStkGuide(); }, 300);
 }
-function exitGameQuiet() { if (!gm) return; gm.setGameExit(() => {}); gm.exitGame(); gm.setGameExit(goHomeFromGame); }
-function goHomeFromGame() { st.hold = false; ui.view = "home"; render(); }
+function exitGameQuiet() { if (!gm) return; gm.setGameExit(() => {}); gm.exitGame(); gm.setGameExit(backToGames); }
+/** 놀이의 ✕(그만하기)는 바로 앞 화면인 놀이방 목록으로 가요. 홈으로 가는 건 "홈으로" 버튼만 */
+function backToGames() { st.hold = false; ui.view = "games"; hush(); render(); window.scrollTo(0, 0); }
 
 document.addEventListener("click", (e) => {
   const el = (e.target as HTMLElement)?.closest?.("[data-act]") as HTMLElement | null;

@@ -1166,6 +1166,7 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 자료: 다른 그림은 `python3 -I scripts/art/spots.py` → `public/art/spot/` · `src/data/spots.ts`(opencv 필요). 숨은 그림 자리는 `src/data/hides.ts`, 확인 그림은 `scripts/art/hides.py`.
 - 🎨 색칠 밑그림 41장(장면 16 · 동물 25) · 🐶 강아지 동작 5장: 원본은 `docs/art/playroom-src/`, 만들기는 `python3 -I scripts/art/playroom3.py`(끊긴 선 잇기 `FIX`, 햇살 잇기 `SUN`, 강아지 발 높이 맞추기) → `public/art/playroom/` · `src/data/colorPages.ts`.
 - 뺀 놀이: 점 잇기 · 숫자 징검다리 · 그림자 짝 · 옛 풍선 · 따라 하기. 최고 기록은 이 기기에만 남아요.
+- 놀이 중 ✕(그만하기)는 **놀이방 목록**으로 돌아가요. 홈으로는 놀이방이나 결과 화면의 "🏠 홈으로"를 눌러요(`backToGames`, src/main.ts).
 - 시험: `tests/unit/arcade.test.ts` · `tests/e2e/arcade.spec.ts`.
 
 ## 4-91. 🎁 놀이 상자 (91단계)
