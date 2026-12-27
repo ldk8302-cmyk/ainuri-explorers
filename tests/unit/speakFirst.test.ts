@@ -16,7 +16,7 @@ describe("🎤 말하기는 아이가 먼저", () => {
     for (const q of Q.values()) expect(n(voiceOf(q).text), q.sub).not.toContain(n(q.x.say));
   });
   it("문제와 확인용 소리가 모두 녹음돼 있어요", () => {
-    const ix = { en: new Set<string>(JSON.parse(readFileSync("public/voice/index.json", "utf8"))), ko: new Set<string>(JSON.parse(readFileSync("public/voice/ko/index.json", "utf8"))) };
+    const ix = { en: new Set<string>(JSON.parse(readFileSync("public/voice/index.json", "utf8"))), ko: new Set<string>(["ko", "st"].flatMap((d) => JSON.parse(readFileSync(`public/voice/${d}/index.json`, "utf8")))) };
     const miss: Record<string, Record<string, string>> = { en: {}, ko: {} };
     const chk = (t: string, lang: string) => { const l = lang.startsWith("en") ? "en" : "ko", has = (x: string) => ix[l].has(voiceHash(x)); if (has(t)) return; for (const x of l === "en" ? voiceParts(t) : [t]) if (!has(x)) miss[l][voiceHash(x)] = voiceKey(x); };
     for (const q of Q.values()) { const v = voiceOf(q); chk(v.text, v.lang); chk(q.x.say, q.x.lang); }

@@ -112,13 +112,18 @@ function voicePack(l: VL = "en"): Set<string> | null {
 }
 const vlOf = (lang: string): VL => (lang === NURI ? "nu" : lang.toLowerCase().startsWith("en") ? "en" : "ko");
 /* ✏️ 학습방 목소리: 학습방(단계 문제 · 주제 카드 · 주제 퀴즈)에서는 한 목소리(voice/st/)로만 읽어요.
- * 그림책 · 모험과 같은 낱말을 함께 써도 그쪽 목소리는 바뀌지 않게 묶음을 따로 뒀어요. 여기 없는 글은 예전 녹음 → 기기 목소리 차례예요. */
+ * 그림책 · 모험과 같은 낱말을 함께 써도 그쪽 목소리는 바뀌지 않게 묶음을 따로 뒀어요. 여기 없는 글은 예전 녹음 → 기기 목소리 차례예요.
+ * 학습방 · 탐험지도에서만 쓰는 글의 예전 녹음(voice/ko)은 앱 용량 때문에 지웠어요. */
 let room = false;
 /** 학습방에 들어갔을 때 true, 다른 곳으로 가면 false */
 export function studyRoom(on: boolean) { room = on; if (on) preloadVoice("st"); }
 /** 학습방에서는 학습방 목소리를 먼저 찾아요(목록을 받는 중이면 st 로 기다려요) */
 function roomOf(l: VL, t: string, waited = false): VL {
-  if (l !== "ko" || !room || !recOn("ko")) return l;
+  if (l !== "ko" || !recOn("ko")) return l;
+  if (!room) { // 다른 곳: 예전 녹음이 먼저예요. 거기 없는 글만 학습방 녹음을 빌려요(기기 목소리보다 나아요)
+    if (!vSet.ko || vSet.ko.has(voiceHash(t))) return "ko";
+    const s = voicePack("st"); return s ? (s.has(voiceHash(t)) ? "st" : "ko") : vLoading.st && !waited ? "st" : "ko";
+  }
   const v = voicePack("st");
   return v ? (v.has(voiceHash(t)) ? "st" : "ko") : vLoading.st && !waited ? "st" : "ko";
 }

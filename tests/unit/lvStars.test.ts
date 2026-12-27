@@ -30,8 +30,8 @@ describe("⭐ 별 다섯 개", () => {
     expect(nextPics(p, "e", 2).length).toBe(3);
   });
   it("누리가 하는 말이 모두 녹음돼 있어요", () => {
-    const L = [{ stars: 0 }, { stars: 5 }, { stars: 5, star: true, full: true }, ...[1, 2, 3, 4].map((stars) => ({ stars, star: true }))].map(starSay), ix = JSON.parse(readFileSync("public/voice/ko/index.json", "utf8"));
-    const miss = Object.fromEntries(L.filter((t) => !ix.includes(voiceHash(t)) || !existsSync(`public/voice/ko/${voiceHash(t)}.mp3`)).map((t) => [voiceHash(t), voiceKey(t)]));
+    const L = [{ stars: 0 }, { stars: 5 }, { stars: 5, star: true, full: true }, ...[1, 2, 3, 4].map((stars) => ({ stars, star: true }))].map(starSay), has = (t: string) => ["st", "ko"].some((d) => JSON.parse(readFileSync(`public/voice/${d}/index.json`, "utf8")).includes(voiceHash(t)) && existsSync(`public/voice/${d}/${voiceHash(t)}.mp3`)); // 학습방에서는 st → ko 차례로 찾아요
+    const miss = Object.fromEntries(L.filter((t) => !has(t)).map((t) => [voiceHash(t), voiceKey(t)]));
     if (process.env.STAR_OUT) writeFileSync(process.env.STAR_OUT, JSON.stringify(miss));
     expect(miss).toEqual({});
   });

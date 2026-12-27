@@ -79,7 +79,7 @@ function schedule(ms: number) {
 export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0, lh = false) {
   clearTimeout(timer);
   hush();
-  st.playing = true; st.hold = false; studyRoom(!map);
+  st.playing = true; st.hold = false; studyRoom(true); // 탐험지도 퀴즈도 학습방과 같은 목소리
   stopIdle(); music(map ? "advq" : "studyq"); // 🎵 모험 퀴즈는 모험 곡을 아주 작게, 학습방 문제는 학습방 곡을 잔잔히
   try { S = startStage(get(st.me!), sub, map, grp, reg, lv, lh); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { const s0 = S; S.rv = dueReview(st.me!).filter((q) => reviewFits(s0, q)).slice(0, 2); } catch { /* */ }

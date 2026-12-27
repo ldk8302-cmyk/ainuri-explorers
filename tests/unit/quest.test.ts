@@ -93,9 +93,9 @@ function check(s: Step) {
 
 test("이야기 모험의 말과 동물 소리는 모두 녹음이 있어요", () => {
   const M: Record<string, string> = {}; for (const t of LINES()) M[voiceHash(t)] = t;
-  // 새로 만들기: QUEST_OUT=q.json npx vitest run quest → python3 scripts/voice/story_ko.py q.json public/voice
-  if (process.env.QUEST_OUT) { const have = new Set<string>(JSON.parse(readFileSync("public/voice/ko/index.json", "utf8"))); writeFileSync(process.env.QUEST_OUT, JSON.stringify(Object.fromEntries(Object.entries(M).filter(([h]) => !have.has(h))), null, 1)); return; }
-  const have = new Set<string>(JSON.parse(readFileSync("public/voice/ko/index.json", "utf8")));
+  // 새로 만들기: QUEST_OUT=q.json npx vitest run quest → USAGE=google_usage_map.json scripts/voice/google_tts.py q.json
+  if (process.env.QUEST_OUT) { const have = new Set<string>(JSON.parse(readFileSync("public/voice/st/index.json", "utf8"))); writeFileSync(process.env.QUEST_OUT, JSON.stringify(Object.fromEntries(Object.entries(M).filter(([h]) => !have.has(h))), null, 1)); return; }
+  const have = new Set<string>(JSON.parse(readFileSync("public/voice/st/index.json", "utf8"))); // 탐험지도는 voice/st 로만 읽어요
   expect(Object.entries(M).filter(([h]) => !have.has(h)).map(([, t]) => t)).toEqual([]);
   for (const k of ["hen", "cow", "sheep", "pig", "cat", "dog", "bird", "rain", "waves", "brush", "snore", "knock", "horn", "siren", "fire", "alarm"]) expect(existsSync(`public/audio/ani/${k}.mp3`)).toBe(true);
   const en = new Set<string>(JSON.parse(readFileSync("public/voice/index.json", "utf8")));
