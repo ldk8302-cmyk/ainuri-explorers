@@ -21,18 +21,21 @@ def book(n):
     time.sleep(w); return True
 
 def fetch(a):
+    import numpy as np
     from say_ko import read
     h, t = a; f = os.path.join(RAW, h + ".wav"); x = read(t)
     if os.path.exists(f) and not os.environ.get("FORCE"): return h, "ok"
-    b = json.dumps({"input": {"text": x}, "voice": {"languageCode": "ko-KR", "name": VOICE}, "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000, "speakingRate": RATE}}).encode()
-    for k in range(5):
+    for k in range(7):
         if not book(len(x)): return h, "한도"
+        b = json.dumps({"input": {"text": x}, "voice": {"languageCode": "ko-KR", "name": VOICE}, "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000, "speakingRate": RATE}}).encode()
         try: r = json.load(urllib.request.urlopen(urllib.request.Request("https://texttospeech.googleapis.com/v1/text:synthesize", b, {"content-type": "application/json"}), timeout=60))
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 503): time.sleep(float(e.headers.get("retry-after") or 15 * (k + 1))); continue
             return h, f"{e.code} {e.read()[:200]!r}"
         except Exception as e: time.sleep(3); continue
-        open(f + ".t", "wb").write(base64.b64decode(r["audioContent"])); os.replace(f + ".t", f); return h, "ok"
+        w = base64.b64decode(r["audioContent"]); q = np.frombuffer(w[44:len(w) - len(w) % 2], "<i2")
+        if not len(q) or np.abs(q.astype(int)).max() < 3300: x = read(t) + ("." if k % 2 == 0 else ""); continue # 한 글자 낱말은 가끔 소리 없는 파일이 와요 → 다시(키우면 잡음만 커져요)
+        open(f + ".t", "wb").write(w); os.replace(f + ".t", f); return h, "ok"
     return h, "실패"
 
 def make(h):
