@@ -30,9 +30,11 @@ const saved = (p: Page) => p.evaluate(() => JSON.stringify(Object.entries(localS
 test("한 번 로그인하면 늘 관리자로 시작 · 모든 반을 오가도 기록 없음 · 내 아이 기록은 그대로", async ({ page: p, context }, info) => {
   test.setTimeout(90_000);
   const gas = mk(); await wire(context, gas);
+  await context.addInitScript(() => { (window as any).__kkNews = true; }); // 소식 창도 진짜처럼 띄워요
   await p.goto(SERVER);
   await p.locator("#cc").fill("blue"); await p.locator("[data-act=setCode]").click();
   await enter(p, "하준"); const kid = await me(p);
+  await p.locator("[data-act=newsOk]").click();
   await expect.poll(() => Object.keys(gas.get("blue").players).length).toBe(1);
   await lock(p, "7777", true);
   await expect(p.locator(".opbar")).toBeVisible(); expect(await me(p)).toBe("__op");
@@ -41,6 +43,7 @@ test("한 번 로그인하면 늘 관리자로 시작 · 모든 반을 오가도
   const before = posts;
   // 새로 열어도 비밀번호 없이 관리자
   await p.reload(); await expect(p.locator(".opbar")).toBeVisible(); expect(await me(p)).toBe("__op");
+  await p.waitForTimeout(800); await expect(p.locator("#newsm")).toHaveCount(0); // 관리자에게는 소식 창이 안 나와요
   // 해님반으로
   await p.locator("[data-act=opCls]").click();
   await expect(p.locator('.opcl [data-arg="sun2027"]')).toBeVisible(); await expect(p.locator(".opcl button")).toHaveCount(4);

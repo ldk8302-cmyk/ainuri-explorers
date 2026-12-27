@@ -497,6 +497,7 @@ function showStamp() {
 const NVK = (id: string) => "kk-nv-" + id;
 /** 🥚 누리가 자랐을 때 축하(홈에서 한 번) */
 function showGrow() {
+  if (isOp(st.me)) return;
   if (st.me && st.P[st.me]) nuriBase(get(st.me));
   if (!st.me || !st.P[st.me] || ui.view !== "home" || ui.stamp || st.playing || !fxOk()) return;
   if (document.querySelector("#newsm, #consm, #growm, #csm, .modal")) return;
@@ -512,6 +513,7 @@ function showGrow() {
   sfx("fanfare"); if (g > 1) say("누리가 자랐어요!", "ko-KR", () => { if (document.getElementById("growm")) say(NURI_STEPS[g].say, NURI); }); else say(`누리가 자랐어요! ${NURI_STEPS[g].say}`);
 }
 function showNews() {
+  if (isOp(st.me)) return; // 🛠️ 관리자는 기록이 안 남아 열 때마다 다시 나와요 → 소식 창을 띄우지 않아요
   if (!st.me || !st.P[st.me] || ui.view !== "home" || ui.stamp || document.getElementById("newsm")) return;
   try { if ((navigator as any).webdriver && !(window as any).__kkNews) return; } catch { /* */ }
   if (LS.get(NVK(st.me)) === NEWS_VER) return;
