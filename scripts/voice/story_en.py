@@ -4,6 +4,7 @@
 # 낱말 시간표: faster-whisper(small)로 녹음을 다시 들어 낱말마다 시작 시각을 찾고, 원래 글의 어절에 맞춰요
 # 1) STORY_OUT=en.json npx vitest run voice
 # 2) python3 scripts/voice/story_en.py en.json public/voice [목소리 F1]
+#    🔁 문장이 여럿인 줄은 SPLIT=1 을 꼭 붙여요: WARM=1 SPEED=0.72 SPLIT=1 python3 story_en.py …
 # 결과: public/voice/<해시>.mp3 · public/voice/index.json · public/voice/tm.json에 {해시: [낱말마다 시작 ms]}
 import json, os, sys, re, subprocess, difflib
 import numpy as np
@@ -101,6 +102,39 @@ def blind(text, wav16):
         if "".join(a[i:j]) != "".join(b[k:l]): miss += max(j - i, l - k)
     return miss, h.strip()
 
+# ✂️ SPLIT=1 : 문장마다 따로 읽어 이어 붙여요(짧은 문장 여럿을 한 번에 읽히면 "star, star"처럼 낱말을 되풀이하거나 "f… first"처럼 더듬어요)
+#   문장마다 힌트 없이 다시 듣고, 낱말이 틀리거나 문장 가운데가 끊기면 다시 만들어 가장 좋은 것을 골라요
+SPLIT = os.environ.get("SPLIT") == "1"; TRIES = int(os.environ.get("TRIES", "9")); PAUSE = 0.42
+NUM = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven"}
+def gaps(x, sr=16000, least=.12):
+    """문장 가운데 소리가 끊긴 곳의 수(앞뒤 빈 소리는 빼고)"""
+    w = sr // 100; n = len(x) // w; e = np.sqrt((x[:n * w].reshape(n, w) ** 2).mean(axis=1)); on = np.where(e > max(.004, e.max() * .03))[0]
+    return int((np.diff(on) > least * 100).sum()) if len(on) else 9
+def sentences(say): return [x for x in re.split(r"(?<=[.!?…])(?<!Ms\.)\s+", say.replace('"', "")) if re.search(r"[A-Za-z]", x)]
+def one(sent):
+    from scipy.signal import resample_poly
+    best = None
+    for k in range(TRIES):
+        w = _trim(slow(synth(sent, (24, 32, 40, 28, 36)[k % 5], SPEED + (0, .02, .04)[k % 3])))
+        x = resample_poly(np.concatenate([np.zeros(SR // 4, np.float32), w.astype(np.float32), np.zeros(SR // 3, np.float32)]), 160, 441).astype(np.float32)
+        h = " ".join(s.text for s in asr.transcribe(x, language="en", beam_size=1, temperature=0, condition_on_previous_text=False, without_timestamps=True, max_new_tokens=60)[0])
+        h = re.sub(r"\d", lambda m: " " + NUM.get(m.group(), m.group()) + " ", h).replace("-", " ").replace("T. Rex", "tee rex").replace("T Rex", "tee rex")
+        f = lambda s: re.sub(r"[^a-z* ]", " ", re.sub(r"[’']", "", s.lower())).replace("okay", "ok").replace("t rex", "tee rex").split()
+        a, b = f(NAME_RE.sub(" * ", sent.replace("-", " "))), f(h); miss = 0
+        for op, i, j, q, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if op == "equal" or ("*" in a[i:j] and l - q <= 3 * a[i:j].count("*") + (j - i)): continue
+            if "".join(a[i:j]) != "".join(b[q:l]): miss += max(j - i, l - q)
+        cut = max(0, gaps(x) - len(re.findall(r",\s", sent)) - len(NAME_RE.findall(sent)))
+        sc = miss * 2 + cut
+        if best is None or sc < best[0]: best = (sc, w, h.strip(), miss, cut)
+        if sc == 0: break
+    if best[0]: print("  ⚠️", sent, "→", best[2], "틀림", best[3], "끊김", best[4], flush=True)
+    return best[1]
+def joined(say):
+    out = []
+    for i, x in enumerate(sentences(say)): out += ([np.zeros(int(PAUSE * SR), np.float32)] if i else []) + [one(x)]
+    return np.concatenate(out + [np.zeros(int(.6 * SR), np.float32)]).astype(np.float32)
+
 bad = []
 for n, (h, t) in enumerate(M.items()):
     say = re.sub(r"(?<=[A-Za-z])’(?=[A-Za-z])", "'", t)  # It’s · I’m 처럼 낱말 속 ’ 는 ' 로(지우면 Its · Im 으로 읽어요)
@@ -110,11 +144,12 @@ for n, (h, t) in enumerate(M.items()):
     say = re.sub(r"\bT\. rex\b", "tee rex", say)  # 🦖 T. rex는 점에서 끊지 않고 "티 렉스"로
     if STRETCH != 1:  # 🔵 「파란 단추의 비밀」부터: 발음기호로 확인해 틀리게 읽던 말을 소리 나는 대로(화면 글자는 그대로)
         for a, b in {"Do, re, mi": "Doe, ray, me", "Achoo": "Ah, choo", "G-g-ghosts": "Guh, guh, ghosts", "Apple Pu ": "Apple Poo "}.items(): say = say.replace(a, b)
+    elif SPLIT: say = say.replace("Achoo", "Ah-choo").replace("Rawr", "Rahr")
     wp = os.path.join(KO, h + ".wav")
     # 다시 들어 본 글이 원래 글과 많이 다르면(발음이 뭉개짐) 설정을 바꿔 다시 만들어요 — 가장 잘 들린 것을 골라요
     best = None
-    for steps, speed in ((24, SPEED), (32, SPEED), (40, SPEED + 0.04), (28, SPEED), (36, SPEED + 0.02)):
-        wav = slow(synth(say, steps, speed))
+    for steps, speed in (((0, 0),) if SPLIT else ((24, SPEED), (32, SPEED), (40, SPEED + 0.04), (28, SPEED), (36, SPEED + 0.02))):
+        wav = joined(say) if SPLIT else slow(synth(say, steps, speed))
         tts.save_audio(wav, wp)
         tm, ratio = timings(t, load16k(wp))
         miss, heard = blind(t, load16k(wp)); sc = ratio - .1 * miss
