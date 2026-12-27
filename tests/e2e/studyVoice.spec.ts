@@ -11,8 +11,7 @@ test("✏️ 학습방과 탐험지도는 학습방 목소리(voice/st)로만 �
   await expect.poll(() => got.filter((x) => x === "st/").length, { timeout: 10000 }).toBeGreaterThan(0);
   expect(got.filter((x) => x === "ko/")).toEqual([]);
   // 탐험지도 이야기도 같은 목소리로 읽어요
-  got.length = 0;
-  await p.evaluate(() => { const k = (window as any).__kk; k.play.stop(); });
+  await p.goto(LOCAL); await expect(p.locator(".hero")).toBeVisible(); got.length = 0;
   await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; k.st.hold = false; P.rg = "1" + "0".repeat(35); P.pg = 1; k.render(); });
   await toMap(p); await p.locator('.reg[data-arg="0"]').click(); await p.locator("#regm [data-act=regGo]").click(); await expect(p.locator(".quest .qnext")).toBeVisible();
   await expect.poll(() => got.filter((x) => x === "st/").length, { timeout: 15000 }).toBeGreaterThan(0);
