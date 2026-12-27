@@ -117,3 +117,19 @@ test("색칠: 동물 밑그림 25장이 다 뜨고, 이은 선(사자 땅·해�
   await expect.poll(() => px(117, 48)).toEqual([255, 210, 63]); expect(await px(20, 20)).toEqual([255, 255, 255]); expect(await px(125, 130)).toEqual([255, 255, 255]); // 햇살만 한 번에
   await tap("#8ecae6", 20, 20); await p.screenshot({ path: `shots/arcade/${ti.project.name}-동물색칠.png` });
 });
+
+test("놀이의 ✕는 놀이방으로, 결과 화면의 홈으로는 홈으로 가요", async ({ page: p }) => {
+  test.setTimeout(60_000);
+  await start(p, "mole"); await p.locator(".arcx").click();
+  await expect(p.locator(".v-games")).toBeVisible(); await expect(p.locator('[data-act=gstart][data-arg="mole"]')).toBeVisible();
+  for (const k of ["maze", "puzzle", "memory", "draw"]) {
+    await p.evaluate(() => { const q = (window as any).__kk; localStorage.removeItem("kk-play-" + q.st.me); q.st.P[q.st.me].tk = 9; q.render(); });
+    const b = p.locator(`[data-act=gstart][data-arg="${k}"]`); await b.click();
+    await p.locator("[data-act=gquit]").first().click();
+    await expect(p.locator(".v-games"), k).toBeVisible(); await expect(b, k).toBeVisible();
+  }
+  await p.evaluate(() => { const q = (window as any).__kk; localStorage.removeItem("kk-play-" + q.st.me); q.render(); });
+  await p.locator('[data-act=gstart][data-arg="mole"]').click();
+  await expect.poll(async () => (await arc(p))?.on, { timeout: 6000 }).toBe(true); await hurry(p);
+  await p.locator(".gwin [data-act=home]").click({ timeout: 9000 }); await expect(p.locator(".v-home")).toBeVisible();
+});
