@@ -14,7 +14,7 @@ import { startStage, recordDone, gainFor, type Stage } from "../game/stage";
 import { steps } from "../game/map";
 import { st, get } from "../store";
 import { sh } from "../core/util";
-import { say, hush, studyRoom } from "../core/speech";
+import { afterTalk, say, hush, studyRoom } from "../core/speech";
 import { animal, instrument, music, prepAnimals, quietBgm, sfx, stopInstrument } from "../core/sound";
 import { emojify } from "./emoji";
 import { confetti, clearFx } from "./fx";
@@ -29,6 +29,8 @@ let tok = 0;
 const B = import.meta.env.BASE_URL + "art/";
 const app = () => document.getElementById("app")!;
 const later = (f: () => void, ms: number) => { const t = tok; setTimeout(() => { if (t === tok && X && document.querySelector(".quest")) f(); }, ms); };
+/** 방금 한 말이 끝난 뒤에(적어도 ms) */
+const said = (f: () => void, ms: number) => { const t = tok; afterTalk(() => { if (t === tok && X && document.querySelector(".quest")) f(); }, ms); };
 
 // ── 그림: 새로 그린 농장 그림(fm-…)이 있으면 그것을, 없으면 지금 있는 그림책 그림을 써요 ──
 const OLD: Record<string, string> = {
@@ -123,7 +125,7 @@ const sounds = (l: Step[]) => [...new Set(l.flatMap((s) => (s.k === "listen" ? s
 /** 소리 하나: 동물 · 생활 소리는 녹음 파일, note: · hit: · inst: 는 진짜 악기 소리 */
 const play1 = (k: string, max = 0) => (k.includes(":") ? instrument(k.replace("inst:", "")) : animal(k, max));
 const api: Api = {
-  pic, card, label, redraw: () => paint(), later: (f, ms) => later(f, ms), done: (t) => played(t),
+  pic, card, label, redraw: () => paint(), later: (f, ms) => later(f, ms), said: (f, ms) => said(f, ms), done: (t) => played(t),
   tip: (t) => { if (X) { X.tip = t; if (/^(💡|🖐)/.test(t)) X.miss++; } }, miss: () => { if (X) X.miss++; }
 };
 export const questState = () => X;
@@ -248,7 +250,7 @@ function right() {
   sfx("ok"); paint();
   document.querySelector(".qstage")?.insertAdjacentHTML("beforeend", emojify('<span class="qyes">⭐</span>'));
   say(cheer("ok"));
-  later(next, 1700);
+  said(next, 1700);
 }
 function wrong(i = -1) {
   if (!X || X.lock) return;
@@ -261,7 +263,7 @@ function played(done: string) {
   if (!X || X.lock) return;
   X.lock = true; X.tip = done; sfx("fanfare"); paint();
   document.querySelector(".qstage")?.insertAdjacentHTML("beforeend", confetti(26));
-  say(done); later(next, 2800);
+  say(done); said(next, 2800);
 }
 
 // ── 놀이 ──
@@ -326,7 +328,7 @@ export function qAct(arg: string) {
   if (k === "say") { if (X.tip && "hint" in s) say(s.hint); else speak(); return; }
   if (X.lock) return;
   if (k === "next" && s.k === "tell") {
-    if (s.end && !X.end) { X.end = true; X.lock = true; sfx("fanfare"); document.querySelector(".qstage")?.insertAdjacentHTML("beforeend", emojify(`<div class="qgift"><b>✨ ${questOf(X.ri)!.ep[X.ep].gift}</b></div>${confetti(40)}`)); say(questOf(X.ri)!.ep[X.ep].gift + "!"); later(finish, 2600); return; }
+    if (s.end && !X.end) { X.end = true; X.lock = true; sfx("fanfare"); document.querySelector(".qstage")?.insertAdjacentHTML("beforeend", emojify(`<div class="qgift"><b>✨ ${questOf(X.ri)!.ep[X.ep].gift}</b></div>${confetti(40)}`)); say(questOf(X.ri)!.ep[X.ep].gift + "!"); said(finish, 2600); return; }
     sfx("tap"); return next();
   }
   if (s.k === "pick") { if (k === "en") return say(s.en!, "en-US"); if (k === "o" && !X.bad.has(n)) return n === s.ans ? right() : wrong(n); }

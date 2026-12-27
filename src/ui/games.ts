@@ -12,7 +12,7 @@ import { finishGame } from "../game/activity";
 import { N } from "../core/util";
 import { GAME_PT } from "../game/rewards";
 import { music, sfx } from "../core/sound";
-import { say, hush } from "../core/speech";
+import { afterTalk, say, hush } from "../core/speech";
 import { emojify } from "./emoji";
 import { confetti, clearFx } from "./fx";
 import { luckySticker, saveDrawing, GOAL, takeStkNews } from "../game/extras";
@@ -42,6 +42,8 @@ export { mazeState, arcState };
 
 function clearTimers() { while (timers.length) { const t = timers.pop()!; clearTimeout(t); clearInterval(t); } }
 const later = (f: () => void, ms: number) => { timers.push(setTimeout(f, ms)); };
+/** 방금 한 말이 끝난 뒤에(놀이를 그만두면 하지 않아요) */
+const said = (f: () => void, ms: number) => { const g = G; afterTalk(() => { if (G === g) f(); }, ms, 6000); };
 const every = (f: () => void, ms: number) => { timers.push(setInterval(f, ms) as any); };
 
 /** 게임 시작(티켓은 main 에서 확인) */
@@ -127,7 +129,7 @@ function win(extra = "") {
   saveLocal(); saveMe().catch(() => {});
   sfx("fanfare");
   const s = sid ? STK_BY[sid] : null, tn = tr >= 1 ? TIER_NAME[tr] + " " : "";
-  later(() => {
+  said(() => {
     app().innerHTML = emojify(`${confetti(40)}<div class="result gwin">
       <div class="cong">🎉 놀이 완성! 🎉</div>
       ${extra ? `<p class="msg">${extra}</p>` : ""}
@@ -462,7 +464,7 @@ function puzzleSwap(a: number, b: number) {
   paint(); setStatus();
   pzSlide(b, ra, 6); pzSlide(a, rb, 5);
   for (const p of hit) pzEl(p)?.classList.add("snap");
-  if (puzzleDone()) { say(cheer("draw")); later(() => win(`${G.moves}번 만에 그림 퍼즐 완성!`), 1100); }
+  if (puzzleDone()) { say(cheer("draw")); said(() => win(`${G!.moves}번 만에 그림 퍼즐 완성!`), 1100); }
 }
 function pzSlide(p: number, from: DOMRect | undefined, z: number) {
   const e = pzEl(p); if (!e || !from || !e.animate) return;

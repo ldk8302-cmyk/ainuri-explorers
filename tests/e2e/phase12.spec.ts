@@ -43,6 +43,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     const list: [string, string, string[]][] = [["clock", "clock", ["t:ckread", "t:cktile", "t:ckpick", "t:ckmatch", "t:ckdraw"]], ["clock", "job2", ["t:jfr", "t:jwant", "t:jtool", "t:jsay", "t:jmatch"]]];
     for (const [g, k, ts] of list) {
       await toTopics(p); await p.locator(`.topics [data-arg=${g}]`).click();
+      await p.locator('#tgm [data-g="quiz"]').click(); // 보는 방법 안내가 먼저 나와요 → 퀴즈로
       await expect(p.locator(".psubj")).toBeVisible();
       for (const t of ts) {
         expect(await demo(p, k, t), t).toBe(true);

@@ -68,7 +68,7 @@ export function view2(s: Play2, g: any, a: Api): string {
 export function act2(s: Play2, g: any, k: string, n: number, a: Api) {
   const no = (t: string, back: () => void) => { sfx("no"); a.tip("💡 " + t); a.redraw(); say(t); a.later(() => { back(); a.redraw(); }, 700); };
   /** 하나를 마쳤어요: 말하고 다음 것으로(끝이면 놀이 끝) */
-  const step = (len: number, reset: object, t: string, ms = 1300) => { sfx("sparkle"); a.tip(t); a.redraw(); if (t) say(t); a.later(() => { if (g.i + 1 >= len) return a.done(s.done); g.i++; Object.assign(g, { ok: false }, reset); a.tip(""); a.redraw(); const w = nowSay(s, g); if (w) say(w[0], w[1] as "ko-KR"); }, ms); };
+  const step = (len: number, reset: object, t: string, ms = 1300) => { sfx("sparkle"); a.tip(t); a.redraw(); if (t) say(t); (t || s.k === "talk" ? a.said : a.later)(() => { if (g.i + 1 >= len) return a.done(s.done); g.i++; Object.assign(g, { ok: false }, reset); a.tip(""); a.redraw(); const w = nowSay(s, g); if (w) say(w[0], w[1] as "ko-KR"); }, ms); };
   switch (s.k) {
     case "scale": {
       const t = s.todo[g.i]; if (!t || g.ok || g.bad) return;

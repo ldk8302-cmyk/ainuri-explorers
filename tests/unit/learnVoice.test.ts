@@ -39,6 +39,16 @@ test("학습방 글 모으기", () => {
   if (process.env.LEARN_OUT) writeFileSync(process.env.LEARN_OUT, JSON.stringify([...W].sort((a, b) => b[1] - a[1]).map(([t, w]) => [t, +w.toFixed(5), I.has(voiceHash(t)), voiceHash(t)])));
 }, 600000);
 
+test("🔊 보기 읽기: 이야기 · 질문 속에 정답 낱말이 있어도 읽고, 들려준 낱말을 고르는 문제만 안 읽어요", () => {
+  const q = (voice: string, ans: string, o: string[], x: object = {}) => ({ s: "h", t: "z", opts: o, ans, voice, x }) as any;
+  expect(autoRead(q("다람쥐가 밤을 모아요. 다람쥐가 무엇을 모으나요?", "밤", ["목도리", "밤", "꿀"]))).toBe(true);
+  expect(autoRead(q("Tiger. Yes or no?", "❌ No", ["⭕ Yes", "❌ No"]))).toBe(true);
+  expect(autoRead(q("기린. 기린은 어떤 자음으로 시작할까요?", "ㄱ", ["ㅅ", "ㅈ", "ㄱ"]))).toBe(true);
+  expect(autoRead(q("치즈", "치즈", ["피자", "치즈"]))).toBe(false);
+  expect(autoRead(q("Listen and choose the letter. H", "H", ["H", "L"]))).toBe(false);
+  expect(autoRead(q("꽃이 피었어요. 바르게 쓴 것을 골라요", "꽃이", ["꽃이", "꼬치"], { nr: 1 }))).toBe(false); // 맞춤법
+});
+
 test("📊 구글 목소리 사용량은 사용자가 정한 90만 글자를 넘지 않아요", () => {
   const u = JSON.parse(readFileSync("scripts/voice/google_usage.json", "utf8"));
   // 다른 작업에서 따로 적은 것(google_usage_*.json)까지 모두 더해요

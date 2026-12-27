@@ -5,7 +5,7 @@ import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
 import { playLeft } from "../game/extras";
 import { boxOpen } from "../game/unlock";
 import type { Player } from "../game/player";
-import { studyRoom, NURI, say, hush, letterSay, koRead, optLang, ttsNotice, talking } from "../core/speech";
+import { afterTalk, voiceParts, studyRoom, NURI, say, hush, letterSay, koRead, optLang, ttsNotice, talking } from "../core/speech";
 import { listen, stopListen } from "../core/listen";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, reviewFits, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
@@ -40,7 +40,7 @@ import { HARD_STK, STAR_MAX } from "../game/levels";
 import type { LvSubj } from "../quiz/levels";
 
 let S: Stage | null = null;
-let timer: ReturnType<typeof setTimeout> | undefined;
+let unwait = () => { /* */ };
 let watchdog: ReturnType<typeof setInterval> | undefined;
 let goHome: () => void = () => {};
 let run = 0; // 처음 시도에 연달아 맞힌 수(선생님 칭찬용)
@@ -71,13 +71,13 @@ const app = () => document.getElementById("app")!;
 function note(e: unknown) { if (S) S.er = errText(e); try { console.warn("[아이누리]", e); } catch { /* */ } }
 
 function schedule(ms: number) {
-  clearTimeout(timer);
-  timer = setTimeout(advance, ms);
+  unwait();
+  unwait = afterTalk(() => advance(), ms); // 칭찬 · 정답 안내를 끝까지 들려주고 넘어가요
   if (S) S.lockAt = Date.now() + Math.max(0, ms - 2800); // 안내 말이 길면 감시 타이머도 그만큼 더 기다려요
 }
 
 export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0, lh = false) {
-  clearTimeout(timer);
+  unwait();
   hush();
   st.playing = true; st.hold = false; studyRoom(true); // 탐험지도 퀴즈도 학습방과 같은 목소리
   stopIdle(); music(map ? "advq" : "studyq"); // 🎵 모험 퀴즈는 모험 곡을 아주 작게, 학습방 문제는 학습방 곡을 잔잔히
@@ -87,14 +87,14 @@ export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 
   S.tmsg = HELP.idle; help = null;
   clearInterval(watchdog);
   // 감시 타이머: 정답 표시 후 4초가 지나도 안 넘어가면 강제로 다음 문제
-  watchdog = setInterval(() => { if (S && S.lock && S.lockAt && Date.now() - S.lockAt > 4000) advance(); }, 1000);
+  watchdog = setInterval(() => { if (S && S.lock && S.lockAt && Date.now() - S.lockAt > (talking() ? 11000 : 4000)) advance(); }, 1000);
   advance(true);
 }
 
 export function stop() {
   // 퀴즈를 하던 중일 때만 읽기를 멈춰요(화면을 다시 그릴 때마다 불려서, 그림책 읽기까지 끊기던 원인이었어요)
   const had = !!S || st.playing;
-  clearTimeout(timer); clearInterval(watchdog); if (had) { hush(); stopInstrument(); } clearTimeout(moveT); clearFx();
+  unwait(); clearInterval(watchdog); if (had) { hush(); stopInstrument(); } clearTimeout(moveT); clearFx();
   S = null; st.playing = false; quietBgm(false);
 }
 
@@ -102,7 +102,7 @@ export function stop() {
 export function advance(firstCall = false) {
   try { stopListen(); stopInstrument(); clearTimeout(moveT); clearTimeout(instT); } catch { /* */ }
   if (!S) return;
-  clearTimeout(timer);
+  unwait();
   if (!firstCall) S.lockAt = 0;
   if (S.i >= STAGE_SIZE) return endStage();
   try {
@@ -127,7 +127,7 @@ export function advance(firstCall = false) {
   try { readQuestion(); } catch (e) { note(e); }
 }
 
-let instT: ReturnType<typeof setTimeout> | undefined;
+let instT: ReturnType<typeof setTimeout> | undefined, unread = () => { /* */ };
 export function readQuestion() {
   if (!S?.q) return;
   const v = voiceOf(S.q);
@@ -145,7 +145,13 @@ export function readQuestion() {
     return;
   }
   // 글을 아직 못 읽는 친구를 위해: 질문을 읽고 나서 보기도 차례로 읽어 줘요(읽는 중에도 고를 수 있어요)
-  if (autoRead(S.q)) { const k = S.q.key; say(v.text, v.lang, () => { if (S?.q?.key === k && !S.lock) sayAll(); }); return; }
+  if (autoRead(S.q)) {
+    const k = S.q.key, seq = ++readSeq; let on = false; markReading(-1); // 앞에 읽던 보기는 멈추고 처음부터(🔊 다시 듣기)
+    const go = () => { if (on) return; on = true; clearTimeout(instT); unread(); if (S?.q?.key === k && !S.lock && seq === readSeq) sayAll(); };
+    say(v.text, v.lang, go);
+    unread(); unread = afterTalk(go, 1500 + v.text.length * 110, 20000); // 질문을 소리로 못 읽는 기기에서도 보기는 읽어 줘요
+    return;
+  }
   say(v.text, v.lang);
 }
 /** 🇰🇷 영어 지시문 문제의 한국어 도움말 */
@@ -387,7 +393,7 @@ export function stopReading() { readSeq++; markReading(-1); }
 /** 보기를 소리로 모두 읽어 줄 수 있나요? (글자·숫자로 된 보기) */
 export function canSay(q: NonNullable<Stage["q"]>) {
   if (!isMc(q) || q.opts.some((o) => o.startsWith("<svg"))) return false;
-  return q.opts.every((o) => /[가-힣]|[a-zA-Z]|\d/.test(plain(o)));
+  return q.opts.every((o) => /[가-힣ㄱ-ㅣ]|[a-zA-Z]|\d/.test(plain(o)));
 }
 /** 글자 모양을 알아보는 문제(소리로 읽으면 답이 들려요)는 보기를 읽지 않아요 */
 const NO_READ = new Set(["same", "eabc"]);
@@ -396,8 +402,9 @@ export function autoRead(q: NonNullable<Stage["q"]>) {
   if (!canSay(q) || NO_READ.has(q.t) || q.x?.nr) return false;
   if (q.x?.rd) return true; // 이야기 문제: 이야기에 정답 말이 들어 있어도 보기를 읽어 줘요
   if (!q.voice) return true; // 화면 글과 같은 질문(이야기 문제 등)은 언제나 보기를 읽어 줘요
-  const v = plain(q.voice).toLowerCase(), a = plain(q.ans).toLowerCase();
-  return !(a && v.includes(a)); // 들려주는 소리 자체가 정답이면(듣고 고르기 등) 보기를 읽지 않아요
+  // 들려준 소리 자체가 정답이면(“치즈” 듣고 고르기) 보기를 읽지 않아요. 이야기 · 질문 속에 정답 낱말이 섞여 있는 것은 괜찮아요
+  const bare = (t: string) => plain(t).toLowerCase().replace(/[.!?:,"“”‘’']/g, "").trim(), a = bare(q.ans);
+  return !(a && voiceParts(q.voice).some((x) => bare(x) === a));
 }
 export function canRead(q: NonNullable<Stage["q"]>) {
   if (q.s !== "e" || !isMc(q)) return false;
@@ -563,7 +570,7 @@ function micSkip(msg: string) {
   try { say(q.x.say, q.x.lang); } catch { /* */ }
 }
 /** 디자인 확인용: 기다리던 자동 진행을 취소 */
-export function cancelAdvance() { clearTimeout(timer); if (S) S.lockAt = 0; }
+export function cancelAdvance() { unwait(); if (S) S.lockAt = 0; }
 export const ixDrop = (from: string, to: string) => {
   if (!S?.q) return;
   if (S.q.f === "order" || S.q.f === "tiles") return ix(from);
@@ -656,7 +663,7 @@ export const lastResult = () => result;
 export function finishQuest(stage: Stage, ep = -1) { S = stage; endStage(ep); }
 function endStage(ep = -1) {
   if (!S) return;
-  clearTimeout(timer); clearInterval(watchdog); clearFx();
+  unwait(); clearInterval(watchdog); clearFx();
   const p = get(st.me!);
   let r: Result;
   try { fault("end"); r = finishStage(S, p); }

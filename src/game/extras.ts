@@ -211,7 +211,8 @@ export function giftItem(p: Player, cap = 150): string {
   p.own.push(pick.id);
   return `🎁 꾸미기 선물 ‘${IT[pick.id].name}’`;
 }
-export function addTicket(p: Player) { p.tk = Math.min(TK_MAX, (p.tk || 0) + 1); }
+/** 부모님 선물로 TK_MAX 장보다 많이 가진 친구의 티켓은 줄이지 않아요 */
+export function addTicket(p: Player) { const n = p.tk || 0; p.tk = Math.max(n, Math.min(TK_MAX, n + 1)); }
 const ETK = (id: string) => "kk-et-" + id;
 const WTK = (id: string) => "kk-wt-" + id;
 /** 2단계 응원 티켓: 하루 1장만. 받았으면 true */

@@ -11,7 +11,7 @@ import { act2, init2, isPlay2, PLAY2_SAY, view2 } from "./questPlay2";
 
 export interface Api {
   pic: (id: string, mood?: string) => string; card: (c: Card) => string; label: (id: string) => string;
-  redraw: () => void; later: (f: () => void, ms: number) => void; done: (say: string) => void; tip: (t: string) => void; miss?: () => void;
+  redraw: () => void; later: (f: () => void, ms: number) => void; /** 방금 한 말이 끝난 뒤에 */ said: (f: () => void, ms: number) => void; done: (say: string) => void; tip: (t: string) => void; miss?: () => void;
 }
 export type PlayStep = Extract<Step, { k: "find" | "sort" | "mix" | "match" | "arc" | "light" | "rub" | "clock" | "maze" | "pairs" | "stars" | "chain" | "off" | "place" | "memo" | "pay" | "code" | "scale" | "tens" | "test" | "talk" | "shadow" | "clue" | "share" | "dial" | "jig" }>;
 export const isPlay = (s: Step): s is PlayStep => ["find", "sort", "mix", "match", "arc", "light", "rub", "clock", "maze", "pairs", "stars", "chain", "off", "place", "memo", "pay", "code", "scale", "tens", "test", "talk", "shadow", "clue", "share", "dial", "jig"].includes(s.k);
@@ -142,7 +142,7 @@ export function act(s: PlayStep, g: any, k: string, n: number, a: Api) {
     const clear = () => { g.a = g.b = -1; g.res = ""; };
     if (!ok) return a.later(() => { sfx("no"); a.tip("💡 " + s.hint); say(s.hint); a.redraw(); a.later(() => { clear(); a.redraw(); }, 900); }, 900);
     sfx("sparkle"); say(t.name + "!");
-    a.later(() => { g.i++; if (g.i >= s.todo.length) return a.done(s.done); clear(); a.redraw(); say(s.todo[g.i].name + "을 만들어요."); }, 1600);
+    a.said(() => { g.i++; if (g.i >= s.todo.length) return a.done(s.done); clear(); a.redraw(); say(s.todo[g.i].name + "을 만들어요."); }, 1600);
   }
   if (s.k === "match") {
     if (k === "u" && g.top[n] < 0) { g.sel = n; sfx("tap"); return a.redraw(); }
@@ -156,7 +156,7 @@ export function act(s: PlayStep, g: any, k: string, n: number, a: Api) {
     if (n < g.n) return;
     if (n !== g.n) { const t = find(ARC[g.n][0]); sfx("no"); a.tip("💡 " + t); a.redraw(); return say(t); }
     g.n++; sfx("sparkle"); a.tip(""); a.redraw(); say(ARC[n][0] + "!");
-    if (g.n >= 7) a.later(() => a.done(s.done), 1000);
+    if (g.n >= 7) a.said(() => a.done(s.done), 1000);
   }
   if (s.k === "light" && k === "w") {
     if (g.n >= s.n) return;
@@ -188,7 +188,7 @@ export function act(s: PlayStep, g: any, k: string, n: number, a: Api) {
     const t = s.todo[g.i]; if (!t || g.bad >= 0) return;
     if (g.opt[n] !== t.ans) { g.bad = n; return no(s.hint, () => { g.bad = -1; }); }
     g.i++; sfx("sparkle"); a.tip(""); say(t.ans + "!"); const nx = s.todo[g.i]; if (nx) g.opt = sh([nx.ans, ...nx.no]); a.redraw();
-    if (!nx) a.later(() => a.done(s.done), 1300);
+    if (!nx) a.said(() => a.done(s.done), 1300);
   }
   if (s.k === "off" && k === "x") {
     if (g.n >= s.n) return;

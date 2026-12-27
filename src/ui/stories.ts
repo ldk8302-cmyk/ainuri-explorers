@@ -11,7 +11,7 @@ import { taleArt, picArt, picName, seaCover } from "../art/tales";
 import { ghost, openCover, turnArt, turnPage } from "./pageTurn";
 import { DRAWN, quizBg, quizIcon, quizScene, twoLang } from "./quizArt";
 import { paintedPic, paintedScene, imgSvg } from "../art/painted";
-import { studyRoom, say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
+import { afterTalk, studyRoom, say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
 import { sfx, music, holdStory } from "../core/sound";
 import { emojify } from "./emoji";
 import { LS, isBlueClass, isPreview } from "../store";
@@ -656,7 +656,8 @@ function answer(i: number) {
     document.getElementById("sqyes")?.removeAttribute("hidden");
     const fb = document.getElementById("sfb"); if (fb) fb.textContent = "딩동댕! 맞았어요 🎉";
     say(cheer("ok"));
-    setTimeout(() => { qi++; if (qi < B!.quiz.length) showQ(); else finish(); }, 2200); // 정답 장면을 볼 틈
+    const b0 = B, q0 = qi;
+    afterTalk(() => { if (B !== b0 || qi !== q0) return; qi++; if (qi < B!.quiz.length) showQ(); else finish(); }, 2200); // 정답 장면을 볼 틈 + 칭찬이 끝난 뒤
   } else {
     tried = true;
     btn.classList.add("no"); sfx("no");

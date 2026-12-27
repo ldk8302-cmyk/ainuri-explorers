@@ -198,7 +198,7 @@ export function say(text: string, lang = "ko-KR", then?: () => void, hooks?: Say
     fault("say");
     const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined;
     const l = roomOf(vlOf(lang), text, !!(hooks as { _w?: number } | undefined)?._w);
-    stopAudio();
+    stopAudio(); ttsTok++; // 앞에 읽던 기기 목소리의 "다음"이 뒤늦게 불리지 않게
     if (text && recOn(l)) {
       const set = voicePack(l), h = voiceHash(text);
       // 녹음 목록을 아직 받는 중이면 잠깐 기다려요(바로 기기 목소리로 가면 안드로이드에서 멈출 수 있어요)
@@ -353,6 +353,21 @@ let liveU: SpeechSynthesisUtterance | null = null;
 /** 기기 목소리가 아직 읽고 있나요?(끝 알림이 안 오는 기기에서 끝을 알아내요) */
 /** 지금 무언가 읽고 있나요?(녹음 · 기기 목소리 모두) */
 export function talking(): boolean { try { if (curAudio && !curAudio.paused && !curAudio.ended) return true; } catch { /* */ } return ttsBusy(); }
+/** 말이 끝난 뒤에 하기: 적어도 ms 는 기다리고, 아직 말하는 중이면 끝날 때까지 더 기다려요(한 숨 쉬고 넘어가요).
+ *  끝났다는 신호가 안 오는 기기에서도 멈춰 서지 않게 max 가 지나면 그냥 해요. 돌려주는 함수를 부르면 취소돼요 */
+export function afterTalk(f: () => void, ms: number, max = 10000): () => void {
+  const t0 = Date.now(); let quiet = 0, t: ReturnType<typeof setTimeout>;
+  const look = () => {
+    const now = Date.now();
+    if (talking() && now - t0 < max) quiet = 0;
+    else if (heard && !quiet) quiet = now;
+    if (heard && now - t0 < max && (!quiet || now - quiet < 300)) { t = setTimeout(look, 100); return; }
+    f();
+  };
+  let heard = false;
+  t = setTimeout(() => { heard = talking(); look(); }, ms);
+  return () => clearTimeout(t);
+}
 export function ttsBusy(): boolean { try { const ss = (window as any).speechSynthesis as SpeechSynthesis | undefined; return !!ss && (ss.speaking || ss.pending); } catch { return false; } }
 function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks) {
   try {
@@ -380,6 +395,15 @@ function sayTts(text: string, lang: string, then?: () => void, hooks?: SayHooks)
     if (hooks?.word) { const hw = hooks.word; u.onboundary = (e) => { if (!e.name || e.name === "word") hw(e.charIndex); }; }
     const next = () => { if (then && tok === ttsTok) { const f = then; then = undefined; setTimeout(f, hooks?.gap ?? 250); } };
     u.onend = () => { end(); next(); };
+    // 끝 알림이 안 오는 기기(안드로이드 등): 말이 멈췄거나 충분히 지났으면 다음으로 이어 가요(질문만 읽고 보기를 안 읽던 원인)
+    if (then) {
+      const t1 = Date.now(), most = 3000 + text.length * 260; let was = false, off = 0;
+      const guard = setInterval(() => {
+        if (tok !== ttsTok || !then) return clearInterval(guard);
+        if (ttsBusy()) { was = true; off = 0; } else off++;
+        if ((was && off >= 3) || Date.now() - t1 > most) { clearInterval(guard); end(); next(); }
+      }, 300);
+    }
     // 우리가 끊은 것(interrupted · canceled)이 아니면 다음으로 이어 가요(안드로이드 기기 목소리 오류로 멈춰 서지 않게)
     u.onerror = (e) => { end(); if (e && (e.error === "interrupted" || e.error === "canceled")) return; next(); };
     talkTimer = setTimeout(end, 1200 + text.length * (en ? 90 : 160));

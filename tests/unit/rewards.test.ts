@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, test } from "vitest";
 import { ACTIVITY, BADGE, BOOK, GIFT_KIND, GIFT_PATH, gamePt, goalPt, LV, MISSION_PT, MIX_PT, STAMP, SUBJ_BADGE, TOPIC_BADGE } from "../../src/game/rewards";
 import { finishAloud, finishBook, finishGame, finishPerson } from "../../src/game/activity";
-import { giftItem, giveRandomSticker, stampToday, STAMP_GIFTS, takeStkNews } from "../../src/game/extras";
+import { addTicket, giftItem, giveRandomSticker, stampToday, STAMP_GIFTS, takeStkNews } from "../../src/game/extras";
 import { MISSIONS } from "../../src/game/missions";
 import { blank, normalize } from "../../src/game/player";
 import { clearDevice } from "../../src/game/account";
@@ -194,4 +194,9 @@ describe("💰 포인트가 늘 20P가 아니에요", () => {
     expect(goalPt(5)).toBeGreaterThan(goalPt(1)); expect(goalPt(99)).toBe(goalPt(7));
     expect(MISSION_PT.ok).toBeLessThan(MISSION_PT.good); expect(MISSION_PT.good).toBeLessThan(MISSION_PT.perfect);
   });
+});
+
+test("🎟️ 티켓은 5장까지 모으고, 선물로 더 많이 가진 티켓은 새 티켓을 받아도 줄지 않아요", () => {
+  const p = blank("티켓"); p.tk = 4; addTicket(p); expect(p.tk).toBe(5); addTicket(p); expect(p.tk).toBe(5);
+  p.tk = 12; addTicket(p); expect(p.tk).toBe(12);
 });
