@@ -212,7 +212,7 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await expect(p.locator(".bub").first()).toBeVisible({ timeout: 6000 });
     await p.evaluate(() => { (window as any).__kk.games.arc().left = 0.3; });
     await finish();
-    expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].stk.filter((x: string) => !x.startsWith("x")).length; })).toBe(3); // 배지(이벤트) 빼고 · 28단계: 처음엔 하루 3개까지(그 뒤 놀이는 포인트만)
+    expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].stk.filter((x: string) => !x.startsWith("x")).length; })).toBe(4); // 배지(이벤트) 빼고 · 처음엔 판마다 꼭, 하루 6개까지(그 뒤 놀이는 포인트만)
 
     await open("draw");
     await expect(p.locator(".sk")).toHaveCount(16); // 그림책 장면 16가지

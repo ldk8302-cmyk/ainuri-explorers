@@ -11,7 +11,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     await enter(p, "배치왕");
     const order = await p.evaluate(() => [...document.querySelectorAll(".hero, .gocard, .rooms, .card.today, .tmiss")].map((e) => ["hero", "gocard", "rooms", "today", "tmiss"].find((c) => e.classList.contains(c))));
     expect(order).toEqual(["hero", "gocard", "rooms", "today", "tmiss"]);
-    await expect(p.locator(".tabs.btabs button")).toHaveText(["홈", "상점", "스티커북", "친구", "설정"]);
+    await expect(p.locator(".tabs.btabs button")).toHaveText(["홈", "상점", /^스티커북\d?$/, "친구", "설정"]); // 계절 스티커를 받은 날에는 새 스티커 숫자가 붙어요
     const btns = await p.locator(".sndbar button").evaluateAll((L) => L.map((b) => [b.getAttribute("data-act"), b.getBoundingClientRect().top]));
     expect(btns.map((b) => b[0])).toEqual(["install"]); // ⚙️ 설정은 아래 탭 맨 오른쪽, 캐릭터 옆에는 앱 설치
     await expect(p.locator(".btabs button").last()).toHaveAttribute("data-act", "settings");

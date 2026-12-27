@@ -1,6 +1,6 @@
 /** 📒 보물 스티커북: 모은 것만 큼직하게 보여 주고, 아직 없는 것은 빈칸 대신 "무엇이 숨어 있을까?"로 (사용자 요청)
  *  - 처음(3개 전)에는 첫 스티커 봉투를 뜯어요(3장) · 새로 받은 것에는 NEW · 다음 보물까지 막대 · 묶음마다 숨은 스티커 그림자 */
-import { STK, STK_GROUP, stkPic, tierOf, randomSticker, TIER_NAME, type StkGroup } from "../data/stickers";
+import { STK, STK_ON, STK_REST, STK_GROUP, stkPic, tierOf, randomSticker, TIER_NAME, type StkGroup } from "../data/stickers";
 import { ITEMS } from "../data/items";
 import { GIFT_PATH } from "../game/rewards";
 import { SUBJ_INFO } from "../data/regions";
@@ -36,7 +36,7 @@ export function stickerBook(p: Player, EV: boolean, evLine: string, thumb: (id: 
   const card = (s: (typeof STK)[number]) => { const t = Math.max(0, tierOf(s[0])), nw = !EV && F.has(s[0]); return `<button class="stk on t${t}${nw ? " nw" : ""}" data-act="stkZoom" data-arg="${s[0]}" aria-label="${s[2]} 크게 보기${nw ? "(새 스티커)" : ""}">${nw ? '<em class="nwt">NEW</em>' : ""}${stkPic(s[0])}<small>${s[2]}</small></button>`; };
   const of = (g: StkGroup) => STK.filter((s) => s[3] === g), has = (g: StkGroup) => of(g).some((s) => own.has(s[0]));
   const page = (g: StkGroup) => {
-    const L = of(g), got = L.filter((s) => own.has(s[0])), left = L.length - got.length, t = Math.max(0, tierOf(L[0][0]));
+    const L = of(g), got = L.filter((s) => own.has(s[0])), left = L.filter((s) => !own.has(s[0]) && !STK_REST.has(s[0])).length, t = Math.max(0, tierOf(L[0][0]));
     return `<section class="sgroup sg-${g} tg${t}"><h3>${STK_GROUP.find((x) => x[0] === g)![1]} <small>${got.length}개</small>${left ? "" : '<span class="sdone">🎁 완성!</span>'}</h3>
       <div class="sgrid">${got.map(card).join("")}${left ? `<button class="stk hid" data-act="stkPeek" data-arg="${g}" aria-label="숨은 스티커 ${left}개"><i>?</i><small>${left}개 숨었어요</small></button>` : ""}</div></section>`;
   };
@@ -59,7 +59,7 @@ export function stickerBook(p: Player, EV: boolean, evLine: string, thumb: (id: 
 
 /** 숨은 스티커 엿보기: 그림자만 보여 주고 누구인지는 비밀(레어 · 전설은 물음표) */
 export function peekModal(p: Player, g: string, rnd = Math.random): string {
-  const L = STK.filter((s) => (g ? s[3] === g : s[3] !== "special") && !p.stk.includes(s[0])), s = L[Math.floor(rnd() * L.length)];
+  const L = STK_ON.filter((s) => (g ? s[3] === g : s[3] !== "special") && !p.stk.includes(s[0])), s = L[Math.floor(rnd() * L.length)];
   if (!s) return "";
   const t = Math.max(0, tierOf(s[0]));
   return `<div class="mbox stkpeek t${t}"><h2>누구일까요?</h2><div class="stkart">${t >= 3 ? '<b class="qq">?</b>' : stkPic(s[0])}</div>${t ? `<p><span class="tierchip t${t}">${TIER_NAME[t]}</span></p>` : ""}

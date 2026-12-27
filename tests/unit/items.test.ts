@@ -197,6 +197,6 @@ describe("39단계: 그린 스티커", () => {
     expect(ko.filter((s) => s[3] === "ko").length).toBe(4);
     expect([0, 1, 2, 3, 4].map((t) => ko.filter((s) => st(s[0]) === t).length)).toEqual([4, 2, 1, 1, 0]);
     for (const s of ko) expect(stkPic(s[0])).toContain(`art/stickers/${s[0]}.webp`);
-    expect(STK.length).toBeLessThanOrEqual(140); // 서버 저장 한도
+    expect(STK.length).toBeLessThanOrEqual(300); // 서버 저장 한도(rewards.test.ts 의 LIVE)
   });
 });
