@@ -36,7 +36,7 @@ const PU: Record<string, PuBook> = {
   // 「손잡고, 하나 둘 셋!」 — scripts/story/ballet.py
   ballet: {
     en: "Hold Hands! One, Two, Three!",
-    words: [["butterfly", "나비", 1], ["book", "책", 2], ["promise", "약속", 3], ["knees", "무릎", 4], ["hungry", "배고픈", 5], ["flower", "꽃", 7], ["wind", "바람", 7], ["bread", "빵", 9], ["scared", "무서운", 11], ["medal", "메달", 18], ["together", "함께", 20], ["sing", "노래하다", 22]],
+    words: [["butterfly", "나비", 1], ["book", "책", 2], ["promise", "약속", 3], ["knees", "무릎", 4], ["hungry", "배고픈", 5], ["flower", "꽃", 7], ["wind", "바람", 7], ["bread", "빵", 9], ["scared", "무서운", 15], ["medal", "메달", 18], ["together", "함께", 20], ["sing", "노래하다", 22]],
     say: [["Hold hands! One, two, three!", "손잡고, 하나, 둘, 셋!"], ["It’s okay! I’ll try again!", "괜찮아! 한 번 더 할래!"], ["Let’s all dance together!", "우리 다섯이 함께 추자!"]],
     adult: "다 읽고 나서 “떨릴 때 누구의 손을 잡고 싶어?” 하고 물어보면 좋아요.<br>발레 동작은 넓고 미끄럽지 않은 곳에서 천천히 따라 해요.",
     end: ["끝 · The End", "모두 짝짝짝! · Clap, clap, clap!"],

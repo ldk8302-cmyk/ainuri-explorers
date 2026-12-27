@@ -1,5 +1,5 @@
 # 🩰 「손잡고, 하나 둘 셋!」(Hold Hands! One, Two, Three!) — 다섯 친구의 발레 이야기(표지 + 23쪽). 새로 지은 이야기(받은 원고 최종본)
-#   한 줄 = 한 화면. 한글은 받은 원고 그대로(한 글자도 바꾸지 않아요), 영어는 사용자가 확인한 글이에요.
+#   한 줄 = 한 화면. 한글은 받은 원고 그대로, 영어는 사용자가 확인한 글이에요. 2 · 5 · 6 · 8 · 9 · 10 · 11 · 13 · 23쪽은 사용자가 확인하고 바꿨어요(채은이는 밥, 채빈이는 빵을 좋아해요).
 #   python3 scripts/story/ballet.py            → 원고 검사
 #   python3 scripts/story/ballet.py --write    → src/data/stories.ts 의 ballet 책 · src/art/tales.ts 의 장면 설명을 다시 써요(손으로 고치지 않아요)
 # ✅ 점검표: 저작권(새로 지은 이야기 · 노래는 "라라라"만) · 아이 보호(프롬프트에 실명 없음 · 실제 사진 없음) · 분위기(밝고 따뜻한 끝) · 한글(지난 일로 통일) · 영어(확인받음) · 쪽 나누기(한 그림에 2화면 이하)
@@ -38,15 +38,15 @@ TEXT = {
    "다음 날, 지아가 친구들에게 말했어요. \"우리 발레 배우자!\"",
    "소민이가 손을 번쩍 들고 말했어요. \"좋아! 내가 먼저 할래!\"",
    "하율이가 말했어요. \"나 발레 책 읽었어. 내가 알려 줄게.\"",
-   "채빈이는 푸언니를 꼭 안고 말했어요. \"어려우면 어떡하지?\"",
-   "지아가 말했어요. \"괜찮아. 우리 같이 하잖아.\""
+   "채빈이는 푸언니를 꼭 안고 말했어요. \"푸언니, 우리 발레 배운대!\"",
+   "지아가 말했어요. \"맞아. 우리 같이 하자.\""
   ],
   [
    "The next day, Jia said to her friends, “Let’s learn ballet!”",
    "Somin raised her hand high and said, “Yes! I want to go first!”",
    "Hayul said, “I read a ballet book. I’ll show you how.”",
-   "Chaebin hugged Pu Unni tight and said, “What if it’s too hard?”",
-   "Jia said, “It’s okay. We’ll do it together.”"
+   "Chaebin hugged Pu Unni tight and said, “Pu Unni, we’re going to learn ballet!”",
+   "Jia said, “That’s right. Let’s do it together.”"
   ]
  ],
  3: [
@@ -86,15 +86,15 @@ TEXT = {
    "꼬마별반에서 채은이는 엉덩이를 살랑살랑, 신나게 춤을 췄어요.",
    "발레 선생님이 말했어요. \"두 팔을 앞으로 둥글게, 아나방!\"",
    "채은이가 말했어요. \"아나빵? 와, 동그란 빵이다!\"",
-   "그런데 조금 뒤, 채은이가 바닥에 벌렁 누웠어요.",
-   "채은이가 말했어요. \"그만할래. 배고파.\""
+   "그런데 조금 뒤, 채은이의 배에서 꼬르륵 소리가 났어요.",
+   "채은이가 말했어요. \"나는 빵보다 밥이 좋아!\""
   ],
   [
    "In the Little Star Class, Chae-eun wiggled her bottom and danced happily.",
    "The ballet teacher said, “Make a circle with your arms in front. En avant!”",
    "Chae-eun said, “En avant? Wow, it’s round bread!”",
-   "But a little later, Chae-eun lay down on the floor.",
-   "Chae-eun said, “I’m done. I’m hungry.”"
+   "But a little later, Chae-eun’s hungry tummy growled.",
+   "Chae-eun said, “I like rice more than bread!”"
   ]
  ],
  6: [
@@ -102,13 +102,13 @@ TEXT = {
    "어느 날, 발레 선생님이 말했어요. \"우리 발레 대회에 나가 볼까요?\"",
    "채은이는 혼자 추는 개인부, 언니들은 넷이 추는 단체부예요.",
    "소민이가 말했어요. \"와, 재미있겠다!\"",
-   "채빈이가 작게 물었어요. \"사람들이 많이 와요?\""
+   "채빈이가 눈을 반짝이며 물었어요. \"우리 무대에서 춤춰요?\""
   ],
   [
    "One day, the ballet teacher said, “Shall we join a ballet contest?”",
    "Chae-eun would dance alone, and the big girls would dance as a team.",
    "Somin said, “Wow, that sounds fun!”",
-   "Chaebin asked softly, “Will many people come?”"
+   "Chaebin’s eyes sparkled. She asked, “Will we dance on a stage?”"
   ]
  ],
  7: [
@@ -130,14 +130,14 @@ TEXT = {
  8: [
   [
    "하지만 채빈이는 자꾸 늦게 시작했어요.",
-   "채빈이가 말했어요. \"미안해. 틀릴까 봐 무서워.\"",
+   "채빈이가 말했어요. \"어? 나만 또 늦었네. 언제 시작하지?\"",
    "지아가 말했어요. \"그럼 손잡고 같이 시작하자.\"",
    "네 친구가 함께 말했어요. \"손잡고, 하나, 둘, 셋!\"",
    "이번에는 모두 함께 움직였어요."
   ],
   [
    "But Chaebin kept starting late.",
-   "Chaebin said, “I’m sorry. I’m scared I’ll get it wrong.”",
+   "Chaebin said, “Oh! I’m late again. When do I start?”",
    "Jia said, “Then let’s hold hands and start together.”",
    "The four friends said together, “Hold hands! One, two, three!”",
    "This time, they all moved together."
@@ -146,14 +146,14 @@ TEXT = {
  9: [
   [
    "집에서는 채은이가 연습했어요.",
-   "한 번 돌고, 채은이가 말했어요. \"그만할래.\"",
-   "채빈이는 식탁 위의 빵을 보았어요. 그리고 방긋 웃었어요.",
+   "한 번 돌고, 채은이가 말했어요. \"그다음이 뭐더라?\"",
+   "채빈이는 제일 좋아하는 빵을 보았어요. 그리고 방긋 웃었어요.",
    "채빈이가 말했어요. \"채은아, 우리 빵 발레 하자!\""
   ],
   [
    "At home, Chae-eun practiced.",
-   "Chae-eun turned once and said, “I’m done.”",
-   "Chaebin saw the bread on the table. Then she smiled.",
+   "Chae-eun turned once and said, “What comes next?”",
+   "Chaebin saw her favorite bread. Then she smiled.",
    "Chaebin said, “Chae-eun, let’s do bread ballet!”"
   ]
  ],
@@ -163,26 +163,26 @@ TEXT = {
    "채은이가 한 다리를 뒤로 뻗고 말했어요. \"기다란 빵, 아라베스크!\"",
    "채은이가 빙그르르 돌며 말했어요. \"꽈배기 빵, 피루엣!\"",
    "채은이는 처음으로 끝까지 춤을 췄어요.",
-   "채은이가 말했어요. \"나 다 기억나! 이제 진짜 빵 먹자!\""
+   "채은이가 말했어요. \"나 다 기억나! 이제 밥 먹자!\""
   ],
   [
    "Chaebin made a circle with her arms and said, “Round bread, en avant!”",
    "Chae-eun stretched one leg back and said, “Long bread, arabesque!”",
    "Chae-eun spun around and said, “Twisty bread, pirouette!”",
    "For the first time, Chae-eun danced all the way to the end.",
-   "Chae-eun said, “I remember it all! Now let’s eat real bread!”"
+   "Chae-eun said, “I remember it all! Now let’s eat some rice!”"
   ]
  ],
  11: [
   [
    "대회 전날 밤, 채빈이는 잠이 오지 않았어요.",
-   "채빈이가 말했어요. \"채은아, 언니는 조금 무서워.\"",
+   "채빈이가 말했어요. \"채은아, 언니는 가슴이 콩닥콩닥해.\"",
    "채은이가 말했어요. \"그럼 푸언니랑 나랑 같이 자자.\"",
    "채은이가 채빈이의 손을 꼭 잡았어요."
   ],
   [
    "The night before the contest, Chaebin could not sleep.",
-   "Chaebin said, “Chae-eun, I’m a little scared.”",
+   "Chaebin said, “Chae-eun, my heart is going boom, boom.”",
    "Chae-eun said, “Then sleep with Pu Unni and me.”",
    "Chae-eun held Chaebin’s hand tight."
   ]
@@ -208,13 +208,13 @@ TEXT = {
    "음악이 흐르고, 채은이가 춤을 췄어요.",
    "동그란 빵, 아나방! 기다란 빵, 아라베스크!",
    "그런데 그만, 꽈당!",
-   "채빈이는 깜짝 놀라 푸언니를 꼭 안았어요."
+   "채빈이는 푸언니를 꼭 안고 응원했어요. \"채은아, 힘내!\""
   ],
   [
    "The music played, and Chae-eun danced.",
    "Round bread, en avant! Long bread, arabesque!",
    "But then, plop!",
-   "Chaebin gasped and hugged Pu Unni tight."
+   "Chaebin hugged Pu Unni tight and cheered, “You can do it, Chae-eun!”"
   ]
  ],
  14: [
@@ -354,7 +354,7 @@ TEXT = {
    "공연이 끝나고, 다섯 친구가 발레 인사를 했어요. 레베랑스!",
    "채빈이가 말했어요. \"나 또 하고 싶어!\"",
    "지아와 하율이와 소민이가 말했어요. \"나도!\"",
-   "채은이가 말했어요. \"나는 그만할래. 빵 먹을래!\"",
+   "채은이가 말했어요. \"나는 이제 밥 먹을래!\"",
    "모두 하하하 웃었어요.",
    "다섯 친구는 손을 잡고 달려갔어요. \"손잡고, 하나, 둘, 셋!\""
   ],
@@ -362,7 +362,7 @@ TEXT = {
    "After the show, the five friends took a ballet bow. Révérence!",
    "Chaebin said, “I want to do it again!”",
    "Jia, Hayul, and Somin said, “Me, too!”",
-   "Chae-eun said, “I’m done. I want to eat bread!”",
+   "Chae-eun said, “Now I want to eat rice!”",
    "Everyone laughed. Ha ha ha!",
    "The five friends held hands and ran. “Hold hands! One, two, three!”"
   ]
@@ -373,18 +373,18 @@ CUTS = {1: "abcd", 2: "abcdd", 3: "abccd", 4: "abcdd", 5: "abbcc", 6: "aabb", 7:
 SCENE_KO = {
  0: "꽃과 풍선으로 꾸민 어린이집 무대에서 색색의 발레 옷을 입은 다섯 친구가 손잡고 폴짝 뛰어올라요.",
  1: {"a": "커다란 공연장에서 분홍 막이 열리고 무대에서 빛이 쏟아져요.", "b": "발레리나가 빛나는 나비 날개와 함께 높이 뛰어올라요.", "c": "채빈이가 두 손을 모으고 무대를 바라봐요.", "d": "채은이가 벌떡 일어나 한 팔을 번쩍 들어요."},
- 2: {"a": "어린이집 잔디 마당에서 지아가 친구들에게 이야기해요.", "b": "소민이가 손을 번쩍 들고, 채빈이는 푸언니를 안고 있어요.", "c": "하율이가 발레 책을 펼치고 팔을 우아하게 들어요.", "d": "걱정하는 채빈이의 어깨에 지아가 손을 얹어요."},
+ 2: {"a": "어린이집 잔디 마당에서 지아가 친구들에게 이야기해요.", "b": "소민이가 손을 번쩍 들고, 채빈이는 푸언니를 안고 있어요.", "c": "하율이가 발레 책을 펼치고 팔을 우아하게 들어요.", "d": "푸언니를 안은 채빈이와 지아가 마주 보며 웃어요."},
  3: {"a": "다섯 친구가 나란히 발레 교실로 걸어가요.", "b": "발레 선생님이 큰 별 문과 작은 별 문을 알려 줘요.", "c": "채은이가 언니를 꼭 붙잡고, 채빈이가 옆 교실을 가리켜요.", "d": "두 자매가 새끼손가락을 걸고 약속해요."},
  4: {"a": "발레 선생님과 친구들이 무릎을 살짝 굽혀요.", "b": "소민이와 지아가 앉아서 발끝을 쭉 뻗어요.", "c": "발레 선생님이 한 발로 서서 다리를 뒤로 쭉 뻗어요.", "d": "엉덩방아를 찧은 소민이가 깔깔 웃고, 친구들은 한 발로 비틀거려요."},
- 5: {"a": "채은이가 엉덩이를 살랑살랑 흔들며 춤을 춰요.", "b": "채은이가 둥글게 모은 두 팔을 보며 동그란 빵을 떠올려요.", "c": "채은이가 바닥에 벌렁 누워 있어요."},
- 6: {"a": "발레 선생님이 다섯 친구에게 대회 이야기를 해요.", "b": "소민이는 신나서 뛰고, 채빈이는 걱정스러운 얼굴이에요."},
+ 5: {"a": "채은이가 엉덩이를 살랑살랑 흔들며 춤을 춰요.", "b": "채은이가 둥글게 모은 두 팔을 보며 동그란 빵을 떠올려요.", "c": "채은이가 배를 만지며 김이 모락모락 나는 밥을 떠올려요."},
+ 6: {"a": "발레 선생님이 다섯 친구에게 대회 이야기를 해요.", "b": "소민이는 신나서 뛰고, 채빈이는 눈을 반짝여요."},
  7: {"a": "소민이와 지아가 엉덩이를 쿵 부딪쳐요.", "b": "네 친구가 꽃, 나비, 바람, 별 그림을 둘러앉아 봐요.", "c": "하율이 둘레에서 그림이 반짝이며 살아나요.", "d": "채빈이가 노란 별 그림을 들고 활짝 웃어요."},
- 8: {"a": "채빈이가 치마를 꼭 쥐고 고개를 숙여요.", "b": "지아가 채빈이에게 손을 내밀어요.", "c": "네 친구가 손을 잡고 처음으로 함께 움직여요."},
- 9: {"a": "채은이가 집에서 한 바퀴 돌아요.", "b": "채빈이가 식탁 위의 빵 세 개를 보고 방긋 웃고, 채은이는 바닥에 누워 있어요.", "c": "채빈이가 동그란 빵을 들어 채은이에게 보여 줘요."},
- 10: {"a": "채빈이의 둥근 팔 옆에 동그란 빵이 떠올라요.", "b": "다리를 뒤로 뻗은 채은이 위에 기다란 빵이 떠올라요.", "c": "빙그르르 도는 채은이 옆에 꽈배기 빵이 떠올라요.", "d": "두 자매가 거실에서 빵 구름과 함께 춤춰요.", "e": "두 자매가 식탁에서 빵을 맛있게 먹어요."},
+ 8: {"a": "친구들은 벌써 춤을 추고, 채빈이는 고개를 갸웃해요.", "b": "지아가 채빈이에게 손을 내밀어요.", "c": "네 친구가 손을 잡고 처음으로 함께 움직여요."},
+ 9: {"a": "채은이가 집에서 한 바퀴 돌아요.", "b": "채빈이가 식탁 위의 빵 세 개를 보고 방긋 웃고, 채은이는 고개를 갸웃해요.", "c": "채빈이가 동그란 빵을 들어 채은이에게 보여 줘요."},
+ 10: {"a": "채빈이의 둥근 팔 옆에 동그란 빵이 떠올라요.", "b": "다리를 뒤로 뻗은 채은이 위에 기다란 빵이 떠올라요.", "c": "빙그르르 도는 채은이 옆에 꽈배기 빵이 떠올라요.", "d": "두 자매가 거실에서 빵 구름과 함께 춤춰요.", "e": "채빈이는 빵을, 채은이는 밥을 맛있게 먹어요."},
  11: {"a": "밤에 잠이 오지 않는 채빈이를 채은이가 바라봐요.", "b": "푸언니를 사이에 두고 두 자매가 손을 꼭 잡아요."},
  12: {"a": "채은이가 막 사이로 커다란 무대를 바라봐요.", "b": "채빈이가 채은이 앞에 앉아 꽃 화관을 고쳐 줘요.", "c": "채은이가 자기 두 손을 꼭 맞잡고 용기를 내요."},
- 13: {"a": "채은이가 음악 물결이 흐르는 무대에서 춤을 시작해요.", "b": "채은이가 다리를 뒤로 뻗고, 뒤에 빵 모양 빛이 반짝여요.", "c": "채은이가 무대에서 엉덩방아를 찧고 눈이 동그래졌어요.", "d": "채빈이가 푸언니를 꼭 안고 무대를 바라봐요."},
+ 13: {"a": "채은이가 음악 물결이 흐르는 무대에서 춤을 시작해요.", "b": "채은이가 다리를 뒤로 뻗고, 뒤에 빵 모양 빛이 반짝여요.", "c": "채은이가 무대에서 엉덩방아를 찧고 눈이 동그래졌어요.", "d": "채빈이가 푸언니를 꼭 안고 채은이를 응원해요."},
  14: {"a": "채은이가 벌떡 일어나 활짝 웃어요.", "b": "채은이가 반짝이는 빛 속에서 빙그르르 돌아요.", "c": "채은이가 끝까지 춤을 추고 멋지게 멈춰요.", "d": "사람들이 채은이에게 크게 손뼉을 쳐요."},
  15: {"a": "채빈이가 무대 앞에서 발을 떼지 못해요.", "b": "지아가 채빈이에게 작은 소리로 속삭여요.", "c": "네 친구가 가까이 모여 떨린다고 이야기해요."},
  16: {"a": "채빈이가 벌떡 일어나던 채은이를 떠올려요.", "b": "채빈이가 활짝 웃으며 먼저 손을 내밀어요.", "c": "네 친구가 손을 잡고 환한 무대로 걸어 나가요."},
