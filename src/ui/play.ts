@@ -61,7 +61,7 @@ export const triesOf = (q: NonNullable<Stage["q"]>) => (isMc(q) ? (q.opts.length
 export const setHome = (f: () => void) => { goHome = f; };
 export const currentStage = () => S;
 /** 내가 만든 게임의 풀이(시험에서 써요) */
-export const codePlan = () => (S?.q?.f === "code" ? solveBoard(boardOf(S))[0] || [] : []);
+export const codePlan = (s: Stage | null = S) => (s?.q?.f === "code" ? solveBoard(boardOf(s))[0] || [] : []);
 
 const OKS = ["잘했어! 🎉", "대단해! ⭐", "우와, 정답이야! 👏", "멋져! 🌟", "최고야! 💖", "척척박사! 🧠"];
 const TRY = ["괜찮아! 다시 한번 골라 볼까? 🙂", "아깝다! 그림을 다시 살펴봐요 👀", "좋은 생각이었어! 한 번 더! 💪"];
@@ -309,6 +309,9 @@ export function canHint(S: Stage) {
   if (S.hq) return false;
   return !S.ix.solved;
 }
+
+/** 배운 것을 보러 가기 전에 읽던 말을 멈춰요 */
+export const hushNow = () => { readSeq++; stopHelp(); clearTimeout(instT); hush(); };
 
 /** 💡 누리 힌트(점수는 깎이지 않아요): 1번째 그림 · 소리로 보여 주기 → 2번째 틀린 보기를 지워 둘만 남기기 / 학습지형은 한 걸음 대신 해 주기 */
 export function hint() {
@@ -642,6 +645,7 @@ function playHtml(S: Stage) {
       return rd ? `<div class="optw">${b}<button class="sayopt" data-act="sayOpt" data-arg="${i}" aria-label="${i + 1}번 보기 듣기">🔊</button></div>` : b;
     }).join("")}</div>`}
     <div class="fb ${rev ? "good" : S.w ? "soft" : ""}" role="status">${S.fb}</div>
+    ${S.lv && S.w && !rev && !S.map ? `<button class="ghost lvpeek" data-act="lvPeek">📖 배운 것 보고 오기</button>` : ""}
     ${teaBar(S)}
     ${S.er ? `<div class="err">⚠ ${S.er}</div>` : ""}
     <button class="ghost wide quit" data-act="quit">그만하기</button>

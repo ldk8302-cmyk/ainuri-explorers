@@ -28,9 +28,9 @@ export async function closeStamp(p: Page) {
 
 export interface QInfo { i: number; k: number; n: number; lock: boolean; key: string; f: string; x: any; fill: number[]; ok: number }
 export const info = (p: Page) => p.evaluate((): QInfo | null => {
-  const S = (window as any).__kk.play.currentStage();
+  const L = (window as any).__kk.lesson?.(), S = L || (window as any).__kk.play.currentStage(); // 단계별 수업의 연습도 같은 방법으로 풀어요
   if (!S || !S.q) return null;
-  return { i: S.i, k: S.q.opts.indexOf(S.q.ans), n: S.q.opts.length, lock: S.lock, key: S.q.key, f: S.q.f || "mc", x: S.q.x || null, fill: S.ix.fill, ok: S.ok };
+  return { i: S.i ?? 0, k: S.q.opts.indexOf(S.q.ans), n: S.q.opts.length, lock: L ? L.ix.solved : S.lock, key: S.q.key, f: S.q.f || "mc", x: S.q.x || null, fill: S.ix.fill, ok: S.ok };
 });
 const IX = new Set(["trace", "match", "order", "tiles", "sort", "keypad", "findall", "speak", "dots", "paint", "play", "move", "code", "anim"]);
 const tap = (p: Page, arg: string) => p.locator(`[data-act=ix][data-arg="${arg}"]`).first().click();
@@ -41,7 +41,7 @@ export async function traceGlyph(p: Page, strokes: [number, number][][], jitter 
   const vw = Number(await p.locator("#tpad").getAttribute("data-w")) || 108;
   const at = (x: number, y: number) => [box.x + ((x + 4) / vw) * box.width, box.y + ((y + 4) / 108) * box.height] as const;
   for (const s of strokes) {
-    if (await p.evaluate(() => { const S = (window as any).__kk.play.currentStage(); return !S || S.lock; })) return;
+    if (await p.evaluate(() => { const L = (window as any).__kk.lesson?.(), S = (window as any).__kk.play.currentStage(); return L ? L.ix.solved : !S || S.lock; })) return;
     const [x0, y0] = at(s[0][0], s[0][1]);
     await p.mouse.move(x0, y0); await p.mouse.down();
     for (let i = 1; i < s.length; i++) {
@@ -103,10 +103,10 @@ export async function solveIx(p: Page, q: QInfo, wrong: boolean) {
       // 명령을 놓고 출발! 틀린 길로도 한 번 가 봐요
       await p.evaluate(() => { (window as any).__kkMoveMs = 40; });
       const c = (k: string) => tap(p, `c:${x.cards.indexOf(k)}`);
-      const go = async (ok: boolean) => { await tap(p, "cd:go"); if (ok) await expect(p.locator(".fb.good, .result").first()).toBeVisible(); else await expect(p.locator('[data-arg="cd:go"]')).toBeEnabled(); };
+      const go = async (ok: boolean) => { await tap(p, "cd:go"); if (ok) await expect(p.locator(".fb.good, .result, #lznext.bob").first()).toBeVisible(); else await expect(p.locator('[data-arg="cd:go"]')).toBeEnabled(); };
       if (x.make) { // 나만의 게임: 빈칸을 차례로 골라 놓고, 힌트를 따라 풀어요
         for (let i = 0, n = x.b.w * x.b.h; i < n && await p.locator(".mkask").count(); i++) await p.locator(`.mkc[data-arg="m:${i}"]`).dispatchEvent("click");
-        const plan = await p.evaluate(() => (window as any).__kk.play.codePlan());
+        const plan = await p.evaluate(() => (window as any).__kk.play.codePlan((window as any).__kk.lesson?.() ?? undefined));
         for (const k of plan) await c(k);
         await go(true); break;
       }
@@ -256,12 +256,15 @@ export async function notMe(p: Page) {
   await p.locator("#acctm [data-act=notMe]").click();
 }
 
+/** 단계를 고르면 먼저 나오는 수업 화면에서 "퀴즈 풀기"를 눌러요(수업은 lesson.spec.ts 에서 봐요) */
+export async function quizNow(p: Page) { await p.locator('#lzm [data-g="quiz"]').click(); await p.locator("#lzm").waitFor({ state: "detached" }); }
+
 /** 과목별 연습 시작: 모든 과목은 단계 고르기 창에서 “골고루 섞어서 연습”(lv 를 주면 그 단계) */
 export async function subj(p: Page, s: string, lv = 0) {
   if (["h", "m", "e", "s", "a", "c"].includes(s)) {
     if (!(await p.locator(`[data-act=lvpick][data-arg=${s}]`).count())) await toLearn(p);
     await p.locator(`[data-act=lvpick][data-arg=${s}]`).first().click();
-    if (lv) { await p.locator(`[data-act=lvGo][data-arg="${s}:${lv}"]`).click(); return; }
+    if (lv) { await p.locator(`[data-act=lvGo][data-arg="${s}:${lv}"]`).click(); await quizNow(p); return; }
     if (s === "c") { await p.locator(`#lvm [data-act=topic][data-arg=code]`).click(); return; }
     await p.locator(`#lvm [data-act=start][data-arg=${s}]`).click();
     return;

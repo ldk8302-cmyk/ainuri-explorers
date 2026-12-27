@@ -7,7 +7,7 @@ import { micOn, micPref, setMicPref } from "./core/listen";
 import { applyLite, litePref, setLite } from "./ui/fx";
 import { GAME_COND, TK_PRICE, claimGift, condAt, condSay, gameOpen, giftCond, itemCond, itemOpen, tkBuyOpen } from "./game/unlock";
 import { todayMission } from "./game/missions";
-import { finishAloud, finishBook, finishGuide, finishPerson } from "./game/activity";
+import { finishAloud, finishBook, finishGuide, finishLesson, finishPerson } from "./game/activity";
 import { TREAT_PT } from "./game/rewards";
 import "@fontsource/jua/400.css";
 import { FUN } from "./quiz/fun";
@@ -55,6 +55,8 @@ function loadGames(): Promise<GamesMod> {
 const gameState = () => (gm ? gm.gameState() : null);
 const exitGame = () => gm?.exitGame();
 let gmErr = false;
+/** 📚 단계별 수업 화면(단계를 고르면 그때 받아요) */
+let LZ: typeof import("./ui/lesson") | null = null;
 function gamesWait() {
   if (!gmErr) loadGames().then(() => { if (ui.view === "games") render(); }).catch(() => { gmErr = true; if (ui.view === "games") render(); });
   return gmErr ? `<div class="card center"><h2>📡 놀이방을 못 불러왔어요</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요</p><button class="pri" data-act="gRetry">🔄 다시 불러오기</button></div>` : `<div class="card center gload"><h2>🎁 놀이방을 여는 중…</h2></div>`;
@@ -824,10 +826,26 @@ const ACT: Record<string, (arg: string) => void> = {
   tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; ui.tr = []; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false, undefined, -1, 0, !!st.me && (LV_ALL as string[]).includes(s) && hardOn(get(st.me), s as LvSubj)); },
   lvMode: (a) => { const [s, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); saveMe().catch(() => {}); showLevels(s as LvSubj, on === "1" ? "🔥 도전! 두 번 생각해야 풀리는 문제예요. 도전 스티커를 모아 봐요!" : "🌱 기본! 차근차근 배워요."); },
-  lvTry: (a) => { const [s, l, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); ACT.lvGo(`${s}:${l}`); },
+  lvTry: (a) => { const [s, l, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); ACT.lvQuiz(`${s}:${l}`); },
   lvpick: (s) => showLevels(s as LvSubj),
   lvX: () => { document.getElementById("lvm")?.remove(); },
+  // 단계를 고르면 먼저 배우고(수업 화면), 퀴즈로 이어져요. 수업을 못 불러오면 바로 퀴즈
   lvGo: (a) => {
+    const [s, l] = a.split(":"), lv = Number(l), me = st.me;
+    if (!LV_ALL.includes(s as LvSubj) || !(lv >= 1 && lv <= 5) || !me || !studyGate()) return;
+    import("./ui/lesson").then((m) => {
+      if (st.me !== me) return; LZ = m;
+      m.openLesson({ s: s as LvSubj, lv, who: me, go: () => ACT.lvQuiz(a), reward: () => { const g = finishLesson(get(me)); saveLocal(); saveMe(); return g; } });
+      document.getElementById("lvm")?.remove();
+    }).catch(() => ACT.lvQuiz(a));
+  },
+  /** 퀴즈가 어려우면 배운 것을 보고 풀던 문제로 돌아와요 */
+  lvPeek: () => {
+    const S = play.currentStage(), me = st.me; if (!S?.lv || !me || S.lock) return;
+    play.hushNow();
+    import("./ui/lesson").then((m) => { if (st.me !== me || play.currentStage() !== S) return; LZ = m; m.openLesson({ s: S.sub as LvSubj, lv: S.lv!, who: me, back: true, go: () => {}, reward: () => { const g = finishLesson(get(me)); saveLocal(); saveMe(); return g; } }); }).catch(() => {});
+  },
+  lvQuiz: (a) => {
     const [s, l] = a.split(":"), lv = Number(l);
     if (!LV_ALL.includes(s as LvSubj) || !(lv >= 1 && lv <= 5)) return;
     document.getElementById("lvm")?.remove();
@@ -895,7 +913,7 @@ const ACT: Record<string, (arg: string) => void> = {
   rgo: (v) => { st.hold = false; hush(); ui.mapCh = -1; ui.view = v; st.msg = ""; render(); window.scrollTo(0, 0); },
   rgift: () => { const e = document.getElementById("rsheet"); if (e) e.hidden = !e.hidden; },
   home: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "home"; hush(); render(); },
-  ix: (a) => play.ix(a),
+  ix: (a) => (LZ?.ixState() ? LZ.ix(a) : play.ix(a)),
   replay: () => play.replaySound(),
   games: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "games"; try { seeGames(get(st.me!)); visited(st.me!, "g"); } catch { /* */ } hush(); render(); window.scrollTo(0, 0); },
   book: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "book"; hush(); render(); window.scrollTo(0, 0); firstBook(); },
@@ -1284,8 +1302,8 @@ play.setHome(() => { st.hold = false; if (!["learn", "map", "toys"].includes(ui.
 // 첫 화면이 뜬 뒤 쉬는 틈에 놀이방을 미리 받아 둬요(오프라인 대비)
 setTimeout(() => { loadGames().catch(() => {}); }, 4000);
 setTimeout(() => { try { preloadVoice(); preloadVoice("nu"); } catch { /* */ } }, 1500);
-installDrag((a, b) => play.ixDrop(a, b));
-installPad(() => play.ixState(), () => play.ix("tr:up"));
+installDrag((a, b) => (LZ?.ixState() ? LZ.ixDrop(a, b) : play.ixDrop(a, b)));
+installPad(() => LZ?.ixState() ?? play.ixState(), () => (LZ?.ixState() ? LZ.ix("tr:up") : play.ix("tr:up")));
 
 // 화면 시간 알림: 20분마다 “눈 쉬어요” + 하루 공부 한도(60분 → 30분 쉬기)
 const REST_MS = 20 * 60 * 1000;
@@ -1445,7 +1463,7 @@ setInterval(() => {
 
 // 테스트·디버그용
 (window as any).__kk = {
-  quest: () => qm?.questState() ?? null,
+  quest: () => qm?.questState() ?? null, lesson: () => LZ?.stageNow() ?? null,
   install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, eyes: () => { active = REST_MS; }, brk: () => { startBreak(); showBreak(); } }, games: { startGame: (k: GameKind) => gm?.startGame(k), gameState, maze: () => gm?.mazeState(), arc: () => gm?.arcState(), sketches: () => gm?.sketches() ?? [], load: () => loadGames().then(() => true) }, streakOf, seasonOf, art: { av, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 테마 문제를 화면에 띄워요(디자인 확인용) */
   demoTheme(k: string, t?: string) {

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, goHome, noHorizontalOverflow, playStage, subj, toLearn, toMap, storyDone } from "./helpers";
+import { LOCAL, enter, goHome, noHorizontalOverflow, playStage, subj, toLearn, toMap, storyDone, quizNow } from "./helpers";
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(500); return p.screenshot({ path: `shots/phase17/${name}.png`, fullPage: false }); };
 
@@ -13,7 +13,7 @@ test.describe("17단계: 과목별 연습 1~5단계", () => {
     await expect(p.locator("#lvm .lvc.cur")).toHaveAttribute("data-arg", "e:1");
     await noHorizontalOverflow(p);
     if (ti.project.name === "w390") await shot(p, "1-단계고르기");
-    await p.locator("[data-act=lvGo][data-arg='e:3']").click();
+    await p.locator("[data-act=lvGo][data-arg='e:3']").click(); await quizNow(p);
     await expect(p.locator(".lvchip")).toHaveText("3단계");
     if (ti.project.name === "w390") await shot(p, "2-영어3단계");
     const keys: string[] = [];

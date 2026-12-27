@@ -1,4 +1,5 @@
 import { eqOf, evOn, owns } from "../game/xmas";
+import { learned } from "../game/lessonLog";
 import { questOf } from "../data/quests";
 import { teacherPic } from "../art/teacher";
 import { esc, N } from "../core/util";
@@ -347,11 +348,12 @@ function pracCard(p: Player) {
 const MEDAL = ["", "🌱", "🏅", "👑"], MEDAL_T = ["도전!", "연습 중", "습득", "만점"];
 export function lvModal(s: LvSubj) {
   const p = get(st.me!), cur = lvOf(p, s), info = SUBJ_INFO[s], H = hardOn(p, s), m = masteredCount(p, s, H);
+  const lz = new Set(learned(p.id));
   const rows = LV_INFO[s].map((x, i) => {
     const l = i + 1, g = gradeOf(p, s, l, H);
     return `<button class="lvc g${g}${l === cur ? " cur" : ""}" data-act="lvGo" data-arg="${s}:${l}">
       <span class="lvn">${l}<small>단계</small></span>
-      <span class="lvt"><b>${x.icon} ${x.title}</b>${starRow(starsOf(p, s, l, H))}</span>
+      <span class="lvt"><b>${x.icon} ${x.title}${lz.has(`${s}${l}:all`) ? ' <em class="lvlz" title="배웠어요">📖</em>' : ""}</b>${starRow(starsOf(p, s, l, H))}</span>
       <span class="lvm"><i>${H && g >= 2 ? (g === 3 ? "👑" : "🔥") : MEDAL[g] || "⭐"}</i><small>${l === cur ? "지금 단계" : MEDAL_T[g]}</small></span>
     </button>`;
   }).join("");

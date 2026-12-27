@@ -69,12 +69,13 @@ function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | un
     else if (nd?.k === "s" && buyable(p) > 0) sub.push({ act: "tab", arg: "shop", ic: "👗", t: "꾸미기" });
     else if (canPlay) sub.push({ act: "games", ic: "🎮", t: "놀이방" });
   } else if (LS) {
-    const next: Btn | null = LL < 5 ? { act: "lvGo", arg: `${LS}:${LL + 1}`, ic: "▶️", t: `${LL + 1}단계 도전` } : null, re: Btn = { act: "lvGo", arg: `${LS}:${LL}`, ic: "✨", t: "새 문제 10개 더", pics };
+    const next: Btn | null = LL < 5 ? { act: "lvGo", arg: `${LS}:${LL + 1}`, ic: "▶️", t: `${LL + 1}단계 도전` } : null, re: Btn = { act: "lvQuiz", arg: `${LS}:${LL}`, ic: "✨", t: "새 문제 10개 더", pics };
     // 별 다섯 개를 모을 때까지는 같은 단계의 새 문제를 먼저 권해요(다음 단계도 언제든 갈 수 있어요)
     main = (r.lvg?.stars ?? 0) >= STAR_MAX && next ? next : re;
     if (main === re) { if (next) sub.push({ ...next, t: `${LL + 1}단계` }); } else sub.push({ ...re, t: "더 풀기", pics: undefined });
     // 기본에서 90점을 넘으면 🔥 도전을 권하고, 도전이 많이 어려웠으면 🌱 기본으로 돌아갈 길을 보여 줘요
     if (!r.lh && r.sc >= 90 && hasHard(LS)) sub.push({ act: "lvTry", arg: `${LS}:${LL}:1`, ic: "🔥", t: "도전" });
+    if (r.sc < 80) sub.push({ act: "lvGo", arg: `${LS}:${LL}`, ic: "📖", t: "다시 배우기" }); // 어려웠던 단계는 수업부터 다시
     if (r.lh && r.sc < 60) sub.push({ act: "lvTry", arg: `${LS}:${LL}:0`, ic: "🌱", t: "기본으로" });
     sub.push(gf ?? { act: "rgo", arg: "learn", ic: "📚", t: "학습방" });
   } else {

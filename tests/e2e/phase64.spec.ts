@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, subj, toLearn } from "./helpers";
+import { LOCAL, enter, subj, toLearn, quizNow } from "./helpers";
 
 const rs = (p: Page) => p.locator("#ratext").innerText();
 const fast = (p: Page) => p.addInitScript(() => {
@@ -20,7 +20,7 @@ test("5단계 말하기: 문장 → 먼저 큰소리로 읽기 → 맞는지 듣
   await p.goto(LOCAL); await enter(p, "말하기반"); await toLearn(p);
   await p.locator('[data-act=lvpick][data-arg="h"]').first().click();
   await p.waitForTimeout(300); await p.evaluate(() => { (window as any).__played = 0; }); // "국어 단계를 골라요" 안내(녹음)는 세지 않아요
-  await p.locator('[data-act=lvGo][data-arg="h:5"]').click();
+  await p.locator('[data-act=lvGo][data-arg="h:5"]').click(); await p.waitForTimeout(300); await p.evaluate(() => { (window as any).__played = 0; }); /* 수업 첫인사도 세지 않아요 */ await quizNow(p);
   await expect(p.locator("#readm .rask")).toContainText("먼저 큰소리로 읽어 보세요");
   const n = () => p.evaluate(() => (window as any).__played as number);
   await p.waitForTimeout(1500); const before = await n(); expect(before).toBeLessThanOrEqual(1); // 안내 한 마디뿐, 문장은 읽어 주지 않아요
@@ -50,7 +50,7 @@ test("5단계 말하기: 문장 → 먼저 큰소리로 읽기 → 맞는지 듣
 test("5단계 말하기: 듣지 않고 막 넘기면 별이 차지 않아요", async ({ page: p }) => {
   await p.goto(LOCAL); await enter(p, "빨리빨리"); await toLearn(p);
   await p.locator('[data-act=lvpick][data-arg="h"]').first().click();
-  await p.locator('[data-act=lvGo][data-arg="h:5"]').click();
+  await p.locator('[data-act=lvGo][data-arg="h:5"]').click(); await quizNow(p);
   for (let i = 0; i < 12; i++) await p.locator("#ranext").click();
   await expect(p.locator("#ratext")).toBeVisible();
   await expect(p.locator("#rastars i.on")).toHaveCount(0);

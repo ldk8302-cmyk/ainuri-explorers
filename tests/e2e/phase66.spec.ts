@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, toLearn } from "./helpers";
+import { LOCAL, enter, toLearn, quizNow } from "./helpers";
 
 test.setTimeout(60_000);
 
@@ -14,7 +14,7 @@ test("🔥 도전: 고르기 → 문제 → 결과 → 도전 스티커, 기본�
   await p.locator('[data-act=lvMode][data-arg="m:1"]').click();
   await expect(p.locator(".lvmode button.on")).toContainText("도전"); await expect(p.locator(".hstk span")).toHaveCount(6);
   await shot(p, "h1");
-  await p.locator('[data-act=lvGo][data-arg="m:1"]').click();
+  await p.locator('[data-act=lvGo][data-arg="m:1"]').click(); await quizNow(p);
   await expect(p.locator(".lvchip .emo, .lvchip img").first()).toBeVisible();
   expect(await kk(p, "window.__kk.play.currentStage().lh")).toBe(true);
   await p.locator("[data-act=quit]").click(); await expect(p.locator("#lvm .lvmode button.on")).toContainText("도전"); // 그만하면 도전 고르기로
@@ -24,7 +24,7 @@ test("🔥 도전: 고르기 → 문제 → 결과 → 도전 스티커, 기본�
 });
 
 const last = async (p: Page, s: string, sc: number, hard: boolean) => {
-  await p.locator(`[data-act=lvGo][data-arg="${s}"]`).click(); await expect(p.locator(".lvchip")).toBeVisible();
+  await p.locator(`[data-act=lvGo][data-arg="${s}"]`).click(); await quizNow(p); await expect(p.locator(".lvchip")).toBeVisible();
   await p.evaluate(([v, h]) => { const S = (window as any).__kk.play.currentStage(); S.i = 10; S.pts = v; S.lock = true; if (!!S.lh !== h) throw new Error("난이도가 달라요"); (window as any).__kk.play.advance(); }, [sc, hard] as [number, boolean]);
   await expect(p.locator(".lvwin")).toBeVisible();
 };
