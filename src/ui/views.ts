@@ -42,7 +42,7 @@ import { SET_POWER, powersOf, buyable, newGames, gamesOpenCount, pracStamps, PRA
 import { bookCard } from "./bookAdmin";
 import { device } from "../game/device";
 import { booksOf } from "../game/books";
-import { LV_INFO, type LvSubj } from "../quiz/levels";
+import { LV_ALL, LV_INFO, type LvSubj } from "../quiz/levels";
 import { starRow } from "./result";
 import { hardOn, hardStk, HARD_STK, HARD_REWARD, hasHard, gradeOf, lvOf, masteredCount, LV_PASS, LV_STK, starsOf } from "../game/levels";
 
@@ -856,11 +856,15 @@ export function friendModal(f: Player) {
   const me = f.id === st.me;
   // 친구끼리 단계(Lv.)를 견주지 않게, 모으고 해낸 것만 보여 줘요
   const got: [string, number, string][] = [["🗺️", steps(f).filter((n) => n >= 4).length, "탐험한 곳"], ["📖", Object.keys(booksOf(f)).length, "읽은 책"], ["🌟", f.stk.length, "스티커"], ["👗", f.own.length, "아이템"]];
+  // ✏️ 학습방: 과목마다 모은 ⭐(기본 + 도전)
+  const LS = LV_ALL.map((s): [string, string, number] => [SUBJ_INFO[s].icon, SUBJ_INFO[s].name, [1, 2, 3, 4, 5].reduce((n, l) => n + starsOf(f, s, l) + starsOf(f, s, l, true), 0)]), sum = LS.reduce((n, x) => n + x[2], 0);
   return `<div class="mbox fbox">
     <h2>${me ? "👑 내 캐릭터" : `${esc(f.n)}의 캐릭터`}</h2>
     <div class="fscr"><div class="stagewrap">${stageHtml(look, sets.length > 0, 160, "stage")}${look.pe ? `<div class="petwrap small">${pet(look.pe, 54)}</div>` : ""}</div>
     ${sets.length ? `<p class="fset">✨ ${sets.map((s) => esc(s.name)).join(" · ")} 완성!</p>` : ""}
     <ul class="fgot">${got.map(([i, n, t]) => `<li><span>${i}</span><b>${n}</b><small>${t}</small></li>`).join("")}</ul>
+    <h3>학습방에서 모은 별 <small>⭐ ${sum}개</small></h3>
+    <ul class="fgot flv">${LS.map(([i, t, n]) => `<li class="${n ? "" : "z"}"><span>${i}</span><b>${n}</b><small>${t}</small></li>`).join("")}</ul>
     <h3>입고 있는 아이템 <small>${worn.length}개</small></h3>
     ${worn.length ? `<div class="fitems">${worn.map((id) => `<div class="fit"><div class="thumb">${thumb(id, f)}</div><small>${esc(catOf(IT[id].slot))}</small><b>${esc(IT[id].name)}</b></div>`).join("")}</div>` : '<p class="sub">아직 아이템을 입지 않았어요. 기본 모습도 멋져요!</p>'}
     </div><button class="pri big wide" data-act="friendX">닫기</button>

@@ -107,7 +107,7 @@ test.describe("5단계: 순위에서 친구 캐릭터 보기", () => {
       const set = k.art.SETS.find((s: any) => s.id === "princess");
       const eq: Record<string, string> = {};
       for (const id of set.items) eq[k.art.IT[id].slot] = id;
-      mk("pfriend1", "지아", eq, { lg: "f" });
+      mk("pfriend1", "지아", eq, { lg: "f", ls: "53" + "0".repeat(28) + "2" + "0".repeat(29) }); // 국어 기본 5+3 · 도전 2
       mk("pfriend2", "도현", {});
       k.saveLocal();
     });
@@ -119,7 +119,7 @@ test.describe("5단계: 순위에서 친구 캐릭터 보기", () => {
     await expect(m).toContainText("지아의 캐릭터");
     await expect(m).toContainText("공주 세트 완성");
     await expect(m.locator(".fit")).toHaveCount(4);
-    await expect(m.locator(".fgot li")).toHaveCount(4); await expect(m).not.toContainText("Lv."); // 단계는 견주지 않아요
+    await expect(m.locator(".fgot:not(.flv) li")).toHaveCount(4); await expect(m.locator(".flv li")).toHaveText([/10\s*국어/, /0\s*수학/, /0\s*영어/, /0\s*과학/, /0\s*예체능/, /0\s*코딩/]); await expect(m).toContainText("10개"); await expect(m).not.toContainText("Lv."); // 단계는 견주지 않아요
     await expect(m.locator("[data-act=friendX]")).toBeInViewport({ ratio: 1 }); // 옷이 많아도 닫기가 보여요
     await expect(m.locator(".stage svg").first()).toBeVisible();
     await noHorizontalOverflow(p);

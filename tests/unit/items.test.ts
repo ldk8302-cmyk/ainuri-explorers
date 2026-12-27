@@ -56,6 +56,11 @@ describe("아이템", () => {
       expect(normalize("x", { ...blank("x"), n: "테스트", own: [i.id], eq: sent }).eq, i.id).toEqual({ [i.slot]: i.id });
     }
   });
+  test("🧣 망토는 옷 위 · 머리 밑에 두르고, 손가방은 상점 그림을 손에 들어요", () => {
+    const p = blank("망토"); p.own = ["o_tee", "k_red", "b_bag"]; p.eq = { ot: "o_tee", cp: "k_red", bg: "b_bag" };
+    const h = av(lookOf(p)), at = (x: string) => { const i = h.indexOf(x); expect(i, x).toBeGreaterThan(0); return i; };
+    expect(at("wear/k_red")).toBeGreaterThan(at("wr-o_tee")); expect(at("it-shop-b_bag")).toBeGreaterThan(at("wear/k_red")); expect(at('class="eyes"')).toBeGreaterThan(at("wear/k_red"));
+  });
   test("인형은 캐릭터 오른쪽 아래에 있어요", () => {
     for (const ot of ITEMS.filter((x) => x.slot === "ot")) {
       const s = av(lookOf({ ...blank("x"), n: "테스트", g: "f", own: [ot.id, "d_bear"], eq: { ot: ot.id, dl: "d_bear" } }));
