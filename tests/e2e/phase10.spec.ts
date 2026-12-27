@@ -66,10 +66,10 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
     }
   });
 
-  test("주제별 연습: 7개 묶음(+ 코딩 버튼), 문제는 모두 그 주제에서 나와요", async ({ page: p }) => {
+  test("주제별 연습: 8개 묶음(+ 코딩 버튼), 문제는 모두 그 주제에서 나와요", async ({ page: p }) => {
     await p.goto(LOCAL);
     await enter(p, "주제왕");
-    await toTopics(p); await expect(p.locator(".topics [data-act=topic]")).toHaveCount(7);
+    await toTopics(p); await expect(p.locator(".topics [data-act=topic]")).toHaveCount(8);
     await p.locator("[data-act=topic][data-arg=world]").click(); await p.locator('[data-tc="tab:flag"]').click(); await p.locator('#tcm [data-tc="go"]').click();
     await expect(p.locator(".psubj")).toContainText("국기");
     const keys: string[] = [];

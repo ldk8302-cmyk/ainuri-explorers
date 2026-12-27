@@ -48,7 +48,7 @@ def make(h):
     k = np.where(np.abs(y) > max(.004, np.abs(y).max() * .012))[0]
     if not len(k): return h, "빈 소리"
     y = np.concatenate([np.zeros(int(.04 * SR), np.float32), y[max(0, k[0] - int(.03 * SR)):k[-1] + int(.09 * SR)], np.zeros(int(.1 * SR), np.float32)]); g = GOAL - loud(y)
-    for _ in range(3):
+    for _ in range(14):   # 아주 짧은 낱말은 여러 번 맞춰야 크기가 같아져요
         z = limit(y * 10 ** (g / 20)); d = GOAL - loud(z)
         if abs(d) < .4: break
         g += d
