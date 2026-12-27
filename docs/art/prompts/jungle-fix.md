@@ -12,7 +12,7 @@
 ## 만드는 순서
 
 1. **기준 호랑이 1장**을 먼저 만들어 보여 주세요. 크기와 얼굴을 제가 먼저 볼게요.
-2. 1~10번(팔 · 발자국)은 기다리지 않고 바로 만드셔도 돼요.
+2. 1~10번(팔 · 발자국)은 ✅ 다 됐어요. 4b · 9b만 다시 고치기 모음(`fix-3.md`)에 있어요.
 3. 11~24번(호랑이)은 기준 호랑이를 꼭 함께 올려요.
 
 ---
@@ -231,6 +231,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Inside the cave. The big tiger lies on the ground at the right with its head low and a tear on its cheek; even lying down it is longer than two children. Siwoo stands in front of it with his teddy bear in one arm and gently looks at it. The other 6 friends stand behind him at the left. Roun shines the flashlight on the ground, not into its eyes.
+EYES AND FACES: Siwoo looks at the eyes of the tiger, worried and kind. The tiger looks at Siwoo, sad. The other friends look at the tiger.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -249,6 +250,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Inside the cave. The light of the flashlight of Roun shows the big tiger sitting at the right; it fills almost the right half of the picture. All 7 friends at the left are surprised and step back. The tiger is surprised, too, with round eyes. It does not show its teeth.
+EYES AND FACES: All 7 friends look at the tiger, surprised. The tiger looks at the friends, surprised.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -267,6 +269,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Inside the cave. The big tiger sits and fills most of the picture. Its ears are down, big tears run down its cheeks, and it gently holds out one big paw, asking the friends to stay.
+EYES AND FACES: The tiger looks out of the picture toward the friends, sad and asking. The inner ends of its brows go UP.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 There are no children in this picture.
@@ -284,6 +287,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Inside the cave. The big tiger sits and holds its tummy with one big paw, a little embarrassed. Next to it stands Hayul, one finger up: she has an idea. She looks UP at the tiger.
+EYES AND FACES: Hayul looks up at the tiger with a bright "I know!" face. The tiger looks down at its own tummy, embarrassed.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -302,6 +306,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Inside the cave. The big tiger sits and shyly covers its cheek with one big paw. Next to it stands Juhwan and laughs kindly with a hand on his own tummy. He looks UP at the tiger.
+EYES AND FACES: Juhwan looks up at the tiger and laughs kindly. The tiger looks at Juhwan, shy with a small smile.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -320,6 +325,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Picnic on the red checked blanket in front of the cave. The big tiger lies in the middle behind the 7 sitting friends, much bigger than they are, and happily eats a piece of gimbap that Siwoo gives it.
+EYES AND FACES: The tiger looks at the gimbap in the hand of Siwoo, very happy. Siwoo looks up at the tiger. The others smile at the tiger or at their food.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -338,6 +344,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Picnic blanket. Somin sits and opens the ORANGE lunch box full of gimbap and strawberries. The big tiger lies behind the lunch box with its big paws in front, looks down at the food and is very happy.
+EYES AND FACES: Somin looks at the tiger with a smile. The tiger looks down at the food with big happy eyes.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -356,6 +363,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Picnic blanket. Jia kneels and holds up one strawberry with her hand. The big tiger bends its huge head down to her and opens its mouth a little, very gently.
+EYES AND FACES: Jia looks up at the tiger with a smile. The tiger looks at the strawberry, happy.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -374,6 +382,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Picnic blanket. The big tiger lies behind the two children like a big soft sofa, with a big smile. Chaebin and Siwoo sit in front and lean on its side. Chaebin puts one hand on the shoulder of Siwoo. Siwoo holds his teddy bear with both arms.
+EYES AND FACES: Chaebin looks at Siwoo, proud. Siwoo looks at Chaebin, a little shy. The tiger looks down at both of them with a big smile.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -392,6 +401,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Sunset path. Everyone walks to the right. The big tiger walks on four legs with the sloth on its back. The 7 friends walk beside it. The baby elephant walks with all four feet on the ground, a little taller than the children. The monkey with a pink bandage on its nose and the green frog are in front, and the red parrot flies above. Juhwan holds his tummy with both hands.
+EYES AND FACES: Everybody laughs. The friends look at Juhwan. Juhwan looks at us with a shy smile.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -410,6 +420,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Sunset path. The big tiger walks on four legs, and the sloth lies on its back and hugs its neck. Siwoo and Jia walk beside it. Siwoo holds his teddy bear with one arm and holds the hand of Jia with his other hand.
+EYES AND FACES: The tiger looks ahead at the path, happy. Siwoo and Jia smile at each other. The sloth looks sleepy.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -428,6 +439,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Sunset path. The big tiger sits like a real tiger and lifts one front paw: "Not me!" It smiles. The sloth holds on to its back. Hayul stands next to it, looks UP at it and thinks with one finger on her chin.
+EYES AND FACES: Hayul looks up at the tiger, wondering. The tiger looks at Hayul with an innocent "not me" smile.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -446,6 +458,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Sunset. The 7 friends stand in one row at the left and wave goodbye. The green door is open. Behind the door the big tiger fills most of the doorway and lifts one paw. Around it: the baby elephant, the sloth, the monkey with a pink bandage on its nose, the green frog, and the red parrot on top of the door. Siwoo holds his teddy bear with one arm.
+EYES AND FACES: The friends look back at the tiger and smile. The tiger and the animals look at the friends, warm and a little sad.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
@@ -464,6 +477,7 @@ STYLE: the same soft colored-pencil picture-book style, light and colors as the 
 ```text
 The FIRST attached picture is the reference for the tiger. The SECOND attached picture is the page to redraw: use it for the place, the children, the light and the colors. Do NOT copy its small tiger.
 SCENE: Sunset. The big tiger sits in the open green doorway and fills it, and puts one big paw forward. Chaebin stands in front, holds its big paw with one hand and smiles UP at it.
+EYES AND FACES: Chaebin and the tiger look at each other and smile.
 THE TIGER (very important): a BIG, full-grown tiger, large and strong but very gentle, exactly like the attached reference. NOT a cub, NOT a kitten, NOT a plush toy. Long strong body, thick neck, broad head, small round ears, thick legs, paws as big as a child's face, long striped tail, orange fur with many clear black stripes, white cheeks, chin and belly. Kind brown eyes, closed or softly smiling mouth, never scary.
 SIZE: when the tiger SITS, its head is clearly HIGHER than the head of a standing child. When it stands on four legs, its back is as high as a child's chest. Its head is about twice as wide as a child's head.
 ARMS (very important): every child has exactly 2 arms and 2 hands, joined to that child's own shoulders. Count them one by one. No extra hand, no floating hand. Every object is held by a hand or worn on the body; nothing floats.
