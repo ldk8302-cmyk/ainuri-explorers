@@ -78,12 +78,25 @@ export const GLASSES: Record<string, [number, number, number, number]> = {
   a_glass: [976 / 332, 0.287, 0.702, 0.505], a_heart: [841 / 318, 0.259, 0.743, 0.507],
   a_round: [761 / 310, 0.244, 0.754, 0.497], a_sun: [897 / 329, 0.26, 0.734, 0.503],
 };
+/** 🕶️ 안경다리: 안경테 옆에서 귀 위까지 이어지는 짧은 다리 — [테 높이 y, 굵기, 색, 테두리 색] */
+const LEGS: Record<string, [number, number, string, string]> = {
+  a_glass: [44.4, 2.1, "#7a3d22", "#4a2413"], a_sun: [42.6, 2.6, "#45403f", "#231f20"], a_heart: [43.6, 2.3, "#ee5a48", "#a5362a"], a_round: [45.6, 1.7, "#e0a83a", "#93661a"],
+};
+/** 귀 위(EARX, EARY)에서 살짝 아래로 꺾여 귀 뒤로 들어가요 */
+const EARX = 25.6, EARY = 42.6;
+function legsOf(id: string, l: number, r: number) {
+  const g = LEGS[id]; if (!g) return "";
+  const [y, w, c, e] = g, one = (x: number, k: number) => `<path d="M${x.toFixed(2)} ${y}L${50 + k * (50 - EARX - 0.8)} ${EARY}Q${50 + k * (50 - EARX + 0.5)} ${EARY + 0.2} ${50 + k * (50 - EARX + 0.7)} ${EARY + 2.6}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const pair = (st: string) => `${one(l, -1)} ${st}/>${one(r, 1)} ${st}/>`;
+  return pair(`stroke="${e}" stroke-width="${w + 0.9}"`) + pair(`stroke="${c}" stroke-width="${w}"`);
+}
 /** 안경 그림을 두 눈(가운데 41·59, 높이 y)에 맞춰 놓아요 */
 export function glassesImg(v: string, eyeY = 46) {
   const it = ITEMS.find((i) => i.slot === "ac" && i.v === v), g = it && GLASSES[it.id];
   if (!g) return "";
   const [asp, l, r, ly] = g, W = 18 / (r - l), H = W / asp, x = 50 - W * ((l + r) / 2), y = eyeY - H * ly;
-  return `<image href="art/wear/${it!.id}.webp" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${W.toFixed(2)}" height="${H.toFixed(2)}" preserveAspectRatio="none"/>`;
+  const cut = it!.id === "a_glass" ? W * 0.1 : 1.2; // 갈색 안경은 그림에 붙어 있던 짧은 다리를 잘라 냈어요
+  return legsOf(it!.id, x + cut, x + W - cut) + `<image href="art/wear/${it!.id}.webp" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${W.toFixed(2)}" height="${H.toFixed(2)}" preserveAspectRatio="none"/>`;
 }
 /** 핀: 상점 그림을 그대로 꽂아요 */
 export const pinUrl = (v: string) => { const it = ITEMS.find((i) => i.slot === "pn" && i.v === v); return it ? shopPicUrl(it.id) : ""; };

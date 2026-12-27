@@ -165,3 +165,17 @@ test("👓 상점에서 모자 · 안경 · 핀을 차례로 누르면 함께 �
   await p.locator("[data-act=tryOff]").click(); await expect(st.locator('image[href*="a_glass"]')).toHaveCount(0);
   await noHorizontalOverflow(p);
 });
+
+test("🏷️ 홈 이름표는 신발을 가리지 않아요", async ({ page: p }) => {
+  await p.goto(LOCAL); await enter(p, "신발보기");
+  for (const s of ["", "s_rocket", "s_red"]) {
+    await p.evaluate((id) => { const k = (window as any).__kk, me = k.st.P[k.st.me]; if (id) { me.own.push(id); me.eq.sh = id; } k.render(); }, s);
+    await p.locator(".v-home .stage.alive").waitFor();
+    const r = await p.evaluate(() => {
+      const av = document.querySelector(".v-home .stage.alive svg.av") as SVGSVGElement, m = av.getScreenCTM()!, rb = document.querySelector(".v-home .ribbon")!.getBoundingClientRect(), st = document.querySelector(".v-home .stage.alive")!.getBoundingClientRect();
+      return { shoe: m.d * 120.2 + m.f, top: rb.top, frame: st.bottom };
+    });
+    expect(r.shoe).toBeLessThan(r.top + 1); expect(r.top).toBeLessThan(r.frame + 6); // 신발 아래에, 틀에는 걸쳐요
+  }
+  await p.screenshot({ path: `shots/ribbon-${test.info().project.name}.png` });
+});

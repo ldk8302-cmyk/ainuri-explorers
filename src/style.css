@@ -2509,7 +2509,8 @@ html[data-g="m"] #sky.home .homebg::after { background: linear-gradient(180deg, 
 .title.slim .spark { font-size: 20px; filter: drop-shadow(0 0 6px #ffe27a); } .title.slim .s1 { left: 2px; top: 0; } .title.slim .s2 { right: 4px; top: 4px; }
 .title.slim .ttag { bottom: -12px; font-size: 13px; padding: 3px 14px; color: #5b46b8; background: #fffdf4; border: 2px solid #ffd75a; box-shadow: 0 3px 0 #2a246866; }
 .v-home .stage { box-shadow: 0 0 0 5px #fff, 0 0 0 8px #f3d98a, 0 14px 24px 4px #3b2a8640; }
-.v-home .hero { margin-bottom: 20px; }
+.v-home .stage { padding-bottom: 13px; } .v-home .ribbon { margin-top: -5px; } /* 이름표가 신발을 가리지 않게 틀 아래쪽에만 걸쳐요 */
+.v-home .hero { margin-bottom: 14px; }
 .v-home .mybag { background: #fffffff0; border: 3px solid #ffd75a; }
 .v-home .ribbon span::before, .v-home .ribbon span::after { content: "✦"; font-size: .6em; color: #fff; vertical-align: .22em; margin: 0 .35em; }
 
