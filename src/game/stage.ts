@@ -12,7 +12,7 @@ import { REG, GROUP_BY, TEACHERS, CHAPTERS, type StageSub } from "../data/region
 import { chDone, chOpen, isHard, nextReg, passOf, setSteps, steps } from "./map";
 import { rp } from "../core/util";
 import { rollDay, type Player } from "./player";
-import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, masterSticker, mixBonus, surpriseBox, takeStkNews, stkLabel } from "./extras";
+import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, luckySticker, masterSticker, mixBonus, surpriseBox, takeStkNews, stkLabel } from "./extras";
 import { STK_BY } from "../data/stickers";
 import type { MissionCtx } from "./missions";
 import { checkMissions } from "./activity";
@@ -243,6 +243,7 @@ export function finishStage(S: Stage, p: Player): Result {
       } else {
         if (hard) { bonus += STAGE.hard; lines.push(`🔥 도전 섬 +${STAGE.hard}P`); }
         lines.push(`🗺️ ${g.name} ${a[S.ri]}단계 통과!`);
+        const id = luckySticker(p); if (id) lines.push(`🧸 ${stkLabel(id)} 스티커!`);
       }
       if (!wasCh && chDone(a, g.ch)) {
         const c = CHAPTERS[g.ch];

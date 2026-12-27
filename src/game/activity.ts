@@ -2,7 +2,7 @@
 import { today, N } from "../core/util";
 import { TEACHERS } from "../data/regions";
 import { STK_BY } from "../data/stickers";
-import { giftItem, giveSticker, goalStep, mixBonus, takeStkNews } from "./extras";
+import { giftItem, giveSticker, luckySticker, stkLabel, goalStep, mixBonus, takeStkNews } from "./extras";
 import { giftNews } from "./unlock";
 import { missionReward, todayMission, type MissionCtx } from "./missions";
 import { rollDay, type Player } from "./player";
@@ -36,6 +36,7 @@ export function finishBook(p: Player, o: { first: boolean; star: number; full: b
   add(p, pt);
   const lines: string[] = [];
   if (o.count >= BOOK.badgeAt && giveSticker(p, "xo")) lines.push(`🏅 ${STK_BY.xo[1]} ${STK_BY.xo[2]} 배지!`);
+  if (o.first) { const id = luckySticker(p); if (id) lines.push(`🧸 ${stkLabel(id)} 스티커!`); }
   if (o.first || o.full) { // 휙휙 넘긴 책은 오늘의 목표 · 미션으로 세지 않아요
     lines.push(...checkMissions(p, { sub: "x", map: false, mapPass: null, sc: s >= 3 ? 100 : 90, hu: 0, first: 0, book: true }), ...goalStep(p), ...mixBonus(p, "book"));
   }

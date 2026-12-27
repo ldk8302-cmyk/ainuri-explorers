@@ -53,11 +53,11 @@ describe("28단계 스티커 등급 · 희소성", () => {
     for (let i = 0; i < 200; i++) expect(tierOf(randomSticker([], Math.random, 2))).toBeGreaterThanOrEqual(2);
   });
   test("처음엔 자주, 모을수록 드물게: 확률과 하루 개수가 줄어요", () => {
-    expect(stkChance(0)).toBe(1); expect(stkChance(30)).toBeLessThan(stkChance(10)); expect(stkChance(200)).toBe(0.2);
-    expect(stkDayCap(0)).toBe(3); expect(stkDayCap(20)).toBe(2); expect(stkDayCap(60)).toBe(1);
+    expect(stkChance(0)).toBe(1); expect(stkChance(50)).toBeLessThan(stkChance(20)); expect(stkChance(200)).toBe(0.45);
+    expect(stkDayCap(0)).toBe(6); expect(stkDayCap(20)).toBe(5); expect(stkDayCap(60)).toBe(4);
     const p = blank("lk1"), t = "2026-12-01";
-    const got = [0, 1, 2, 3, 4].map(() => luckySticker(p, 0, () => 0.5, t)).filter(Boolean);
-    expect(got.length).toBe(3); // 처음: 하루 3개까지
+    const got = [0, 1, 2, 3, 4, 5, 6, 7].map(() => luckySticker(p, 0, () => 0.5, t)).filter(Boolean);
+    expect(got.length).toBe(6); // 처음: 하루 6개까지
     const q = blank("lk2"); q.stk = STK.filter((s) => tierOf(s[0]) === 0).slice(0, 50).map((s) => s[0]);
     expect(luckySticker(q, 0, () => 0.9, t)).toBeNull(); // 많이 모은 뒤엔 확률이 낮아요
   });

@@ -57,8 +57,8 @@ export const TIER_NAME = ["일반", "특별", "희귀", "레어", "전설"] as c
 export const TIER_OF: Partial<Record<StkGroup, number>> = { uq: 1, gold: 2, ep: 3, lg: 4, special: -1 };
 export const tierOf = (id: string) => { const g = STK_BY[id]?.[3]; return g ? TIER_OF[g] ?? 0 : 0; };
 const TIER_GROUP: StkGroup[] = ["animal", "uq", "gold", "ep", "lg"];
-/** 등급별로 나올 확률(높은 등급부터): 전설 1% · 레어 4% · 희귀 9% · 특별 20% · 나머지 일반 */
-export const TIER_RATE = [0, 0.2, 0.09, 0.04, 0.01];
+/** 등급별로 나올 확률(높은 등급부터): 전설 2% · 레어 6% · 희귀 12% · 특별 24% · 나머지 일반 */
+export const TIER_RATE = [0, 0.24, 0.12, 0.06, 0.02];
 /** 예전 이름(테스트·화면): 희귀(반짝) 확률 */
 export const GOLD_RATE = TIER_RATE[2];
 const inTier = (s: (typeof STK)[number], t: number) => (t === 0 ? TIER_OF[s[3]] === undefined : s[3] === TIER_GROUP[t]);

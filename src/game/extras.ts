@@ -66,9 +66,9 @@ export function surpriseBox(p: Player, t = today(), rnd = Math.random): string |
   if (left <= 0) return null;
   try { localStorage.setItem(BXK(p.id), JSON.stringify({ d: t, n: BOX_MAX - left + 1 })); } catch { /* */ }
   const r = rnd();
-  if (r < 0.25) { const id = luckySticker(p, 0, rnd); if (id) return `${stkLabel(id)} 스티커`; p.pt += BOX_PT.small; return `💰 ${BOX_PT.small}P`; }
-  if (r < 0.65) { addHints(p, 1); return "💡 힌트 +1"; }
-  if (r < 0.85) { p.pt += BOX_PT.big; return `💰 ${BOX_PT.big}P`; }
+  if (r < 0.45) { const id = luckySticker(p, 0, rnd); if (id) return `${stkLabel(id)} 스티커`; p.pt += BOX_PT.small; return `💰 ${BOX_PT.small}P`; }
+  if (r < 0.7) { addHints(p, 1); return "💡 힌트 +1"; }
+  if (r < 0.87) { p.pt += BOX_PT.big; return `💰 ${BOX_PT.big}P`; }
   if (r < 0.95) { addBonusPlay(p.id); return "⚡ 놀이 기회 +1"; }
   return giftItem(p);
 }
@@ -83,10 +83,10 @@ export function giveRandomSticker(p: Player, minTier = 0): string {
 const SDK = (id: string) => "kk-sd-" + id;
 function stkToday(id: string, t: string) { try { const o = JSON.parse(localStorage.getItem(SDK(id)) || "{}"); return o && o.d === t ? Number(o.n) || 0 : 0; } catch { return 0; } }
 function countSticker(id: string, t = today()) { try { localStorage.setItem(SDK(id), JSON.stringify({ d: t, n: stkToday(id, t) + 1 })); } catch { /* */ } }
-/** 하루에 뽑기로 받을 수 있는 스티커 수: 처음(15개 전) 3개 → 40개 전 2개 → 그 뒤 1개 */
-export const stkDayCap = (n: number) => (n < 15 ? 3 : n < 40 ? 2 : 1);
-/** 뽑기 확률: 8개까지는 꼭, 그 뒤로 조금씩 줄어 최소 20% */
-export const stkChance = (n: number) => (n < 8 ? 1 : Math.max(0.2, 1 - (n - 8) / 45));
+/** 하루에 뽑기로 받을 수 있는 스티커 수: 처음(20개 전) 6개 → 60개 전 5개 → 그 뒤 4개 */
+export const stkDayCap = (n: number) => (n < 20 ? 6 : n < 60 ? 5 : 4);
+/** 뽑기 확률: 12개까지는 꼭, 그 뒤로 조금씩 줄어 최소 45% */
+export const stkChance = (n: number) => (n < 12 ? 1 : Math.max(0.45, 1 - (n - 12) / 100));
 /** 운이 좋으면 스티커(작은 보상: 놀이 완성 · 오늘의 목표 · 깜짝 상자 · 도장판 중간) → id 또는 null */
 export function luckySticker(p: Player, minTier = 0, rnd = Math.random, t = today()): string | null {
   const n = p.stk.length;

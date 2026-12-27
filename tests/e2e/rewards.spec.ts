@@ -30,7 +30,7 @@ test("새 배지는 스티커북에 있고 누르면 얻는 법과 바로 가기
   await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; P.stk = ["xw", "xp", "xu", "xf", "xy"]; localStorage.setItem("kk-stkg-" + k.st.me, "1"); k.render(); });
   await p.locator("[data-act=tab][data-arg=book], [data-act=book]").first().click();
   await p.locator('[data-act=stkZoom][data-arg="xu"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: `shots/rewards/${ti.project.name}-badges.png` });
-  await p.locator('[data-act=stkHow][data-arg="xo"]').click(); await expect(p.locator("#stkm")).toContainText("책 3권 다 읽기");
+  await p.locator('.bdgm summary').click(); await p.locator('[data-act=stkHow][data-arg="xo"]').click(); await expect(p.locator("#stkm")).toContainText("책 3권 다 읽기");
   await p.locator("#stkm [data-act=stkGo]").click(); await expect(p.locator("#storym .shelf")).toBeVisible();
   await p.locator('#storym [data-s="x"]').click();
   await openParentStep(p, "guide"); await p.locator(".rwguide summary").click();

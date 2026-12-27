@@ -16,6 +16,7 @@ import { installBtn, installSnd } from "./install";
 import { GAMES } from "./gameList";
 import { COND_ORDER, boxOpen, claimable, condAt, condGo, condIcon, condMet, condSay, condTag, giftCond, itemCond, itemOpen } from "../game/unlock";
 import { GIFT_KIND, GIFT_PATH } from "../game/rewards";
+import { newStickers, stickerBook } from "./stickerBook";
 import { TOYS, toysOf } from "../game/toybox";
 import { todayMission, REWARD_GUIDE } from "../game/missions";
 import { ACTIVITY, BADGE, DAILY } from "../game/rewards";
@@ -164,7 +165,7 @@ export function tabs() {
   // 빨간 알림 숫자: 지금 살 수 있는 꾸미기 + 받을 수 있는 도전 선물 수
   const nb = p ? buyable(p) + claimable(p).length : 0;
   // 탐험지도는 홈의 🚀 모험 카드(🗺️ 지도 버튼)에서 열어요. ⚙️ 설정은 맨 오른쪽
-  const T: [string, string, string, number, string][] = [["home", "🏠", "홈", 0, "#ffd6e8"], ["shop", "🛍️", "상점", nb, "#fff1b8"], ["book", "🌟", "스티커북", 0, "#ece0ff"], ["board", "🤝", "친구", 0, "#d6f7e9"], ...(teacherOpen() ? [["admin", "📋", "관리자", 0, "#ffe2cc"] as [string, string, string, number, string]] : [])];
+  const T: [string, string, string, number, string][] = [["home", "🏠", "홈", 0, "#ffd6e8"], ["shop", "🛍️", "상점", nb, "#fff1b8"], ["book", "🌟", "스티커북", st.me && !evOn() ? newStickers(get(st.me)) : 0, "#ece0ff"], ["board", "🤝", "친구", 0, "#d6f7e9"], ...(teacherOpen() ? [["admin", "📋", "관리자", 0, "#ffe2cc"] as [string, string, string, number, string]] : [])];
   const cur = ["learn", "map", "toys"].includes(ui.view) ? "home" : ui.view;
   return `<nav class="tabs btabs">${T.map((t) => `<button class="${cur === t[0] ? "on" : ""}" data-act="tab" data-arg="${t[0]}"><span class="ti" style="--c:${t[4]}">${t[1]}</span><span class="tl">${t[2]}</span>${t[3] && ui.view !== t[0] ? `<i class="tbadge">${t[3] > 9 ? "9+" : t[3]}</i>` : ""}</button>`).join("")}<button class="tset" data-act="settings" aria-label="설정"><span class="ti" style="--c:#e8ecf3">⚙️</span><span class="tl">설정</span></button></nav>`;
 }
@@ -463,26 +464,9 @@ export function stkHowModal(id: string) {
 }
 
 export function bookView() {
-  const p = get(st.me!), EV = evOn(), own = new Set(EV ? STK.map((s) => s[0]) : p.stk);
-  const sec = (g: string, nm: string) => {
-    const L = STK.filter((s) => s[3] === g), t = Math.max(0, sTier(L[0]?.[0] ?? ""));
-    const done = g !== "special" && L.every((s) => own.has(s[0]));
-    return `<div class="sgroup tg${t}"><h3>${nm} <small>${L.filter((s) => own.has(s[0])).length}/${L.length}</small>${done ? '<span class="sdone">🎁 완성!</span>' : ""}</h3><div class="sgrid">${L.map((s) => own.has(s[0])
-      ? `<button class="stk on t${t}" data-act="stkZoom" data-arg="${s[0]}" aria-label="${s[2]} 크게 보기">${stkPic(s[0])}<small>${s[2]}</small></button>`
-      : t >= 3 ? `<button class="stk t${t} mys" data-act="stkHow" data-arg="${s[0]}" aria-label="얻는 법"><i>?</i><small>???</small></button>` : `<button class="stk" data-act="stkHow" data-arg="${s[0]}" aria-label="얻는 법">${stkPic(s[0])}<small>?</small></button>`).join("")}</div></div>`;
-  };
-  const common = STK_GROUP.filter(([g]) => !["uq", "gold", "ep", "lg", "special"].includes(g));
-  const rare = STK_GROUP.filter(([g]) => ["uq", "gold", "ep", "lg"].includes(g));
-  const pc = (r: number) => (r >= 0.1 ? Math.round(r * 100) : r * 100) + "%";
-  const groups = `<h3 class="stier">⭐ 일반 스티커 <small>동물·간식·자연… 묶음을 다 모으면 🎁</small></h3>${common.map(([g, nm]) => sec(g, nm)).join("")}
-    <h3 class="stier">🌈 등급 스티커 <small>위로 갈수록 반짝반짝 · 잘 안 나와요!</small></h3>
-    <div class="tierkey">${[1, 2, 3, 4].map((t) => `<span class="tierchip t${t}">${S_TN[t]} ${pc(TIER_RATE[t])}</span>`).join("")}</div>
-    ${rare.map(([g, nm]) => sec(g, nm)).join("")}
-    <h3 class="stier">🏅 배지 <small>출석·목표·박사 — 해내면 꼭 받아요</small></h3>${sec("special", "🏅 배지")}
-    <h3 class="stier">🔥 도전 스티커 <small>도전 80점을 넘으면 받아요</small></h3>${(Object.keys(HARD_STK) as LvSubj[]).map((s) => { const a = hardStk(p, s).map((x) => x || EV); return `<div class="sgroup hardg"><h3>${SUBJ_INFO[s].icon} ${SUBJ_INFO[s].name} <small>${a.filter(Boolean).length}/6</small></h3><div class="sgrid">${HARD_STK[s]!.map((x, i) => `<button class="stk hst${a[i] ? " on" : ""}${i === 5 ? " champ" : ""}" data-act="lvpick" data-arg="${s}" aria-label="${x[1]}"><span class="hste">${a[i] ? x[0] : "🔒"}</span><small>${a[i] ? x[1] : i === 5 ? "챔피언" : `${i + 1}단계`}</small></button>`).join("")}</div></div>`; }).join("")}`;
+  const p = get(st.me!), EV = evOn();
   const gal = gallery(p.id);
-  return `<div class="card book"><h2>📒 스티커북 <small>${EV ? "🎄 " : ""}${own.size}/${STK.length}</small><button class="stkq" data-act="stkHelp" aria-label="스티커 얻는 법">❓</button></h2>
-      <p class="sub">👆 누르면 크게 🔍 · 빈 칸은 얻는 법</p>${EV ? evBar(`모든 스티커 구경하기 · 내가 모은 것 ${p.stk.length}개`) : ""}${groups}</div>
+  return `${stickerBook(p, EV, EV ? evBar(`모든 스티커 구경하기 · 내가 모은 것 ${p.stk.length}개`) : "", (id) => thumb(id, p))}
     <div class="card"><h2>🖼️ 내 그림 갤러리 <small>${gal.length}/12</small></h2>${gal.length ? '<p class="sub">👆 그림을 누르면 크게 🔍</p>' : ""}
       ${gal.length ? `<div class="gal">${gal.map((u, i) => `<figure><button class="galz" data-act="artZoom" data-arg="${i}" aria-label="내 그림 ${i + 1} 크게 보기"><img src="${u}" alt="내 그림 ${i + 1}"></button><button class="ghost" data-act="delArt" data-arg="${i}" aria-label="지우기">🗑️</button></figure>`).join("")}</div>` : '<p class="sub">🎨 아직 없어요</p>'}
       

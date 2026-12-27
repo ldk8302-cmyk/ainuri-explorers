@@ -75,7 +75,7 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     expect(await p.locator(".stk.on.t2").count()).toBeGreaterThanOrEqual(2); // 깜짝 상자에서 희귀 스티커가 더 나올 수 있어요
     await expect(p.locator(".sdone")).toHaveCount(1);
     await noHorizontalOverflow(p);
-    if (ti.project.name === "w390") { await shot(p, "5-스티커북"); await p.locator(".sgroup").nth(8).scrollIntoViewIfNeeded(); await shot(p, "5-스티커북-반짝"); }
+    if (ti.project.name === "w390") { await shot(p, "5-스티커북"); await p.locator(".sgroup").nth(4).scrollIntoViewIfNeeded(); await shot(p, "5-스티커북-반짝"); }
   });
 
   test("선생님 화면에서 우리 반 선생님 이름을 바꾸면 게임 속 선생님 이름도 바뀌어요", async ({ page: p }, ti) => {

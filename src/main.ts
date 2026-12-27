@@ -31,6 +31,7 @@ import { FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, reapplyStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
+import { openPack, packModal, peekModal, peeled } from "./ui/stickerBook";
 import { stageHtml, ui, header, codeView, entryView, tabs, opClsBox, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, GIFT_TAB, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
 import { loadCare, saveCare, eat, play as carePlay, toilet, shot, tickle, wish, needs, mood, restHours, ILL_TXT, MEAL, SNACK, type CareResult } from "./game/care";
@@ -965,8 +966,15 @@ const ACT: Record<string, (arg: string) => void> = {
     m.innerHTML = emojify(stickerModal(id));
     if (!m.innerHTML) return;
     document.body.appendChild(m); sfx("sparkle");
+    if (st.me) { peeled(st.me, id); const b = document.querySelector(`.stk.nw[data-arg="${id}"]`); b?.classList.remove("nw"); b?.querySelector(".nwt")?.remove(); }
   },
   stkX: () => { document.getElementById("stkm")?.remove(); },
+  stkPeek: (g) => { if (st.me) stkBox("숨은 스티커", peekModal(get(st.me), g), "tap"); },
+  stkPack: () => {
+    if (!st.me) return;
+    const ids = openPack(get(st.me)); if (!ids.length) return;
+    saveMe(); render(); stkBox("첫 스티커 봉투", packModal(ids), "sparkle");
+  },
   /** 54단계: 스티커 얻는 법 */
   stkHelp: () => showStkGuide(),
   stkGuideX: () => { document.getElementById("stkg")?.remove(); hush(); },
@@ -1190,6 +1198,12 @@ function showStkGuide() {
   m.innerHTML = emojify(stkGuideModal());
   document.body.appendChild(m); sfx("sparkle");
   say("모험하면 깜짝 스티커! 공부 잘하면 박사 스티커! 매일 오면 출석 스티커! 보스를 이기면 특별 스티커!");
+}
+/** 스티커북의 작은 창 */
+function stkBox(name: string, html: string, snd: "tap" | "sparkle") {
+  document.getElementById("stkm")?.remove(); if (!html) return;
+  const m = document.createElement("div"); m.id = "stkm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", name);
+  m.innerHTML = emojify(html); document.body.appendChild(m); sfx(snd);
 }
 function firstBook() {
   if (!st.me) return;
