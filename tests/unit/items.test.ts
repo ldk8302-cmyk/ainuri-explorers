@@ -19,7 +19,7 @@ describe("아이템", () => {
   test("예전 아이템 id 72개가 모두 그대로 있어요(기존 기록 호환)", () => {
     const old = ["h_short", "h_bob", "h_long", "h_pig", "h_bun", "h_pony", "h_curly", "h_spike", "c_black", "c_brown", "c_pink", "c_blue", "c_gold", "c_purple", "c_red", "c_mint", "o_tee", "o_dino", "o_car", "o_robot", "o_ball", "o_sport", "o_hood", "o_rain", "o_bear", "o_dress", "o_heart", "o_flower", "o_gown", "o_ice", "o_star", "m_blush", "m_lip", "m_shadow", "m_shpink", "m_shblue", "m_glitter", "t_cap", "t_magic", "t_straw", "t_grad", "p_ribbon", "p_flower", "p_star", "p_heart", "p_bfly", "p_berry", "p_rainbow", "a_glass", "a_sun", "a_heart", "a_crown", "b_pack", "b_bag", "s_white", "s_red", "s_blue", "s_pink", "s_boot", "k_red", "k_blue", "k_purple", "d_bear", "d_bunny", "d_uni", "d_robot", "d_dino", "d_car", "d_fairy", "d_princess", "d_cat", "d_rocket"];
     expect(old.filter((id) => !IT[id])).toEqual([]);
-    expect(ITEMS.length).toBe(HERO_OPEN ? 234 : 222); // Pu언니 인형 13가지 · 코로 동물 친구 8가지 · 새 옷 34벌 + 새 모양 39벌 · 새 신발 7 · 새 가방 7 · 새 모자 8
+    expect(ITEMS.length).toBe(HERO_OPEN ? 239 : 227); // Pu언니 인형 13가지 · 코로 동물 친구 8가지 · 새 옷 34벌 + 새 모양 39벌 · 새 신발 7 · 새 가방 7 · 새 모자 8
     expect(ITEMS.filter((i) => i.ss).length).toBe(7);
   });
   test("세트 아이템은 모두 있는 아이템이고, 세트를 다 입으면 세트로 인식돼요", () => {
@@ -198,5 +198,14 @@ describe("39단계: 그린 스티커", () => {
     expect([0, 1, 2, 3, 4].map((t) => ko.filter((s) => st(s[0]) === t).length)).toEqual([4, 2, 1, 1, 0]);
     for (const s of ko) expect(stkPic(s[0])).toContain(`art/stickers/${s[0]}.webp`);
     expect(STK.length).toBeLessThanOrEqual(300); // 서버 저장 한도(rewards.test.ts 의 LIVE)
+  });
+});
+
+describe("🤿 스쿠버 세트", () => {
+  const w = (...ids: string[]) => { const eq: Record<string, string> = {}; ids.forEach((id) => equip(eq, IT[id])); return eq; };
+  test("잠수복 · 마스크 · 오리발을 모두 입으면 세트가 돼요", () => { expect(wornSets(w("o_scuba", "a_scuba", "s_fins")).map((s) => s.id)).toContain("scuba"); });
+  test("숨대롱 마스크는 얼굴을 덮는 헬멧과만 같이 못 써요(다른 모자 · 고글은 함께)", () => {
+    expect(w("t_helmet", "a_scuba").ht).toBeUndefined(); expect(w("a_scuba", "t_helmet").ac).toBeUndefined(); expect(w("a_scuba", "a_crown", "t_dino").cr).toBeUndefined();
+    expect(w("t_cap", "a_scuba")).toMatchObject({ ht: "t_cap", ac: "a_scuba" }); expect(w("t_helmet", "a_ski")).toMatchObject({ ht: "t_helmet", ac: "a_ski" });
   });
 });
