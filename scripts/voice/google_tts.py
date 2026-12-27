@@ -10,8 +10,8 @@ VOICE, RATE = "ko-KR-Chirp3-HD-Sulafat", float(os.environ.get("RATE", "1.0")); l
 last = [0.0]
 
 def others():
-    """다른 작업에서 따로 적은 사용량(google_usage_*.json)도 더해요: 한도는 모두 합친 수예요"""
-    return sum(json.load(open(f))["used"] for f in glob.glob(os.path.join(R, "google_usage_*.json")))
+    """다른 작업에서 따로 적은 사용량(google_usage*.json 가운데 내 것 말고)도 더해요: 한도는 모두 합친 수예요"""
+    return sum(json.load(open(f))["used"] for f in glob.glob(os.path.join(R, "google_usage*.json")) if os.path.basename(f) != os.path.basename(USE))
 
 def book(n):
     """보내기 전에 먼저 적어요(실패해도 센 채로 둬요: 넘치는 것보다 나아요)"""
