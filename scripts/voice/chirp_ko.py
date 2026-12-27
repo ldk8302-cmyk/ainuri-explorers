@@ -22,6 +22,7 @@ def book_parts(k, rows):
     """story_cast.py 의 대본 그대로 [(누구, 글)…]"""
     import story_cast as c
     if k in ("pu", "pu2"): import pu_cast, pu2_cast; c.CAST = (pu_cast if k == "pu" else pu2_cast).CAST; c.ALL, c.TAG = (), {}
+    elif k == "ballet": import ballet_cast; c.CAST, c.ALL, c.TAG = ballet_cast.CAST, (), {}
     else: import blue_cast; c.CAST, c.ALL, c.TAG = blue_cast.CASTS[k], blue_cast.ALL, blue_cast.TAG
     return [[(w, x if w != "narr" else c.speak(x, "ko")) for w, x, _ in c.parts(n - 1, ko, en, "ko")] for n, (ko, _, en) in enumerate(rows)]
 

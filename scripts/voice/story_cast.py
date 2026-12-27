@@ -13,6 +13,7 @@ from pu_cast import CAST
 from voices import VOICES
 ALL, TAG = (), {}
 if os.environ.get("BOOK") == "pu2": from pu2_cast import CAST  # 🔵 푸언니 2편(목소리는 1편과 같아요)
+elif os.environ.get("BOOK") == "ballet": from ballet_cast import CAST  # 🩰 손잡고, 하나 둘 셋!(여럿이 함께 말하면 "chaebin+jia")
 elif os.environ.get("BOOK", "pu") != "pu":  # 🐦 BOOK=ocean|dino|jungle|santa: 파랑새반 책(대본 blue_cast.py)
     from blue_cast import ALL, CASTS, TAG
     CAST = CASTS[os.environ["BOOK"]]
@@ -40,6 +41,8 @@ def parts(i, ko, en, l):
         else: out.append(("narr", x, mood))
     assert k == len(ws) or l == "en" or k >= 1, (i, t)
     return out
+
+def group(who): return ALL if who == "all" else tuple(who.split("+"))  # 함께 말하는 사람들
 
 def speak(x, l):
     x = re.sub("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]", "", x).strip()
@@ -94,7 +97,7 @@ def make(lines, out, part):
     for n, (ko, en) in enumerate(lines):
         if ko in seen: continue  # 똑같은 문장은 녹음 파일도 하나예요
         seen.add(ko)
-        for j, (who, x, _) in enumerate(parts(n - 1, ko, en, "ko")): todo += [(f"ko{n - 1:03d}_{j}" + (f"+{w}" if who == "all" else ""), w, speak(x, "ko")) for w in (ALL if who == "all" else (who,))]  # 다 같이 = 세 아이 목소리를 겹쳐요
+        for j, (who, x, _) in enumerate(parts(n - 1, ko, en, "ko")): todo += [(f"ko{n - 1:03d}_{j}" + (f"+{w}" if len(group(who)) > 1 else ""), w, speak(x, "ko")) for w in group(who)]  # 다 같이 = 세 아이 목소리를 겹쳐요
     only = os.environ.get("ONLY"); todo = [t for t in todo if (not only or t[0] in only.split(",")) and os.environ.get("WHO", "") in ("", "narr" if t[1] == "narr" else "talk")][me::of]  # WHO=narr|talk 로 나눠 돌릴 수도 있어요
     for name, who, x in todo:
         p = os.path.join(out, name)
@@ -162,7 +165,7 @@ def join(lines, src, dst, hashes):
             if os.environ.get("LINES") and str(n - 1) not in os.environ["LINES"].split(","): continue  # LINES=26,63: 그 줄만 다시 이어요
             ps = parts(n - 1, *row, l); out, tm, pos = [np.zeros(int(.05 * SR), np.float32)], [], .05
             for j, (who, x, _) in enumerate(ps):
-                y = together([level(sf.read(os.path.join(src, k + ".wav"), dtype="float32")[0], who) for k in ([f"{l}{n - 1:03d}_{j}+{w}" for w in ALL] if who == "all" else [f"{l}{n - 1:03d}_{j}"])])
+                y = together([level(sf.read(os.path.join(src, k + ".wav"), dtype="float32")[0], who) for k in ([f"{l}{n - 1:03d}_{j}+{w}" for w in group(who)] if len(group(who)) > 1 else [f"{l}{n - 1:03d}_{j}"])])
                 f = int(.02 * SR); y[:f // 2] *= np.linspace(0, 1, f // 2); y[-f:] *= np.linspace(1, 0, f)
                 tm += [pos + v for v in starts(asr, x, y, l)]; gap = 0 if j == len(ps) - 1 else .22 if who == "narr" else .4  # 지문 → 대사는 바로, 대사 → 지문은 한 숨 쉬고
                 out += [y, np.zeros(int(gap * SR), np.float32)]; pos += len(y) / SR + gap
