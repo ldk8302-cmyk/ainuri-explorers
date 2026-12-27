@@ -91,8 +91,8 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
       const after = await me(p);
       expect(after.xp - before.xp).toBe(r.got);
       // 깜짝 상자(100점·레벨 업 때)는 20P(스티커 대신)·30P가 더 나올 수 있어요
-      // 오늘의 선생님 미션이 이 단계와 맞는 날은 미션 상금(💰 +40P)도 함께 받아요
-      const mission = r.lines.reduce((n: number, l: string) => n + Number(/미션 성공.*💰 \+(\d+)P/.exec(l)?.[1] || 0), 0);
+      // 오늘의 미션이 "모험 통과"인 날에는 미션 선물 포인트도 함께 받아요
+      const mission = (r.lines as string[]).reduce((n, l) => n + Number(/미션 성공!.*\+(\d+)P/.exec(l)?.[1] || 0), 0);
       const base = Math.round(r.sc * 0.6) + r.bonus + mission;
       expect(r.ev.length ? [base, base + 20, base + 30, base + 50] : [base]).toContain(after.pt - before.pt);
       await expect(p.locator(".result .rwd.pt")).toContainText(`+${r.pt}P`);
