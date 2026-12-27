@@ -202,7 +202,10 @@ function hatSvg(k: string, u: string) {
 function paintedShoes(c: Look, narrow = false) {
   const sw = c.sh ? shoeWear(c.st, c.sh) : "";
   // 한 벌 옷(체육복·소방관)은 바지 통이 좁아 신발도 좁게
-  return sw ? wearImg(sw, 50, 120.2, narrow ? 26 : c.st === "boot" ? 29 : 30, "", c.st === "boot" ? 0.8 : 0.7) : "";
+  // 로켓 부츠의 옆 날개는 긴바지 밖으로 삐져나오지 않게 발목 아래만 보여요
+  const cut = sw === "s_rocket" && (narrow || LONG_WORN.has(BASE_OF[c.oi || ""] || c.oi || ""));
+  const id = cut ? "rk" + ++UID : "";
+  return sw ? (cut ? `<clipPath id="${id}"><rect x="0" y="108.5" width="100" height="14"/></clipPath>` : "") + wearImg(sw, 50, 120.2, narrow ? 26 : sw === "s_rocket" ? 34 : c.st === "boot" ? 29 : 30, cut ? ` clip-path="url(#${id})"` : "", c.st === "boot" ? 0.8 : 0.7) : "";
 }
 function shoes(c: Look) {
   const col = c.sh;
@@ -251,6 +254,8 @@ function legDrop(oi: string | undefined, wf?: [number, number, number, number]) 
 const CAPE_FIT: Record<string, [number, number, number]> = { k_red: [64.5, 68, 0.98], k_blue: [63.5, 75, 0.84], k_purple: [63.5, 80, 0.76] };
 /** 👜 손가방: 상점 그림 그대로 왼손에 들어요 [가운데 x, 손잡이 위 y, 너비] */
 const BAG_FIT: [number, number, number] = [27, 96, 25];
+/** 손을 허리께에 모은 긴 드레스는 가방도 그 손에 */
+const BAG_AT: Record<string, [number, number, number]> = { o_gown: [33, 85.5, 25], o_ice: [33, 85.5, 25], o_star: [33, 85.5, 25] };
 /** 인형 크기 */
 const DOLL = 37;
 /** 머리 크기: 턱(50, HEAD_Y)을 그대로 두고 HEAD_S배 — 41단계에 1.07 → 0.95(얼굴을 조금 작게) */
@@ -399,7 +404,8 @@ export function av(c: Look, o: AvOpt = {}): string {
     : "";
 
   const bagU = c.bg && c.bg !== "backpack" ? bagUrl(c.bg) : "";
-  const bagPic = bagU ? `<image href="${bagU}" x="${BAG_FIT[0] - BAG_FIT[2] / 2}" y="${BAG_FIT[1]}" width="${BAG_FIT[2]}" height="${BAG_FIT[2]}" preserveAspectRatio="xMidYMin meet"/>` : "";
+  const bf = (worn && BAG_AT[c.oi!]) || BAG_FIT;
+  const bagPic = bagU ? `<image href="${bagU}" x="${bf[0] - bf[2] / 2}" y="${bf[1]}" width="${bf[2]}" height="${bf[2]}" preserveAspectRatio="xMidYMin meet"/>` : "";
 
   // ── 날개·망토 ──
   const wings = ot === "fairy"

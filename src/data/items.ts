@@ -187,6 +187,9 @@ export const ITEMS: Item[] = [
   it("a_crown", "cr", "왕관", 250, 1),
   // 가방 2
   it("b_pack", "bg", "책가방", 100, "backpack"), it("b_bag", "bg", "예쁜 가방", 100, "handbag"),
+  // 👜 새 가방 7(손에 들어요)
+  it("b_star", "bg", "별 토트백", 80, "star"), it("b_lunch", "bg", "소풍 바구니", 100, "lunch"), it("b_berry", "bg", "딸기 가방", 100, "berry"), it("b_doctor", "bg", "의사 선생님 가방", 100, "doctor"),
+  it("b_bear", "bg", "곰돌이 가방", 130, "bear"), it("b_explorer", "bg", "탐험가 가방", 150, "explorer"), it("b_moon", "bg", "달빛 보석 가방", 240, "moon"),
   // 신발 5
   it("s_white", "sh", "흰 운동화", 70, { t: "sneaker", c: "#ffffff" }),
   it("s_red", "sh", "빨강 운동화", 70, { t: "sneaker", c: "#e63946" }),
@@ -194,6 +197,10 @@ export const ITEMS: Item[] = [
   it("s_pink", "sh", "분홍 구두", 80, { t: "shoe", c: "#ff8fb8" }),
   it("s_boot", "sh", "노랑 장화", 80, { t: "boot", c: "#ffd23f" }),
   it("s_astro", "sh", "우주 부츠", 220, { t: "boot", c: "#e8eef8" }),
+  // 👟 새 신발 7
+  it("s_soccer", "sh", "축구화", 90, { t: "sneaker", c: "#e8413f" }), it("s_dino", "sh", "공룡 운동화", 100, { t: "sneaker", c: "#17636b" }), it("s_ballet", "sh", "발레 슈즈", 100, { t: "shoe", c: "#f3b6c6" }),
+  it("s_fur", "sh", "포근 털부츠", 110, { t: "boot", c: "#a9682f" }), it("s_light", "sh", "번쩍번쩍 운동화", 150, { t: "sneaker", c: "#1f55c4" }),
+  it("s_glass", "sh", "반짝 유리 구두", 240, { t: "shoe", c: "#a9d2f5" }), it("s_rocket", "sh", "로켓 부츠", 260, { t: "boot", c: "#d3d8e0" }),
   // 망토 3
   it("k_red", "cp", "빨강 망토", 150, "#e63946"), it("k_blue", "cp", "파랑 망토", 150, "#3a86ff"),
   it("k_purple", "cp", "보라 망토", 150, "#9b6bff"),
