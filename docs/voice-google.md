@@ -17,3 +17,6 @@ LEARN_OUT=learn.json npx vitest run learnVoice     # 학습방 문제 글(자주
 TOPIC_OUT=topic.json npx vitest run topicCards     # 주제 카드 글
 RAW=<작업 폴더> python3 scripts/voice/google_tts.py need.json   # {열쇠: 글}
 ```
+
+## 소리 없는 파일 조심
+한 글자 낱말(벼 · 피 · 이 · 뿔 …)은 구글이 가끔 **소리가 거의 없는 파일**을 보내요. 그대로 소리를 키우면 잡음만 나요. 12,036개 가운데 31개가 그랬고 모두 다시 만들었어요. 이제 `google_tts.py`가 받을 때 알아보고 다시 받아요. 그래도 안 되면 "실패"로 알려 주니, 느낌표를 붙여(`그!`) 다시 받아요.
