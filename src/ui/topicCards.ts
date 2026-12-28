@@ -18,7 +18,7 @@ import { josa, soft } from "../core/hangul";
 import { emojify as emo, plainArrow } from "./emoji";
 import { HIDE, LAST, MID, MORE, READY, nextSay } from "../data/topicStage";
 import { bar, quiet, speak, teaseBtn, theater } from "./topicStage";
-import { DRAWN, DRAWN_CAP, PEOPLE, PERSON, personPhoto, personPic, type Person } from "../data/people";
+import { DRAWN, DRAWN_CAP, PEOPLE, PERSON, bigPhoto, personPhoto, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic } from "../data/flowers";
 import { PLACES, PLACE_KINDS, placePic, whereAsk } from "../data/places";
 import { ANIMALS, ANIMAL_KINDS, DINOS_ON, DINO_KINDS, DINO_OPEN, PETS_ON, PET_KINDS, PET_OPEN, PLANTS, PLANT_KINDS, animalPic, dinoPic, petPic, plantPic } from "../data/nature";
@@ -229,7 +229,7 @@ const lines = (): string[] => {
 function person() {
   const p = PERSON[C!.at];
   return `${X}<h2>${p.name}</h2>${theater("great", introSay(p), pic(personPic(p.k), "big"), { fresh: C!.fresh, nav: true })}<p class="tcwhen">${p.when} · ${p.who}</p><p class="tccap">${DRAWN.includes(p.k) ? DRAWN_CAP : p.cap}</p>
-    ${DRAWN.includes(p.k) ? `<div class="tcobj">${pic(personPhoto(p.k))}<span><b>진짜 사진</b>${p.cap}</span></div>` : ""}
+    ${DRAWN.includes(p.k) ? `<div class="tcobj" data-tc="zoom:${p.k}" role="button" tabindex="0" aria-label="진짜 사진 크게 보기">${pic(personPhoto(p.k))}<span><b>진짜 사진</b>${p.cap}<em>🔍 눌러서 크게 봐요</em></span></div>` : ""}
     ${path(p.did.map((t, i) => [i, i + 1, "", t]))}${after()}`;
 }
 /** 지금 카드의 이름 · 사진 */
@@ -263,6 +263,12 @@ function photo() {
   return `${X}<h2>${f.name}</h2>${theater(k0, nameSay(f.name), pic(f.src, "big"), { fresh: C!.fresh, nav: true })}${C!.tab === "din" ? `<p class="tccap">${DINO_CAP}</p>` : ""}${f.sub ? `<p class="tcwho">${f.sub}${kd ? ` · ${kd[1]} ${kd[2]}` : ""}</p>` : ""}
     ${path([f.tell, ...f.more].map((t, i) => [i + 1, i + 1, "", t]))}${kin ? `<button class="pri wide" data-tc="kin">${kin[1]} ${kin[2]} 보기 ▶</button>` : ""}${after()}`;
 }
+/** 🔍 진짜 사진 크게 보기: 자르지 않은 큰 사진(한 번 더 누르면 두 배) */
+function zoom(k: string) {
+  sfx("tap"); unzoom();
+  root()?.insertAdjacentHTML("beforeend", emojify(`<div class="tczoom" role="dialog" aria-label="진짜 사진"><button class="tczx" data-tc="zx" aria-label="사진 닫기">✕</button><div class="tczs" data-tc="zx"><img src="${bigPhoto(k)}" alt="${PERSON[k].cap}" draggable="false" data-tc="zbig"></div><p>${PERSON[k].cap}<small>🔍 사진을 누르면 더 커져요</small></p></div>`));
+}
+const unzoom = () => root()?.querySelector(".tczoom")?.remove();
 /** 여러 줄을 차례로 읽으며 읽는 줄을 밝혀요 */
 function read(lines: string[], i = 0, run = ++C!.run, on: (i: number) => void = light) {
   if (!C || C.run !== run || i >= lines.length) { if (C?.run === run) on(-1); return; }
@@ -340,6 +346,7 @@ function onClick(ev: Event) {
   const el = (ev.target as HTMLElement).closest<HTMLElement>("[data-tc]"); if (!el) return;
   ev.stopPropagation();
   const [a, x = ""] = el.dataset.tc!.split(":");
+  if (a === "zoom") return zoom(x); if (a === "zbig") return void el.classList.toggle("big"); if (a === "zx") { sfx("tap"); return unzoom(); } // 이야기 소리는 멈추지 않아요
   stop(); m.querySelectorAll(".tcl.on,.tcc.on,.tcdid li.on").forEach((e) => e.classList.remove("on"));
   if (a === "x") return back();
   if (C.page === "list") C.top = m.scrollTop;

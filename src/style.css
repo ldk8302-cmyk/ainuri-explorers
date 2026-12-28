@@ -3486,3 +3486,10 @@ main > .subcat, main > .lockh { width: fit-content; max-width: 100%; padding: 5p
 .tcrow > button small { display: block; font-size: 12px; line-height: 1.1; white-space: nowrap; }
 @media (max-height: 700px) and (max-width: 699px) { .tcnav { width: 46px; height: 46px; } }
 .tgbox .tcdid.path.keys { padding: 4px 6px 7px; margin-bottom: 10px; }
+/* 🐯 위인: 생쥐 사서와 호랑이는 키가 비슷해요 · 🔍 진짜 사진 크게 보기 */
+.tcko.pal { height: 104px; right: 2px; } .lzko.pal { height: 84px; } .tcsc.small .tcko.pal { height: 92px; }
+.tcobj[data-tc] { cursor: pointer; box-shadow: 0 0 0 2px #f1dfae, 0 4px 0 #ead296; } .tcobj[data-tc]:active { transform: translateY(2px); box-shadow: 0 0 0 2px #f1dfae, 0 1px 0 #ead296; } .tcobj em { display: block; margin-top: 3px; font-style: normal; font-size: 14px; font-weight: 700; color: #7a4fd0; }
+.tczoom { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: calc(10px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom)); background: #1d1733f2; animation: tczin .2s ease-out; } @keyframes tczin { from { opacity: 0; } }
+.tczs { flex: 1; min-height: 0; display: flex; overflow: auto; } .tczs img { margin: auto; max-width: 100%; max-height: 100%; border-radius: 14px; cursor: zoom-in; } .tczs img.big { max-width: none; max-height: none; width: 200%; cursor: zoom-out; }
+.tczx { align-self: flex-end; width: 52px; height: 52px; min-height: 0; padding: 0; margin-bottom: 8px; border: 0; border-radius: 50%; font-size: 24px; color: #c0628f; background: #fff; box-shadow: 0 0 0 3px #ffd3e6; } .tczoom p { margin: 12px 0 0; text-align: center; font-size: 19px; font-weight: 700; color: #fff; word-break: keep-all; } .tczoom small { display: block; margin-top: 4px; font-size: 14px; color: #d9cff5; }
+@media (min-width: 700px) { .tcko.pal { height: 150px; } .tcsc.small .tcko.pal { height: 124px; } } @media (max-height: 700px) and (max-width: 699px) { .tcko.pal { height: 92px; } }

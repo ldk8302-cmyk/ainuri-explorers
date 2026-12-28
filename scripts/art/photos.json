@@ -212,7 +212,8 @@
   "lic": "퍼블릭 도메인",
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Hunminjeongum.jpg",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Hunminjeongum.jpg/960px-Hunminjeongum.jpg"
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Hunminjeongum.jpg/960px-Hunminjeongum.jpg",
+  "big": 1
  },
  "art/people/yi.webp": {
   "name": "이순신",
@@ -221,7 +222,8 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:TurtleShip1795.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/TurtleShip1795.jpg/960px-TurtleShip1795.jpg",
-  "fit": 1
+  "fit": 1,
+  "big": 1
  },
  "art/people/jang.webp": {
   "name": "장영실",
@@ -229,7 +231,8 @@
   "lic": "CC BY-SA 2.0",
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Seoul-Gyeongbokgung-Sundial-02.jpg",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Seoul-Gyeongbokgung-Sundial-02.jpg/960px-Seoul-Gyeongbokgung-Sundial-02.jpg"
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Seoul-Gyeongbokgung-Sundial-02.jpg/960px-Seoul-Gyeongbokgung-Sundial-02.jpg",
+  "big": 1
  },
  "art/people/shin.webp": {
   "name": "신사임당",
@@ -237,7 +240,8 @@
   "lic": "퍼블릭 도메인",
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Shin.Saimdang-Chochungdo-01.jpg",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Shin.Saimdang-Chochungdo-01.jpg/960px-Shin.Saimdang-Chochungdo-01.jpg"
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Shin.Saimdang-Chochungdo-01.jpg/960px-Shin.Saimdang-Chochungdo-01.jpg",
+  "big": 1
  },
  "art/people/kimys.webp": {
   "name": "김유신",
@@ -250,7 +254,8 @@
    0.5,
    0.36,
    0.86
-  ]
+  ],
+  "big": 1
  },
  "art/people/gwan.webp": {
   "name": "관창",
@@ -263,7 +268,8 @@
    0.78,
    0.5,
    1
-  ]
+  ],
+  "big": 1
  },
  "art/people/yu.webp": {
   "name": "유관순",

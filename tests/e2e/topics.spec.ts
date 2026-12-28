@@ -40,6 +40,14 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await p.locator(".tcdid li").last().click(); await expect(say).toHaveText(D[7]); await expect(p.locator(".tcnav.r")).toBeHidden(); await expect(n).toHaveText("이야기 8 / 8");
     await expect(p.locator('[data-tc="step:1"]')).toContainText("다음 카드"); await noHorizontalOverflow(p);
   });
+  test("🔍 진짜 사진을 누르면 크게 보이고, 한 번 더 누르면 두 배, ✕나 바깥을 누르면 카드로 돌아와요", async ({ page: p }) => {
+    await p.goto(LOCAL); await enter(p, "사진이"); await toTopics(p); await p.locator("[data-act=topic][data-arg=great]").click(); await p.locator('[data-tc="open:gwan"]').click();
+    await p.locator(".tcobj").click(); const z = p.locator(".tczoom img[data-tc]"); await expect(z).toBeVisible();
+    expect(await z.evaluate((x: HTMLImageElement) => x.decode().then(() => x.naturalWidth))).toBeGreaterThan(480);
+    const w = (await z.boundingBox())!.width; await z.click(); expect((await z.boundingBox())!.width).toBeGreaterThan(w * 1.5);
+    await p.locator(".tczx").click(); await expect(z).toHaveCount(0); await expect(p.locator(".tcpic.big")).toBeVisible();
+    await p.locator(".tcobj").click(); await p.locator(".tczs").click({ position: { x: 8, y: 8 } }); await expect(z).toHaveCount(0); await expect(p.locator("#tccut")).toBeVisible(); await noHorizontalOverflow(p);
+  });
   test("위인: 사진 → 한 일 → 퀴즈 3문제 → ⭐", async ({ page: p }, ti) => {
     await p.goto(LOCAL); await enter(p, "위인왕"); await toTopics(p);
     const s = ti.project.name === "w390";

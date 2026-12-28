@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "fs";
-import { DRAWN, PEOPLE, personPhoto, personPic } from "../../src/data/people";
+import { DRAWN, PEOPLE, bigPhoto, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
 import { ANIMALS, DINOS, DINOS_ON, DINO_READY, PETS, PETS_ON, PET_READY, PLANTS, animalPic, dinoPic, petPic, plantPic } from "../../src/data/nature";
 import { FLOWER_MORE } from "../../src/data/tellMore";
@@ -43,7 +43,8 @@ function corpus() {
 }
 describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
   test("🎭 무대: 안내 친구 · 배경 · 코로 그림이 모두 있고, 퀴즈가 있는 카드는 코로가 먼저 물어봐요", () => {
-    for (const [k, h] of Object.entries(HOST)) for (const f of [h.bg, h.hi, h.tell, h.ask, h.joy, h.oops]) expect(existsSync("public/" + f), k + f).toBe(true);
+    for (const k of DRAWN) expect(existsSync(`public/${bigPhoto(k)}`), k + " 크게 보는 사진").toBe(true);
+    for (const [k, h] of Object.entries(HOST)) for (const f of [h.bg, h.hi, h.tell, h.ask, h.joy, h.oops, ...(h.pal ?? [])]) expect(existsSync("public/" + f), k + f).toBe(true);
     for (const n of Object.values(KO)) expect(existsSync(`public/art/koro/k${n}.webp`)).toBe(true);
     for (const p of PEOPLE) expect(hookQ("great", p.k), p.k).toMatch(/\?$/);
     for (const c of COUNTRIES) expect(hookQ("world", c.k), c.k).toMatch(/\?$/);
