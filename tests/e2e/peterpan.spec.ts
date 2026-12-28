@@ -3,7 +3,7 @@ import { LOCAL, SERVER, enter } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
-/** 🧚 세계 명작 「피터 팬」(미리 보기 ?preview=on): 19쪽 88화면 · 퀴즈 5개 · 글이 그림을 가리지 않아요 · 🔒 반 친구 이름은 파랑새반에서만 */
+/** 🧚 세계 명작 「피터 팬」: 19쪽 88화면 · 퀴즈 5개 · 글이 그림을 가리지 않아요 · 🔒 반 친구 이름은 파랑새반에서만 */
 const NAMES = /채빈|채은|지아|로운|시우|주환|Chaebin|Chae-eun|Jia|Roun|Siwoo|Juhwan/;
 const ALL = 88;
 /** 지금 화면에 있는 글 · 그림 설명 · 이름표 모두 */
@@ -14,7 +14,7 @@ for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["휴대폰 가로", 8
     test.setTimeout(240_000); p.setDefaultTimeout(10000);
     const bad: string[] = []; p.on("response", (r) => { if (r.status() >= 400 && /art\//.test(r.url())) bad.push(r.url()); });
     const shot = (n: string) => (process.env.SHOTS ? p.screenshot({ path: `${process.env.SHOTS}/pp-${w}-${n}.png` }) : null);
-    await p.setViewportSize({ width: w, height: h }); await p.goto(LOCAL + "?preview=on"); await enter(p, "명작");
+    await p.setViewportSize({ width: w, height: h }); await p.goto(LOCAL); await enter(p, "명작");
     await p.locator("[data-act=stories]").first().click(); await shot("shelf");
     await p.locator('[data-s="o:peterpan"]').click(); await expect(p.locator("#sresume")).toBeVisible(); await p.waitForTimeout(500); await shot("cover");
     await p.locator("#sresume .srfirst").click();
@@ -46,7 +46,7 @@ for (const [code, blue] of [["blue", true], ["sun2027", false]] as const) {
       const u = new URL(req.url()), all: any = {}; u.searchParams.forEach((v, k) => { if (k !== "k" && k !== "t") all[k] = v; });
       return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(gas.get(u.searchParams.get("k") || "", all)) });
     });
-    await p.goto(SERVER + "?preview=on"); await p.evaluate(() => localStorage.setItem("kk-bk", "s")); // 작게 보기(동그라미 그림이 보여요)
+    await p.goto(SERVER); await p.evaluate(() => localStorage.setItem("kk-bk", "s")); // 작게 보기(동그라미 그림이 보여요)
     await p.locator("#cc").fill(code); await p.locator("[data-act=setCode]").click(); await enter(p, "서윤", "f");
     await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:peterpan"]').click(); await p.locator("#sresume .srfirst").click();
     await expect(p.locator("#storym .reader .spop")).toBeVisible();

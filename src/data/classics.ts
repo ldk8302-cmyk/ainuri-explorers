@@ -590,7 +590,7 @@ export const CLASSICS: Story[] = [
     { q: "What did their tears become? (두 사람의 눈물은 무엇이 되었나요?)", opts: ["Snow (눈)", "Rain (비)", "Candy (사탕)"], a: "Rain (비)" },
     { q: "Who made the bridge? (다리를 만들어 준 것은?)", opts: ["Magpies and crows (까치와 까마귀)", "Ducks (오리들)", "Turtles (거북이들)"], a: "Magpies and crows (까치와 까마귀)" }
   ] },
-  { k: "peterpan", cat: "world", pre: true, on: "2026-12-31", title: "피터 팬", en: "Peter Pan", cuts: ["aabcc", "aabb", "aabb", "aabbc", "aabbc", "aabb", "aabcc", "abcc", "aabb", "aabbb", "aabbc", "aabcc", "aabb", "aabbcdd", "aabcd", "aabbc", "abbc", "aab", "aabcc"], pages: [
+  { k: "peterpan", cat: "world", on: "2026-12-28", title: "피터 팬", en: "Peter Pan", cuts: ["aabcc", "aabb", "aabb", "aabbc", "aabbc", "aabb", "aabcc", "abcc", "aabb", "aabbb", "aabbc", "aabcc", "aabb", "aabbcdd", "aabcd", "aabbc", "abbc", "aab", "aabcc"], pages: [
     ["옛날 런던에 웬디와 존과 마이클이 살았어요.", "wendy", "Once upon a time, Wendy, John, and Michael lived in London.", 0],
     ["커다란 개 나나가 아이들을 돌봐 주었어요.", "nana", "A big dog named Nana took care of them.", 0],
     ["엄마는 밤마다 재미있는 이야기를 들려주었어요.", "pmom", "Every night, their mother told them stories.", 0],

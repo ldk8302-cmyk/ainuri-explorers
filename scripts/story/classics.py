@@ -36,8 +36,8 @@ BOOKS = {"rapunzel": dict(cat="world", on="2026-12-26", m=rapunzel, art=rapunzel
     word=[("견우와 직녀", "jiknyeo"), ("견우", "gyeonu"), ("직녀", "jiknyeo"), ("누렁이", "bigcow"), ("소들", "bigcow"), ("임금님", "skyking"), ("하늘나라 사람들", "skypeople"), ("까치와 까마귀", "starbirds"), ("까치도 까마귀도", "starbirds"), ("새들", "starbirds"), ("토끼", "rainpals")],
     first={1: "jiknyeo", 4: "jiknyeo", 5: "skyking", 6: "gyeonu", 7: "bigcow", 9: "gyeonu", 11: "jiknyeo", 12: "rainpals", 13: "starbirds", 14: "starbirds", 15: "jiknyeo", 16: "gyeonu", 17: "jiknyeo", 18: "starkids"},
     names={"jiknyeo": "직녀", "gyeonu": "견우", "skyking": "임금님", "bigcow": "누렁이", "skypeople": "하늘나라 사람들", "starmagpie": "까치", "starcrow": "까마귀", "starbirds": "까치와 까마귀", "rainpals": "토끼와 다람쥐", "starkids": "별 보는 아이"}),
-  # 🧚 동그라미 그림과 말하는 사람은 원고(peterpan.json)에 줄마다 적혀 있어요 · pre = 아직 배포하지 않은 책
-  "peterpan": dict(cat="world", on="2026-12-31", pre=True, m=peterpan, art=peterpan.ART, circle=peterpan.CIRCLE, cls=peterpan.CLS, art_cls=peterpan.ART_CLS, pub=peterpan.PUB_N,
+  # 🧚 동그라미 그림과 말하는 사람은 원고(peterpan.json)에 줄마다 적혀 있어요
+  "peterpan": dict(cat="world", on="2026-12-28", m=peterpan, art=peterpan.ART, circle=peterpan.CIRCLE, cls=peterpan.CLS, art_cls=peterpan.ART_CLS, pub=peterpan.PUB_N,
     names={"wendy": "웬디", "wendy2": "웬디", "nana": "나나", "pmom": "엄마", "peter": "피터 팬", "tink": "팅커벨", "lostboys": "잃어버린 아이들", "hook": "후크 선장", "pcroc": "악어"})}
 out = ["// scripts/story/classics.py 가 만들어요. 글은 scripts/story/<책>.py 에서 고쳐요(원작이 오래되어 누구나 쓸 수 있는 이야기만)", 'import type { Story } from "./stories";', "", "export const CLASSICS: Story[] = ["]
 alts, names, alts_cls = {}, {}, {}
