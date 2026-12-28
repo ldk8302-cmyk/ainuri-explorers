@@ -5,10 +5,11 @@
  */
 import { R, rp, sh } from "../core/util";
 import { UPS, LOWS } from "../data/strokes";
+import { josaL } from "../core/hangul";
 import { DOT_PICS } from "../art/mathArt";
 import { posScene, POS_EN, type Pos } from "../art/scene";
 import { dots, findall, lab, match, slots, sort, speak, trace } from "./interactive";
-import { type LRow, NR, opt, ox, pick, sent } from "./lvkit";
+import { type LRow, NB, NR, opt, ox, pick, sent } from "./lvkit";
 import { ABC, an, cap, COLS, CVC, E, hear, K, kindW, L, NUM, OBJS, type P, pics, plainE, posQ, say2, thing, withPic, WD } from "./lveng";
 import type { QOut } from "./types";
 
@@ -32,13 +33,13 @@ const ABCU = ABC.filter((x) => !["ice cream", "ant", "gift", "watch", "queen"].i
 
 const H1: LRow[] = [
   { d: 1, g: () => { const i = R(1, 24), c = UPS[i]; return E({ t: "lv:ehbefore", big: sent(`? → ${c}`), bk: "html", opts: opt(UPS[i - 1], near(i, [c])), ans: UPS[i - 1], en: `${UPS[i - 1]}, ${c}` }, `What comes before ${c}?`, `${c}의 바로 앞에 오는 글자는?`); }, w: 2 },
-  { d: 1, g: () => { const i = R(1, 24), a = UPS[i - 1], b = UPS[i + 1]; return E({ t: "lv:ehbetw", big: sent(`${a} → ? → ${b}`), bk: "html", opts: opt(UPS[i], near(i, [a, b])), ans: UPS[i], en: `${a}, ${UPS[i]}, ${b}` }, `What is between ${a} and ${b}?`, `${a}와 ${b} 사이에 있는 글자는?`); } },
-  { d: 2, g: () => { const i = R(3, 25), q = [0, 1, 2, 3].map((k) => LOWS[i - k]); return E({ t: "lv:ehback", big: sent(`${q[0]} → ${q[1]} → ${q[2]} → ?`), bk: "html", opts: opt(q[3], near(i - 3, q.slice(0, 3), true).concat(LOWS[(i + 1) % 26], LOWS[(i + 7) % 26], LOWS[(i + 12) % 26])), ans: q[3], en: q.join(", ").toUpperCase() }, "Go back! What comes next?", "알파벳을 거꾸로 말하고 있어요. 다음에 올 글자는?"); }, w: 2 },
+  { d: 1, g: () => { const i = R(1, 24), a = UPS[i - 1], b = UPS[i + 1]; return E({ t: "lv:ehbetw", big: sent(`${a} → ? → ${b}`), bk: "html", opts: opt(UPS[i], near(i, [a, b])), ans: UPS[i], en: `${a}, ${UPS[i]}, ${b}` }, `What is between ${a} and ${b}?`, `${josaL(a, "과/와")} ${b} 사이에 있는 글자는?`); } },
+  { d: 2, g: () => { const i = R(3, 25), q = [0, 1, 2, 3].map((k) => LOWS[i - k]); return E({ t: "lv:ehback", big: sent(`${q[0]} → ${q[1]} → ${q[2]} → ?`), bk: "html", opts: opt(q[3], near(i - 3, q.slice(0, 3), true).concat(LOWS[(i + 1) % 26], LOWS[(i + 7) % 26], LOWS[(i + 12) % 26])), ans: q[3], en: q.join(", ").toUpperCase() }, "Go back! What comes next?", "알파벳을 거꾸로 말하고 있어요. 다음에 올 글자는?", q.slice(0, 3).join(", ").toUpperCase() + "."); }, w: 2 },
   { d: 2, g: () => { const i = R(0, 20), low = Math.random() < 0.5, q = (low ? LOWS : UPS).slice(i, i + 5); return E(slots("lv:ehgap2", "tiles", "", q.map((c, k) => (k === 1 || k === 3 ? null : c)), [q[1], q[3]], pick((low ? LOWS : UPS).filter((c) => !q.includes(c)), 2)), "Fill in the two missing letters.", "알파벳 순서를 생각하며 빈칸 두 개를 채워요"); }, w: 2 },
-  { d: 2, g: () => { const w = rp(CNTL); return E({ t: "lv:ehcount", big: withPic(w[1], w[0]), bk: "html", opts: ["1", "2", "3", "4"], ans: String(w[3]), en: w[0] }, `How many letter ${w[2].toUpperCase()}?`, `낱말 안에 ${w[2]}가 몇 번 나오나요?`); } },
-  { d: 2, g: () => { const x = rp(CASEW); return E({ t: "lv:ehcase", big: withPic(x[0], x[1].toUpperCase()), bk: "html", opts: sh([x[1], x[2], x[3]]), ans: x[1], en: x[1], x: NR }, "Find the same word in small letters.", "대문자 낱말을 소문자로 바르게 쓴 것은?"); } },
+  { d: 2, g: () => { const w = rp(CNTL); return E({ t: "lv:ehcount", big: withPic(w[1], w[0]), bk: "html", opts: ["1", "2", "3", "4"], ans: String(w[3]), en: w[0], x: NB }, `How many times do you see ${w[2].toUpperCase()}?`, `낱말 안에 ${josaL(w[2], "이/가")} 몇 번 나오나요?`); } },
+  { d: 2, g: () => { const x = rp(CASEW); return E({ t: "lv:ehcase", big: withPic(x[0], x[1].toUpperCase()), bk: "html", opts: sh([x[1], x[2], x[3]]), ans: x[1], en: x[1], x: NB }, "Find the same word in small letters.", "대문자 낱말을 소문자로 바르게 쓴 것은?"); } },
   { d: 3, g: () => { const b = rp(BOTH), all = [...new Set([...b[0], ...b[1]])].filter((c) => c !== b[2]); return E({ t: "lv:ehboth", big: note("🔎", [b[0], b[1]]), bk: "html", opts: opt(b[2], all, 4), ans: b[2], en: b[2].toUpperCase() }, "Which letter is in both words?", "두 낱말에 모두 들어 있는 글자는?"); }, w: 2 },
-  { d: 3, g: () => { const c = rp(["b", "c", "d", "f", "l", "m", "p", "r", "s", "t"]), hit = ABCU.filter((x) => x[0] === c), odd = rp(ABCU.filter((x) => x[0] !== c)); return E({ t: "lv:ehoddf", opts: sh([...pick(hit.length >= 2 ? hit : WD.filter((x) => x[1][0] === c).map((x) => [c, x[1], x[0]] as [string, string, string]), 2), odd]).map((x) => x[2]), ans: odd[2], en: odd[1] }, `Which one does not start with ${c.toUpperCase()}?`, `그림의 영어 이름을 말해 봐요. ${c.toUpperCase()}로 시작하지 않는 것은?`); }, w: 2 },
+  { d: 3, g: () => { const c = rp(["b", "c", "d", "f", "l", "m", "p", "r", "s", "t"]), hit = ABCU.filter((x) => x[0] === c), odd = rp(ABCU.filter((x) => x[0] !== c)); return E({ t: "lv:ehoddf", opts: sh([...pick(hit.length >= 2 ? hit : WD.filter((x) => x[1][0] === c).map((x) => [c, x[1], x[0]] as [string, string, string]), 2), odd]).map((x) => x[2]), ans: odd[2], en: odd[1] }, `Which one does not start with ${c.toUpperCase()}?`, `그림의 영어 이름을 말해 봐요. ${josaL(c.toUpperCase(), "으로/로")} 시작하지 않는 것은?`); }, w: 2 },
   { d: 3, g: () => { const [a, b] = pick(["b", "c", "d", "f", "p", "r", "s", "t"], 2), W = (c: string) => ABCU.filter((x) => x[0] === c).map((x) => x[2]); return E(sort("lv:ehsort", "", `${a.toUpperCase()}${a}`, `${b.toUpperCase()}${b}`, W(a), W(b), 4), "Sort by the first letter.", "그림의 영어 이름을 말하고, 첫 글자에 맞게 담아요"); } },
   { d: 3, g: () => { const cs = pick([...new Set(ABCU.map((x) => x[0]))], 4).map((c) => rp(ABCU.filter((x) => x[0] === c))); return E(match("lv:ehmatch", "", cs.map((x) => [x[2], x[0]] as P)), "Match the picture and the first letter.", "낱말이 안 보여요! 그림의 영어 이름을 떠올려 첫 글자를 찾아요"); } },
   { d: 3, g: () => { const w = rp(CVC), e = w[1][2]; return E({ t: "lv:ehlast", big: w[0], opts: opt(e, ["t", "g", "n", "s", "d", "x", "p", "b", "m"]), ans: e, en: w[1] }, "What is the last letter?", "그림의 영어 이름을 말해 봐요. 맨 끝 글자는?"); } },
@@ -48,7 +49,7 @@ const H1: LRow[] = [
   { d: 4, g: () => { const i = R(0, 22); return E(trace(UPS[i + 3], "", "", { t: "trace:ehnext" }), `${UPS[i]}, ${UPS[i + 1]}, ${UPS[i + 2]}, … What comes next?`, "다음에 올 대문자를 생각해서 써요"); }, w: 2 },
   { d: 5, g: () => { const c = rp(UPS.filter((x) => !"COSVWXZ".includes(x))); return E(trace(c.toLowerCase(), "", "", { t: "trace:ehlow", big: c }), "Write the small letter.", `대문자 ${c}의 소문자를 떠올려 써요`, c); } },
   { d: 5, g: () => { const w = rp(ABCU.filter((x) => !["yo-yo", "juice", "umbrella"].includes(x[1]))); return E(trace(w[0], "", "", { t: "trace:ehfirst", big: "🎧" }), "Listen and write the first letter.", "낱말을 듣고 첫 글자를 소문자로 써요", cap(w[1]) + "."); } },
-  { d: 5, g: () => { const c = rp([...new Set(ABCU.map((x) => x[0]))].filter((x) => ABCU.filter((y) => y[0] === x).length > 1)), ws = WD.filter((x) => x[1][0] === c).map((x) => x[1]); return E(speak("lv:ehsay", "", ABCU.find((x) => x[0] === c)![1], "en-US", { big: bigL(c.toUpperCase() + c), bk: "html", alt: [...new Set([...ws, ...ABCU.filter((x) => x[0] === c).map((x) => x[1])])] }), `Say a word that starts with ${c.toUpperCase()}.`, `${c.toUpperCase()}로 시작하는 낱말을 하나 떠올려 말해요`); } }
+  { d: 5, g: () => { const c = rp([...new Set(ABCU.map((x) => x[0]))].filter((x) => ABCU.filter((y) => y[0] === x).length > 1)), ws = WD.filter((x) => x[1][0] === c).map((x) => x[1]); return E(speak("lv:ehsay", "", ABCU.find((x) => x[0] === c)![1], "en-US", { big: bigL(c.toUpperCase() + c), bk: "html", alt: [...new Set([...ws, ...ABCU.filter((x) => x[0] === c).map((x) => x[1])])] }), `Say a word that starts with ${c.toUpperCase()}.`, `${josaL(c.toUpperCase(), "으로/로")} 시작하는 낱말을 하나 떠올려 말해요`); } }
 ];
 
 // ══════════ 2단계 도전: 단어 ══════════
@@ -58,15 +59,17 @@ const RHY: string[][] = [["cat", "hat", "bat"], ["dog", "frog", "log"], ["pig", 
 export const RID: [string, P, P[]][] = [
   ["It is big.|It is gray.|It has a long nose.", ["🐘", "elephant"], [["🐳", "whale"], ["🐻", "bear"], ["🐭", "mouse"]]], ["It is small.|It can fly.|It makes honey.", ["🐝", "bee"], [["🐜", "ant"], ["🐦", "bird"], ["🐸", "frog"]]],
   ["It is a fruit.|It is yellow.|It is long.", ["🍌", "banana"], [["🍋", "lemon"], ["🍎", "apple"], ["🥕", "carrot"]]], ["It is green.|It can jump.|It can swim.", ["🐸", "frog"], [["🐢", "turtle"], ["🐟", "fish"], ["🐰", "rabbit"]]],
-  ["It can swim.|It has eight legs.|It is not a fish.", ["🐙", "octopus"], [["🐳", "whale"], ["🐟", "fish"], ["🦆", "duck"]]], ["It has long ears.|It can hop.|It likes carrots.", ["🐰", "rabbit"], [["🐸", "frog"], ["🐶", "dog"], ["🐴", "horse"]]],
+  ["It can swim.|It has eight arms.|It is not a fish.", ["🐙", "octopus"], [["🐳", "whale"], ["🐟", "fish"], ["🦆", "duck"]]], ["It has long ears.|It can hop.|It likes carrots.", ["🐰", "rabbit"], [["🐸", "frog"], ["🐶", "dog"], ["🐴", "horse"]]],
   ["It is cold.|It is sweet.|You eat it.", ["🍦", "ice cream"], [["⛄", "snowman"], ["🍰", "cake"], ["🍞", "bread"]]], ["It is in the sky.|You see it at night.|It is big and round.", ["🌕", "moon"], [["☀️", "sun"], ["⭐", "star"], ["☁️", "cloud"]]],
-  ["It has four legs.|It is not an animal.|You sit on it.", ["🪑", "chair"], [["🐴", "horse"], ["🐶", "dog"], ["🚲", "bike"]]], ["It is long.|You use it on a rainy day.|You open it.", ["☂️", "umbrella"], [["🧦", "sock"], ["📖", "book"], ["🎩", "hat"]]],
+  ["It has four legs.|It is not an animal.|You sit on it.", ["🪑", "chair"], [["🐴", "horse"], ["🐶", "dog"], ["🚲", "bicycle"]]], ["It is long.|You use it on a rainy day.|You open it.", ["☂️", "umbrella"], [["🧦", "sock"], ["📖", "book"], ["🎩", "hat"]]],
   ["It is black and white.|It has four legs.|It looks like a horse.", ["🦓", "zebra"], [["🐼", "panda"], ["🐧", "penguin"], ["🐮", "cow"]]], ["It is a bird.|It can swim.|It cannot fly.", ["🐧", "penguin"], [["🦆", "duck"], ["🐦", "bird"], ["🐳", "whale"]]],
-  ["It is red.|It is a fruit.|It is very small.", ["🍓", "strawberry"], [["🍉", "watermelon"], ["🚒", "fire truck"], ["🍌", "banana"]]], ["It has two wheels.|You ride it.|It is not a car.", ["🚲", "bike"], [["🚌", "bus"], ["🐴", "horse"], ["🚗", "car"]]]
+  ["It is red.|It is a fruit.|It is very small.", ["🍓", "strawberry"], [["🍉", "watermelon"], ["🚒", "fire truck"], ["🍌", "banana"]]], ["It has two wheels.|You ride it.|It is not a car.", ["🚲", "bicycle"], [["🚌", "bus"], ["🐴", "horse"], ["🚗", "car"]]]
 ];
 /** 첫 글자 바꾸기 [처음 낱말, 그림, 바꿀 글자, 새 낱말, 새 그림] */
-const CHG: [string, string, string, string, string][] = [["cat", "🐱", "h", "hat", "🎩"], ["cat", "🐱", "b", "bat", "🦇"], ["box", "📦", "f", "fox", "🦊"], ["hen", "🐔", "p", "pen", "🖊️"], ["cat", "🐱", "r", "rat", "🐀"], ["dog", "🐶", "f", "fog", "🌫️"], ["pen", "🖊️", "t", "ten", "🔟"], ["king", "🤴", "r", "ring", "💍"], ["sun", "☀️", "r", "run", "🏃"], ["bear", "🐻", "p", "pear", "🍐"], ["pig", "🐷", "w", "wig", "👩‍🦱"], ["ball", "⚽", "t", "tall", "🦒"]];
+const CHG: [string, string, string, string, string][] = [["cat", "🐱", "h", "hat", "🎩"], ["cat", "🐱", "b", "bat", "🦇"], ["box", "📦", "f", "fox", "🦊"], ["hen", "🐔", "p", "pen", "🖊️"], ["dog", "🐶", "f", "fog", "🌫️"], ["pen", "🖊️", "t", "ten", "🔟"], ["house", "🏠", "m", "mouse", "🐭"], ["sun", "☀️", "r", "run", "🏃"], ["bear", "🐻", "p", "pear", "🍐"], ["bed", "🛏️", "r", "red", "🟥"]];
 const ANT: P[] = [["big", "small"], ["hot", "cold"], ["happy", "sad"], ["fast", "slow"], ["tall", "short"], ["up", "down"], ["open", "close"], ["day", "night"], ["new", "old"], ["yes", "no"], ["in", "out"], ["black", "white"]];
+/** big · small · tall · short 는 뜻이 비슷해서 서로 오답으로 쓰지 않아요 */
+const SIZEW = (x: P) => /^(big|tall)$/.test(x[0]);
 /** 두 낱말이 만나 한 낱말 */
 const COMP: [string, string, string, string, string][] = [["🌧️", "rain", "bow", "🌈", "rainbow"], ["☀️", "sun", "flower", "🌻", "sunflower"], ["❄️", "snow", "man", "⛄", "snowman"], ["☕", "cup", "cake", "🧁", "cupcake"], ["🧺", "basket", "ball", "🏀", "basketball"], ["🦶", "foot", "ball", "🏈", "football"], ["🍳", "pan", "cake", "🥞", "pancake"]];
 /** 색깔이 뚜렷한 낱말(그림 없이 떠올려요) */
@@ -79,17 +82,17 @@ const PLU: [string, string, string, string[]][] = [["🐱", "cat", "cats", ["cat
 const ends = (t: string) => RHY.find((g) => g.includes(t))!;
 
 const H2: LRow[] = [
-  { d: 1, g: () => { const g = rp(RHY), [a, b] = pick(g, 2), o = pick(RHY.filter((x) => x !== g && x[0].slice(-1) !== a.slice(-1)), 2).map((x) => rp(x)); return E({ t: "lv:ehrhy", big: sent(a), bk: "html", opts: sh([b, ...o]), ans: b, en: `${a}, ${b}` }, `Which word rhymes with “${a}”?`, `“${a}”와 끝소리가 같은 낱말은?`); }, w: 2 },
+  { d: 1, g: () => { const g = rp(RHY), [a, b] = pick(g, 2), o = pick(RHY.filter((x) => x !== g && x[0].slice(-1) !== a.slice(-1)), 2).map((x) => rp(x)); return E({ t: "lv:ehrhy", big: sent(a), bk: "html", opts: sh([b, ...o]), ans: b, en: `${a}, ${b}` }, `Which word rhymes with “${a}”?`, `“${a}”처럼 끝나는 소리가 나는 낱말은?`); }, w: 2 },
   { d: 2, g: () => { const g = rp(RHY.filter((x) => x.length >= 3)), o = rp(rp(RHY.filter((x) => x !== g && x[0].slice(-1) !== g[0].slice(-1)))); return E({ t: "lv:ehrodd", opts: sh([...pick(g, 3), o]), ans: o, en: o }, "Which word does not rhyme?", "끝소리가 다른 낱말 하나를 찾아요"); } },
   { d: 2, g: () => { const x = rp(RID); return E({ t: "lv:ehrid", big: note("🕵️", x[0].split("|")), bk: "html", opts: sh([x[1], ...x[2]]).map(L), ans: L(x[1]), en: x[1][1], x: NR }, "What is it?", "단서 세 개에 모두 맞는 것을 찾아요", x[0].split("|").join(" ")); }, w: 3 },
   { d: 3, g: () => { const x = rp(RID); return hear("lv:ehridh", x[0].split("|").join(" "), "Listen. What is it?", "수수께끼를 끝까지 듣고 맞혀요", sh([x[1], ...x[2]]).map((y) => y[0]), x[1][0], { en: x[1][1] }); }, w: 2 },
-  { d: 2, g: () => { const c = rp(CHG); return E({ t: "lv:ehchg", big: `<span class="spic">${c[1]}</span>${sent(`<b>${c[0][0]}</b>${c[0].slice(1)} → <b>${c[2]}</b>${c[0].slice(1)}`)}`, bk: "html", opts: opt(c[4], CHG.map((x) => x[4]), 4), ans: c[4], en: c[3] }, `Change ${c[0][0].toUpperCase()} to ${c[2].toUpperCase()}. What is the new word?`, `${c[0]}의 첫 글자를 ${c[2]}로 바꾸면 무엇이 될까요?`); }, w: 2 },
-  { d: 2, g: () => { const a = rp(ANT), f = Math.random() < 0.5, q = a[f ? 0 : 1], r = a[f ? 1 : 0]; return E({ t: "lv:ehant", big: sent(q), bk: "html", opts: opt(r, ANT.filter((x) => x !== a).flat(), 3), ans: r, en: `${q}, ${r}` }, `What is the opposite of “${q}”?`, `“${q}”의 반대말은?`); } },
+  { d: 2, g: () => { const c = rp(CHG); return E({ t: "lv:ehchg", big: `<span class="spic">${c[1]}</span>${sent(`<b>${c[0][0]}</b>${c[0].slice(1)} → <b>${c[2]}</b>${c[0].slice(1)}`)}`, bk: "html", opts: opt(c[4], CHG.map((x) => x[4]), 4), ans: c[4], en: c[3] }, `Change ${c[0][0].toUpperCase()} to ${c[2].toUpperCase()}. What is the new word?`, `${c[0]}의 첫 글자를 ${josaL(c[2], "으로/로")} 바꾸면 무엇이 될까요?`); }, w: 2 },
+  { d: 2, g: () => { const a = rp(ANT), f = Math.random() < 0.5, q = a[f ? 0 : 1], r = a[f ? 1 : 0]; return E({ t: "lv:ehant", big: sent(q), bk: "html", opts: opt(r, ANT.filter((x) => x !== a && !(SIZEW(x) && SIZEW(a))).flat(), 3), ans: r, en: `${q}, ${r}` }, `What is the opposite of “${q}”?`, `“${q}”의 반대말은?`); } },
   { d: 2, g: () => { const c = rp(COMP); return E({ t: "lv:ehcomp", big: `<span class="lvgrp"><span class="spic">${c[0]}</span></span>${sent(`${c[1]} + ${c[2]}`)}`, bk: "html", opts: opt(c[3], [...COMP.map((x) => x[3]), "🌙", "🐟", "🌳"]), ans: c[3], en: c[4] }, "Put the two words together.", "두 낱말을 이어 읽으면 무엇이 될까요?", `${c[1]}, ${c[2]}.`); } },
   { d: 3, g: () => { const k = rp(["red", "yellow", "green", "white"]), o = pick(Object.keys(COLW).filter((x) => x !== k), 2).map((x) => rp(COLW[x])), a = rp(COLW[k]); return E({ t: "lv:ehcolw", opts: sh([a, ...o]), ans: a, en: `${a}: ${k}` }, `Which one is ${k}?`, `그림이 없어요! 낱말을 읽고 떠올려 봐요. ${{ red: "빨간색", yellow: "노란색", green: "초록색", white: "하얀색" }[k]}인 것은?`); } },
   { d: 3, g: () => { const a = pick(WD.filter((x) => "aftc".includes(x[3])), 4), miss = a[3], three = a.slice(0, 3); return hear("lv:ehmem", three.map((x) => cap(x[1]) + ".").join(" "), "Which one did you not hear?", "세 낱말을 잘 기억해요. 나오지 않은 것은?", sh(a).map((x) => x[0]), miss[0], { en: miss[1] }); } },
   { d: 3, g: () => { const a = R(1, 5), b = R(1, 5), n = a + b; return E({ t: "lv:ehsum", big: sent(`${NUM[a]} + ${NUM[b]} = ?`), bk: "html", opts: opt(NUM[n], NUM.slice(Math.max(1, n - 3), n + 3)), ans: NUM[n], en: `${NUM[a]} and ${NUM[b]} is ${NUM[n]}` }, "Add the numbers.", "수 낱말을 읽고 더해서 영어로 답해요", `${NUM[a]} and ${NUM[b]}.`); } },
-  { d: 3, g: () => { const w = rp(PLU), n = R(2, 4); return E({ t: "lv:ehplu", big: `<span class="spic">${w[0].repeat(n)}</span>${sent(`${NUM[n]} ____`)}`, bk: "html", opts: sh([w[2], w[1], w[3][0]]), ans: w[2], en: `${NUM[n]} ${w[2]}`, x: NR }, "Choose the right word.", "여러 개일 때 바르게 쓴 낱말은?"); } },
+  { d: 3, g: () => { const w = rp(PLU), n = R(2, 4); return E({ t: "lv:ehplu", big: `<span class="spic">${w[0].repeat(n)}</span>${sent(`${NUM[n]} ____`)}`, bk: "html", opts: sh([w[2], w[1], w[3][0]]), ans: w[2], en: `${NUM[n]} ${w[2]}`, x: NB }, "Choose the right word.", "여러 개일 때 바르게 쓴 낱말은?"); } },
   { d: 3, g: () => { const i = R(0, 5), back = i > 0 && Math.random() < 0.5, ans = DAYS[back ? i - 1 : i + 1], q = DAYS[i]; return E({ t: "lv:ehday", big: sent(back ? `? → ${q}` : `${q} → ?`), bk: "html", opts: opt(ans, DAYS.filter((x) => x !== q)), ans, long: true, en: back ? `${ans}, ${q}` : `${q}, ${ans}` }, `What day is ${back ? "before" : "after"} ${q}?`, `${["월", "화", "수", "목", "금", "토", "일"][i]}요일의 ${back ? "전날" : "다음 날"}은?`); } },
   { d: 3, g: () => { const k = rp(["a", "f", "c", "t"]), nm = { a: "animals", f: "food", c: "clothes", t: "cars and trucks" }[k]!, ko = { a: "동물", f: "먹는 것", c: "옷", t: "탈것" }[k]!, hit = kindW(k).map((x) => x[1]); return E(findall("lv:ehfind", "", hit, pick(WD.filter((x) => "aftc".includes(x[3]) && !kindW(k).includes(x)).map((x) => x[1]), 4), 6, 3), `Read and find all the ${k === "t" ? "things you ride" : nm}.`, `그림이 없어요! 낱말만 읽고 ${ko}을 모두 찾아요`); } },
   { d: 4, g: () => { const s = rp(SIZE); return E(slots("lv:ehsize", "order", "", [null, null, null], s.map((x) => x[1]), []), "Put them in order: big to small.", "낱말을 읽고, 진짜 크기가 큰 것부터 놓아요"); } },
@@ -97,7 +100,7 @@ const H2: LRow[] = [
   { d: 4, g: () => { const w = rp(W4), ch = [...w[1]]; return E(slots("lv:ehspell", "tiles", "", ch.map(() => null), ch, pick(AZ.filter((c) => !ch.includes(c)), 2), { big: "🎧" }), "Listen and spell the word.", "그림 없이 듣고 낱말을 만들어요", `${cap(w[1])}. ${cap(w[1])}.`); }, w: 2 },
   { d: 4, g: () => { const w = rp(W4), ch = [...w[1]], ks = sh(ch.map((_, i) => i)).slice(0, 2).sort((a, b) => a - b); return E(slots("lv:ehmiss2", "tiles", "", ch.map((c, i) => (ks.includes(i) ? null : c)), ks.map((i) => ch[i]), pick(AZ.filter((c) => !ch.includes(c)), 2), { big: w[0] }), "Fill in the two missing letters.", "그림에 맞게 빈칸 두 개를 채워요"); } },
   { d: 5, g: () => { const w = rp(CVC); return E(trace(w[1], "", "", { big: "🎧", t: "trace:ehdict" }), "Listen and write the word.", "낱말을 듣고 스스로 써요", `${cap(w[1])}. ${cap(w[1])}.`); }, w: 2 },
-  { d: 5, g: () => { const w = rp([["🐶", "dogs"], ["🐱", "cats"], ["🍎", "apples"], ["⭐", "stars"], ["🐝", "bees"], ["🐸", "frogs"], ["🚗", "cars"]] as P[]), n = R(2, 5); return E(speak("lv:ehsayn", "", `${NUM[n]} ${w[1]}`, "en-US", { big: w[0].repeat(n), alt: [`${n} ${w[1]}`] }), "How many? Say it in English.", "몇인지 세어 ‘two dogs’처럼 말해요"); } }
+  { d: 5, g: () => { const w = rp([["🐶", "dogs"], ["🐱", "cats"], ["🍎", "apples"], ["⭐", "stars"], ["🐝", "bees"], ["🐸", "frogs"], ["🚗", "cars"]] as P[]), n = R(2, 5); return E(speak("lv:ehsayn", "", `${NUM[n]} ${w[1]}`, "en-US", { big: w[0].repeat(n), alt: [`${n} ${w[1]}`] }), "How many? Say it in English.", "몇 개인지 세어 ‘two dogs’처럼 말해요"); } }
 ];
 
 // ══════════ 3단계 도전: 문장 ══════════
@@ -122,7 +125,7 @@ const ORD: [string, string[], string, string][] = [
 /** 누구 [그림, 알맞은 말, 문장(빈칸), 한국어] */
 const PRON: [string, string, string][] = [["👦", "He", "is a boy."], ["👧", "She", "is a girl."], ["👵", "She", "is my grandma."], ["👨‍🚒", "He", "is a firefighter."], ["👸", "She", "is a princess."], ["🐶", "It", "is a dog."], ["🚗", "It", "is a car."], ["👧👦", "They", "are friends."], ["🐱🐱", "They", "are cats."], ["🤴", "He", "is a prince."]];
 /** am · is · are */
-const BE: [string, string, string][] = [["I ____ happy.", "am", "😊"], ["She ____ my mom.", "is", "👩"], ["We ____ friends.", "are", "👧👦"], ["The dogs ____ big.", "are", "🐶🐶"], ["The cat ____ small.", "is", "🐱"], ["You ____ my friend.", "are", "🤝"], ["He ____ tall.", "is", "🦒"], ["I ____ six years old.", "am", "🎂"], ["They ____ cookies.", "are", "🍪🍪"], ["It ____ rainy.", "is", "🌧️"]].map((x) => x as [string, string, string]);
+const BE: [string, string, string][] = [["I ____ happy.", "am", "😊"], ["She ____ my mom.", "is", "👩"], ["We ____ friends.", "are", "👧👦"], ["The dogs ____ big.", "are", "🐶🐶"], ["The cat ____ small.", "is", "🐱"], ["You ____ my friend.", "are", "🤝"], ["He ____ tall.", "is", "👨"], ["I ____ six years old.", "am", "🎂"], ["They ____ cookies.", "are", "🍪🍪"], ["It ____ rainy.", "is", "🌧️"]].map((x) => x as [string, string, string]);
 /** 하고 있는 일 [그림, 동사] */
 const ING: P[] = [["🏃", "running"], ["🏊", "swimming"], ["😴", "sleeping"], ["💃", "dancing"], ["📖", "reading"], ["🎤", "singing"], ["🎨", "drawing"], ["🚴", "riding a bike"]];
 /** 이어 주는 말 [문장(빈칸), 답, 뜻] */
@@ -133,7 +136,7 @@ const RIGHT: [string, string, string, string][] = [["😊", "I am happy.", "i am
 const INF: [string, string, string, string[]][] = [
   ["Tom has two dogs. Mia has one cat.", "How many pets are there?", "three", ["two", "one", "four"]], ["The bag is red. The hat is blue.", "What is blue?", "the hat", ["the bag", "the ball", "the car"]], ["Amy is six. Ben is five.", "Who is older?", "Amy", ["Ben", "Tom", "Mia"]],
   ["The cat is on the bed. The dog is under the bed.", "What is under the bed?", "the dog", ["the cat", "the ball", "the bag"]], ["Sam likes milk. Lily likes juice.", "Who likes juice?", "Lily", ["Sam", "Tom", "Amy"]], ["It is cold. I see a snowman.", "What season is it?", "winter", ["summer", "spring", "fall"]],
-  ["Mia had five apples. She ate two.", "How many apples now?", "three", ["five", "two", "seven"]], ["Ben is taller than Tom. Tom is taller than Sam.", "Who is the shortest?", "Sam", ["Ben", "Tom", "Amy"]]
+  ["Mia had five apples. She ate two.", "How many apples does she have now?", "three", ["five", "two", "seven"]], ["Ben is taller than Tom. Tom is taller than Sam.", "Who is the shortest?", "Sam", ["Ben", "Tom", "Amy"]]
 ];
 const PETS: P[] = [["🐱", "cat"], ["🐶", "dog"], ["🐰", "rabbit"]];
 
@@ -141,8 +144,8 @@ const H3: LRow[] = [
   { d: 1, g: () => { const x = rp(LONG); return K({ t: "lv:ehlong", big: x[3], sub: `${koBox(x[0])}영어로 바르게 바꾼 문장은?`, opts: sh([x[1], ...x[2]]), ans: x[1], long: true, en: x[1] }); }, w: 4 },
   { d: 1, g: () => { const x = rp(PRON); return E({ t: "lv:ehpron", big: withPic(x[0], `____ ${x[2]}`), bk: "html", opts: opt(x[1], ["He", "She", "It", "They"]), ans: x[1], en: `${x[1]} ${x[2]}` }, "Choose the right word.", "He 남자 · She 여자 · It 동물이나 물건 · They 여럿"); } },
   { d: 2, g: () => { const x = rp(BE); return E({ t: "lv:ehbe", big: withPic(x[2], x[0]), bk: "html", opts: ["am", "is", "are"], ans: x[1], en: x[0].replace("____", x[1]) }, "Am, is, or are?", "빈칸에 알맞은 말을 골라요"); }, w: 2 },
-  { d: 2, g: () => { const x = rp(ING), who = rp(["He", "She"]); const o = pick(ING.filter((y) => y !== x), 2); return hear("lv:ehing", `${who} is ${x[1]}.`, "Listen. What is happening?", "지금 무엇을 하고 있는지 잘 들어요", sh([x, ...o]).map((y) => y[0]), x[0]); } },
-  { d: 2, g: () => { const x = rp(RIGHT); return K({ t: "lv:ehright", big: x[0], sub: "바르게 쓴 문장은? 첫 글자와 끝을 잘 봐요", opts: sh([x[1], x[2], x[3]]), ans: x[1], long: true, x: NR, en: x[1] }); } },
+  { d: 2, g: () => { const x = rp(ING), who = x[1] === "dancing" ? "She" : rp(["He", "She"]); const o = pick(ING.filter((y) => y !== x), 2); return hear("lv:ehing", `${who} is ${x[1]}.`, "Listen. What is happening?", "지금 무엇을 하고 있는지 잘 들어요", sh([x, ...o]).map((y) => y[0]), x[0]); } },
+  { d: 2, g: () => { const x = rp(RIGHT); return K({ t: "lv:ehright", big: x[0], sub: "바르게 쓴 문장은? 첫 글자와 끝을 잘 봐요", opts: sh([x[1], x[2], x[3]]), ans: x[1], long: true, x: NB, en: x[1] }); } },
   { d: 2, g: () => { const c = rp(CONN); return K({ t: "lv:ehconn", big: sent(c[0]), bk: "html", sub: `${koBox(c[2])}빈칸에 알맞은 말은?`, opts: ["and", "but", "or", "so"], ans: c[1], en: c[0].replace("____", c[1]) }); }, w: 2 },
   { d: 3, g: () => { const o = rp(OBJS), c = rp(COLS)[0], z = rp(["big", "small"] as const), z2 = z === "big" ? "small" : "big", c2 = rp(COLS.filter((x) => x[0] !== c))[0], o2 = rp(OBJS.filter((x) => x !== o)), a = thing(o, c, z), s = `It is a ${z} ${c} ${o}.`; return E({ t: "lv:ehthing", big: sent(s), bk: "html", opts: sh([a, thing(o, c, z2), thing(o, c2, z), thing(o2, c, z)]), ans: a, en: s }, "Read and choose the picture.", "크기, 색깔, 물건이 모두 맞아야 해요"); }, w: 2 },
   { d: 3, g: () => { const q = posQ(), others = q.ps.filter((x) => x !== q.p), o2 = rp(PETS.filter((x) => x[1] !== q.a[1])); return E({ t: "lv:ehpos", big: q.pic(q.p), bk: "svg", opts: sh([q.say(q.p), q.say(others[0]), q.say(q.p).replace(q.a[1], o2[1])]), ans: q.say(q.p), long: true, en: q.say(q.p) }, "Choose the right sentence.", "누가 어디에 있는지 모두 맞는 문장은?"); } },
@@ -193,7 +196,7 @@ const MKQ: [string, string[], string, string][] = [
 /** 이럴 땐 뭐라고 말할까요?(비슷한 말 가운데 가장 알맞은 것) */
 const SIT: [string, string, string, [string, string]][] = [
   ["🤒", "친구가 아파서 누워 있어요", "Get well soon!", ["Good job!", "Happy birthday!"]], ["🚪", "친구 방에 들어가기 전에 물어봐요", "Can I come in?", ["Can I go home?", "Can you swim?"]], ["🙉", "말을 잘 못 들어서 다시 듣고 싶어요", "Can you say that again?", ["Be quiet, please.", "I know the answer."]],
-  ["🥤", "주스를 더 마시고 싶어요", "Can I have more juice?", ["Do you like juice?", "I don't want juice."]], ["🏆", "친구가 달리기에서 이겼어요", "Congratulations!", ["I'm sorry.", "Get well soon!"]], ["🚻", "수업 중에 화장실에 가고 싶어요", "May I go to the bathroom?", ["May I eat lunch?", "Where is my book?"]], ["👟", "신발 끈을 혼자 못 묶겠어요", "Can you help me?", ["Can I help you?", "Do you like shoes?"]], ["😀", "친구가 도와줘서 고마워했어요. 나는 대답해요", "You're welcome.", ["I'm sorry.", "Goodbye!"]]
+  ["🥤", "주스를 더 마시고 싶어요", "Can I have more juice?", ["Do you like juice?", "I don't want juice."]], ["🏆", "친구가 달리기에서 이겼어요", "Congratulations!", ["I'm sorry.", "Get well soon!"]], ["🚻", "수업 중에 화장실에 가고 싶어요", "May I go to the bathroom?", ["May I eat lunch?", "Where is my book?"]], ["👟", "신발 끈을 혼자 못 묶겠어요", "Can you help me?", ["Can I help you?", "Do you like shoes?"]], ["😀", "내가 도와주었더니 친구가 고맙다고 해요", "You're welcome.", ["I'm sorry.", "Goodbye!"]]
 ];
 const line = (s: string) => { const [n, ...r] = s.split(": "); return `<b>${n}:</b> ${r.join(": ")}`; };
 const YN: [string, string, string][] = [["🐟", "Can a fish swim?", "Yes"], ["🐘", "Can an elephant fly?", "No"], ["🧊", "Is ice hot?", "No"], ["☀️", "Is the sun hot?", "Yes"], ["🐢", "Is a turtle fast?", "No"], ["🐜", "Is an ant small?", "Yes"], ["🐦", "Can a bird fly?", "Yes"], ["🍋", "Is a lemon blue?", "No"]];
@@ -219,7 +222,7 @@ const H4: LRow[] = [
 
 /** 도전 영어 문제 은행. 5단계(읽기)는 더 긴 문장을 읽는 화면이에요 */
 export const ENG_H: LRow[][] = [H1, H2, H3, H4, H4];
-export const _lvengH = { BOTH, CNTL, RHY, plainE, lab };
+export const _lvengH = { BOTH, CNTL, RHY, DAYS, BE, CONN, SIT, plainE, lab };
 
 export const ENG_WAY_H: Record<string, string> = {
   ehbefore: "A부터 노래를 부르다가 그 글자가 나오면 멈춰요. 바로 앞에 부른 글자가 무엇이었나요?", ehbetw: "앞 글자에서부터 노래를 이어 불러 봐요!", ehback: "먼저 앞으로 노래를 불러 순서를 확인하고, 거꾸로 짚어 봐요!", ehgap2: "빈칸은 잠깐 건너뛰지 말고, 노래를 부르며 하나씩 채워요!",

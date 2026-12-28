@@ -277,7 +277,7 @@ function helpNow(lv: number): () => void {
   if (!help) { // 그림으로 보여 주기 어려운 문제: 생각하는 방법 한 문장
     const w = isMc(q) || wayOf(q) ? short(smartHint(q)) : q.f === "speak" ? HELP.hear : WAY_IX.has(q.f!) ? ixTip(q.f!) : HELP.wrong;
     S!.tmsg = w;
-    return () => (q.f === "speak" ? say(q.x.say, q.x.lang, undefined, { slow: 0.75 }) : w === HELP.wrong ? say(w, NURI) : say(plain(w)));
+    return () => (q.f === "speak" ? say(q.x.say, q.x.lang, undefined, { slow: 0.75 }) : w === HELP.wrong ? say(w, NURI) : say(hintSay(w)));
   }
   const h = help, line = lineOf(h);
   S!.tmsg = line;
@@ -297,6 +297,8 @@ function helpNow(lv: number): () => void {
 const WAY_IX = new Set<string>(["trace", "move", "code", "anim"]);
 /** 소리로 읽을 글(그림 글자·태그 빼기) */
 export const plain = (t: string) => t.replace(/<[^>]*>/g, " ").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+/** 힌트를 읽는 말: 🔊 그림은 "소리"라고 읽어요("를 다시 듣고"처럼 들리지 않게) */
+export const hintSay = (w: string) => plain(w.replace(/🔊(?=[를을])/gu, "소리"));
 const isMc = (q: NonNullable<Stage["q"]>) => !q.f || q.f === "mc" || q.f === "listen";
 
 /** 힌트를 쓸 수 있나요? */
@@ -363,7 +365,7 @@ function readOne(i: number, text: string, seq: number, done: () => void) {
   const fin = () => { if (over) return; over = true; clearTimeout(fb); if (seq === readSeq) done(); };
   const fb = setTimeout(fin, 2200 + text.length * (ko ? 260 : 150));
   markReading(i);
-  say(ko ? koRead(text) : letterSay(text), ko ? "ko-KR" : "en-US", fin);
+  say(ko ? koRead(text) : S?.q?.x?.ln ? text : letterSay(text), ko ? "ko-KR" : "en-US", fin);
 }
 const ARROW_KO: [RegExp, string][] = [[/➡️?/gu, "오른쪽"], [/⬅️?/gu, "왼쪽"], [/⬆️?/gu, "위로"], [/⬇️?/gu, "아래로"]];
 /** 소리로 읽을 보기 글: 반복 명령(➡️×2)은 화살표도 말로 읽어요 */
@@ -400,17 +402,19 @@ export function canSay(q: NonNullable<Stage["q"]>) {
 }
 /** 글자 모양을 알아보는 문제(소리로 읽으면 답이 들려요)는 보기를 읽지 않아요 */
 const NO_READ = new Set(["same", "eabc"]);
+const bare = (t: string) => plain(t).toLowerCase().replace(/[.!?:,"“”‘’']/g, "").trim();
 /** 문제를 읽은 뒤 보기도 자동으로 읽어 줄까요? */
 export function autoRead(q: NonNullable<Stage["q"]>) {
   if (!canSay(q) || NO_READ.has(q.t) || q.x?.nr) return false;
   if (q.x?.rd) return true; // 이야기 문제: 이야기에 정답 말이 들어 있어도 보기를 읽어 줘요
   if (!q.voice) return true; // 화면 글과 같은 질문(이야기 문제 등)은 언제나 보기를 읽어 줘요
   // 들려준 소리 자체가 정답이면(“치즈” 듣고 고르기) 보기를 읽지 않아요. 이야기 · 질문 속에 정답 낱말이 섞여 있는 것은 괜찮아요
-  const bare = (t: string) => plain(t).toLowerCase().replace(/[.!?:,"“”‘’']/g, "").trim(), a = bare(q.ans);
+  const a = bare(q.ans);
   return !(a && voiceParts(q.voice).some((x) => bare(x) === a));
 }
 export function canRead(q: NonNullable<Stage["q"]>) {
-  if (q.s !== "e" || !isMc(q)) return false;
+  if (q.s !== "e" || !isMc(q) || q.x?.nr === 2) return false;
+  if (q.f === "listen" && typeof q.x?.say === "string" && bare(q.x.say) === bare(q.ans)) return false; // 들은 소리와 똑같은 보기를 고르는 문제: 보기를 들려주면 글자를 안 봐도 맞혀요
   return q.opts.every((o) => !o.startsWith("<svg") && !!plain(o));
 }
 
