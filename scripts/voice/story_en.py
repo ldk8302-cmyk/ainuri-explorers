@@ -144,6 +144,7 @@ for n, (h, t) in enumerate(M.items()):
     say = say.replace("“", "").replace("”", "").replace("‘", "").replace("’", "")
     say = re.sub(r"\b[A-Z]{3,}\b", lambda m: m.group().capitalize(), say)  # POP · WHOOOOSH 처럼 대문자 낱말은 한 글자씩 읽지 않게(OK 는 그대로)
     say = re.sub(r"([A-Za-z])\1{2,}", r"\1\1", say)  # Whoooosh → Whoosh(늘인 글자는 두 개까지만 — 길면 소리를 빼먹어요)
+    say = re.sub(r"\b([Ss])ewed\b", r"\1owed", say)  # 🧵 sewed 를 "수드"로 읽어서 소리가 같은 sowed 로(화면 글자는 그대로)
     say = re.sub(r"\bT\. rex\b", "tee rex", say)  # 🦖 T. rex는 점에서 끊지 않고 "티 렉스"로
     if STRETCH != 1:  # 🔵 「파란 단추의 비밀」부터: 발음기호로 확인해 틀리게 읽던 말을 소리 나는 대로(화면 글자는 그대로)
         for a, b in {"Do, re, mi": "Doe, ray, me", "Achoo": "Ah, choo", "G-g-ghosts": "Guh, guh, ghosts", "Apple Pu ": "Apple Poo "}.items(): say = say.replace(a, b)

@@ -44,7 +44,7 @@ def texts(T): return list(dict.fromkeys(x for _, ps in T.values() for w, x in ps
 
 def make(path, d):
     import requests
-    key = re.search(r"^GOOGLE_TTS_API_KEY=(.+)$", open(os.path.join(HERE, "..", "..", ".env")).read(), re.M)[1].strip().strip("\"'")
+    key = os.environ.get("GOOGLE_TTS_API_KEY") or re.search(r"^GOOGLE_TTS_API_KEY=(.+)$", open(os.path.join(HERE, "..", "..", ".env")).read(), re.M)[1].strip().strip("\"'")
     os.makedirs(d, exist_ok=True); X = texts(todo(path)); new = [x for x in X if not os.path.exists(piece(d, x) + ".wav")]; stop, lock, last = threading.Event(), threading.Lock(), [0.0]
     def turn():  # 1분에 20개 남짓만 받아 줘서 고르게 보내요(GAP 초에 하나)
         with lock: time.sleep(max(0, last[0] + GAP - time.time())); last[0] = time.time()
