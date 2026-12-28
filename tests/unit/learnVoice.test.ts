@@ -43,7 +43,7 @@ test("학습방 글 모으기", () => {
  *  HEAR_OUT=h.json npx vitest run learnVoice → { 열쇠: [글, 들린 횟수] } */
 test("🎧 학습방 · 탐험지도 퀴즈에서 실제로 들리는 한국어는 거의 모두 구글 목소리예요", async () => {
   const I = JSON.parse(readFileSync("public/voice/st/index.json", "utf8")) as string[], st = new Set(I), T = Number(process.env.HEAR_N || 2), no = new Map<string, number>(); let all = 0;
-  vi.stubGlobal("fetch", async (u: string) => ({ ok: true, json: async () => (u.includes("/st/") ? I : []) })); vi.stubGlobal("Audio", class {});
+  vi.stubGlobal("fetch", async (u: string) => ({ ok: true, json: async () => (u.includes("/st/") ? I : []) })); vi.stubGlobal("Audio", class {}); vi.stubGlobal("navigator", {}); // 배포 서버(Node 20)에는 navigator가 없어요
   preloadVoice("st"); await new Promise((r) => setTimeout(r, 50));
   const hear = (q: any) => {
     const l = koHeard(q); try { if (!q.f || q.f === "mc" || q.f === "listen" || wayOf(q)) l.push(hintSay(short(smartHint(q)))); } catch { /* 힌트가 없는 문제 */ }
