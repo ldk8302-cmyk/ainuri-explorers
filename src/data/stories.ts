@@ -10,7 +10,9 @@ export type Page = [string, string, string] | [string, string, string, number];
 /** cuts: 그림 한 장에 글이 길 때 중간에 그림을 바꿔요. 장면마다 글자 한 개 = 글 한 화면(a 원래 그림 · b, c… 중간 그림 art/tales/<책>/<책>-pNN<글자>.webp). 그림이 아직 없으면 원래 그림이 나와요 */
 /** cat: world 세계 명작 · korea 전래동화 · blue 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 책장에 보여요) · sea 바다 이야기 */
 /** pre: 아직 배포하지 않은 미리 보기 책(주소에 ?preview=on 을 붙여 들어온 기기에서만 보여요) */
-export interface Story { k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cuts?: string[]; cat: "world" | "korea" | "blue" | "sea"; on?: string; pre?: boolean }
+/** 🔒 cls: 파랑새반에서만 보이는 글(화면 번호 → [한국어, 영어]). pages 에는 늘 실제 이름을 뺀 공개용 글을 둬요 · pub: 공개 화면의 동그라미 이름표
+ *  화면에 보이는 글은 꼭 storyFor() 를 거쳐요 */
+export interface Story { cls?: Record<string, [string, string]>; pub?: Record<string, string>; k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cuts?: string[]; cat: "world" | "korea" | "blue" | "sea"; on?: string; pre?: boolean }
 
 
 /** 세계 명작(7) · 전래동화(5): 아이들이 이미 아는 이야기를 처음부터 끝까지 9~12쪽으로 다시 썼어요. 쪽마다 장면 그림이 바뀌어요 */
@@ -1072,7 +1074,7 @@ export function cutAt(s: Story, i: number): string {
 /** 🌊 파랑새반 이야기 3권 「바다야, 안녕!」(파랑새반 코드로 들어왔을 때만 보여요): 쌍둥이 결이와 새봄이가 엄마와 함께 떠나는 첫 바닷속 탐험(표지 + 24쪽).
  *  원고(최종본)는 scripts/story/ocean.py 그대로(한 줄 = 한 화면) · 그림 프롬프트 docs/art/prompts/ocean.md · 그림은 표지 ocean-p00, 쪽 ocean-p01~24 */
 /** 동그라미 그림이 오기 전에는 비슷한 그림 친구로 보여요 */
-export const SEA_FB: Record<string, string> = {"o-gyeol": "wave", "o-saebom": "wave", "o-mom": "boat", "o-twins": "wave", "o-trio": "boat", "o-orca": "whale", "o-turtle": "turtle", "o-clown": "fish", "o-seahorse": "fish", "o-puffer": "fish", "o-mandarin": "fish", "o-frogfish": "fish", "o-babyocto": "octopus", "o-redocto": "octopus", "o-manta": "fish", "o-babymanta": "fish", "p-folk": "bear", "p-apple": "bear", "p-blue": "bear", "p-owl": "owl", "p-ghost": "cloud", "p-shadow": "cloud", "p-whale": "whale"}; // 🏮 푸언니 마을: 할아버지 · 빵집 · 마을 곰은 따로 그린 그림이 없어 곰 그림 친구로
+export const SEA_FB: Record<string, string> = {"wendy": "cinder", "wendy2": "princessA", "pmom": "hmom", "nana": "dog", "peter": "jack", "tink": "fairygm", "lostboys": "brother", "hook": "magician", "pcroc": "dino", "o-gyeol": "wave", "o-saebom": "wave", "o-mom": "boat", "o-twins": "wave", "o-trio": "boat", "o-orca": "whale", "o-turtle": "turtle", "o-clown": "fish", "o-seahorse": "fish", "o-puffer": "fish", "o-mandarin": "fish", "o-frogfish": "fish", "o-babyocto": "octopus", "o-redocto": "octopus", "o-manta": "fish", "o-babymanta": "fish", "p-folk": "bear", "p-apple": "bear", "p-blue": "bear", "p-owl": "owl", "p-ghost": "cloud", "p-shadow": "cloud", "p-whale": "whale"}; // 🏮 푸언니 마을: 할아버지 · 빵집 · 마을 곰은 따로 그린 그림이 없어 곰 그림 친구로
 export const SEA: Story[] = [
   { k: "ocean", cat: "blue", on: "2026-12-24", title: "바다야, 안녕!", en: "Hello, Ocean!", cuts: ["aabbcc","aabb","aabbcc","abbc","aabbcc","aabbcc","aabbc","abbcc","aabbcc","aabbc","aabbc","aabbc","aabbc","abbcc","aabbc","abbcc","aabbcc","aabb","aabbc","aabbcc","aabbcc","aabbc","aabbcc","aabbccd"], pages: [
     ["결이와 새봄이는 쌍둥이예요. 하지만 얼굴은 완전히 달라요!", "o-twins", "Gyeol and Saebom are twins. But they look very different!", 0],
@@ -1715,3 +1717,12 @@ export const SEA: Story[] = [
 ];
 /** 새로 더한 세계 명작 · 전래동화(CLASSICS)는 맨 뒤 · 책장에서는 나온 날(on) 차례로 앞에 보여요 */
 export const STORIES: Story[] = [...TALES, ...BLUE, ...SEA, ...CLASSICS];
+
+const forCls = new Map<Story, Story>();
+/** 이 반에서 보일 책: 파랑새반(blue)이면 반 친구 이름이 나오는 글로, 그 밖에는 언제나 공개용 글 그대로 */
+export function storyFor(s: Story, blue: boolean): Story {
+  if (!blue || !s.cls) return s;
+  let v = forCls.get(s);
+  if (!v) { v = { ...s, pub: undefined, pages: s.pages.map((p, i) => { const c = s.cls![i]; return c ? [c[0], p[1], c[1], p[3] ?? 0] : p; }) }; forCls.set(s, v); }
+  return v;
+}

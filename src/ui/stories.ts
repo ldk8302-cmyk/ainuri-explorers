@@ -3,7 +3,7 @@
  * 처음 불러올 때 따로 받아요(첫 화면을 가볍게)
  */
 import { cheer } from "../data/cheer";
-import { STORIES, SEA_FB, cutAt, type Story } from "../data/stories";
+import { STORIES, SEA_FB, cutAt, storyFor, type Story } from "../data/stories";
 import { bookPainted, bookPaintUrl } from "../art/bookPainted";
 import { toyArt, TOYS } from "../art/toy";
 import { CLASSIC_N } from "../data/classics";
@@ -210,7 +210,7 @@ const SHELVES: [string, string][] = [["world", "🏰 세계 명작"], ["korea", 
 /** 🐦 파랑새반 코드로 들어왔을 때만 맨 앞에 "파랑새반 이야기" 칸이 생겨요 */
 const shelves = (): [string, string][] => [...(isBlueClass() || isPreview() ? [["blue", "🐦 파랑새반 이야기"] as [string, string]] : []), ...SHELVES];
 /** 이 반에서 볼 수 있는 책 */
-const shown = () => STORIES.filter((s) => (s.cat !== "blue" || isBlueClass() || isPreview()) && (!s.pre || isPreview())); // ?preview=on: 숨긴 책까지 미리 보기
+const shown = () => STORIES.filter((s) => (s.cat !== "blue" || isBlueClass() || isPreview()) && (!s.pre || isPreview())).map((s) => storyFor(s, isBlueClass())); // 🔒 반 친구 이름은 파랑새반에서만 · ?preview=on: 숨긴 책까지 미리 보기
 /** 칸 안의 책: 새로 나온 책이 앞으로(같은 날 나온 책은 data/stories.ts 에서 뒤에 있는 책이 더 새 책 · 날짜가 없는 책은 원래 차례 그대로) */
 export const onShelf = (c: string) => {
   const L = shown().filter((s) => (s.cat || "") === c);
@@ -221,14 +221,14 @@ const isNew = (s: Story) => !!s.on && Date.now() - Date.parse(s.on) < 14 * 864e5
 /** 📕 진짜 책처럼: 책등 · 표지 그림 · 제목 */
 const CLOTH = ["#b5483d", "#2f6f73", "#7a4f9a", "#3c6aa8", "#a8632a", "#4d7a3a", "#a63f6b", "#4a5a8c"];
 /** 파랑새반 책은 그림에 어울리는 색 */
-const CLOTH_OF: Record<string, string> = { ballet: "#c25c8a", pu: "#3b4590", pu2: "#2f62a8", dino: "#4c8a3c", ocean: "#1c7bb0", santa: "#b9403d", jungle: "#38865a", rapunzel: "#6b7f3a", snowqueen: "#4a5fa5", patjuk: "#a4472f", magpie: "#3f5f86", toots: "#b8722c", gyeonu: "#4b4a9c" };
+const CLOTH_OF: Record<string, string> = { ballet: "#c25c8a", pu: "#3b4590", pu2: "#2f62a8", dino: "#4c8a3c", ocean: "#1c7bb0", santa: "#b9403d", jungle: "#38865a", rapunzel: "#6b7f3a", snowqueen: "#4a5fa5", patjuk: "#a4472f", magpie: "#3f5f86", toots: "#b8722c", gyeonu: "#4b4a9c", peterpan: "#2b4a78" };
 function bookFace(s: Story, size: number, en = false) {
   const wide = isPu(s.k), art = cover(s, size); // 푸언니 책은 그림이 4:3
-  return `<span class="bk${wide ? " wide" : ""}" style="--bc:${CLOTH_OF[s.k] || CLOTH[STORIES.indexOf(s) % CLOTH.length]}"><span class="bkart">${art}</span><span class="bkt"><b>${s.title}</b>${en ? `<i lang="en">${s.en}</i>` : ""}</span></span>`;
+  return `<span class="bk${wide ? " wide" : ""}" style="--bc:${CLOTH_OF[s.k] || CLOTH[Math.max(0, STORIES.findIndex((x) => x.k === s.k)) % CLOTH.length]}"><span class="bkart">${art}</span><span class="bkt"><b>${s.title}</b>${en ? `<i lang="en">${s.en}</i>` : ""}</span></span>`;
 }
 /** 표지·장면 그림 */
 /** 표지로 쓸 장면(쪽 번호 0부터, 중간 그림 글자) */
-const COVER_OF: Record<string, [number, string]> = { rapunzel: [6, "b"], snowqueen: [4, "b"], patjuk: [2, "a"], magpie: [17, "b"], toots: [5, "a"], gyeonu: [13, "b"] };
+const COVER_OF: Record<string, [number, string]> = { rapunzel: [6, "b"], snowqueen: [4, "b"], patjuk: [2, "a"], magpie: [17, "b"], toots: [5, "a"], gyeonu: [13, "b"], peterpan: [5, "a"] };
 const cover = (s: Story, size: number) => (COVER_OF[s.k] ? taleArt(s.k, COVER_OF[s.k][0], size, "book", COVER_OF[s.k][1]) : s.k === "ocean" || s.k === "dino" || s.k === "ballet" || isPu(s.k) ? seaCover(s.k, size, "book") : s.cat ? taleArt(s.k, s.cat === "blue" ? 0 : 1, size, "book") : bookPainted(s.k, size, "book"));
 /** 동그라미·보기 그림: 그림 친구 · 이야기 소품 · 사람 */
 const pic = (k: string, size: number) => {
@@ -239,10 +239,10 @@ const pic = (k: string, size: number) => {
   return TOYS[k] ? toyArt(k, size) : picArt(k, size);
 };
 /** 🐦 파랑새반 이야기 친구들 이름 */
-const BLUE_N: Record<string, string> = { jall: "일곱 친구", chaebin: "채빈", hayul: "하율", jia: "지아", somin: "소민", roun: "로운", juhwan: "주환", siwoo: "시우", jfrog: "개구리", jelephant: "아기 코끼리", jmonkey: "원숭이", jparrot: "앵무새", jsloth: "나무늘보", jtiger: "호랑이", chaebin2: "채빈", hayul2: "하율", jia2: "지아", somin2: "소민", roun2: "로운", juhwan2: "주환", siwoo2: "시우", sall: "일곱 친구", chaeeun: "채은", harin: "하린", yunsik: "윤식", somi: "소미 선생님", hyangkyung: "향경 선생님", "b-teacher": "발레 선생님", xsanta: "산타 할아버지", rudolph: "루돌프", rounmom: "로운이 엄마", jiamom: "지아 엄마", "pu-basic": "푸언니" };
+const BLUE_N: Record<string, string> = { jall: "일곱 친구", chaebin: "채빈", hayul: "하율", jia: "지아", somin: "소민", roun: "로운", juhwan: "주환", siwoo: "시우", jfrog: "개구리", jelephant: "아기 코끼리", jmonkey: "원숭이", jparrot: "앵무새", jsloth: "나무늘보", jtiger: "호랑이", chaebin2: "채빈", hayul2: "하율", jia2: "지아", somin2: "소민", roun2: "로운", juhwan2: "주환", siwoo2: "시우", roun3: "로운", siwoo3: "시우", juhwan3: "주환", sall: "일곱 친구", chaeeun: "채은", harin: "하린", yunsik: "윤식", somi: "소미 선생님", hyangkyung: "향경 선생님", "b-teacher": "발레 선생님", xsanta: "산타 할아버지", rudolph: "루돌프", rounmom: "로운이 엄마", jiamom: "지아 엄마", "pu-basic": "푸언니" };
 /** 🌊 바다 이야기 동그라미 이름 · 그림이 오기 전 대신 보일 그림 친구 */
 const SEA_N: Record<string, string> = { "p-mom": "푸언니 엄마", "p-dad": "푸언니 아빠", "p-kongi": "콩이", "p-mongi": "몽이", "p-apple": "사과푸", "p-folk": "마을 곰", "p-appleb": "사과푸", "p-moon": "달님", "p-blue": "파랑이", "p-owl": "부엉이 할머니", "p-ghost": "하얀 유령", "p-shadow": "그림자 대장", "p-whale": "털실 고래", chaeeun: "채은", "o-gyeol": "결", "o-saebom": "새봄", "o-mom": "엄마", "o-twins": "결이와 새봄이", "o-trio": "엄마와 쌍둥이", "o-orca": "범고래", "o-turtle": "바다거북", "o-clown": "흰동가리", "o-seahorse": "분홍 해마", "o-puffer": "복어", "o-mandarin": "만다린피시", "o-frogfish": "씬벵이", "o-babyocto": "아기 문어", "o-redocto": "빨간 문어", "o-manta": "만타가오리", "o-babymanta": "아기 만타" };
-const picN = (k: string) => BLUE_N[k] || SEA_N[k] || CLASSIC_N[k] || TOYS[k]?.n || picName(k) || k;
+const picN = (k: string) => B?.pub?.[k] || BLUE_N[k] || SEA_N[k] || CLASSIC_N[k] || TOYS[k]?.n || picName(k) || k;
 
 /** 몇 번째 그림인지(0부터): 명작은 장면 번호, 그림책은 화면마다 하나 */
 const sceneOf = (s: Story, i: number) => (s.cat ? s.pages[i][3] ?? 0 : i);

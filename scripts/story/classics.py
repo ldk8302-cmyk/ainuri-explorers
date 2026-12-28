@@ -2,7 +2,7 @@
 #   python3 -B scripts/story/classics.py   (책을 더하면 BOOKS 에 한 줄, 그림은 public/art/tales/<책>/)
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "voice"))
-import rapunzel, rapunzel_art, snowqueen, snowqueen_art, patjuk, patjuk_art, magpie, magpie_art, toots, toots_art, gyeonu, gyeonu_art
+import rapunzel, rapunzel_art, snowqueen, snowqueen_art, patjuk, patjuk_art, magpie, magpie_art, toots, toots_art, gyeonu, gyeonu_art, peterpan
 from blue_cast import CASTS
 J = lambda x: json.dumps(x, ensure_ascii=False)
 # 책 → (칸, 나온 날, 글, 그림 목록, 말하는 사람 → 동그라미 그림, 낱말 → 동그라미 그림, 쪽마다 처음 동그라미, 이름)
@@ -35,24 +35,30 @@ BOOKS = {"rapunzel": dict(cat="world", on="2026-12-26", m=rapunzel, art=rapunzel
     pic={"rapunzel": "jiknyeo", "rprince": "gyeonu", "grandpa": "skyking", "siwoo": "rainpals", "kongi": "starmagpie", "frog": "starcrow", "harin": "starkids", "grandma": "starkids"},
     word=[("견우와 직녀", "jiknyeo"), ("견우", "gyeonu"), ("직녀", "jiknyeo"), ("누렁이", "bigcow"), ("소들", "bigcow"), ("임금님", "skyking"), ("하늘나라 사람들", "skypeople"), ("까치와 까마귀", "starbirds"), ("까치도 까마귀도", "starbirds"), ("새들", "starbirds"), ("토끼", "rainpals")],
     first={1: "jiknyeo", 4: "jiknyeo", 5: "skyking", 6: "gyeonu", 7: "bigcow", 9: "gyeonu", 11: "jiknyeo", 12: "rainpals", 13: "starbirds", 14: "starbirds", 15: "jiknyeo", 16: "gyeonu", 17: "jiknyeo", 18: "starkids"},
-    names={"jiknyeo": "직녀", "gyeonu": "견우", "skyking": "임금님", "bigcow": "누렁이", "skypeople": "하늘나라 사람들", "starmagpie": "까치", "starcrow": "까마귀", "starbirds": "까치와 까마귀", "rainpals": "토끼와 다람쥐", "starkids": "별 보는 아이"})}
+    names={"jiknyeo": "직녀", "gyeonu": "견우", "skyking": "임금님", "bigcow": "누렁이", "skypeople": "하늘나라 사람들", "starmagpie": "까치", "starcrow": "까마귀", "starbirds": "까치와 까마귀", "rainpals": "토끼와 다람쥐", "starkids": "별 보는 아이"}),
+  # 🧚 동그라미 그림과 말하는 사람은 원고(peterpan.json)에 줄마다 적혀 있어요 · pre = 아직 배포하지 않은 책
+  "peterpan": dict(cat="world", on="2026-12-31", pre=True, m=peterpan, art=peterpan.ART, circle=peterpan.CIRCLE, cls=peterpan.CLS, art_cls=peterpan.ART_CLS, pub=peterpan.PUB_N,
+    names={"wendy": "웬디", "wendy2": "웬디", "nana": "나나", "pmom": "엄마", "peter": "피터 팬", "tink": "팅커벨", "lostboys": "잃어버린 아이들", "hook": "후크 선장", "pcroc": "악어"})}
 out = ["// scripts/story/classics.py 가 만들어요. 글은 scripts/story/<책>.py 에서 고쳐요(원작이 오래되어 누구나 쓸 수 있는 이야기만)", 'import type { Story } from "./stories";', "", "export const CLASSICS: Story[] = ["]
-alts, names = {}, {}
+alts, names, alts_cls = {}, {}, {}
 for k, b in BOOKS.items():
     m, cast, i = b["m"], CASTS[k], 0; names.update(b["names"])
     cuts = ["".join("abcdef"[j] * x[2] for j, x in enumerate(p)) for p in b["art"]]
-    out.append(f'  {{ k: {J(k)}, cat: {J(b["cat"])}, on: {J(b["on"])}, title: {J(m.TITLE)}, en: {J(m.TITLE_EN)}, cuts: {J(cuts)}, pages: [')
+    out.append(f'  {{ k: {J(k)}, cat: {J(b["cat"])}, {"pre: true, " if b.get("pre") else ""}on: {J(b["on"])}, title: {J(m.TITLE)}, en: {J(m.TITLE_EN)}, cuts: {J(cuts)}, pages: [')
     for n, p in enumerate(m.PAGES, 1):
-        now = b["first"].get(n, "")
+        now = b.get("first", {}).get(n, "")
         for ko, en in p:
             who = cast.get(i, ("",))[0].split(",")[0]; i += 1
+            if "circle" in b: out.append(f"    [{J(ko)}, {J(b['circle'][i - 1])}, {J(en)}, {n - 1}],"); continue
             now = b["pic"].get(who, who) or min(((ko.find(w), v) for w, v in b["word"] if w in ko), default=(0, now))[1]  # 먼저 나온 사람
             out.append(f"    [{J(ko)}, {J(b['fix'](now or b['word'][0][1], n))}, {J(en)}, {n - 1}],")
     out[-1] = out[-1][:-1]; out.append("  ], quiz: [")
     for q, o, a in m.QUIZ: out.append(f"    {{ q: {J(q)}, opts: {J(o)}, a: {J(o[a])} }},")
-    out[-1] = out[-1][:-1]; out.append("  ] },")
+    out[-1] = out[-1][:-1]; out.append("  ]" + (f", cls: {J(b['cls'])}, pub: {J(b['pub'])}" if "cls" in b else "") + " },")
+    if "art_cls" in b: alts_cls[k] = b["art_cls"]
     alts[k] = [{"n": re.sub(r"\s*⭐.*", "", p[0][0]), "alts": {"abcdef"[j]: x[0] for j, x in enumerate(p) if j}} for p in b["art"]]
 out += ["];", "", "/** 그림마다 한글 설명(쪽 · 중간 그림) */", "export const CLASSIC_ALT: Record<string, { n: string; alts: Record<string, string> }[]> = {"]
 for k, v in alts.items(): out += [f"  {k}: ["] + [f"    {J(x)}," for x in v] + ["  ],"]
-out += ["};", "/** 동그라미 그림 이름 */", f"export const CLASSIC_N: Record<string, string> = {J(names)};", ""]
+out += ["};", "/** 🔒 파랑새반에서만 보이는 그림 설명(책 → 쪽 번호 0부터 + 그림 글자). 위의 설명에는 실제 이름이 없어요 */", f"export const CLASSIC_ALT_CLS: Record<string, Record<string, string>> = {J(alts_cls)};"]
+out += ["/** 동그라미 그림 이름 */", f"export const CLASSIC_N: Record<string, string> = {J(names)};", ""]
 open(os.path.join(HERE, "..", "..", "src", "data", "classics.ts"), "w").write("\n".join(out)); print("책", len(BOOKS), "권")

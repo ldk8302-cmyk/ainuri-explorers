@@ -4,7 +4,8 @@
  * - 이야기에만 나오는 소품(호박 마차·유리 구두·요술 램프·박·도깨비 …)은 PROPS에 따로 그려요
  *   (놀이방의 그림 놀이에는 섞이지 않게 TOYS와 나눠 두었어요)
  */
-import { CLASSIC_ALT } from "../data/classics";
+import { CLASSIC_ALT, CLASSIC_ALT_CLS } from "../data/classics";
+import { isBlueClass } from "../store";
 import { av } from "./avatar";
 import { pen, TOYS, toyAt, INK } from "./toy";
 import { BOOKS, type Spot } from "./storybook";
@@ -679,7 +680,7 @@ export function taleArt(k: string, i = 0, size = 300, cls = "book", cut = "") {
   const id = `tk-${k}-${i}${cut}-${size}`;
   // 새로 그린 그림이 있으면 그 그림을 써요
   const url = paintedScene(k, Math.max(0, Math.min(list.length - 1, i)), cut);
-  const alt = (cut && b.alts?.[cut]) || b.n; // 그림마다 한글 설명
+  const alt = (isBlueClass() && CLASSIC_ALT_CLS[k]?.[`${i}${b.alts?.[cut] ? cut : ""}`]) || (cut && b.alts?.[cut]) || b.n; // 그림마다 한글 설명
   if (url) return imgSvg(url, size, `${cls} painted`, alt, 6, id, artH(k));
   // 빛(glow)은 사람 뒤에 깔아요
   const glows = (b.fg || "").match(/<circle class="glow"[^>]*\/>/g)?.join("") || "";

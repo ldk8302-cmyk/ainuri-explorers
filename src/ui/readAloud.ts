@@ -6,7 +6,7 @@
  * - 별 하나 = 읽은 다음 맞는지 끝까지 들어 본 것. 별 10개를 모으면 한 번 해낸 거예요(그냥 막 넘기면 별이 안 차요).
  */
 import { cheer } from "../data/cheer";
-import { STORIES, cutAt, type Story } from "../data/stories";
+import { STORIES, cutAt, storyFor, type Story } from "../data/stories";
 import { bookPainted } from "../art/bookPainted";
 import { taleArt } from "../art/tales";
 import { say, hush, hasVoice, voiceHash, preloadVoice, warmVoice } from "../core/speech";
@@ -23,9 +23,11 @@ export const READ_GOAL = 10;
 const ASK = "먼저 큰소리로 읽어 보세요", CHECK = "맞게 읽었나요? 한 번 더 읽어 봐요";
 /** 읽기 좋은 길이만(너무 짧은 외침·두 줄 넘는 긴 말은 빼요) */
 export const readable = (t: string) => t.length >= 8 && t.length <= 34;
+/** 이 반에서 읽을 책(🔒 반 친구 이름은 파랑새반에서만) */
+const readBooks = (blue: boolean) => STORIES.filter((s) => (blue || s.cat !== "blue") && !s.pre).map((s) => storyFor(s, blue));
 /** 읽을 문장 전부 */
 export function lines(blue: boolean): Line[] {
-  return STORIES.filter((s) => (blue || s.cat !== "blue") && !s.pre).flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[0] }))).filter((x) => readable(x.t));
+  return readBooks(blue).flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[0] }))).filter((x) => readable(x.t));
 }
 /** 🔥 도전에서 읽을 긴 문장 */
 export const longLines = (blue: boolean) => lines(blue).filter((x) => x.t.length >= 22);
@@ -43,7 +45,7 @@ export function shuffled(all: Line[]): Line[] {
 export const enWords = (t: string) => t.split(/\s+/).length;
 export function linesEn(blue: boolean, long = false): Line[] {
   const [a, z] = long ? [8, 12] : [3, 7];
-  return STORIES.filter((s) => (blue || s.cat !== "blue") && !s.pre).flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[2], ko: p[0] }))).filter((x) => enWords(x.t) >= a && enWords(x.t) <= z);
+  return readBooks(blue).flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[2], ko: p[0] }))).filter((x) => enWords(x.t) >= a && enWords(x.t) <= z);
 }
 const en = () => C?.lang === "en";
 const name = () => (en() ? "📖 읽기" : "🎤 말하기");
