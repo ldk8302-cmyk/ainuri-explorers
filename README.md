@@ -1179,9 +1179,9 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 시험: `tests/unit/playbox.test.ts`(모든 문제가 풀리는지 · 녹음이 있는지), `tests/e2e/phase91.spec.ts`(27가지를 끝까지 해 봐요).
 
 ## 4-92. 🎉 칭찬하는 목소리
-- 정답 · 점수 · 메달 · 스티커 · 놀이 완성처럼 **축하하는 말은 모두 `src/data/cheer.ts`** 에 있어요. 신나게 웃으며 축하하는 목소리로 녹음했고, 같은 말이 바로 되풀이되지 않게 번갈아 나와요.
+- 정답 · 점수 · 메달 · 스티커 · 놀이 완성처럼 **축하하는 말은 모두 `src/data/cheer.ts`** 에 있어요. 구글 목소리로 녹음했고(책 안은 Leda, 다른 곳은 Sulafat), 같은 말이 바로 되풀이되지 않게 번갈아 나와요.
 - 점수(`85점이에요!`)처럼 바뀌는 말은 소리로 읽지 않아요. 녹음이 없으면 휴대폰의 기계 목소리로 나오기 때문이에요. 점수는 화면에 크게 보여요.
-- 말을 더하거나 고치면 `scripts/voice/cheer.py`로 녹음해요(쓰는 법은 파일 맨 위). 목소리는 Qwen3-TTS(Apache 2.0)로 새로 만든 것이고 기준은 `scripts/voice/cast/cheer.ogg`예요. `tests/unit/cheer.test.ts`가 빠진 녹음을 찾아요.
+- 말을 더하거나 고치면 `docs/voice-google.md`의 방법으로 녹음해요. `tests/unit/koVoice.test.ts` · `cheer.test.ts`가 빠진 녹음을 찾아요.
 
 ## 4-93. 📖 관리자 화면: 책마다 읽은 친구
 - 관리자 화면의 **📖 책마다 읽은 친구**에서 책을 누르면 읽은 친구(퀴즈 별 ★)와 아직인 친구 이름이 나와요(`src/ui/bookAdmin.ts`).
@@ -1196,3 +1196,10 @@ E2E 테스트는 진짜 `apps-script-code.gs`를 Node에서 실행하는 가짜 
 - 반 목록: 서버의 `op=cls`가 `TEACHER_PIN`이 맞을 때만 알려 줘요. **`apps-script-code.gs`를 새 버전으로 배포해야** 모든 반이 저절로 나와요. 그 전에는 들어가 본 반과 모두의반만 나오고, 다른 반은 코드를 한 번 쓰면 목록에 남아요.
 - 코드: `src/game/device.ts`(기억 `kk-adm`) · `src/game/teacherLock.ts` · 시험 `tests/e2e/device.spec.ts` · `tests/unit/gas.test.ts`.
 - 관리자에게는 📢 새 소식 창 · 누리 성장 창이 나오지 않아요(기록이 안 남아 열 때마다 되풀이되기 때문).
+
+## 4-95. 🐠 수중동물
+
+- 학습방 주제 「동물·공룡」을 **동물 40 · 수중동물 66 · 개·고양이 · 공룡** 네 탭으로 나눴어요. 바다 친구 58가지를 새로 더했어요.
+- 수중동물은 종류별 칸이에요: 🐋 고래와 돌고래 · 🦈 상어 · 🐙 문어와 오징어 · 🐠 물고기 · 🐢 물범과 거북 · 🦀 게·조개·해파리 · 🧊 얼음 나라. 위쪽 단추를 누르면 그 칸으로 바로 내려가요.
+- 퀴즈(`ani-sea`): 이름 · 사진 찾기 · 생김새 · 글자 카드 · 짝 잇기 + 숨 쉬는 곳 나누기(`t:obreath`) · 고래와 상어 나누기(`t:okind`). 단계가 올라가면 상어끼리 · 고래끼리 보기가 나와요.
+- 더할 때: `src/data/nature.ts`의 `ANIMALS`에 한 줄(`kind`는 `SEA_KINDS`의 열쇠) → 사진은 `scripts/art/photos.json` + `photos.py` → `tests/unit/topicCards.test.ts`의 수와 녹음(`TOPIC_OUT` → `google_tts.py`).

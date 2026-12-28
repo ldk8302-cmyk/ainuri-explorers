@@ -3019,6 +3019,10 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .tctabs { display: flex; gap: 6px; margin: 10px 0 4px; position: sticky; top: 0; z-index: 2; padding: 4px 0; background: inherit; }
 .tctabs button { flex: 1 1 0; min-width: 0; min-height: 52px; margin: 0; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 16px; background: #f1ebfb; color: #4b3d6e; font-size: 14px; line-height: 1.15; font-weight: 700; box-shadow: none; word-break: keep-all; }
 .tctabs button i { font-style: normal; font-size: 19px; line-height: 1; }
+.tckinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.tckinds button { flex: 0 1 auto; min-height: 44px; margin: 0; padding: 6px 12px; border-radius: 999px; background: #e3f3fb; color: #2b5672; font-size: 15px; font-weight: 700; box-shadow: none; word-break: keep-all; }
+.tckinds button i { font-style: normal; margin-right: 4px; }
+#tcm .tch3 { scroll-margin-top: 84px; }
 .tctabs button.on { background: #7a5bd0; color: #fff; }
 .tch3 { margin: 16px 0 2px; font-size: 18px; text-align: left; color: #4b3d6e; }
 .tcgrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { DRAWN, PEOPLE, bigPhoto, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
-import { ANIMALS, DINOS, DINOS_ON, DINO_READY, PETS, PETS_ON, PET_READY, PLANTS, animalPic, dinoPic, petPic, plantPic } from "../../src/data/nature";
+import { ANIMALS, DINOS, DINOS_ON, DINO_READY, PETS, PETS_ON, PET_READY, PLANTS, LANDS, SEAS, SEA_KINDS, animalPic, dinoPic, petPic, plantPic } from "../../src/data/nature";
 import { FLOWER_MORE } from "../../src/data/tellMore";
 import { LAND_STORY } from "../../src/data/landStory";
 import { PLACE_STORY } from "../../src/data/placeStory";
@@ -62,8 +62,9 @@ describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
     expect(new Set(FLOWERS.map((f) => f.name)).size).toBe(24);
     for (const f of FLOWERS) { expect(f.look).not.toContain(f.name); for (const n of f.near ?? []) expect(FLOWERS.some((x) => x.k === n), n).toBe(true); }
   });
-  test("🦁 동물 48 · 🌿 식물 24 · 🐶 개와 고양이 24 · 🦖 공룡 16: 이야기가 넉넉하고 이름이 겹치지 않아요", () => {
-    expect([ANIMALS, PLANTS, PETS, DINOS].map((L) => L.length)).toEqual([48, 24, 24, 16]);
+  test("🦁 동물 40 · 🐠 수중동물 66 · 🌿 식물 24 · 🐶 개와 고양이 24 · 🦖 공룡 16: 이야기가 넉넉하고 이름이 겹치지 않아요", () => {
+    expect([LANDS, SEAS, PLANTS, PETS, DINOS].map((L) => L.length)).toEqual([40, 66, 24, 24, 16]); expect(LANDS.length + SEAS.length).toBe(ANIMALS.length);
+    for (const [k, , n] of SEA_KINDS) expect(SEAS.filter((x) => x.kind === k).length, n).toBeGreaterThanOrEqual(k === "ice" ? 3 : 5); // 고래 · 상어 · 문어는 여러 종류
     for (const L of [ANIMALS, PLANTS, PETS, DINOS] as { k: string; name: string; look: string; more: string[]; near?: string[]; easy?: boolean }[][]) {
       expect(new Set(L.map((x) => x.k)).size).toBe(L.length); expect(new Set(L.map((x) => x.name)).size).toBe(L.length); expect(L.filter((x) => x.easy).length).toBeGreaterThanOrEqual(8);
       for (const x of L) { expect(x.look, x.name).not.toContain(x.name); expect(x.more.length, x.name).toBeGreaterThanOrEqual(2); for (const n of x.near ?? []) expect(L.some((y) => y.k === n), n).toBe(true); }
@@ -81,7 +82,7 @@ describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
       for (let i = 0; i < 1500; i++) {
         const r = themeQ(k, 1 + (i % 5)), q = finish(r.s, r);
         expect(validate(q), q.t + q.sub).toBeNull(); keys.add(q.key);
-        if (["t:fname", "t:gface", "t:gwho", "t:flook", "t:pname", "t:ptell", "t:pwhere", ...["l", "z", "b", "d"].flatMap((c) => [`t:${c}name`, `t:${c}look`])].includes(q.t)) expect(smartHint(q), q.t).not.toContain(q.ans);
+        if (["t:fname", "t:gface", "t:gwho", "t:flook", "t:pname", "t:ptell", "t:pwhere", ...["l", "z", "o", "b", "d"].flatMap((c) => [`t:${c}name`, `t:${c}look`])].includes(q.t)) expect(smartHint(q), q.t).not.toContain(q.ans);
       }
       expect(keys.size, k).toBeGreaterThan(k === "world-weather" ? 30 : 40);
       for (const s of ["h", "m", "e", "s", "a"] as const) expect(themesOf(s)).not.toContain(k);

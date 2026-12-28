@@ -1,3 +1,4 @@
+# ⏸️ 지금은 쓰지 않아요: 사용자 요청으로 칭찬도 모두 구글 목소리로 바꿨어요(docs/voice-google.md). 되돌릴 때를 위해 남겨 둬요
 # 🎉 칭찬 · 축하하는 말(src/data/cheer.ts) 녹음 — 여섯 살 여자아이가 친구를 신나게 축하하는 목소리(사용자가 듣고 고른 목소리 · 바꾸지 않아요)
 # 목소리: Qwen3-TTS 1.7B(Apache 2.0 — 만든 소리를 자유롭게 쓸 수 있어요). cast/hayul.ogg 로 만든 축하 견본이 기준(cast/cheer.ogg · 380Hz쯤)이에요. 실제 아이 목소리가 아니에요
 #   CHEER_OUT=c.json npx vitest run cheer

@@ -9,7 +9,7 @@ import { cheer } from "../data/cheer";
 import { STORIES, cutAt, storyFor, type Story } from "../data/stories";
 import { bookPainted } from "../art/bookPainted";
 import { taleArt } from "../art/tales";
-import { say, hush, hasVoice, voiceHash, preloadVoice, warmVoice } from "../core/speech";
+import { bookVoice, say, hush, hasVoice, voiceHash, preloadVoice, warmVoice } from "../core/speech";
 import { holdStory, music, sfx } from "../core/sound";
 import { isBlueClass } from "../store";
 import { sh } from "../core/util";
@@ -20,7 +20,7 @@ import { confetti } from "./fx";
 export interface ReadCtx { /** 국어 = ko(기본) · 영어 = en */ lang?: "ko" | "en"; /** 🔥 도전: 더 긴 문장을 읽어요 */ long?: boolean; /** 별 10개를 모았을 때: 보상을 주고 알려 줄 말들을 돌려줘요 */ done: () => { lines: string[]; stars: number; star?: boolean }; onClose: (fin: boolean) => void }
 export interface Line { b: Story; i: number; t: string; ko?: string }
 export const READ_GOAL = 10;
-const ASK = "먼저 큰소리로 읽어 보세요", CHECK = "맞게 읽었나요? 한 번 더 읽어 봐요";
+export const ASK = "먼저 큰소리로 읽어 보세요", CHECK = "맞게 읽었나요? 한 번 더 읽어 봐요";
 /** 읽기 좋은 길이만(너무 짧은 외침·두 줄 넘는 긴 말은 빼요) */
 export const readable = (t: string) => t.length >= 8 && t.length <= 34;
 /** 이 반에서 읽을 책(🔒 반 친구 이름은 파랑새반에서만) */
@@ -56,7 +56,7 @@ const el = () => document.getElementById("readm");
 
 export function openReadAloud(ctx: ReadCtx) {
   C = ctx; Q = shuffled(ctx.lang === "en" ? linesEn(isBlueClass(), ctx.long) : ctx.long ? longLines(isBlueClass()) : lines(isBlueClass())); at = 0; star = 0;
-  preloadVoice(en() ? "en" : "ko"); holdStory(true); music("storyread");
+  bookVoice(true); if (en()) preloadVoice("en"); holdStory(true); music("storyread");
   if (typeof fetch !== "undefined" && !Object.keys(TM).length) fetch("voice/tm.json").then((r) => (r.ok ? r.json() : {})).then((o) => { TM = o || {}; }).catch(() => { /* 시간표가 없으면 낱말 반짝임만 없어요 */ });
   el()?.remove();
   const m = document.createElement("div");
@@ -162,7 +162,7 @@ function finish() {
 
 function close() {
   const fin = !!el()?.querySelector(".sdone");
-  stop(); el()?.remove(); holdStory(false); music("home");
+  stop(); el()?.remove(); bookVoice(false); holdStory(false); music("home");
   const f = C?.onClose; C = null; f?.(fin);
 }
 export const readState = () => ({ at, star, heard, t: Q[at]?.t ?? "" });

@@ -83,7 +83,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await p.locator('#tcm [data-tc="go"]').click(); await expect(p.locator("#tcm")).toHaveCount(0);
     await expect(p.locator(".psubj")).toContainText("위인");
   });
-  for (const [g, n, first, types] of [["ani", 48, "dog", ["t:zname", "t:zpick", "t:zlook", "t:ztile", "t:zmatch", "t:zborn", "t:zeat"]], ["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:pask", "t:ppick", "t:pmatch", "t:psort"]], ["great", 33, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
+  for (const [g, n, first, types] of [["ani", 40, "dog", ["t:zname", "t:zpick", "t:zlook", "t:ztile", "t:zmatch", "t:zborn", "t:zeat"]], ["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:pask", "t:ppick", "t:pmatch", "t:psort"]], ["great", 33, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
     test(`${g}: 사진첩 → 크게 보기 → 문제 종류마다 화면이 잘 보여요`, async ({ page: p }, ti) => {
       await p.goto(LOCAL); await enter(p, "사진왕"); await toTopics(p);
       const s = ti.project.name === "w390";
@@ -138,7 +138,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
   });
   // 🌏 세계 여행 · 💰 돈 세기: 탭마다 카드 → 그 묶음 퀴즈
   const TABQ: [string, string, string, string[]][] = [
-    ["ani", "pet", "개와 고양이", ["t:bname", "t:bpick", "t:blook", "t:btile", "t:bmatch"]], ["ani", "din", "공룡", ["t:dname", "t:dpick", "t:dlook", "t:dtile", "t:dmatch"]],
+    ["ani", "sea", "수중동물", ["t:oname", "t:opick", "t:olook", "t:otile", "t:omatch", "t:obreath", "t:okind"]], ["ani", "pet", "개와 고양이", ["t:bname", "t:bpick", "t:blook", "t:btile", "t:bmatch"]], ["ani", "din", "공룡", ["t:dname", "t:dpick", "t:dlook", "t:dtile", "t:dmatch"]],
     ["flower", "pla", "식물 이름", ["t:lname", "t:lpick", "t:llook", "t:ltile", "t:lmatch"]],
     ["world", "all", "나라 특징", ["t:wpic", "t:wfeat", "t:wmatch", "t:wcap", "t:wwow", "t:wask"]], ["world", "flag", "국기", ["t:wflag", "t:wfpick", "t:wflook", "t:wfmatch"]], ["world", "hello", "인사말", ["t:whello", "t:whwho", "t:whmatch"]],
     ["world", "weather", "날씨", ["t:wwea", "t:wwwho", "t:wwsort"]], ["world", "money", "돈", ["t:wmon", "t:wmwho", "t:wmmatch"]],

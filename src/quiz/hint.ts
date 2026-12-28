@@ -19,7 +19,7 @@ import { CODE_WAY } from "./lvcode";
 import { CODE_WAY_H } from "./lvcodeH";
 import { SCI_WAY } from "./lvsci";
 import { SCI_WAY_H } from "./lvsciH";
-import { cho, josa } from "../core/hangul";
+import { cho, jo, josa } from "../core/hangul";
 
 /** 시계 읽기 도움말: 정답 시각에 맞춰 짧은 바늘·긴 바늘 읽는 법 */
 function ckHint(ans: string): string {
@@ -150,8 +150,9 @@ const BY_T: Record<string, (q: Q) => string | null> = {
   "t:gmatch": () => "가장 잘 아는 사람부터 이어 봐요. 남은 것은 저절로 짝이 돼요!",
   "t:fname": (q) => flowerHint(q.ans), "t:ftile": (q) => flowerHint(q.ans.replace(/ /g, "")), "t:fpick": (q) => { const f = FLOWERS.find((x) => q.ans.includes(flowerPic(x.k))); return f ? flowerHint(f.name) : null; },
   "t:flook": () => "꽃잎의 색과 모양을 하나씩 살펴봐요. 언제 어디에서 본 꽃인지 떠올려 봐요!", "t:fmatch": () => "가장 잘 아는 꽃부터 이어 봐요. 색과 꽃잎 모양을 잘 봐요!",
-  ...Object.fromEntries(["l", "z", "b", "d"].flatMap((c) => [[`t:${c}name`, (q: { ans: string }) => natHint(q.ans)], [`t:${c}pick`, (q: { ans: string }) => natHint(q.ans)], [`t:${c}tile`, (q: { ans: string }) => natHint(q.ans, true)], [`t:${c}look`, () => NAT_LOOK], [`t:${c}match`, () => NAT_MATCH]])),
+  ...Object.fromEntries(["l", "z", "o", "b", "d"].flatMap((c) => [[`t:${c}name`, (q: { ans: string }) => natHint(q.ans)], [`t:${c}pick`, (q: { ans: string }) => natHint(q.ans)], [`t:${c}tile`, (q: { ans: string }) => natHint(q.ans, true)], [`t:${c}look`, () => NAT_LOOK], [`t:${c}match`, () => NAT_MATCH]])),
   "t:zborn": () => "젖을 먹여 키우는 동물은 새끼를 낳아요. 새 · 벌레 · 개구리 · 거북은 알을 낳아요!", "t:zeat": () => "이빨과 부리를 떠올려 봐요. 넓적한 이빨로 풀을 씹을까요, 뾰족한 이빨로 고기를 물까요?",
+  "t:obreath": () => "고래 · 물범 · 거북은 코를 물 밖에 내밀고 숨을 쉬어요. 물고기와 상어는 아가미가 있어서 물속에서 숨을 쉬어요!", "t:okind": () => "이름을 끝까지 천천히 읽어 봐요. 카드에서 본 모습도 떠올려 봐요!",
   "t:deat": () => "이빨이 크고 뾰족한 공룡은 고기를 먹었어요. 뿔이나 등판, 긴 목이 있는 공룡은 풀을 먹었어요!", "t:bkind": () => "멍멍 짖는 친구인지, 야옹 우는 친구인지 카드에서 본 얼굴을 떠올려 봐요!",
   "t:pold": () => "돌이나 나무로 지은 아주 오래된 곳인지, 유리와 쇠로 높이 지은 건물인지 떠올려 봐요!",
   // 🌏 세계 여행
@@ -199,7 +200,7 @@ const BY_T: Record<string, (q: Q) => string | null> = {
   sound: () => "그 동물을 떠올리고 소리를 직접 흉내 내 봐요!", who: () => "그 소리를 직접 흉내 내 보고, 그 소리를 내는 동물을 떠올려 봐요!",
   "t:sound": () => "그 동물을 떠올리고 소리를 직접 흉내 내 봐요!",
   sen: () => "그림 속 친구가 무엇을 하고 있는지 먼저 말로 해 보고, 같은 문장을 찾아요!",
-  "t:chain": (q) => { const w = (q.sub.match(/‘([^’]+)’/) || [])[1]; return w ? `끝말잇기는 앞 낱말의 마지막 글자 ‘${w[w.length - 1]}’로 시작해요!` : null; },
+  "t:chain": (q) => { const w = (q.sub.match(/‘([^’]+)’/) || [])[1]; return w ? `끝말잇기는 앞 낱말의 마지막 글자 ‘${w[w.length - 1]}’${jo(w[w.length - 1], "으로/로")} 시작해요!` : null; },
   eabc: () => "알파벳 노래를 불러 봐요: A, B, C, D, E, F, G…",
   enum: () => "손가락을 차례로 펴면서 영어로 숫자를 세어 봐요. 🔊로 보기를 들어 봐도 좋아요!"
 };

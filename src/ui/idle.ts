@@ -117,17 +117,24 @@ export function stopIdle() {
   clearTimeout(actT); actT = undefined;
 }
 
+/** 🔊 대사를 읽는 말: 아이 · 선생님 이름과 별의 수는 녹음할 수 없어서(이름은 밖으로 보내지 않아요) 말풍선에만 보여 주고 소리는 이름 없이 읽어요 */
+export function idleSay(t: string, p: Player): string {
+  if (t === `${voc(p.n)}, 반가워!`) return "반가워!";
+  if (t === `${TEACHERS[0].n} 미션 같이 해 볼까?`) return "선생님 미션 같이 해 볼까?";
+  if (t === `${TEACHERS[1].n} 미션도 있어!`) return "선생님 미션도 있어!";
+  return /^별이 \d+개나 있어!$/.test(t) ? "별이 정말 많아!" : t;
+}
 /** 캐릭터를 눌렀을 때 */
 export function poke(p: Player) {
   const t = pickLine(p);
   setBubble(t);
   act(Math.random() < 0.6 ? "jump" : "wave");
   sfx("pop");
-  say(t);
+  say(idleSay(t, p));
 }
 
-const PET_NAME: Record<string, string> = { puppy: "강아지", kitty: "고양이", bunny: "토끼", chick: "병아리", dragon: "아기 용", ...Object.fromEntries(ITEMS.filter((i) => isKo(i.id)).map((i) => [i.v, i.name])) };
-const PET_SAY: Record<string, string> = { puppy: "멍멍!", kitty: "야옹!", bunny: "깡충깡충!", chick: "삐약삐약!", dragon: "크앙!" };
+export const PET_NAME: Record<string, string> = { puppy: "강아지", kitty: "고양이", bunny: "토끼", chick: "병아리", dragon: "아기 용", ...Object.fromEntries(ITEMS.filter((i) => isKo(i.id)).map((i) => [i.v, i.name])) };
+export const PET_SAY: Record<string, string> = { puppy: "멍멍!", kitty: "야옹!", bunny: "깡충깡충!", chick: "삐약삐약!", dragon: "크앙!" };
 
 /** 동물 친구를 눌렀을 때 */
 export function petPoke(p: Player) {

@@ -77,7 +77,7 @@ export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide
   // 카드 안 탭마다 따로 푸는 퀴즈(주제 목록에는 안 보여요). 열쇠는 "주제-탭"
   ...([["shop-coin", "🟡", "동전과 지폐"], ["shop-mart", "🛒", "마트 장보기"], ["shop-slip", "🧾", "영수증"],
     ["world-all", "🧳", "나라 특징"], ["world-flag", "🚩", "국기"], ["world-hello", "👋", "인사말"], ["world-weather", "🌤️", "날씨"], ["world-money", "💱", "나라마다 다른 돈"],
-    ["spot-kr", "🏯", "국내 유명한 곳"], ["spot-w", "🗽", "해외 유명한 곳"], ["flower-flo", "🌸", "꽃 이름"], ["flower-pla", "🌿", "식물 이름"], ["ani-all", "🦁", "동물"], ...(PET_OPEN ? [["ani-pet", "🐶", "개와 고양이"] as const] : []), ...(DINO_OPEN ? [["ani-din", "🦖", "공룡"] as const] : []), ["great-kr", "👑", "국내 위인"], ["great-w", "👑", "해외 위인"]] as const).map(([k, icon, name]) => ({ k, icon, name, th: [k], hide: true })),
+    ["spot-kr", "🏯", "국내 유명한 곳"], ["spot-w", "🗽", "해외 유명한 곳"], ["flower-flo", "🌸", "꽃 이름"], ["flower-pla", "🌿", "식물 이름"], ["ani-all", "🦁", "동물"], ["ani-sea", "🐠", "수중동물"], ...(PET_OPEN ? [["ani-pet", "🐶", "개와 고양이"] as const] : []), ...(DINO_OPEN ? [["ani-din", "🦖", "공룡"] as const] : []), ["great-kr", "👑", "국내 위인"], ["great-w", "👑", "해외 위인"]] as const).map(([k, icon, name]) => ({ k, icon, name, th: [k], hide: true })),
   // 과목별 연습의 🤖 코딩 버튼(주제 목록에는 안 보여요)
   { k: "code", icon: "🤖", name: "코딩", th: ["code2", "code2", "coding"], hide: true }
 ];
@@ -111,3 +111,6 @@ export function setTeachers(names: unknown[] | null | undefined, base: boolean) 
   const d = base ? BASE_TEACHERS : NEW_TEACHERS;
   TEACHERS.forEach((t, i) => { t.n = teaName(names?.[i]) ?? d[i]; });
 }
+/** 🔊 단계 고르기 창에서 하는 말 · 기본/도전을 바꿨을 때 하는 말 */
+export const lvSay = (s: StageSub) => `${SUBJ_INFO[s].name} 단계를 골라요. 어느 단계든 마음대로 골라도 돼요!`;
+export const MODE_SAY = ["🌱 기본! 차근차근 배워요.", "🔥 도전! 두 번 생각해야 풀리는 문제예요. 도전 스티커를 모아 봐요!"];

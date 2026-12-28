@@ -8,7 +8,7 @@ import { o4 } from "./common";
 import { match, slots, sort } from "./interactive";
 import { PEOPLE, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic, type Flower } from "../data/flowers";
-import { ANIMALS, DINOS_ON, DINO_OPEN, PETS_ON, PET_OPEN, PLANTS, animalPic, dinoPic, petPic, plantPic } from "../data/nature";
+import { AIR, GILL, LANDS, SEAS, SEA_KINDS, DINOS_ON, DINO_OPEN, PETS_ON, PET_OPEN, PLANTS, animalPic, dinoPic, petPic, plantPic } from "../data/nature";
 import { PLACES, placePic, whereAsk } from "../data/places";
 import { PLACE_STORY } from "../data/placeStory";
 import type { QIn, QOut } from "./types";
@@ -74,8 +74,10 @@ function natQ<T extends Nat>(c: string, one: string, all: T[], src: (k: string) 
       return slots(`t:${c}tile`, "tiles", `${one} 이름을 글자 카드로 만들어요`, need.map(() => null), need, extra, { big, voice: `사진 속 ${one} 이름을 글자 카드로 만들어요` }) as QOut;
     }
     case "match": return { ...match(`t:${c}match`, `${one} 사진과 이름을 이어요`, [a, ...O.slice(0, 2)].map((x) => [img(src(x.k), "lmsm"), x.name] as [string, string])), t: `t:${c}match` };
-    case "born": return { ...sort("t:zborn", "알을 낳는 동물과 새끼를 낳는 동물로 나누어요", "알을 낳아요", "새끼를 낳아요", nms(ANIMALS.filter((x) => x.born === "알")), nms(ANIMALS.filter((x) => x.born === "새끼")), 4), t: "t:zborn" };
-    case "eat": return { ...sort("t:zeat", "풀을 먹는 동물과 고기를 먹는 동물로 나누어요", "풀을 먹어요", "고기를 먹어요", nms(ANIMALS.filter((x) => x.eat === "풀")), nms(ANIMALS.filter((x) => x.eat === "고기" && x.kind !== "bug")), 4), t: "t:zeat" };
+    case "born": return { ...sort("t:zborn", "알을 낳는 동물과 새끼를 낳는 동물로 나누어요", "알을 낳아요", "새끼를 낳아요", nms(LANDS.filter((x) => x.born === "알")), nms(LANDS.filter((x) => x.born === "새끼")), 4), t: "t:zborn" };
+    case "eat": return { ...sort("t:zeat", "풀을 먹는 동물과 고기를 먹는 동물로 나누어요", "풀을 먹어요", "고기를 먹어요", nms(LANDS.filter((x) => x.eat === "풀")), nms(LANDS.filter((x) => x.eat === "고기" && x.kind !== "bug")), 4), t: "t:zeat" };
+    case "breath": return { ...sort("t:obreath", "물 위로 올라와 숨을 쉬는 동물과 물속에서 숨을 쉬는 동물로 나누어요", "물 위에서 숨 쉬어요", "물속에서 숨 쉬어요", nms(AIR), nms(GILL), 4), t: "t:obreath" };
+    case "sea": return { ...sort("t:okind", "고래와 상어로 나누어요", "🐋 고래", "🦈 상어", nms(SEAS.filter((x) => x.kind === "whale" && x.k !== "dolph" && x.k !== "pinkd")), nms(SEAS.filter((x) => x.kind === "shark" && x.k !== "whsha")), 4), t: "t:okind" };
     case "deat": return { ...sort("t:deat", "풀을 먹은 공룡과 고기를 먹은 공룡으로 나누어요", "풀을 먹었어요", "고기를 먹었어요", nms(DINOS_ON.filter((x) => x.kind === "풀")), nms(DINOS_ON.filter((x) => x.kind === "고기")), 4), t: "t:deat" };
     case "kind": return { ...sort("t:bkind", "강아지와 고양이로 나누어요", "🐶 강아지", "🐱 고양이", nms(PETS_ON.filter((x) => x.kind === "dog")), nms(PETS_ON.filter((x) => x.kind === "cat")), 4, "강아지와 고양이로 나누어요"), t: "t:bkind" };
     default: return T(`t:${c}name`, { big, bk: "html", sub: `이 ${one}의 이름은 무엇일까요?`, opts: o4(a.name, O.map((x) => x.name)), ans: a.name });
@@ -83,7 +85,9 @@ function natQ<T extends Nat>(c: string, one: string, all: T[], src: (k: string) 
 }
 const nms = (L: { name: string }[]) => L.map((x) => x.name);
 const plantQ = (d: number) => natQ("l", "식물", PLANTS, plantPic, d);
-const animalQ = (d: number) => natQ("z", "동물", ANIMALS, animalPic, d, ["born", "eat"]);
+const animalQ = (d: number) => natQ("z", "동물", LANDS, animalPic, d, ["born", "eat"]);
+/** 🐠 수중동물: 쉬울 때는 골고루, 어려워지면 같은 묶음(상어끼리 · 고래끼리 …)에서 보기가 나와요 */
+const seaQ = (d: number) => { const k = rp(SEA_KINDS)[0], L = d >= 3 && k !== "ice" && k !== "seal" ? SEAS.filter((x) => x.kind === k) : SEAS; return natQ("o", "수중동물", L, animalPic, d >= 3 ? Math.max(2, d) : d, ["breath", "sea"]); };
 /** 보기는 강아지끼리 · 고양이끼리 */
 const petQ = (d: number) => { const k = rp(["dog", "cat"]); return natQ("b", k === "dog" ? "강아지" : "고양이", PETS_ON.filter((x) => x.kind === k), petPic, Math.max(2, d), ["kind"]); };
 const dinoQ = (d: number) => natQ("d", "공룡", DINOS_ON.filter((x) => x.kind !== "이웃"), dinoPic, d, ["deat"]); // 익룡 · 바다 이웃은 공룡이 아니라서 카드로만 만나요
@@ -109,5 +113,5 @@ export const PHOTO_THEMES = {
   spot: th("유명한 곳", () => placeQ()), "spot-kr": th("국내 유명한 곳", () => placeQ("kr")), "spot-w": th("해외 유명한 곳", () => placeQ("w")),
   great: th("위인", () => greatQ()), "great-kr": th("국내 위인", () => greatQ("kr")), "great-w": th("해외 위인", () => greatQ("w")),
   flower: th("꽃과 식물", (d) => rp([flowerQ, plantQ])(d), "s"), "flower-flo": th("꽃 이름", flowerQ, "s"), "flower-pla": th("식물 이름", plantQ, "s"),
-  ani: th(DINO_OPEN ? "동물·공룡" : "동물 친구", (d) => rp([animalQ, animalQ, ...(PET_OPEN ? [petQ] : []), ...(DINO_OPEN ? [dinoQ] : [])])(d), "s"), "ani-all": th("동물", animalQ, "s"), ...(PET_OPEN ? { "ani-pet": th("개와 고양이", petQ, "s") } : {}), ...(DINO_OPEN ? { "ani-din": th("공룡", dinoQ, "s") } : {})
+  ani: th(DINO_OPEN ? "동물·공룡" : "동물 친구", (d) => rp([animalQ, seaQ, ...(PET_OPEN ? [petQ] : []), ...(DINO_OPEN ? [dinoQ] : [])])(d), "s"), "ani-all": th("동물", animalQ, "s"), "ani-sea": th("수중동물", seaQ, "s"), ...(PET_OPEN ? { "ani-pet": th("개와 고양이", petQ, "s") } : {}), ...(DINO_OPEN ? { "ani-din": th("공룡", dinoQ, "s") } : {})
 };

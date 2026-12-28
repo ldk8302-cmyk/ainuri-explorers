@@ -5,7 +5,7 @@ import { LV, LV_HARD, type LvSubj } from "../../src/quiz/levels";
 
 describe("보기 읽어 주기: 영어 과목이 아니면 언제나 한국어", () => {
   it("식 · 숫자 줄 · 낱자 · 반복 기호를 우리말로 바꿔 읽어요", () => {
-    expect(koRead("5 + 2")).toBe("5 더하기 2"); expect(koRead("11 − 2")).toBe("11 빼기 2"); expect(koRead("5 − 1 = 4")).toBe("5 빼기 1 은 4");
+    expect(koRead("5 + 2")).toBe("5 더하기 2"); expect(koRead("11 − 2")).toBe("11 빼기 2"); expect(koRead("5 − 1 = 4")).toBe("5 빼기 1은 4");
     expect(koRead("26 → 13 → 14")).toBe("26, 13, 14"); expect(koRead("+, −")).toBe("더하기, 빼기"); expect(koRead("ㅊ, ㅐ, ㄱ")).toBe("치읓, 애, 기역");
     expect(koRead("오른쪽 ×2 아래로 ×3")).toBe("오른쪽 두 번, 아래로 세 번"); expect(koRead("1,000")).toBe("1000"); expect(koRead("사과")).toBe("사과");
   });

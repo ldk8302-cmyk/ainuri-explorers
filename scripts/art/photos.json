@@ -2618,7 +2618,7 @@
   "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/454035212/large.jpg"
  },
  "art/animals/shark.webp": {
-  "name": "상어",
+  "name": "백상아리",
   "by": "Michel Frisch",
   "lic": "CC BY 4.0",
   "src": "iNaturalist",
@@ -3387,5 +3387,569 @@
    0.5,
    1
   ]
+ },
+ "art/animals/orca.webp": {
+  "name": "범고래",
+  "by": "steve b",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/163442610",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/282690764/large.jpeg"
+ },
+ "art/animals/bluew.webp": {
+  "name": "대왕고래",
+  "by": "steve b",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/172738494",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/299903687/large.jpeg"
+ },
+ "art/animals/belug.webp": {
+  "name": "흰고래",
+  "by": "Lucy Keith-Diagne",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/105776476",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/177555065/large.jpg",
+  "crop": [
+   0.8,
+   0.66,
+   0.68
+  ]
+ },
+ "art/animals/sperm.webp": {
+  "name": "향고래",
+  "by": "Daniel Benák",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/300883241",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/542160818/large.jpg",
+  "crop": [
+   0.62,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/grayw.webp": {
+  "name": "귀신고래",
+  "by": "steve b",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/263086509",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/472563795/large.jpeg"
+ },
+ "art/animals/right.webp": {
+  "name": "남방긴수염고래",
+  "by": "Alan Bell",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/310422523",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/560257512/large.jpg"
+ },
+ "art/animals/pinkd.webp": {
+  "name": "분홍돌고래",
+  "by": "Andrew Lai",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/249916498",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/446845172/large.png",
+  "crop": [
+   0.74,
+   0.5,
+   0.62
+  ]
+ },
+ "art/animals/whsha.webp": {
+  "name": "고래상어",
+  "by": "Daniel Benák",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/134590116",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/229381770/large.jpg",
+  "crop": [
+   0.97,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/hamme.webp": {
+  "name": "귀상어",
+  "by": "Michael Bommerer",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/204010331",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/360533576/large.jpeg",
+  "crop": [
+   0.76,
+   0.5,
+   0.75
+  ]
+ },
+ "art/animals/tigsh.webp": {
+  "name": "뱀상어",
+  "by": "cello caruso-turiello",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/384058820",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/702369923/large.jpg",
+  "crop": [
+   1.0,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/zebsh.webp": {
+  "name": "얼룩말상어",
+  "by": "Peter Crowcroft",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/419973053",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/774076896/large.jpg",
+  "crop": [
+   1.45,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/thres.webp": {
+  "name": "환도상어",
+  "by": "Ben Jobson",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/327336174",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/593010301/large.jpg"
+ },
+ "art/animals/wobbe.webp": {
+  "name": "수염상어",
+  "by": "Joanna Chen",
+  "lic": "CC BY-SA 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/65525620",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/105480136/large.jpg"
+ },
+ "art/animals/horns.webp": {
+  "name": "괭이상어",
+  "by": "Michael Bear",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/9963975",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/13685261/large.jpg",
+  "crop": [
+   1.02,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/blackt.webp": {
+  "name": "흑기흉상어",
+  "by": "Pauline Walsh Jacobson",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/173012280",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/300415741/large.jpg"
+ },
+ "art/animals/blues.webp": {
+  "name": "청새리상어",
+  "by": "Aiken Lau",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/295177147",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/531394721/large.jpg",
+  "crop": [
+   1.13,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/bluer.webp": {
+  "name": "파란고리문어",
+  "by": "Pauline Walsh Jacobson",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/189854430",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/332683792/large.jpg"
+ },
+ "art/animals/mimic.webp": {
+  "name": "흉내문어",
+  "by": "Franca Wermuth",
+  "lic": "CC BY-SA 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/319465528",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/577486137/large.jpg"
+ },
+ "art/animals/cocon.webp": {
+  "name": "코코넛문어",
+  "by": "Pauline Walsh Jacobson",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/206617859",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/365385117/large.jpg"
+ },
+ "art/animals/webf.webp": {
+  "name": "주꾸미",
+  "by": "insect ID",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/144006716",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/247547233/large.jpeg",
+  "crop": [
+   0.72,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/squid.webp": {
+  "name": "오징어",
+  "by": "Matteo Cassella",
+  "lic": "CC BY-SA 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/40060329",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/63623021/large.jpg"
+ },
+ "art/animals/cuttl.webp": {
+  "name": "갑오징어",
+  "by": "Falk Viczian Solarboot-Projekte gGmbH",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/253522038",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/453958903/large.jpg"
+ },
+ "art/animals/bobta.webp": {
+  "name": "짧은꼬리오징어",
+  "by": "Christopher Mark",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/37287588",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/59082780/large.jpg"
+ },
+ "art/animals/nauti.webp": {
+  "name": "앵무조개",
+  "by": "Kai Squires",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/41236672",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/65398062/large.jpg"
+ },
+ "art/animals/clown.webp": {
+  "name": "흰동가리",
+  "by": "Ria Qorina Lubis",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/1531121",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1896976/large.JPG",
+  "crop": [
+   0.6,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/btang.webp": {
+  "name": "블루탱",
+  "by": "Jim Moore (Maryland)",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/252027005",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/451069340/large.jpg"
+ },
+ "art/animals/puffe.webp": {
+  "name": "가시복",
+  "by": "Pauline Walsh Jacobson",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/183493928",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/320139754/large.jpg",
+  "crop": [
+   0.62,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/boxfi.webp": {
+  "name": "노랑거북복",
+  "by": "Chris Spain",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/259519679",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/465877519/large.jpeg"
+ },
+ "art/animals/manta.webp": {
+  "name": "쥐가오리",
+  "by": "R Vasconcellos",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/330259038",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/598829381/large.jpg"
+ },
+ "art/animals/rays.webp": {
+  "name": "푸른점가오리",
+  "by": "rochard",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/90061835",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/148794953/large.jpg",
+  "crop": [
+   1.02,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/lionf.webp": {
+  "name": "쏠배감펭",
+  "by": "Gregor Bailar",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/396242270",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/726640577/large.jpg",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/seadr.webp": {
+  "name": "나뭇잎해룡",
+  "by": "Jennie Pistevos",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/90014679",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/148776236/large.jpg"
+ },
+ "art/animals/moray.webp": {
+  "name": "곰치",
+  "by": "Bernard DUPONT",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/240722436",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/428916603/large.jpg"
+ },
+ "art/animals/sunfi.webp": {
+  "name": "개복치",
+  "by": "tunicatedreamz",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/285267449",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/512747606/large.jpg",
+  "crop": [
+   1.27,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/flyin.webp": {
+  "name": "날치",
+  "by": "eloise kerroux",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/254797017",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/456471364/large.jpg"
+ },
+ "art/animals/salmo.webp": {
+  "name": "연어",
+  "by": "Spencer Hurt",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/321133215",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/580724222/large.jpg",
+  "crop": [
+   0.56,
+   0.42,
+   0.8
+  ]
+ },
+ "art/animals/tuna.webp": {
+  "name": "참다랑어",
+  "by": "Thomas Stjernegaard Jeppesen",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/182444654",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/318106996/large.jpeg",
+  "crop": [
+   0.8,
+   0.5,
+   0.95
+  ]
+ },
+ "art/animals/flatf.webp": {
+  "name": "둥글넙치",
+  "by": "Eamon Corbett",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/37806678",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/60009071/large.jpg"
+ },
+ "art/animals/parrf.webp": {
+  "name": "비늘돔",
+  "by": "Dean Hester",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/326989629",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/592316911/large.jpg",
+  "crop": [
+   0.73,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/seal.webp": {
+  "name": "점박이물범",
+  "by": "Валерия Ковалева",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/109000754",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/183630223/large.jpeg",
+  "crop": [
+   0.5,
+   0.68,
+   0.8
+  ]
+ },
+ "art/animals/seali.webp": {
+  "name": "바다사자",
+  "by": "Jonathan Eisen",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/120384720",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/203600393/large.jpg"
+ },
+ "art/animals/otter.webp": {
+  "name": "해달",
+  "by": "Stephanie Tran",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/234175985",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/416257682/large.jpeg",
+  "crop": [
+   0.7,
+   0.5,
+   1
+  ]
+ },
+ "art/animals/manat.webp": {
+  "name": "매너티",
+  "by": "nebrooks",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/193122527",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339198289/large.jpg"
+ },
+ "art/animals/walru.webp": {
+  "name": "바다코끼리",
+  "by": "Morten Ross",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/68706926",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/111317022/large.jpg"
+ },
+ "art/animals/crab.webp": {
+  "name": "꽃게",
+  "by": "Luke",
+  "lic": "CC BY-SA 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/174952030",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/303997878/large.jpeg"
+ },
+ "art/animals/hermi.webp": {
+  "name": "소라게",
+  "by": "Henrik Kibak",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/26159021",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/40593689/large.jpeg"
+ },
+ "art/animals/lobst.webp": {
+  "name": "바닷가재",
+  "by": "Roger Rittmaster",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/47716764",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/75691769/large.jpg"
+ },
+ "art/animals/shrim.webp": {
+  "name": "청소새우",
+  "by": "Robin White",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/257426949",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/461790456/large.jpg"
+ },
+ "art/animals/hscra.webp": {
+  "name": "투구게",
+  "by": "Stan Rullman",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/55170853",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/87830480/large.jpeg"
+ },
+ "art/animals/jelly.webp": {
+  "name": "해파리",
+  "by": "Peter Southwood",
+  "lic": "CC BY-SA 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/11030583",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/15558544/large.jpg"
+ },
+ "art/animals/starf.webp": {
+  "name": "불가사리",
+  "by": "Cricket Raspet",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/299006035",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/538654720/large.jpg"
+ },
+ "art/animals/urchi.webp": {
+  "name": "성게",
+  "by": "Peter Abrahamsen",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/372049306",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/679816268/large.jpg"
+ },
+ "art/animals/cucum.webp": {
+  "name": "해삼",
+  "by": "Susan Prior",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/150707171",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/259920462/large.jpg"
+ },
+ "art/animals/conch.webp": {
+  "name": "소라",
+  "by": "りなべる",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/67897881",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/109818000/large.jpg"
+ },
+ "art/animals/clam.webp": {
+  "name": "대왕조개",
+  "by": "Andrew Parker",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/110090563",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/185657886/large.jpg"
+ },
+ "art/animals/anemo.webp": {
+  "name": "말미잘",
+  "by": "steve b",
+  "lic": "CC0 1.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/353192562",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/644475977/large.jpg"
+ },
+ "art/animals/coral.webp": {
+  "name": "산호",
+  "by": "João D'Andretta",
+  "lic": "CC BY 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/67301637",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/108703574/large.jpg"
+ },
+ "art/animals/nudib.webp": {
+  "name": "갯민숭달팽이",
+  "by": "Franca Wermuth",
+  "lic": "CC BY-SA 4.0",
+  "src": "iNaturalist",
+  "page": "https://www.inaturalist.org/observations/108328931",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/182367978/large.jpeg"
  }
 }

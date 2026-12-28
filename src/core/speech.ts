@@ -96,7 +96,7 @@ export function voiceHash(t: string): string {
   for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(16).padStart(8, "0");
 }
-/* 녹음 묶음: 영어(voice/…) · 한국어 그림책 낭독(voice/ko/…) · 누리의 아기 목소리(voice/nuri/…) · 학습방 목소리(voice/st/…) */
+/* 녹음 묶음: 영어(voice/…) · 한국어 그림책 낭독(voice/ko/…) · 누리의 아기 목소리(voice/nuri/…) · 구글 목소리(voice/st/…) */
 type VL = "en" | "ko" | "nu" | "st";
 /** say(글, NURI): 누리가 하는 말. 녹음이 없으면 기기 한국어 목소리를 높여서 읽어요 */
 export const NURI = "nuri";
@@ -111,24 +111,23 @@ function voicePack(l: VL = "en"): Set<string> | null {
   return null;
 }
 const vlOf = (lang: string): VL => (lang === NURI ? "nu" : lang.toLowerCase().startsWith("en") ? "en" : "ko");
-/* ✏️ 학습방 목소리: 학습방(단계 문제 · 주제 카드 · 주제 퀴즈)에서는 한 목소리(voice/st/)로만 읽어요.
- * 그림책 · 모험과 같은 낱말을 함께 써도 그쪽 목소리는 바뀌지 않게 묶음을 따로 뒀어요. 여기 없는 글은 예전 녹음 → 기기 목소리 차례예요.
- * 학습방 · 탐험지도에서만 쓰는 글의 예전 녹음(voice/ko)은 앱 용량 때문에 지웠어요. */
-let room = false;
-/** 학습방에 들어갔을 때 true, 다른 곳으로 가면 false */
-export function studyRoom(on: boolean) { room = on; if (on) preloadVoice("st"); }
-/** 학습방에서는 학습방 목소리를 먼저 찾아요(목록을 받는 중이면 st 로 기다려요) */
+/* 🎙️ 한국어는 앱 어디서나 구글 목소리(voice/st/) 하나로 읽어요(학습방 · 탐험지도 · 놀이방 · 홈 · 상점 …).
+ * 그림책 · 소리 내어 읽기를 여는 동안만 책 목소리(voice/ko/: 설명 · 질문 · 보기 · 칭찬은 Leda, 대사는 인물 목소리)가 먼저예요.
+ * 같은 낱말을 함께 써도 서로 목소리가 섞이지 않게 묶음을 따로 뒀어요. 한쪽에 없는 글은 다른 쪽 녹음 → 기기 목소리 차례예요. */
+let inBook = false;
+/** 책을 펴면 true, 덮으면 false */
+export function bookVoice(on: boolean) { inBook = on; preloadVoice(on ? "ko" : "st"); }
+/** 이 글을 읽을 한국어 묶음(목록을 받는 중이면 먼저 찾을 묶음으로 기다려요) */
 function roomOf(l: VL, t: string, waited = false): VL {
   if (l !== "ko" || !recOn("ko")) return l;
-  if (!room) { // 다른 곳: 예전 녹음이 먼저예요. 거기 없는 글만 학습방 녹음을 빌려요(기기 목소리보다 나아요)
-    if (!vSet.ko || vSet.ko.has(voiceHash(t))) return "ko";
-    const s = voicePack("st"); return s ? (s.has(voiceHash(t)) ? "st" : "ko") : vLoading.st && !waited ? "st" : "ko";
-  }
-  const v = voicePack("st");
-  return v ? (v.has(voiceHash(t)) ? "st" : "ko") : vLoading.st && !waited ? "st" : "ko";
+  const h = voiceHash(t), one: VL = inBook ? "ko" : "st", two: VL = inBook ? "st" : "ko";
+  const a = voicePack(one);
+  if (a ? a.has(h) : vLoading[one] && !waited) return one;
+  const b = voicePack(two);
+  return b ? (b.has(h) ? two : one) : vLoading[two] && !waited ? two : one;
 }
-/** 학습방에서 이 글이 학습방 목소리로 나오나요? 학습방이 아니거나 목록을 아직 모르면 true(문제를 고를 때 막지 않아요) */
-export const roomHas = (t: string) => !room || !vSet.st?.size || vSet.st.has(voiceHash(t));
+/** 이 글이 구글 목소리로 나오나요? 책을 읽는 중이거나 목록을 아직 모르면 true(문제를 고를 때 막지 않아요) */
+export const roomHas = (t: string) => inBook || !vSet.st?.size || vSet.st.has(voiceHash(t));
 /** 녹음 목소리를 쓸까? 선생님이 기기 목소리를 골랐으면 그걸 따라요. 자동 시험에서는 kk-vo가 있을 때만. */
 function recOn(l: VL = "en"): boolean {
   try {
@@ -469,7 +468,7 @@ export function koRead(t: string): string {
   t = t.replace(/\s*×\s*(\d+)/g, (_, n) => ` ${TIMES[+n] || n} 번,`).replace(/,\s*$/, "").trim();
   if (/[가-힣]/.test(t)) return t;
   return t.replace(/[ㄱ-ㅣ]/g, (c) => JAMO[c] || c)
-    .replace(/\+/g, " 더하기 ").replace(/[−–-]/g, " 빼기 ").replace(/=/g, " 은 ").replace(/→/g, ", ").replace(/>/g, " 크다 ").replace(/</g, " 작다 ")
+    .replace(/\+/g, " 더하기 ").replace(/[−–-]/g, " 빼기 ").replace(/([2459])\s*=/g, "$1는 ").replace(/(\d)\s*=/g, "$1은 ").replace(/=/g, " 은 ").replace(/→/g, ", ").replace(/>/g, " 크다 ").replace(/</g, " 작다 ")
     .replace(/(\d),(?=\d{3})/g, "$1").replace(/\s+/g, " ").replace(/ ,/g, ",").replace(/,\s*$/, "").trim();
 }
 /** 보기를 어느 나라 말로 읽을까요? 영어 과목에서 한글 없이 알파벳이 있을 때만 영어, 나머지는 언제나 한국어 */
@@ -482,3 +481,9 @@ export function letterSay(t: string): string {
   const w = PHONICS[s.toLowerCase()];
   return s.toLowerCase() === "x" ? `${s.toUpperCase()}. ${s.toUpperCase()}, as in fox.` : `${s.toUpperCase()}. ${s.toUpperCase()} is for ${w}.`;
 }
+
+/** 소리로 읽을 글(그림 글자·태그 빼기) */
+export const plain = (t: string) => t.replace(/<[^>]*>/g, " ").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+const ARROW_KO: [RegExp, string][] = [[/➡️?/gu, "오른쪽"], [/⬅️?/gu, "왼쪽"], [/⬆️?/gu, "위로"], [/⬇️?/gu, "아래로"]];
+/** 소리로 읽을 보기 글: 반복 명령(➡️×2)은 화살표도 말로 읽어요 */
+export const optText = (o: string) => plain(o.includes("×") ? ARROW_KO.reduce((t, [r, w]) => t.replace(r, ` ${w} `), o) : o);

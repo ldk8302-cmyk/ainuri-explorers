@@ -58,7 +58,7 @@ test.describe("누리 돌보기", () => {
     });
     const played = () => p.evaluate(() => (window as any).__played.splice(0) as string[]);
     await p.goto(LOCAL); await enter(p, "아기말"); await care(p, {}); await me(p, { pt: 500 });
-    await p.locator(".nuricard .cbtn").nth(0).click(); await p.waitForTimeout(800); expect(await played()).toEqual([]);
+    await p.locator(".nuricard .cbtn").nth(0).click(); await expect.poll(played, { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/st\/752bd014\.mp3$/)); // 냠냠! 알이 들썩들썩해요(책 밖은 모두 voice/st)
     await me(p, { nu: 14 }); await care(p, {});
     await p.locator("[data-act=nuriTalk]").first().click();
     await expect.poll(played, { timeout: 8000 }).toContainEqual(expect.stringMatching(/voice\/nuri\/0c737eca\.mp3$/)); // 꼬르륵… 배고파. 밥 줄래?

@@ -5,7 +5,7 @@ import { buyable, newGames, nudgeAfterMap, type Nudge } from "../game/hub";
 import { playLeft } from "../game/extras";
 import { boxOpen } from "../game/unlock";
 import type { Player } from "../game/player";
-import { afterTalk, voiceParts, studyRoom, NURI, say, hush, letterSay, koRead, optLang, ttsNotice, talking } from "../core/speech";
+import { afterTalk, voiceParts, optText, plain, NURI, say, hush, letterSay, koRead, optLang, ttsNotice, talking } from "../core/speech";
 import { listen, stopListen } from "../core/listen";
 import { fallbackQ, voiceOf } from "../quiz";
 import { finishStage, gainFor, nextQuestion, recordDone, reviewFits, startStage, STAGE_SIZE, type Result, type Stage } from "../game/stage";
@@ -79,7 +79,7 @@ function schedule(ms: number) {
 export function start(sub: StageSub, map: boolean, grp?: string, reg = -1, lv = 0, lh = false) {
   unwait();
   hush();
-  st.playing = true; st.hold = false; studyRoom(true); // 탐험지도 퀴즈도 학습방과 같은 목소리
+  st.playing = true; st.hold = false;
   stopIdle(); music(map ? "advq" : "studyq"); // 🎵 모험 퀴즈는 모험 곡을 아주 작게, 학습방 문제는 학습방 곡을 잔잔히
   try { S = startStage(get(st.me!), sub, map, grp, reg, lv, lh); } catch (e) { S = startStage(get(st.me!), "m", false); note(e); }
   try { const s0 = S; S.rv = dueReview(st.me!).filter((q) => reviewFits(s0, q)).slice(0, 2); } catch { /* */ }
@@ -295,10 +295,9 @@ function helpNow(lv: number): () => void {
 }
 /** 한 걸음을 대신 해 주지 않고 방법만 말해도 되는 형식 */
 const WAY_IX = new Set<string>(["trace", "move", "code", "anim"]);
-/** 소리로 읽을 글(그림 글자·태그 빼기) */
-export const plain = (t: string) => t.replace(/<[^>]*>/g, " ").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+export { optText, plain };
 /** 힌트를 읽는 말: 🔊 그림은 "소리"라고 읽어요("를 다시 듣고"처럼 들리지 않게) */
-export const hintSay = (w: string) => plain(w.replace(/🔊(?=[를을])/gu, "소리"));
+export const hintSay = (w: string) => plain(w.replace(/🔊(?=[를을로])/gu, "소리"));
 const isMc = (q: NonNullable<Stage["q"]>) => !q.f || q.f === "mc" || q.f === "listen";
 
 /** 힌트를 쓸 수 있나요? */
@@ -367,9 +366,6 @@ function readOne(i: number, text: string, seq: number, done: () => void) {
   markReading(i);
   say(ko ? koRead(text) : S?.q?.x?.ln ? text : letterSay(text), ko ? "ko-KR" : "en-US", fin);
 }
-const ARROW_KO: [RegExp, string][] = [[/➡️?/gu, "오른쪽"], [/⬅️?/gu, "왼쪽"], [/⬆️?/gu, "위로"], [/⬇️?/gu, "아래로"]];
-/** 소리로 읽을 보기 글: 반복 명령(➡️×2)은 화살표도 말로 읽어요 */
-export const optText = (o: string) => plain(o.includes("×") ? ARROW_KO.reduce((t, [r, w]) => t.replace(r, ` ${w} `), o) : o);
 /** 영어 보기 읽어 주기(🔊 버튼) */
 export function sayOpt(k: number) {
   const o = S?.q?.opts[k];

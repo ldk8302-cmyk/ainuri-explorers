@@ -1,5 +1,5 @@
 /**
- * 🎉 칭찬 · 축하하는 말 — 모두 신나게 축하하는 목소리(cheer)로 녹음해요(scripts/voice/cheer.py)
+ * 🎉 칭찬 · 축하하는 말 — 구글 목소리로 녹음해요: 책 안(ok · book · read)은 Leda(voice/ko), 다른 곳은 모두 Sulafat(voice/st) · 만드는 법은 docs/voice-google.md
  * 점수 · 이름처럼 바뀌는 말은 넣지 않아요: 녹음이 없으면 휴대폰의 기계 목소리로 나오기 때문이에요(tests/unit/cheer.test.ts 가 지켜요)
  */
 import { rp } from "../core/util";

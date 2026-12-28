@@ -1,6 +1,6 @@
 import { hs, R } from "../core/util";
 import { micOn } from "../core/listen";
-import { ttsOk, hasVoice, roomHas } from "../core/speech";
+import { ttsOk, hasVoice, koRead, optLang, optText, roomHas } from "../core/speech";
 import { nums } from "./common";
 import { qH } from "./hangul";
 import { qM } from "./math";
@@ -66,8 +66,17 @@ export interface PickCtx {
 export const TYPE_CAP = 2;
 /** 이번 단계에 이 유형이 몇 번 나왔나요(used에 "t:유형#순서"로 적어 둬요) */
 export function typeN(used: Set<string>, t: string) { let n = 0; const pre = "t:" + t + "#"; used.forEach((k) => { if (k.startsWith(pre)) n++; }); return n; }
-/** 학습방 목소리가 아직 없는 한국어 질문인가요? */
-const noVoice = (q: Q) => { const v = voiceOf(q); return v.lang.startsWith("ko") && !roomHas(v.text); };
+/** 문제를 풀 때 들리는 한국어(질문 · 보기 · 따라 말할 글 · 한국어 도움말) */
+export function koHeard(q: Q): string[] {
+  const v = voiceOf(q), L = v.lang.startsWith("ko") ? [v.text] : [];
+  if (Array.isArray(q.opts)) for (const o of q.opts) { if (typeof o !== "string" || o.startsWith("<svg")) continue; const t = optText(o); if (/[가-힣ㄱ-ㅣ\d]/.test(t) && optLang(t, q.s) === "ko-KR") L.push(koRead(t)); }
+  if (typeof q.x?.say === "string" && String(q.x.lang || "").startsWith("ko")) L.push(q.x.say);
+  if (Array.isArray(q.x?.steps)) for (const s of q.x.steps) if (typeof s?.[1] === "string" && /[가-힣]/.test(s[1])) L.push(s[1]);
+  if (q.ko) L.push(q.ko);
+  return L.filter(Boolean);
+}
+/** 구글 목소리가 아직 없는 말이 있는 문제인가요? */
+const noVoice = (q: Q) => koHeard(q).some((t) => !roomHas(t));
 /** 고르기 순서: ① 같은 유형이 아직 적은 것 ② 처음 보는 것 ③ 학습방 목소리가 있는 것 ④ 가장 오래전에 본 것 — 작을수록 좋아요 */
 function rank(q: Q, ctx: PickCtx) { const at = ctx.seenAt.get(q.key); return (typeN(ctx.used, q.t) >= TYPE_CAP ? 2e9 : 0) + (at === undefined ? 0 : 1e9 + at) + (noVoice(q) ? 5e8 : 0); }
 /** 약한 기술 문제를 고를 확률 */

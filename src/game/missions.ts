@@ -46,6 +46,9 @@ const hash = (s: string) => { let h = 7; for (const ch of s) h = (h * 31 + ch.ch
 /** 오늘의 미션(날짜로 정해져서 모든 기기에서 같아요) */
 export const todayMission = (t: number, day = today()): Mission => { const L = MISSIONS[t]; return L[hash(day + ":" + t) % L.length]; };
 
+/** 🔊 미션을 읽는 말 */
+export const missionSay = (m: Mission) => `오늘의 미션! ${m.text}. 성공하면 선물을 받아요!`;
+
 /** 성과에 따른 보상 안내 */
 export const REWARD_GUIDE = `100점 🎟️티켓+${MISSION_PT.perfect}P · 90점↑ 🎟️티켓+${MISSION_PT.good}P · 성공 💡힌트 2개+${MISSION_PT.ok}P`;
 

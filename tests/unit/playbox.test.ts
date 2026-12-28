@@ -85,7 +85,7 @@ const LINES = () => {
 };
 test("놀이 상자의 말은 모두 녹음이 있어요", () => {
   const M: Record<string, string> = {}; for (const t of LINES()) M[voiceHash(t)] = t;
-  const have = new Set<string>(JSON.parse(readFileSync("public/voice/ko/index.json", "utf8"))), no = Object.fromEntries(Object.entries(M).filter(([h]) => !have.has(h)));
+  const have = new Set<string>(JSON.parse(readFileSync("public/voice/st/index.json", "utf8"))), no = Object.fromEntries(Object.entries(M).filter(([h]) => !have.has(h)));
   if (process.env.BOX_OUT) return writeFileSync(process.env.BOX_OUT, JSON.stringify(no, null, 1));
   expect(Object.values(no)).toEqual([]);
 });

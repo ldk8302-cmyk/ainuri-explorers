@@ -78,6 +78,9 @@ export const ILL_TXT: Record<Exclude<Ill, "">, [string, string]> = {
   toilet: ["화장실을 너무 오래 참아서 배가 아파요", "먹고 나면 화장실에 가요!"],
   play: ["놀지 않고 먹기만 해서 몸이 아파요", "매일 신나게 뛰어놀아요!"]
 };
+/** 🔊 아픈 까닭 · 주사 맞은 뒤에 읽어 주는 말 */
+export const illSay = (k: Exclude<Ill, "">) => `누리가 아파요. ${ILL_TXT[k][0]}. ${ILL_TXT[k][1]}`;
+export const SHOT_SAY = "잘 참았어요. 푹 쉬면 다 나아요. 쉬는 동안은 자라지 않아요.";
 /** 지금 누리가 가장 바라는 것 한 마디 */
 export function wish(s: Care, egg: boolean): string {
   if (s.ill) return "아야야… 몸이 아파. 주사 맞으러 가자 💉";

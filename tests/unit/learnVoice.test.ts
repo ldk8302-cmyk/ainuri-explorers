@@ -1,10 +1,10 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { genLevel, LV_ALL } from "../../src/quiz/levels";
-import { finish, GEN, voiceOf } from "../../src/quiz";
+import { finish, GEN, koHeard, pickLevel, pickQuestion, voiceOf } from "../../src/quiz";
 import { themeQ, THEMES } from "../../src/quiz/themes";
-import { koRead, optLang, voiceHash } from "../../src/core/speech";
-import { autoRead, optText, plain, starSay } from "../../src/ui/play";
+import { koRead, optLang, preloadVoice, voiceHash } from "../../src/core/speech";
+import { autoRead, hintSay, optText, plain, starSay } from "../../src/ui/play";
 import { smartHint, wayOf } from "../../src/quiz/hint";
 import { short } from "../../src/quiz/nurihint";
 import { CHEER } from "../../src/data/cheer";
@@ -24,7 +24,7 @@ test("학습방 글 모으기", () => {
       if (q.ko) add(q.ko, .2 / N);
       if (String(q.x?.lang || "").startsWith("ko") && typeof q.x?.say === "string") add(q.x.say, 1 / N);
       for (const x of Array.isArray(q.x?.steps) ? q.x.steps : []) if (typeof x?.[1] === "string") add(x[1], 1 / N);
-      try { if (!q.f || q.f === "mc" || wayOf(q)) add(short(smartHint(q)), .1 / N); } catch { /* 힌트가 없는 문제 */ }
+      try { if (!q.f || q.f === "mc" || wayOf(q)) add(hintSay(short(smartHint(q))), .1 / N); } catch { /* 힌트가 없는 문제 */ }
     }
   };
   for (const s of LV_ALL) for (const l of [1, 2, 3, 4, 5]) for (const h of [false, true]) run(() => genLevel(s, l, -1, h), s);
@@ -37,6 +37,25 @@ test("학습방 글 모으기", () => {
   // 자주 나오는 글은 거의 다 학습방 목소리로 나와야 해요(나머지는 문제를 고를 때 뒤로 미뤄요)
   if (!process.env.LEARN_OUT) { let all = 0, has = 0; for (const [t, w] of W) { all += w; if (I.has(voiceHash(t))) has += w; } expect(has / all).toBeGreaterThan(0.95); }
   if (process.env.LEARN_OUT) writeFileSync(process.env.LEARN_OUT, JSON.stringify([...W].sort((a, b) => b[1] - a[1]).map(([t, w]) => [t, +w.toFixed(5), I.has(voiceHash(t)), voiceHash(t)])));
+}, 600000);
+
+/** 🎧 아이가 실제로 듣는 말: 앱이 문제를 고르는 방법 그대로 뽑아서, 구글 녹음이 없는 말을 세요(문제를 고를 때 녹음이 없는 것은 뒤로 미뤄요)
+ *  HEAR_OUT=h.json npx vitest run learnVoice → { 열쇠: [글, 들린 횟수] } */
+test("🎧 학습방 · 탐험지도 퀴즈에서 실제로 들리는 한국어는 거의 모두 구글 목소리예요", async () => {
+  const I = JSON.parse(readFileSync("public/voice/st/index.json", "utf8")) as string[], st = new Set(I), T = Number(process.env.HEAR_N || 2), no = new Map<string, number>(); let all = 0;
+  vi.stubGlobal("fetch", async (u: string) => ({ ok: true, json: async () => (u.includes("/st/") ? I : []) })); vi.stubGlobal("Audio", class {});
+  preloadVoice("st"); await new Promise((r) => setTimeout(r, 50));
+  const hear = (q: any) => {
+    const l = koHeard(q); try { if (!q.f || q.f === "mc" || q.f === "listen" || wayOf(q)) l.push(hintSay(short(smartHint(q)))); } catch { /* 힌트가 없는 문제 */ }
+    for (const t of l) if (plain(t)) { all++; if (!st.has(voiceHash(t))) no.set(t, (no.get(t) || 0) + 1); }
+  };
+  const stage = (f: (c: any) => any) => { for (let k = 0; k < T; k++) { const seenAt = new Map<string, number>(); for (let r = 0; r < 4; r++) { const used = new Set<string>(); for (let i = 0; i < 10; i++) { const q = f({ used, seenAt }); used.add(q.key); used.add(`t:${q.t}#${i}`); seenAt.set(q.key, seenAt.size); hear(q); } } } };
+  for (const s of LV_ALL) for (const l of [1, 2, 3, 4, 5]) for (const h of [false, true]) stage((c) => pickLevel(s, l, c, 200, -1, h));
+  for (const s of ["h", "m", "e", "s", "a"] as const) for (const l of [1, 3, 5]) stage((c) => pickQuestion(s, l, c));
+  vi.unstubAllGlobals();
+  const n = [...no.values()].reduce((a, b) => a + b, 0);
+  if (process.env.HEAR_OUT) { writeFileSync(process.env.HEAR_OUT, JSON.stringify(Object.fromEntries([...no].sort((a, b) => b[1] - a[1]).map(([t, c]) => [voiceHash(t), [t, c]])), null, 1)); console.log("들린 말", all, "녹음 없음", n, no.size); return; }
+  expect(n / all).toBeLessThan(0.01);
 }, 600000);
 
 test("🔊 보기 읽기: 이야기 · 질문 속에 정답 낱말이 있어도 읽고, 들려준 낱말을 고르는 문제만 안 읽어요", () => {

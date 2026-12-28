@@ -3,10 +3,11 @@
 # - 쓴 글자 수를 google_usage.json 에 적고, 한도(limit)에 닿으면 멈춰요(사용자가 정한 수예요. 마음대로 올리지 않아요)
 # - 실제 친구 이름 같은 개인정보는 보내지 않아요. 이미 만든 글은 다시 보내지 않아요(FORCE=1 이면 다시)
 # - 열쇠는 환경의 네트워크 비밀(texttospeech.googleapis.com)이 붙여 줘요
+# - LEDA=1 FORCE=1: 책 안의 보기 · 칭찬 · 안내(책을 읽어 주는 목소리 Leda) → public/voice/ko/ · chirp_ko.json 에도 적어요. 책의 설명 · 질문은 chirp_ko.py 로 만들어요
 import base64, glob, json, os, sys, threading, time, urllib.request, urllib.error
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
-R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R); DST = os.path.join(R, "../../public/voice/st"); USE = os.path.join(R, os.environ.get("USAGE", "google_usage.json"))   # 여러 창에서 함께 만들 때는 창마다 한도를 나눠 따로 적어요(탐험지도: google_usage_map.json)
-VOICE, RATE = "ko-KR-Chirp3-HD-Sulafat", float(os.environ.get("RATE", "1.0")); lock = threading.Lock(); U = json.load(open(USE)); RAW = os.environ["RAW"]; os.makedirs(RAW, exist_ok=True); os.makedirs(DST, exist_ok=True)
+R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R); LEDA = bool(os.environ.get("LEDA")); DST = os.path.join(R, "../../public/voice", "ko" if LEDA else "st"); USE = os.path.join(R, os.environ.get("USAGE", "google_usage.json"))   # 여러 창에서 함께 만들 때는 창마다 한도를 나눠 따로 적어요(탐험지도: google_usage_map.json)
+VOICE, RATE = ("ko-KR-Chirp3-HD-Leda", .9) if LEDA else ("ko-KR-Chirp3-HD-Sulafat", float(os.environ.get("RATE", "1.0"))); lock = threading.Lock(); U = json.load(open(USE)); RAW = os.environ["RAW"]; os.makedirs(RAW, exist_ok=True); os.makedirs(DST, exist_ok=True)
 last = [0.0]
 
 def others():
@@ -66,4 +67,10 @@ if __name__ == "__main__":
             for h, r in cpu.map(make, ok, chunksize=8): (have.add(h) if r == "ok" else bad.__setitem__(h, r))
             json.dump(sorted(have), open(I, "w"), separators=(",", ":")); print(i + 400, "/", len(L), "쓴 글자", U["used"], "안 된 것", len(bad), round(time.time() - t0), "초", flush=True)
             if any(r == "한도" for r in bad.values()): print("⛔ 한도", U["limit"], "에 닿아 멈춰요"); break
+    if LEDA:   # 어떤 목소리로 만들었는지 적고, 낱말 시간표에서는 빼요(책 글이 아니라서 쓰지 않아요)
+        from say_ko import read
+        D, T = os.path.join(R, "chirp_ko.json"), os.path.join(DST, "../tm.json"); d, t = json.load(open(D)), json.load(open(T))
+        for h, x in L:
+            if h not in bad: d[h] = f"{VOICE}@{RATE} {read(x)}"; t.pop(h, None)
+        json.dump(d, open(D, "w"), ensure_ascii=False, indent=0, sort_keys=True); json.dump(t, open(T, "w"), separators=(",", ":"))
     print("끝", len(have), {M[h]: r for h, r in list(bad.items())[:20]})

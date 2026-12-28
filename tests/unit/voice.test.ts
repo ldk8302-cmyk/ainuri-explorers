@@ -36,12 +36,12 @@ test("영어 읽기 문장은 대부분 미리 만든 녹음이 있어요", () =
   if (process.env.VOICE_OUT) writeFileSync(process.env.VOICE_OUT, JSON.stringify(M));
   if (process.env.STORY_OUT) { const SM: Record<string, string> = {}; for (const b of STORIES) for (const x of [b.en, ...b.pages.map((pg) => pg[2]), ...b.quiz.map((q) => twoLang(q.q).en).filter(Boolean), ...optLines(b, "en-US")]) { const p = plain(x); SM[voiceHash(p)] = p; } writeFileSync(process.env.STORY_OUT, JSON.stringify(SM)); }
   // 그림책 한국어 낭독(모든 그림책 · 28단계부터 처음 그림책도): STORY_OUT_KO=ko.json → scripts/voice/story_ko.py
-  if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const x of ["이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", "딩동댕! 맞았어요", "다시 생각해 봐요", ...STORIES.flatMap((b) => [b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")])]) SK[voiceHash(x)] = x; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
+  if (process.env.STORY_OUT_KO) { const SK: Record<string, string> = {}; for (const x of ["이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", "다시 생각해 봐요", ...STORIES.flatMap((b) => [b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")])]) SK[voiceHash(x)] = x; writeFileSync(process.env.STORY_OUT_KO, JSON.stringify(SK)); }
   // 🔊 책 한 권이 내는 소리 모두(글 · 퀴즈 · 보기 · 오늘의 영어): BOOK_OUT=책이름.json BOOK=ocean → scripts/voice/level.py 로 소리 크기를 맞춰요
   if (process.env.BOOK_OUT) {
     const b = STORIES.find((x) => x.k === process.env.BOOK)! /* 이름이 나오는 책은 BOOK=<책> 과 BOOK=<책>_pub 두 번 */, den = hasEng(b.k) ? puEnglish(b.k) : b.k === "dino" ? dinoEnglish() : "";
     const en = [b.en, ...b.pages.map((pg) => pg[2]), ...b.quiz.map((q) => twoLang(q.q).en), ...optLines(b, "en-US"), ...[...den.matchAll(/data-s="den:([^"]*)"/g)].map((m) => m[1])].map(plain).filter(Boolean);
-    const ko = ["딩동댕! 맞았어요", "다시 생각해 봐요", "이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")];
+    const ko = ["다시 생각해 봐요", "이전에 읽던 곳부터 읽을까요?", "어디부터 읽을까요?", b.title, ...b.pages.map((pg) => pg[0]), ...b.quiz.map((q) => twoLang(q.q).ko), ...optLines(b, "ko-KR")];
     writeFileSync(process.env.BOOK_OUT, JSON.stringify({ ko: [...new Set(ko.filter(Boolean).map(voiceHash))], en: [...new Set(en.flatMap((t) => have.has(voiceHash(t)) ? [t] : voiceParts(t)).map(voiceHash))] }));
   }
   // 🎙️ 모든 책의 설명과 퀴즈 질문(Leda · 보기는 학습방 · 카드와 녹음을 같이 써서 빼요): BOOKS_OUT=books.json → scripts/voice/chirp_ko.py
@@ -100,7 +100,7 @@ test("29단계: 그림책 영어는 아이가 따라 말할 수 있게 천천히
 
 test("85단계: 책 질문은 영어는 영어 녹음, 한국어는 한국어 녹음이 모두 있어요(기기 목소리로 읽지 않아요)", () => {
   const J = (f: string) => new Set<string>(JSON.parse(readFileSync(f, "utf8"))), en = J("public/voice/index.json"), ko = J("public/voice/ko/index.json");
-  const no: string[] = ["딩동댕! 맞았어요", "다시 생각해 봐요"].filter((x) => !ko.has(voiceHash(x)));
+  const no: string[] = ["다시 생각해 봐요"].filter((x) => !ko.has(voiceHash(x)));
   for (const b of STORIES) for (const q of b.quiz) { const T = twoLang(q.q); if (T.en && !en.has(voiceHash(T.en))) no.push(T.en); if (!ko.has(voiceHash(T.ko))) no.push(T.ko); }
   expect(no).toEqual([]);
 });

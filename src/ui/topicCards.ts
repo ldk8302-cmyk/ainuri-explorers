@@ -21,7 +21,7 @@ import { bar, quiet, speak, teaseBtn, theater } from "./topicStage";
 import { DRAWN, DRAWN_CAP, PEOPLE, PERSON, bigPhoto, personPhoto, personPic, type Person } from "../data/people";
 import { FLOWERS, flowerPic } from "../data/flowers";
 import { PLACES, PLACE_KINDS, placePic, whereAsk } from "../data/places";
-import { ANIMALS, ANIMAL_KINDS, DINOS_ON, DINO_KINDS, DINO_OPEN, PETS_ON, PET_KINDS, PET_OPEN, PLANTS, PLANT_KINDS, animalPic, dinoPic, petPic, plantPic } from "../data/nature";
+import { ANIMALS, ANIMAL_KINDS, SEA_KINDS, DINOS_ON, DINO_KINDS, DINO_OPEN, PETS_ON, PET_KINDS, PET_OPEN, PLANTS, PLANT_KINDS, animalPic, dinoPic, petPic, plantPic } from "../data/nature";
 import { FLOWER_MORE } from "../data/tellMore";
 import { BUNDLES, COUNTRIES, COUNTRY, WEATHER, flagPic, landPic, type Bundle, type Country, type Weather } from "../data/countries";
 import { GOODS, MONEY, RECEIPT_INFO, won } from "../data/money";
@@ -46,7 +46,7 @@ export const TABS: Partial<Record<CardTopic, readonly Tab[]>> = {
   great: [["kr", "🇰🇷", "국내", "👑 국내 위인 퀴즈"], ["w", "🌍", "해외", "👑 해외 위인 퀴즈"]],
   spot: [["kr", "🇰🇷", "국내", "🏛️ 국내 어디일까? 퀴즈"], ["w", "🌍", "해외", "🏛️ 해외 어디일까? 퀴즈"]],
   flower: [["flo", "🌸", "꽃", "🌸 꽃 이름 퀴즈"], ["pla", "🌿", "식물", "🌿 식물 이름 퀴즈"]],
-  ani: ([["all", "🦁", "동물", "🦁 동물 퀴즈"], ["pet", "🐶", "개·고양이", "🐶 개·고양이 퀴즈"], ["din", "🦖", "공룡", "🦖 공룡 퀴즈"]] as Tab[]).filter(([k]) => (k === "pet" ? PET_OPEN : k === "din" ? DINO_OPEN : true)),
+  ani: ([["all", "🦁", "동물", "🦁 동물 퀴즈"], ["sea", "🐠", "수중동물", "🐠 수중동물 퀴즈"], ["pet", "🐶", "개·고양이", "🐶 개·고양이 퀴즈"], ["din", "🦖", "공룡", "🦖 공룡 퀴즈"]] as Tab[]).filter(([k]) => (k === "pet" ? PET_OPEN : k === "din" ? DINO_OPEN : true)),
   world: BUNDLES.map(([k, i, n]) => [k, i, n, `${i} ${n} 퀴즈`] as const),
   shop: [["coin", "🟡", "동전과 지폐", "🟡 동전과 지폐 퀴즈"], ["mart", "🛒", "마트", "🛒 마트 장보기 퀴즈"], ["slip", "🧾", "영수증", "🧾 영수증 퀴즈"]]
 };
@@ -88,14 +88,14 @@ const ALBUM: Record<Album, Card[]> = {
     ...PLANTS.map((f) => ({ k: f.k, name: f.name, src: plantPic(f.k), sub: `🌱 ${f.sub}`, tell: f.look, more: f.more, tab: "pla", kind: f.kind }))
   ],
   ani: [
-    ...ANIMALS.map((a) => ({ k: a.k, name: a.name, src: animalPic(a.k), sub: "", tell: a.look, more: a.more, tab: "all", kind: a.kind })),
+    ...ANIMALS.map((a) => ({ k: a.k, name: a.name, src: animalPic(a.k), sub: "", tell: a.look, more: a.more, tab: SEA_KINDS.some((x) => x[0] === a.kind) ? "sea" : "all", kind: a.kind })),
     ...PETS_ON.map((a) => ({ k: a.k, name: a.name, src: petPic(a.k), sub: `🏠 고향: ${a.from}`, tell: a.look, more: a.more, tab: "pet", kind: a.kind })),
     ...DINOS_ON.map((a) => ({ k: a.k, name: a.name, src: dinoPic(a.k), sub: `📏 ${a.size}`, tell: a.look, more: a.more, tab: "din", kind: a.kind }))
   ],
   spot: PLACES.map((p) => ({ k: p.k, name: p.name, src: placePic(p.k), sub: `📍 ${p.at}`, tell: p.tell, more: PLACE_STORY[p.k].did, tab: p.kr ? "kr" : "w", kind: p.kind }))
 };
 /** 사진첩을 나누는 묶음(없으면 한꺼번에) */
-const KINDS: Record<string, readonly (readonly [string, string, string])[]> = { kr: PLACE_KINDS, w: PLACE_KINDS, pla: PLANT_KINDS, all: ANIMAL_KINDS, pet: PET_KINDS, din: DINO_KINDS };
+const KINDS: Record<string, readonly (readonly [string, string, string])[]> = { kr: PLACE_KINDS, w: PLACE_KINDS, pla: PLANT_KINDS, all: ANIMAL_KINDS, sea: SEA_KINDS, pet: PET_KINDS, din: DINO_KINDS };
 /** 지금 탭에 보이는 사진 카드(보이는 차례대로) */
 const album = () => { const L = ALBUM[C!.k as Album].filter((p) => p.tab === C!.tab), K = KINDS[C!.tab]; return K ? K.flatMap(([d]) => L.filter((p) => p.kind === d)) : L; };
 /** 사진 카드에서 읽어 주는 글 */
@@ -144,6 +144,7 @@ function home() { const f = C!.from!; C!.from = undefined; C!.k = "world"; C!.ta
 function paint() {
   const m = root(); if (!m || !C) return;
   m.innerHTML = emojify(`<div class="mbox tcbox tk-${C.k}">${C.page === "list" ? list() : C.page === "quiz" ? quiz() : C.page === "done" ? done() : C.k === "world" ? land() : C.k === "shop" ? coinCard() : C.k !== "great" ? photo() : person()}</div>`);
+  if (C.tab === "sea") m.querySelectorAll<HTMLElement>(".lzst, .tcset").forEach((e) => { e.style.backgroundImage = "url(art/quest/sea/beach.webp)"; }); // 🐠 바다 친구는 농장 대신 바닷가에서 만나요
   m.scrollTop = C.page === "list" ? C.top : 0; // 목록으로 돌아오면 보던 자리부터
 }
 const X = `<button class="mx" data-tc="x" aria-label="닫기">✕</button>`; // 카드에서는 목록으로 돌아가요
@@ -170,7 +171,9 @@ const star = (k: string) => (seen(C!.who).includes(sid(k)) ? `<i class="tcstar">
 /** ⭐ 모은 만큼 */
 const prog = () => { const n = allOf(C!.k).length, g = n - left(C!.k); return `<p class="tcprog">⭐ ${g} / ${n}<span><i style="width:${Math.round((g / n) * 100)}%"></i></span></p>`; };
 const cell = (f: Card) => `<button class="tcc" data-tc="open:${f.k}">${pic(f.src)}<b>${soft(f.name)}</b>${C!.k === "spot" ? star(f.k) : ""}</button>`;
-const albumList = () => { const L = album(), K = KINDS[C!.tab]; return K ? K.map(([d, i, n]) => h3(`${i} ${n}`) + grid(L.filter((p) => p.kind === d).map(cell))).join("") : grid(L.map(cell)); };
+/** 카드가 많은 수중동물은 묶음 단추로 바로 내려가요(고래 · 상어 · 문어 …) */
+const jumps = (K: readonly (readonly [string, string, string])[]) => `<div class="tckinds">${K.map(([d, i, n]) => `<button data-tc="jump:${d}"><i>${i}</i>${n}</button>`).join("")}</div>`;
+const albumList = () => { const L = album(), K = KINDS[C!.tab]; return K ? (C!.tab === "sea" ? jumps(K) : "") + K.map(([d, i, n]) => h3(`${i} ${n}`) + grid(L.filter((p) => p.kind === d).map(cell))).join("") : grid(L.map(cell)); };
 function greatList() {
   const P = PEOPLE.filter((p) => p.kr === (C!.tab === "kr"));
   return prog() + [false, true].map((now) => h3(now ? "🌟 요즘 위인" : "📜 옛날 위인") + grid(P.filter((p) => p.now === now).map((p) => `<button class="tcc" data-tc="open:${p.k}">${pic(personPic(p.k))}<b>${p.name}</b>${star(p.k)}</button>`))).join("");
@@ -356,6 +359,7 @@ function onClick(ev: Event) {
   if (a === "good" || a === "mart") { el.classList.add("on"); say(a === "good" ? goodSay(GOODS[Number(x)]) : MART_STEP[Number(x)][1], "ko-KR", () => el.classList.remove("on")); return; }
   if (a === "list") { C.page = "list"; sfx("tap"); return paint(); }
   if (a === "kin") { const d = C.at; C.tab = "pet"; C.page = "list"; C.top = 0; sfx("tap"); paint(); if (d === "cat") root()?.querySelectorAll(".tch3")[1]?.scrollIntoView?.({ block: "start" }); return; }
+  if (a === "jump") { const i = KINDS[C.tab].findIndex((k) => k[0] === x); sfx("tap"); m.querySelectorAll(".tch3")[i]?.scrollIntoView?.({ block: "start", behavior: "smooth" }); return; }
   if (a === "step") { const L = order(), n = L.length; return show(L[(L.indexOf(C.at) + Number(x) + n) % n]); }
   if (a === "open" || a === "sug") return show(x);
   if (a === "card") { C.page = "card"; return paint(); }

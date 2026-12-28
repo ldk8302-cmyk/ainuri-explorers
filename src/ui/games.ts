@@ -56,13 +56,14 @@ export function startGame(kind: GameKind) {
   if (isArc(kind)) initArc(kind, host);
   else ({ spot: initSpot, hidden: initHidden, draw: initDraw, memory: initMemory, puzzle: initPuzzle, maze: () => initMaze(host) })[kind]();
   paint();
-  const intro: Record<GameKind, string> = {
+  say(INTRO[kind]);
+}
+/** 🔊 놀이를 열 때 하는 말 */
+export const INTRO: Record<GameKind, string> = {
     spot: "위아래 그림에서 다른 곳을 찾아봐!", hidden: "숨어 있는 그림을 찾아봐!", draw: "멋진 그림을 그려 볼까?",
     memory: "같은 그림 카드 두 장을 찾아봐!", puzzle: "조각을 끌어서 그림을 맞춰 봐!", maze: "어떤 미로를 해 볼까? 하나 골라 봐!",
     bubble: "방울을 톡 터뜨려서 바다 친구를 꺼내 줘!", mole: "까꿍! 두더지를 톡톡 눌러 봐!", catch: "바구니를 밀어서 과일을 받아 봐!", run: "화면을 톡 누르면 강아지가 폴짝 뛰어!", band: "연주를 잘 듣고, 똑같이 눌러 봐!"
-  };
-  say(intro[kind]);
-}
+};
 
 export function exitGame() { clearTimers(); if (G?.kind === "maze") leaveMaze(); leaveArc(); G = null; st.hold = false; onExit(); } // 53단계: 곡은 다음 화면이 정해요(놀이방 목록으로 가면 놀이방 곡이 끊기지 않고 이어져요)
 
@@ -287,6 +288,8 @@ export function sketches(): Sketch[] {
   return SKETCHES;
 }
 export const SK_CATS = ["장면", "동물", "바다", "곤충", "음식", "자연", "탈것", "물건"];
+/** 🔊 색칠할 그림을 골랐을 때 */
+export const paintSay = (n: string) => `${josa(n, "을/를")} 색칠해 볼까?`;
 const skOf = (id: string) => sketches().find((s) => s.id === id) || sketches()[0];
 function initDraw() { Object.assign(G, { view: "pick", cat: "장면", tpl: "", col: PENS[3], tool: "fill", size: 10, saved: false, hue: 0 }); }
 function drawHtml() {
@@ -393,7 +396,7 @@ function mountCanvas() {
 }
 function drawAct(k: string, v: string) {
   if (k === "k") { G.cat = v; sfx("tap"); return paint(); }
-  if (k === "t") { G.tpl = v; G.view = "paint"; G.keep = false; ink = null; undo = []; sfx("pop"); say(`${skOf(v).n}${josa(skOf(v).n, "을/를").slice(skOf(v).n.length)} 색칠해 볼까?`); paint(); window.scrollTo(0, 0); return; }
+  if (k === "t") { G.tpl = v; G.view = "paint"; G.keep = false; ink = null; undo = []; sfx("pop"); say(paintSay(skOf(v).n)); paint(); window.scrollTo(0, 0); return; }
   if (k === "c") { G.col = v; if (G.tool === "erase" || G.tool === "rainbow") G.tool = "brush"; sfx("tap"); return paint(); }
   if (k === "o") { G.tool = v; sfx("tap"); return paint(); }
   if (k === "s") { G.size = Number(v) || 10; if (G.tool === "fill") G.tool = "brush"; return paint(); }

@@ -288,7 +288,7 @@
 | `art/animals/dolph.webp` | 돌고래 | Sydney Dragon | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/84337058) |
 | `art/animals/whale.webp` | 혹등고래 | Charlotte Kirchner | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/122180016) |
 | `art/animals/turtl.webp` | 바다거북 | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/253561127) |
-| `art/animals/shark.webp` | 상어 | Michel Frisch | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/66241741) |
+| `art/animals/shark.webp` | 백상아리 | Michel Frisch | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/66241741) |
 | `art/animals/seaho.webp` | 해마 | Daniel Eisenhauer | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/206238641) |
 | `art/animals/pengu.webp` | 펭귄 | Tim | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/290946104) |
 | `art/animals/polar.webp` | 북극곰 | Алексей Логинов | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/67694709) |
@@ -363,3 +363,61 @@
 | `art/pets/bengal.webp` | 벵갈 | CATCREST | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bengal_Cat_catcrest1_(cropped).JPG) |
 | `art/pets/mainec.webp` | 메인쿤 | Eepiphany | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maine_coon_ung_hane_svart_smoke.jpg) |
 | `art/pets/sphynx.webp` | 스핑크스 | Quinton Moran from Scottsdale, USA | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arete-Alert_position_(3563533796).jpg) |
+| `art/animals/orca.webp` | 범고래 | steve b | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/163442610) |
+| `art/animals/bluew.webp` | 대왕고래 | steve b | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/172738494) |
+| `art/animals/belug.webp` | 흰고래 | Lucy Keith-Diagne | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/105776476) |
+| `art/animals/sperm.webp` | 향고래 | Daniel Benák | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/300883241) |
+| `art/animals/grayw.webp` | 귀신고래 | steve b | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/263086509) |
+| `art/animals/right.webp` | 남방긴수염고래 | Alan Bell | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/310422523) |
+| `art/animals/pinkd.webp` | 분홍돌고래 | Andrew Lai | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/249916498) |
+| `art/animals/whsha.webp` | 고래상어 | Daniel Benák | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/134590116) |
+| `art/animals/hamme.webp` | 귀상어 | Michael Bommerer | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/204010331) |
+| `art/animals/tigsh.webp` | 뱀상어 | cello caruso-turiello | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/384058820) |
+| `art/animals/zebsh.webp` | 얼룩말상어 | Peter Crowcroft | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/419973053) |
+| `art/animals/thres.webp` | 환도상어 | Ben Jobson | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/327336174) |
+| `art/animals/wobbe.webp` | 수염상어 | Joanna Chen | CC BY-SA 4.0 | [iNaturalist](https://www.inaturalist.org/observations/65525620) |
+| `art/animals/horns.webp` | 괭이상어 | Michael Bear | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/9963975) |
+| `art/animals/blackt.webp` | 흑기흉상어 | Pauline Walsh Jacobson | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/173012280) |
+| `art/animals/blues.webp` | 청새리상어 | Aiken Lau | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/295177147) |
+| `art/animals/bluer.webp` | 파란고리문어 | Pauline Walsh Jacobson | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/189854430) |
+| `art/animals/mimic.webp` | 흉내문어 | Franca Wermuth | CC BY-SA 4.0 | [iNaturalist](https://www.inaturalist.org/observations/319465528) |
+| `art/animals/cocon.webp` | 코코넛문어 | Pauline Walsh Jacobson | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/206617859) |
+| `art/animals/webf.webp` | 주꾸미 | insect ID | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/144006716) |
+| `art/animals/squid.webp` | 오징어 | Matteo Cassella | CC BY-SA 4.0 | [iNaturalist](https://www.inaturalist.org/observations/40060329) |
+| `art/animals/cuttl.webp` | 갑오징어 | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/253522038) |
+| `art/animals/bobta.webp` | 짧은꼬리오징어 | Christopher Mark | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/37287588) |
+| `art/animals/nauti.webp` | 앵무조개 | Kai Squires | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/41236672) |
+| `art/animals/clown.webp` | 흰동가리 | Ria Qorina Lubis | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/1531121) |
+| `art/animals/btang.webp` | 블루탱 | Jim Moore (Maryland) | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/252027005) |
+| `art/animals/puffe.webp` | 가시복 | Pauline Walsh Jacobson | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/183493928) |
+| `art/animals/boxfi.webp` | 노랑거북복 | Chris Spain | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/259519679) |
+| `art/animals/manta.webp` | 쥐가오리 | R Vasconcellos | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/330259038) |
+| `art/animals/rays.webp` | 푸른점가오리 | rochard | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/90061835) |
+| `art/animals/lionf.webp` | 쏠배감펭 | Gregor Bailar | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/396242270) |
+| `art/animals/seadr.webp` | 나뭇잎해룡 | Jennie Pistevos | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/90014679) |
+| `art/animals/moray.webp` | 곰치 | Bernard DUPONT | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/240722436) |
+| `art/animals/sunfi.webp` | 개복치 | tunicatedreamz | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/285267449) |
+| `art/animals/flyin.webp` | 날치 | eloise kerroux | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/254797017) |
+| `art/animals/salmo.webp` | 연어 | Spencer Hurt | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/321133215) |
+| `art/animals/tuna.webp` | 참다랑어 | Thomas Stjernegaard Jeppesen | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/182444654) |
+| `art/animals/flatf.webp` | 둥글넙치 | Eamon Corbett | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/37806678) |
+| `art/animals/parrf.webp` | 비늘돔 | Dean Hester | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/326989629) |
+| `art/animals/seal.webp` | 점박이물범 | Валерия Ковалева | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/109000754) |
+| `art/animals/seali.webp` | 바다사자 | Jonathan Eisen | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/120384720) |
+| `art/animals/otter.webp` | 해달 | Stephanie Tran | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/234175985) |
+| `art/animals/manat.webp` | 매너티 | nebrooks | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/193122527) |
+| `art/animals/walru.webp` | 바다코끼리 | Morten Ross | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/68706926) |
+| `art/animals/crab.webp` | 꽃게 | Luke | CC BY-SA 4.0 | [iNaturalist](https://www.inaturalist.org/observations/174952030) |
+| `art/animals/hermi.webp` | 소라게 | Henrik Kibak | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/26159021) |
+| `art/animals/lobst.webp` | 바닷가재 | Roger Rittmaster | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/47716764) |
+| `art/animals/shrim.webp` | 청소새우 | Robin White | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/257426949) |
+| `art/animals/hscra.webp` | 투구게 | Stan Rullman | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/55170853) |
+| `art/animals/jelly.webp` | 해파리 | Peter Southwood | CC BY-SA 4.0 | [iNaturalist](https://www.inaturalist.org/observations/11030583) |
+| `art/animals/starf.webp` | 불가사리 | Cricket Raspet | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/299006035) |
+| `art/animals/urchi.webp` | 성게 | Peter Abrahamsen | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/372049306) |
+| `art/animals/cucum.webp` | 해삼 | Susan Prior | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/150707171) |
+| `art/animals/conch.webp` | 소라 | りなべる | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/67897881) |
+| `art/animals/clam.webp` | 대왕조개 | Andrew Parker | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/110090563) |
+| `art/animals/anemo.webp` | 말미잘 | steve b | CC0 1.0 | [iNaturalist](https://www.inaturalist.org/observations/353192562) |
+| `art/animals/coral.webp` | 산호 | João D'Andretta | CC BY 4.0 | [iNaturalist](https://www.inaturalist.org/observations/67301637) |
+| `art/animals/nudib.webp` | 갯민숭달팽이 | Franca Wermuth | CC BY-SA 4.0 | [iNaturalist](https://www.inaturalist.org/observations/108328931) |

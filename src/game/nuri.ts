@@ -3,6 +3,7 @@
  * 🎁 간식 상자: 다음 단계까지 가는 길에 상자 3개(이 기기에서 연 상자를 기억해요) · 자랄 때마다 선물
  */
 import { LS } from "../store";
+import { josa } from "../core/hangul";
 import { N } from "../core/util";
 import type { Mood } from "./care";
 import type { Player } from "./player";
@@ -82,6 +83,15 @@ export const NURI_TREATS = [
   { at: 0.5, icon: "🎟️", name: "티켓 1장" },
   { at: 0.75, icon: "💰", name: `${TREAT_PT}포인트` }
 ];
+/** 🔊 알일 때 · 간식 상자를 읽는 말. 몇 번 · 몇 포인트처럼 바뀌는 수는 말풍선에만 보여 주고, 소리는 녹음이 있는 말로 읽어요(기기 목소리로 나오지 않게) */
+export const EGG = {
+  talk: ["톡톡! 따뜻해요. 밥을 주면 알이 자라요!", "알이 살짝 흔들렸어요! 누가 나올까요?"],
+  money: "포인트가 모자라요. 문제를 풀고 모아 와요!", snack: "알이 간식을 다 먹었어요. 내일 또 줘요!", full: "알이 배불러요! 이따 또 줘요", toilet: "알은 화장실에 안 가요!",
+  food: "냠냠! 알이 들썩들썩해요", play: "알이 데굴데굴 신났어요!", gift: " 하트를 열 개 모아서 티켓을 받았어요!"
+};
+export const growSay = (stage: number) => `밥이나 간식을 더 먹으면 ${josa(NURI_STEPS[stage + 1].name, "이/가")} 돼요!`;
+export const boxSay = (k: number, how: "had" | "wait" | "got") => how === "had" ? `벌써 열었어요! 안에 ${josa(NURI_TREATS[k].name, "이/가")} 들어 있었어요` : how === "wait" ? `간식 상자예요! 밥을 더 먹으면 ${josa(NURI_TREATS[k].name, "이/가")} 나와요` : `냠냠! 누리가 간식 상자를 열었어요! ${josa(NURI_TREATS[k].name, "을/를")} 받았어요!`;
+export const GREW = "누리가 자랐어요!";
 /** 누리가 자랄 때 받는 선물: 🎟️ 티켓 1장 + 💰 (단계 × 50)포인트 */
 export const growGift = (stage: number) => ({ tk: 1, pt: stage * GROW_PT });
 const ntKey = (id: string) => "kk-nt-" + id;
