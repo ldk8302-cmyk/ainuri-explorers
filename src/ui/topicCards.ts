@@ -101,7 +101,7 @@ const album = () => { const L = ALBUM[C!.k as Album].filter((p) => p.tab === C!.
 /** 사진 카드에서 읽어 주는 글 */
 export const cardSay = (f: { name: string; tell: string; more: string[] }) => [nameSay(f.name), f.tell, ...f.more];
 export const ALL_CARDS = Object.values(ALBUM).flat();
-interface State { who: string; go: (grp: string) => void; k: CardTopic; tab: string; /** 지금 카드 퀴즈 */ quiz: Quiz; /** 나라 카드에서 유명한 곳으로 건너왔을 때 돌아갈 나라 */ from?: string; at: string; page: "list" | "card" | "quiz" | "done"; /** 목록에서 보던 자리 */ top: number; qi: number; opts: string[]; wrong: Set<string>; ok: boolean; run: number; reward?: Reward; gain?: Gain; /** 방금 코로가 물어본 카드(열 때 되묻지 않아요) */ asked?: string; /** 카드를 새로 열었을 때만 친구들이 걸어 들어와요 */ fresh?: boolean; /** 지금 카드 이야기를 끝까지 들었어요 */ heard?: boolean }
+interface State { who: string; go: (grp: string) => void; k: CardTopic; tab: string; /** 지금 카드 퀴즈 */ quiz: Quiz; /** 나라 카드에서 유명한 곳으로 건너왔을 때 돌아갈 나라 */ from?: string; at: string; page: "list" | "card" | "quiz" | "done"; /** 목록에서 보던 자리 */ top: number; qi: number; opts: string[]; wrong: Set<string>; ok: boolean; run: number; reward?: Reward; gain?: Gain; /** 방금 코로가 물어본 카드(열 때 되묻지 않아요) */ asked?: string; /** 카드를 새로 열었을 때만 친구들이 걸어 들어와요 */ fresh?: boolean; /** 지금 카드 이야기를 끝까지 들었어요 */ heard?: boolean; /** 지금 보는 장면(이야기 길의 몇 번째 칸, -1: 아직) · 넘기는 쪽 */ cut?: number; dir?: number }
 export type Reward = (kind: CardTopic, left: number) => Gain;
 let C: State | null = null;
 const KEY = (id: string) => "kk-tc-" + id;
@@ -126,7 +126,7 @@ export function openCards(k: CardTopic, who: string, go: (grp: string) => void, 
   C = { who, go, k, tab: TABS[k]?.find((t) => t[0] === tab)?.[0] ?? TABS[k]?.[0][0] ?? "", quiz: [], at: "", page: "list", top: 0, qi: 0, opts: [], wrong: new Set(), ok: false, run: 0, reward };
   const m = document.createElement("div");
   m.id = "tcm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", TITLE[k].replace(/^\S+ /, ""));
-  m.addEventListener("click", onClick);
+  m.addEventListener("click", onClick); m.addEventListener("pointerdown", swipe);
   document.body.appendChild(m);
   paint();
   if (!tab) { sfx("sparkle"); const s = suggest(), q = s && (starred() || heard(C.who).length ? invite(s) : ""); if (q) C.asked = s!.k; tell([{ t: HELLO[k], who: "h", i: -1, face: "hi" }, ...(q ? [{ t: q, who: "k" as const, i: -1 }] : [])]); }
@@ -195,7 +195,7 @@ function land() {
   const pics = ([[landPic(c.k), c.thing], [landPic(c.k + "-eat"), s.pic[0]], [landPic(c.k + "-see"), s.pic[1]]] as const).map(([u, n]) => `<figure>${pic(u)}<figcaption>${n}</figcaption></figure>`).join("");
   const spots = PLACES.filter((p) => (c.k === "kr" ? p.kr : p.at === c.name)).slice(0, 6);
   const ic = [["✨", "특징"], ["🏙️", "수도"], ["🍽️", "먹거리"], ["🌿", "자연"], ["🎉", "문화"], ["💡", "신기해"], [flag(c, "sm"), "국기"], ["👋", "인사말"], ["🙏", "고마워요"], [WEATHER[c.w][0], "날씨"], ["💰", "돈"]];
-  return `${X}<h2>${flag(c)} ${c.name}</h2>${theater("world", L[0], `<div class="tcpics" tabindex="0" aria-label="사진 넘겨 보기">${pics}</div><div class="tcshow" id="tcshow"></div>`, { fresh: C!.fresh })}
+  return `${X}<h2>${flag(c)} ${c.name}</h2>${theater("world", L[0], `<div class="tcpics" tabindex="0" aria-label="사진 넘겨 보기">${pics}</div><div class="tcshow" id="tcshow"></div>`, { fresh: C!.fresh, nav: true })}
     ${path(ic.map(([a, b], i) => [i + 1, a, b, L[i + 1]]), "world")}${after()}
     ${spots.length ? h3("📸 이 나라의 유명한 곳") + grid(spots.map((p) => `<button class="tcc" data-tc="visit:${p.k}">${pic(placePic(p.k))}<b>${p.name}</b></button>`)) : ""}`;
 }
@@ -205,7 +205,7 @@ function board(i: number): string {
   return i === 2 ? `<small>수도</small><b>${s.cap}</b>` : i === 7 ? flag(c, "xl") : i === 8 ? `<small>안녕하세요</small><b>${c.hello}</b>${c.native === c.hello ? "" : `<em>${c.native}</em>`}` : i === 9 ? `<small>고마워요</small><b>${s.thx}</b>` : i === 10 ? `<i>${WEATHER[c.w][0]}</i><b>${WEATHER[c.w][1]}</b>` : i === 11 ? `<i>💰</i><b>${c.money}</b>` : "";
 }
 /** 이야기 길: 누르면 그 장면부터 다시 들려줘요(글은 말풍선에 나와요) */
-const path = (L: (string | number)[][], cls = "") => `<ol class="tcdid path ${cls} ${!cls && L.length > 5 ? "two" : ""}">${L.map(([i, ic, t, say]) => `<li data-tc="line:${i}" data-i="${i}" role="button" tabindex="0" aria-label="${String(say).replace(/"/g, "&quot;")}"><i>${ic}</i>${t ? `<small>${t}</small>` : ""}</li>`).join("")}</ol>`;
+const path = (L: (string | number)[][], cls = "") => `${L.length > 1 ? `<p class="tccut" id="tccut">이야기 ${L.length}개 · 눌러서 골라 들어요</p>` : ""}<ol class="tcdid path keys ${cls}">${L.map(([i, ic, t, say]) => `<li data-tc="line:${i}" data-i="${i}" role="button" tabindex="0" aria-label="${String(say).replace(/"/g, "&quot;")}"><i>${ic}</i>${t ? `<small>${t}</small>` : ""}</li>`).join("")}</ol>`;
 /** 이야기 다음에 할 것: 퀴즈(있으면) 또는 다음 카드 예고, 그리고 아래 단추 줄 */
 const after = () => `${starred() ? `<button class="pri big wide tcqz ${C!.heard ? "bob" : ""}" data-tc="quiz">⭐ 카드 퀴즈 풀기 ▶</button>` : `<div id="tcnext">${C!.heard ? nextBtn() : ""}</div>`}${steps()}`;
 const nextBtn = () => { const n = follow(); return n ? teaseBtn(`data-tc="sug:${n.k}"`, "다음 이야기", `${n.name} 만나러 가기`, n.src) : ""; };
@@ -215,7 +215,7 @@ function coinCard() {
   const m = MONEY.find((x) => String(x.v) === C!.at)!;
   return `${X}<h2>${m.name}</h2>${theater("shop", nameSay(m.name), `<div class="tcmny">${billCoin(m.v)}<img class="mny ${m.bill ? "bill" : "coin"}" src="art/money/${m.v}b.webp" alt="" draggable="false"></div>`, { fresh: C!.fresh, cls: "money" })}${m.bill ? `<p class="tccap">한국은행이 만든 진짜 돈 그림이에요. ‘보기’는 연습용이라는 표시예요.</p>` : ""}<p class="tcwho">${won(m.v)}</p>${path([[1, "🔍", "살펴보기", m.tell]])}${steps()}`;
 }
-const steps = () => C!.from ? `<div class="tcrow"><button class="ghost" data-tc="back">◀ ${COUNTRY[C!.from].name}</button><button class="ghost" data-tc="read">🔊 듣기</button></div>` : `<div class="tcrow"><button class="ghost" data-tc="step:-1" aria-label="앞 카드">◀</button><button class="ghost" data-tc="list">목록</button><button class="ghost" data-tc="read">🔊 듣기</button><button class="ghost" data-tc="step:1" aria-label="다음 카드">▶</button></div>`;
+const steps = () => C!.from ? `<div class="tcrow"><button class="ghost" data-tc="back">◀ ${COUNTRY[C!.from].name}</button><button class="ghost" data-tc="read">🔊 듣기</button></div>` : `<div class="tcrow"><button class="ghost" data-tc="step:-1" aria-label="앞 카드">◀<small>앞 카드</small></button><button class="ghost" data-tc="list">목록</button><button class="ghost" data-tc="read">🔊 듣기</button><button class="ghost" data-tc="step:1" aria-label="다음 카드">▶<small>다음 카드</small></button></div>`;
 /** ◀ ▶ 로 넘기는 차례 */
 const order = (): string[] => (C!.k === "world" ? COUNTRIES.map((c) => c.k) : C!.k === "shop" ? MONEY.map((m) => String(m.v)) : album().map((f) => f.k));
 /** 이 카드가 몇 번째인지(코로가 하는 말을 돌아가며 고르려고) */
@@ -228,7 +228,7 @@ const lines = (): string[] => {
 };
 function person() {
   const p = PERSON[C!.at];
-  return `${X}<h2>${p.name}</h2>${theater("great", introSay(p), pic(personPic(p.k), "big"), { fresh: C!.fresh })}<p class="tcwhen">${p.when} · ${p.who}</p><p class="tccap">${DRAWN.includes(p.k) ? DRAWN_CAP : p.cap}</p>
+  return `${X}<h2>${p.name}</h2>${theater("great", introSay(p), pic(personPic(p.k), "big"), { fresh: C!.fresh, nav: true })}<p class="tcwhen">${p.when} · ${p.who}</p><p class="tccap">${DRAWN.includes(p.k) ? DRAWN_CAP : p.cap}</p>
     ${DRAWN.includes(p.k) ? `<div class="tcobj">${pic(personPhoto(p.k))}<span><b>진짜 사진</b>${p.cap}</span></div>` : ""}
     ${path(p.did.map((t, i) => [i, i + 1, "", t]))}${after()}`;
 }
@@ -260,7 +260,7 @@ function done() {
 function photo() {
   const k0 = C!.k as Album, spot = k0 === "spot", f = album().find((x) => x.k === C!.at)!, kd = spot ? PLACE_KINDS.find((x) => x[0] === f.kind) : undefined;
   const kin = C!.k === "ani" && C!.tab === "all" && PET_OPEN ? PET_KINDS.find((x) => x[0] === f.k) : undefined; // 개 · 고양이는 종류로 이어져요
-  return `${X}<h2>${f.name}</h2>${theater(k0, nameSay(f.name), pic(f.src, "big"), { fresh: C!.fresh })}${C!.tab === "din" ? `<p class="tccap">${DINO_CAP}</p>` : ""}${f.sub ? `<p class="tcwho">${f.sub}${kd ? ` · ${kd[1]} ${kd[2]}` : ""}</p>` : ""}
+  return `${X}<h2>${f.name}</h2>${theater(k0, nameSay(f.name), pic(f.src, "big"), { fresh: C!.fresh, nav: true })}${C!.tab === "din" ? `<p class="tccap">${DINO_CAP}</p>` : ""}${f.sub ? `<p class="tcwho">${f.sub}${kd ? ` · ${kd[1]} ${kd[2]}` : ""}</p>` : ""}
     ${path([f.tell, ...f.more].map((t, i) => [i + 1, i + 1, "", t]))}${kin ? `<button class="pri wide" data-tc="kin">${kin[1]} ${kin[2]} 보기 ▶</button>` : ""}${after()}`;
 }
 /** 여러 줄을 차례로 읽으며 읽는 줄을 밝혀요 */
@@ -276,10 +276,36 @@ function tell(B: Beat[], end?: () => void) {
   read(B.map((b) => b.t), 0, undefined, (n) => {
     const m = root(); if (!C || !m) return;
     if (n < 0) { quiet(m); light(-1); end?.(); return; }
-    const b = B[n]; speak(m, C.k, b.t, b.who, b.face); light(b.i);
+    const b = B[n]; speak(m, C.k, b.t, b.who, b.face); light(b.i); if (b.i >= 0) cut(b.i);
     m.querySelector(".tcobj")?.classList.toggle("on", !!b.obj);
     if (b.i >= 0) scene(b.i);
   });
+}
+const cells = () => [...(root()?.querySelectorAll<HTMLElement>(".tcdid.keys li") ?? [])];
+/** 몇 번째 장면인지 알려 주고, 말풍선이 넘긴 쪽에서 미끄러져 들어와요 */
+function cut(i: number) {
+  const L = cells(), n = L.findIndex((e) => Number(e.dataset.i) === i), p = document.getElementById("tccut"), s = document.getElementById("tcsay"); if (n < 0) return;
+  C!.cut = n; if (p) p.innerHTML = `이야기 <b>${n + 1}</b> / ${L.length}`;
+  root()!.querySelector<HTMLElement>(".tcnav.l")!.hidden = n < 1; root()!.querySelector<HTMLElement>(".tcnav.r")!.hidden = n >= L.length - 1;
+  if (s) { s.classList.remove("pop", "fl", "fr"); void s.offsetWidth; s.classList.add((C!.dir ?? 1) < 0 ? "fl" : "fr"); }
+  C!.dir = 1;
+}
+/** 화살표 · 옆으로 밀기: 앞뒤 장면으로(거기서부터 이어서 들려줘요) */
+function turn(d: number) {
+  if (C?.page !== "card") return;
+  try { localStorage.setItem("kk-swipe", "1"); } catch { /* */ }
+  root()?.querySelector(".tchand")?.remove();
+  const e = cells()[(C.cut ?? -1) + d]; if (!e) return;
+  C.dir = d; sfx("tap"); from(Number(e.dataset.i));
+}
+const from = (i: number) => { const B = story(); tell(B.slice(B.findIndex((b) => b.i === i)), finish); };
+/** 무대를 손가락으로 밀어 넘기기 */
+let swiped = 0;
+function swipe(ev: PointerEvent) {
+  if (C?.page !== "card" || !(ev.target as Element).closest(".tcset, .tcbub")) return;
+  const x = ev.clientX, y = ev.clientY, off = () => { removeEventListener("pointerup", up); removeEventListener("pointercancel", off); };
+  const up = (e: PointerEvent) => { off(); const dx = e.clientX - x; if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(e.clientY - y) * 1.4) { swiped = Date.now(); turn(dx < 0 ? 1 : -1); } };
+  addEventListener("pointerup", up); addEventListener("pointercancel", off);
 }
 /** 장면마다 사진을 조금씩 다르게 비춰요. 나라는 사진과 이름표도 바뀌어요 */
 function scene(i: number) {
@@ -303,6 +329,7 @@ function readQuiz() {
   read([C!.quiz[C!.qi][0], ...left.map((i) => C!.opts[i])], 0, undefined, (n) => root()?.querySelectorAll<HTMLElement>(".tcopts .opt").forEach((e, i) => e.classList.toggle("reading", n > 0 && left[n - 1] === i)));
 }
 function onClick(ev: Event) {
+  if (Date.now() - swiped < 250) return; // 밀어서 넘긴 손가락이 버튼까지 누르지 않게
   const m = root(); if (!C || !m) return;
   if (ev.target === m) { stop(); return back(); }
   const r = C.page === "list" ? (ev.target as HTMLElement).closest<HTMLElement>("[data-r]") : null;
@@ -326,7 +353,8 @@ function onClick(ev: Event) {
   if (a === "open" || a === "sug") return show(x);
   if (a === "card") { C.page = "card"; return paint(); }
   if (a === "read") return readNow();
-  if (a === "line") { root()?.querySelector(".tcbox")?.scrollTo?.({ top: 0, behavior: "smooth" }); /* 말풍선과 사진이 보이게 */ const n = Number(x), B = story(); return tell(B.slice(B.findIndex((b) => b.i === n)), finish); }
+  if (a === "line") { root()?.querySelector(".tcbox")?.scrollTo?.({ top: 0, behavior: "smooth" }); /* 말풍선과 사진이 보이게 */ const i = cells().findIndex((e) => e.dataset.i === x); C.dir = i < (C.cut ?? -1) ? -1 : 1; return from(Number(x)); }
+  if (a === "turn") return turn(Number(x));
   if (a === "hear") return readQuiz();
   if (a === "quiz") { C.qi = 0; C.quiz = cardQuiz(C.k, C.at); return ask(); }
   if (a === "visit") { C.from = C.at; C.k = "spot"; C.tab = PLACES.find((p) => p.k === x)!.kr ? "kr" : "w"; return show(x); }
@@ -344,7 +372,7 @@ function onClick(ev: Event) {
     tell([{ t: C.k === "great" ? doneSay(PERSON[C.at]) : CARD_DONE, who: "h", i: -1, face: "joy" }, ...(n ? [{ t: MORE, who: "h" as const, i: -1, face: "joy" as const }, { t: hookQ(C.k, n.k), who: "k" as const, i: -1 }] : C.from ? [] : [{ t: LAST, who: "k" as const, i: -1 }])]);
   }
 }
-function show(k: string) { C!.at = k; C!.page = "card"; C!.heard = false; C!.fresh = true; sfx("tap"); paint(); C!.fresh = false; readNow(); }
+function show(k: string) { C!.at = k; C!.page = "card"; C!.heard = false; C!.cut = -1; C!.fresh = true; sfx("tap"); paint(); C!.fresh = false; readNow(); }
 /** 카드 이야기(안내 친구가 읽는 줄만) */
 function story(): Beat[] {
   if (C!.k !== "great") return lines().map((t, i) => ({ t, who: "h" as const, i: i || -1 }));
@@ -357,6 +385,8 @@ function finish() {
   const b = document.getElementById("tcnext"); if (b && !b.innerHTML) b.innerHTML = emojify(nextBtn());
 }
 function readNow() {
+  C!.cut = -1;
+  try { if (localStorage.getItem("kk-swipe")) root()?.querySelector(".tchand")?.remove(); } catch { /* */ }
   // 이름 → 코로의 물음(이 카드 퀴즈 하나) → 이야기 → 한가운데에서 코로가 한마디 → 끝
   const B = story(), id = C!.at, q = starred() && !seen(C!.who).includes(sid(id)) ? hookQ(C!.k, id) : "", mid = 1 + Math.ceil((B.length - 1) / 2), n = order2(id);
   const out: Beat[] = [B[0], ...(q ? [...(C!.asked === id ? [] : [{ t: q, who: "k" as const, i: -1 }]), { t: HIDE, who: "h" as const, i: -1, face: "ask" as const }] : []), ...B.slice(1, mid), ...(B.length > 4 && !C!.heard ? [{ t: MID[n % MID.length], who: "k" as const, i: -1 }] : []), ...B.slice(mid)];

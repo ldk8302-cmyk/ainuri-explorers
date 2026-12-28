@@ -122,7 +122,7 @@ function body() {
   const p = page(), L = pages();
   return `${X}<div class="tcdots">${L.map((_, i) => `<i class="${i < G!.i ? "d" : i === G!.i ? "c" : ""}"></i>`).join("")}</div><h2>${p.icon} ${p.name}</h2>${bar("clock", p.hook, "tell")}
     <div class="tgfig" id="tgfig">${fig()}</div>${p.ask ? `<button class="tgask" data-g="ask">👆 ${p.ask}</button>` : ""}
-    <ol class="tcdid path">${p.lines.map((t, i) => `<li data-g="line:${i}" data-i="${i}" role="button" tabindex="0" aria-label="${t}"><i>${i + 1}</i></li>`).join("")}</ol>
+    <ol class="tcdid path keys">${p.lines.map((t, i) => `<li data-g="line:${i}" data-i="${i}" role="button" tabindex="0" aria-label="${t}"><i>${i + 1}</i></li>`).join("")}</ol>
     <div class="tcfoot"><div class="tcrow"><button class="ghost" data-g="step:-1">◀ ${G!.i ? "앞" : "목록"}</button><button class="ghost" data-g="read">🔊 듣기</button><button class="pri" data-g="step:1">${G!.i === L.length - 1 ? "다 배웠어요!" : "다음 ▶"}</button></div></div>`;
 }
 const done = () => `${X}<h2>🎉 다 배웠어요!</h2>${bar("clock", GUIDE[G!.k].done, "joy")}<div class="tgfig">${G!.k === "clock" ? bigClock(3, 0) : bigCal(EX.m, EX.st, EX.n, { cells: { 15: Y } })}</div>${G!.gain ? `<p class="tcgain">💰 +${G!.gain.pt}P${G!.gain.lines.map((l) => `<br>${l}`).join("")}</p>` : ""}

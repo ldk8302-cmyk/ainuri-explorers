@@ -26,6 +26,20 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await expect.poll(heard).toContain(file(doneSay(P)));
     expect(await p.evaluate(() => (window as any).__tts)).toEqual([]); // 기기 목소리는 쓰지 않아요
   });
+  test("👉 장면 넘기기: 화살표 · 옆으로 밀기 · 번호로 이야기를 골라 들어요", async ({ page: p }) => {
+    // 소리가 끝나지 않게 해서 저절로 넘어가지 않게 해요
+    await p.addInitScript(() => { localStorage.setItem("kk-vo", "1"); localStorage.setItem("kk-wa", "0"); HTMLMediaElement.prototype.play = () => Promise.resolve(); });
+    const { PERSON } = await import("../../src/data/people"); const D = PERSON.gwan.did, say = p.locator("#tcsay"), n = p.locator("#tccut");
+    const drag = async (dx: number) => { const b = (await p.locator(".tcset").boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + 4, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(300); };
+    await p.goto(LOCAL); await enter(p, "넘기는이"); await toTopics(p); await p.locator("[data-act=topic][data-arg=great]").click(); await p.locator('[data-tc="open:gwan"]').click();
+    await expect(n).toContainText("눌러서 골라"); await expect(p.locator(".tcnav.l")).toBeHidden(); await expect(p.locator(".tchand")).toHaveCount(1);
+    await p.locator(".tcnav.r").click({ force: true }); await expect(say).toHaveText(D[0]); await expect(n).toHaveText("이야기 1 / 8"); await expect(p.locator(".tchand")).toHaveCount(0);
+    await drag(-120); await expect(say).toHaveText(D[1]); await expect(p.locator(".tcnav.l")).toBeVisible();
+    await drag(120); await expect(say).toHaveText(D[0]);
+    await drag(20); await expect(say).toHaveText(D[0]); // 살짝 움직인 것은 넘기지 않아요
+    await p.locator(".tcdid li").last().click(); await expect(say).toHaveText(D[7]); await expect(p.locator(".tcnav.r")).toBeHidden(); await expect(n).toHaveText("이야기 8 / 8");
+    await expect(p.locator('[data-tc="step:1"]')).toContainText("다음 카드"); await noHorizontalOverflow(p);
+  });
   test("위인: 사진 → 한 일 → 퀴즈 3문제 → ⭐", async ({ page: p }, ti) => {
     await p.goto(LOCAL); await enter(p, "위인왕"); await toTopics(p);
     const s = ti.project.name === "w390";
