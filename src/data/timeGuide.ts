@@ -4,7 +4,7 @@
  * 그림은 글 한 줄마다 가리키는 곳이 바뀌어요(그리는 코드: src/ui/timeGuide.ts)
  */
 export type GuideKind = "clock" | "cal";
-export interface GuidePage { k: string; icon: string; name: string; hint: string; /** 코로가 궁금해서 묻는 말(앞 쪽 끝에서 예고로도 나와요) */ hook: string; lines: string[]; /** 직접 해 보기 */ ask?: string }
+export interface GuidePage { k: string; icon: string; name: string; hint: string; /** 짝꿍이 궁금해서 묻는 말(앞 쪽 끝에서 예고로도 나와요) */ hook: string; lines: string[]; /** 직접 해 보기 */ ask?: string }
 export const GUIDE: Record<GuideKind, { title: string; quiz: string; hello: string; done: string; pages: GuidePage[] }> = {
   clock: {
     title: "⏰ 시계 읽기", quiz: "⏰ 시계 퀴즈", hello: "시계 보는 방법을 먼저 알아볼까요?", done: "시계 보는 방법을 다 배웠어요! 이제 퀴즈도 풀 수 있어요!",

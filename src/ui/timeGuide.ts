@@ -12,7 +12,7 @@ import { DAYLINE, DOW, EX, GUIDE, HAND_SAY, MDAY, NEAR, daySay, dowSay, fiveSay,
 import type { Gain } from "../game/activity";
 const emojify = (h: string) => emo(plainArrow(h));
 
-interface State { k: GuideKind; who: string; go: () => void; reward?: () => Gain; i: number; /** 지금 읽는 줄(-1: 안 읽어요) */ on: number; run: number; /** 직접 해 보는 중 */ try: boolean; h: number; m: number; pick: number; show: boolean; gain?: Gain; /** 앞 쪽 끝에서 코로가 이미 물어본 쪽 */ hint?: number }
+interface State { k: GuideKind; who: string; go: () => void; reward?: () => Gain; i: number; /** 지금 읽는 줄(-1: 안 읽어요) */ on: number; run: number; /** 직접 해 보는 중 */ try: boolean; h: number; m: number; pick: number; show: boolean; gain?: Gain; /** 앞 쪽 끝에서 짝꿍이 이미 물어본 쪽 */ hint?: number }
 let G: State | null = null;
 const root = () => document.getElementById("tgm");
 const KEY = (id: string) => "kk-tg-" + id;
@@ -140,10 +140,10 @@ function redraw() {
 function stop() { if (G) G.run++; hush(); }
 function read(i = 0, one = false) {
   if (!G || G.i < 0 || G.i >= pages().length) return;
-  const run = ++G.run, L = page().lines, mine = () => !!G && G.run === run, koro = (t: string, end: () => void) => { speak(root(), "clock", t, "k"); say(t, "ko-KR", () => { if (mine()) end(); }); };
-  /** 다 읽으면: 해 볼 것 → 코로가 다음 쪽을 궁금해해요 */
+  const run = ++G.run, L = page().lines, mine = () => !!G && G.run === run, pal = (t: string, end: () => void) => { speak(root(), "clock", t, "k"); say(t, "ko-KR", () => { if (mine()) end(); }); };
+  /** 다 읽으면: 해 볼 것 → 짝꿍이 다음 쪽을 궁금해해요 */
   const wrap = () => {
-    const n = pages()[G!.i + 1], tease = () => { root()?.querySelector('[data-g="step:1"]')?.classList.add("bob"); if (!n) { quiet(root()); return; } G!.hint = G!.i + 1; koro(n.hook, () => quiet(root())); };
+    const n = pages()[G!.i + 1], tease = () => { root()?.querySelector('[data-g="step:1"]')?.classList.add("bob"); if (!n) { quiet(root()); return; } G!.hint = G!.i + 1; pal(n.hook, () => quiet(root())); };
     if (!page().ask) return tease();
     speak(root(), "clock", page().ask!, "h", "tell"); say(page().ask!, "ko-KR", () => { if (mine()) tease(); });
   };
@@ -152,7 +152,7 @@ function read(i = 0, one = false) {
     if (n >= L.length || (one && n > i)) { G.on = -1; if (!one) { mark(G.who, `${G.k}:${page().k}`); redraw(); return wrap(); } quiet(root()); redraw(); return; }
     G.on = n; G.try = false; redraw(); speak(root(), "clock", L[n], "h"); if (L[n + 1]) warmVoice(L[n + 1], "ko"); say(L[n], "ko-KR", () => step(n + 1));
   };
-  if (!one && i === 0 && G.hint !== G.i) { G.on = -1; koro(page().hook, () => step(0)); } else { G.hint = undefined; step(i); }
+  if (!one && i === 0 && G.hint !== G.i) { G.on = -1; pal(page().hook, () => step(0)); } else { G.hint = undefined; step(i); }
 }
 function open(i: number) {
   const g = G!; stop(); g.i = i; g.on = -1; g.try = false; g.h = 10; g.m = 10; g.pick = -1; g.show = false; sfx("tap");

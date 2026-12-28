@@ -40,6 +40,14 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await p.locator(".tcdid li").last().click(); await expect(say).toHaveText(D[7]); await expect(p.locator(".tcnav.r")).toBeHidden(); await expect(n).toHaveText("이야기 8 / 8");
     await expect(p.locator('[data-tc="step:1"]')).toContainText("다음 카드"); await noHorizontalOverflow(p);
   });
+  test("🎭 짝꿍: 코로 대신 주제마다 어울리는 친구가 나오고, 말하기 시작할 때 흐려지지 않아요", async ({ page: p }) => {
+    await p.addInitScript(() => { localStorage.setItem("kk-vo", "1"); localStorage.setItem("kk-wa", "0"); (window as any).ends = []; HTMLMediaElement.prototype.play = function () { (window as any).ends.push(() => this.dispatchEvent(new Event("ended"))); return Promise.resolve(); }; });
+    await p.goto(LOCAL); await enter(p, "짝꿍이"); await toTopics(p); await p.locator("[data-act=topic][data-arg=great]").click(); await p.locator('[data-tc="open:gwan"]').click();
+    const c = p.locator("[data-pal]"); await expect(c).toHaveAttribute("src", /museum\/tiger/); await p.waitForTimeout(900);
+    await expect.poll(async () => { await p.evaluate(() => (window as any).ends.pop()?.()); return c.evaluate((e) => e.classList.contains("talk")); }).toBe(true);
+    expect(Number(await c.evaluate((e) => getComputedStyle(e).opacity))).toBe(1); // 등장 움직임이 다시 돌면 0부터 시작해요
+    await expect(p.locator('img[src*="art/koro"]:visible')).toHaveCount(0);
+  });
   test("🔍 진짜 사진을 누르면 크게 보이고, 한 번 더 누르면 두 배, ✕나 바깥을 누르면 카드로 돌아와요", async ({ page: p }) => {
     await p.goto(LOCAL); await enter(p, "사진이"); await toTopics(p); await p.locator("[data-act=topic][data-arg=great]").click(); await p.locator('[data-tc="open:gwan"]').click();
     await p.locator(".tcobj").click(); const z = p.locator(".tczoom img[data-tc]"); await expect(z).toBeVisible();

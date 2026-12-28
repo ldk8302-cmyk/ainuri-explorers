@@ -1,7 +1,7 @@
 /**
  * 👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡 · 🏛️ 유명한 곳: 사진 카드를 먼저 보고 퀴즈를 풀어요
  * - 나라 · 유명한 곳도 위인처럼 이야기 → 카드 퀴즈 3문제 → ⭐(글: data/landStory.ts · placeStory.ts)
- * - 🎭 카드마다 안내 친구가 무대에서 사진을 보여 주며 한 장면씩 이야기하고, 코로가 먼저 물어보고 끝에 다음을 궁금해해요(data/topicStage.ts)
+ * - 🎭 카드마다 안내 친구가 무대에서 사진을 보여 주며 한 장면씩 이야기하고, 짝꿍이 먼저 물어보고 끝에 다음을 궁금해해요(data/topicStage.ts)
  * - 위인: 목록 → 사진 · 한 일(소리로 읽어 줘요) → 그 사람 퀴즈 3문제 → ⭐
  * - 꽃과 식물 · 동물·공룡: 사진첩 → 누르면 크게 보며 이름과 이야기 듣기(개 · 고양이는 종류까지)
  * - 🌏 세계 여행: 나라 카드 + 국기 · 인사말 · 날씨 · 돈 묶음, 💰 돈 세기: 동전과 지폐 · 마트 · 영수증
@@ -101,7 +101,7 @@ const album = () => { const L = ALBUM[C!.k as Album].filter((p) => p.tab === C!.
 /** 사진 카드에서 읽어 주는 글 */
 export const cardSay = (f: { name: string; tell: string; more: string[] }) => [nameSay(f.name), f.tell, ...f.more];
 export const ALL_CARDS = Object.values(ALBUM).flat();
-interface State { who: string; go: (grp: string) => void; k: CardTopic; tab: string; /** 지금 카드 퀴즈 */ quiz: Quiz; /** 나라 카드에서 유명한 곳으로 건너왔을 때 돌아갈 나라 */ from?: string; at: string; page: "list" | "card" | "quiz" | "done"; /** 목록에서 보던 자리 */ top: number; qi: number; opts: string[]; wrong: Set<string>; ok: boolean; run: number; reward?: Reward; gain?: Gain; /** 방금 코로가 물어본 카드(열 때 되묻지 않아요) */ asked?: string; /** 카드를 새로 열었을 때만 친구들이 걸어 들어와요 */ fresh?: boolean; /** 지금 카드 이야기를 끝까지 들었어요 */ heard?: boolean; /** 지금 보는 장면(이야기 길의 몇 번째 칸, -1: 아직) · 넘기는 쪽 */ cut?: number; dir?: number }
+interface State { who: string; go: (grp: string) => void; k: CardTopic; tab: string; /** 지금 카드 퀴즈 */ quiz: Quiz; /** 나라 카드에서 유명한 곳으로 건너왔을 때 돌아갈 나라 */ from?: string; at: string; page: "list" | "card" | "quiz" | "done"; /** 목록에서 보던 자리 */ top: number; qi: number; opts: string[]; wrong: Set<string>; ok: boolean; run: number; reward?: Reward; gain?: Gain; /** 방금 짝꿍이 물어본 카드(열 때 되묻지 않아요) */ asked?: string; /** 카드를 새로 열었을 때만 친구들이 걸어 들어와요 */ fresh?: boolean; /** 지금 카드 이야기를 끝까지 들었어요 */ heard?: boolean; /** 지금 보는 장면(이야기 길의 몇 번째 칸, -1: 아직) · 넘기는 쪽 */ cut?: number; dir?: number }
 export type Reward = (kind: CardTopic, left: number) => Gain;
 let C: State | null = null;
 const KEY = (id: string) => "kk-tc-" + id;
@@ -115,7 +115,7 @@ const mark = (id: string, k: string) => { try { localStorage.setItem(KEY(id), JS
 const HEARD = (id: string) => "kk-tch-" + id;
 const heard = (id: string): string[] => { try { const a = JSON.parse(localStorage.getItem(HEARD(id)) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
 const markHeard = (id: string, k: string) => { try { localStorage.setItem(HEARD(id), JSON.stringify([...new Set([...heard(id), k])])); } catch { /* */ } };
-/** 이야기를 듣기 전에 코로가 묻는 말: 그 카드의 퀴즈 한 문제(답이 이야기 속에 있어요) */
+/** 이야기를 듣기 전에 짝꿍이 묻는 말: 그 카드의 퀴즈 한 문제(답이 이야기 속에 있어요) */
 export const hookQ = (k: CardTopic, id: string): string => (k === "great" ? PERSON[id].quiz[0][0] : k === "world" ? LAND_STORY[id].quiz[0][0] : k === "spot" ? PLACE_STORY[id].quiz[0][0] : "");
 const root = () => document.getElementById("tcm");
 const pic = (src: string, cls = "") => `<img class="tcpic ${cls}" src="${src}" alt="" draggable="false" loading="lazy">`;
@@ -218,7 +218,7 @@ function coinCard() {
 const steps = () => C!.from ? `<div class="tcrow"><button class="ghost" data-tc="back">◀ ${COUNTRY[C!.from].name}</button><button class="ghost" data-tc="read">🔊 듣기</button></div>` : `<div class="tcrow"><button class="ghost" data-tc="step:-1" aria-label="앞 카드">◀<small>앞 카드</small></button><button class="ghost" data-tc="list">목록</button><button class="ghost" data-tc="read">🔊 듣기</button><button class="ghost" data-tc="step:1" aria-label="다음 카드">▶<small>다음 카드</small></button></div>`;
 /** ◀ ▶ 로 넘기는 차례 */
 const order = (): string[] => (C!.k === "world" ? COUNTRIES.map((c) => c.k) : C!.k === "shop" ? MONEY.map((m) => String(m.v)) : album().map((f) => f.k));
-/** 이 카드가 몇 번째인지(코로가 하는 말을 돌아가며 고르려고) */
+/** 이 카드가 몇 번째인지(짝꿍이 하는 말을 돌아가며 고르려고) */
 const order2 = (id: string) => [...id].reduce((s, c) => s + c.charCodeAt(0), 0);
 /** 지금 카드에서 읽을 줄 */
 const lines = (): string[] => {
@@ -237,7 +237,7 @@ const now = () => C!.k === "great" ? { name: PERSON[C!.at].name, src: personPic(
 function quiz() {
   const q = C!.quiz[C!.qi];
   return `${X}<div class="tcdots">${C!.quiz.map((_, i) => `<i class="${i < C!.qi ? "d" : i === C!.qi ? "c" : ""}"></i>`).join("")}</div>
-    ${theater(C!.k, "", pic(now().src, "mid"), { cls: C!.ok ? "small yay" : "small", face: C!.ok ? "joy" : C!.wrong.size ? "oops" : "ask", koro: C!.ok ? 3 : 1, say: `<p class="tcq tcbub">${q[0]} <button class="tcear" data-tc="hear" aria-label="문제와 보기 다시 듣기">🔊</button></p>` })}
+    ${theater(C!.k, "", pic(now().src, "mid"), { cls: C!.ok ? "small yay" : "small", face: C!.ok ? "joy" : C!.wrong.size ? "oops" : "ask", pal: C!.ok ? 2 : 0, say: `<p class="tcq tcbub">${q[0]} <button class="tcear" data-tc="hear" aria-label="문제와 보기 다시 듣기">🔊</button></p>` })}
     <div class="tcopts">${C!.opts.map((o, i) => `<button class="opt ${C!.ok && o === q[1] ? "right" : C!.wrong.has(o) ? "wrong" : ""}" data-tc="pick:${i}" ${C!.ok || C!.wrong.has(o) ? "disabled" : ""}>${o}</button>`).join("")}</div>
     ${C!.ok ? `<button class="pri big wide" data-tc="next">다음 ▶</button>` : `<button class="ghost" data-tc="card">◀ 다시 읽어 보기</button>`}`;
 }
@@ -249,8 +249,8 @@ function nextCard(): { k: string; name: string } | undefined {
   return album().find((x) => no(x.k));
 }
 const faceOf = (k: string) => (C!.k === "great" ? personPic(k) : C!.k === "world" ? landPic(k) : placePic(k));
-/** 🎉 다 마친 무대: 안내 친구 · Pu언니 · 코로가 함께 축하해요 */
-const party = (src: string) => theater(C!.k, starred() && C!.k === "great" ? doneSay(PERSON[C!.at]) : CARD_DONE, pic(src, "mid"), { cls: "small yay party", face: "joy", koro: 3, fresh: true }).replace(/<\/div><\/div>$/, `<img class="tcpu" src="art/chars/ch-pu-heart.webp" alt="" draggable="false">${["⭐", "🎉", "✨", "⭐", "💛", "✨"].map((e, i) => `<i class="tcfly" style="--i:${i}">${e}</i>`).join("")}</div></div>`);
+/** 🎉 다 마친 무대: 안내 친구 · Pu언니 · 짝꿍이 함께 축하해요 */
+const party = (src: string) => theater(C!.k, starred() && C!.k === "great" ? doneSay(PERSON[C!.at]) : CARD_DONE, pic(src, "mid"), { cls: "small yay party", face: "joy", pal: 2, fresh: true }).replace(/<\/div><\/div>$/, `<img class="tcpu" src="art/chars/ch-pu-heart.webp" alt="" draggable="false">${["⭐", "🎉", "✨", "⭐", "💛", "✨"].map((e, i) => `<i class="tcfly" style="--i:${i}">${e}</i>`).join("")}</div></div>`);
 const DONE: Record<string, [string, string]> = { great: ["다음 위인", "👑 위인 퀴즈"], world: ["다음 나라", "🌏 나라 퀴즈"], spot: ["다음 갈 곳", "🏛️ 어디일까? 퀴즈"] };
 function done() {
   const n = now(), rest = C!.from ? undefined : nextCard(), [nx, all] = DONE[C!.k];
@@ -368,7 +368,7 @@ function onClick(ev: Event) {
   if (a === "back") return home();
   if (a === "pick") {
     const o = C.opts[Number(x)];
-    if (o === C.quiz[C.qi][1]) { C.ok = true; sfx("ok"); paint(); root()?.querySelector("[data-koro]")?.classList.add("hop"); read([cheer("ok"), o], 0, undefined, () => { /* */ }); } else { C.wrong.add(o); sfx("no"); paint(); say(NO_SAY); }
+    if (o === C.quiz[C.qi][1]) { C.ok = true; sfx("ok"); paint(); root()?.querySelector("[data-pal]")?.classList.add("hop"); read([cheer("ok"), o], 0, undefined, () => { /* */ }); } else { C.wrong.add(o); sfx("no"); paint(); say(NO_SAY); }
     return;
   }
   if (a === "next") {
@@ -394,7 +394,7 @@ function finish() {
 function readNow() {
   C!.cut = -1;
   try { if (localStorage.getItem("kk-swipe")) root()?.querySelector(".tchand")?.remove(); } catch { /* */ }
-  // 이름 → 코로의 물음(이 카드 퀴즈 하나) → 이야기 → 한가운데에서 코로가 한마디 → 끝
+  // 이름 → 짝꿍의 물음(이 카드 퀴즈 하나) → 이야기 → 한가운데에서 짝꿍이 한마디 → 끝
   const B = story(), id = C!.at, q = starred() && !seen(C!.who).includes(sid(id)) ? hookQ(C!.k, id) : "", mid = 1 + Math.ceil((B.length - 1) / 2), n = order2(id);
   const out: Beat[] = [B[0], ...(q ? [...(C!.asked === id ? [] : [{ t: q, who: "k" as const, i: -1 }]), { t: HIDE, who: "h" as const, i: -1, face: "ask" as const }] : []), ...B.slice(1, mid), ...(B.length > 4 && !C!.heard ? [{ t: MID[n % MID.length], who: "k" as const, i: -1 }] : []), ...B.slice(mid)];
   C!.asked = undefined;
