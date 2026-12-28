@@ -1,6 +1,6 @@
 /**
  * 👑 위인: 사진 → 한 일 → 퀴즈
- * - 진짜 사진이 남아 있는 사람은 사진(face: true), 옛날이라 얼굴 사진이 없는 여섯 분(DRAWN)은 새로 그린 상상 그림을 얼굴로 쓰고, 남긴 물건·그림의 진짜 사진을 카드에 함께 보여 줘요
+ * - 진짜 사진이 남아 있는 사람은 사진(face: true), 옛날이라 얼굴 사진이 없는 열일곱 분(DRAWN)은 새로 그린 상상 그림을 얼굴로 쓰고, 남긴 물건·그림의 진짜 사진을 카드에 함께 보여 줘요
  *   (세종대왕·이순신 장군의 흔한 초상화는 나중에 상상해서 그린 그림이고 저작권도 있어서 쓰지 않아요)
  * - 사진 출처와 허가: docs/photos.md
  * - did: 소리로 읽어 주는 글(녹음: scripts/voice/story_ko.py). quiz: [질문, 정답, 오답|오답]
@@ -203,8 +203,8 @@ export const PEOPLE: Person[] = [
     quiz: [["펠레가 어릴 때 공 대신 찬 것은?", "뭉친 양말", "수박|풍선"], ["펠레는 월드컵에서 몇 번 우승했을까요?", "세 번", "한 번|열 번"], ["펠레는 어느 나라 선수일까요?", "브라질", "중국|영국"]] }
 ];
 export const PERSON = Object.fromEntries(PEOPLE.map((p) => [p.k, p]));
-/** 사진이 없어 상상해서 그린 분들(그림 프롬프트: prompts 가지 docs/art/prompts/great.md · great-silla.md) */
-export const DRAWN = ["sejong", "yi", "jang", "shin", "kimys", "gwan"];
+/** 사진이 없어 상상해서 그린 분들(그림 프롬프트: prompts 가지 docs/art/prompts/great.md · great-silla.md · great-korea.md) */
+export const DRAWN = ["sejong", "yi", "jang", "shin", "kimys", "gwan", "gyebaek", "eulji", "gwanggae", "seondeok", "jangbo", "gang", "heojun", "kimhd", "mandeok", "jeong", "kimjh"];
 export const DRAWN_CAP = "상상해서 그린 그림이에요";
 /** 대표 그림(얼굴) · 진짜 사진 */
 export const personPic = (k: string) => (DRAWN.includes(k) ? `art/great/great-${k}.webp` : personPhoto(k));
