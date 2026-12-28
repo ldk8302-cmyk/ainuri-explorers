@@ -6,11 +6,13 @@
  */
 import { say, hush, warmVoice } from "../core/speech";
 import { sfx } from "../core/sound";
-import { emojify } from "./emoji";
+import { emojify as emo, plainArrow } from "./emoji";
+import { bar, quiet, speak } from "./topicStage";
 import { DAYLINE, DOW, EX, GUIDE, HAND_SAY, MDAY, NEAR, daySay, dowSay, fiveSay, minSay, monSay, timeSay, weekSay, type GuideKind } from "../data/timeGuide";
 import type { Gain } from "../game/activity";
+const emojify = (h: string) => emo(plainArrow(h));
 
-interface State { k: GuideKind; who: string; go: () => void; reward?: () => Gain; i: number; /** 지금 읽는 줄(-1: 안 읽어요) */ on: number; run: number; /** 직접 해 보는 중 */ try: boolean; h: number; m: number; pick: number; show: boolean; gain?: Gain }
+interface State { k: GuideKind; who: string; go: () => void; reward?: () => Gain; i: number; /** 지금 읽는 줄(-1: 안 읽어요) */ on: number; run: number; /** 직접 해 보는 중 */ try: boolean; h: number; m: number; pick: number; show: boolean; gain?: Gain; /** 앞 쪽 끝에서 코로가 이미 물어본 쪽 */ hint?: number }
 let G: State | null = null;
 const root = () => document.getElementById("tgm");
 const KEY = (id: string) => "kk-tg-" + id;
@@ -111,19 +113,19 @@ function fig(): string {
 const X = `<button class="mx" data-g="x" aria-label="닫기">✕</button>`;
 function list() {
   const L = pages(), n = L.filter((p) => has(p.k)).length, all = n === L.length, next = Math.max(0, L.findIndex((p) => !has(p.k)));
-  return `${X}<h2>${GUIDE[G!.k].title}</h2><p class="tcwho">${G!.k === "clock" ? "시계 보는 방법" : "달력 보는 방법"}을 배워요</p>
+  return `${X}<h2>${GUIDE[G!.k].title}</h2><p class="tcwho">${G!.k === "clock" ? "시계 보는 방법" : "달력 보는 방법"}을 배워요</p>${bar("clock", GUIDE[G!.k].hello)}
     <p class="tcprog">⭐ ${n} / ${L.length}<span><i style="width:${Math.round((n / L.length) * 100)}%"></i></span></p>
     <div class="tcls">${L.map((p, i) => `<button class="tcl tgl" data-g="open:${i}"><i>${p.icon}</i><span><b>${i + 1}. ${p.name}</b><small>${p.hint}</small></span><em>${has(p.k) ? "⭐" : "▶"}</em></button>`).join("")}</div>
     <div class="tcfoot tgfoot">${all ? "" : `<button class="pri" data-g="open:${next}">${n ? "이어서 배우기" : "처음부터 배우기"} ▶</button>`}<button class="${all ? "pri" : "ghost"}" data-g="quiz">${GUIDE[G!.k].quiz} ▶</button></div>`;
 }
 function body() {
   const p = page(), L = pages();
-  return `${X}<div class="tcdots">${L.map((_, i) => `<i class="${i < G!.i ? "d" : i === G!.i ? "c" : ""}"></i>`).join("")}</div><h2>${p.icon} ${p.name}</h2>
+  return `${X}<div class="tcdots">${L.map((_, i) => `<i class="${i < G!.i ? "d" : i === G!.i ? "c" : ""}"></i>`).join("")}</div><h2>${p.icon} ${p.name}</h2>${bar("clock", p.hook, "tell")}
     <div class="tgfig" id="tgfig">${fig()}</div>${p.ask ? `<button class="tgask" data-g="ask">👆 ${p.ask}</button>` : ""}
-    <ol class="tcdid">${p.lines.map((t, i) => `<li data-g="line:${i}" data-i="${i}">${t}</li>`).join("")}</ol>
+    <ol class="tcdid path">${p.lines.map((t, i) => `<li data-g="line:${i}" data-i="${i}" role="button" tabindex="0" aria-label="${t}"><i>${i + 1}</i></li>`).join("")}</ol>
     <div class="tcfoot"><div class="tcrow"><button class="ghost" data-g="step:-1">◀ ${G!.i ? "앞" : "목록"}</button><button class="ghost" data-g="read">🔊 듣기</button><button class="pri" data-g="step:1">${G!.i === L.length - 1 ? "다 배웠어요!" : "다음 ▶"}</button></div></div>`;
 }
-const done = () => `${X}<h2>🎉 다 배웠어요!</h2><div class="tgfig">${G!.k === "clock" ? bigClock(3, 0) : bigCal(EX.m, EX.st, EX.n, { cells: { 15: Y } })}</div><p class="tcwho">${GUIDE[G!.k].done}</p>${G!.gain ? `<p class="tcgain">💰 +${G!.gain.pt}P${G!.gain.lines.map((l) => `<br>${l}`).join("")}</p>` : ""}
+const done = () => `${X}<h2>🎉 다 배웠어요!</h2>${bar("clock", GUIDE[G!.k].done, "joy")}<div class="tgfig">${G!.k === "clock" ? bigClock(3, 0) : bigCal(EX.m, EX.st, EX.n, { cells: { 15: Y } })}</div>${G!.gain ? `<p class="tcgain">💰 +${G!.gain.pt}P${G!.gain.lines.map((l) => `<br>${l}`).join("")}</p>` : ""}
   <button class="pri big wide" data-g="quiz">${GUIDE[G!.k].quiz} ▶</button><button class="ghost wide" data-g="list">목록으로</button>`;
 function paint() {
   const m = root(); if (!m || !G) return;
@@ -133,17 +135,24 @@ function paint() {
 function redraw() {
   const f = document.getElementById("tgfig"); if (!f || !G) return;
   f.innerHTML = emojify(fig());
-  root()!.querySelectorAll<HTMLElement>(".tcdid li").forEach((e) => { const on = Number(e.dataset.i) === G!.on; e.classList.toggle("on", on); if (on) e.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); });
+  root()!.querySelectorAll<HTMLElement>(".tcdid li").forEach((e) => { const on = Number(e.dataset.i) === G!.on; if (on || (G!.on >= 0 && e.classList.contains("on"))) e.classList.add("ok"); e.classList.toggle("on", on); });
 }
 function stop() { if (G) G.run++; hush(); }
 function read(i = 0, one = false) {
   if (!G || G.i < 0 || G.i >= pages().length) return;
-  const run = ++G.run, L = page().lines, step = (n: number) => {
-    if (!G || G.run !== run) return;
-    if (n >= L.length || (one && n > i)) { G.on = -1; if (!one) { mark(G.who, `${G.k}:${page().k}`); if (page().ask) { redraw(); say(page().ask!); return; } } redraw(); return; }
-    G.on = n; G.try = false; redraw(); if (L[n + 1]) warmVoice(L[n + 1], "ko"); say(L[n], "ko-KR", () => step(n + 1));
+  const run = ++G.run, L = page().lines, mine = () => !!G && G.run === run, koro = (t: string, end: () => void) => { speak(root(), "clock", t, "k"); say(t, "ko-KR", () => { if (mine()) end(); }); };
+  /** 다 읽으면: 해 볼 것 → 코로가 다음 쪽을 궁금해해요 */
+  const wrap = () => {
+    const n = pages()[G!.i + 1], tease = () => { root()?.querySelector('[data-g="step:1"]')?.classList.add("bob"); if (!n) { quiet(root()); return; } G!.hint = G!.i + 1; koro(n.hook, () => quiet(root())); };
+    if (!page().ask) return tease();
+    speak(root(), "clock", page().ask!, "h", "tell"); say(page().ask!, "ko-KR", () => { if (mine()) tease(); });
   };
-  step(i);
+  const step = (n: number) => {
+    if (!G || G.run !== run) return;
+    if (n >= L.length || (one && n > i)) { G.on = -1; if (!one) { mark(G.who, `${G.k}:${page().k}`); redraw(); return wrap(); } quiet(root()); redraw(); return; }
+    G.on = n; G.try = false; redraw(); speak(root(), "clock", L[n], "h"); if (L[n + 1]) warmVoice(L[n + 1], "ko"); say(L[n], "ko-KR", () => step(n + 1));
+  };
+  if (!one && i === 0 && G.hint !== G.i) { G.on = -1; koro(page().hook, () => step(0)); } else { G.hint = undefined; step(i); }
 }
 function open(i: number) {
   const g = G!; stop(); g.i = i; g.on = -1; g.try = false; g.h = 10; g.m = 10; g.pick = -1; g.show = false; sfx("tap");
@@ -156,8 +165,8 @@ function open(i: number) {
 }
 /** 직접 해 보기: 읽기를 멈추고 그림을 바꾼 뒤 읽어 줘요 */
 function act(f: (g: State) => string | string[]) {
-  const g = G!; stop(); g.on = -1; const t = f(g); g.try = true; sfx("pop"); redraw();
-  const L = Array.isArray(t) ? t : [t], run = g.run, go = (i: number) => { if (G && G.run === run && L[i]) say(L[i], "ko-KR", () => go(i + 1)); }; go(0);
+  const g = G!; stop(); g.on = -1; const t = f(g); g.try = true; sfx("pop"); redraw(); quiet(root());
+  const L = Array.isArray(t) ? t : [t], run = g.run, go = (i: number) => { if (G && G.run === run && L[i]) { speak(root(), "clock", L[i], "h", "joy"); say(L[i], "ko-KR", () => go(i + 1)); } else if (G && G.run === run) quiet(root()); }; go(0);
 }
 const add = (g: State, d: number) => { const t = (((g.h % 12) * 60 + g.m + d) % 720 + 720) % 720; g.h = Math.floor(t / 60) || 12; g.m = t % 60; };
 function back() { if (!G || G.i < 0) return closeGuide(); stop(); G.i = -1; sfx("tap"); paint(); }
@@ -174,7 +183,7 @@ function onClick(ev: Event) {
   if (a === "open") return open(n);
   if (a === "step") { mark(G.who, `${G.k}:${page().k}`); return G.i + n < 0 ? back() : open(G.i + n); }
   if (a === "read") return read();
-  if (a === "line") return read(n, true);
+  if (a === "line") { root()?.querySelector(".tcbox")?.scrollTo?.({ top: 0, behavior: "smooth" }); return read(n, true); }
   if (a === "ask") { stop(); return say(page().ask!); }
   const k = page().k;
   if (a === "hand") { if (k === "hands") act((g) => { g.pick = n; return HAND_SAY[n]; }); return; }

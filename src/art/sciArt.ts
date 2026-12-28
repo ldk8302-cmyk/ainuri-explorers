@@ -80,9 +80,9 @@ export const cupPic = (lv: number, c = "#9fdcff") => sm(glass(48, 64, 16, 106, l
 /** 어떤 돌을 넣었는지 가린 컵(물 높이만 보여요) */
 export const cupHide = (lv: number) => sm(`${glass(48, 64, 16, 106, lv, "#9fdcff")}<rect x="40" y="76" width="80" height="34" rx="6" fill="#f3c48c" ${T1}/>${tx(80, 100, "?", 24)}`, "아래를 가린 물컵");
 /** 물통: [그림, 가라앉나요] */
-export function tankPic(items: [string, boolean][]) {
+export function tankPic(items: [string, boolean][], move = false) {
   const n = items.length;
-  return lg(`<path d="M20 62q18-8 35 0t35 0t35 0t35 0t35 0t35 0t35 0t35 0v118q0 8-8 8h-264q-8 0-8-8z" fill="#a8dcf5" ${ST}/>${items.map((it, i) => em(it[0], 52 + i * (216 / Math.max(1, n - 1)), it[1] ? 162 : 54, 44)).join("")}`, "물통 속 물건");
+  return lg(`<path d="M20 62q18-8 35 0t35 0t35 0t35 0t35 0t35 0t35 0t35 0v118q0 8-8 8h-264q-8 0-8-8z" fill="#a8dcf5" ${ST}/>${items.map((it, i) => (move ? `<g class="lzdrop ${it[1] ? "dn" : "up"}">` : "") + em(it[0], n === 1 ? 160 : 52 + i * (216 / Math.max(1, n - 1)), it[1] ? 162 : 54, 44) + (move ? "</g>" : "")).join("")}`, "물통 속 물건");
 }
 
 // ── 소리 ──
@@ -104,7 +104,7 @@ export function plantPic(k: number) { // 0 씨앗 1 새싹 2 잎과 줄기 3 꽃
 }
 export type PPart = "꽃" | "잎" | "줄기" | "뿌리";
 export function plantParts(p: PPart) {
-  const at: Record<PPart, [number, number, number]> = { 꽃: [160, 40, 36], 잎: [204, 92, 26], 줄기: [160, 116, 15], 뿌리: [160, 166, 30] }, [x, y, r] = at[p];
+  const at: Record<PPart, [number, number, number]> = { 꽃: [160, 40, 36], 잎: [190, 86, 34], 줄기: [160, 116, 15], 뿌리: [160, 166, 30] }, [x, y, r] = at[p];
   return lg(`<path d="M2 138h316v42q0 18-18 18h-280q-18 0-18-18z" fill="#c99a6b"/><path d="M2 138h316" ${ST}/><path d="M160 138q-4 20-26 34M160 138q0 26-2 48M160 138q4 20 28 32M150 156q-14 0-20 2M170 156q14-2 22 0" fill="none" stroke="#f3e3c8" stroke-width="5" stroke-linecap="round"/><path d="M160 138v-86" stroke="#5fae54" stroke-width="8" stroke-linecap="round"/>${lf(163, 100, 1, 2.2)}${lf(157, 92, -1, 2.2)}${flw(160, 40, 19)}<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ff4d5e" stroke-width="5" stroke-dasharray="9 6"/>`, "식물의 모습", "#e3f5ff");
 }
 /** 나란한 두 화분: 해·물을 주었는지 */
@@ -115,6 +115,15 @@ const potIn = (x: number, p: Pot) => {
 };
 export const potPair = (a: Pot, b: Pot) => sm(`${potIn(42, a)}${potIn(118, b)}<path d="M80 12v96" stroke="#d8c8b4" stroke-width="2" stroke-dasharray="5 5"/>`, "두 화분");
 export const potOne = (p: Pot) => sm(potIn(80, p), "화분");
+/** 햇빛과 물이 다 있으면 꽃이 피고, 없으면 시들어요(수업) */
+export const potGrow = (p: Pot) => {
+  const ic = (e: string, on: boolean, x: number) => `<g opacity="${on ? 1 : 0.35}">${em(e, x, 34, 40)}</g>${on ? "" : `<path d="M${x - 16} 18l32 32m0-32l-32 32" stroke="#ff4d5e" stroke-width="5" stroke-linecap="round"/>`}`, ok = p.sun && p.water, pot = `<path d="M124 134h72l-10 52h-52z" fill="#e59a63" ${ST}/><path d="M120 128h80v14h-80z" fill="#f0ad78" ${ST}/>`;
+  const live = `<path d="M160 128V72" stroke="#5fae54" stroke-width="7" stroke-linecap="round"/>${lf(162, 112, 1, 1.9)}${lf(158, 102, -1, 1.9)}${flw(160, 62, 17)}`;
+  const c = p.sun || p.water ? "#8fae5a" : "#a58b5b", sad = `<path d="M160 128Q158 84 186 82q20 0 20 24" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M160 112q-26 4-32 22q20 2 32-14z" fill="${c}" ${T1}/><path d="M164 104q22 6 26 24q-20 0-27-16z" fill="${c}" ${T1}/><circle cx="206" cy="112" r="9" fill="${c}" ${T1}/>`;
+  return lg(`<path d="M2 170h316v12q0 16-16 16h-284q-16 0-16-16z" fill="#f4cfa6"/>${ok ? `<g class="lzgrow">${live}</g>` : sad}${pot}${ic("☀️", p.sun, 46)}${ic("💧", p.water, 274)}`, ok ? "꽃이 핀 화분" : "시든 화분", p.sun ? "#fff6dc" : "#e6eaf3");
+};
+/** 물컵 속에 퐁당: melt면 저을수록 작아지며 녹아요(e: 이모지 · 그림 파일 · "salt") */
+export const cupIn = (e: string, melt: boolean) => sm(`${glass(42, 76, 12, 108, 0.72, "#bfe6fb")}${!e ? "" : `<g class="${melt ? "lzmelt" : "lzdrop dn"}">${e === "salt" ? [[66, 90], [74, 97], [82, 91], [90, 98], [97, 92], [70, 99], [86, 99], [78, 94]].map(([x, y]) => `<rect x="${x}" y="${y}" width="5" height="5" rx="1" fill="#fff" stroke="#9fb6c8" stroke-width=".8"/>`).join("") : e.startsWith("art/") ? `<image href="${e}" x="62" y="68" width="36" height="36"/>` : em(e, 80, 86, 36)}</g>${melt ? `<path class="lzstir" d="M96 6L84 88" stroke="#b9825a" stroke-width="5" stroke-linecap="round"/>` : ""}`}`, "물컵");
 /** 해가 있는 쪽으로 기운 화분(해는 가려 둬요) */
 export const leanPot = (s: Side) => { const d = s === "L" ? -1 : 1; return lg(`<path d="M2 160h316v22q0 16-16 16h-284q-16 0-16-16z" fill="#f4cfa6"/><path d="M130 124h60l-8 52h-44z" fill="#e59a63" ${ST}/><path d="M160 124q0-34 ${d * 46}-68" fill="none" stroke="#5fae54" stroke-width="7" stroke-linecap="round"/>${lf(160 + d * 8, 92, d, 1.7)}${lf(160 + d * 24, 74, d, 1.7)}${lf(160 + d * 44, 58, d, 1.7)}${tx(30, 60, "?", 34, "#ff6b6b")}${tx(290, 60, "?", 34, "#ff6b6b")}`, "한쪽으로 기울어 자란 화분", "#fff1d9"); };
 /** 날마다 자란 키(칸 수) */

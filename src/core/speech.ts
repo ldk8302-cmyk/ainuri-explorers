@@ -458,8 +458,8 @@ export const ttsOk = () => ttsState() !== "none";
 
 // ── 🔤 파닉스: 알파벳 한 글자는 "B is for ball"처럼 낱말과 함께 읽어요 ──
 export const PHONICS: Record<string, string> = {
-  a: "apple", b: "ball", c: "cat", d: "dog", e: "egg", f: "fish", g: "goat", h: "hat", i: "igloo", j: "jam", k: "kite", l: "lion", m: "moon",
-  n: "nest", o: "octopus", p: "pig", q: "queen", r: "rabbit", s: "sun", t: "tiger", u: "umbrella", v: "van", w: "water", x: "fox", y: "yo-yo", z: "zebra"
+  a: "apple", b: "ball", c: "cat", d: "dog", e: "egg", f: "fish", g: "grapes", h: "hat", i: "ice cream", j: "jacket", k: "kite", l: "lion", m: "moon",
+  n: "nose", o: "octopus", p: "pig", q: "queen", r: "rabbit", s: "sun", t: "tiger", u: "umbrella", v: "violin", w: "water", x: "fox", y: "yo-yo", z: "zebra"
 };
 /** 낱자 이름(한국어 목소리가 낱자를 그대로는 잘 못 읽어요) */
 const JAMO: Record<string, string> = { ㄱ: "기역", ㄴ: "니은", ㄷ: "디귿", ㄹ: "리을", ㅁ: "미음", ㅂ: "비읍", ㅅ: "시옷", ㅇ: "이응", ㅈ: "지읒", ㅊ: "치읓", ㅋ: "키읔", ㅌ: "티읕", ㅍ: "피읖", ㅎ: "히읗", ㄲ: "쌍기역", ㄸ: "쌍디귿", ㅃ: "쌍비읍", ㅆ: "쌍시옷", ㅉ: "쌍지읒", ㅏ: "아", ㅑ: "야", ㅓ: "어", ㅕ: "여", ㅗ: "오", ㅛ: "요", ㅜ: "우", ㅠ: "유", ㅡ: "으", ㅣ: "이", ㅐ: "애", ㅔ: "에" };

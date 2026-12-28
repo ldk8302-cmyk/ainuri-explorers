@@ -14,6 +14,15 @@
 
 모두 배우면 처음 한 번 포인트(`LESSON_PT`, src/game/rewards.ts)를 받아요. 배운 쪽은 `kk-lz-<친구>`에 저장돼요(`src/game/lessonLog.ts`).
 
+## 🧵 이어짐
+- 쪽을 마칠 때 코로가 다음 쪽을 궁금해하는 말을 해요(`src/data/lesson/hook.ts`의 `HOOK` · 연습 앞은 `TRY`). 쪽을 더하면 `HOOK`도 한 줄 써요
+- 끝 화면은 첫 상황극의 마무리(`END`) → 다음 단계 예고 → 생활 미션 → 정리 차례예요
+- 그림을 바꿀 때는 **말하는 수 · 이름과 그림이 같은지** 꼭 견줘요(개수, 칸 수, 뜨고 가라앉기, 첫소리)
+
+## 🎭 주제별 무대
+위인 · 꽃과 식물 · 동물공룡 · 유명한 곳 · 세계 여행 · 돈 세기 · 시계 · 달력은 안내 친구와 코로가 함께 나와요(`src/data/topicStage.ts`, `src/ui/topicStage.ts`).
+이름 → 코로의 물음(그 카드 퀴즈 하나) → 사진 앞에서 한 장면씩 → 한가운데 코로의 한마디 → 퀴즈 또는 다음 카드 예고. 글은 말풍선에만 나오고, 번호를 누르면 그 장면부터 다시 들어요.
+
 ## 파일
 - 글 · 그림: `src/data/lesson/{h,m,e,s,a,c}.ts`, 도구는 `kit.ts`, 친구 그림은 `index.ts`
 - 화면: `src/ui/lesson.ts` · 시험: `tests/unit/lesson.test.ts`, `tests/e2e/lesson.spec.ts`

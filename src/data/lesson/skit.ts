@@ -4,6 +4,7 @@
  * - 줄: [말하는 친구, Pu언니 모습, 코로 모습, 말]
  */
 import type { LPage } from "./kit";
+import { ending } from "./hook";
 type L = ["p" | "k", string, number, string];
 const S: Record<string, [L[], string]> = {
   h1: [[["k", "basic", 7, "편지가 왔는데, 글자를 못 읽겠어요. 야옹!"], ["p", "surprise", 7, "괜찮아, 코로야. 글자는 두 친구만 알면 돼."], ["k", "wave", 2, "두 친구요? 누구예요? 얼른 만나고 싶어요!"]], "집에서 내 이름 속 자음을 찾아봐요!"],
@@ -37,11 +38,16 @@ const S: Record<string, [L[], string]> = {
   c4: [[["k", "surprise", 7, "꽈당! 명령대로 갔는데 바위에 부딪혔어요."], ["p", "heart", 7, "괜찮아. 틀린 곳을 찾아서 고치면 돼."], ["k", "wave", 2, "코로 탐정이 벌레를 찾아낼게요!"]], "잘 안 된 일이 있으면 어디부터 고칠지 찾아봐요!"],
   c5: [[["k", "birthday", 8, "언니 생일에 게임을 만들어 주고 싶어요!"], ["p", "heart", 4, "정말? 어떤 게임이야?"], ["k", "laugh", 3, "별을 줍는 게임이요! 만드는 법을 알려 주세요."]], "하고 싶은 게임을 종이에 그려 봐요!"]
 };
+/** 같은 바닥에 나란히 선 두 친구. Pu언니 그림은 앉은 모습 · 선 모습의 크기가 달라서 키를 맞춰요 */
+const TALL = ["cook", "rain", "wave", "ballet", "birthday", "sleepy"];
+export const duo = (pu: string, ko: number, say: "p" | "k" | "") => `<div class="lzskit"><button data-g="t:0" class="${say === "p" ? "say" : ""}${TALL.includes(pu) ? " tall" : ""}" aria-label="Pu언니"><img src="art/chars/ch-pu-${pu}.webp" alt="" draggable="false"></button><button data-g="t:1" class="ko ${say === "k" ? "say" : ""}${ko === 5 ? " lie" : ""}" aria-label="코로"><img src="art/koro/k${ko}.webp" alt="" draggable="false"></button></div>`;
+/** 이야기가 풀리는 마무리: 코로 → Pu언니 */
+export const finale = (id: string): L[] => { const e = ending(id); return [["k", "laugh", 2, e[0]], ["p", "heart", 3, e[1]]]; };
 const TAP = ["준비됐나요? 언니랑 함께 배워 봐요!", { t: "", s: "ani:cat" }] as const;
 export const skit = (id: string): LPage => {
   const L = S[id][0];
   return { k: "skit", icon: "🎬", name: "Pu언니와 코로 이야기", lines: L.map((l) => l[3]), ask: "이제 함께 배우러 가요!", taps: [TAP[0], TAP[1]],
-    fig: (s) => { const l = L[Math.min(s.on, L.length - 1)], w = s.on >= L.length ? "" : l[0]; return `<div class="lzskit"><button data-g="t:0" class="${w === "p" || s.t === 0 ? "say" : ""}" aria-label="Pu언니"><img src="art/chars/ch-pu-${l[1]}.webp" alt="" draggable="false"></button><button data-g="t:1" class="ko ${w === "k" || s.t === 1 ? "say" : ""}" aria-label="코로"><img src="art/stickers/r${l[2]}.webp" alt="" draggable="false"></button></div>`; } };
+    fig: (s) => { const l = L[Math.min(s.on, L.length - 1)], w = s.on >= L.length ? "" : l[0]; return duo(l[1], l[2], w === "p" || s.t === 0 ? "p" : w === "k" || s.t === 1 ? "k" : ""); } };
 };
 /** 상황극에서 지금 말하는 친구(말풍선이 이 친구에게서 나와요) */
 export const speaker = (id: string, i: number) => S[id][0][Math.min(i, S[id][0].length - 1)][0];

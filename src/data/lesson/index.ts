@@ -23,8 +23,10 @@ export const PAL: Record<LvSubj, { name: string; bg: string; face: Record<string
   c: { name: "코딩 로봇", ...Q("art/code/", "robot/rb-hall", "cr-wave", "cr-wave", "cr-wow", "cr-cheer") }
 };
 /** Pu언니(함께 연습하는 선생님 — 과목마다 다른 옷)와 코로(같이 배우는 친구) — 앱의 그림 그대로예요 */
-const PF = (k: string) => `art/chars/ch-pu-${k}.webp`, KF = (n: number) => `art/stickers/r${n}.webp`;
+const PF = (k: string) => `art/chars/ch-pu-${k}.webp`, KF = (n: number) => `art/koro/k${n}.webp`;
 export const PU: Record<LvSubj | "wave" | "heart" | "laugh" | "oh", string> = { h: PF("flower"), m: PF("cook"), e: PF("basic"), s: PF("rain"), a: PF("dancer"), c: PF("basic"), wave: PF("wave"), heart: PF("heart"), laugh: PF("laugh"), oh: PF("surprise") };
-export const KORO = { sit: KF(1), hi: KF(2), joy: KF(3), heart: KF(4), hm: KF(7) };
+/** 상황극에서 두 친구가 서 있는 곳(말하는 이야기와 어울리게) */
+export const SET: Record<string, string> = Object.fromEntries(Object.entries({ h: "library/lb-attic", m: "market/mk-street", e: "talk/en-cafe", s: "season/fr-spring", a: "heart/ht-bloom", c: "honor/ho-yard", s3: "rainbow/rainhill", s4: "lab/la-room", s5: "star/sk-hill", h4: "honor/ho-room", m5: "market/mk-shop", c5: "farm/party" }).map(([k, v]) => [k, `art/quest/${v}.webp`]));
+export const KORO = { sit: KF(1), hi: KF(2), joy: KF(3), heart: KF(4), hm: KF(6) };
 /** 연습을 시작할 때 Pu언니가 하는 말 */
 export const INTRO = ["Pu언니랑 같이 해 볼까요?", "이번에는 직접 해 봐요! 언니가 도와줄게요.", "코로도 옆에서 응원하고 있어요. 시작!"];

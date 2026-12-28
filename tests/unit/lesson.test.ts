@@ -2,7 +2,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { LESSONS, PAL, PU, KORO } from "../../src/data/lesson";
+import { ending, hookOf } from "../../src/data/lesson/hook";
 import { keyLines, recapPages } from "../../src/data/lesson/recap";
+import type { LS } from "../../src/data/lesson/kit";
 import { voiceHash } from "../../src/core/speech";
 import { walkAll } from "./lessonWalk";
 
@@ -23,6 +25,26 @@ describe("단계별 수업", () => {
       expect(recapPages(P).length, id).toBeGreaterThanOrEqual(4); for (const p of recapPages(P)) for (const t of keyLines(id, p)) expect(t, id + p.k).toBeTruthy();
     }
   });
+  test("🧵 쪽마다 코로가 다음을 궁금해하고, 이야기는 마무리와 다음 단계 예고로 끝나요", () => {
+    for (const id of IDS) {
+      const P = LESSONS[id].pages; const from = P.findIndex((p, i) => i && p.k !== "rev") + 1; // 첫 쪽은 상황극이 이어 줘요
+      for (let i = from; i < P.length; i++) expect(hookOf(id, P, i), `${id}/${P[i].k}`).toMatch(/[?!.]$/);
+      expect(new Set(P.map((_, i) => hookOf(id, P, i)).filter(Boolean)).size, id).toBe(P.length - from); // 같은 말을 되풀이하지 않아요
+      const E = ending(id); expect(E.filter(Boolean).length, id).toBeGreaterThanOrEqual(id[1] === "5" ? 2 : 3);
+    }
+  });
+  test("🔢 말하는 개수만큼 그림이 나와요(\"세 개\"라고 하면 정말 세 개)", () => {
+    const N = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"]; let n = 0;
+    for (const id of IDS) for (const p of LESSONS[id].pages) {
+      const st: LS = { on: 0, t: -1, a: 0, b: 0, n: 0, ...p.init };
+      p.lines.forEach((l, i) => {
+        const x = typeof l === "string" ? { t: l } : l; Object.assign(st, "set" in x ? x.set : {}); st.on = i;
+        const D = [...(p.fig?.(st) ?? "").matchAll(/data-n="(\d+)"/g)].map((m) => +m[1]), sum = D.reduce((a, b) => a + b, 0);
+        for (const m of x.t.matchAll(/(?<!이름이 )(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열) ?(개|마리|명|송이|대|권|자루|켤레|장)/g)) if (D.length) { n++; expect([...D, sum], `${id}/${p.k} ${x.t}`).toContain(N.indexOf(m[1])); }
+      });
+    }
+    expect(n).toBeGreaterThanOrEqual(4);
+  });
   test("연습은 그 단계 퀴즈와 같은 문제이고, 소리 내어 읽는 문제는 없어요", () => {
     for (const id of IDS) for (const p of LESSONS[id].pages) if (p.q) for (let i = 0; i < 4; i++) { const q = p.q(); expect(q.sub, id + p.k).toBeTruthy(); expect(["speak", "anim"]).not.toContain(q.f); }
   });
@@ -37,7 +59,7 @@ describe("단계별 수업", () => {
     expect([...miss]).toEqual([]);
   });
   test("Pu언니와 코로가 여러 수업에 나와요", () => {
-    const at = new Set<string>(); walkAll((h, a) => { if (/ch-pu-|stickers\/r\d/.test(h)) at.add(a.split("/")[0]); });
+    const at = new Set<string>(); walkAll((h, a) => { if (/ch-pu-|art\/koro\/k\d/.test(h)) at.add(a.split("/")[0]); });
     expect(at.size).toBeGreaterThanOrEqual(8);
   });
   test("말은 짧고, 모두 녹음돼 있어요(한국어: 학습방 목소리 · 영어: 원래 목소리)", () => {

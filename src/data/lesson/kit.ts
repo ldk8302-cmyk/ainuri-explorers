@@ -30,8 +30,13 @@ export const practice = (s: LvSubj, lv: number, ...ts: string[]) => (): QOut => 
 };
 export const drill = (k: string, icon: string, name: string, q: () => QOut): LPage => ({ k, icon, name, lines: [], q });
 
+/** 그림체를 맞춰요: 새 그림이 없는 이모지는 앱에 있는 같은 화풍의 그림으로 바꿔요 */
+export const ALT: Record<string, string> = {
+  "🐰": "quest/heart/rabbit", "🐇": "quest/heart/rabbit", "🦊": "chars/ch-fox", "🐻": "chars/ch-bear", "🐭": "quest/library/mouse", "🐱": "items/it-cat", "🎩": "wear/t_magic", "👻": "chars/ch-p-ghost", "🐚": "quest/sea/shell", "🧲": "quest/lab/magnet",
+  "🤖": "code/cr-wave", "😊": "arts/face-happy", "😢": "arts/face-sad", "😠": "arts/face-angry", "😴": "arts/face-sleepy", "👋": "koro/k2", "👏": "arts/pose-clap-0", "🦘": "quest/body/roo-jump", "🪨": "items/it-rock", "🚩": "items/it-flag", "⭐": "quest/star/star", "🏷️": "quest/market/mk-tag", "💖": "items/it-pl-heart"
+};
 /** 그림 하나: 파일(art/…) · SVG · 이모지 */
-export const pic = (p: string, cls = "") => (p.startsWith("art/") ? `<img class="lzp ${cls}" src="${p}" alt="" draggable="false">` : p.startsWith("<") ? `<span class="lzsvg ${cls}">${p}</span>` : `<span class="lze ${cls}">${p}</span>`);
+export const pic = (e: string, cls = ""): string => { const p = ALT[e] ? `art/${ALT[e]}.webp` : e; return p.startsWith("art/") ? `<img class="lzp ${ALT[e] ? "al " : ""}${cls}" src="${p}" alt="" draggable="false">` : p.startsWith("<") ? `<span class="lzsvg ${cls}">${p}</span>` : `<span class="lze ${cls}">${p}</span>`; };
 /** 누르는 카드들. hot: 빛나는 카드(누르기 전에 읽는 줄에 맞춰) */
 export const cards = (L: readonly (readonly [string, string])[], s: LS, o: { n?: number; hot?: number[]; cls?: string; k?: string } = {}) =>
   `<div class="lzg n${o.n || 3} ${o.cls || ""}">${L.map(([p, w], i) => `<button data-g="${o.k || "t"}:${i}" class="${(s.t < 0 ? o.hot?.includes(i) : !o.k && s.t === i) ? "on" : ""}">${p ? pic(p) : ""}${w ? `<b>${w}</b>` : ""}</button>`).join("")}</div>`;
@@ -40,7 +45,8 @@ export const picks = (k: string, L: readonly string[], at: number, cls = "") => 
 export const tag = (t: string) => `<p class="lztag">${t}</p>`;
 export const tiles = (...L: string[]) => `<div class="lzt">${L.map((t) => (/^[+＋=→−-]$/.test(t) ? `<i>${t}</i>` : `<b${t.length > 3 ? ' class="s"' : ""}>${t}</b>`)).join("")}</div>`;
 export const row = (...L: string[]) => `<div class="lzrow">${L.join("")}</div>`;
-export const many = (e: string, n: number, cls = "") => `<div class="lzmany ${cls}">${Array.from({ length: n }, () => pic(e)).join("")}</div>`;
+/** 여러 개를 하나씩 톡톡 놓아요. gone: 뒤에서부터 몇 개가 없어졌는지 */
+export const many = (e: string, n: number, cls = "", gone = 0) => `<div class="lzmany ${cls}" data-n="${n}">${Array.from({ length: n }, (_, i) => `<span class="in" style="--i:${i}">${pic(e, i >= n - gone ? "gone" : "")}</span>`).join("")}</div>`;
 export const go = (t: string, k = "go") => `<div class="lzr"><button data-g="${k}:0" class="lzgo">${t}</button></div>`;
 /** 누른 것이 있으면 그것, 없으면 읽는 줄에 맞춘 것 */
 export const now = (s: LS, by: number[]) => (s.t >= 0 ? s.t : by[Math.min(s.on, by.length - 1)] ?? 0);
