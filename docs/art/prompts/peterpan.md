@@ -2,6 +2,8 @@
 
 모두 **65장**이에요: 기준 그림 13장 + 장면 52장. 정사각형(1:1)이고, 표지는 `peterpan-p06`을 함께 써요. 앞서 드린 창작 버전 프롬프트는 쓰지 않아요.
 
+**✅ 완성된 그림 8장**: `r-pirates` · `ch-hook` · `r-ship` · `peterpan-p10b` · `p11c` · `p15b` · `p15d` · `p16c`. 남은 그림은 57장(기준 10 + 장면 47)이에요. 선장이 나오는 장면에는 꼭 아래 링크의 고친 `ch-hook`을 올려요.
+
 ## 만드는 순서
 
 1. **기준 그림 13장**을 적힌 순서대로 만들어요. 모든 장면이 이 얼굴과 옷을 따라가니, 여기서 마음에 들 때까지 고쳐요.
@@ -109,7 +111,7 @@ COUNT: exactly 1 fairy, 2 arms, 2 legs, 2 wings.
 SQUARE 1:1, 1024x1024. Plain pure white background. No floor, no shadow. Nothing is cut off, empty space on all sides. No text, no letters, no logos. New, original designs. Do not copy any movie or cartoon character.
 ```
 
-### `ch-hook.png`: 후크 선장
+### `ch-hook.png`: 후크 선장 ✅ 완성
 
 - **함께 올릴 그림(차례로)**: [rapunzel-p01](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/rapunzel/rapunzel-p01.webp)
 - **확인**: 1명 · 갈고리는 그림의 오른쪽에 1개 · 칼과 해골 없음
@@ -152,7 +154,7 @@ COUNT: exactly 2 mermaids, 4 arms, 2 fish tails, 0 legs.
 SQUARE 1:1, 1024x1024. Plain pure white background. No floor, no shadow. Nothing is cut off, empty space on all sides. No text, no letters, no logos. New, original designs. Do not copy any movie or cartoon character.
 ```
 
-### `r-pirates.png`: 꼬마 해적 셋: 로운(주황) · 시우(하늘) · 주환(남색)
+### `r-pirates.png`: 꼬마 해적 셋: 로운(주황) · 시우(하늘) · 주환(남색) ✅ 완성
 
 - **함께 올릴 그림**: [r-pirates-1](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-pirates-1.webp) 한 장만(선장 모자를 쓴 그림이에요. 두건으로 바꿔 달라고 하는 거예요)
 - **확인**: 3명 모두 두건을 머리에 꼭 맞게 씀 · 머리와 두건 사이가 뜨지 않음 · 삼각 모자와 금테 없음 · 두건 아래로 앞머리가 보임 · 두 귀가 보임 · 얼굴과 옷은 그대로 · 팔 6 · 손 6 · 다리 6 · 해골 · 칼 · 안대 없음
@@ -196,7 +198,7 @@ COUNT: no people, exactly 3 mushroom-shaped stools, exactly 1 leaf bed, exactly 
 SQUARE 1:1, 1024x1024. No text, no letters, no logos.
 ```
 
-### `r-ship.png`: 해적선
+### `r-ship.png`: 해적선 ✅ 완성
 
 - **함께 올릴 그림(차례로)**: [rapunzel-p01](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/rapunzel/rapunzel-p01.webp)
 - **확인**: 배 1척 · 돛대 1개 · 돛 1개 · 해골 없음
@@ -640,7 +642,7 @@ NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyeb
 ### `peterpan-p09b.png`: 인어 지아가 멀리 있는 해적선을 가리켜요.
 
 - **읽는 글**: 인어 지아가 말했어요. “쉿! 저기 해적선이 와!” / 첨벙! 두 인어는 물속으로 쏙 들어갔어요.
-- **함께 올릴 그림**: `r-mermaids` · `r-ship`
+- **함께 올릴 그림**: `r-mermaids` · [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
 - **확인**: 인어 1명 · 멀리 배 1척
 
 ```text
@@ -659,7 +661,7 @@ NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyeb
 ### `peterpan-p10.png`: 갈고리 손을 한 후크 선장이 배 위에 서 있어요.
 
 - **읽는 글**: 그 배에는 갈고리 손을 한 후크 선장이 타고 있었어요. / 후크 선장이 말했어요. “피터 팬을 꼭 잡고 말 테다!”
-- **함께 올릴 그림**: `ch-hook` · `r-ship`
+- **함께 올릴 그림**: [ch-hook](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-hook.webp) · [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
 - **확인**: 어른 1명 · 갈고리 1개 + 손 1개 · 칼과 해골 없음
 
 ```text
@@ -674,10 +676,10 @@ COUNT: exactly 1 person (FUNNY CAPTAIN). Nobody else, also not in the background
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p10b.png`: 꼬마 선원 로운이와 시우와 주환이가 나란히 서 있어요. 🔎 시험 그림
+### `peterpan-p10b.png`: 꼬마 선원 로운이와 시우와 주환이가 나란히 서 있어요. 🔎 시험 그림 ✅ 완성
 
 - **읽는 글**: 선원 로운이가 말했어요. “네, 선장님! 전속력으로 출발!” / 선원 시우가 말했어요. “선장님, 저기 악어가 와요!” / 선원 주환이가 말했어요. “째깍째깍 소리도 나요.”
-- **함께 올릴 그림(이 순서 그대로)**: ① `r-pirates` → ② `r-ship`
+- **함께 올릴 그림(이 순서 그대로)**: ① [r-pirates](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-pirates.webp) → ② [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
 - **확인**: 3명 모두 해적 두건과 해적 옷 · 왼쪽부터 주황 · 남색 · 하늘 · 팔 6 · 다리 6 · 시우의 팔이 다른 친구를 가리지 않음 · 세 얼굴이 기준 그림과 같음 · 낮 · 칼과 해골 없음
 
 ```text
@@ -717,7 +719,7 @@ NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyeb
 ### `peterpan-p11b.png`: 후크 선장이 겁에 질려 돛대를 꼭 껴안아요.
 
 - **읽는 글**: 후크 선장은 악어가 세상에서 제일 무서웠어요. / 후크 선장이 외쳤어요. “으악! 어서 도망가자!”
-- **함께 올릴 그림**: `ch-hook` · `r-ship`
+- **함께 올릴 그림**: [ch-hook](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-hook.webp) · [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
 - **확인**: 어른 1명 · 돛대 1개 · 우스운 얼굴
 
 ```text
@@ -732,10 +734,10 @@ COUNT: exactly 1 person (FUNNY CAPTAIN). Nobody else, also not in the background
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p11c.png`: 꼬마 선원 로운이가 커다란 운전대를 힘차게 돌려요.
+### `peterpan-p11c.png`: 꼬마 선원 로운이가 커다란 운전대를 힘차게 돌려요. ✅ 완성
 
 - **읽는 글**: 로운이가 운전대를 빙그르르 돌리며 말했어요. “꽉 잡으세요!”
-- **함께 올릴 그림(이 순서 그대로)**: ① `r-pirates`(왼쪽 아이의 두건과 옷) → ② [ch-roun3](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-roun3.webp)(얼굴) → ③ `r-ship`
+- **함께 올릴 그림(이 순서 그대로)**: ① [r-pirates](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-pirates.webp)(왼쪽 아이의 두건과 옷) → ② [ch-roun3](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-roun3.webp)(얼굴) → ③ [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
 - **확인**: 1명 · 운전대 1개 · 두 손이 모두 운전대를 잡음 · 다리 2 · 해적 두건과 주황 해적 옷 · 얼굴이 `ch-roun3`과 같음 · 낮 · 신나는 표정
 
 ```text
@@ -812,7 +814,7 @@ NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyeb
 ### `peterpan-p13.png`: 밤 숲에서 후크 선장이 등불을 들고 히죽 웃어요.
 
 - **읽는 글**: 아이들이 밖으로 나오자, 해적들이 기다리고 있었어요! / 후크 선장은 아이들을 모두 배로 데려갔어요.
-- **함께 올릴 그림**: `ch-hook`
+- **함께 올릴 그림**: [ch-hook](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-hook.webp)
 - **확인**: 어른 1명 · 등불 1개
 
 ```text
@@ -923,7 +925,7 @@ NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyeb
 ### `peterpan-p15.png`: 피터 팬이 달빛 바다 위를 날아 해적선으로 가요.
 
 - **읽는 글**: 피터는 아이들을 구하러 해적선으로 날아갔어요. / 피터가 악어 흉내를 냈어요. “째깍, 째깍, 째깍!”
-- **함께 올릴 그림**: `ch-peter` · `r-ship`
+- **함께 올릴 그림**: `ch-peter` · [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
 - **확인**: 1명 · 배 1척 · 밤
 
 ```text
@@ -938,10 +940,10 @@ COUNT: exactly 1 person (LEAF BOY). Nobody else, also not in the background. Eac
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p15b.png`: 후크 선장이 나무통 속에 쏙 숨어 눈만 내밀어요.
+### `peterpan-p15b.png`: 후크 선장이 나무통 속에 쏙 숨어 눈만 내밀어요. ✅ 완성
 
 - **읽는 글**: 후크 선장은 진짜 악어인 줄 알고 얼른 숨었어요.
-- **함께 올릴 그림**: `ch-hook` · `r-ship`
+- **함께 올릴 그림**: [ch-hook](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-hook.webp) · [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
 - **확인**: 나무통 1개 · 모자와 눈만 보임
 
 ```text
@@ -959,7 +961,7 @@ NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyeb
 ### `peterpan-p15c.png`: 피터 팬이 문을 열고 웬디의 손을 잡아 줘요.
 
 - **읽는 글**: 그사이 피터는 웬디와 아이들을 모두 구했어요.
-- **함께 올릴 그림**: `r-children` · `ch-peter` · `r-ship`
+- **함께 올릴 그림**: `r-children` · `ch-peter` · [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
 - **확인**: 2명 · 맞잡은 손 1쌍
 
 ```text
@@ -977,10 +979,10 @@ COUNT: exactly 2 people (LEAF BOY, LILAC GIRL). Nobody else, also not in the bac
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p15d.png`: 로운이가 나무통에 숨은 후크 선장에게 피터 팬이 왔다고 알려 줘요.
+### `peterpan-p15d.png`: 로운이가 나무통에 숨은 후크 선장에게 피터 팬이 왔다고 알려 줘요. ✅ 완성
 
 - **읽는 글**: 로운이가 쿡쿡 웃으며 말했어요. “선장님, 악어가 아니라 피터 팬이에요!”
-- **함께 올릴 그림(이 순서 그대로)**: ① `r-pirates`(왼쪽 아이의 두건과 옷) → ② [ch-roun3](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-roun3.webp)(얼굴) → ③ `ch-hook` → ④ `r-ship` → ⑤ `peterpan-p15b`(같은 나무통)
+- **함께 올릴 그림(이 순서 그대로)**: ① [r-pirates](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-pirates.webp)(왼쪽 아이의 두건과 옷) → ② [ch-roun3](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-roun3.webp)(얼굴) → ③ [ch-hook](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-hook.webp) → ④ [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp) → ⑤ `peterpan-p15b`(같은 나무통)
 - **확인**: 아이 1명(해적 두건과 주황 해적 옷) + 나무통 속 선장 1명 · 로운이 손 2 · 다리 2 · 선장 손과 갈고리는 안 보임 · 로운이는 선장을 봄 · 놀리는 얼굴이 아니라 장난스럽게 웃는 얼굴 · 밤
 
 ```text
@@ -1002,7 +1004,7 @@ NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyeb
 ### `peterpan-p16.png`: 피터 팬이 하늘을 요리조리 날고, 후크 선장은 어질어질해요.
 
 - **읽는 글**: 피터가 말했어요. “후크 선장, 나하고 겨루자!” / 피터는 요리조리 날고, 후크 선장은 빙글빙글 돌았어요.
-- **함께 올릴 그림**: `ch-peter` · `ch-hook` · `r-ship`
+- **함께 올릴 그림**: `ch-peter` · [ch-hook](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-hook.webp) · [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
 - **확인**: 2명 · 칼 없음 · 후크는 손 1개 + 갈고리 1개
 
 ```text
@@ -1021,7 +1023,7 @@ NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyeb
 ### `peterpan-p16b.png`: 바다에 빠진 후크 선장이 달아나고 악어가 따라가요.
 
 - **읽는 글**: 그때 진짜 악어가 나타났어요. 째깍째깍! / 첨벙! 후크 선장은 바다에 빠져 멀리멀리 달아났어요.
-- **함께 올릴 그림**: `ch-hook` · `ch-pcroc`
+- **함께 올릴 그림**: [ch-hook](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/ch-hook.webp) · `ch-pcroc`
 - **확인**: 어른 1명 + 악어 1마리 · 우스운 장면
 
 ```text
@@ -1037,10 +1039,10 @@ COUNT: exactly 1 person (FUNNY CAPTAIN), 1 crocodile. Nobody else, also not in t
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p16c.png`: 꼬마 선원 셋이 두 팔을 번쩍 들고 만세를 불러요.
+### `peterpan-p16c.png`: 꼬마 선원 셋이 두 팔을 번쩍 들고 만세를 불러요. ✅ 완성
 
 - **읽는 글**: 로운이와 시우와 주환이가 말했어요. “만세! 우리도 집에 가자!”
-- **함께 올릴 그림(이 순서 그대로)**: ① `r-pirates` → ② `r-ship` → ③ `peterpan-p10b`(같은 크기와 옷)
+- **함께 올릴 그림(이 순서 그대로)**: ① [r-pirates](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-pirates.webp) → ② [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp) → ③ `peterpan-p10b`(같은 크기와 옷)
 - **확인**: 3명 모두 해적 두건과 해적 옷 · 왼쪽부터 주황 · 하늘 · 남색 · 위로 든 팔 6(손 6) · 다리 6 · 팔이 서로 겹치지 않음 · 웃어도 눈이 가늘고 긺 · 밤 · 칼 없음
 
 ```text
