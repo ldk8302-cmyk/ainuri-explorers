@@ -8,7 +8,8 @@ test("이야기 질문: 책마다 장면 그림과 보기 그림이 짝이 맞�
     const a = QUIZ_ART[s.k];
     expect(a, s.k).toBeTruthy(); expect(a.length, s.k).toBe(s.quiz.length);
     s.quiz.forEach((q, i) => {
-      if (s.cat && !(s.pre && !PAINTED_SCENES[s.k])) for (const w of ["ask", "yes"] as const) {
+      if (s.cat) for (const w of ["ask", "yes"] as const) {
+        if (s.pre && !PAINTED_SCENES[s.k]?.map(String).includes(String(a[i][w === "ask" ? 0 : 1]))) continue; // 준비 중인 책: 아직 안 온 그림만 건너뛰어요(출시할 때는 모두 확인)
         const f = quizScene(s, i, w); // 없는 중간 그림은 원래 그림으로 바뀌니 파일 이름까지 확인해요
         expect(f, `${s.k} ${i + 1} ${w}`).toContain(`${s.k}-p${a[i][w === "ask" ? 0 : 1]}.webp`);
       }
