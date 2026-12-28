@@ -172,3 +172,5 @@ export const DRAWN_CAP = "상상해서 그린 그림이에요";
 /** 대표 그림(얼굴) · 진짜 사진 */
 export const personPic = (k: string) => (DRAWN.includes(k) ? `art/great/great-${k}.webp` : personPhoto(k));
 export const personPhoto = (k: string) => `art/people/${k}.webp`;
+/** 눌러서 크게 볼 때: 자르지 않은 원본(DRAWN 의 유물 사진만, scripts/art/photos.py) */
+export const bigPhoto = (k: string) => `art/people/big/${k}.webp`;

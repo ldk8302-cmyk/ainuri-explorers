@@ -3,10 +3,11 @@
  * (그림은 모두 이야기 모험 · 스티커에 있던 것을 다시 써요)
  */
 export type HostKey = "great" | "flower" | "ani" | "spot" | "world" | "shop" | "clock";
-interface Host { name: string; /** 배경 */ bg: string; /** 인사 · 이야기 · 물어보기 · 기쁨 · 아쉬움 */ hi: string; tell: string; ask: string; joy: string; oops: string }
+interface Host { name: string; /** 배경 */ bg: string; /** 인사 · 이야기 · 물어보기 · 기쁨 · 아쉬움 */ hi: string; tell: string; ask: string; joy: string; oops: string; /** 코로 대신 물어보는 친구: 듣기 · 물어보기 · 기쁨(없으면 코로) */ pal?: [string, string, string] }
 const H = (name: string, d: string, bg: string, [hi, tell, ask, joy, oops]: string[]): Host => { const q = (k: string) => `art/quest/${d}/${k}.webp`; return { name, bg: q(bg), hi: q(hi), tell: q(tell), ask: q(ask), joy: q(joy), oops: q(oops) }; };
 export const HOST: Record<HostKey, Host> = {
-  great: H("두루미 선비", "honor", "ho-yard", ["crane-bow", "crane-tell", "crane-tell", "crane", "crane-gift"]),
+  // 위인 이야기는 도서관에서: 생쥐 사서가 책 이야기를 들려주고, 색동옷 호랑이가 물어봐요(두 친구와 배경의 그림체가 같아요)
+  great: { ...H("생쥐 사서", "library", "lb-hall", ["mouse-books", "mouse-books", "mouse-listen", "mouse", "mouse-worry"]), pal: ["", "-wow", "-dance"].map((x) => `art/quest/museum/tiger${x}.webp`) as [string, string, string] },
   flower: H("토끼", "heart", "ht-bloom", ["rabbit", "rabbit", "rabbit-shy", "rabbit", "rabbit-shy"]),
   ani: H("누리", "farm", "yard", ["nuri-joy", "nuri", "nuri-listen", "nuri-joy", "nuri-look"]),
   spot: H("여우 임금님", "compass", "cp-gate", ["fox", "fox-point", "fox-map", "fox", "fox-dizzy"]),
