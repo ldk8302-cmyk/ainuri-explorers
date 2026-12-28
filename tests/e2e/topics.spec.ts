@@ -31,7 +31,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     const s = ti.project.name === "w390";
     await noHorizontalOverflow(p); if (s) await shot(p, "1-주제");
     await p.locator("[data-act=topic][data-arg=great]").click();
-    await expect(p.locator("#tcm .tcc")).toHaveCount(19); if (s) { await p.waitForTimeout(500); await shot(p, "2-위인목록"); }
+    await expect(p.locator("#tcm .tcc")).toHaveCount(21); if (s) { await p.waitForTimeout(500); await shot(p, "2-위인목록"); }
     // 사진이 없는 옛 위인: 상상 그림 + 진짜 유물 사진
     await p.locator('[data-tc="open:sejong"]').click(); await expect(p.locator(".tccap")).toContainText("상상해서 그린"); await expect(p.locator(".tcobj")).toContainText("훈민정음");
     for (const e of await p.locator("#tcm .tcpic").all()) expect(await e.evaluate((x: HTMLImageElement) => { x.loading = "eager"; return x.decode().then(() => x.naturalWidth); })).toBeGreaterThan(400);
@@ -53,7 +53,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await p.locator('#tcm [data-tc="go"]').click(); await expect(p.locator("#tcm")).toHaveCount(0);
     await expect(p.locator(".psubj")).toContainText("위인");
   });
-  for (const [g, n, first, types] of [["ani", 48, "dog", ["t:zname", "t:zpick", "t:zlook", "t:ztile", "t:zmatch", "t:zborn", "t:zeat"]], ["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:pask", "t:ppick", "t:pmatch", "t:psort"]], ["great", 19, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
+  for (const [g, n, first, types] of [["ani", 48, "dog", ["t:zname", "t:zpick", "t:zlook", "t:ztile", "t:zmatch", "t:zborn", "t:zeat"]], ["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:pask", "t:ppick", "t:pmatch", "t:psort"]], ["great", 21, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
     test(`${g}: 사진첩 → 크게 보기 → 문제 종류마다 화면이 잘 보여요`, async ({ page: p }, ti) => {
       await p.goto(LOCAL); await enter(p, "사진왕"); await toTopics(p);
       const s = ti.project.name === "w390";

@@ -20,7 +20,7 @@ const img = (src: string, cls: string) => `<img class="${cls}" src="${src}" alt=
 const optPic = (src: string, nm = "꽃 사진") => `<svg class="scene phopt" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="${nm}"><image href="${src}" width="120" height="120" preserveAspectRatio="xMidYMid slice"/></svg>`;
 
 /** 하는 일이 닮아서 "누구일까요?" 보기에 함께 내면 헷갈리는 위인들 */
-const KIN = [["jisung", "son", "messi", "pele"], ["kimgu", "ahn", "yu"], ["gandhi", "mandela", "king", "lincoln"], ["mozart", "beet"], ["teresa", "schw", "night"], ["newton", "ein", "hawk", "curie"], ["jobs", "gates"], ["mj", "bts", "jo"], ["yundj", "han", "ander"], ["paik", "gogh", "vinci"], ["edison", "vinci", "jang"], ["bong", "chap", "disney"], ["sejong", "yi", "shin"]];
+const KIN = [["gwan", "kimys", "yi"], ["jisung", "son", "messi", "pele"], ["kimgu", "ahn", "yu"], ["gandhi", "mandela", "king", "lincoln"], ["mozart", "beet"], ["teresa", "schw", "night"], ["newton", "ein", "hawk", "curie"], ["jobs", "gates"], ["mj", "bts", "jo"], ["yundj", "han", "ander"], ["paik", "gogh", "vinci"], ["edison", "vinci", "jang"], ["bong", "chap", "disney"], ["sejong", "yi", "shin"]];
 const akin = (a: Person, b: Person) => a !== b && KIN.some((g) => g.includes(a.k) && g.includes(b.k));
 type Side = "kr" | "w" | undefined;
 const sideOf = <T extends { kr: boolean }>(L: T[], s: Side) => (s ? L.filter((x) => x.kr === (s === "kr")) : L);

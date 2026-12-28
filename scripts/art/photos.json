@@ -239,6 +239,32 @@
   "page": "https://commons.wikimedia.org/wiki/File:Shin.Saimdang-Chochungdo-01.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Shin.Saimdang-Chochungdo-01.jpg/960px-Shin.Saimdang-Chochungdo-01.jpg"
  },
+ "art/people/kimys.webp": {
+  "name": "김유신",
+  "by": "Lawinc82",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Tomb_of_General_Kim_Yusin_05.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Tomb_of_General_Kim_Yusin_05.JPG/960px-Tomb_of_General_Kim_Yusin_05.JPG",
+  "crop": [
+   0.5,
+   0.36,
+   0.86
+  ]
+ },
+ "art/people/gwan.webp": {
+  "name": "관창",
+  "by": "Gary Todd",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Silla_Kingdom_Pottery_Horse_%26_Rider_02a.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Silla_Kingdom_Pottery_Horse_%26_Rider_02a.jpg/960px-Silla_Kingdom_Pottery_Horse_%26_Rider_02a.jpg",
+  "crop": [
+   0.78,
+   0.5,
+   1
+  ]
+ },
  "art/people/yu.webp": {
   "name": "유관순",
   "by": "모름",

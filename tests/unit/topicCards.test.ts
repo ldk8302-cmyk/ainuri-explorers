@@ -50,7 +50,7 @@ describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
     for (const c of PLACES) expect(hookQ("spot", c.k), c.k).toMatch(/\?$/);
   });
   test("위인마다 이야기 7~8줄 · 퀴즈 3문제, 꽃 이름은 겹치지 않아요", () => {
-    expect(PEOPLE.filter((p) => p.kr).length).toBe(19); expect(PEOPLE.length).toBe(50); expect(FLOWERS.length).toBe(24); expect(PLACES.filter((p) => p.kr).length).toBe(36); expect(PLACES.length).toBe(77);
+    expect(PEOPLE.filter((p) => p.kr).length).toBe(21); expect(PEOPLE.length).toBe(52); expect(FLOWERS.length).toBe(24); expect(PLACES.filter((p) => p.kr).length).toBe(36); expect(PLACES.length).toBe(77);
     for (const L of [PEOPLE, PLACES]) { expect(new Set(L.map((x) => x.k)).size).toBe(L.length); expect(new Set(L.map((x) => x.name)).size).toBe(L.length); }
     for (const p of PLACES) expect(p.tell).not.toContain(p.name);
     for (const p of PEOPLE) {
