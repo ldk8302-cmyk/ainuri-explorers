@@ -278,7 +278,8 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Incense_Burner_of_Baekje_in_National_Museum_of_Korea.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Incense_Burner_of_Baekje_in_National_Museum_of_Korea.jpg/500px-Incense_Burner_of_Baekje_in_National_Museum_of_Korea.jpg",
-  "fit": 1
+  "fit": 1,
+  "big": 1
  },
  "art/people/eulji.webp": {
   "name": "을지문덕",
@@ -287,7 +288,8 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:%EC%B4%88%EB%93%B1%EB%8C%80%ED%95%9C%EC%97%AD%EC%82%AC_%EC%A0%9C2%ED%8E%B8_10.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/%EC%B4%88%EB%93%B1%EB%8C%80%ED%95%9C%EC%97%AD%EC%82%AC_%EC%A0%9C2%ED%8E%B8_10.jpg",
-  "fit": 1
+  "fit": 1,
+  "big": 1
  },
  "art/people/gwanggae.webp": {
   "name": "광개토대왕",
@@ -296,7 +298,8 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Gwanggaeto_stele_replica.JPG",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Gwanggaeto_stele_replica.JPG/1280px-Gwanggaeto_stele_replica.JPG",
-  "fit": 1
+  "fit": 1,
+  "big": 1
  },
  "art/people/seondeok.webp": {
   "name": "선덕여왕",
@@ -305,7 +308,8 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Cheomseongdae-1.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Cheomseongdae-1.jpg/1280px-Cheomseongdae-1.jpg",
-  "fit": 1
+  "fit": 1,
+  "big": 1
  },
  "art/people/jangbo.webp": {
   "name": "장보고",
@@ -313,7 +317,8 @@
   "lic": "CC BY-SA 3.0",
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Chang_pogo_Memorial_hall.JPG",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Chang_pogo_Memorial_hall.JPG/960px-Chang_pogo_Memorial_hall.JPG"
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Chang_pogo_Memorial_hall.JPG/960px-Chang_pogo_Memorial_hall.JPG",
+  "big": 1
  },
  "art/people/gang.webp": {
   "name": "강감찬",
@@ -326,7 +331,8 @@
    0.56,
    0.52,
    0.42
-  ]
+  ],
+  "big": 1
  },
  "art/people/heojun.webp": {
   "name": "허준",
@@ -335,7 +341,8 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Donguibogam_%28one_page_of_one_book%29.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Donguibogam_%28one_page_of_one_book%29.jpg/960px-Donguibogam_%28one_page_of_one_book%29.jpg",
-  "fit": 1
+  "fit": 1,
+  "big": 1
  },
  "art/people/kimhd.webp": {
   "name": "김홍도",
@@ -348,7 +355,8 @@
    0.5,
    0.55,
    1
-  ]
+  ],
+  "big": 1
  },
  "art/people/mandeok.webp": {
   "name": "김만덕",
@@ -361,7 +369,8 @@
    0.8,
    0.5,
    0.95
-  ]
+  ],
+  "big": 1
  },
  "art/people/jeong.webp": {
   "name": "정약용",
@@ -370,7 +379,8 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Geojunggi.png",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Geojunggi.png/250px-Geojunggi.png",
-  "fit": 1
+  "fit": 1,
+  "big": 1
  },
  "art/people/kimjh.webp": {
   "name": "김정호",
@@ -379,7 +389,8 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Daedongyeojido-full.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Daedongyeojido-full.jpg/1280px-Daedongyeojido-full.jpg",
-  "fit": 1
+  "fit": 1,
+  "big": 1
  },
  "art/people/jusg.webp": {
   "name": "주시경",
