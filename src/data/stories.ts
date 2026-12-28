@@ -10,7 +10,9 @@ export type Page = [string, string, string] | [string, string, string, number];
 /** cuts: 그림 한 장에 글이 길 때 중간에 그림을 바꿔요. 장면마다 글자 한 개 = 글 한 화면(a 원래 그림 · b, c… 중간 그림 art/tales/<책>/<책>-pNN<글자>.webp). 그림이 아직 없으면 원래 그림이 나와요 */
 /** cat: world 세계 명작 · korea 전래동화 · blue 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 책장에 보여요) · sea 바다 이야기 */
 /** pre: 아직 배포하지 않은 미리 보기 책(주소에 ?preview=on 을 붙여 들어온 기기에서만 보여요) */
-export interface Story { k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cuts?: string[]; cat: "world" | "korea" | "blue" | "sea"; on?: string; pre?: boolean }
+/** 🔒 cls: 파랑새반에서만 보이는 글(화면 번호 → [한국어, 영어]). pages 에는 늘 실제 이름을 뺀 공개용 글을 둬요 · pub: 공개 화면의 동그라미 이름표
+ *  화면에 보이는 글은 꼭 storyFor() 를 거쳐요 */
+export interface Story { cls?: Record<string, [string, string]>; pub?: Record<string, string>; k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cuts?: string[]; cat: "world" | "korea" | "blue" | "sea"; on?: string; pre?: boolean }
 
 
 /** 세계 명작(7) · 전래동화(5): 아이들이 이미 아는 이야기를 처음부터 끝까지 9~12쪽으로 다시 썼어요. 쪽마다 장면 그림이 바뀌어요 */
@@ -1715,3 +1717,12 @@ export const SEA: Story[] = [
 ];
 /** 새로 더한 세계 명작 · 전래동화(CLASSICS)는 맨 뒤 · 책장에서는 나온 날(on) 차례로 앞에 보여요 */
 export const STORIES: Story[] = [...TALES, ...BLUE, ...SEA, ...CLASSICS];
+
+const forCls = new Map<Story, Story>();
+/** 이 반에서 보일 책: 파랑새반(blue)이면 반 친구 이름이 나오는 글로, 그 밖에는 언제나 공개용 글 그대로 */
+export function storyFor(s: Story, blue: boolean): Story {
+  if (!blue || !s.cls) return s;
+  let v = forCls.get(s);
+  if (!v) { v = { ...s, pub: undefined, pages: s.pages.map((p, i) => { const c = s.cls![i]; return c ? [c[0], p[1], c[1], p[3] ?? 0] : p; }) }; forCls.set(s, v); }
+  return v;
+}

@@ -51,7 +51,7 @@ export function stickerBook(p: Player, EV: boolean, evLine: string, thumb: (id: 
   const hs = (Object.keys(HARD_STK) as LvSubj[]).flatMap((s) => { const a = hardStk(p, s); return HARD_STK[s]!.map((x, i) => (a[i] || EV ? `<button class="stk hst on${i === 5 ? " champ" : ""}" data-act="lvpick" data-arg="${s}" aria-label="${x[1]}"><span class="hste">${x[0]}</span><small>${SUBJ_INFO[s].name} ${x[1]}</small></button>` : "")).filter(Boolean); });
   const hard = `<section class="sgroup sg-hard"><h3>🔥 도전 스티커 <small>${hs.length}개</small></h3>${hs.length ? `<div class="sgrid">${hs.join("")}</div>` : ""}<button class="sgo" data-act="tab" data-arg="learn">🔥 학습방 도전하러 가기</button></section>`;
   return `<div class="card book"><h2>🏆 보물 스티커북 <small>${EV ? `🎄 ${own.size}/${STK.length}` : `${own.size}개`}</small><button class="stkq" data-act="stkHelp" aria-label="스티커 얻는 법">❓</button></h2>${evLine}
-    ${!EV && canPack(p) ? `<button class="spack" data-act="stkPack" aria-label="첫 스티커 봉투 뜯기"><span class="spk"><i>★</i><b>?</b></span><span class="spt"><b>첫 스티커 봉투가 왔어요!</b><small>톡! 뜯어 보세요 · 3장</small></span></button>` : ""}
+    ${!EV && canPack(p) ? `<button class="spack" data-act="stkPack" aria-label="첫 스티커 봉투 뜯기"><span class="spkt"><i>★</i><b>?</b></span><span class="spt"><b>첫 스티커 봉투가 왔어요!</b><small>톡! 뜯어 보세요 · 3장</small></span></button>` : ""}
     ${goal}${rare.map(page).join("")}${open.map(page).join("")}
     ${shut.length ? `<section class="sgroup shut"><h3>🎁 아직 숨어 있는 묶음</h3><div class="shutl">${shut.slice(0, 8).map((_, i) => `<button data-act="stkPeek" data-arg="" aria-label="비밀 묶음" style="--h:${(i * 47) % 360}"><b>?</b></button>`).join("")}</div><button class="sgo" data-act="tab" data-arg="map">🗺️ 찾으러 가기</button></section>` : ""}
     ${badge}${hard}</div>`;

@@ -221,13 +221,24 @@ export function blocks(th: number, h: number, t: number, o1: number) {
   return `<svg class="mart" viewBox="0 ${top} ${W} ${B - top + 6}" width="${Math.round(Math.min(316, W * 1.5))}" height="${Math.round((Math.min(316, W * 1.5) * (B - top + 6)) / W)}" role="img" aria-label="수 모형">${o}</svg>`;
 }
 /** 세로셈: 자리를 맞춰 쓴 식 */
-export function column(a: number, b: number, op: "+" | "−") {
+const HOT = `stroke="#ff7b54" stroke-width="4"`;
+/** ans: 답 줄까지 보여 줄 때(수업). hot: 지금 더하는 자리 */
+export function column(a: number, b: number, op: "+" | "−", ans?: { o: string; t: string; hot: string }) {
+  const x = ans ? 32 : 0;
   const A = String(a).padStart(3, " "), D = String(b).padStart(3, " "), X = [36, 66, 96], h1 = A[0] !== " " || D[0] !== " ";
-  let o = `<rect x="2" y="2" width="136" height="124" rx="16" fill="#fffdf4" ${S2}/>`;
-  if (!h1) o += `<rect x="50" y="12" width="32" height="104" rx="8" fill="#e9f7e9"/><rect x="82" y="12" width="32" height="104" rx="8" fill="#fff3cd"/>` + txt(66, 24, "십", 12, "#5b9a5b") + txt(98, 24, "일", 12, "#b58a1c");
+  let o = `<rect x="2" y="2" width="136" height="${124 + x}" rx="16" fill="#fffdf4" ${S2}/>`;
+  if (!h1) o += `<rect x="50" y="12" width="32" height="${104 + x}" rx="8" fill="#e9f7e9" ${ans?.hot === "t" ? HOT : ""}/><rect x="82" y="12" width="32" height="${104 + x}" rx="8" fill="#fff3cd" ${ans?.hot === "o" ? HOT : ""}/>` + txt(66, 24, "십", 12, "#5b9a5b") + txt(98, 24, "일", 12, "#b58a1c");
   [A, D].forEach((s, r) => [...s].forEach((c, i) => { if (c !== " ") o += txt(X[i] + (h1 ? 0 : 1), 47 + r * 32, c, 30); }));
   o += txt(h1 ? 16 : 28, 79, op, 26, "#e0315a") + `<path d="M${h1 ? 10 : 20} 97h${h1 ? 112 : 100}" ${S3}/>`;
-  return pic(140, 128, 190, o, "세로셈");
+  if (ans) o += txt(67, 119, ans.t || "□", 30, ans.t ? "#e0315a" : "#cbbfa6") + txt(97, 119, ans.o || "□", 30, ans.o ? "#e0315a" : "#cbbfa6");
+  return pic(140, 128 + x, 190, o, "세로셈");
+}
+/** 🐸 숫자 길: 개구리가 at 칸에 앉아 있어요. hop: 방금 뛴 쪽(1 · -1 · 0) */
+export function frogPath(n: number, at: number, hop: number) {
+  const c = 30, W = n * c + 6, top = 40, x = (k: number) => 3 + (k - 0.5) * c; let o = "";
+  for (let i = 1; i <= n; i++) o += `<rect x="${3 + (i - 1) * c}" y="${top}" width="${c}" height="34" fill="${i === at ? YEL : "#fff"}" ${S2}/>` + txt(x(i), top + 17, i, i > 9 ? 16 : 19);
+  if (hop) o += `<path d="M${x(at - hop)} ${top - 4}q${(hop * c) / 2} -30 ${hop * c} 0" fill="none" stroke="${RED}" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>`;
+  return pic(W, top + 38, 316, o + `<g class="lzfrog" style="--d:${-hop * c}px"><image href="art/emoji/1f438.webp" x="${x(at) - 16}" y="${top - 31}" width="32" height="32"/></g>`, "숫자 길");
 }
 /** 돈: 1000원 종이돈(우리 놀이 돈) + 동전 */
 export function money(b1000: number, c500: number, c100: number, c10: number) {

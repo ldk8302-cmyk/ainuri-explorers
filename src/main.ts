@@ -835,7 +835,7 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!LV_ALL.includes(s as LvSubj) || !(lv >= 1 && lv <= 5) || !me || !studyGate()) return;
     import("./ui/lesson").then((m) => {
       if (st.me !== me) return; LZ = m;
-      m.openLesson({ s: s as LvSubj, lv, who: me, go: () => ACT.lvQuiz(a), reward: () => { const g = finishLesson(get(me)); saveLocal(); saveMe(); return g; } });
+      m.openLesson({ s: s as LvSubj, lv, who: me, go: () => ACT.lvQuiz(a), ...(lv < 5 ? { next: () => ACT.lvGo(`${s}:${lv + 1}`) } : {}), reward: () => { const g = finishLesson(get(me)); saveLocal(); saveMe(); return g; } });
       document.getElementById("lvm")?.remove();
     }).catch(() => ACT.lvQuiz(a));
   },

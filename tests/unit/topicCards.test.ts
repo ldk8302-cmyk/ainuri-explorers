@@ -1,12 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "fs";
-import { DRAWN, PEOPLE, personPhoto, personPic } from "../../src/data/people";
+import { DRAWN, PEOPLE, bigPhoto, personPhoto, personPic } from "../../src/data/people";
 import { FLOWERS, flowerPic } from "../../src/data/flowers";
 import { ANIMALS, DINOS, DINOS_ON, DINO_READY, PETS, PETS_ON, PET_READY, PLANTS, animalPic, dinoPic, petPic, plantPic } from "../../src/data/nature";
 import { FLOWER_MORE } from "../../src/data/tellMore";
 import { LAND_STORY } from "../../src/data/landStory";
 import { PLACE_STORY } from "../../src/data/placeStory";
-import { ALL_CARDS, capAsk, capSay, cardQuiz, cardSay, CARD_DONE, doneSay, goodSay, HELLO, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, placeSay, TABS } from "../../src/ui/topicCards";
+import { HIDE, HOST, LAST, MID, MORE, PAL, READY, nextSay } from "../../src/data/topicStage";
+import { ALL_CARDS, capAsk, capSay, cardQuiz, cardSay, CARD_DONE, doneSay, goodSay, HELLO, hookQ, introSay, landSay, MART_STEP, nameSay, NO_SAY, objSay, placeSay, TABS } from "../../src/ui/topicCards";
 import { canSay, optText } from "../../src/ui/play";
 import { PLACES, placePic } from "../../src/data/places";
 import { COUNTRIES, FLAG_NEAR, flagPic, landPic } from "../../src/data/countries";
@@ -24,6 +25,9 @@ function corpus() {
   const S = new Set<string>(Object.values(HELLO));
   for (const p of PEOPLE) { for (const t of [introSay(p), ...(DRAWN.includes(p.k) ? [objSay(p)] : []), doneSay(p), ...p.did, ...p.quiz.flatMap((q) => [q[0], q[1], ...q[2].split("|")])]) S.add(t); }
   S.add(NO_SAY);
+  // 🎭 무대에서 짝꿍과 안내 친구가 하는 말 · 사진첩 다음 카드 예고(그림을 기다리는 공룡 · 종류까지)
+  for (const t of [HIDE, LAST, ...MID, MORE, READY]) S.add(t);
+  for (const x of [...ALL_CARDS, ...DINOS, ...PETS]) S.add(nextSay(x.name));
   for (const f of ALL_CARDS) for (const t of cardSay(f)) S.add(t);
   // 아직 그림을 기다리는 공룡 · 종류도 녹음은 미리 해 둬요(그림만 넣으면 열려요)
   for (const x of [...DINOS, ...PETS]) for (const t of [...cardSay({ ...x, tell: x.look }), `${josa(x.name, "을/를")} 찾아봐요`, `${x.look} 누구일까요?`, x.name]) S.add(t);
@@ -38,8 +42,16 @@ function corpus() {
   return Object.fromEntries([...S].sort().map((t) => [voiceHash(t), t]));
 }
 describe("👑 위인 · 🌸 꽃과 식물 · 🦁 동물·공룡", () => {
+  test("🎭 무대: 안내 친구 · 배경 · 짝꿍 그림이 모두 있고, 퀴즈가 있는 카드는 짝꿍이 먼저 물어봐요", () => {
+    for (const k of DRAWN) expect(existsSync(`public/${bigPhoto(k)}`), k + " 크게 보는 사진").toBe(true);
+    for (const [k, h] of Object.entries(HOST)) for (const f of [h.bg, h.hi, h.tell, h.ask, h.joy, h.oops, ...h.pal]) expect(existsSync("public/" + f), k + f).toBe(true);
+    for (const h of Object.values(HOST)) expect(h.pal.length, h.palName).toBe(Object.keys(PAL).length);
+    for (const p of PEOPLE) expect(hookQ("great", p.k), p.k).toMatch(/\?$/);
+    for (const c of COUNTRIES) expect(hookQ("world", c.k), c.k).toMatch(/\?$/);
+    for (const c of PLACES) expect(hookQ("spot", c.k), c.k).toMatch(/\?$/);
+  });
   test("위인마다 이야기 7~8줄 · 퀴즈 3문제, 꽃 이름은 겹치지 않아요", () => {
-    expect(PEOPLE.filter((p) => p.kr).length).toBe(19); expect(PEOPLE.length).toBe(50); expect(FLOWERS.length).toBe(24); expect(PLACES.filter((p) => p.kr).length).toBe(36); expect(PLACES.length).toBe(77);
+    expect(PEOPLE.filter((p) => p.kr).length).toBe(33); expect(PEOPLE.length).toBe(64); expect(FLOWERS.length).toBe(24); expect(PLACES.filter((p) => p.kr).length).toBe(36); expect(PLACES.length).toBe(77);
     for (const L of [PEOPLE, PLACES]) { expect(new Set(L.map((x) => x.k)).size).toBe(L.length); expect(new Set(L.map((x) => x.name)).size).toBe(L.length); }
     for (const p of PLACES) expect(p.tell).not.toContain(p.name);
     for (const p of PEOPLE) {

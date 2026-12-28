@@ -4,7 +4,7 @@ import { KOR, BLANK, STORY, STORY_OX, NOTE, HEAR, RIDDLE, DICT, CHAIN, SPELL, ME
 import { smartHint } from "../../src/quiz/hint";
 import { cho } from "../../src/core/hangul";
 import { SUBJ_INFO } from "../../src/data/regions";
-import { STORIES } from "../../src/data/stories";
+import { STORIES, storyFor } from "../../src/data/stories";
 import { lines, readable, shuffled } from "../../src/ui/readAloud";
 import { existsSync, readFileSync } from "fs";
 import { glyphOf, scoreBlind } from "../../src/data/strokes";
@@ -69,7 +69,7 @@ describe("64단계: 5단계 말하기(동화책 문장 따라 읽기)", () => {
     expect(a.length).toBeGreaterThan(300);
     expect(a.some((x) => x.b.cat === "blue")).toBe(false);
     expect(b.some((x) => x.b.cat === "blue")).toBe(true);
-    for (const x of b) { expect(STORIES).toContain(x.b); expect(x.b.pages[x.i][0]).toBe(x.t); expect(readable(x.t)).toBe(true); }
+    for (const x of b) { expect([...STORIES, ...STORIES.map((s) => storyFor(s, true))]).toContain(x.b); expect(x.b.pages[x.i][0]).toBe(x.t); expect(readable(x.t)).toBe(true); }
   });
   it("섞어도 문장이 빠지지 않고, 처음 100개는 같은 책이 잇달아 나오지 않아요", () => {
     const a = lines(true), s = shuffled(a);

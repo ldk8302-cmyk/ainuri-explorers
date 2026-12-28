@@ -48,6 +48,8 @@ export function josa(word: string, pair: string): string {
   if (a === "으로" && rieul(word)) return word + b;
   return word + (hasJong(word) ? a : b);
 }
+/** 영어 글자 뒤의 조사: 엘 · 엠 · 엔 · 알은 받침이 있어요. josaL("R","을/를") → "R을", josaL("N","으로/로") → "N으로" */
+export const josaL = (c: string, pair: string) => { const [a, b] = pair.split("/"), u = c.toUpperCase(); return c + ("MN".includes(u) || ("LR".includes(u) && a !== "으로") ? a : b); };
 /** 조사만: jo("seven","을/를") → "을" */
 export const jo = (word: string, pair: string) => josa(word, pair).slice(word.length);
 /** 받침 있는 친구 이름은 "이"를 붙여 불러요: 하준 → 하준이 */

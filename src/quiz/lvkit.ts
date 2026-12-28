@@ -9,6 +9,8 @@ export const pick = <T,>(a: readonly T[], n: number, keep: T[] = []) => { const 
 /** 정답 a + 다른 보기(모두 섞어서) */
 export const opt = (a: string, pool: readonly string[], n = 4) => sh(pick([...new Set(pool)].filter((x) => x !== a), n - 1, []).concat(a));
 export const NR = { nr: 1 }; // 보기를 소리로 읽어 주면 답이 들리는 문제(읽기 연습)
+export const NB = { nr: 2 }; // 🔊를 눌러도 읽지 않아요: 글자 모양 · 쓰는 법을 보는 문제라 소리가 도움이 안 되거나 바로 답이 돼요
+export const LN = { ln: 1 }; // 글자 보기를 이름만 읽어요("S is for sun"이라고 하면 sun의 첫 글자를 알려 주게 돼요)
 export const sent = (s: string) => `<span class="lvsent">${s}</span>`;
 
 /** ⭕❌ 참/거짓 문제: 보기는 언제나 ⭕ 맞아요 · ❌ 아니에요(순서도 같아요) */

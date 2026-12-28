@@ -799,4 +799,11 @@ GYEONU = """
 88|grandma||
 """
 
-CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK), "magpie": _read(MAGPIE), "toots": _read(TOOTS), "gyeonu": _read(GYEONU)}
+# 🧚 세계 명작 「피터 팬」: 말하는 사람은 원고(scripts/story/peterpan.json)의 voice 를 그대로 써요. peterpan_pub = 이름을 바꾼 공개용 글(대사와 목소리는 같아요)
+def _peterpan():
+    import json, os
+    L = [l for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "story", "peterpan.json"), encoding="utf8"))["pages"] for l in p["lines"]]
+    return {i: (l["voice"], "", "") for i, l in enumerate(L) if l["voice"]}
+PETERPAN = _peterpan()
+
+CASTS = {"ocean": _read(OCEAN), "dino": _read(DINO), "jungle": _read(JUNGLE), "santa": _read(SANTA), "rapunzel": _read(RAPUNZEL), "snowqueen": _read(SNOWQUEEN), "patjuk": _read(PATJUK), "magpie": _read(MAGPIE), "toots": _read(TOOTS), "gyeonu": _read(GYEONU), "peterpan": PETERPAN, "peterpan_pub": PETERPAN}

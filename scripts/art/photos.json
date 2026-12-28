@@ -212,7 +212,8 @@
   "lic": "퍼블릭 도메인",
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Hunminjeongum.jpg",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Hunminjeongum.jpg/960px-Hunminjeongum.jpg"
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Hunminjeongum.jpg/960px-Hunminjeongum.jpg",
+  "big": 1
  },
  "art/people/yi.webp": {
   "name": "이순신",
@@ -221,7 +222,8 @@
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:TurtleShip1795.jpg",
   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/TurtleShip1795.jpg/960px-TurtleShip1795.jpg",
-  "fit": 1
+  "fit": 1,
+  "big": 1
  },
  "art/people/jang.webp": {
   "name": "장영실",
@@ -229,7 +231,8 @@
   "lic": "CC BY-SA 2.0",
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Seoul-Gyeongbokgung-Sundial-02.jpg",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Seoul-Gyeongbokgung-Sundial-02.jpg/960px-Seoul-Gyeongbokgung-Sundial-02.jpg"
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Seoul-Gyeongbokgung-Sundial-02.jpg/960px-Seoul-Gyeongbokgung-Sundial-02.jpg",
+  "big": 1
  },
  "art/people/shin.webp": {
   "name": "신사임당",
@@ -237,7 +240,159 @@
   "lic": "퍼블릭 도메인",
   "src": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Shin.Saimdang-Chochungdo-01.jpg",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Shin.Saimdang-Chochungdo-01.jpg/960px-Shin.Saimdang-Chochungdo-01.jpg"
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Shin.Saimdang-Chochungdo-01.jpg/960px-Shin.Saimdang-Chochungdo-01.jpg",
+  "big": 1
+ },
+ "art/people/kimys.webp": {
+  "name": "김유신",
+  "by": "Lawinc82",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Tomb_of_General_Kim_Yusin_05.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Tomb_of_General_Kim_Yusin_05.JPG/960px-Tomb_of_General_Kim_Yusin_05.JPG",
+  "crop": [
+   0.5,
+   0.36,
+   0.86
+  ],
+  "big": 1
+ },
+ "art/people/gwan.webp": {
+  "name": "관창",
+  "by": "Gary Todd",
+  "lic": "CC0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Silla_Kingdom_Pottery_Horse_%26_Rider_02a.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Silla_Kingdom_Pottery_Horse_%26_Rider_02a.jpg/960px-Silla_Kingdom_Pottery_Horse_%26_Rider_02a.jpg",
+  "crop": [
+   0.78,
+   0.5,
+   1
+  ],
+  "big": 1
+ },
+ "art/people/gyebaek.webp": {
+  "name": "계백",
+  "by": "Rheo1905 · Ismoon(위키미디어 공용)",
+  "lic": "CC BY-SA 2.5",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Incense_Burner_of_Baekje_in_National_Museum_of_Korea.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Incense_Burner_of_Baekje_in_National_Museum_of_Korea.jpg/500px-Incense_Burner_of_Baekje_in_National_Museum_of_Korea.jpg",
+  "fit": 1
+ },
+ "art/people/eulji.webp": {
+  "name": "을지문덕",
+  "by": "정인호(1908년 책)",
+  "lic": "Public domain",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EC%B4%88%EB%93%B1%EB%8C%80%ED%95%9C%EC%97%AD%EC%82%AC_%EC%A0%9C2%ED%8E%B8_10.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/%EC%B4%88%EB%93%B1%EB%8C%80%ED%95%9C%EC%97%AD%EC%82%AC_%EC%A0%9C2%ED%8E%B8_10.jpg",
+  "fit": 1
+ },
+ "art/people/gwanggae.webp": {
+  "name": "광개토대왕",
+  "by": "Lawinc82",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Gwanggaeto_stele_replica.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Gwanggaeto_stele_replica.JPG/1280px-Gwanggaeto_stele_replica.JPG",
+  "fit": 1
+ },
+ "art/people/seondeok.webp": {
+  "name": "선덕여왕",
+  "by": "Zsinj",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheomseongdae-1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Cheomseongdae-1.jpg/1280px-Cheomseongdae-1.jpg",
+  "fit": 1
+ },
+ "art/people/jangbo.webp": {
+  "name": "장보고",
+  "by": "hyolee2",
+  "lic": "CC BY-SA 3.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Chang_pogo_Memorial_hall.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Chang_pogo_Memorial_hall.JPG/960px-Chang_pogo_Memorial_hall.JPG"
+ },
+ "art/people/gang.webp": {
+  "name": "강감찬",
+  "by": "Dreamline91",
+  "lic": "CC BY-SA 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EB%82%99%EC%84%B1%EB%8C%80_%EC%82%BC%EC%B8%B5%EC%84%9D%ED%83%91.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/%EB%82%99%EC%84%B1%EB%8C%80_%EC%82%BC%EC%B8%B5%EC%84%9D%ED%83%91.jpg/1920px-%EB%82%99%EC%84%B1%EB%8C%80_%EC%82%BC%EC%B8%B5%EC%84%9D%ED%83%91.jpg",
+  "crop": [
+   0.56,
+   0.52,
+   0.42
+  ]
+ },
+ "art/people/heojun.webp": {
+  "name": "허준",
+  "by": "Ulrich Lange",
+  "lic": "CC BY 4.0",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Donguibogam_%28one_page_of_one_book%29.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Donguibogam_%28one_page_of_one_book%29.jpg/960px-Donguibogam_%28one_page_of_one_book%29.jpg",
+  "fit": 1
+ },
+ "art/people/kimhd.webp": {
+  "name": "김홍도",
+  "by": "김홍도",
+  "lic": "Public domain",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Danwon_Seodang.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Danwon_Seodang.jpg/960px-Danwon_Seodang.jpg",
+  "crop": [
+   0.5,
+   0.55,
+   1
+  ]
+ },
+ "art/people/mandeok.webp": {
+  "name": "김만덕",
+  "by": "한국학중앙연구원",
+  "lic": "공공누리 1유형(KOGL Type 1)",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%EA%B9%80%EB%A7%8C%EB%8D%95_%EB%AC%98%EB%B9%84.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/%EA%B9%80%EB%A7%8C%EB%8D%95_%EB%AC%98%EB%B9%84.jpg/960px-%EA%B9%80%EB%A7%8C%EB%8D%95_%EB%AC%98%EB%B9%84.jpg",
+  "crop": [
+   0.8,
+   0.5,
+   0.95
+  ]
+ },
+ "art/people/jeong.webp": {
+  "name": "정약용",
+  "by": "화성성역의궤(1801년 책)",
+  "lic": "Public domain",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Geojunggi.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Geojunggi.png/250px-Geojunggi.png",
+  "fit": 1
+ },
+ "art/people/kimjh.webp": {
+  "name": "김정호",
+  "by": "김정호",
+  "lic": "Public domain",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Daedongyeojido-full.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Daedongyeojido-full.jpg/1280px-Daedongyeojido-full.jpg",
+  "fit": 1
+ },
+ "art/people/jusg.webp": {
+  "name": "주시경",
+  "by": "알 수 없음(주시경 선생 유고)",
+  "lic": "Public domain",
+  "src": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:Ju_Si-gyeong_1876-1914_portrait_from_%E5%91%A8%E6%99%82%E7%B6%93%E5%85%88%E7%94%9F%E9%81%BA%E7%A8%BF.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Ju_Si-gyeong_1876-1914_portrait_from_%E5%91%A8%E6%99%82%E7%B6%93%E5%85%88%E7%94%9F%E9%81%BA%E7%A8%BF.png/330px-Ju_Si-gyeong_1876-1914_portrait_from_%E5%91%A8%E6%99%82%E7%B6%93%E5%85%88%E7%94%9F%E9%81%BA%E7%A8%BF.png",
+  "crop": [
+   0.5,
+   0.5,
+   1
+  ]
  },
  "art/people/yu.webp": {
   "name": "유관순",

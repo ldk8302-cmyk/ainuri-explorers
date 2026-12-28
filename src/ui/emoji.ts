@@ -11,11 +11,13 @@ const KEYS = new Set(EMOJI_KEYS.split(" ").filter(Boolean));
 /** 그림책 화풍으로 새로 그린 퀴즈 그림(public/art/emoji/<코드>.webp) — 퀴즈 화면에서만 써요 */
 const PAINTED = new Set(PAINTED_EMOJI);
 export const paintedEmoji = (k: string) => (PAINTED.has(k) ? `art/emoji/${k}.webp` : "");
-const RE = /\p{Extended_Pictographic}(?:️|[\u{1F3FB}-\u{1F3FF}]|‍\p{Extended_Pictographic}️?)*/gu;
+const RE = /\p{Extended_Pictographic}(?!\uFE0E)(?:️|[\u{1F3FB}-\u{1F3FF}]|‍\p{Extended_Pictographic}️?)*/gu;
 export const emojiKey = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(16)).filter((h) => h !== "fe0f").join("-");
 export const hasEmojiArt = (s: string) => KEYS.has(emojiKey(s));
 
 let on = true;
+/** 단추 속 ▶ ◀ 는 파란 네모 그림이 아니라 글자로 보여요 */
+export const plainArrow = (html: string) => html.replace(/[▶◀↔](?![\uFE0E\uFE0F])/g, "$&\uFE0E");
 /** 테스트·비교용으로 끌 수 있어요 */
 export const setEmojiArt = (v: boolean) => { on = v; };
 

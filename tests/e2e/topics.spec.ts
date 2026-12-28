@@ -26,12 +26,42 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await expect.poll(heard).toContain(file(doneSay(P)));
     expect(await p.evaluate(() => (window as any).__tts)).toEqual([]); // 기기 목소리는 쓰지 않아요
   });
+  test("👉 장면 넘기기: 화살표 · 옆으로 밀기 · 번호로 이야기를 골라 들어요", async ({ page: p }) => {
+    // 소리가 끝나지 않게 해서 저절로 넘어가지 않게 해요
+    await p.addInitScript(() => { localStorage.setItem("kk-vo", "1"); localStorage.setItem("kk-wa", "0"); HTMLMediaElement.prototype.play = () => Promise.resolve(); });
+    const { PERSON } = await import("../../src/data/people"); const D = PERSON.gwan.did, say = p.locator("#tcsay"), n = p.locator("#tccut");
+    const drag = async (dx: number) => { const b = (await p.locator(".tcset").boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + 4, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(300); };
+    await p.goto(LOCAL); await enter(p, "넘기는이"); await toTopics(p); await p.locator("[data-act=topic][data-arg=great]").click(); await p.locator('[data-tc="open:gwan"]').click();
+    await expect(n).toContainText("눌러서 골라"); await expect(p.locator(".tcnav.l")).toBeHidden(); await expect(p.locator(".tchand")).toHaveCount(1);
+    await p.locator(".tcnav.r").click({ force: true }); await expect(say).toHaveText(D[0]); await expect(n).toHaveText("이야기 1 / 8"); await expect(p.locator(".tchand")).toHaveCount(0);
+    await drag(-120); await expect(say).toHaveText(D[1]); await expect(p.locator(".tcnav.l")).toBeVisible();
+    await drag(120); await expect(say).toHaveText(D[0]);
+    await drag(20); await expect(say).toHaveText(D[0]); // 살짝 움직인 것은 넘기지 않아요
+    await p.locator(".tcdid li").last().click(); await expect(say).toHaveText(D[7]); await expect(p.locator(".tcnav.r")).toBeHidden(); await expect(n).toHaveText("이야기 8 / 8");
+    await expect(p.locator('[data-tc="step:1"]')).toContainText("다음 카드"); await noHorizontalOverflow(p);
+  });
+  test("🎭 짝꿍: 코로 대신 주제마다 어울리는 친구가 나오고, 말하기 시작할 때 흐려지지 않아요", async ({ page: p }) => {
+    await p.addInitScript(() => { localStorage.setItem("kk-vo", "1"); localStorage.setItem("kk-wa", "0"); (window as any).ends = []; HTMLMediaElement.prototype.play = function () { (window as any).ends.push(() => this.dispatchEvent(new Event("ended"))); return Promise.resolve(); }; });
+    await p.goto(LOCAL); await enter(p, "짝꿍이"); await toTopics(p); await p.locator("[data-act=topic][data-arg=great]").click(); await p.locator('[data-tc="open:gwan"]').click();
+    const c = p.locator("[data-pal]"); await expect(c).toHaveAttribute("src", /museum\/tiger/); await p.waitForTimeout(900);
+    await expect.poll(async () => { await p.evaluate(() => (window as any).ends.pop()?.()); return c.evaluate((e) => e.classList.contains("talk")); }).toBe(true);
+    expect(Number(await c.evaluate((e) => getComputedStyle(e).opacity))).toBe(1); // 등장 움직임이 다시 돌면 0부터 시작해요
+    await expect(p.locator('img[src*="art/koro"]:visible')).toHaveCount(0);
+  });
+  test("🔍 진짜 사진을 누르면 크게 보이고, 한 번 더 누르면 두 배, ✕나 바깥을 누르면 카드로 돌아와요", async ({ page: p }) => {
+    await p.goto(LOCAL); await enter(p, "사진이"); await toTopics(p); await p.locator("[data-act=topic][data-arg=great]").click(); await p.locator('[data-tc="open:gwan"]').click();
+    await p.locator(".tcobj").click(); const z = p.locator(".tczoom img[data-tc]"); await expect(z).toBeVisible();
+    expect(await z.evaluate((x: HTMLImageElement) => x.decode().then(() => x.naturalWidth))).toBeGreaterThan(480);
+    const w = (await z.boundingBox())!.width; await z.click(); expect((await z.boundingBox())!.width).toBeGreaterThan(w * 1.5);
+    await p.locator(".tczx").click(); await expect(z).toHaveCount(0); await expect(p.locator(".tcpic.big")).toBeVisible();
+    await p.locator(".tcobj").click(); await p.locator(".tczs").click({ position: { x: 8, y: 8 } }); await expect(z).toHaveCount(0); await expect(p.locator("#tccut")).toBeVisible(); await noHorizontalOverflow(p);
+  });
   test("위인: 사진 → 한 일 → 퀴즈 3문제 → ⭐", async ({ page: p }, ti) => {
     await p.goto(LOCAL); await enter(p, "위인왕"); await toTopics(p);
     const s = ti.project.name === "w390";
     await noHorizontalOverflow(p); if (s) await shot(p, "1-주제");
     await p.locator("[data-act=topic][data-arg=great]").click();
-    await expect(p.locator("#tcm .tcc")).toHaveCount(19); if (s) { await p.waitForTimeout(500); await shot(p, "2-위인목록"); }
+    await expect(p.locator("#tcm .tcc")).toHaveCount(33); if (s) { await p.waitForTimeout(500); await shot(p, "2-위인목록"); }
     // 사진이 없는 옛 위인: 상상 그림 + 진짜 유물 사진
     await p.locator('[data-tc="open:sejong"]').click(); await expect(p.locator(".tccap")).toContainText("상상해서 그린"); await expect(p.locator(".tcobj")).toContainText("훈민정음");
     for (const e of await p.locator("#tcm .tcpic").all()) expect(await e.evaluate((x: HTMLImageElement) => { x.loading = "eager"; return x.decode().then(() => x.naturalWidth); })).toBeGreaterThan(400);
@@ -53,7 +83,7 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await p.locator('#tcm [data-tc="go"]').click(); await expect(p.locator("#tcm")).toHaveCount(0);
     await expect(p.locator(".psubj")).toContainText("위인");
   });
-  for (const [g, n, first, types] of [["ani", 48, "dog", ["t:zname", "t:zpick", "t:zlook", "t:ztile", "t:zmatch", "t:zborn", "t:zeat"]], ["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:pask", "t:ppick", "t:pmatch", "t:psort"]], ["great", 19, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
+  for (const [g, n, first, types] of [["ani", 48, "dog", ["t:zname", "t:zpick", "t:zlook", "t:ztile", "t:zmatch", "t:zborn", "t:zeat"]], ["flower", 24, "mugung", ["t:fname", "t:fpick", "t:flook", "t:ftile", "t:fmatch"]], ["spot", 36, "gbg", ["t:pname", "t:pwhere", "t:ptell", "t:pask", "t:ppick", "t:pmatch", "t:psort"]], ["great", 33, "yu", ["t:gface", "t:gwho", "t:gdo", "t:gask", "t:gmatch"]]] as const) {
     test(`${g}: 사진첩 → 크게 보기 → 문제 종류마다 화면이 잘 보여요`, async ({ page: p }, ti) => {
       await p.goto(LOCAL); await enter(p, "사진왕"); await toTopics(p);
       const s = ti.project.name === "w390";
