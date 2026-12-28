@@ -23,8 +23,8 @@ const SHAPES = [
   sh(`<rect x="24" y="44" width="62" height="50" fill="#ffe2b0" ${pen}/><path d="M12 46L55 8l43 38z" fill="#ff8d7a" ${pen}/>`),
   sh(`<path d="M32 42h46L55 96z" fill="#e8b071" ${pen}/><circle cx="55" cy="28" r="23" fill="#ffb3cf" ${pen}/>`)
 ];
-/** 계단을 오르는 코로 */
-const STAIR = `<svg viewBox="0 0 150 110" width="150" height="110" aria-hidden="true"><path d="M8 102V82H42V60H76V38H110V16H142V102z" fill="#ffd9a0" stroke="#8a5a2b" stroke-width="4" stroke-linejoin="round"/><path d="M8 102V82H42V60H76V38H110V16H142" fill="none" stroke="#ec6aa3" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><image href="art/koro/k1.webp" x="44" y="16" width="34" height="43"/></svg>`;
+/** 계단을 오르는 랑이 */
+const STAIR = `<svg viewBox="0 0 150 110" width="150" height="110" aria-hidden="true"><path d="M8 102V82H42V60H76V38H110V16H142V102z" fill="#ffd9a0" stroke="#8a5a2b" stroke-width="4" stroke-linejoin="round"/><path d="M8 102V82H42V60H76V38H110V16H142" fill="none" stroke="#ec6aa3" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><image href="art/quest/museum/tiger.webp" x="44" y="16" width="34" height="43"/></svg>`;
 const LN: [string, string, string][] = [["지그재그", PEAK, "뾰족뾰족! 산꼭대기를 닮았어요."], ["물결", "🌊", "구불구불! 바다의 파도를 닮았어요."], ["계단", STAIR, "꺾고 또 꺾고! 계단을 닮았어요."]];
 const HOUSE = A.DRAW_STEPS.find((x) => x.name === "집")!, CAT = A.DRAW_STEPS.find((x) => x.name === "고양이")!;
 const a1: Lesson = {

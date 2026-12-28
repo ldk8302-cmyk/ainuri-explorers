@@ -14,7 +14,7 @@ import { LV_INFO, type LvSubj } from "../quiz/levels";
 import { newIx, type Stage } from "../game/stage";
 import { cheer } from "../data/cheer";
 import { learned, markLearned as mark } from "../game/lessonLog";
-import { INTRO, KORO, LESSONS, PAL, PU, SET } from "../data/lesson";
+import { INTRO, RANG, LESSONS, PAL, PU, SET } from "../data/lesson";
 import { RECAP, REVIEW, TEACH, keyLines, recapPages } from "../data/lesson/recap";
 import { duo, finale, mission, speaker } from "../data/lesson/skit";
 import { ending, hookOf } from "../data/lesson/hook";
@@ -23,7 +23,7 @@ import type { Gain } from "../game/activity";
 
 export interface LessonOpt { s: LvSubj; lv: number; who: string; go: () => void; reward?: () => Gain; quiet?: boolean; /** 퀴즈를 풀다가 잠깐 보러 왔어요 */ back?: boolean; /** 다음 단계 수업 열기(마지막 단계면 없어요) */ next?: () => void }
 const emojify = (h: string, p = true) => emo(plainArrow(h), p);
-interface State extends LessonOpt { /** 정리에서 눌러 본 별 */ seen?: Set<number>; taught?: boolean; i: number; run: number; st: LS; /** 말풍선에 보이는 말 */ now: string; S: Stage | null; miss: number; /** Pu언니의 첫인사를 했는지 */ heard?: boolean; gain?: Gain; /** 코로가 미리 예고한 쪽(열 때 다시 묻지 않아요) */ hint?: number; /** 마무리에서 말하는 친구 */ who2?: "k" | "p" | ""; /** 지금 그려진 그림(같으면 다시 그리지 않아요) */ html?: string }
+interface State extends LessonOpt { /** 정리에서 눌러 본 별 */ seen?: Set<number>; taught?: boolean; i: number; run: number; st: LS; /** 말풍선에 보이는 말 */ now: string; S: Stage | null; miss: number; /** Pu언니의 첫인사를 했는지 */ heard?: boolean; gain?: Gain; /** 랑이가 미리 예고한 쪽(열 때 다시 묻지 않아요) */ hint?: number; /** 마무리에서 말하는 친구 */ who2?: "k" | "p" | ""; /** 지금 그려진 그림(같으면 다시 그리지 않아요) */ html?: string }
 let G: State | null = null;
 const root = () => document.getElementById("lzm");
 const id = () => G!.s + G!.lv, L = () => LESSONS[id()], page = (): LPage => L().pages[G!.i];
@@ -49,17 +49,17 @@ export const stageNow = () => G?.S ?? null;
 // ───────── 화면 ─────────
 const close = `<button class="mx" data-g="x" aria-label="닫기">✕</button>`;
 const img = (cls: string, src: string, alt: string) => `<img class="${cls}" src="${src}" alt="${alt}" draggable="false">`;
-/** 무대: 과목 친구가 가르쳐 주고(연습할 때는 Pu언니), 코로는 옆에서 같이 배워요 */
+/** 무대: 과목 친구가 가르쳐 주고(연습할 때는 Pu언니), 랑이는 옆에서 같이 배워요 */
 function stage(face: string, talk: string, big = false) {
   const p = PAL[G!.s], pal = img("lzpal", p.face[face] || p.face.hi, p.name), at = `style="background-image:url(${p.bg})"`, bub = `<div class="lzsay" id="lzsay" ${big ? "" : 'data-g="skip:0"'} aria-live="polite">${talk}</div>`;
-  if (big) return `<div class="lzst big" ${at}>${bub}<div class="lzteam">${pal}${img("lzpu", face === "joy" ? PU.heart : PU.wave, "Pu언니")}${img("lzko", face === "joy" ? KORO.heart : KORO.hi, "코로")}</div></div>`;
+  if (big) return `<div class="lzst big" ${at}>${bub}<div class="lzteam">${pal}${img("lzpu", face === "joy" ? PU.heart : PU.wave, "Pu언니")}${img("lzko", face === "joy" ? RANG.joy : RANG.sit, "랑이")}</div></div>`;
   if (page().k === "skit") return `<div class="lzst skit">${bub}</div>`;
-  return `<div class="lzst" ${at}>${G!.S ? img("lzpal pu", PU[G!.s], "Pu언니") : pal}${bub}${img("lzko", KORO.sit, "코로")}</div>`;
+  return `<div class="lzst" ${at}>${G!.S ? img("lzpal pu", PU[G!.s], "Pu언니") : pal}${bub}${img("lzko", RANG.sit, "랑이")}</div>`;
 }
-/** 코로와 Pu언니가 반응해요 */
+/** 랑이와 Pu언니가 반응해요 */
 function react(k: "hi" | "joy" | "hm") {
   const ko = document.querySelector<HTMLImageElement>("#lzm .lzst:not(.big) .lzko"), pu = document.querySelector<HTMLImageElement>("#lzm .lzpal.pu"); if (!ko || !G) return;
-  ko.src = KORO[k]; ko.classList.remove("hop"); void ko.offsetWidth; ko.classList.add("hop"); if (pu) pu.src = k === "joy" ? PU.laugh : k === "hm" ? PU.oh : PU[G.s];
+  ko.src = RANG[k]; ko.classList.remove("hop"); void ko.offsetWidth; ko.classList.add("hop"); if (pu) pu.src = k === "joy" ? PU.laugh : k === "hm" ? PU.oh : PU[G.s];
 }
 function list() {
   const P = L().pages, n = P.filter((p) => has(p.k)).length, all = n === P.length, next = Math.max(0, P.findIndex((p) => !has(p.k))), info = LV_INFO[G!.s][G!.lv - 1];
@@ -84,13 +84,13 @@ function body() {
     <div class="tcfoot lzfoot"><div class="tcrow"><button class="ghost" data-g="step:-1">◀ ${G!.i ? "앞" : "처음"}</button><button class="ghost" data-g="read:0">🔊 다시</button><button class="pri" id="lznext" data-g="step:1">${last ? "다 배웠어요!" : "다음 ▶"}</button></div></div>`;
 }
 const scene = () => SET[id()] ?? SET[G!.s];
-/** 다음 쪽 예고: 코로가 궁금해하는 말. 이 쪽을 마치면 나타나요 */
-const tease = (i: number) => { const h = hookOf(id(), L().pages, i); return h ? `<button class="lztease" id="lztease" data-g="step:1">${img("", KORO.hi, "")}<span><small>다음 이야기</small>${h}</span><i>▶</i></button>` : ""; };
+/** 다음 쪽 예고: 랑이가 궁금해하는 말. 이 쪽을 마치면 나타나요 */
+const tease = (i: number) => { const h = hookOf(id(), L().pages, i); return h ? `<button class="lztease" id="lztease" data-g="step:1">${img("", RANG.hi, "")}<span><small>다음 이야기</small>${h}</span><i>▶</i></button>` : ""; };
 /** 아직 안 한 쪽(없으면 -1) */
 const rest = () => L().pages.findIndex((p) => !has(p.k));
 const QZ = () => (G!.back ? "풀던 퀴즈로 돌아가기 ▶" : "퀴즈 풀기 ▶");
 /** 상황극에서 시작한 일이 풀리는 마무리 장면 */
-const endScene = () => { const w = G!.who2 ?? ""; return `<div class="lzst skit"><div class="lzsay ${w === "k" ? "ko" : ""}" id="lzsay" data-g="skip:0" aria-live="polite">${G!.now || finale(id())[0][3]}</div></div><div class="lzfig scene end" id="lzend" style="background-image:url(${scene()})">${duo(w === "k" ? "laugh" : "heart", w === "p" ? 3 : 2, w)}</div>`; };
+const endScene = () => { const w = G!.who2 ?? ""; return `<div class="lzst skit"><div class="lzsay ${w === "k" ? "ko" : ""}" id="lzsay" data-g="skip:0" aria-live="polite">${G!.now || finale(id())[0][3]}</div></div><div class="lzfig scene end" id="lzend" style="background-image:url(${scene()})">${duo(w === "k" ? "laugh" : "heart", w === "p" ? "hi" : "dance", w)}</div>`; };
 /** 다음 단계 예고 */
 const soon = () => `<div class="lzsoon"><span><small>${G!.next ? "다음 단계 이야기" : "축하해요!"}</small>${ending(id())[2]}</span>${G!.next && !G!.back && rest() < 0 ? `<button class="ghost" data-g="nextlv">미리 가 보기 ▶</button>` : ""}</div>`;
 const doneView = () => `${close}<h2>🎉 다 배웠어요!</h2>${endScene()}${G!.gain ? `<p class="tcgain">💰 +${G!.gain.pt}P${G!.gain.lines.map((l) => `<br>${l}`).join("")}</p>` : ""}
@@ -102,7 +102,7 @@ function paint() {
 }
 const lines = () => { if (G?.S?.q?.f === "match") requestAnimationFrame(drawLines); };
 /** 그림이 그대로면 다시 그리지 않아요(움직임이 자꾸 처음부터 시작하지 않게). again: 눌렀을 때는 다시 움직여요 */
-function redraw(again = false) { const f = document.getElementById("lzfig"); if (!f || !G) return; const h = fig(); if (!again && !G.S && h === G.html) return; G.html = h; f.innerHTML = emojify(h, true); lines(); }
+function redraw(again = false) { const f = document.getElementById("lzfig"); if (!f || !G) return; const h = fig(); if (!again && !G.S && h === G.html) return; G.html = h; f.classList.add("in"); f.innerHTML = emojify(h, true); lines(); }
 function talk(t: string) { if (!G) return; G.now = t; const e = document.getElementById("lzsay"); if (e) { e.innerHTML = emojify(t, true); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); } }
 
 /** 연습을 시작하는 말(복습 문제는 따로) */
@@ -139,9 +139,9 @@ function read() {
   tell([...(h ? [h] : []), ...p.lines], (x, j) => { const i = j - n; who(i < 0); if (i < 0) { talk(x.t); return; } g.st.on = i; if (x.t) talk(x.t); if (p.k === "skit") { const b = document.getElementById("lzsay"); b?.classList.toggle("ko", speaker(id(), i) === "k"); } redraw(); }, () => { who(false); g.st.on = p.lines.length; mark(g.who, `${id()}:${p.k}`); redraw(); ready(); if (p.ask) { talk("👆 " + p.ask); say(p.ask); } });
 }
 const ready = () => { document.getElementById("lznext")?.classList.add("bob"); document.getElementById("lztease")?.classList.add("on"); };
-/** 코로가 말할 때는 말풍선 꼬리가 코로를 가리키고 코로가 통통 뛰어요 */
-function who(koro: boolean) { const s = document.querySelector("#lzm .lzst:not(.big):not(.skit)"); s?.classList.toggle("kt", koro); if (koro) react("hi"); }
-/** 한 쪽을 마치면 코로가 다음 이야기를 궁금해해요(쪽마다 한 번) */
+/** 랑이가 말할 때는 말풍선 꼬리가 랑이를 가리키고 랑이가 통통 뛰어요 */
+function who(rang: boolean) { const s = document.querySelector("#lzm .lzst:not(.big):not(.skit)"); s?.classList.toggle("kt", rang); if (rang) react("hi"); }
+/** 한 쪽을 마치면 랑이가 다음 이야기를 궁금해해요(쪽마다 한 번) */
 const wonder = (): Say[] => { const g = G!, h = hookOf(id(), L().pages, g.i + 1); if (!h || g.hint === g.i + 1) return []; return [h]; };
 function newQ() { const g = G!, raw = page().q!(); g.miss = 0; g.S = { q: finish(g.s, raw), ix: newIx(), w: 0, bad: new Set(), ok: -1, lock: false, fb: "", hid: new Set() } as unknown as Stage; }
 function open(i: number) {
@@ -150,7 +150,7 @@ function open(i: number) {
     g.gain = undefined; // 포인트는 처음 한 번만, 모두 배웠을 때
     if (!has("all") && L().pages.every((p) => has(p.k))) { mark(g.who, id() + ":all"); g.gain = g.reward?.(); }
     const F = finale(id()); g.seen = new Set(); g.who2 = ""; g.now = F[0][3]; paint(); sfx("fanfare");
-    tell([...F.map((l) => l[3]), L().done, ending(id())[2], "오늘의 생활 미션!", mission(id()), RECAP], (x, i) => { g.who2 = F[i]?.[0] ?? ""; const e = document.getElementById("lzend"); if (e && i <= F.length) e.innerHTML = duo(i === 1 ? "heart" : "laugh", i === 1 ? 3 : i ? 4 : 2, g.who2); document.getElementById("lzsay")?.classList.toggle("ko", g.who2 === "k"); if (i < F.length + 2) talk(x.t); }); return;
+    tell([...F.map((l) => l[3]), L().done, ending(id())[2], "오늘의 생활 미션!", mission(id()), RECAP], (x, i) => { g.who2 = F[i]?.[0] ?? ""; const e = document.getElementById("lzend"); if (e && i <= F.length) { e.classList.toggle("in", i > 0); e.innerHTML = duo(i === 1 ? "heart" : "laugh", i === 1 ? "hi" : "dance", g.who2); } document.getElementById("lzsay")?.classList.toggle("ko", g.who2 === "k"); if (i < F.length + 2) talk(x.t); }); return;
   }
   g.st = fresh(page()); g.heard = false; if (page().q) newQ(); g.now = g.S ? intro() : (g.hint !== i && hookOf(id(), L().pages, i)) || X(page().lines[0]).t; paint(); read();
 }

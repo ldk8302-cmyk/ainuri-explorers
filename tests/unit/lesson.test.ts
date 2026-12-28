@@ -1,7 +1,7 @@
 /** 📚 단계별 수업: 여섯 과목 · 다섯 단계 모두 설명 → 눌러 보기 → 연습 → 퀴즈로 이어지는지 */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { LESSONS, PAL, PU, KORO } from "../../src/data/lesson";
+import { LESSONS, PAL, PU, RANG } from "../../src/data/lesson";
 import { ending, hookOf } from "../../src/data/lesson/hook";
 import { keyLines, recapPages } from "../../src/data/lesson/recap";
 import type { LS } from "../../src/data/lesson/kit";
@@ -25,7 +25,7 @@ describe("단계별 수업", () => {
       expect(recapPages(P).length, id).toBeGreaterThanOrEqual(4); for (const p of recapPages(P)) for (const t of keyLines(id, p)) expect(t, id + p.k).toBeTruthy();
     }
   });
-  test("🧵 쪽마다 코로가 다음을 궁금해하고, 이야기는 마무리와 다음 단계 예고로 끝나요", () => {
+  test("🧵 쪽마다 랑이가 다음을 궁금해하고, 이야기는 마무리와 다음 단계 예고로 끝나요", () => {
     for (const id of IDS) {
       const P = LESSONS[id].pages; const from = P.findIndex((p, i) => i && p.k !== "rev") + 1; // 첫 쪽은 상황극이 이어 줘요
       for (let i = from; i < P.length; i++) expect(hookOf(id, P, i), `${id}/${P[i].k}`).toMatch(/[?!.]$/);
@@ -55,12 +55,15 @@ describe("단계별 수업", () => {
       expect(h, at).not.toMatch(/undefined|NaN|\[object/);
     });
     for (const p of Object.values(PAL)) for (const f of [p.bg, ...Object.values(p.face)]) if (!existsSync("public/" + f)) miss.add(f);
-    for (const f of [...Object.values(PU), ...Object.values(KORO)]) if (!existsSync("public/" + f)) miss.add(f);
+    for (const f of [...Object.values(PU), ...Object.values(RANG)]) if (!existsSync("public/" + f)) miss.add(f);
     expect([...miss]).toEqual([]);
   });
-  test("Pu언니와 코로가 여러 수업에 나와요", () => {
-    const at = new Set<string>(); walkAll((h, a) => { if (/ch-pu-|art\/koro\/k\d/.test(h)) at.add(a.split("/")[0]); });
+  test("Pu언니와 랑이가 여러 수업에 나와요", () => {
+    const at = new Set<string>(); walkAll((h, a) => { if (/ch-pu-|museum\/tiger/.test(h)) at.add(a.split("/")[0]); });
     expect(at.size).toBeGreaterThanOrEqual(8);
+  });
+  test("코로 그림과 이름은 수업에 남아 있지 않아요(짝꿍은 랑이 하나로)", () => {
+    for (const x of walkAll((h, a) => expect(h, a).not.toMatch(/art\/koro|stickers\/r\d/))) expect(x.t, x.id + x.k).not.toMatch(/코로(?! (냄새|찾|땅))/);
   });
   test("말은 짧고, 모두 녹음돼 있어요(한국어: 학습방 목소리 · 영어: 원래 목소리)", () => {
     const all = walkAll(), st = new Set(JSON.parse(readFileSync("public/voice/st/index.json", "utf8")) as string[]), en = new Set(JSON.parse(readFileSync("public/voice/index.json", "utf8")) as string[]);
