@@ -38,7 +38,7 @@ COUNT: exactly 3 children, 6 arms, 6 slippers.
 SQUARE 1:1, 1024x1024. Plain pure white background. No floor, no shadow. Nothing is cut off, empty space on all sides. No text, no letters, no logos. New, original designs. Do not copy any movie or cartoon character.
 ```
 
-### `r-ladies.png`: 엄마 · 어른이 된 웬디 · 딸 제인 🔧 고치기(peterpan-fix.md)
+### `r-ladies.png`: 엄마 · 어른이 된 웬디 · 딸 제인 ✅ 완성
 
 - **함께 올릴 그림(차례로)**: [rapunzel-p01](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/rapunzel/rapunzel-p01.webp) → `r-children`
 - **확인**: 3명 · 분홍 드레스 · 라일락 드레스 · 노란 잠옷
@@ -254,7 +254,7 @@ COUNT: exactly 2 people (ROSE LADY, LILAC GIRL). Nobody else, also not in the ba
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p01c.png`: 피터 팬이 창밖에서 턱을 괴고 이야기를 들어요. 🔧 고치기(peterpan-fix.md)
+### `peterpan-p01c.png`: 피터 팬이 창밖에서 턱을 괴고 이야기를 들어요. ✅ 완성
 
 - **읽는 글**: 그런데 창밖에서 누군가 몰래 듣고 있었어요. / 바로 하늘을 나는 아이, 피터 팬이었어요!
 - **함께 올릴 그림**: `ch-peter`
@@ -291,7 +291,7 @@ COUNT: exactly 1 person (LEAF BOY), 1 dog. Nobody else, also not in the backgrou
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p02b.png`: 엄마가 돌돌 만 그림자를 서랍에 넣어요. 🔧 고치기(peterpan-fix.md)
+### `peterpan-p02b.png`: 엄마가 돌돌 만 그림자를 서랍에 넣어요. ✅ 완성
 
 - **읽는 글**: 쾅! 창문이 닫히고, 피터의 그림자만 방에 남았어요. / 엄마는 그림자를 돌돌 말아 서랍에 넣어 두었어요.
 - **함께 올릴 그림**: `r-ladies` · `r-nursery`
@@ -309,7 +309,7 @@ COUNT: exactly 1 person (ROSE LADY). Nobody else, also not in the background. Ea
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p03.png`: 피터 팬과 작은 요정 팅커벨이 창문으로 살그머니 들어와요. 🔧 고치기(peterpan-fix.md)
+### `peterpan-p03.png`: 피터 팬과 작은 요정 팅커벨이 창문으로 살그머니 들어와요. ✅ 완성
 
 - **읽는 글**: 며칠 뒤, 엄마와 아빠가 밖에 나간 밤이었어요. / 피터 팬과 요정 팅커벨이 살그머니 들어왔어요.
 - **함께 올릴 그림**: `ch-peter` · `ch-tink` · `r-nursery`
@@ -847,7 +847,7 @@ COUNT: exactly 1 person (LEAF BOY). Nobody else, also not in the background. Eac
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p14.png`: 팅커벨이 두 팔을 벌리고 물약 병 앞을 막아서요. 🔧 고치기(peterpan-fix.md)
+### `peterpan-p14.png`: 팅커벨이 두 팔을 벌리고 물약 병 앞을 막아서요. ✅ 완성
 
 - **읽는 글**: 팅커벨이 소리쳤어요. “안 돼! 마시지 마!” / 팅커벨은 피터를 구하려고 그 물약을 대신 마셨어요.
 - **함께 올릴 그림**: `ch-peter` · `ch-tink` · `r-under`
@@ -958,7 +958,7 @@ COUNT: exactly 1 person (FUNNY CAPTAIN). Nobody else, also not in the background
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p15c.png`: 피터 팬이 문을 열고 웬디의 손을 잡아 줘요. 🔧 고치기(peterpan-fix.md)
+### `peterpan-p15c.png`: 피터 팬이 문을 열고 웬디의 손을 잡아 줘요. ✅ 완성
 
 - **읽는 글**: 그사이 피터는 웬디와 아이들을 모두 구했어요.
 - **함께 올릴 그림**: `r-children` · `ch-peter` · [r-ship](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/peterpan/r-ship.webp)
@@ -1061,7 +1061,7 @@ COUNT: exactly 3 people (ORANGE PIRATE, SKY-BLUE PIRATE, NAVY PIRATE). Nobody el
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p17.png`: 엄마가 활짝 열린 창가에서 아이들을 기다려요. 🔧 고치기(peterpan-fix.md)
+### `peterpan-p17.png`: 엄마가 활짝 열린 창가에서 아이들을 기다려요. ✅ 완성
 
 - **읽는 글**: 엄마는 창문을 활짝 열어 두고 날마다 기다렸어요.
 - **함께 올릴 그림**: `r-ladies` · `r-nursery`
@@ -1079,7 +1079,7 @@ COUNT: exactly 1 person (ROSE LADY). Nobody else, also not in the background. Ea
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p17b.png`: 돌아온 웬디와 마이클을 엄마가 꼭 안아 줘요. 🔧 고치기(peterpan-fix.md)
+### `peterpan-p17b.png`: 돌아온 웬디와 마이클을 엄마가 꼭 안아 줘요. ✅ 완성
 
 - **읽는 글**: 웬디가 말했어요. “엄마, 우리 왔어요!” / 엄마는 아이들을 한 명씩 꼭 안아 주었어요.
 - **함께 올릴 그림**: `r-children` · `r-ladies` · `r-nursery` · `peterpan-p17`
@@ -1121,7 +1121,7 @@ COUNT: exactly 2 people (RED-CAP BOY, BLUE-CAP BOY), 1 dog. Nobody else, also no
 NEVER: extra arms, hands, legs or feet; loose or floating body parts; angry eyebrows on kind faces; changed clothes colors; text, letters, numbers, logos, speech bubbles, borders or frames. The top right corner is only simple natural background, no pasted patch.
 ```
 
-### `peterpan-p18.png`: 창밖의 피터 팬에게 엄마가 함께 살자고 말해요. 🔧 고치기(peterpan-fix.md)
+### `peterpan-p18.png`: 창밖의 피터 팬에게 엄마가 함께 살자고 말해요. ✅ 완성
 
 - **읽는 글**: 엄마가 물었어요. “피터, 너도 우리와 함께 살래?” / 피터가 말했어요. “아니요. 나는 언제나 아이로 살 거예요.”
 - **함께 올릴 그림**: `r-ladies` · `ch-peter` · `r-nursery`
