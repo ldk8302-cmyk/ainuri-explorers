@@ -17,7 +17,7 @@ export const NKO = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱"
 const COL: Record<string, string> = { R: "#ff8fab", L: "#7ddc8f", U: "#74b9ff", D: "#ffb760" };
 
 // ── 판 ──
-export type HeroK = "robot" | "puppy" | "koro" | "bunny" | "dino";
+export type HeroK = "robot" | "puppy" | "koro" | "bunny" | "dino" | "tiger";
 interface Hero { n: string; img: string; goal: string; gn: string; wall: string; wn: string; bg: [string, string]; e: string }
 const I = (f: string) => `art/items/it-${f}.webp`;
 export const HERO: Record<HeroK, Hero> = {
@@ -25,14 +25,15 @@ export const HERO: Record<HeroK, Hero> = {
   puppy: { n: "강아지", img: I("shop-e_puppy"), goal: I("house"), gn: "집", wall: I("tree"), wn: "나무", bg: ["#dff3cf", "#cdeab8"], e: "🐶" },
   koro: { n: "코로", img: "art/stickers/r1.webp", goal: I("fish"), gn: "물고기", wall: I("rock"), wn: "바위", bg: ["#fdf0d3", "#f8e4b8"], e: "🐱" },
   bunny: { n: "토끼", img: "art/chars/ch-bunny.webp", goal: I("carrot"), gn: "당근", wall: I("tree"), wn: "나무", bg: ["#e6f5dc", "#d5edc6"], e: "🐰" },
-  dino: { n: "아기 공룡", img: I("shop-d_dino"), goal: I("goldegg"), gn: "황금알", wall: I("rock"), wn: "바위", bg: ["#fbe9d4", "#f5dcbc"], e: "🦖" }
+  dino: { n: "아기 공룡", img: I("shop-d_dino"), goal: I("goldegg"), gn: "황금알", wall: I("rock"), wn: "바위", bg: ["#fbe9d4", "#f5dcbc"], e: "🦖" },
+  tiger: { n: "랑이", img: "art/quest/museum/tiger.webp", goal: I("fish"), gn: "물고기", wall: I("rock"), wn: "바위", bg: ["#fdf0d3", "#f8e4b8"], e: "🐯" } // 수업에서만 나와요
 };
 /** 로봇은 가는 쪽을 보고 걷고, 움직임마다 다른 모습이에요(다른 주인공은 늘 같은 그림) */
 export type Pose = "R" | "L" | "U" | "D" | "jump" | "sit" | "wave" | "dance" | "sleep" | "cheer" | "wow" | "dizzy";
 export const poseImg = (h: HeroK, p: Pose) => (h === "robot" ? `art/code/cr-${p}.webp` : HERO[h].img);
 /** 애니메이션 움직임 → 로봇 모습 */
 export const ACT_POSE: Record<string, Pose> = { go: "R", jump: "jump", hi: "wave", nap: "sleep", shake: "dance", hide: "wow", wow: "cheer" };
-export const HEROES = Object.keys(HERO) as HeroK[];
+export const HEROES = (Object.keys(HERO) as HeroK[]).filter((k) => k !== "tiger");
 export interface Board { w: number; h: number; hero: HeroK; me: V; goal: V | null; wall: V[]; get: V[]; /** 놓인 그림 [x, y, 이모지] */ things?: [number, number, string][]; /** 색 발판 [x, y, 색 이름] */ tile?: [number, number, string][] }
 export const same = (a: V, b: V) => a[0] === b[0] && a[1] === b[1];
 const has = (l: V[], p: V) => l.some((q) => same(q, p));

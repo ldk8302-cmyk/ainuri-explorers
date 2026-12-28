@@ -34,7 +34,7 @@ for (const [s, name] of [["h", "국어"], ["m", "수학"], ["e", "영어"], ["s"
 
 test("📖 수업 → 퀴즈: 건너뛸 수도 있고, 보상은 처음 한 번, 남은 것은 다시 할 수 있어요", async ({ page: p }) => {
   await p.goto(LOCAL); await enter(p, "수업이"); await toLearn(p);
-  // Pu언니와 코로가 나와요 · 글자를 누르면 그림과 말이 바뀌어요
+  // Pu언니와 랑이(색동옷 호랑이)가 나와요 · 글자를 누르면 그림과 말이 바뀌어요
   await open(p, "h", 1); await expect(p.locator(".lzpu")).toBeVisible(); await expect(p.locator(".lzko")).toBeVisible();
   await p.locator('.lzmap [data-g="open:0"]').click(); await expect(p.locator(".lzskit img")).toHaveCount(2); await next(p); await next(p);
   await p.locator("#lzfig button").nth(1).click(); await expect(p.locator("#lzsay")).toContainText("나비"); await expect(p.locator("#lzfig")).toContainText("나비");

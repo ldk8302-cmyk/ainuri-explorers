@@ -5,6 +5,7 @@
 
 - 고친 점: 정사각형으로 자르기 · 480px로 줄이기 · webp로 바꾸기(`art/people/big/`은 눌러서 크게 보는 자르지 않은 같은 사진이에요). CC BY-SA 사진은 고친 것도 같은 허가로 나누어요.
 - 얼굴 사진이 없는 옛 위인 여섯 분(세종대왕 · 이순신 · 장영실 · 신사임당 · 김유신 · 관창)은 이 앱을 위해 새로 그린 상상 그림(Muse 제작)을 얼굴로 쓰고, 그분이 남긴 물건이나 그림의 진짜 사진을 카드에 함께 보여 줘요: `art/great/great-sejong.webp` · `art/great/great-yi.webp` · `art/great/great-jang.webp` · `art/great/great-shin.webp` · `art/great/great-kimys.webp` · `art/great/great-gwan.webp`
+- 얼굴이 남아 있지 않은 다른 옛 위인(계백 · 을지문덕 · 광개토대왕 · 선덕여왕 · 장보고 · 강감찬 · 허준 · 김홍도 · 김만덕 · 정약용 · 김정호)은 유물 · 유적 · 작품의 진짜 사진을 카드에 써요. 이야기는 한국어 위키백과 문서를 읽고 새로 썼어요.
 - 공룡과 공룡 시대의 이웃(`art/dinos/`)은 사진을 찍을 수 없어서, 화석 연구를 바탕으로 이 앱을 위해 새로 만든 사진 같은 그림(Muse 제작)이에요. 카드에도 그림이라고 적어 두었어요.
 
 | 파일 | 이름 | 만든 이 | 허가 | 받은 곳 |
@@ -39,6 +40,18 @@
 | `art/people/shin.webp` | 신사임당 | 신사임당(申師任堂) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shin.Saimdang-Chochungdo-01.jpg) |
 | `art/people/kimys.webp` | 김유신 | Lawinc82 | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tomb_of_General_Kim_Yusin_05.JPG) |
 | `art/people/gwan.webp` | 관창 | Gary Todd | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Silla_Kingdom_Pottery_Horse_%26_Rider_02a.jpg) |
+| `art/people/gyebaek.webp` | 계백 | Rheo1905 · Ismoon(위키미디어 공용) | CC BY-SA 2.5 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Incense_Burner_of_Baekje_in_National_Museum_of_Korea.jpg) |
+| `art/people/eulji.webp` | 을지문덕 | 정인호(1908년 책) | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%EC%B4%88%EB%93%B1%EB%8C%80%ED%95%9C%EC%97%AD%EC%82%AC_%EC%A0%9C2%ED%8E%B8_10.jpg) |
+| `art/people/gwanggae.webp` | 광개토대왕 | Lawinc82 | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gwanggaeto_stele_replica.JPG) |
+| `art/people/seondeok.webp` | 선덕여왕 | Zsinj | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cheomseongdae-1.jpg) |
+| `art/people/jangbo.webp` | 장보고 | hyolee2 | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chang_pogo_Memorial_hall.JPG) |
+| `art/people/gang.webp` | 강감찬 | Dreamline91 | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%EB%82%99%EC%84%B1%EB%8C%80_%EC%82%BC%EC%B8%B5%EC%84%9D%ED%83%91.jpg) |
+| `art/people/heojun.webp` | 허준 | Ulrich Lange | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Donguibogam_%28one_page_of_one_book%29.jpg) |
+| `art/people/kimhd.webp` | 김홍도 | 김홍도 | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Danwon_Seodang.jpg) |
+| `art/people/mandeok.webp` | 김만덕 | 한국학중앙연구원 | 공공누리 1유형(KOGL Type 1) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%EA%B9%80%EB%A7%8C%EB%8D%95_%EB%AC%98%EB%B9%84.jpg) |
+| `art/people/jeong.webp` | 정약용 | 화성성역의궤(1801년 책) | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Geojunggi.png) |
+| `art/people/kimjh.webp` | 김정호 | 김정호 | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Daedongyeojido-full.jpg) |
+| `art/people/jusg.webp` | 주시경 | 알 수 없음(주시경 선생 유고) | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ju_Si-gyeong_1876-1914_portrait_from_%E5%91%A8%E6%99%82%E7%B6%93%E5%85%88%E7%94%9F%E9%81%BA%E7%A8%BF.png) |
 | `art/people/yu.webp` | 유관순 | 모름 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ryu_Gwan-sun.jpg) |
 | `art/people/keller.webp` | 헬렌 켈러 | Los Angeles Times; restored by User:Rhododendrites | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Helen_Keller_circa_1920_-_restored.jpg) |
 | `art/people/curie.webp` | 마리 퀴리 | Henri Manuel (1874–1947) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg) |
