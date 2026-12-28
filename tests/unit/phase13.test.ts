@@ -11,7 +11,7 @@ import { BREAK_MIN, PLAY_MAX, PLAY_REFILL_MIN, STUDY_MAX_MIN } from "../../src/c
 import { CATS, IT, ITEMS } from "../../src/data/items";
 import { av, EYES, FACES, MOUTHS } from "../../src/art/avatar";
 import { BASE } from "../../src/data/items";
-import { MAIN_SONGS, nextMain, TRACKS, HOME_SONGS, SONG_NAME } from "../../src/core/sound";
+import { HOME_TUNE, MAIN_SONGS, nextMain, TRACKS, HOME_SONGS, SONG_NAME } from "../../src/core/sound";
 
 beforeEach(() => { for (const k of Object.keys(mem)) delete mem[k]; });
 
@@ -81,6 +81,10 @@ describe("🎶 배경음악", () => {
     expect(MAIN_SONGS.length).toBe(3);
     for (const f of MAIN_SONGS) { expect(existsSync("public/" + f), f).toBe(true); for (let i = 0; i < 20; i++) expect(nextMain(f)).not.toBe(f); }
     expect(new Set(Array.from({ length: 200 }, () => nextMain(null))).size).toBe(3);
+  });
+  test("홈 곡마다 크기 곡선이 있어요(시간 차례대로 · 너무 크게 올리지 않게)", () => {
+    expect(Object.keys(HOME_TUNE).sort()).toEqual([...MAIN_SONGS].sort());
+    for (const [f, L] of Object.entries(HOME_TUNE)) { expect(L[0][0], f).toBe(0); L.forEach(([t, d], i) => { if (i) expect(t, f).toBeGreaterThan(L[i - 1][0]); expect(Math.abs(d), f).toBeLessThanOrEqual(8); }); }
   });
   test("놀이터 6곡 · 문제 3곡 · 놀이 2곡, 모든 곡의 음이 MIDI 범위 안", () => {
     expect(HOME_SONGS.length).toBe(3);

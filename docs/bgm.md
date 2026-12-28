@@ -136,4 +136,5 @@ docs/bgm.md를 보고 배경음악을 mp3 파일 방식으로 교체해줘.
 
 - 사용자가 준 두 곡(만든 이: OceanSycamore94)을 더했어요: **Cloud Kingdom**(2분 42초) → `bgm-cloud.mp3`(모노 96kbps) · **Twinkling Skies**(1분 30초) → `bgm-sky.mp3`(128kbps).
 - 앱을 켜면 Pastel Lullaby까지 세 곡 가운데 아무 곡이나 나오고, 끝나면 방금 곡이 아닌 다른 곡으로 넘어가요(`MAIN_SONGS`, `nextMain`). 방에 있는 동안은 전처럼 소리만 0이에요.
-- 크기는 셋 다 두 스피커 기준 -17.1 LUFS쯤. 다 나온 곡은 메모리에서 비워요.
+- 크기: 구름 곡은 모노라 두 스피커로 나오면 +3dB인데 빼먹어서 혼자 컸고, Pastel Lullaby는 시작이 5dB 넘게 작았어요. 파일은 그대로 두고 `HOME_TUNE`(src/core/sound.ts)의 크기 곡선으로 셋 다 -17 LUFS쯤, 시작 크기도 비슷하게 맞춰요. 곡을 바꾸면 `scripts/audio/home_level.py`로 다시 재요.
+- 다 나온 곡은 메모리에서 비워요.

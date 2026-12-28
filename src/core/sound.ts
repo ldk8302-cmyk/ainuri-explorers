@@ -210,8 +210,22 @@ function edges(b: AudioBuffer): [number, number] {
 type Ch = "main";
 type Room = "adv" | "learn" | "play" | "story";
 const SONG: Record<Ch | Room, string> = { main: "audio/bgm-main.mp3", adv: "audio/bgm-adventure.mp3", learn: "audio/bgm-learn.mp3", play: "audio/bgm-play.mp3", story: "audio/bgm-story.mp3" };
-/** 🔀 홈 곡 세 가지: 앱을 켜면 아무 곡이나, 한 곡이 끝나면 방금 곡이 아닌 다른 곡으로(셋 다 -17.1 LUFS로 맞춰 둬서 크기가 같아요) */
+/** 🔀 홈 곡 세 가지: 앱을 켜면 아무 곡이나, 한 곡이 끝나면 방금 곡이 아닌 다른 곡으로(크기는 HOME_TUNE이 맞춰요) */
 export const MAIN_SONGS = [SONG.main, "audio/bgm-cloud.mp3", "audio/bgm-sky.mp3"];
+/** 🔊 홈 곡 크기 맞추기: [몇 초, 몇 dB] — 두 스피커로 나오는 크기를 재서(모노 파일은 +3dB) 셋 다 -17 LUFS쯤으로, 조용한 시작은 올리고 큰 뒷부분은 내려요. 파일은 그대로예요(재는 법: scripts/audio/home_level.py) */
+export const HOME_TUNE: Record<string, [number, number][]> = {
+  "audio/bgm-main.mp3": [[0, 8], [6, 7], [12, 3], [33, 3.5], [38, -1], [94, -1], [99, 2.5], [129, 2.5], [135, -0.5], [180, -2], [190, -2], [194, 4], [208, 4]],
+  "audio/bgm-cloud.mp3": [[0, 4], [6, 1.5], [12, -0.5], [22, -2.5], [36, -4], [57, -4], [61, -1], [75, -1.5], [80, -3.5], [105, -3], [109, -5.5], [139, -4.5], [144, 1], [150, -3], [156, 0], [162, 0]],
+  "audio/bgm-sky.mp3": [[0, 4], [8, 4], [13, 0], [38, 1], [50, 0], [61, -2], [75, -2.5], [79, 1.5], [90, 1.5]]
+};
+/** 곡의 s초부터 e초까지, 지금(at)부터 크기 곡선을 걸어요 */
+function tune(g: GainNode, f: string, at: number, s: number, e: number) {
+  const L = HOME_TUNE[f]; if (!L) return;
+  const db = (t: number) => { const i = L.findIndex((x) => x[0] > t); if (i < 0) return L[L.length - 1][1]; if (!i) return L[0][1]; const [a, x] = L[i - 1], [b, y] = L[i]; return x + ((y - x) * (t - a)) / (b - a); };
+  const amp = (d: number) => Math.pow(10, d / 20);
+  g.gain.setValueAtTime(amp(db(s)), at);
+  for (const [t, d] of L) if (t > s && t < e) g.gain.linearRampToValueAtTime(amp(d), at + t - s);
+}
 export const nextMain = (now: string | null) => { const L = MAIN_SONGS.filter((x) => x !== now); return L[Math.floor(Math.random() * L.length)]; };
 let mainNow = nextMain(null);
 /** 다음 곡을 못 받으면 원래 곡으로 */
@@ -265,8 +279,10 @@ function chStart(c: Ch, v: number) {
   n.buffer = b;
   // 끝까지 나오면 다른 곡으로(다 쓴 곡은 메모리에서 비워요)
   n.onended = () => { if (chan[c]?.n !== n) return; chan[c] = null; lvNow[c] = 0; delete buf[f]; delete raw[f]; mainNow = nextMain(f); startLoop(); };
-  g.gain.value = 0; n.connect(g); g.connect(bgmG);
-  n.start(ctx.currentTime + 0.02, s, e - s);
+  const v2 = ctx.createGain(), at = ctx.currentTime + 0.02;
+  tune(v2, f, at, s, e);
+  g.gain.value = 0; n.connect(v2); v2.connect(g); g.connect(bgmG);
+  n.start(at, s, e - s);
   chan[c] = { n, g };
   setLv(c, v, 0.15);
 }
