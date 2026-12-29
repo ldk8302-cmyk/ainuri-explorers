@@ -3019,9 +3019,10 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .tctabs { display: flex; gap: 6px; margin: 10px 0 4px; position: sticky; top: 0; z-index: 2; padding: 4px 0; background: inherit; }
 .tctabs button { flex: 1 1 0; min-width: 0; min-height: 52px; margin: 0; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 16px; background: #f1ebfb; color: #4b3d6e; font-size: 14px; line-height: 1.15; font-weight: 700; box-shadow: none; word-break: keep-all; }
 .tctabs button i { font-style: normal; font-size: 19px; line-height: 1; }
-.tckinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
-.tckinds button { flex: 0 1 auto; min-height: 44px; margin: 0; padding: 6px 12px; border-radius: 999px; background: #e3f3fb; color: #2b5672; font-size: 15px; font-weight: 700; box-shadow: none; word-break: keep-all; }
-.tckinds button i { font-style: normal; margin-right: 4px; }
+.tckinds { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin: 10px 0 0; }
+.tckinds button { grid-column: span 4; min-width: 0; min-height: 44px; margin: 0; padding: 6px 2px; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 14px; background: #e8f4fb; color: #2b5672; font-size: 14px; line-height: 1.15; font-weight: 700; box-shadow: none; white-space: nowrap; }
+.tckinds button:nth-child(-n+4) { grid-column: span 3; }
+.tckinds button i { font-style: normal; font-size: 16px; line-height: 1; }
 #tcm .tch3 { scroll-margin-top: 84px; }
 .tctabs button.on { background: #7a5bd0; color: #fff; }
 .tch3 { margin: 16px 0 2px; font-size: 18px; text-align: left; color: #4b3d6e; }
@@ -3495,7 +3496,11 @@ main > .subcat, main > .lockh { width: fit-content; max-width: 100%; padding: 5p
 .tcobj[data-tc] { cursor: pointer; box-shadow: 0 0 0 2px #f1dfae, 0 4px 0 #ead296; } .tcobj[data-tc]:active { transform: translateY(2px); box-shadow: 0 0 0 2px #f1dfae, 0 1px 0 #ead296; } .tcobj em { display: block; margin-top: 3px; font-style: normal; font-size: 14px; font-weight: 700; color: #7a4fd0; }
 .tczoom { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: calc(10px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom)); background: #1d1733f2; animation: tczin .2s ease-out; } @keyframes tczin { from { opacity: 0; } }
 .tczs { flex: 1; min-height: 0; display: flex; overflow: auto; } .tczs img { margin: auto; max-width: 100%; max-height: 100%; border-radius: 14px; cursor: zoom-in; } .tczs img.big { max-width: none; max-height: none; width: 200%; cursor: zoom-out; }
+.tczs img.full:not(.big) { width: min(100%, 680px); object-fit: contain; }
+#tcfr { position: relative; cursor: zoom-in; } .tczb { position: absolute; z-index: 3; top: 6px; right: 6px; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fffffff0; font-size: 21px; line-height: 1; box-shadow: 0 2px 6px #0004; }
+.tcsc.money #tcfr { overflow: visible; } .tcsc.money .tczb { position: static; display: flex; justify-content: center; gap: 6px; width: auto; margin: 6px auto 0; padding: 0 14px; border-radius: 999px; background: #fff1cf; box-shadow: none; font-size: 18px; color: #6a4a10; } .tcsc.money .tczb::after { content: "크게 보기"; font-size: 15px; font-weight: 700; }
 .tczx { align-self: flex-end; width: 52px; height: 52px; min-height: 0; padding: 0; margin-bottom: 8px; border: 0; border-radius: 50%; font-size: 24px; color: #c0628f; background: #fff; box-shadow: 0 0 0 3px #ffd3e6; } .tczoom p { margin: 12px 0 0; text-align: center; font-size: 19px; font-weight: 700; color: #fff; word-break: keep-all; } .tczoom small { display: block; margin-top: 4px; font-size: 14px; color: #d9cff5; }
 @media (min-width: 700px) { .tcko.pal { height: 150px; } .tcsc.small .tcko.pal { height: 124px; } } @media (max-height: 700px) and (max-width: 699px) { .tcko.pal { height: 92px; } }
 .fresh .tcko.talk { animation: lzwalkr .6s ease-out, lztalk .62s .6s ease-in-out infinite; } /* 말할 때마다 다시 걸어 들어오지(흐려지지) 않게 */
 .lzfig.scene.in .lzskit button:not(.say) { animation: none; } /* 걸어 들어오는 것은 처음 한 번만(말이 바뀔 때마다 흐려지지 않게) */
+@media (max-width: 340px) { .tckinds { gap: 4px; } .tckinds button { font-size: 13px; gap: 2px; } }

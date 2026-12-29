@@ -56,6 +56,28 @@ test.describe("🌈 주제: 사진 카드(위인 · 꽃과 식물 · 동물 · �
     await p.locator(".tczx").click(); await expect(z).toHaveCount(0); await expect(p.locator(".tcpic.big")).toBeVisible();
     await p.locator(".tcobj").click(); await p.locator(".tczs").click({ position: { x: 8, y: 8 } }); await expect(z).toHaveCount(0); await expect(p.locator("#tccut")).toBeVisible(); await noHorizontalOverflow(p);
   });
+  test("주제를 빨리 바꿔도 앞 카드 이야기가 새 카드에서 이어지지 않아요", async ({ page: p }) => {
+    await p.addInitScript(() => { (window as any).ends = []; HTMLMediaElement.prototype.play = function () { (window as any).ends.push(() => this.dispatchEvent(new Event("ended"))); return Promise.resolve(); }; });
+    await p.goto(LOCAL); await enter(p, "빨리빨리"); await toTopics(p);
+    await p.locator("[data-act=topic][data-arg=world]").click(); await p.locator('[data-tc="open:fr"]').click(); await p.waitForTimeout(500); await p.locator("#tcm .mx").click(); await p.locator("#tcm .mx").click();
+    await p.locator("[data-act=topic][data-arg=shop]").click(); await p.locator('[data-tc="open:1000"]').click();
+    for (let i = 0; i < 12; i++) { await p.evaluate(() => (window as any).ends.splice(0).forEach((f: () => void) => f())); await p.waitForTimeout(150); expect(await p.locator("#tcsay").textContent()).not.toMatch(/프랑스|파리|바게트|국기/); }
+  });
+  test("🔍 주제마다 액자 속 사진도 누르면 크게 보여요 · 옆으로 밀 때는 커지지 않아요", async ({ page: p }) => {
+    await p.goto(LOCAL); await enter(p, "크게보기"); await toTopics(p); const z = p.locator(".tczoom img[data-tc]");
+    for (const [t, k, tab] of [["great", "keller"], ["world", "fr"], ["spot", "seokgul"], ["ani", "horse"], ["ani", "dolph", "sea"], ["flower", "rose"], ["shop", "1000"]] as string[][]) {
+      const topic = p.locator(`[data-act=topic][data-arg=${t}]`); if (!(await topic.count())) throw new Error("주제 없음 " + t);
+      await topic.click(); if (tab) await p.locator(`[data-tc="tab:${tab}"]`).click(); if (k === "keller") await p.locator('[data-tc="tab:w"]').click();
+      await p.locator(`[data-tc="open:${k}"]`).click(); await p.waitForTimeout(700);
+      const f = p.locator("#tcfr"), w = (await f.boundingBox())!.width;
+      await f.click({ position: { x: w / 2, y: 60 } }); await expect(z, t).toBeVisible(); expect((await z.boundingBox())!.width, t).toBeGreaterThan(w);
+      await expect(p.locator(".tczoom p"), t).not.toHaveText(/^\s*🔍/); await noHorizontalOverflow(p);
+      await p.locator(".tczx").click(); await expect(z).toHaveCount(0);
+      await p.locator(".tczb").click(); await expect(z).toBeVisible(); await p.locator(".tczx").click();
+      if (t === "ani" && !tab) { const b = (await f.boundingBox())!; await p.mouse.move(b.x + b.width * 0.8, b.y + 60); await p.mouse.down(); await p.mouse.move(b.x + 20, b.y + 60, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(400); await expect(z).toHaveCount(0); }
+      await p.locator("#tcm .mx").click(); if (await p.locator("#tcm .mx").count()) await p.locator("#tcm .mx").click();
+    }
+  });
   test("위인: 사진 → 한 일 → 퀴즈 3문제 → ⭐", async ({ page: p }, ti) => {
     await p.goto(LOCAL); await enter(p, "위인왕"); await toTopics(p);
     const s = ti.project.name === "w390";
