@@ -73,23 +73,6 @@ export const dot = (c: string, z = 46) =>
 export const swatch = (c: string, z = 46) =>
   svg("0 0 60 60", z, z, `<circle cx="30" cy="30" r="26" fill="${c}" stroke="#0003" stroke-width="2"/><ellipse cx="22" cy="20" rx="9" ry="6" fill="#fff" fill-opacity=".45" transform="rotate(-30 22 20)"/>`);
 
-/** 우리나라 동전 모양 (10·50·100·500원) */
-const COIN: Record<number, [number, string, string]> = {
-  10: [15, "#e3a35b", "#b8732c"], 50: [16, "#e4e6ee", "#9aa0b4"], 100: [18, "#eef0f6", "#9aa0b4"], 500: [21, "#f4f5fa", "#8f96ad"]
-};
-export function coins(list: number[]) {
-  let x = 4, out = "";
-  const H = 50;
-  for (const v of list) {
-    const [r, f, s] = COIN[v];
-    out += `<g><circle cx="${x + r}" cy="${H / 2}" r="${r}" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="${x + r}" cy="${H / 2}" r="${r - 4}" fill="none" stroke="${s}" stroke-opacity=".5"/><text x="${x + r}" y="${H / 2 + 5}" font-size="${v >= 100 ? 12 : 11}" text-anchor="middle" fill="#4a4e69" ${FONT}>${v}</text><ellipse cx="${x + r * 0.65}" cy="${H / 2 - r * 0.45}" rx="${r * 0.3}" ry="${r * 0.18}" fill="#fff" fill-opacity=".6"/></g>`;
-    x += r * 2 + 6;
-  }
-  const w = x;
-  const scale = Math.min(1.6, 320 / w);
-  return svg(`0 0 ${w} ${H}`, Math.round(w * scale), Math.round(H * scale), out, list.join("원, ") + "원");
-}
-
 export function bars(lens: number[], labels: string[]) {
   return svg("0 0 230 110", 280, 134,
     lens.map((l, i) => `<text x="6" y="${26 + i * 36}" font-size="20" fill="#6b6f85" ${FONT}>${labels[i]}</text><rect x="36" y="${8 + i * 36}" width="${l * 18}" height="24" rx="12" fill="${COL[i]}" stroke="#0002"/><rect x="44" y="${12 + i * 36}" width="${l * 18 - 16}" height="6" rx="3" fill="#fff" fill-opacity=".4"/>`).join(""));

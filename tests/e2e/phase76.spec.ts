@@ -111,7 +111,7 @@ test("이야기 · 점수 화면은 끌어도 움직이지 않고, 점수 화면
   await p.locator("[data-act=qquit]").click();
   // 마을을 끝내면 다음 마을, 지도 · 다시 하기 버튼
   await p.evaluate(() => { const k = (window as any).__kk, P = k.st.P[k.st.me]; P.rg = "3" + "0".repeat(35); P.pg = 3; });
-  await done(0, 3); await expect(p.locator(".rs2 .rmain")).toContainText("냠냠 숲"); await still(); expect(await fit(".rs2 .rstage, .rs2 .racts button, .rs2 .rwds")).toBe(true);
+  await done(0, 3); await expect(p.locator(".rs2 .rmain")).toContainText("냠냠 숲"); await still(); expect(await fit(".rs2 .rstage, .rs2 .racts button, .rs2 .rgift")).toBe(true);
   await p.locator(".racts [data-act=questGo]").click(); await expect(p.locator(".quest .qstage")).toBeVisible(); await p.locator("[data-act=qquit]").click();
   await done(0, 3); await p.locator(".racts [data-arg=map]").click(); await expect(p.locator(".v-map")).toBeVisible();
   await done(1, 0); await expect(p.locator(".rs2 .rmain")).toContainText("다음 이야기"); await p.locator(".rs2 .rmain").click(); await expect(p.locator(".quest .qnext")).toBeVisible();

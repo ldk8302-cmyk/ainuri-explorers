@@ -77,7 +77,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await playStage(p, { wrong: 1 });
     await expect(p.locator(".result")).toBeVisible();
     await expect(p.locator(".result .rmain[data-act=regGo]")).toContainText("다시 도전");
-    await expect(p.locator(".result .bonus")).toContainText("75점");
+    await p.locator(".rgift").click(); await expect(p.locator(".result .bonus")).toContainText("75점"); await p.locator(".gok").click(); // 자세한 것은 🎁 선물 상자 안에
     if (ti.project.name === "w390") await shot(p, "5-75점-못넘음");
     await p.locator(".result .rmain[data-act=regGo]").click();
     await expect(p.locator(".qtext")).toBeVisible();

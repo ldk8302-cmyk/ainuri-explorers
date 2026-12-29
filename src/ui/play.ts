@@ -31,6 +31,7 @@ import { HELP } from "../game/nurisay";
 import { firstOf, short, showOf, type Show } from "../quiz/nurihint";
 import { countWith, countables, lineOf, mark, nuriBar, stopHelp } from "./nurihelp";
 import { againOf, resultHtml, starRow } from "./result";
+import { gains, setGifts, snap } from "./giftBox";
 import { pickLevel } from "../quiz";
 import { smartHint, wayOf } from "../quiz/hint";
 import { jo, soft } from "../core/hangul";
@@ -668,7 +669,7 @@ export function finishQuest(stage: Stage, ep = -1) { S = stage; endStage(ep); }
 function endStage(ep = -1) {
   if (!S) return;
   unwait(); clearInterval(watchdog); clearFx();
-  const p = get(st.me!);
+  const p = get(st.me!), was = snap(p);
   let r: Result;
   try { fault("end"); r = finishStage(S, p); }
   catch (e) {
@@ -679,6 +680,8 @@ function endStage(ep = -1) {
   }
   // 🎁 이야기를 처음 끝내면 그 놀이가 장난감으로 놀이 상자에 들어가요
   const ty = ep >= 0 && S.map && !S.re && r.mapPass ? toyFrom(S.ri, ep) : undefined; if (ty) { r.lines.push(`🎁 새 장난감: ${ty.name}`); r.toy = ty.name; }
+  if (ep >= 0) r.story = questOf(S.ri)?.ep[ep]?.gift;
+  setGifts(gains(was, p, ty), r);
   result = r;
   try { addReview(st.me!, S.wrongs); } catch { /* */ }
   let nd: Nudge | null = null;
@@ -710,7 +713,9 @@ function endStage(ep = -1) {
   // ⭐ 점수를 말한 다음: 별을 몇 개 모았는지 · 새 문제가 더 있다고 알려 줘요(그사이 다른 화면으로 가면 말하지 않아요)
   const more = lg && LS ? () => { if (result === r && !S && document.getElementById("sc")) say(starSay(lg)); } : undefined;
   if (lg?.first || lg?.perfect || lg?.full) { try { setTimeout(() => sfx("fanfare"), 900); } catch { /* */ } if (lg.full && !lg.first && !lg.perfect) { more!(); return; } say(cheer(lg.all ? "master" : lg.first ? "medal" : "crown"), "ko-KR", more); return; }
-  say(cheer(r.sc === 100 ? "full" : r.win ? "win" : "done"), "ko-KR", more);
+  const bravo = () => say(cheer(r.sc === 100 ? "full" : r.win ? "win" : "done"), "ko-KR", more);
+  // 📖 이야기는 해낸 일을 먼저 말하고 칭찬해요(그사이 선물 상자를 열면 상자 쪽 말이 나와요)
+  if (r.story) say(r.story + "!", "ko-KR", () => { if (result === r && !S && document.getElementById("rsheet")?.hidden) bravo(); }); else bravo();
 }
 
 /** 끝 화면에서 누리가 하는 말 */

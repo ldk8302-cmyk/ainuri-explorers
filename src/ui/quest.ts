@@ -8,7 +8,7 @@ import { questOf, PARTS, type Actor, type Card, type Step } from "../data/quests
 import { FARM_ART, QUEST_ART } from "../data/questArt";
 import { NTH, act as pAct, arcSvg, clockSvg, begin, init, isPlay, rate, view, type Api } from "./questPlay";
 import { isPlay2, nowSay } from "./questPlay2";
-import { coins } from "../art/quizArt";
+import { billCoin } from "../art/moneyArt";
 import { REG } from "../data/regions";
 import { startStage, recordDone, gainFor, type Stage } from "../game/stage";
 import { steps } from "../game/map";
@@ -88,7 +88,7 @@ export function pic(id: string, mood = ""): string {
   if (f) return `<img src="${B}quest/farm/${f}.webp" alt="${LABEL[id] || ""}" draggable="false">`;
   if (id.startsWith("print-")) return `<svg class="qprint" viewBox="0 0 100 100" role="img" aria-label="${LABEL[id]}">${PRINT[id.slice(6)]}</svg>`;
   if (id === "stamp") return STAMP;
-  if (id === "coin1") return `<span class="qcoin1">${coins([100])}</span>`;
+  if (id === "coin1") return `<span class="qcoin1">${billCoin(100)}</span>`;
   if (id === "sm-phone-bad") return `<span class="qbad">${pic("sm-phone")}<em>!</em></span>`;
   if (!OLD[id]) return `<span class="qnone">${label(id)}</span>`; // 아직 그림이 없는 것(확인용)
   return `<img src="${B}${OLD[id]}.webp" alt="${LABEL[id] || ""}" draggable="false">`;
@@ -105,7 +105,7 @@ function bg(s: Step) {
 /** cls: 표정(누리는 듣기 listen · 살피기 look · 신남 joy) */
 const act = ([id, x, y, w, mv]: Actor, cls = "") => `<span class="qa ${mv ? "m-" + mv : ""} " style="left:${x}%;bottom:${y}%;width:${w}%">${pic(id, cls || (mv === "sad" ? "sad" : mv ? "joy" : ""))}</span>`;
 const SHAPE: Record<string, string> = { tri: '<path d="M50 12 92 86H8z"/>', cir: '<circle cx="50" cy="50" r="40"/>', sq: '<rect x="13" y="13" width="74" height="74" rx="4"/>', half: '<path d="M8 74a42 42 0 0 1 84 0z"/>', star: '<path d="m50 7 13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 39l31-4z"/>' };
-const card = (c: Card) => `${c.shape ? `<svg class="qshape ${c.hole ? "hole" : ""}" viewBox="0 0 100 100" style="--c:${c.col || "#fff"}">${SHAPE[c.shape]}</svg>` : ""}${c.pic ? (c.off || c.gray || c.sil ? `<span class="${c.off ? "coff" : c.sil ? "csil" : "cgray"}">${pic(c.pic)}</span>` : pic(c.pic)) : ""}${c.clk ? clockSvg(...c.clk) : ""}${c.won ? `<span class="qwon n${c.won.length}${c.off ? " coff" : ""}">${c.won.map((v) => coins([v])).join("")}</span>` : ""}${c.col && !c.shape ? `<i class="qcol" style="--c:${c.col}"></i>` : ""}${c.n !== undefined && !c.pic ? `<b class="qnum">${c.n}</b>` : ""}${c.txt ? `<b class="qtxt">${c.txt}</b>` : ""}${c.ani ? `<span class="qbox">${pic("crate")}<em>🔊</em></span>` : ""}`;
+const card = (c: Card) => `${c.shape ? `<svg class="qshape ${c.hole ? "hole" : ""}" viewBox="0 0 100 100" style="--c:${c.col || "#fff"}">${SHAPE[c.shape]}</svg>` : ""}${c.pic ? (c.off || c.gray || c.sil ? `<span class="${c.off ? "coff" : c.sil ? "csil" : "cgray"}">${pic(c.pic)}</span>` : pic(c.pic)) : ""}${c.clk ? clockSvg(...c.clk) : ""}${c.won ? `<span class="qwon n${c.won.length}${c.off ? " coff" : ""}">${c.won.map((v) => billCoin(v)).join("")}</span>` : ""}${c.col && !c.shape ? `<i class="qcol" style="--c:${c.col}"></i>` : ""}${c.n !== undefined && !c.pic ? `<b class="qnum">${c.n}</b>` : ""}${c.txt ? `<b class="qtxt">${c.txt}</b>` : ""}${c.ani ? `<span class="qbox">${pic("crate")}<em>🔊</em></span>` : ""}`;
 
 // ── 시작 · 끝 ──
 export function start(ri: number, ep = -1) {
@@ -207,7 +207,7 @@ function body(s: Step): string {
   const opt = (c: Card, i: number) => `<button class="qopt ${x.bad.has(i) ? "bad" : ""} ${x.sel === i ? "sel" : ""} ${x.lock && (s.k === "pick" || s.k === "listen") && s.ans === i ? "good" : ""} ${x.w > 1 && (s.k === "pick" || s.k === "listen") && s.ans === i ? "glow" : ""} ${c.txt && !c.pic ? "tx" : ""}" data-act="q" data-arg="o:${i}" ${x.bad.has(i) ? "disabled" : ""} aria-label="${c.ani ? `${i + 1}번 소리 상자` : c.txt || (c.n ?? (c.pic ? label(c.pic) : c.shape ? "모양" : "색깔"))}">${card(c)}</button>`;
   const show = (l?: Card[]) => (l?.length ? `<div class="qshow n${l.length > 6 ? "x" : l.length}">${l.map((c) => `<span class="${c.n !== undefined ? "plank" : ""}">${card(c)}</span>`).join("")}</div>` : "");
   switch (s.k) {
-    case "tell": return (s.cast || []).map(([a, x, y, w, m]) => act([a, x, y + 15, w, m])).join("") + `<button class="pri big qnext" data-act="q" data-arg="next">${s.end ? "🎁 선물 받기" : "다음 ▶"}</button>`;
+    case "tell": return (s.cast || []).map(([a, x, y, w, m]) => act([a, x, y + 15, w, m])).join("") + `<button class="pri big qnext" data-act="q" data-arg="next">${s.end ? "🏁 다 했어요!" : "다음 ▶"}</button>`;
     case "listen": return guide("listen") + `<div class="qwork"><div class="qopts ${wide(s.opts)}">${s.opts.map(opt).join("")}</div><button class="pri big qok" data-act="q" data-arg="ok" ${x.sel < 0 || x.lock ? "disabled" : ""}>✅ 이 소리예요!</button></div>`;
     case "pick": return guide("look") + `<div class="qwork">${show(s.show)}${s.en ? `<button class="qen" data-act="q" data-arg="en">🔊 다시 듣기</button>` : ""}<div class="qopts ${wide(s.opts)}">${s.opts.map(opt).join("")}</div></div>`;
     case "order": return guide("") + `<div class="qwork"><div class="qslots">${s.seq.map((_, i) => `<span>${x.got[i] !== undefined ? card({ ...s.opts[x.got[i]], ...(s.opts[x.got[i]].pic ? {} : { n: undefined }) }) : i + 1}</span>`).join("")}</div>
@@ -328,7 +328,7 @@ export function qAct(arg: string) {
   if (k === "say") { if (X.tip && "hint" in s) say(s.hint); else speak(); return; }
   if (X.lock) return;
   if (k === "next" && s.k === "tell") {
-    if (s.end && !X.end) { X.end = true; X.lock = true; sfx("fanfare"); document.querySelector(".qstage")?.insertAdjacentHTML("beforeend", emojify(`<div class="qgift"><b>✨ ${questOf(X.ri)!.ep[X.ep].gift}</b></div>${confetti(40)}`)); say(questOf(X.ri)!.ep[X.ep].gift + "!"); said(finish, 2600); return; }
+    if (s.end) return finish(); // 점수 화면에서 이야기 한마디 · 별 · 선물 상자를 한꺼번에 보여 줘요
     sfx("tap"); return next();
   }
   if (s.k === "pick") { if (k === "en") return say(s.en!, "en-US"); if (k === "o" && !X.bad.has(n)) return n === s.ans ? right() : wrong(n); }

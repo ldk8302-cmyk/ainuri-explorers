@@ -1,7 +1,8 @@
 import { R, rp, sh } from "../core/util";
 import { callName, jo, josa, topic } from "../core/hangul";
 import { nums, o4 } from "./common";
-import { bars, calendar, clock, coins, COL, countRows, dot, dotsPattern, shape, shapeRow } from "../art/quizArt";
+import { moneyRow } from "../art/moneyArt";
+import { bars, calendar, clock, COL, countRows, dot, dotsPattern, shape, shapeRow } from "../art/quizArt";
 import type { Gen, QOut } from "./types";
 import { FRIENDS } from "./fun";
 
@@ -61,8 +62,8 @@ export function qM(d: number): QOut {
     corner: () => { const n = R(3, 6), nmz = ["", "", "", "삼각형", "사각형", "오각형", "육각형"][n]; return { big: shape(n), bk: "svg", sub: `${topic(nmz)} 꼭짓점이 몇 개일까요?`, opts: nums(n, 2, 8), ans: String(n) }; },
     clock: () => { const h = R(1, 12); return { big: clock(h, 0), bk: "svg", sub: "시계가 가리키는 시각은? (짧은 빨간 바늘이 ‘시’예요)", opts: nums(h, 1, 12).map((x) => x + "시"), ans: h + "시" }; },
     half: () => { const h = R(1, 12); return { big: clock(h, 30), bk: "svg", sub: "시계가 가리키는 시각은? (긴 바늘이 6에 있으면 30분)", opts: nums(h, 1, 12).map((x) => x + "시 30분"), ans: h + "시 30분" }; },
-    money: () => { const a = R(1, 3), b = R(1, 2), c = R(0, 2), t = 100 * a + 50 * b + 10 * c; return { big: coins([...Array(a).fill(100), ...Array(b).fill(50), ...Array(c).fill(10)]), bk: "svg", sub: "동전은 모두 얼마일까요?", opts: mon(t, c ? 10 : 50), ans: t + "원" }; },
-    money2: () => { const a = R(1, 3), b = R(0, 2), c = R(1, 2), t = 500 * c + 100 * a + 50 * b; return { big: coins([...Array(c).fill(500), ...Array(a).fill(100), ...Array(b).fill(50)]), bk: "svg", sub: "동전은 모두 얼마일까요?", opts: mon(t, 100), ans: t + "원" }; },
+    money: () => { const a = R(1, 3), b = R(1, 2), c = R(0, 2), t = 100 * a + 50 * b + 10 * c; return { big: moneyRow([...Array(a).fill(100), ...Array(b).fill(50), ...Array(c).fill(10)]), bk: "html", sub: "동전은 모두 얼마일까요?", opts: mon(t, c ? 10 : 50), ans: t + "원" }; },
+    money2: () => { const a = R(1, 3), b = R(0, 2), c = R(1, 2), t = 500 * c + 100 * a + 50 * b; return { big: moneyRow([...Array(c).fill(500), ...Array(a).fill(100), ...Array(b).fill(50)]), bk: "html", sub: "동전은 모두 얼마일까요?", opts: mon(t, 100), ans: t + "원" }; },
     cmpw: () => { const w = rp(WB), r = Math.random() < 0.5; return { big: r ? `${w[0]}　❔　${w[2]}` : `${w[2]}　❔　${w[0]}`, bk: "text", sub: `둘 중에서 더 ${w[4]} 것은?`, opts: sh([w[0] + " " + w[1], w[2] + " " + w[3]]), ans: w[0] + " " + w[1] }; },
     two: () => { const o = rp(OBJ), n = nm(), a = R(10, 20), b = R(2, 8), c = R(2, 8), r = a - b + c; return { big: countRows(o[0], a, 5), bk: "html", sub: `${topic(n)} ${o[1]} ${a}${o[2]}가 있었어요. ${b}${o[2]}를 주고, ${c}${o[2]}를 더 받았어요. 지금은 몇 ${o[2]}일까요?`, opts: nums(r, 0, 40), ans: String(r) }; },
     tens: () => {

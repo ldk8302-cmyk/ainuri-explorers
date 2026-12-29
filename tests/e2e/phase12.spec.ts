@@ -62,13 +62,13 @@ test.describe("12단계: 코딩 · 시간·달력 · 돈·가게 놀이 · 직�
     await p.evaluate(() => { const k = (window as any).__kk; Object.assign(k.st.P[k.st.me], { th: 1, tm: 1 }); });
     await toMap(p); await p.locator("[data-act=adventure]").click(); // 깜짝 상자는 본게임(탐험 모험)에서만
     await playStage(p, { wrong: 0 });
-    await p.locator(".rgift").click(); // 받은 것은 🎁 안에(81단계)
+    await p.locator(".rgift").click(); await p.locator(".gwhy summary").click(); // 받은 것은 🎁 안에
     await expect(p.locator(".evbox .boxopen")).toBeVisible();
     await expect(p.locator(".evbox .boxopen")).toContainText("깜짝 상자");
     if (ti.project.name === "w390") await shot(p, "4-깜짝상자");
     // 공룡 묶음 완성 + 반짝 스티커
     await p.evaluate(() => { const k = (window as any).__kk, me = k.st.P[k.st.me]; me.stk = [...new Set([...me.stk, "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "g1", "g4", "c1", "o2", "p1", "xc"])]; });
-    await p.locator("[data-act=home]").click();
+    await p.locator(".gok").click(); await p.locator("[data-act=home]").click();
     await p.locator(".tabs [data-arg=book]").click();
     await expect(p.locator(".book")).toContainText("공룡");
     await expect(p.locator(".book")).toContainText("희귀");

@@ -482,7 +482,7 @@ export function stageHtml(look: Look, aura: boolean, size: number, cls: string, 
   return `<div class="${cls}${look.sc ? " hasbg" : ""}" ${attrs}>${look.sc ? scene(look.sc) : ""}${av(look, { size, aura, label, pal: true })}</div>`;
 }
 
-function thumb(id: string, p: Player) {
+export function thumb(id: string, p: Player) {
   const it = IT[id];
   if (isBasic(id)) return `<img class="tpic pic" src="art/wear/wr-o_base_${id.slice(-1)}.webp" alt="" draggable="false" loading="lazy" decoding="async">`;
   const su = shopPicUrl(id); // 38단계: 그린 상점 그림
@@ -951,7 +951,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <li>📖 <b>영어 명작방</b>: 한글·영어로 읽어 주는 그림책이에요.</li>
       <li>🎮 <b>놀이방</b>: 🎟️ 티켓 1장으로 한 번 놀아요. 모험 · 책 · 학습방을 하면 놀이가 하나씩 열려요. 티켓은 선생님 미션과 오늘의 ⭐ 목표로 받아요. 문제를 읽지 않고 찍으면 못 받아요.</li>
       <li>🥚 <b>누리</b>: 문제를 풀어 모은 💰 포인트로 밥을 주면 자라요. 간식을 너무 많이 주거나 돌보지 않으면 아파요.</li>
-      <li>🛍️ <b>상점 · 스티커북</b>: 섬과 마을을 통과하면 새 물건이 열려요. 포인트로 사거나, 책 · 별 · 위인 · 출석 · 스티커로 🏅 도전 선물을 받아요.</li>
+      <li>🛍️ <b>상점 · 스티커북</b>: 섬과 마을을 통과하면 새 물건이 열려요. 포인트로 사거나, 책 · 별 · 위인 · 출석 · 스티커로 🏅 도전 선물을 받아요(문제를 다 풀면 나오는 🎁 상자나 상점에서).</li>
     </ul>
     <details class="rwguide"><summary>🎁 무엇을 하면 무엇을 받나요?</summary><ul class="acctl">${[...Object.values(ACTIVITY).map((a) => [a.icon, a.name, a.gives]), ...DAILY].map(([i, n, g]) => `<li>${i} <b>${n}</b>: ${g}</li>`).join("")}</ul></details>
     <button class="ghost wide" data-act="acctStep" data-arg="more">← 더 보기</button></div>`;

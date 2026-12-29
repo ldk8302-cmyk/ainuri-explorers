@@ -1,3 +1,4 @@
+import { toggleGifts } from "./ui/giftBox";
 import { bindIsles, goIsle, stepIsle } from "./ui/isles";
 import { loadBookList, toggleBook } from "./ui/bookAdmin";
 import { evClean, evOn, evWear, owns } from "./game/xmas";
@@ -32,7 +33,7 @@ import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, reapplyStudy, setStudy, startBreak, studyState } from "./game/study";
 import { breakTalk, warnTalk } from "./game/teacher";
 import { openPack, packModal, peekModal, peeled } from "./ui/stickerBook";
-import { stageHtml, ui, header, codeView, entryView, tabs, opClsBox, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, GIFT_TAB, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
+import { stageHtml, ui, header, codeView, entryView, tabs, opClsBox, homeView, mapView, learnView, shopView, boardView, adminView, bookView, stampModal, illModal, friendModal, regionModal, lvModal, stickerModal, stkGuideModal, stkHow, stkHowModal, SEASON_TAB, reportModal, newsModal, NEWS_VER, adminModal, pwView, acctModal, tlockView, shareText, privacyBox, consentBox, OPEN_CODE, type AcctStep } from "./ui/views";
 import { clearSk } from "./game/skills";
 import { loadCare, saveCare, eat, play as carePlay, toilet, shot, tickle, wish, needs, mood, restHours, illSay, SHOT_SAY, MEAL, SNACK, type CareResult } from "./game/care";
 import { isOp, OP_ID, opPlayer, opWipe } from "./game/op";
@@ -872,7 +873,6 @@ const ACT: Record<string, (arg: string) => void> = {
   hint: () => play.hint(),
   sayOpt: (i) => play.sayOpt(Number(i)),
   sayAll: () => play.sayAll(),
-  giftTab: () => { ui.cat = GIFT_TAB; ui.pvs = null; ACT.tab("shop"); },
   /** 🏅 도전 선물 받기 */
   claim: (id) => {
     const p = get(st.me!), it = claimGift(p, id);
@@ -910,7 +910,7 @@ const ACT: Record<string, (arg: string) => void> = {
   },
   /** 점수 화면에서: 탐험 지도 · 학습방으로 */
   rgo: (v) => { st.hold = false; hush(); ui.mapCh = -1; ui.view = v; st.msg = ""; render(); window.scrollTo(0, 0); },
-  rgift: () => { const e = document.getElementById("rsheet"); if (e) e.hidden = !e.hidden; },
+  rgift: () => toggleGifts(),
   home: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "home"; hush(); render(); },
   ix: (a) => (LZ?.ixState() ? LZ.ix(a) : play.ix(a)),
   replay: () => play.replaySound(),

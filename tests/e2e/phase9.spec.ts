@@ -95,7 +95,8 @@ test.describe("9단계: 탐험 지도 확장 · 찍기 방지 · 포인트 · �
       const mission = r.lines.reduce((n: number, l: string) => n + Number(/미션 성공.*💰 \+(\d+)P/.exec(l)?.[1] || 0), 0);
       const base = Math.round(r.sc * 0.6) + r.bonus + mission;
       expect(r.ev.length ? [base, base + 20, base + 30, base + 50] : [base]).toContain(after.pt - before.pt);
-      await expect(p.locator(".result .rwd.pt")).toContainText(`+${r.pt}P`);
+      await p.locator(".rgift").click(); await expect(p.locator(".gsh")).toBeVisible(); await p.waitForTimeout(3500); await p.locator(".gok").click(); // 🎁 상자를 열면 받은 것이 한 줄로 남아요
+      await expect(p.locator(".result .rwd.pt")).toContainText(`+${after.pt - before.pt}P`);
       await expect(p.locator(".result .rwd.xp")).toContainText(`+${r.got} XP`);
       if (k === 1) { expect(after.tk).toBeGreaterThanOrEqual(1); await expect(p.locator(".result .bonus")).toContainText("응원 티켓"); }
       await p.locator(".result [data-act=home]").click();

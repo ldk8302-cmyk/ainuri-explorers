@@ -103,7 +103,7 @@ test.describe("10단계: 지도 위치 · 섬 미리 보기 · 배낭 섬 · 주
       await p.locator(`[data-act=mgo][data-arg="${t}"]`).click();
       const book = await p.evaluate((n) => (window as any).__kk.missions.today(n) === "bk", t); // 📖 책 읽기 미션인 날
       if (book) await readRace(p); else await playStage(p, { wrong: 0 });
-      await expect(p.locator(".bonus")).toContainText("선생님 미션 성공");
+      await p.locator(".rgift").click(); await expect(p.locator(".bonus")).toContainText("선생님 미션 성공"); await p.locator(".gok").click();
       if (book) await p.locator('.sdone [data-s="x"]').click(); else await goHome(p);
     }
     const after = await me(p);

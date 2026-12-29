@@ -239,10 +239,11 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await p.evaluate(() => { const k = (window as any).__kk; k.st.P[k.st.me].th = 1; k.st.P[k.st.me].tm = 1; });
     await toMap(p); await p.locator("[data-act=adventure]").click(); // 이벤트는 본게임(탐험 모험)에서
     await playStage(p, { wrong: 0 });
+    await p.locator(".rgift").click(); // 받은 것은 🎁 선물 상자 안에
     await expect(p.locator(".evbox")).toContainText("100점");
     await expect(p.locator(".evbox")).toContainText("레벨 업");
     if (ti.project.name === "w390") await shot(p, "4-이벤트결과", true);
-    await p.locator(".rgift").click(); await p.locator("[data-act=cert]").click();
+    await p.locator("[data-act=cert]").click();
     await expect(p.locator(".certimg")).toBeVisible({ timeout: 8000 });
     expect(await p.locator(".certimg").getAttribute("src")).toMatch(/^data:image\/png/);
     await expect(p.locator("a[download]")).toHaveAttribute("download", /탐험가인증서/);
