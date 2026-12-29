@@ -29,7 +29,7 @@ def shift(tm, ms):
     return out
 
 def save(x, dst):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-c:a", "libmp3lame", "-b:a", "56k", dst], input=x.astype(np.float32).tobytes(), check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-c:a", "libmp3lame", "-q:a", "7", dst], input=x.astype(np.float32).tobytes(), check=True)
 
 def warm(y):
     from pedalboard import Pedalboard, LowShelfFilter, HighShelfFilter, Compressor, Reverb

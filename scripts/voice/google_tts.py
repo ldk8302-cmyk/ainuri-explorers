@@ -56,7 +56,7 @@ def make(h):
         z = limit(y * 10 ** (g / 20)); d = GOAL - loud(z)
         if abs(d) < .4: break
         g += d
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-c:a", "libmp3lame", "-b:a", "48k", os.path.join(DST, h + ".mp3")], input=z.astype(np.float32).tobytes(), check=True); return h, "ok"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-c:a", "libmp3lame", "-q:a", "7", os.path.join(DST, h + ".mp3")], input=z.astype(np.float32).tobytes(), check=True); return h, "ok"
 
 if __name__ == "__main__":
     M = json.load(open(sys.argv[1])); I = os.path.join(DST, "index.json"); have = set(json.load(open(I))) if os.path.exists(I) else set(); L = [(h, t) for h, t in M.items() if h not in have or os.environ.get("FORCE")]; t0 = time.time(); bad = {}
