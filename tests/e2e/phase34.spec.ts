@@ -241,8 +241,15 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     await playStage(p, { wrong: 0 });
     await p.locator(".rgift").click(); // 받은 것은 🎁 선물 상자 안에
     await expect(p.locator(".evbox")).toContainText("100점");
-    await expect(p.locator(".evbox")).toContainText("레벨 업");
+    await expect(p.locator(".evbox")).not.toContainText("레벨 업"); // 모험은 학습방에서 고른 단계를 올리지 않아요
+    await expect(p.locator("[data-act=cert]")).toHaveCount(0);
     if (ti.project.name === "w390") await shot(p, "4-이벤트결과", true);
+    const me = () => p.evaluate(() => { const k = (window as any).__kk, q = k.st.P[k.st.me]; return { tk: q.tk, lv: [q.hL, q.mL], xl: q.stk.includes("xl") }; });
+    expect(await me()).toEqual({ tk: 1, lv: [1, 1], xl: false }); // 이벤트 1장(출석은 티켓 없음)
+    // 레벨 업 = 학습방 단계를 처음 습득했을 때
+    await p.locator(".gok").click(); await goHome(p); await subj(p, "m", 1); await playStage(p, { wrong: 0 });
+    await p.locator(".rgift").click();
+    expect(await me()).toEqual({ tk: 2, lv: [1, 1], xl: true }); // 2단계째 응원 티켓 1장
     await p.locator("[data-act=cert]").click();
     await expect(p.locator(".certimg")).toBeVisible({ timeout: 8000 });
     expect(await p.locator(".certimg").getAttribute("src")).toMatch(/^data:image\/png/);
@@ -250,7 +257,6 @@ test.describe("4단계: 이벤트·미니게임·스티커·출석", () => {
     if (ti.project.name === "w390") await shot(p, "4-인증서", true);
     await p.locator("[data-act=home]").click();
     await expect(p.locator(".hero")).toBeVisible();
-    expect(await p.evaluate(() => { const k = (window as any).__kk; return k.st.P[k.st.me].tk; })).toBe(1); // 이벤트 1장(출석은 티켓 없음)
   });
 
   test("틀린 문제는 다음 날 ‘복습’으로 나와요", async ({ page: p }) => {
