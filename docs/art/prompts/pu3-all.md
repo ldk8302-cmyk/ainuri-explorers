@@ -41,18 +41,19 @@
 ### 1. `pu3-ref1.png`: 엄마와 아빠(지금 · 옛날)
 
 - **함께 올릴 그림(차례로)**: 📷 두 분의 사진(그림 도구에만 직접 올려요 · GitHub에는 올리지 않아요) → [pu3-now1(두 자매의 지금 모습)](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/pu3/pu3-now1.webp)
-- **확인**: 어른 4명(같은 엄마 2 · 같은 아빠 2) · 네 얼굴이 두 분을 닮음 · 예전 모습은 옷만 다르고 조금 더 앳됨 · 팔 8 · 다리 8 · 사진 속 옷과 배경은 따라 하지 않음
+- **확인**: 어른 4명(같은 엄마 2 · 같은 아빠 2) · 네 얼굴이 두 분을 닮음 · 예전 모습은 옷만 다르고 조금 더 앳됨 · 팔 8 · 다리 8 · 두 자매와 한 가족 같은 그림체 · 귀걸이 없음 · 사진 속 옷과 배경은 따라 하지 않음
 
 ```text
 STYLE: children's picture-book illustration, exactly the same drawing style as the attached Pu Unni storybook pages: soft colored pencil and gouache, fine cloth, wool and stuffing texture you can almost touch, warm brown outlines, gentle glowing light, soft film-like depth, round friendly faces with rosy cheeks. Not a photo, not 3D, not anime.
 Draw one character sheet of the two parents in our picture book.
 FACES (most important): 첨부한 사진 속 두 사람의 얼굴 생김새와 머리 모양을 그대로, 우리 그림책 그림체로. Keep the face shape, eyes, eyebrows, nose, mouth, smile, skin tone, hairline, hair length and hairstyle of the woman and the man in the attached photos (also glasses, if a person wears them), and draw them in our storybook style. The real people must be recognized at once. Do not beautify, do not make them thinner or younger-looking, do not mix their faces.
+STORYBOOK LOOK: they must look like the family of the two sisters in the other attached picture: warm brown outlines, slightly bigger warm shining eyes, softly rounded faces, rosy cheeks, slightly bigger heads. Not a realistic portrait, not stiff like an ID photo. The man's hair is short at the sides and softly swept up and to the side, not spiky; his eyebrows are soft and light. No earrings, no jewelry.
 From the photos use ONLY the faces and the hair. Do NOT copy the clothes, background, pose, light or any words in the photos. Any other people in the photos are not drawn. Use the other attached picture only for the drawing style.
-Four full-body figures stand in ONE row with clear empty space between them, front view, arms relaxed at their sides, feet flat, small warm smiles, eyes looking at us. Both women have the same height. Both men have the same height. From left to right:
+Four full-body figures stand in ONE row with clear empty space between them, front view, arms relaxed at their sides, feet flat, warm, gentle, happy smiles that also show in the eyes, eyes looking at us. Both women have the same height. Both men have the same height. From left to right:
 - TODAY MOM: the woman today. A soft sage-green cardigan over a cream T-shirt, light-blue jeans, plain white slippers.
 - TODAY DAD: the man today. A dark-navy jacket, gray pants, plain gray shoes.
-- PAST MOM: the SAME woman some years earlier. Exactly the same face and the same hairstyle, only a little younger and fresher. A cream knitted sweater, a long DUSTY-ROSE skirt, brown shoes. She is not pregnant here.
-- PAST DAD: the SAME man some years earlier. Exactly the same face and the same hairstyle, only a little younger and fresher. A MUSTARD-YELLOW cardigan over a white T-shirt, brown pants, brown shoes.
+- PAST MOM: the SAME woman some years earlier. Exactly the same face and the same hairstyle, only about eight years younger: a slightly rounder, fresher face. A cream knitted sweater, a long DUSTY-ROSE skirt, brown shoes. She is not pregnant here.
+- PAST DAD: the SAME man some years earlier. Exactly the same face and the same hairstyle, only about eight years younger: a slightly rounder, fresher face. A MUSTARD-YELLOW cardigan over a white T-shirt, brown pants, brown shoes.
 COUNT: exactly 4 adult figures (the same woman twice, the same man twice), 8 arms, 8 legs. No children.
 LANDSCAPE 4:3, 1280x960. Plain pure white background. No floor, no shadow. Nothing is cut off or overlapping, empty space on all sides. No text, no letters, no numbers, no labels, no logos.
 ```
@@ -344,7 +345,7 @@ PLACE AND TIME: The playground, the same place as in the attached playground pic
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
 - BIG SISTER: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two neat French braids along her head ending in two LOW pigtails below her ears, soft dark brows, warm dark eyes, small nose. A light-pink long-sleeved top under long blue denim overalls, white sneakers.
 - LITTLE SISTER: a small, chubby little Korean girl, short straight black bob and ONE tiny ponytail standing up on top of her head with a pink hair tie, round cheeks, big dark eyes. A pale-yellow long-sleeved top, light-green long pants, white sneakers.
-- MOM: the TODAY MOM from the attached parents sheet, same face and hair. A soft sage-green cardigan over a cream T-shirt, light-blue jeans.
+- MOM: the TODAY MOM from the attached parents sheet, same face and hair, no earrings. A soft sage-green cardigan over a cream T-shirt, light-blue jeans.
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth, a green leaf collar and a plain pink dress. She is a real doll here: she cannot move, soft arms and legs, always the same smile. One flat YELLOW button on the sole of her own RIGHT foot; her left foot is plain. Show it only if that sole faces us.
 SIZE: LITTLE SISTER is one full head shorter than BIG SISTER. SMALL BEAR is very small: standing, she is only half as tall as LITTLE SISTER. The parents are tall adults: BIG SISTER's head reaches only an adult's lower chest.
 PICTURE (LEFT and RIGHT mean the sides of the picture): Seen from behind and a little from the side: the big slide stands at the LEFT and is tall. BIG SISTER, LITTLE SISTER and MOM stand in the middle and look up at the slide. BIG SISTER holds SMALL BEAR in one arm and points up at the slide with the other hand, her mouth open with joy. LITTLE SISTER holds MOM's hand and stands on her toes. MOM smiles down at LITTLE SISTER, one closed umbrella hangs over her arm. All faces can be seen from the side.
@@ -407,7 +408,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: full-body view. Every head and every foot is completely inside the picture, with empty space above the heads and below the feet.
 PLACE AND TIME: The playground, the same place as in the attached playground picture: one big wide sunny-yellow slide with a pale wooden tower, a small mint-green roof and a mint-green ladder; one light-brown wooden bench with a backrest; one round street lamp behind the bench; young trees and a low hedge; soft beige ground. SPRING, late afternoon. It suddenly starts to rain: light-gray clouds, thin soft raindrops, first small dark spots on the ground.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the TODAY MOM from the attached parents sheet, same face and hair. A soft sage-green cardigan over a cream T-shirt, light-blue jeans.
+- MOM: the TODAY MOM from the attached parents sheet, same face and hair, no earrings. A soft sage-green cardigan over a cream T-shirt, light-blue jeans.
 - BIG SISTER: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two neat French braids along her head ending in two LOW pigtails below her ears, soft dark brows, warm dark eyes, small nose. A light-pink long-sleeved top under long blue denim overalls, white sneakers.
 - LITTLE SISTER: a small, chubby little Korean girl, short straight black bob and ONE tiny ponytail standing up on top of her head with a pink hair tie, round cheeks, big dark eyes. A pale-yellow long-sleeved top, light-green long pants, white sneakers.
 SIZE: LITTLE SISTER is one full head shorter than BIG SISTER. The parents are tall adults: BIG SISTER's head reaches only an adult's lower chest.
@@ -679,7 +680,7 @@ CAMERA: close view from the waist up. No legs and no feet in the picture. Every 
 PLACE AND TIME: Inside a memory: a small claw-machine shop on a quiet city street in the evening, warm golden shop light, blue dusk outside. The claw machine is a big shiny glass box with a rounded pastel frame and one round silver button. No signs, no letters, no numbers. Other toys in the glass box: one white rabbit, one gray elephant, one penguin, one green frog. Simple new designs. No other bear.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth, a green leaf collar and a plain pink dress. Both soles are plain: NO yellow button on her feet.
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A cream knitted sweater and a long DUSTY-ROSE skirt.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A cream knitted sweater and a long DUSTY-ROSE skirt.
 - DAD: the PAST DAD from the attached parents sheet, same face and hair, a little younger. A MUSTARD-YELLOW cardigan over a white T-shirt, brown pants.
 SIZE: SMALL BEAR is as tall as an adult's knee.
 MEMORY COLORS: SMALL BEAR, MOM, DAD and the place are drawn in faded warm golden colors, like a dear old photo.
@@ -723,7 +724,7 @@ CAMERA: close view from the waist up. No legs and no feet in the picture. Every 
 PLACE AND TIME: Inside a memory: a small claw-machine shop on a quiet city street in the evening, warm golden shop light, blue dusk outside. The claw machine is a big shiny glass box with a rounded pastel frame and one round silver button. No signs, no letters, no numbers.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
 - DAD: the PAST DAD from the attached parents sheet, same face and hair, a little younger. A MUSTARD-YELLOW cardigan over a white T-shirt, brown pants.
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A cream knitted sweater and a long DUSTY-ROSE skirt.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A cream knitted sweater and a long DUSTY-ROSE skirt.
 MEMORY COLORS: DAD, MOM and the place are drawn in faded warm golden colors, like a dear old photo.
 PICTURE (LEFT and RIGHT mean the sides of the picture): Seen from beside the machine: a corner of the glass box is at the LEFT edge. DAD stands in front of it, leans forward, makes a fist with one hand at his chest and has the other hand on the round silver button of the machine. His face is very serious in a funny, cute way, lips pressed together, eyes on the claw. MOM stands beside him at the RIGHT, one hand on his arm, and laughs warmly, looking at him.
 ALSO: No money and no coins. SMALL BEAR is outside the picture.
@@ -763,7 +764,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: close view from the waist up. No legs and no feet in the picture. Every head is completely inside the picture, with empty space above.
 PLACE AND TIME: Inside a memory: a small claw-machine shop on a quiet city street in the evening, warm golden shop light, blue dusk outside. The claw machine is a big shiny glass box with a rounded pastel frame and one round silver button. No signs, no letters, no numbers.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A cream knitted sweater and a long DUSTY-ROSE skirt.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A cream knitted sweater and a long DUSTY-ROSE skirt.
 - DAD: the PAST DAD from the attached parents sheet, same face and hair, a little younger. A MUSTARD-YELLOW cardigan over a white T-shirt, brown pants.
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth, a green leaf collar and a plain pink dress. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
 SIZE: SMALL BEAR is as tall as an adult's knee.
@@ -812,7 +813,7 @@ PLACE AND TIME: Inside a memory: a quiet airplane cabin at NIGHT, soft warm lamp
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
 - DAD: the PAST DAD from the attached parents sheet, same face and hair, a little younger. A MUSTARD-YELLOW cardigan over a white T-shirt, brown pants.
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen. The coat HAS one big round GREEN button with four holes on the chest. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A cream knitted sweater and a long DUSTY-ROSE skirt.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A cream knitted sweater and a long DUSTY-ROSE skirt.
 SIZE: SMALL BEAR is as tall as an adult's knee. The coat does not make SMALL BEAR bigger.
 MEMORY COLORS: DAD, SMALL BEAR, MOM and the place are drawn in faded warm golden colors, like a dear old photo.
 PICTURE (LEFT and RIGHT mean the sides of the picture): Three seats in one row, seen from the front: DAD sits at the LEFT, SMALL BEAR sits in the middle seat, MOM sits at the RIGHT beside the window. DAD leans to the bear and carefully closes a simple gray seat belt over her brown coat with both hands, smiling, his eyes on the belt. SMALL BEAR sits up straight and looks up at DAD, proud and excited. MOM leans in, one hand on her cheek, and laughs softly, looking at the bear.
@@ -855,7 +856,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: full-body view. Every head and every foot is completely inside the picture, with empty space above the heads and below the feet.
 PLACE AND TIME: Inside a memory: a wide empty beach on a clear, cold WINTER DAY, pale blue sky, gray-blue waves with white foam, pale sand, dry winter grass far away. Nobody swims.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A thick long cream winter coat, a DUSTY-ROSE scarf, warm boots.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A thick long cream winter coat, a DUSTY-ROSE scarf, warm boots.
 - DAD: the PAST DAD from the attached parents sheet, same face and hair, a little younger. A thick olive winter coat, a MUSTARD-YELLOW scarf, warm boots.
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen. The coat HAS one big round GREEN button with four holes on the chest. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
 SIZE: SMALL BEAR is as tall as an adult's knee. The coat does not make SMALL BEAR bigger.
@@ -986,7 +987,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: full-body view. Every head and every foot is completely inside the picture, with empty space above the heads and below the feet.
 PLACE AND TIME: Inside a memory: a SNOWY WINTER NIGHT. A warm living room with a big window; big soft snowflakes fall outside the window. Little round lights in red, blue and green on a string. No Christmas tree, no letters.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A cream knitted sweater and a long DUSTY-ROSE skirt.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A cream knitted sweater and a long DUSTY-ROSE skirt.
 - DAD: the PAST DAD from the attached parents sheet, same face and hair, a little younger. A MUSTARD-YELLOW cardigan over a white T-shirt, brown pants.
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen, and a big white knitted hat with one huge fluffy white pom-pom (the hat covers the headband, her ears stick out at the sides). The coat has NO button: only a small empty spot with one short loose brown thread on the chest. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
 - LITTLE SISTER: a small, chubby little Korean girl, short straight black bob and ONE tiny ponytail standing up on top of her head with a pink hair tie, round cheeks, big dark eyes. Pale-yellow pajamas with one front pocket with a small white bunny face on it, long pants, white socks, no shoes.
@@ -1011,7 +1012,7 @@ CAMERA: close view from the waist up. No legs and no feet in the picture. Every 
 PLACE AND TIME: Inside a memory: a SNOWY WINTER NIGHT outside a house. Deep-blue night, big soft snowflakes. One big window full of warm golden light.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
 - BIG SISTER: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two neat French braids along her head ending in two LOW pigtails below her ears, soft dark brows, warm dark eyes, small nose. Light-pink pajamas with tiny pale-yellow stars, button front, long sleeves and long pants, white socks, no shoes.
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A cream knitted sweater and a long DUSTY-ROSE skirt.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A cream knitted sweater and a long DUSTY-ROSE skirt.
 - DAD: the PAST DAD from the attached parents sheet, same face and hair, a little younger. A MUSTARD-YELLOW cardigan over a white T-shirt, brown pants.
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen, and a big white knitted hat with one huge fluffy white pom-pom (the hat covers the headband, her ears stick out at the sides). The coat has NO button: only a small empty spot with one short loose brown thread on the chest. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
 SIZE: SMALL BEAR is very small: standing, she does not reach BIG SISTER's waist. The parents are tall adults: BIG SISTER's head reaches only an adult's lower chest. The coat does not make SMALL BEAR bigger.
@@ -1154,7 +1155,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: full-body view. Every head and every foot is completely inside the picture, with empty space above the heads and below the feet.
 PLACE AND TIME: Inside a memory: a quiet bedroom at NIGHT, one warm small lamp, a big low bed with a soft GRAY blanket with small white flowers, cream walls, a window with thin curtains and a dark-blue night sky. No shoes in the room.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
 MEMORY COLORS: MOM and the place are drawn in faded warm golden colors, like a dear old photo.
 PICTURE (LEFT and RIGHT mean the sides of the picture): MOM sits comfortably on the bed in the middle, leaning on two big cream pillows, legs under the gray flower blanket. Both hands rest on her big round belly, round like a full moon under the soft dress. She looks down at her belly with a very loving, sleepy smile. A soft golden light seems to come from the belly. A few round golden footprints lead from the lower LEFT to the bed.
 ALSO: MOM is alone on the bed. No bear yet.
@@ -1174,7 +1175,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: full-body view. Every head and every foot is completely inside the picture, with empty space above the heads and below the feet.
 PLACE AND TIME: Inside a memory: a quiet bedroom at NIGHT, one warm small lamp, a big low bed with a soft GRAY blanket with small white flowers, cream walls, a window with thin curtains and a dark-blue night sky. No shoes in the room.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen. The coat has NO button: only a small empty spot with one short loose brown thread on the chest. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
 - BIG SISTER: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two neat French braids along her head ending in two LOW pigtails below her ears, soft dark brows, warm dark eyes, small nose. Light-pink pajamas with tiny pale-yellow stars, button front, long sleeves and long pants, white socks, no shoes.
 SIZE: SMALL BEAR is very small: standing, she does not reach BIG SISTER's waist. The parents are tall adults: BIG SISTER's head reaches only an adult's lower chest. The coat does not make SMALL BEAR bigger.
@@ -1198,7 +1199,7 @@ CAMERA: very close view. Only the things named in PICTURE are seen, large and cl
 PLACE AND TIME: Inside a memory: a quiet bedroom at NIGHT, one warm small lamp, a big low bed with a soft GRAY blanket with small white flowers, cream walls, a window with thin curtains and a dark-blue night sky. No shoes in the room.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen. The coat has NO button: only a small empty spot with one short loose brown thread on the chest. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
 SIZE: SMALL BEAR is as tall as an adult's knee. The coat does not make SMALL BEAR bigger.
 MEMORY COLORS: SMALL BEAR, MOM and the place are drawn in faded warm golden colors, like a dear old photo.
 PICTURE (LEFT and RIGHT mean the sides of the picture): Very close: MOM's round belly under the soft DUSTY-ROSE dress fills the RIGHT half. On it there is ONE tiny round bump, pushed out from inside. It pushes SMALL BEAR's cheek, so her cheek is squeezed up in a funny, cute way. SMALL BEAR is at the LEFT, one eye squeezed shut, the other eye wide open and surprised, a delighted laughing mouth. Two tiny curved lines beside the bump show the kick. One of MOM's hands rests on top of the belly. MOM's face is outside the picture.
@@ -1220,7 +1221,7 @@ CAMERA: close view from the waist up. No legs and no feet in the picture. Every 
 PLACE AND TIME: Inside a memory: a quiet bedroom at NIGHT, one warm small lamp, a big low bed with a soft GRAY blanket with small white flowers, cream walls, a window with thin curtains and a dark-blue night sky. No shoes in the room.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen. The coat has NO button: only a small empty spot with one short loose brown thread on the chest. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
 SIZE: SMALL BEAR is as tall as an adult's knee. The coat does not make SMALL BEAR bigger.
 MEMORY COLORS: SMALL BEAR, MOM and the place are drawn in faded warm golden colors, like a dear old photo.
 PICTURE (LEFT and RIGHT mean the sides of the picture): SMALL BEAR stands on the bed at the LEFT, seen from the side and a little from the front, both small hands flat on MOM's round belly at the RIGHT, patting it gently. She smiles as widely as she can, her eyes shine, and she talks to the belly like a proud big sister. MOM's belly in the soft DUSTY-ROSE dress and her two resting arms are seen; MOM's head is outside the picture.
@@ -1241,7 +1242,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: full-body view. Every head and every foot is completely inside the picture, with empty space above the heads and below the feet.
 PLACE AND TIME: Inside a memory: a quiet bedroom at NIGHT, one warm small lamp, a big low bed with a soft GRAY blanket with small white flowers, cream walls, a window with thin curtains and a dark-blue night sky. No shoes in the room.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
 - BIG SISTER: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two neat French braids along her head ending in two LOW pigtails below her ears, soft dark brows, warm dark eyes, small nose. Light-pink pajamas with tiny pale-yellow stars, button front, long sleeves and long pants, white socks, no shoes.
 - LITTLE SISTER: a small, chubby little Korean girl, short straight black bob and ONE tiny ponytail standing up on top of her head with a pink hair tie, round cheeks, big dark eyes. Pale-yellow pajamas with one front pocket with a small white bunny face on it, long pants, white socks, no shoes.
 SIZE: LITTLE SISTER is one full head shorter than BIG SISTER. The parents are tall adults: BIG SISTER's head reaches only an adult's lower chest.
@@ -1305,7 +1306,7 @@ PLACE AND TIME: Inside a memory: the same bedroom as in the attached page 16 pic
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen. The coat has NO button: only a small empty spot with one short loose brown thread on the chest. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
 - NEWBORN: the NEWBORN from the attached growing-girl sheet: a tiny newborn baby, only the calm sleeping face can be seen, the whole body is wrapped in a plain white swaddling cloth.
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. Loose, soft, long-sleeved DUSTY-ROSE pajamas.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. Loose, soft, long-sleeved DUSTY-ROSE pajamas.
 - DAD: the PAST DAD from the attached parents sheet, same face and hair, a little younger. Soft MUSTARD-YELLOW pajamas with long sleeves.
 SIZE: SMALL BEAR is as tall as an adult's knee. The coat does not make SMALL BEAR bigger.
 MEMORY COLORS: SMALL BEAR, NEWBORN, MOM, DAD and the place are drawn in faded warm golden colors, like a dear old photo.
@@ -1351,7 +1352,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: full-body view. Every head and every foot is completely inside the picture, with empty space above the heads and below the feet.
 PLACE AND TIME: Inside a memory: a sunny living room in the AFTERNOON, a big cream sofa, soft curtains. No shoes in the room.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
+- MOM: the PAST MOM from the attached parents sheet, same face and hair, a little younger, no earrings. A loose, soft, long-sleeved DUSTY-ROSE home dress down to her ankles. She is going to have a baby: her round belly is completely covered by the dress.
 - TWO-YEAR-OLD: the TWO-YEAR-OLD from the attached growing-girl sheet: a small girl with two tiny short pigtails, a pink long-sleeved top, cream pants, white socks.
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen. The coat has NO button: only a small empty spot with one short loose brown thread on the chest. She is alive and moves by herself. Both soles are plain: NO yellow button on her feet.
 SIZE: SMALL BEAR is as tall as an adult's knee. The coat does not make SMALL BEAR bigger.
@@ -1766,7 +1767,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: full-body view. Every head and every foot is completely inside the picture, with empty space above the heads and below the feet.
 PLACE AND TIME: The sisters' cozy bedroom, the same room as in the attached page: a wooden bed with a dark-navy blanket with yellow stars, white pillows, cream curtains, a big window with a wide wooden sill, a low wooden bookshelf, a round braided rug. On the wide wooden window sill lie ONE pink mitten and ONE yellow star badge, side by side. No shoes in the room. No branches or grass inside the room. Clear bright SPRING MORNING after the rain, fresh sunlight, light-green leaves outside the window.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the TODAY MOM from the attached parents sheet, same face and hair. A soft sage-green cardigan over a cream T-shirt, light-blue jeans.
+- MOM: the TODAY MOM from the attached parents sheet, same face and hair, no earrings. A soft sage-green cardigan over a cream T-shirt, light-blue jeans.
 - BIG SISTER: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two neat French braids along her head ending in two LOW pigtails below her ears, soft dark brows, warm dark eyes, small nose. Light-pink pajamas with tiny pale-yellow stars, button front, long sleeves and long pants, white socks, no shoes.
 - SMALL BEAR: a small yellow cloth teddy bear, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, a happy friendly mouth. She wears a fluffy chestnut-brown coat down to her knees with one small patch pocket on the side; the green leaf collar peeks out above the coat; no pink dress can be seen. The coat HAS one big round GREEN button with four holes on the chest. She is a real doll here: she cannot move, soft arms and legs, always the same smile. One flat YELLOW button on the sole of her own RIGHT foot; her left foot is plain. Show it only if that sole faces us.
 SIZE: SMALL BEAR is very small: standing, she does not reach BIG SISTER's waist. The parents are tall adults: BIG SISTER's head reaches only an adult's lower chest. The coat does not make SMALL BEAR bigger.
@@ -1788,7 +1789,7 @@ LANDSCAPE 4:3, 1280x960, full-bleed picture. No white border.
 CAMERA: close view from the waist up. No legs and no feet in the picture. Every head is completely inside the picture, with empty space above.
 PLACE AND TIME: The sisters' cozy bedroom, the same room as in the attached page: a wooden bed with a dark-navy blanket with yellow stars, white pillows, cream curtains, a big window with a wide wooden sill, a low wooden bookshelf, a round braided rug. On the wide wooden window sill lie ONE pink mitten and ONE yellow star badge, side by side. No shoes in the room. No branches or grass inside the room. Clear bright SPRING MORNING after the rain, fresh sunlight, light-green leaves outside the window.
 WHO IS IN THE PICTURE (copy faces, hair and clothes exactly from the attached pictures):
-- MOM: the TODAY MOM from the attached parents sheet, same face and hair. A soft sage-green cardigan over a cream T-shirt, light-blue jeans.
+- MOM: the TODAY MOM from the attached parents sheet, same face and hair, no earrings. A soft sage-green cardigan over a cream T-shirt, light-blue jeans.
 - BIG SISTER: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two neat French braids along her head ending in two LOW pigtails below her ears, soft dark brows, warm dark eyes, small nose. Light-pink pajamas with tiny pale-yellow stars, button front, long sleeves and long pants, white socks, no shoes.
 - LITTLE SISTER: a small, chubby little Korean girl, short straight black bob and ONE tiny ponytail standing up on top of her head with a pink hair tie, round cheeks, big dark eyes. Pale-yellow pajamas with one front pocket with a small white bunny face on it, long pants, white socks, no shoes.
 SIZE: LITTLE SISTER is one full head shorter than BIG SISTER. The parents are tall adults: BIG SISTER's head reaches only an adult's lower chest.
