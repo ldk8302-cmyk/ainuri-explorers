@@ -145,6 +145,15 @@ function render() {
   }
 }
 
+/**
+ * 뒤에서 반 기록이 도착했을 때 다시 그리기: 이름을 쓰는 중이면 그대로 둬요
+ * (화면을 새로 그리면 쓰던 글자 · 조합 중인 한글 · 키보드가 사라져요. 성별이나 입장을 누르면 어차피 다시 그려요)
+ */
+function refresh() {
+  if (st.code && !(st.me && st.P[st.me]) && document.activeElement?.id === "nm") return;
+  render();
+}
+
 /** 선생님 비밀번호 확인 */
 let tlockMsg = "";
 /** 주제 카드에서 시작한 퀴즈의 주제 열쇠(그만두면 그 카드 목록으로 돌아가요) */
@@ -763,7 +772,7 @@ function joinClass(code: string) {
     if (r === "badcode") dropClass(code); else if (r === "ok") addClasses([[code, st.cls]]);
     if (r === "badcode") { ui.cvMsg = code === OPEN_CODE ? "모두의반이 아직 열리지 않았어요(관리자가 Apps Script를 새로 배포해야 해요)" : "학급 코드가 달라요. 다시 한 번 확인해 주세요"; st.msg = ""; }
     else { ui.cv = ""; ui.made = null; }
-    render();
+    refresh();
   });
 }
 
@@ -1470,12 +1479,11 @@ if (!LS.get("kk-ok") && (!navigator.webdriver || LS.get("kk-cf"))) {
 // 📥 QR·링크로 받은 이어하기 코드
 if (location.hash.startsWith("#r=")) fromText(location.hash).then(askRestore, () => { st.msg = "❌ 이어하기 코드가 맞지 않아요"; render(); });
 if (studyState().mode === "break" && !isOp(st.me)) showBreak();
-if (serverMode() && st.code) loadAll().then(() => render());
+if (serverMode() && st.code) loadAll().then(refresh);
 setInterval(() => {
   if (st.playing || !serverMode() || !st.code) return;
   // 입력 중일 때는 화면을 다시 그리지 않아요
-  const a = document.activeElement as HTMLElement | null;
-  loadAll().then(() => { if (!st.playing && !(a && a.tagName === "INPUT" && document.activeElement === a)) render(); });
+  loadAll().then(() => { if (!st.playing && document.activeElement?.tagName !== "INPUT") render(); });
 }, REFRESH_MS);
 
 // 테스트·디버그용
