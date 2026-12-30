@@ -72,7 +72,7 @@
 - 넣는 방법: 장면은 1024px webp(`trim_scene` 쓰지 않기, 꽉 찬 그림은 `FULL=1`), 캐릭터는 알파 경계로 잘라 384px. 그다음 `process.write_list()`로 `src/art/painted-list.ts` 갱신.
 
 ### 파랑새반 이야기
-- 파랑새반 책은 `BLUE`(`cat: "blue"`)에 넣고 파랑새반 코드로 들어왔을 때만 보여요(`isBlueClass()`). 책을 더하면 `BLUE_N`(src/ui/views.ts), 테스트의 책 목록, `tests/e2e/blue.spec.ts`, 동그라미 이름표(src/ui/stories.ts)를 함께 고쳐요.
+- 파랑새반 책은 `BLUE`(`cat: "blue"`)에 넣고 파랑새반 코드로 들어왔을 때만 보여요(`isBlueClass()`). 책을 더하면 `BLUE_N`(src/ui/views.ts), 테스트의 책 목록, `tests/e2e/blue.spec.ts`, 동그라미 이름표(src/ui/stories.ts)를 함께 고쳐요. 배포 전 책(`PRE = True`)은 미리 보기(`?preview=on`)에서만 보이고 `BLUE_PRE`(src/ui/views.ts)에 세요. 배포할 때 `PRE = False` · `BLUE_PRE = 0` · `blue.spec.ts` · `ocean.spec.ts`의 책 수를 함께 고쳐요.
 
 ### 채빈 · 채은이가 나오는 이야기
 - 늘 한 번 더 정성을 들여요: 두 아이 얼굴이 기준 그림과 닮았는지 쪽마다 확인하고, 중간 그림을 넉넉히(2~3화면마다) · 다양한 구도로, 낭독도 직접 들어 보고 골라요.
@@ -81,8 +81,9 @@
 - 「푸언니 마을」부터 동화 구연 목소리(천천히 · 포근하게): `WARM=1 KO_SPEED=0.82` / `WARM=1 SPEED=0.72`(polish.py). 책 하나는 처음부터 끝까지 한 목소리로 맞춰요.
 - **영어 낭독은 기존 목소리(F1, `story_en.py`)를 그대로 써요.** 새 목소리(인물마다 다른 목소리)는 한국어에만 써요.
 - 「파란 단추의 비밀」(`pu2`) 영어는 아이들이 따라 말하기 쉽게 조금 더 느리게(`WARM=1 SPEED=0.72 STRETCH=0.85`, 사용자가 고름). 영어는 힌트 없이 받아쓰기 + 발음기호로도 확인해요(mitten → "미튼"). 새 인물 목소리는 1편 것 그대로: 파랑이 = 몽이 · 부엉이 할머니 = 할머니 · 이불 유령 = 콩이 · 그림자 대장 = 할아버지.
+- 「푸동이와 초록 단추」(`pu3`)도 영어는 2편과 같은 빠르기예요. 새 목소리는 채빈이 아빠 `papa`(서른 안팎 · 밝고 다정하게) 하나뿐이고, 푸언니 아빠 곰(`dad`)과 섞지 않아요. 영어의 Pu-dong · Chae-dong · Unni 는 `story_en.py`가 우리말 소리(푸동 · 채동 · 언니)로 읽어요. 그림 프롬프트는 `scripts/story/pu3_art.py`(처음 89장) · `pu3_fix.py`(고치기)에서만 고쳐요. **푸언니는 분홍 원피스로 통일(갈색 털옷 안 씀), 배경은 80년대 느낌이 아닌 요즘 서울 · 맑은 색**(사용자가 고름).
 - 「손잡고, 하나 둘 셋!」(`ballet`): 발레 선생님은 새 목소리 `bteacher`(사용자가 고름). 영어 발레 용어(plié · jeté …)는 `story_en.py`가 같은 목소리(F1)의 프랑스어로 읽어요. 여럿이 함께 말하는 대사는 대본에 `chaebin+jia`처럼 적어요.
-- 한국어 낭독(파랑새반 책 일곱 권): `scripts/voice/story_cast.py`(`BOOK=pu|pu2|ocean|dino|jungle|santa|ballet`) + 대본 `pu_cast.py` · `pu2_cast.py` · `blue_cast.py` · `ballet_cast.py` + 목소리 `voices.py` · `cast/`. **지문은 밝고 담백하게, 과장 · 긴장감 없이. 아이들은 모두 여섯 살 목소리(280~370Hz쯤).** 정해진 목소리(`cast/narr.ogg`, `cast/gyeol.ogg` 등)는 사용자가 듣고 고른 것이라 바꾸지 않아요.
+- 한국어 낭독(파랑새반 책 여덟 권): `scripts/voice/story_cast.py`(`BOOK=pu|pu2|pu3|ocean|dino|jungle|santa|ballet`) + 대본 `pu_cast.py` · `pu2_cast.py` · `pu3_cast.py` · `blue_cast.py` · `ballet_cast.py` + 목소리 `voices.py` · `cast/`. **지문은 밝고 담백하게, 과장 · 긴장감 없이. 아이들은 모두 여섯 살 목소리(280~370Hz쯤).** 정해진 목소리(`cast/narr.ogg`, `cast/gyeol.ogg` 등)는 사용자가 듣고 고른 것이라 바꾸지 않아요.
   - **모든 책(파랑새반 · 세계 명작 · 전래동화 26권)의 한국어 설명(지문 · 제목 · 퀴즈 질문)은 `narr` 대신 Leda예요(사용자가 견본을 듣고 고름).** `scripts/voice/chirp_ko.py`(Google Cloud Chirp 3: HD `ko-KR-Chirp3-HD-Leda`, 빠르기 0.9). 인물 대사는 `story_cast.py` 목소리 그대로(대본이 없는 옛 12권은 대사까지 Leda), 퀴즈 보기 · 칭찬("정답이에요!") · 안내도 Leda예요(`LEDA=1 FORCE=1` `google_tts.py`). 영어(F1)는 그대로예요. 글을 바꾸면 이 스크립트로 바뀐 줄만 다시 만들어요.
 - **사용자가 두 번 확인한 규칙: 모든 책의 녹음은 파랑새반 책과 같은 목소리 · 같은 형태예요.** 읽어 주는 목소리는 늘 Leda, 새 인물만 `voices.py`에 더해요. 새 명작 · 전래동화 책 데이터는 `scripts/story/classics.py` → `src/data/classics.ts`.
 - **앞으로 만드는 모든 동화책은 「푸언니 마을」· 바다 책과 같은 방식으로 녹음해요(사용자가 "딱 좋아"라고 고른 기준).** 한국어 = `story_cast.py`(인물마다 정해진 목소리 + 여섯 살 아이 목소리) → `chirp_ko.py`(지문을 Leda로), 영어 = F1(`WARM=1 SPEED=0.72`).

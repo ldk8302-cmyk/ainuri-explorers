@@ -1,7 +1,7 @@
 # 🎭 그림책 한국어 낭독 — 지문은 밝고 담백한 목소리, 대사는 등장인물마다 다른 목소리로(아이들은 여섯 살 목소리). 누가 말하는지는 대본(pu_cast.py · blue_cast.py)에 적어요
 # 목소리: Qwen3-TTS 1.7B(Apache 2.0 — 만든 소리를 자유롭게 쓸 수 있어요). VoiceDesign 이 설명만 보고 목소리를 한 번 만들고(cast/), Base 가 그 목소리 그대로 모든 줄을 읽어요. 실제 사람 목소리는 쓰지 않아요
 #   준비: pip install qwen-tts faster-whisper librosa pedalboard · huggingface 의 Qwen/Qwen3-TTS-12Hz-1.7B-{VoiceDesign,Base} 를 MODELS 폴더의 vd · base 로
-#   1) 줄 목록 lines.json = [[한국어, 영어], …](첫 줄은 제목) · BOOK=pu|pu2|ocean|dino|jungle|santa
+#   1) 줄 목록 lines.json = [[한국어, 영어], …](첫 줄은 제목) · BOOK=pu|pu2|pu3|ocean|dino|jungle|santa
 #   2) python3 story_cast.py cast [이름,이름…] — 목소리 정하기(높이가 알맞은 것). 이미 있는 목소리는 그대로 둬요
 #   3) python3 story_cast.py make lines.json 저장폴더 0/2 (다른 창에서 1/2) — 이미 만든 토막은 건너뛰어요
 #   4) python3 story_cast.py join lines.json 저장폴더 public/voice hashes.json — 토막을 이어 mp3 · 낱말 시간표(tm.json) · index.json 까지
@@ -13,6 +13,7 @@ from pu_cast import CAST
 from voices import VOICES
 ALL, TAG = (), {}
 if os.environ.get("BOOK") == "pu2": from pu2_cast import CAST  # 🔵 푸언니 2편(목소리는 1편과 같아요)
+elif os.environ.get("BOOK") == "pu3": from pu3_cast import CAST  # 🟢 푸언니 3편(아빠 papa 만 새 목소리)
 elif os.environ.get("BOOK") == "ballet": from ballet_cast import CAST  # 🩰 손잡고, 하나 둘 셋!(여럿이 함께 말하면 "chaebin+jia")
 elif os.environ.get("BOOK", "pu") != "pu":  # 🐦 BOOK=ocean|dino|jungle|santa: 파랑새반 책(대본 blue_cast.py)
     from blue_cast import ALL, CASTS, TAG
@@ -51,6 +52,7 @@ def speak(x, l):
         x = re.sub(r"\bT\. rex\b", "T-rex", x); x = re.sub(r"\b[A-Z]{3,}\b", lambda m: m.group().capitalize(), x); x = re.sub(r"([A-Za-z])\1{2,}", r"\1\1", x)
         if os.environ.get("NAMES", "1") == "1":
             for a, b in NAMES.items(): x = re.sub(rf"\b{a}(?![a-z])", b, x)
+    if l == "ko": x = re.sub(r"(?<=[가-힣])'(?=[가-힣])", "", x)  # '이따가'는 → 이따가는(따옴표에서 말이 끊기지 않게)
     return re.sub(r"'(?!\w)|(?<!\w)'", "", x)
 
 def tidy(y, sr):
@@ -109,7 +111,7 @@ def make(lines, out, part):
             (f, wd), (q, h) = pitch(y), listen(asr, y, x); sim, dp, per = float(emb(y) @ e0), 12 * np.log2(f / f0), len(y) / SR / max(4, len(norm(x)))
             sc = q - max(0, .95 - sim) * 6 - max(0, abs(dp) - 3) * .05 - max(0, per - .45) * 2 - max(0, wd - 11) * .015
             if best is None or sc > best[0]: best = (sc, y, h, q, sim, dp, per, wd)
-            if sc >= .88: break
+            if sc >= float(os.environ.get("GOOD", ".88")): break  # 다시 뽑을 때는 GOOD=.97 처럼 높여요
         sc, y, h, q, sim, dp, per, wd = best; sf.write(p + ".wav", y, SR)
         json.dump([who, x, round(sc, 2), round(q, 2), round(sim, 3), round(dp, 1), round(per, 2), h], open(p + ".json", "w"), ensure_ascii=False)
         print(name, who, round(sc, 2), "글자", round(q, 2), "목소리", round(sim, 3), "높이차", round(dp, 1), "폭", round(wd, 1), x, "→", h, flush=True)

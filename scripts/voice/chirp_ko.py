@@ -7,6 +7,7 @@
 #   2) python3 -B scripts/voice/chirp_ko.py make /tmp/books.json 토막폴더        — 문장 토막을 여러 개씩 동시에. 이미 만든 토막은 건너뛰어요
 #   3) python3 -B scripts/voice/chirp_ko.py hear /tmp/books.json 토막폴더 0/4   — 힌트 없이 다시 들어 보고 낱말 시각을 재요(1/4, 2/4 … 는 다른 창에서)
 #   4) python3 -B scripts/voice/chirp_ko.py join /tmp/books.json 토막폴더 public/voice [원본폴더]
+#      ✨ 새 책은 TALK=대사폴더 LINES=lines.json 을 붙이면 story_cast.py make 의 대사 토막을 바로 이어요(대사를 mp3 로 두 번 줄이지 않아 더 또렷해요 · story_cast.py join 은 건너뛰어요)
 #   5) level.py 로 소리 크기 확인(CLAUDE.md)
 # chirp_ko.json = 이미 앱에 넣은 줄(해시 → 만든 글 · 목소리 · 빠르기). 그대로인 줄은 다음에 건너뛰고, 글이나 목소리가 바뀐 줄만 다시 만들어요
 # 대사가 바뀐 줄은 먼저 story_cast.py 로 그 줄을 새로 녹음하고 chirp_ko.json 에서 그 해시를 지운 뒤 돌려요
@@ -16,13 +17,14 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 from polish import SR, load, save, sound
 VOICE, RATE, WORKERS = "ko-KR-Chirp3-HD-Leda", 0.9, int(os.environ.get("WORKERS", "4")); GAP = float(os.environ.get("GAP", "2.9"))
+SOFT = {"자장자장, 자장자장.": 5, "자장자장, 우리 푸동이.": 5}  # 🌙 아주 작게 부르는 자장노래는 지문보다 5dB 작게(「푸동이와 초록 단추」 15 · 16쪽)
 DONE = os.path.join(HERE, "chirp_ko.json"); W = SR // 100
 norm = lambda s: re.sub(r"[^0-9a-z가-힣]", "", s.lower())
 
 def book_parts(k, rows):
     """story_cast.py 의 대본 그대로 [(누구, 글)…]"""
     import story_cast as c
-    if k in ("pu", "pu2"): import pu_cast, pu2_cast; c.CAST = (pu_cast if k == "pu" else pu2_cast).CAST; c.ALL, c.TAG = (), {}
+    if k in ("pu", "pu2", "pu3"): import importlib; c.CAST, c.ALL, c.TAG = importlib.import_module(k + "_cast").CAST, (), {}  # 푸언니 책은 저마다 자기 대본(<책>_cast.py)
     elif k == "ballet": import ballet_cast; c.CAST, c.ALL, c.TAG = ballet_cast.CAST, (), {}
     else:
         import blue_cast
@@ -89,17 +91,30 @@ def cut(y, tm, ps):
         n = len(x.split()); z = y[a:b]; s = max(0, int((sound(z)[0] - .03) * SR)); out.append((trim(z), [(v / 1000 - (a + s) / SR) for v in tm[i:i + n]])); i += n
     return out
 
+def talks(T):
+    """새 책: story_cast.py make 가 만든 대사 토막(ko<줄>_<토막>.wav)을 바로 읽어요 → {해시: {토막 번호: (소리, 낱말 시각들)}}"""
+    from faster_whisper import WhisperModel
+    from polish import warm
+    import story_cast as c
+    asr = WhisperModel(os.environ.get("FW_MODEL", "small"), device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("THREADS", "2"))); at, out = {}, {}
+    for i, (ko, _) in enumerate(json.load(open(os.environ["LINES"]))): at.setdefault(ko, i - 1)
+    for h, (t, ps) in T.items():
+        for j, (w, x) in enumerate(ps):
+            if w != "narr": y = trim(warm(load(os.path.join(os.environ["TALK"], f"ko{at[t]:03d}_{j}.wav")))); out.setdefault(h, {})[j] = (y, c.starts(asr, c.speak(x, "ko"), y, "ko"))
+    return out
+
 def join(path, d, dst, src=None):
     from level import GOAL, limit, loud
     T = todo(path); src = src or dst; TMP = os.path.join(dst, "tm.json"); TM, OLD = json.load(open(TMP)), json.load(open(os.path.join(src, "tm.json")))
     done = json.load(open(DONE)) if os.path.exists(DONE) else {}; even = lambda y: y * 10 ** ((-20 - loud(y)) / 20)
+    new = talks(T) if os.environ.get("TALK") else None
     def one(h):
-        t, ps = T[h]; old = cut(load(os.path.join(src, "ko", h + ".mp3")), OLD[h], ps) if any(w != "narr" for w, _ in ps) else None
+        t, ps = T[h]; old = new.get(h) if new is not None else cut(load(os.path.join(src, "ko", h + ".mp3")), OLD[h], ps) if any(w != "narr" for w, _ in ps) else None
         out, tm, pos = [np.zeros(int(.05 * SR), np.float32)], [], .05
         for j, (w, x) in enumerate(ps):
             if w == "narr": y, st = trim(load(piece(d, x) + ".wav")), json.load(open(piece(d, x) + ".json"))[3]
             else: y, st = old[j]
-            y = even(y); f = W; y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); gap = .12 if j == len(ps) - 1 else .3 if w == "narr" else .4
+            y = even(y) * 10 ** (-SOFT.get(x, 0) / 20); f = W; y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); gap = .12 if j == len(ps) - 1 else .3 if w == "narr" else .4
             tm += [pos + v for v in st]; out += [y, np.zeros(int(gap * SR), np.float32)]; pos += len(y) / SR + gap
         while len(tm) < len(t.split()) and not norm(t.split()[len(tm)]): tm.append(min(tm[-1] + .3, pos - gap))  # 줄 끝의 그림 글자(⭐)는 소리 없이 지나가요
         assert len(tm) == len(t.split()), (t, len(tm)); x = np.concatenate(out).astype(np.float32); y, g = x, GOAL - loud(x)

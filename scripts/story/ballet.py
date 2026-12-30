@@ -435,7 +435,7 @@ def book():
 
 def write():
     f = os.path.join(ROOT, "src/data/stories.ts"); s = open(f).read()
-    if '{ k: "ballet"' in s: s = re.sub(r'  \{ k: "ballet".*?\n  \] \}(?=\n\];)', lambda m: book(), s, flags=re.S)
+    if '{ k: "ballet"' in s: s = re.sub(r'  \{ k: "ballet".*?\n  \] \}(?=,?\n(?:  \{ k: |\];))', lambda m: book(), s, flags=re.S)
     else: s = re.sub(r"(\{ k: \"pu2\".*?\n  \] \})(?=\n\];)", lambda m: m[1] + ",\n" + book(), s, count=1, flags=re.S)
     assert s.count('{ k: "ballet"') == 1; open(f, "w").write(s)
     f = os.path.join(ROOT, "src/art/tales.ts"); s = open(f).read(); J = lambda x: json.dumps(x, ensure_ascii=False)

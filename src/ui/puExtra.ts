@@ -1,6 +1,6 @@
 import type { Story } from "../data/stories";
 
-/** 🏮 푸언니 이야기(1편 pu · 2편 pu2) · 🩰 손잡고, 하나 둘 셋!(ballet)의 책 뒤 · 장 제목 */
+/** 🏮 푸언니 이야기(1편 pu · 2편 pu2 · 3편 pu3) · 🩰 손잡고, 하나 둘 셋!(ballet)의 책 뒤 · 장 제목 */
 interface PuBook {
   en: string;
   /** 단어 [영어, 뜻, 나온 쪽] */
@@ -33,6 +33,15 @@ const PU: Record<string, PuBook> = {
     end: ["끝 · The End", "……아니, 어쩌면 또 시작 · Or maybe, a new beginning..."],
     chap: { 1: [1, "잊고 있던 파란 단추"], 6: [2, "파란 실을 따라서"], 14: [3, "이번에는 내가 지켜 줄게"], 21: [4, "파란 등불이 켜진 밤"] }
   },
+  // 「푸동이와 초록 단추」 — scripts/story/pu3.py
+  pu3: {
+    en: "Pu-dong and the Green Button",
+    words: [["ride", "타다", 1], ["later", "이따가", 2], ["playground", "놀이터", 3], ["wait", "기다리다", 4], ["footprint", "발자국", 5], ["miss", "보고 싶어 하다", 7], ["airplane", "비행기", 10], ["sea", "바다", 11], ["tower", "탑", 12], ["belly", "배", 16], ["baby", "아기", 17], ["promise", "약속하다", 22]],
+    say: [["Just one more time!", "딱 한 번만 더!"], ["Let’s follow her footprints.", "발자국을 따라가 보자."], ["I knew you would come.", "네가 올 줄 알았어."], ["It’s OK to grow up.", "많이 커도 괜찮아."]],
+    adult: "다 읽고 나서 “네가 태어나기 전에 엄마 아빠는 너를 뭐라고 불렀을까?” 하고 태명과 사진첩 이야기를 들려주면 좋아요.<br>책 속 단추는 쿠키만큼 커요. 진짜 작은 단추는 어린 동생이 삼킬 수 있으니 손이 닿지 않는 곳에 두세요. 인형을 끈으로 묶어 업은 채 미끄럼틀을 타지 않게 해 주세요.",
+    end: ["끝 · The End", "……아니, 어쩌면 또 다른 시작 · Or maybe, another beginning..."],
+    chap: { 1: [1, "이따가, 푸언니"], 7: [2, "추억의 길"], 14: [3, "푸동아, 나는 푸언니야"], 19: [4, "언니, 푸동이가 왔어"] }
+  },
   // 「손잡고, 하나 둘 셋!」 — scripts/story/ballet.py
   ballet: {
     en: "Hold Hands! One, Two, Three!",
@@ -44,7 +53,7 @@ const PU: Record<string, PuBook> = {
   }
 };
 /** 푸언니 이야기 책인가요?(그림이 4:3) */
-export const isPu = (k = ""): boolean => k === "pu" || k === "pu2";
+export const isPu = (k = ""): boolean => k === "pu" || k === "pu2" || k === "pu3";
 /** 책 뒤에 "오늘의 영어"가 이 파일에 있는 책인가요? */
 export const hasEng = (k = ""): boolean => k in PU;
 /** 자동 재생에서 줄 사이를 더 쉬는 쪽(아련한 장면 · 1편) */

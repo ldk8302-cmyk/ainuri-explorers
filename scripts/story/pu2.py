@@ -486,7 +486,7 @@ def book():
 
 def write():
     f = os.path.join(ROOT, "src/data/stories.ts"); s = open(f).read()
-    if '{ k: "pu2"' in s: s = re.sub(r'  \{ k: "pu2".*?\n  \] \}(?=\n\];)', lambda m: book(), s, flags=re.S)
+    if '{ k: "pu2"' in s: s = re.sub(r'  \{ k: "pu2".*?\n  \] \}(?=,?\n(?:  \{ k: |\];))', lambda m: book(), s, flags=re.S)
     else: s = s.replace("\n];\nexport const STORIES", ",\n" + book() + "\n];\nexport const STORIES", 1)
     assert s.count('{ k: "pu2"') == 1; open(f, "w").write(s)
     f = os.path.join(ROOT, "src/art/tales.ts"); s = open(f).read()

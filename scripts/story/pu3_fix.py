@@ -1,0 +1,115 @@
+# 🩹 「푸동이와 초록 단추」 그림 마지막 고치기 묶음 — 이미 만든 그림을 올리고 "이것만 바꿔 주세요"
+#   python3 scripts/story/pu3_fix.py --write → docs/art/prompts/pu3-fix.md
+#   사용자 결정: 푸언니는 책 전체에서 분홍 원피스(털옷 없음) · 아빠 머리는 그대로 · 사람과 인형 크기를 똑같이 · 80년대 느낌 말고 요즘 서울
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
+import pu3_art as A
+KEEP = "Edit the FIRST attached picture. Keep the same moment: the same camera and composition, the same people and bears with the same faces, hairstyles and poses, standing in the same places, and the same soft colored-pencil picture-book drawing. LANDSCAPE 4:3, 1280x960. Change ONLY the things listed here."
+COLOR = ("COLORS: clean, fresh and bright, like a brand-new picture book from today. White things are really white. Skin is a light natural peach, not yellow and not orange. Clear light and airy colors. "
+         "NO sepia, NO yellow or brown tint over the picture, NO old paper texture, nothing that looks like the 1980s.")
+PLACE = {
+ "play": ("놀이터", "THE PLACE is a playground in a brand-new apartment complex in Seoul TODAY. Behind the playground stand tall, slim, white-and-glass apartment towers with clean blue windows, close and clearly visible between a few young slim trees. There is no thick hedge wall and no old forest. "
+   "The ground is smooth soft rubber in light gray, mint and coral with clean round shapes. The slide tower stands in the same place with the same sunny-yellow chute and mint-green roof, but it is sleek and new: slim white metal posts, simple smooth panels. The bench stands in the same place: light wood slats on a thin white metal frame. The street lamp is a slim modern white LED lamp, not an old lantern."),
+ "street": ("밤길", "THE PLACE is a wide, clean walkway in a brand-new apartment complex in Seoul TODAY, on a rainy spring night. Tall glass-and-white apartment towers with many lit windows, a bright glass entrance hall, thin LED light lines along the path, slim LED lamps, smooth wet pavement with clear reflections, a few young cherry trees. No old house, no stone gate posts, no iron fence, no old lanterns."),
+ "river": ("강변 자전거길", "THE PLACE is the wide modern riverside park of Seoul TODAY on a sunny spring morning: a smooth new bicycle path, the broad blue river beside it, one slim modern bridge and a skyline of tall glass towers across the water. The yellow forsythia bushes stay beside the path. No old brick path, no old lamp."),
+ "cabin": ("비행기", "THE PLACE is the cabin of a brand-new airplane TODAY: clean white walls and ceiling, soft blue-lavender LED light along the ceiling, modern light-gray and navy seats with a simple smooth shape. No beige leather armchairs, no yellow lamp light, no wood."),
+ "living": ("거실", "THE PLACE is a living room high up in a new apartment tower in Seoul TODAY, on a snowy winter night: white walls, one very big clean window with a slim frame, outside many tall lit city towers in the falling snow, a simple light-gray sofa, thin hidden LED light at the ceiling, a small simple white-and-light-wood table in the same place. No frilly curtains, no old lamp with a cloth shade, no dark wooden shelves. The room is cozy but bright and clean."),
+ "sunny": ("거실(낮)", "THE PLACE is a living room high up in a new apartment tower in Seoul TODAY, on a sunny afternoon: white walls, one very big clean window with a slim frame, outside blue sky and tall glass city towers, a simple light-gray sofa, one plain picture without letters, one green plant. No old wooden shelf, no beige tint."),
+ "bed": ("엄마 아빠 방", "THE PLACE is a bedroom high up in a new apartment tower in Seoul TODAY, at night: white walls, a low simple bed with a smooth light-gray padded headboard, white pillows, the same soft gray blanket with small white flowers, one slim modern white bedside light with a soft warm glow, a big clean window with a slim frame and the lit towers of the city outside. No carved wood, no old lamp with a cloth shade, no tied curtains, no mountains outside. Cozy, but the walls are white, not yellow."),
+ "shop": ("뽑기 가게", "THE PLACE is a bright new claw-machine shop in Seoul TODAY at night: glossy white-and-pastel machines, clean LED light lines, a big glass front with the lit city street outside. No yellow lamp light, no letters."),
+}
+CLO = "THE PARENTS' CLOTHES are simple and new: MOM's sweatshirt is smooth plain cotton in soft dusty pink. DAD's hoodie is smooth plain cotton in light butter-yellow. No knitted wool, no mustard brown. DAD keeps the same short spiky hair."
+DRESS = ("THE YELLOW BEAR'S CLOTHES (most important): take off her brown coat and dress her in the simple STRAWBERRY-PINK DRESS from the SECOND attached picture: a sleeveless pink cloth dress down to her knees with the green leaf collar around her neck. "
+         "Both arms are bare YELLOW cloth from the shoulders to the paws. There is NO brown cloth on her at all: no coat, no sleeves, no pocket. The pink headband, her face, her pose and her place stay the same.")
+BTN = {"+": "On the middle of the dress's chest, just below the leaf collar, there is exactly ONE big round GREEN button with four holes.", "-": "The dress has NO button.",
+       "h": "The big white pom-pom hat stays on her head. The dress has NO button.", "B": "If the chest of the dress can be seen, there is ONE green button on it; if it is hidden, do not add one."}
+A_ = [  # 새로 고친 그림에서 털옷만 분홍 원피스로
+ ("10", "+", "The gray seat belt lies low over her tummy, below the green button.", "초록 단추 있음"),
+ ("13", "h", "", "방울 모자 그대로 · 단추 없음"), ("13c", "h", "", "방울 모자 그대로 · 단추 없음"),
+ ("17", "-", "Make the yellow bear a little smaller: her head is clearly smaller than the heads of MOM and DAD. She still stands on the same footstool.", "단추 없음 · 푸언니를 조금 작게"),
+ ("18d", "-", "Keep the bear as small as she is now.", "단추 없음 · 크기는 지금 그대로"),
+ ("20", "-", "Keep the bear as small as she is now. Both of her bare yellow arms hug the girl.", "가장 중요한 그림 · 단추 없음 · 크기는 지금 그대로"),
+ ("24b", "B", "", "큰아이 멜빵바지 그대로"), ("24", "+", "", "초록 단추 있음 · 멜빵바지 그대로"), ("24c", "B", "", "멜빵바지 그대로"),
+ ("24d", "+", "Keep the bear as small as she is now. The one pink button on the ground stays.", "초록 단추 있음 · 크기는 지금 그대로")]
+B_ = [  # 크기만(앞의 말: 어느 그림을 고치는지)
+ ("02", 0, "Make the yellow bear smaller, about two thirds of her size now: a small doll on a big bed, not wider than one pillow. She stays in the same place on the blanket.", "푸언니를 더 작게"),
+ ("02c", 0, "Make the yellow bear smaller, about two thirds of her size now: a small doll on a big bed, not wider than one pillow. She stays in the same place on the blanket.", "푸언니를 더 작게"),
+ ("04b", 0, "BIG SISTER is too tall next to MOM. Make her smaller: the top of her head reaches only MOM's chest. Make the bear in her arm smaller in the same way. LITTLE SISTER is one full head shorter than BIG SISTER. All stand at the same distance from us.", "여섯 살 언니를 엄마 가슴 높이로"),
+ ("09c", 1, "Make the yellow bear smaller: her head is only two thirds as big as MOM's head. MOM still hugs her with both arms.", "푸언니를 더 작게"),
+ ("10b", 0, "Make the yellow bear smaller in the big seat: sitting, the top of her head reaches only the middle of the seat back, and her head is clearly smaller than BIG SISTER's head. The green button on her pink dress stays.", "푸언니를 더 작게(초록 단추 그대로)"),
+ ("12", 0, "Make the yellow bear smaller, about two thirds of her size now: her head is clearly smaller than BIG SISTER's head. She still sits on the same cushion.", "푸언니를 더 작게"),
+ ("18b", 0, "Make the yellow bear in the golden circle smaller: standing, the top of her head reaches only the chest of the ONE-YEAR-OLD. Her feet stay on the same round rug.", "푸언니를 아기보다 작게"),
+ ("21c", 0, "Make the yellow bear smaller: sitting side by side on the bench, the top of her head reaches only BIG SISTER's shoulder. The dress has no button.", "푸언니를 더 작게"),
+ ("22e", 0, "Make LITTLE SISTER smaller: she is one full head shorter than BIG SISTER, the top of her head reaches only BIG SISTER's shoulder. Both stand at the same distance from us.", "여동생을 언니보다 머리 하나 작게")]
+# 요즘 서울로 바꿀 장소(두 아이 방 · 추억의 길 · 우산꽃 놀이터의 밤은 1 · 2편과 이어지는 곳이라 그대로)
+WHERE = {"play": "24 04 04b 04c 04d 04e 05 24b 24c 24d 24e", "street": "05d", "river": "01", "cabin": "10 10b 10c", "living": "13 13c", "sunny": "18d", "bed": "16 16b 17 17b", "shop": "08 09b 09c"}
+PILOT = ["24", "13", "05d", "10"]
+HEAD = {"play": "24", "cabin": "10", "living": "13", "bed": "16", "shop": "08"}  # 같은 곳의 나머지 그림이 함께 올릴 본보기
+SKY = {"04e": "It is a warm early evening: soft pink-blue sky, some windows are lit.", "04d": "It is raining lightly: soft gray-blue sky.", "05": "It is a rainy night: many lit windows, wet shiny ground.", "24c": "It is sunset: soft pink and peach sky, some windows are lit.", "24d": "It is sunset: soft pink and peach sky.", "24e": "It is sunset: soft pink and peach sky.",
+       "13c": "BIG SISTER still looks in from outside, at night in the snow. We see the bright room through the big clean window."}
+FIX2 = {"05d": "BIG SISTER is a tall 6-year-old: the top of her head reaches DAD's lower chest. Her two low pigtails can be seen."}
+SRC_NEW = {"01", "05d", "08", "09b", "09c"} | {x[0] for x in A_}  # 새로 고친 그림에서 시작하는 컷
+KEY = {"BIG SISTER": "the 6-year-old girl with two low pigtails", "LITTLE SISTER": "the small girl with one tiny ponytail on top", "ONE-YEAR-OLD": "the baby taking her first steps", "TWO-YEAR-OLD": "the small girl hugging the belly", "NEWBORN": "the baby in the white bed",
+       "BLUE BEAR": "the blue patchwork bear with a scarf", "SMALL BEAR": "the yellow bear with the pink headband", "MOM": "the woman", "DAD": "the man"}
+def size(k): return re.sub(r" The coat.*", "", A.size(A.S[k]["w"])).replace("SIZE:", "SIZE CHECK:")
+def block(n, k):
+    a = next((x for x in A_ if x[0] == k), None); b = next((x for x in B_ if x[0] == k), None); pl = next((p for p, v in WHERE.items() if k in v.split()), None)
+    ch, ko = [], []; at = [f"`{A.fname(k)}`(" + ("**새로 고친 것**" + (", 털옷" if a else "") if k in SRC_NEW else "**처음 만든 것**") + ")"]
+    if a: ch.append(DRESS + " " + BTN[a[1]]); ko.append("분홍 원피스로(" + a[3] + ")"); at.append("`pu3-ref2`(**처음 만든 것**, 분홍 원피스 네 마리)")
+    if a and a[2]: ch.append(a[2])
+    if b: ch.append(b[2]); ko.append(b[3])
+    if k in FIX2: ch.append(FIX2[k])
+    if pl:
+        ch.append(PLACE[pl][1] + (" " + SKY[k] if k in SKY else "")); ko.append("요즘 서울 " + PLACE[pl][0])
+        if HEAD.get(pl, k) != k: at.append(f"`pu3-p{HEAD[pl]}`(**이 묶음에서 만든 것**, 같은 장소와 색의 본보기)")
+        elif k not in PILOT: at.append("`pu3-p13`(**견본**, 색의 본보기)")
+    if any(x in ("Mp", "Dp") or A.WHO[x][0] in ("MOM", "DAD") for x in A.S[k]["w"]) and pl in ("cabin", "living", "shop"): ch.append(CLO); ko.append("엄마 아빠 옷을 산뜻하게")
+    ch.append(COLOR)
+    if k in ("20", "21c", "22e", "12", "18b"): ch[-1] = "Keep the same evening or night light, but make it clean and clear: no sepia, no brown tint, no old paper texture. Skin is a light natural peach, not yellow."
+    t = "\n".join(x for x in (size(k), A.count(k, A.S[k])) if x); nm = "; ".join(f"{a} = {b}" for a, b in KEY.items() if re.search(r"\b" + a + r"\b", t + " ".join(ch)))
+    return f"## {n}. `{A.fname(k)}.png`: {' · '.join(ko)}\n\n- **함께 올릴 그림(차례로)**: {' → '.join(at)}\n\n```text\n{KEEP}\n" + "\n".join(f"{i}. {c}" for i, c in enumerate(ch, 1)) + (f"\nNAMES: {nm}." if nm else "") + f"\n{t}\nNo text, no letters, no numbers, no logos, no signs, no famous real building, no extra arms, hands or legs.\n```\n"
+def build():
+    W = [k for v in WHERE.values() for k in v.split()]; rest = [x[0] for x in A_ + B_ if x[0] not in W]
+    al = PILOT + [k for k in W + rest if k not in PILOT]; assert len(al) == len(set(al)) and all(k in A.S for k in al)
+    back = ["11", "11b", "11c", "16c", "16d", "18", "19", "20d", "21", "21b", "21d", "22", "22b", "22c", "23", "23b"]; assert not set(back) & set(al)
+    nm = lambda ks: " · ".join(f"`{k}`" for k in ks)
+    o = [f"""# 🏙️ 「푸동이와 초록 단추」 요즘 서울로 고치기 {len(al)}장
+
+**정해진 것**
+- 푸언니는 책 처음부터 끝까지 **분홍 원피스**예요. 갈색 털옷은 쓰지 않아요.
+- 배경은 **요즘 서울**이에요. 새 아파트, 유리 건물, 하얗고 밝은 방, 맑은 색. 누런 색과 옛날 가구는 없어요.
+- 아빠 머리는 지금 그대로예요.
+
+## 만드는 방법
+
+1. **견본 4장(1~4번)을 먼저 만들어서 보여 주세요.** 마음에 드는지 확인한 뒤에 5번부터 만들어요. 나머지가 모두 이 4장을 본보기로 써요.
+2. **함께 올릴 그림**을 적힌 차례대로 올려요. **첫 번째가 고칠 그림**이에요.
+   - **새로 고친 것** = 두 번째로 만든 그림 · **처음 만든 것** = 맨 처음 만든 그림
+   - `pu3-ref2`는 **처음 만든 분홍 원피스 네 마리**예요. 없으면 {A.link('ch-pu-basic')}을 올려요.
+3. 확인할 것: 갈색 털옷이 없음 · 초록 단추가 적힌 대로 · 크기 · 누런 색이 없음 · 사람 수. 두 번까지만 다시 하고 넘어가요.
+4. 같은 이름(`pu3-p10.png`)으로 저장해요.
+
+## 고치지 않는 그림
+
+- ↩️ **처음 만든 그림(분홍 원피스)으로 되돌려요**: {nm(back)}
+- ✅ **나머지는 처음 만든 그림 그대로** 써요. 누런 기운은 제가 책에 넣을 때 한꺼번에 맑게 고쳐요.
+
+## 📏 크기 기준(모든 그림에서 똑같이)
+
+| 누구 | 크기 |
+|---|---|
+| 아빠 | 가장 커요. 엄마보다 머리 반 개쯤 더 |
+| 엄마 | 아빠 눈높이쯤 |
+| 여섯 살 언니 | 엄마 · 아빠의 **가슴 높이** |
+| 여동생 | 언니보다 **머리 하나 작게**(언니 어깨쯤) |
+| 푸언니 · 파랑이 | 둘이 같은 크기. 서 있어도 **언니 허리에 못 미치고, 여동생 키의 절반쯤** |
+
+# 1부. 견본 {len(PILOT)}장 (먼저 만들어서 보여 주세요)
+"""]
+    for n, k in enumerate(al, 1):
+        if n == len(PILOT) + 1: o.append(f"# 2부. 나머지 {len(al) - len(PILOT)}장 (견본이 마음에 들면)\n")
+        o.append(block(n, k))
+    return al, "\n".join(o)
+if __name__ == "__main__":
+    A.check(); al, T = build(); print("고칠 그림", len(al), al); assert "채빈" not in T and "채은" not in T
+    if "--write" in sys.argv: open(os.path.join(A.ROOT, "docs/art/prompts/pu3-fix.md"), "w").write(T)

@@ -30,6 +30,13 @@ export const QUIZ_ART: Record<string, QA[]> = {
     ["15b", "19", ["😢", "🍞", "😴"]],
     ["18c", "18", ["🎵", "🏃", "✋"]]
   ],
+  pu3: [
+    ["02", "04e", ["@bench", "🚌", "🍳"]],
+    ["01c", "06c", ["💧", "🍃", "🔔"]],
+    ["11", "10b", ["🧥", "🧣", "👒"]],
+    ["16", "17c", ["@chaebin2", "@chaeeun", "@p-blue"]],
+    ["24c", "24", ["@slide", "🍞", "🚲"]]
+  ],
   dino: [["05", "06"], ["07", "07b"], ["04", "09c"], ["12", "15", ["🍖", "🦶", "😴"]], ["19", "20b", ["🎩", "⭐", "🧣"]]],
   ocean: [
     ["15", "16b", ["🐙", "🐢", "🐠"]],
@@ -124,6 +131,8 @@ export const DRAWN: Record<string, string> = {
   "@riceball": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M4 33c8-7 32-7 40 0-6 8-34 8-40 0z" fill="#6fa653" stroke="#41702f" stroke-width="1.8"/><path d="M7 33.500h34" stroke="#41702f" stroke-width="1.200"/><circle cx="24" cy="22.500" r="13.500" fill="#fffdf6" stroke="#c9b58f" stroke-width="1.800"/><g fill="none" stroke="#e2d6bb" stroke-width="1.800" stroke-linecap="round"><path d="M17 18l2-1.500M23 14.500h2.200M29.500 18l1.600 1.600M19 25l2 1.200M26 23l2.200-.8M31 27l-1.500 1.500M23 30.500h2.200M16 23.500v1.800"/></g></svg>`,
   "@redbean": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><g fill="#8f2230" stroke="#5e1420" stroke-width="1.6"><ellipse cx="17" cy="19" rx="8" ry="6" transform="rotate(-24 17 19)"/><ellipse cx="32" cy="21" rx="8" ry="6" transform="rotate(20 32 21)"/><ellipse cx="24" cy="33" rx="8.5" ry="6.2" transform="rotate(-6 24 33)"/></g><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M13 18.5l4-2M29 18l4 1M21 31.5h5"/></g></svg>`,
   "@patjuk": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M5 22h38c0 11-7 18-19 18S5 33 5 22z" fill="#c08a4e" stroke="#7d5228" stroke-width="2"/><ellipse cx="24" cy="22" rx="19" ry="7" fill="#7c2530" stroke="#7d5228" stroke-width="2"/><g fill="#fff" stroke="#e3d3c4"><circle cx="17" cy="21.5" r="3.2"/><circle cx="26" cy="24" r="3.2"/><circle cx="32" cy="20.5" r="3"/></g><path d="M18 11c-2-3 2-4 0-7M29 11c-2-3 2-4 0-7" stroke="#b9a99a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  "@slide": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><ellipse cx="25" cy="43" rx="20" ry="2.400" fill="#d8cdbd"/><g stroke="#5b4a3a" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"><path d="M6 42L9 17M14 42V17" stroke="#3f9c8c" stroke-width="2.600" fill="none"/><path d="M8.300 24h5.700M7.500 30h6.500M6.800 36h7.200" stroke="#3f9c8c" stroke-width="2.200" fill="none"/><path d="M7 17V9M21 17V9" stroke="#b79b7c" stroke-width="2.200" fill="none"/><path d="M4 10l10-6 10 6z" fill="#5fc2ae"/><path d="M6 17h16v3.500H6z" fill="#dba266"/><path d="M19 17c7 1 9 17 17 20.500 2.500 1 5 1 8 1V42c-5 .4-9 .2-12-1.500C24 36 23 22 19 21z" fill="#ffc83d"/></g><path d="M22.500 20.500c4.500 4.500 6 14 13 17.800 2 1 4.500 1.200 7 1.200" stroke="#fff0b8" stroke-width="1.500" fill="none" stroke-linecap="round"/></svg>`,
+  "@bench": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><ellipse cx="24" cy="42" rx="19" ry="2.600" fill="#d8cdbd"/><g stroke="#7a4d2b" stroke-width="1.600" stroke-linejoin="round"><path d="M9 11h3.500v30H9zM35.500 11H39v30h-3.500z" fill="#b57a45"/><path d="M5.500 12h37v5.200h-37zM5.500 19.500h37v5.200h-37z" fill="#dba266"/><path d="M4 28.500h40l1.500 5.500h-43z" fill="#e9b87c"/><path d="M6 34h4v8H6zM38 34h4v8h-4z" fill="#b57a45"/></g><path d="M8 13.800h12M8 21.300h9M8 30.500h15" stroke="#f7dcb4" stroke-width="1.300" stroke-linecap="round"/></svg>`,
   "@button": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><circle cx="24" cy="25.5" r="19" fill="#1f5fae"/><circle cx="24" cy="23.5" r="19" fill="#3f8fe6"/><circle cx="24" cy="23.5" r="13.5" fill="#5aa7f2" stroke="#2f78cc" stroke-width="2"/><path d="M10 16a17 17 0 0 1 11-9" fill="none" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round"/><g fill="#1d4f94"><circle cx="19.5" cy="19" r="2.7"/><circle cx="28.5" cy="19" r="2.7"/><circle cx="19.5" cy="28" r="2.7"/><circle cx="28.5" cy="28" r="2.7"/></g></svg>`,
   "@ladder": `<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><g transform="rotate(12 24 24)" stroke-linecap="round" fill="none"><path d="M17 5v38M31 5v38" stroke="#8a5a2b" stroke-width="5.5"/><path d="M17 5v38M31 5v38" stroke="#c98f4e" stroke-width="3"/><path d="M17 12h14M17 20h14M17 28h14M17 36h14" stroke="#8a5a2b" stroke-width="5"/><path d="M18 11.6h12M18 19.6h12M18 27.6h12M18 35.6h12" stroke="#e2b176" stroke-width="2.6"/></g></svg>` };
 
@@ -143,7 +152,7 @@ export function twoLang(t: string): { en: string; ko: string } {
 
 /** 책마다 다른 배경: 밤하늘 마을 · 바다 · 정글 · 공룡 숲 · 눈 · 명작 · 전래동화 */
 export const quizTheme = (s: Story): string =>
-  s.k === "pu2" ? "pu" : ["pu", "dino", "ocean", "jungle", "santa", "ballet"].includes(s.k) ? s.k : s.cat === "korea" ? "korea" : s.cat === "world" ? "world" : "pic";
+  s.k === "pu2" || s.k === "pu3" ? "pu" : ["pu", "dino", "ocean", "jungle", "santa", "ballet"].includes(s.k) ? s.k : s.cat === "korea" ? "korea" : s.cat === "world" ? "world" : "pic";
 
 /** 화면 맨 뒤 배경(언덕 두 겹 + 별 · 물방울 · 눈) */
 export function quizBg(s: Story | null): string {

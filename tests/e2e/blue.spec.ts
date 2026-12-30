@@ -65,6 +65,7 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   // 2권 「산타 할아버지가 오실까?」
   await q.goto(SERVER);
   await shelf(q);
+  await expect(q.locator('[data-s="o:pu3"]')).toHaveCount(0); // 🔒 8권 「푸동이와 초록 단추」는 배포 전이라 미리 보기에서만(배포하면 1, 위의 26 → 27)
   await expect(q.locator('[data-s="o:santa"]')).toHaveCount(1);
   await expect(q.locator('[data-s="o:ocean"]')).toHaveCount(1); // 3권 「바다야, 안녕!」
   await expect(q.locator('[data-s="o:dino"]')).toHaveCount(1); // 4권 「공룡 박사 주환이」
