@@ -7,7 +7,7 @@
 
 ## 만드는 방법
 
-1. **견본 4장(1~4번)을 먼저 만들어서 보여 주세요.** 마음에 드는지 확인한 뒤에 5번부터 만들어요. 나머지가 모두 이 4장을 본보기로 써요.
+1. ✅ **견본 `p24` · `p13` · `p05d`는 합격이에요.** 다시 만들지 않아요. **4번 `p10`만 다시** 만들고, 비행기 그림 `p10b` · `p10c`는 새 `p10`이 나온 뒤에 만들어요. 나머지는 지금 만들어도 돼요.
 2. **함께 올릴 그림**을 적힌 차례대로 올려요. **첫 번째가 고칠 그림**이에요.
    - **새로 고친 것** = 두 번째로 만든 그림 · **처음 만든 것** = 맨 처음 만든 그림
    - `pu3-ref2`는 **처음 만든 분홍 원피스 네 마리**예요. 없으면 [ch-pu-basic](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/chars/ch-pu-basic.webp)을 올려요.
@@ -29,7 +29,7 @@
 | 여동생 | 언니보다 **머리 하나 작게**(언니 어깨쯤) |
 | 푸언니 · 파랑이 | 둘이 같은 크기. 서 있어도 **언니 허리에 못 미치고, 여동생 키의 절반쯤** |
 
-# 1부. 견본 4장 (먼저 만들어서 보여 주세요)
+# 1부. 견본 4장 (1~3번은 합격 · 4번만 다시)
 
 ## 1. `pu3-p24.png`: 분홍 원피스로(초록 단추 있음 · 멜빵바지 그대로) · 요즘 서울 놀이터
 
@@ -77,24 +77,24 @@ COUNT: exactly 2 people (DAD, BIG SISTER) and no bears. Nobody else, also not in
 No text, no letters, no numbers, no logos, no signs, no famous real building, no extra arms, hands or legs.
 ```
 
-## 4. `pu3-p10.png`: 분홍 원피스로(초록 단추 있음) · 요즘 서울 비행기 · 엄마 아빠 옷을 산뜻하게
+## 4. `pu3-p10.png`: 세 자리 줄의 가운데 자리에 혼자 앉은 푸언니
 
-- **함께 올릴 그림(차례로)**: `pu3-p10`(**새로 고친 것**, 털옷) → `pu3-ref2`(**처음 만든 것**, 분홍 원피스 네 마리)
+- **함께 올릴 그림**: 가장 최근에 만든 `pu3-p10`
+- **확인**: 의자 3개 · 가운데 자리에는 푸언니만 · 팔걸이 2개 · 아빠 손이 안전띠 고리에 닿음
 
 ```text
-Edit the FIRST attached picture. Keep the same moment: the same camera and composition, the same people and bears with the same faces, hairstyles and poses, standing in the same places, and the same soft colored-pencil picture-book drawing. LANDSCAPE 4:3, 1280x960. Change ONLY the things listed here.
-1. THE YELLOW BEAR'S CLOTHES (most important): take off her brown coat and dress her in the simple STRAWBERRY-PINK DRESS from the SECOND attached picture: a sleeveless pink cloth dress down to her knees with the green leaf collar around her neck. Both arms are bare YELLOW cloth from the shoulders to the paws. There is NO brown cloth on her at all: no coat, no sleeves, no pocket. The pink headband, her face, her pose and her place stay the same. On the middle of the dress's chest, just below the leaf collar, there is exactly ONE big round GREEN button with four holes.
-2. The gray seat belt lies low over her tummy, below the green button.
-3. THE PLACE is the cabin of a brand-new airplane TODAY: clean white walls and ceiling, soft blue-lavender LED light along the ceiling, modern light-gray and navy seats with a simple smooth shape. No beige leather armchairs, no yellow lamp light, no wood.
-4. THE PARENTS' CLOTHES are simple and new: MOM's sweatshirt is smooth plain cotton in soft dusty pink. DAD's hoodie is smooth plain cotton in light butter-yellow. No knitted wool, no mustard brown. DAD keeps the same short spiky hair.
-5. COLORS: clean, fresh and bright, like a brand-new picture book from today. White things are really white. Skin is a light natural peach, not yellow and not orange. Clear light and airy colors. NO sepia, NO yellow or brown tint over the picture, NO old paper texture, nothing that looks like the 1980s.
-NAMES: SMALL BEAR = the yellow bear with the pink headband; MOM = the woman; DAD = the man.
-SIZE CHECK: SMALL BEAR is as tall as an adult's knee.
-COUNT: exactly 2 people (DAD, MOM) and exactly 1 bear (SMALL BEAR). Nobody else, also not in the background.
-No text, no letters, no numbers, no logos, no signs, no famous real building, no extra arms, hands or legs.
+Edit the attached picture. Keep the same two people with the same faces, hair and clothes, the same new white airplane cabin with the soft blue light, the same clean colors and the same soft colored-pencil drawing. LANDSCAPE 4:3, 1280x960.
+MAIN CHANGE: show clearly that this is ONE ROW OF THREE SEATS and that the small yellow bear has the MIDDLE SEAT all to herself, like a real passenger.
+1. CAMERA: move back a little and look at the row from the front, so that we see all THREE seats side by side: three seat backs, three headrests and three seat cushions, all the same light-gray and navy. Between the seats there are armrests: one armrest between the LEFT seat and the MIDDLE seat, and one armrest between the MIDDLE seat and the RIGHT seat, both down.
+2. LEFT SEAT: DAD sits in his own seat. MIDDLE SEAT: only the bear. RIGHT SEAT, next to the window: MOM sits in her own seat. DAD and MOM do not sit on the middle seat and do not cover it.
+3. THE BEAR sits in the middle of the wide middle seat, her back against the seat back, her two short legs straight out to the front on the cushion. She is a small doll in a big seat: the top of her head reaches only the middle of the seat back, and there is a lot of empty seat to see above her and on both sides of her. Same face, pink headband, pink dress with the green leaf collar, bare yellow arms, exactly ONE round green button.
+4. THE SEAT BELT: one plain navy belt with a silver buckle comes from both sides of the middle seat and lies low over her tummy, below the green button. DAD leans over the armrest from his seat and closes the buckle with both hands. His fingers touch the buckle. He looks at it and smiles.
+5. MOM rests her cheek on her hand, looks at the bear and laughs happily.
+COUNT: exactly 2 people (DAD, MOM), exactly 1 bear, exactly 3 seats in the row. Each person has 2 arms and 2 hands with five fingers. The bear has 2 arms and 2 legs.
+No text, no letters, no numbers, no logos, nothing written on the buckle, no extra arms, hands or legs.
 ```
 
-# 2부. 나머지 29장 (견본이 마음에 들면)
+# 2부. 나머지 29장
 
 ## 5. `pu3-p04.png`: 요즘 서울 놀이터
 
@@ -252,13 +252,13 @@ COUNT: exactly 1 person (BIG SISTER) and no bears. Nobody else, also not in the 
 No text, no letters, no numbers, no logos, no signs, no famous real building, no extra arms, hands or legs.
 ```
 
-## 16. `pu3-p10b.png`: 푸언니를 더 작게(초록 단추 그대로) · 요즘 서울 비행기
+## 16. `pu3-p10b.png`: 푸언니를 더 작게(초록 단추 그대로) · 세 자리 줄의 가운데 자리 · 요즘 서울 비행기
 
 - **함께 올릴 그림(차례로)**: `pu3-p10b`(**처음 만든 것**) → `pu3-p10`(**이 묶음에서 만든 것**, 같은 장소와 색의 본보기)
 
 ```text
 Edit the FIRST attached picture. Keep the same moment: the same camera and composition, the same people and bears with the same faces, hairstyles and poses, standing in the same places, and the same soft colored-pencil picture-book drawing. LANDSCAPE 4:3, 1280x960. Change ONLY the things listed here.
-1. Make the yellow bear smaller in the big seat: sitting, the top of her head reaches only the middle of the seat back, and her head is clearly smaller than BIG SISTER's head. The green button on her pink dress stays.
+1. Make the yellow bear smaller in the big seat: sitting, the top of her head reaches only the middle of the seat back, and her head is clearly smaller than BIG SISTER's head. The green button on her pink dress stays. Her seat is the MIDDLE seat in ONE ROW OF THREE, as in the second attached picture: at the LEFT and the RIGHT of it we see a part of the next seat with an armrest between, both empty. The window is behind the seat at the RIGHT side.
 2. THE PLACE is the cabin of a brand-new airplane TODAY: clean white walls and ceiling, soft blue-lavender LED light along the ceiling, modern light-gray and navy seats with a simple smooth shape. No beige leather armchairs, no yellow lamp light, no wood.
 3. COLORS: clean, fresh and bright, like a brand-new picture book from today. White things are really white. Skin is a light natural peach, not yellow and not orange. Clear light and airy colors. NO sepia, NO yellow or brown tint over the picture, NO old paper texture, nothing that looks like the 1980s.
 NAMES: BIG SISTER = the 6-year-old girl with two low pigtails; LITTLE SISTER = the small girl with one tiny ponytail on top; BLUE BEAR = the blue patchwork bear with a scarf; SMALL BEAR = the yellow bear with the pink headband.
