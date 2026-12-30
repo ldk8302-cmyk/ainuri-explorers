@@ -8,7 +8,7 @@
  */
 import { R, rp, sh } from "../core/util";
 import { countRows } from "../art/quizArt";
-import { FRIENDS, PING, bubble } from "./fun";
+import { FRIENDS, bubble } from "./fun";
 export { bubble };
 import type { QOut } from "./types";
 
@@ -16,7 +16,7 @@ import type { QOut } from "./types";
 type Who = "f" | "t" | "m" | "c";
 const TEACHER = ["👩‍🏫", "선생님"] as const;
 const MOM = ["👩", "엄마"] as const;
-const CHAR: [string, string][] = [["🦖", "티라노"], ["👸", "공주님"], ["🧚", PING[0]], ["🐻", "곰돌이"], ["🐰", "토끼"]];
+const CHAR: [string, string][] = [["🦖", "티라노"], ["👸", "공주님"], ["🧚", "요정"], ["🐻", "곰돌이"], ["🐰", "토끼"]];
 function speaker(w: Who): [string, string] {
   if (w === "t") return [...TEACHER];
   if (w === "m") return [...MOM];

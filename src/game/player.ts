@@ -1,4 +1,3 @@
-import { eqOf, owns } from "./xmas";
 import { cleanBk, decBk, joinBk, type Books } from "./books";
 import { cleanName, N, today, weekId } from "../core/util";
 import { applyItem, BASE, equip, isBasic, IT, PAL, unpackId, type Look } from "../data/items";
@@ -115,8 +114,7 @@ export function lookOf(p: Player, preview?: string | null): Look {
 /** 미리 입어 보기: 같이 못 쓰는 아이템은 벗기고 보여 줘요 */
 export function lookWith(p: Player, extra: string[]): Look {
   const eq: Record<string, string> = {};
-  const wq = eqOf(p);
-  for (const s in wq) { const it = IT[wq[s]]; if (it && owns(p, it.id)) eq[s] = it.id; }
+  for (const s in p.eq) { const it = IT[p.eq[s]]; if (it && owns(p, it.id)) eq[s] = it.id; }
   for (const id of extra) if (IT[id]) equip(eq, IT[id]);
   const c: Look = { ...BASE[p.g] };
   for (const s in eq) applyItem(c, IT[eq[s]]);
@@ -141,6 +139,9 @@ export const missionState = (p: Player) => {
   const t = today();
   return { th: p.day === t && !!p.th, tm: p.day === t && !!p.tm, tj: p.day === t && !!p.tj };
 };
+
+/** 가진 아이템인가요?(기본 옷은 모두 가지고 있어요) */
+export const owns = (p: Player, id: string) => isBasic(id) || p.own.includes(id);
 
 /** 처음 시도 정답률 */
 export function accuracy(p: Player) {

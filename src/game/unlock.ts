@@ -6,7 +6,6 @@
  */
 import { N } from "../core/util";
 import { josa } from "../core/hangul";
-import { evOn } from "./xmas";
 import { boxMode } from "./parent";
 import { booksOf } from "./books";
 import { chDone, steps } from "./map";
@@ -85,7 +84,7 @@ export const itemOpen = (i: Pick<Item, "id" | "price" | "ss">, p: Player) => kep
 
 // ── 🏅 도전 선물 ──
 /** 다 해내서 지금 받을 수 있는 선물 */
-export const claimable = (p: Player): Item[] => (evOn() ? [] : ITEMS.filter((i) => giftCond(i.id) && !p.own.includes(i.id) && !RETIRED.has(i.id) && condMet(p, giftCond(i.id))));
+export const claimable = (p: Player): Item[] => ITEMS.filter((i) => giftCond(i.id) && !p.own.includes(i.id) && !RETIRED.has(i.id) && condMet(p, giftCond(i.id)));
 export function claimGift(p: Player, id: string): Item | null {
   const it = claimable(p).find((i) => i.id === id);
   if (!it) return null;
@@ -112,8 +111,8 @@ export const GAME_COND: Record<string, string> = {
 };
 const OLD_GAME: Record<string, number> = { draw: 1, memory: 1, maze: 2, bubble: 4, puzzle: 6, spot: 8, mole: 10, catch: 12, band: 16, hidden: 20, run: 28 };
 /** 부모님이 ‘처음부터 모두’를 고르면 상관없이 다 열려요 */
-export const boxOpen = (p: Player) => evOn() || boxMode() === "all" || condMet(p, BOX_COND);
-export const gameOpen = (k: string, p: Player) => evOn() || boxMode() === "all" || (N(p.lo) > 0 && N(p.lo) >= (OLD_GAME[k] ?? 0)) || condMet(p, GAME_COND[k] ?? "");
+export const boxOpen = (p: Player) => boxMode() === "all" || condMet(p, BOX_COND);
+export const gameOpen = (k: string, p: Player) => boxMode() === "all" || (N(p.lo) > 0 && N(p.lo) >= (OLD_GAME[k] ?? 0)) || condMet(p, GAME_COND[k] ?? "");
 /** 티켓을 포인트로 사기 */
 export const TK_COND = "reg:0";
 export const tkBuyOpen = (p: Player) => N(p.lo) >= 4 || condMet(p, TK_COND);

@@ -2,7 +2,6 @@
  * 4단계: 출석 도장 · 오늘의 목표 · 복습 문제 · 스티커 · 이벤트 티켓
  * 티켓은 하루 최대 3장(2단계 응원 1장 + 오늘의 목표 1장 + 이벤트 1장), 놀이는 한 번에 2번까지(20분마다 1번씩 다시 채워져요)
  */
-import { evOn } from "./xmas";
 import { today, N } from "../core/util";
 import { josa } from "../core/hangul";
 import type { Q } from "../quiz/types";
@@ -294,7 +293,6 @@ export function keepPlay(id: string): () => void {
 /** 놀이 기회 1번 쓰기(없으면 false). 20분 충전 기회를 먼저 쓰고, 다 쓰면 보너스 기회를 써요 */
 export function usePlay(id: string, now = Date.now()): boolean {
   if (id === "__op") return true; // 🛠️ 관리자는 놀이 횟수 제한 없이
-  if (evOn(now) && playMax() >= UNL) return true; // 🎄 이벤트 동안 논 것은 세지 않아요
   const a = playLog(id, now);
   if (playMax() <= 0) return false; // 부모님이 놀이방을 쉬게 했어요
   if (a.length >= playMax()) { const b = bonusPlay(id); if (b <= 0) return false; setBonus(id, b - 1); return true; }

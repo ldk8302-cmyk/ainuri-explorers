@@ -1,5 +1,4 @@
 /** 🎡 놀이방 고르기 화면 — 놀이공원 간판 + 놀이 부스(놀이마다 진짜 놀이 장면을 미리 보여 줘요) */
-import { evOn } from "../game/xmas";
 import { playMax, refillMin } from "../game/parent";
 import { boxOpen, BOX_COND, GAME_COND, TK_PRICE, condIcon, condSay, condTag, gameOpen, tkBuyOpen } from "../game/unlock";
 import type { Player } from "../game/player";
@@ -38,12 +37,12 @@ const head = (sub: string) => `<div class="fhead"><img class="fpark" src="${SC("
 /** tk: 티켓, left: 남은 놀이 기회, wait: 다음 기회까지 남은 밀리초 */
 export function gamesMenu(p: Player, left = playMax(), wait = 0) {
   const tk = N(p.tk), pt = N(p.pt);
-  const PM = playMax(), EV = evOn(), open = boxOpen(p), unl = PM >= 999, rest = open && left <= 0;
+  const PM = playMax(), open = boxOpen(p), unl = PM >= 999, rest = open && left <= 0;
   const mins = Math.max(1, Math.ceil(wait / 60_000));
   const booth = (k: GameKind, i: number) => {
     const nm = GAMES.find((g) => g[0] === k)![2], art = `<span class="gi art pv" aria-hidden="true">${PV[k]()}</span>`, ok = open && gameOpen(k, p);
     if (!ok) return `<button class="gbtn off lockd t${i % 6}" ${open ? `data-act="glock" data-arg="${k}"` : ""} aria-disabled="true">${art}<b>${nm}</b><small class="gwant">🔒${open ? ` ${condIcon(GAME_COND[k])} ${condTag(GAME_COND[k])}` : ""}</small></button>`;
-    const free = k === "draw", off = left <= 0 || (!free && !EV && tk <= 0), best = ARCS.includes(k as ArcKind) ? arcBest(k as ArcKind) : 0;
+    const free = k === "draw", off = left <= 0 || (!free && tk <= 0), best = ARCS.includes(k as ArcKind) ? arcBest(k as ArcKind) : 0;
     return `<button class="gbtn${off ? " off" : ""} t${i % 6}" data-act="gstart" data-arg="${k}" ${off ? 'aria-disabled="true"' : ""}>${art}<b>${nm}</b>${free ? '<em class="free">무료</em>' : best ? `<em class="best">🏆 ${k === "band" ? best + 1 : best}</em>` : ""}</button>`;
   };
   const zones = ZONES.map(([ic, nm, ks], z) => {
@@ -54,11 +53,11 @@ export function gamesMenu(p: Player, left = playMax(), wait = 0) {
   if (!open) return `<div class="gmenu fun">${head("🔒 잠겨 있어요")}<div class="restnote">🔒 🚀 <b>${condSay(BOX_COND)}</b> 열려요!</div>
     <button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>${zones}</div>`;
   const pips = unl ? "" : [...Array(Math.min(12, Math.max(PM, left)))].map((_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("");
-  const buy = !EV && tkBuyOpen(p) ? `<button class="tkbuy" data-act="buyTk" ${pt < TK_PRICE || tk >= TK_MAX ? 'disabled aria-disabled="true"' : ""} aria-label="티켓 사기 ${TK_PRICE}포인트">${tk >= TK_MAX ? "가득!" : `＋ ${TK_PRICE}P`}</button>` : "";
+  const buy = tkBuyOpen(p) ? `<button class="tkbuy" data-act="buyTk" ${pt < TK_PRICE || tk >= TK_MAX ? 'disabled aria-disabled="true"' : ""} aria-label="티켓 사기 ${TK_PRICE}포인트">${tk >= TK_MAX ? "가득!" : `＋ ${TK_PRICE}P`}</button>` : "";
   return `<div class="gmenu fun">${head("")}
-    <div class="fbar"><div class="ftk"><span>${EV ? "🎄 티켓 없이 놀아요" : `🎟️ 티켓 ${tk}장`}</span>${buy}</div>
+    <div class="fbar"><div class="ftk"><span>🎟️ 티켓 ${tk}장</span>${buy}</div>
       <div class="pchance"><b>⚡ 놀이 기회</b>${unl ? "<em>♾️ 무제한</em>" : `<span class="pips" role="img" aria-label="${left}번 남았어요">${pips}</span>`}</div></div>
-    ${rest && !PM ? `<div class="restnote">👨‍👩‍👧 부모님이 놀이방을 쉬게 했어요</div>` : rest ? `<div class="restnote">⏰ <b>${mins}분 뒤</b>에 또 놀아요!</div>` : tk || EV ? "" : `<p class="restnote gnotk">🎟️ 0 · 📚 공부하면 🎟️ 받아요!</p>`}
+    ${rest && !PM ? `<div class="restnote">👨‍👩‍👧 부모님이 놀이방을 쉬게 했어요</div>` : rest ? `<div class="restnote">⏰ <b>${mins}분 뒤</b>에 또 놀아요!</div>` : tk ? "" : `<p class="restnote gnotk">🎟️ 0 · 📚 공부하면 🎟️ 받아요!</p>`}
     ${rest ? `<button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>` : ""}
     <button class="tbgo" data-act="toys"><span aria-hidden="true">🎁</span><b>놀이 상자</b><em>이야기 놀이</em></button>
     ${zones}

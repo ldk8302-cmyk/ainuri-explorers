@@ -159,7 +159,7 @@ function mount(html: string) {
   let m = el();
   if (!m) {
     m = document.createElement("div");
-    m.id = "storym"; m.className = "storym"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "영어 명작 읽기");
+    m.id = "storym"; m.className = "storym"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "이야기 책방");
     m.addEventListener("click", onClick);
     swipe(m);
     document.body.appendChild(m);
@@ -174,11 +174,11 @@ function mount(html: string) {
 export function openShelf(ctx: StoryCtx) {
   bookVoice(true); // 그림책은 그림책 목소리로
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice();
-  holdStory(true); music("story"); // 📖 47단계: 명작방 곡(책장에서는 보통) · 49단계: 열려 있는 동안 다른 곡이 끼어들지 않게
+  holdStory(true); music("story"); // 📖 47단계: 책방 곡(책장에서는 보통) · 49단계: 열려 있는 동안 다른 곡이 끼어들지 않게
   const done = readBooks(ctx.id), pos = allPos();
   const nDone = shown().filter((s) => done[s.k] !== undefined).length;
   mount(`${quizBg(null)}<div class="sbox shelf">
-    <div class="shead"><h2><span class="shname">📚 영어 명작 읽기</span><span class="shcnt">다 읽은 책 <b>${nDone}</b>권</span></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
+    <div class="shead"><h2><span class="shname">📚 이야기 책방</span><span class="shcnt">다 읽은 책 <b>${nDone}</b>권</span></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
     <div class="bcase">${shelves().map(([c, h]) => `<section class="shcase sc-${c || "pic"}"><div class="shroof" aria-hidden="true"></div><h3 class="shelfh">${h}</h3><div class="shlights" aria-hidden="true">${"<i></i>".repeat(9)}</div><div class="shelfg">${onShelf(c).map((s) => {
       const st = done[s.k], at = pos[s.k]?.[0] || 0, fresh = st === undefined && !at && isNew(s);
       const tag = st !== undefined ? `<span class="shst">${"⭐".repeat(st)}${"☆".repeat(3 - st)}</span>` : at ? `<span class="shst rd" style="--p:${Math.max(8, Math.round((at / s.pages.length) * 100))}%">읽는 중</span>` : "";
@@ -586,7 +586,7 @@ function read(which: Lang, at?: At | null) {
       }
     });
   };
-  // 48단계: 마지막 쪽을 다 읽으면 명작방 곡을 다시 크게
+  // 48단계: 마지막 쪽을 다 읽으면 책방 곡을 다시 크게
   const fin = () => { if (!alive()) return; paintPlay("done"); unlock(); turnSoon(seq); if (B && page >= B.pages.length - 1) music("story"); };
   if (which === "both") {
     if (at?.lang === "en") run("en", fin, at.from);
@@ -702,7 +702,7 @@ function close() {
   if (big) setBig(false);
   stopHl(); hush(); readSeq++; awake(false);
   el()?.remove(); bookVoice(false);
-  holdStory(false); music("home"); // 명작방을 나가면 홈 곡으로(홈이 아닌 화면이면 다음 그리기 때 맞는 곡으로)
+  holdStory(false); music("home"); // 책방을 나가면 홈 곡으로(홈이 아닌 화면이면 다음 그리기 때 맞는 곡으로)
   const f = C?.onClose; C = null; B = null;
   f?.();
 }

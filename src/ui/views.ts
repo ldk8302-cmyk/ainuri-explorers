@@ -1,4 +1,3 @@
-import { eqOf, evOn, owns } from "../game/xmas";
 import { learned } from "../game/lessonLog";
 import { questOf } from "../data/quests";
 import { teacherPic } from "../art/teacher";
@@ -24,7 +23,7 @@ import { ACTIVITY, BADGE, DAILY } from "../game/rewards";
 import { st, get, players, serverMode, isBaseClass, isBlueClass, isPreview, LS } from "../store";
 import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treatReady } from "../game/nuri";
 import { loadCare, mood, wish, restHours, ILL_TXT, MEAL, SNACK, LOVE_GOAL, type Ill } from "../game/care";
-import { accuracy, lookOf, lookWith, missionState, rankScore, tryCount, type Player } from "../game/player";
+import { accuracy, lookOf, lookWith, missionState, owns, rankScore, tryCount, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { isKo, isPu, shopPicUrl } from "../art/shopPics";
 import { soundPref } from "../core/sound";
@@ -166,7 +165,7 @@ export function tabs() {
   // 빨간 알림 숫자: 지금 살 수 있는 꾸미기 + 받을 수 있는 도전 선물 수
   const nb = p ? buyable(p) + claimable(p).length : 0;
   // 탐험지도는 홈의 🚀 모험 카드(🗺️ 지도 버튼)에서 열어요. ⚙️ 설정은 맨 오른쪽
-  const T: [string, string, string, number, string][] = [["home", "🏠", "홈", 0, "#ffd6e8"], ["shop", "🛍️", "상점", nb, "#fff1b8"], ["book", "🌟", "스티커북", st.me && !evOn() ? newStickers(get(st.me)) : 0, "#ece0ff"], ["board", "🤝", "친구", 0, "#d6f7e9"], ...(teacherOpen() ? [["admin", "📋", "관리자", 0, "#ffe2cc"] as [string, string, string, number, string]] : [])];
+  const T: [string, string, string, number, string][] = [["home", "🏠", "홈", 0, "#ffd6e8"], ["shop", "🛍️", "상점", nb, "#fff1b8"], ["book", "🌟", "스티커북", st.me ? newStickers(get(st.me)) : 0, "#ece0ff"], ["board", "🤝", "친구", 0, "#d6f7e9"], ...(teacherOpen() ? [["admin", "📋", "관리자", 0, "#ffe2cc"] as [string, string, string, number, string]] : [])];
   const cur = ["learn", "map", "toys"].includes(ui.view) ? "home" : ui.view;
   return `<nav class="tabs btabs">${T.map((t) => `<button class="${cur === t[0] ? "on" : ""}" data-act="tab" data-arg="${t[0]}"><span class="ti" style="--c:${t[4]}">${t[1]}</span><span class="tl">${t[2]}</span>${t[3] && ui.view !== t[0] ? `<i class="tbadge">${t[3] > 9 ? "9+" : t[3]}</i>` : ""}</button>`).join("")}<button class="tset" data-act="settings" aria-label="설정"><span class="ti" style="--c:#e8ecf3">⚙️</span><span class="tl">설정</span></button></nav>`;
 }
@@ -202,11 +201,10 @@ export function homeView() {
       </div>
       <div class="stagewrap">
         <div class="sbub" id="sbub" aria-live="polite">안녕?</div>
-        ${stageHtml(lookOf(p), wornSets(eqOf(p)).length > 0, 170, "stage alive", `data-act="poke" role="button" aria-label="${esc(p.n)} 캐릭터와 놀기"`, esc(p.n) + " 캐릭터")}
+        ${stageHtml(lookOf(p), wornSets(p.eq).length > 0, 170, "stage alive", `data-act="poke" role="button" aria-label="${esc(p.n)} 캐릭터와 놀기"`, esc(p.n) + " 캐릭터")}
       </div>
       <div class="ribbon"><span>${esc(p.n)}</span></div>
     </section>
-    ${evOn() ? evCard() : ""}
     ${goCard(p, a, nx, all, boss)}
     ${rooms(p)}
     <div class="mybag">${chips(p)}</div>
@@ -214,11 +212,6 @@ export function homeView() {
     ${todayCard(p)}
     <div class="card tmiss"><h2>📝 선생님 미션 <small>${"⭐".repeat(done)}${"☆".repeat(TEACHERS.length - done)}</small></h2>${mission}<p class="mgift">🎁 성공하면 <span>🎟️</span><span>💡</span>${ms.tj ? "<span>🎉</span>" : "<span>👗</span>"}</p></div>`;
 }
-
-/** 🎄 크리스마스 선물 이벤트 안내 */
-const evBar = (t: string) => `<div class="seasonbar evbar">🎄 <b>크리스마스 선물</b> ${t} <small>25일 밤까지</small></div>`;
-const evCard = () => `<div class="card evcard"><h2>🎄 크리스마스 선물! 🎁</h2><p>25일 밤까지 <b>모든 옷 · 스티커 · 놀이</b>를 마음껏!</p>
-    <div class="evgo"><button data-act="tab" data-arg="shop">👗<b>꾸미기</b></button><button data-act="book">📒<b>스티커</b></button><button data-act="games">🎮<b>놀이방</b></button></div></div>`;
 
 /** 🚀 오늘의 모험(탐험 이어하기): 홈에서 가장 크게 보여요 */
 const BURST = `<svg class="burst" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2l7 20 19-11-6 21 21 2-17 13 17 13-21 2 6 21-19-11-7 20-7-20-19 11 6-21-21-2 17-13-17-13 21-2-6-21 19 11z" fill="#fff" opacity=".55"/></svg>`;
@@ -236,15 +229,15 @@ function goCard(p: Player, a: number[], nx: number, all: boolean, boss: boolean)
   </div>`;
 }
 
-/** 학습방 · 놀이방 · 영어 명작방(41단계: 그림책방에서 이름 바꿈) */
+/** 학습방 · 놀이방 · 이야기 책방(명작 · 전래동화 · 파랑새반 책을 모두 담는 이름) */
 function rooms(p: Player) {
   const pg = N(p.pg), boxOn = boxOpen(p), ng = boxOn ? newGames(p) : 0, rd = readCount(p);
-  const gsub = !boxOn ? "🔒" : `${evOn() ? "🎄 모두 열림" : `🎟️ ${N(p.tk)}`}</small><small class="rplay">⚡ ${unlimitedPlay() ? "♾️" : `${playLeft(p.id)}/${playMax()}`}`;
+  const gsub = !boxOn ? "🔒" : `🎟️ ${N(p.tk)}</small><small class="rplay">⚡ ${unlimitedPlay() ? "♾️" : `${playLeft(p.id)}/${playMax()}`}`;
   const gnb = !boxOn ? "" : ng ? `<span class="nb">NEW!</span>` : "";
   return `<div class="rooms">
     <button class="room r1" data-act="tab" data-arg="learn"><span class="ric">✏️</span><b>학습방</b><small>가 1 A</small></button>
     <button class="room r2 ${boxOn ? "" : "off"}" data-act="games"><span class="ric">🎮</span><b>놀이방</b><small>${gsub}</small>${gnb}</button>
-    <button class="room r3" data-act="stories"><span class="ric">📖</span><b>영어 명작방</b><small>📚 ${rd} / ${STORY_N + (isBlueClass() || isPreview() ? BLUE_N : 0)}</small></button>
+    <button class="room r3" data-act="stories"><span class="ric">📖</span><b>이야기 책방</b><small>📚 ${rd} / ${STORY_N + (isBlueClass() || isPreview() ? BLUE_N : 0)}</small></button>
   </div>`;
 }
 
@@ -466,9 +459,9 @@ export function stkHowModal(id: string) {
 }
 
 export function bookView() {
-  const p = get(st.me!), EV = evOn();
+  const p = get(st.me!);
   const gal = gallery(p.id);
-  return `${stickerBook(p, EV, EV ? evBar(`모든 스티커 구경하기 · 내가 모은 것 ${p.stk.length}개`) : "", (id) => thumb(id, p))}
+  return `${stickerBook(p, (id) => thumb(id, p))}
     <div class="card"><h2>🖼️ 내 그림 갤러리 <small>${gal.length}/12</small></h2>${gal.length ? '<p class="sub">👆 그림을 누르면 크게 🔍</p>' : ""}
       ${gal.length ? `<div class="gal">${gal.map((u, i) => `<figure><button class="galz" data-act="artZoom" data-arg="${i}" aria-label="내 그림 ${i + 1} 크게 보기"><img src="${u}" alt="내 그림 ${i + 1}"></button><button class="ghost" data-act="delArt" data-arg="${i}" aria-label="지우기">🗑️</button></figure>`).join("")}</div>` : '<p class="sub">🎨 아직 없어요</p>'}
       
@@ -535,7 +528,7 @@ export function shopView() {
   const p = get(st.me!);
   const setTab = ui.cat === SET_TAB;
   const pv = ui.pv && IT[ui.pv] ? IT[ui.pv] : null;
-  const EV = evOn(), wq = eqOf(p);
+  const wq = p.eq;
   const owned = pv && owns(p, pv.id);
   const isOn = (i: { id: string; slot: string }) => wq[i.slot] === i.id || (!wq[i.slot] && i.id === basicOf(p.g)); // 아무것도 안 골랐으면 내 기본 옷을 입고 있어요
   const wearing = pv && isOn(pv);
@@ -559,15 +552,15 @@ export function shopView() {
     action = `<div class="pvbar"><b>${pset.name} 미리보기</b>${have === pset.items.length ? `<button class="pri" data-act="wearSet" data-arg="${pset.id}">세트 입기 ✨</button>` : `<span class="tiny">🎁 ${have}/${pset.items.length}</span>`}</div>`;
   }
   // 무대에 보여 줄 모습
-  const tr = ui.tr.filter((id) => IT[id] && !isOn(IT[id]) && inShop(IT[id], EV ? [id] : p.own));
+  const tr = ui.tr.filter((id) => IT[id] && !isOn(IT[id]) && inShop(IT[id], p.own));
   const look = pset ? lookWith(p, pset.items) : lookWith(p, [...tr, ...(pv && (!wearing || tr.length) && !isBasic(pv.id) ? [pv.id] : pv && !wearing ? [pv.id] : [])]);
   if (tr.length && !pset) action += `<button class="undress" data-act="tryOff">↩️ 원래 모습으로</button>`;
-  const aura = !!pset || wornSets(eqOf(p)).length > 0;
+  const aura = !!pset || wornSets(p.eq).length > 0;
   const sw = ""; // 40단계: 옷이 그린 그림이 되면서 옷 색깔 바꾸기는 없앴어요
   const tile = (i: typeof ITEMS[number]) => {
     const own = owns(p, i.id), on = isOn(i), t = tierOf(i);
-    const gc = own ? "" : giftCond(i.id), got = !!gc && !EV && condMet(p, gc), lk = !own && !got && !itemOpen(i, p);
-    const tag = on ? `<span class="tag on">착용 중</span>` : own ? (EV && !isBasic(i.id) && !p.own.includes(i.id) ? `<span class="tag own evt">🎄 써 봐요</span>` : `<span class="tag own">내 것</span>`) : got ? `<span class="tag gift">🎁 받아요!</span>` : gc && lk ? `<span class="tag want">${condIcon(gc)} ${condTag(gc)}</span>` : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
+    const gc = own ? "" : giftCond(i.id), got = !!gc && condMet(p, gc), lk = !own && !got && !itemOpen(i, p);
+    const tag = on ? `<span class="tag on">착용 중</span>` : own ? `<span class="tag own">내 것</span>` : got ? `<span class="tag gift">🎁 받아요!</span>` : gc && lk ? `<span class="tag want">${condIcon(gc)} ${condTag(gc)}</span>` : lk ? `<span class="tag lockt">🔒 ${i.price}</span>` : `<span class="tag price">${ico("coin", 16)}${i.price}</span>`;
     const tierTag = i.ss ? `<span class="tier ss">${SEASON_INFO[i.ss].icon} 한정</span>` : t > 1 ? `<span class="tier t${t}">${TIER_NAME[t]}</span>` : "";
     return `<button class="item t${t} ${i.ss ? "season" : ""} ${ui.pv === i.id ? "sel" : ui.tr.includes(i.id) && !on ? "tried" : ""} ${on ? "worn" : ""} ${lk ? (gc ? "goal" : "lockd") : ""}" data-act="preview" data-arg="${i.id}">${tierTag}<span class="thumb">${thumb(i.id, p)}</span><span class="iname">${i.name}</span>${tag}</button>`;
   };
@@ -581,8 +574,8 @@ export function shopView() {
         <div class="g3">${xs.map(tile).join("")}</div></section>`;
     }).join("");
   } else if (setTab) {
-    const worn = new Set(wornSets(eqOf(p)).map((x) => x.id));
-    grid = SETS.filter((x) => x.items.every((id) => IT[id] && inShop(IT[id], EV ? [id] : p.own))).map((x) => {
+    const worn = new Set(wornSets(p.eq).map((x) => x.id));
+    grid = SETS.filter((x) => x.items.every((id) => IT[id] && inShop(IT[id], p.own))).map((x) => {
       const have = x.items.filter((id) => owns(p, id)).length;
       const pw = SET_POWER[x.id];
       return `<div class="card setcard ${worn.has(x.id) ? "done" : ""}"><h2>${worn.has(x.id) ? "✨" : "🎁"} ${x.name} <small>${have}/${x.items.length}</small></h2>
@@ -593,7 +586,7 @@ export function shopView() {
   } else {
     const ssTab = ui.cat === SEASON_TAB;
     const slots = ssTab ? [] : (CATS[ui.cat] ?? CATS[0])[1];
-    const list = ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, EV ? [i.id] : p.own));
+    const list = ITEMS.filter((i) => (ssTab ? !!i.ss && i.ss === seasonOf() : slots.includes(i.slot)) && inShop(i, p.own));
     // 39단계: 인형 칸은 💗 Pu언니 묶음을 먼저 보여 줘요
     // 40단계: 지금 살 수 있는 것 먼저(값 순), 그다음 🔒 열리는 단계 순으로 묶어 보여 줘요
     const byOpen = (xs: typeof list) => {
@@ -638,9 +631,9 @@ export function shopView() {
       <div class="chips"><span>${ico("coin", 22)} ${N(p.pt)}P</span></div>
       ${action}
     </div>
-    <div class="cats">${EV ? "" : `<button class="giftb ${ui.cat === GIFT_TAB ? "on" : ""}" data-act="cat" data-arg="${GIFT_TAB}">🏅 도전 선물${gn ? `<i class="tbadge">${gn}</i>` : ""}</button>`}${CATS.map((c, i) => `<button class="${ui.cat === i ? "on" : ""}" data-act="cat" data-arg="${i}">${c[0]}</button>`).join("")}<button class="${setTab ? "on" : ""}" data-act="cat" data-arg="${SET_TAB}">🎁 세트</button>${seasonOf() ? `<button class="${ui.cat === SEASON_TAB ? "on" : ""} sstab" data-act="cat" data-arg="${SEASON_TAB}">${SEASON_INFO[seasonOf()!].icon} 한정</button>` : ""}</div>
-    ${EV ? evBar("모두 입어 봐요!") : banner}
-    ${EV ? "" : `<p class="tiny shoplock">${ui.cat === GIFT_TAB ? "🏅 포인트 없이, 해내면 선물로 받아요!" : "🔒 = 모험하면 열려요 · 🏅 = 해내면 선물"}</p>`}
+    <div class="cats"><button class="giftb ${ui.cat === GIFT_TAB ? "on" : ""}" data-act="cat" data-arg="${GIFT_TAB}">🏅 도전 선물${gn ? `<i class="tbadge">${gn}</i>` : ""}</button>${CATS.map((c, i) => `<button class="${ui.cat === i ? "on" : ""}" data-act="cat" data-arg="${i}">${c[0]}</button>`).join("")}<button class="${setTab ? "on" : ""}" data-act="cat" data-arg="${SET_TAB}">🎁 세트</button>${seasonOf() ? `<button class="${ui.cat === SEASON_TAB ? "on" : ""} sstab" data-act="cat" data-arg="${SEASON_TAB}">${SEASON_INFO[seasonOf()!].icon} 한정</button>` : ""}</div>
+    ${banner}
+    <p class="tiny shoplock">${ui.cat === GIFT_TAB ? "🏅 포인트 없이, 해내면 선물로 받아요!" : "🔒 = 모험하면 열려요 · 🏅 = 해내면 선물"}</p>
     ${sw}
     ${grid}`;
 }
@@ -679,7 +672,7 @@ export function boardView() {
   const aw = subjectAwards(L);
   const on = L.filter((x) => x.att.includes(t)).length;
   const card = (r: Player) => {
-    const sets = wornSets(eqOf(r)), worn = Object.values(eqOf(r)).filter((id) => IT[id]).length, look = lookOf(r);
+    const sets = wornSets(r.eq), worn = Object.values(r.eq).filter((id) => IT[id]).length, look = lookOf(r);
     const here = r.att.includes(t);
     return `<button class="fcard${r.id === st.me ? " me" : ""}" data-act="friend" data-arg="${esc(r.id)}" aria-label="${esc(r.n)} 캐릭터 구경하기">
       ${here ? '<span class="fon" title="오늘 왔어요">오늘</span>' : ""}
@@ -846,9 +839,9 @@ function voicePick(lang: "ko" | "en", label: string) {
 
 /** 친구 목록에서 친구를 누르면: 친구가 꾸민 캐릭터(보기만 해요) */
 export function friendModal(f: Player) {
-  const look = lookOf(f), sets = wornSets(eqOf(f));
+  const look = lookOf(f), sets = wornSets(f.eq);
   const catOf = (slot: string) => (CATS.find((c) => (c[1] as string[]).includes(slot)) || ["꾸미기"])[0];
-  const worn = Object.values(eqOf(f)).filter((id) => IT[id]);
+  const worn = Object.values(f.eq).filter((id) => IT[id]);
   const me = f.id === st.me;
   // 친구끼리 단계(Lv.)를 견주지 않게, 모으고 해낸 것만 보여 줘요
   const got: [string, number, string][] = [["🗺️", steps(f).filter((n) => n >= 4).length, "탐험한 곳"], ["📖", readCount(f), "읽은 책"], ["🌟", f.stk.length, "스티커"], ["👗", f.own.length, "아이템"]];
@@ -867,7 +860,7 @@ export function friendModal(f: Player) {
   </div>`;
 }
 
-export type AcctStep = "set" | "gate" | "menu" | "share" | "reset" | "del" | "bak" | "priv" | "guide" | "more" | "cls";
+export type AcctStep = "set" | "gate" | "menu" | "share" | "reset" | "del" | "bak" | "priv" | "guide" | "more" | "cls" | "out";
 /** 지인에게 보내는 소개 글 */
 /** 지인에게 소개하기 주소(짧은 주소) */
 export const SHARE_URL = "https://buly.kr/GP67Dg0";
@@ -896,7 +889,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       ${micSupported() ? `<button class="setb ${micPref() ? "on" : "off"}" data-act="micT" aria-pressed="${micPref()}"><span>🎤</span><b>말하기 문제</b><small>${micPref() ? "켜짐" : "꺼짐"}</small></button>` : ""}
     </div>
     <div class="setrow">
-      <button class="acctb" data-act="notMe"><b>🚪 로그아웃</b><small>이름 바꾸기</small></button>
+      <button class="acctb" data-act="acctStep" data-arg="out"><b>🚪 로그아웃</b><small>다른 친구로 들어가기</small></button>
       ${serverMode() ? `<button class="acctb" data-act="acctStep" data-arg="cls"><b>🏫 반 바꾸기</b><small>다른 반으로 들어가기</small></button>` : ""}
     </div>
     <button class="wide acctb par" data-act="acctStep" data-arg="menu"><b>👨‍👩‍👧 부모님 메뉴 🔒</b><small>성장 리포트 · 시간 정하기</small></button>
@@ -908,6 +901,11 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <p>${st.code === OPEN_CODE ? "다른 반으로 가려면 그 반 코드가 있어야 해요." : "다시 돌아오려면 우리 반 코드를 써야 해요."}<br>${nm}의 기록은 그대로 남아 있어요.</p>
     <button class="pri wide" data-act="acctStep" data-arg="set">아니요, 그대로 있을래요</button>
     <button class="ghost wide" data-act="chgClass">네, 반을 바꿀래요</button></div>`;
+  if (step === "out") return `<div class="mbox acct clsq">
+    <h2>🚪 정말 나갈까요?</h2>
+    <p>다시 들어오려면 <b>똑같은 이름</b>과<br>🔑 그림 비밀번호가 있어야 해요.<br>${nm}의 기록은 그대로 남아 있어요.</p>
+    <button class="pri wide" data-act="acctStep" data-arg="set">아니요, 그대로 있을래요</button>
+    <button class="ghost wide" data-act="notMe">네, 나갈래요</button></div>`;
   if (step === "gate") return `<div class="mbox acct">
     <h2>👨‍👩‍👧 어른 확인</h2>
     <p class="tiny">부모님(어른)이 풀어 주세요</p>
@@ -948,7 +946,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <ul class="acctl">
       <li>🚀 <b>모험</b>: 섬 여섯 곳을 다니며 이야기 속 문제를 풀어요. 섬을 다 깨면 별 조각을 받아요.</li>
       <li>✏️ <b>학습방</b>: 과목마다 5단계예요. ${LV_PASS}점을 넘을 때마다 ⭐ 하나, 단계마다 다섯 개까지 모아요.</li>
-      <li>📖 <b>영어 명작방</b>: 한글·영어로 읽어 주는 그림책이에요.</li>
+      <li>📖 <b>이야기 책방</b>: 한글·영어로 읽어 주는 그림책이에요.</li>
       <li>🎮 <b>놀이방</b>: 🎟️ 티켓 1장으로 한 번 놀아요. 잘못 눌러서 10초 안에 그만두면 티켓을 돌려줘요. 모험 · 책 · 학습방을 하면 놀이가 하나씩 열려요. 티켓은 선생님 미션과 오늘의 ⭐ 목표로 받아요. 문제를 읽지 않고 찍으면 못 받아요.</li>
       <li>🥚 <b>누리</b>: 문제를 풀어 모은 💰 포인트로 밥을 주면 자라요. 간식을 너무 많이 주거나 돌보지 않으면 아파요.</li>
       <li>🛍️ <b>상점 · 스티커북</b>: 섬과 마을을 통과하면 새 물건이 열려요. 포인트로 사거나, 책 · 별 · 위인 · 출석 · 스티커로 🏅 도전 선물을 받아요(문제를 다 풀면 나오는 🎁 상자나 상점에서).</li>

@@ -3,10 +3,9 @@ import { palBox } from "../../src/art/shopPics";
 import { describe, expect, test } from "vitest";
 import { BASE, keepTries, HERO_OPEN, BASICS, CATS, conflicts, equip, IT, ITEMS, packEq, packId, RETIRED, SETS, tierOf, wornSets } from "../../src/data/items";
 import { PETS, sceneBody } from "../../src/art/extras";
-import { blank, lookOf, lookWith, normalize } from "../../src/game/player";
+import { blank, lookOf, lookWith, normalize, owns } from "../../src/game/player";
 import { av } from "../../src/art/avatar";
 import { itemCond } from "../../src/game/unlock";
-import { owns } from "../../src/game/xmas";
 import { WORN_FIT } from "../../src/art/shopPics";
 import { existsSync, readFileSync } from "node:fs";
 

@@ -1,4 +1,3 @@
-import { eqOf } from "./xmas";
 import { N } from "../core/util";
 import { josa } from "../core/hangul";
 import { PT_RATE, SEEN_LIMIT, STAGE_LEN } from "../config";
@@ -124,7 +123,7 @@ export function startStage(p: Player, sub: StageSub, map: boolean, grp?: string,
     ri, re, hard, need: ri >= 0 ? passOf(ri) : 0, gs: 0,
     st: 0, wr: 0, used: new Set(), q: null, w: 0, bad: new Set(), ok: -1, lock: false, lockAt: 0, fb: "", er: "", first: 0,
     ix: newIx(), ixAt: pickIxSlots(), fmts: [], rv: [], wrongs: [],
-    hints: HINTS_PER_STAGE + powersOf(eqOf(p)).reduce((n, w) => n + (w.hint || 0), 0), hu: 0, hq: false, hid: new Set(), tmsg: "",
+    hints: HINTS_PER_STAGE + powersOf(p.eq).reduce((n, w) => n + (w.hint || 0), 0), hu: 0, hq: false, hid: new Set(), tmsg: "",
     th: grp && GROUP_BY[grp] ? [...GROUP_BY[grp].th] : ri >= 0 ? [...(REG[ri]?.th || [])] : [],
     ...(grp && GROUP_BY[grp] ? { grp } : {}),
     ...(lvOk ? { lv } : {}),
@@ -267,7 +266,7 @@ export function finishStage(S: Stage, p: Player): Result {
   // 노력 보상: 점수가 낮아도 끝까지 한 친구에게
   if (sc < 70) { bonus += STAGE.effort; lines.push(`💪 끝까지 해냈어요 +${STAGE.effort}P`); }
   // 세트 효과(세트를 모두 입고 있을 때)
-  const pw = powersOf(eqOf(p));
+  const pw = powersOf(p.eq);
   let ptMul = 1, xpMul = 1;
   for (const w of pw) {
     if (w.boss && S.map && mapPass && S.boss) { bonus += w.boss; lines.push(`${w.icon} ${w.name}: 보스 보너스 +${w.boss}P`); }

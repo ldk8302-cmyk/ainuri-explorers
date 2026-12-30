@@ -1,7 +1,7 @@
 import { today } from "../../src/core/util";
 import { describe, expect, test } from "vitest";
 import { finish, validate, pickQuestion, FUN_RATE_MAP } from "../../src/quiz";
-import { FUN, funQ, FRIENDS, DINO, VEH, PRINCESS, PING } from "../../src/quiz/fun";
+import { FUN, funQ, FRIENDS, DINO, VEH, HERO } from "../../src/quiz/fun";
 import { GENX } from "../../src/quiz/interactive";
 import { DINO_KEYS, VEH_KEYS, dinoArt, vehArt } from "../../src/art/fun";
 import { REG } from "../../src/data/regions";
@@ -50,14 +50,14 @@ describe("친구·캐릭터 문제", () => {
     }
     expect(seen.size).toBe(8);
   });
-  test("공룡·탈것·공주·티니핑 자료가 서로 겹치지 않아요", () => {
+  test("공룡·탈것·옛이야기 자료가 서로 겹치지 않아요", () => {
     expect(new Set(DINO.map((d) => d.n)).size).toBe(DINO.length);
     expect(DINO.map((d) => d.k).sort()).toEqual([...DINO_KEYS].sort());
     expect(new Set(VEH.map((v) => v.n)).size).toBe(VEH.length);
     const snd = VEH.filter((v) => v.snd).map((v) => v.snd);
     expect(new Set(snd).size).toBe(snd.length);
-    expect(new Set(PRINCESS.map((p) => p[0][0])).size).toBe(PRINCESS.length); // 첫 글자 문제
-    expect(new Set(PING.map((p) => p[1])).size).toBe(PING.length);           // 가운데 글자 문제
+    expect(new Set(HERO.map((p) => p[0][0])).size).toBe(HERO.length); // 첫 글자 문제
+    for (const k of [1, 2]) expect(new Set(HERO.map((p) => p[k])).size).toBe(HERO.length);
     for (const k of DINO_KEYS) expect(dinoArt(k)).toMatch(/^<svg[\s\S]*<\/svg>$/);
     for (const k of VEH_KEYS) expect(vehArt(k)).toMatch(/^<svg[\s\S]*<\/svg>$/);
     // 그린 공사 차량은 모두 탈것 자료에 들어 있어요

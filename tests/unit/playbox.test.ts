@@ -23,7 +23,6 @@ test("장난감 스물일곱 개는 모두 이야기에 정말 나오는 놀이�
 });
 
 test("이야기를 끝낸 만큼만 장난감이 모이고, 별 · 황금 · 포인트가 규칙대로예요", () => {
-  localStorage.setItem("kk-ev", "off");
   const p = P(encode([1])); const first = TOYS.filter((t) => t.at[0] === 0 && t.at[1] === 0);
   if (toysOf(P("0")).length === 0) { expect(toysOf(p)).toEqual(first); expect(toyOpen(p, TOYS[1])).toBe(false); expect(todayToy(p)).toBe(""); }
   const q = P("4".repeat(36)); expect(toysOf(q).length).toBe(KINDS); const day = "2030-01-02", now = todayToy(q, day); expect(TOYS.some((t) => t.id === now)).toBe(true);

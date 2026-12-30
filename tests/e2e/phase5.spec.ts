@@ -22,10 +22,10 @@ test.describe("5단계: 종합 퀴즈 · 친구·캐릭터 문제", () => {
     await p.goto(LOCAL);
     await enter(p, "캐릭터왕");
     const LIST: [string, number, string, string][] = [
-      ["h", 3, "k:dname", "공룡이름"], ["h", 2, "k:vname", "탈것이름"], ["h", 1, "k:first", "친구이름-첫글자"], ["h", 3, "k:ping", "티니핑-빈칸"],
-      ["m", 2, "k:dino+", "공룡-덧셈"], ["m", 3, "k:line", "줄서기"], ["m", 4, "k:ping−", "티니핑-뺄셈"], ["m", 4, "k:wheel", "바퀴"],
+      ["h", 3, "k:dname", "공룡이름"], ["h", 2, "k:vname", "탈것이름"], ["h", 1, "k:first", "친구이름-첫글자"], ["h", 2, "k:pfirst", "옛이야기-첫글자"],
+      ["m", 2, "k:dino+", "공룡-덧셈"], ["m", 3, "k:line", "줄서기"], ["m", 2, "k:more", "누가더많이"], ["m", 4, "k:wheel", "바퀴"],
       ["e", 2, "k:eword", "영어-캐릭터"], ["s", 3, "k:dclue", "공룡-특징"], ["s", 2, "k:deat", "공룡-먹이"], ["s", 3, "k:job", "탈것-하는일"],
-      ["a", 2, "k:story", "공주-이야기"], ["a", 2, "k:sound", "탈것-소리"]
+      ["a", 2, "k:story", "옛이야기-주인공"], ["a", 2, "k:sound", "탈것-소리"]
     ];
     let cur = "";
     for (const [s, d, t, name] of LIST) {

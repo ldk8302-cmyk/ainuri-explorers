@@ -21,10 +21,13 @@ test.describe("13단계: 설정 · 부모님 메뉴 · 바탕화면 · 배경음
     await p.locator("#acctm [data-act=sfxT]").click();
     // 43단계: 배경음악이 한 곡이라 곡 고르기는 없어요
     await expect(p.locator("#acctm [data-act=song]")).toHaveCount(0);
-    // 로그아웃(이름 바꾸기) · 반 바꾸기는 학급 코드로 들어왔을 때만
-    await expect(p.locator("#acctm [data-act=notMe]")).toContainText("로그아웃");
+    // 로그아웃(다른 친구로 들어가기) · 반 바꾸기는 학급 코드로 들어왔을 때만
+    const out = p.locator("#acctm [data-act=acctStep][data-arg=out]"); await expect(out).toContainText("로그아웃"); await expect(out).not.toContainText("이름 바꾸기");
     await expect(p.locator("#acctm [data-arg=cls]")).toHaveCount(0);
-    await p.locator("#acctm [data-act=notMe]").click();
+    // 실수로 눌러도 나가지 않게 한 번 물어봐요: 그대로 있기 → 설정으로, 네 → 이름 쓰는 화면으로
+    await out.click(); await expect(p.locator("#acctm .clsq")).toContainText("정말 나갈까요?"); await expect(p.locator("#nm")).toHaveCount(0);
+    await p.locator("#acctm .clsq [data-act=acctStep][data-arg=set]").click(); await expect(p.locator("#acctm .setm")).toBeVisible();
+    await out.click(); await p.locator("#acctm .clsq [data-act=notMe]").click();
     await expect(p.locator("#nm")).toBeVisible();
     await expect(p.locator("#acctm")).toHaveCount(0);
   });

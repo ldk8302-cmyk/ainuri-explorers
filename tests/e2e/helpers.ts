@@ -253,7 +253,8 @@ export async function openParentStep(p: Page, step: string) {
 /** 로그아웃(설정 안에 있어요) */
 export async function notMe(p: Page) {
   await openSettings(p);
-  await p.locator("#acctm [data-act=notMe]").click();
+  await p.locator("#acctm [data-act=acctStep][data-arg=out]").click();
+  await p.locator("#acctm .clsq [data-act=notMe]").click();
 }
 
 /** 단계를 고르면 먼저 나오는 수업 화면에서 "퀴즈 풀기"를 눌러요(수업은 lesson.spec.ts 에서 봐요) */

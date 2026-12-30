@@ -1,7 +1,6 @@
 import { toggleGifts } from "./ui/giftBox";
 import { bindIsles, goIsle, stepIsle } from "./ui/isles";
 import { loadBookList, toggleBook } from "./ui/bookAdmin";
-import { evClean, evOn, evWear, owns } from "./game/xmas";
 import { cheer } from "./data/cheer";
 import { seeGames, visited } from "./game/hub";
 import { micOn, micPref, setMicPref } from "./core/listen";
@@ -27,7 +26,7 @@ import { buildReport, reportText } from "./game/report";
 import { st, get, loadLocal, LS, players, isBaseClass, saveLocal, serverMode, useClass, leaveClass } from "./store";
 import { adminCall, checkPin, classList, deleteRemote, loadAll, makeClass, loadOrphans, pwCall, saveMe, saveOrphans, type AdminOp } from "./api";
 import { hasPw, pwActive, pwHash, setLocalPw, trust, trusted, untrust, localPw, PW_LEN } from "./game/pw";
-import { blank, rollDay } from "./game/player";
+import { blank, owns, rollDay } from "./game/player";
 import { FRIENDS } from "./quiz/fun";
 import { av } from "./art/avatar";
 import { addStudy, breakLeft, clearStudy, reapplyStudy, setStudy, startBreak, studyState } from "./game/study";
@@ -327,7 +326,7 @@ function showAcct(step: AcctStep) {
   acctNow = step;
   document.getElementById("acctm")?.remove();
   const m = document.createElement("div");
-  m.id = "acctm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", step === "set" ? "설정" : step === "cls" ? "반 바꾸기" : "부모님 메뉴");
+  m.id = "acctm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", step === "set" ? "설정" : step === "cls" ? "반 바꾸기" : step === "out" ? "로그아웃" : "부모님 메뉴");
   m.innerHTML = emojify(acctModal(step, get(st.me), gateQ));
   // 어떤 화면에서든 바로 닫을 수 있게 오른쪽 위에 ✕ 버튼
   m.querySelector(".mbox")?.insertAdjacentHTML("afterbegin", `<button class="mx" data-act="acctX" aria-label="닫기">✕</button>`);
@@ -717,7 +716,6 @@ function buy(id: string) {
 function wear(id: string) {
   const p = get(st.me!), it = IT[id];
   if (!it || !owns(p, id)) return;
-  if (evOn()) { if (evWear(p, [it], true)) { flag.wear(); sfx("sparkle"); } return render(); } // 🎄 진짜 옷장은 그대로 두고 이벤트 옷만 갈아입어요
   if (p.eq[it.slot] === id) delete p.eq[it.slot]; else { equip(p.eq, it); flag.wear(); sfx("sparkle"); }
   p.ts = Date.now(); saveMe(); render();
 }
@@ -815,7 +813,7 @@ const ACT: Record<string, (arg: string) => void> = {
   admGo: (a) => { const [s, id] = a.split(":"); admGo(s as "gift" | "ren" | "del" | "pwr", id).catch((e) => showAdm(s as "gift", id, "문제가 생겼어요: " + errText(e))); },
   admX: () => { document.getElementById("admm")?.remove(); },
   chgClass: () => { document.getElementById("acctm")?.remove(); acctNow = null; leaveClass(); st.msg = ""; ui.cv = ""; ui.cvMsg = ""; render(); },
-  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv", "guide", "more", "cls"].includes(k) ? k : "set") as AcctStep),
+  acctStep: (k) => showAcct((["set", "gate", "menu", "share", "reset", "del", "bak", "priv", "guide", "more", "cls", "out"].includes(k) ? k : "set") as AcctStep),
   acctX: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctClose: () => { document.getElementById("acctm")?.remove(); acctNow = null; },
   acctGo: (k) => { acctGo(k === "del" ? "del" : "reset").catch((e) => { st.msg = "문제가 생겼어요: " + errText(e); render(); }); },
@@ -906,7 +904,6 @@ const ACT: Record<string, (arg: string) => void> = {
   wearSet: (id) => {
     const p = get(st.me!), set = SETS.find((x) => x.id === id);
     if (!set || !set.items.every((i) => owns(p, i))) return;
-    if (evOn()) { evWear(p, set.items.map((i) => IT[i]).filter(Boolean)); ui.pvs = null; flag.wear(); sfx("fanfare"); return render(); }
     for (const i of set.items) if (IT[i]) equip(p.eq, IT[i]);
     p.ts = Date.now(); ui.pvs = null; flag.wear(); sfx("fanfare"); saveMe(); render();
   },
@@ -938,12 +935,11 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!studyGate()) return;
     const p = get(st.me);
     if (!gameOpen(k, p)) { st.msg = `🔒 ${condSay(GAME_COND[k])} 열려요!`; ui.view = "games"; return render(); }
-    const EV = evOn();
-    if (k !== "draw" && !EV) {
+    if (k !== "draw") {
       if (N(p.tk) <= 0) { st.msg = ticketTip(p, tkBuyOpen(p)); return render(); }
     }
     // 놀이 기회(한 번에 2번, 20분마다 1번씩 다시 채워져요)
-    const back = keepPlay(p.id), paid = k !== "draw" && !EV && !isOp(p.id);
+    const back = keepPlay(p.id), paid = k !== "draw" && !isOp(p.id);
     if (!usePlay(p.id)) { st.msg = !playMax() ? "👨‍👩‍👧 지금은 부모님이 놀이방을 쉬게 했어요" : `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
     if (paid) { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
     st.msg = "";
@@ -1181,17 +1177,6 @@ function careDo(kind: "meal" | "snack" | "toilet" | "play") {
   const av = document.querySelector<HTMLElement>(".nav");
   if (av) { const f = document.createElement("span"); f.className = "cfly " + (food ? "feed" : kind === "play" ? "play" : "clean"); f.innerHTML = emojify(ic); av.appendChild(f); setTimeout(() => f.remove(), 1200); }
 }
-/** 🎄 크리스마스 이벤트: 켜 둔 채로 시작·끝나는 시각이 지나면 화면을 바꿔요(문제 풀기 · 놀이 중에는 끝난 뒤에) */
-let evWas = evOn();
-function evTick() {
-  if (st.playing || st.hold || gameState() || document.querySelector(".modal, .storym")) return;
-  const now = evOn(), had = evClean();
-  if (now === evWas && !had) return;
-  evWas = now; ui.pv = null; ui.tr = []; ui.pvs = null;
-  if (!now) st.msg = "🎄 크리스마스 선물 이벤트가 끝났어요. 내 옷과 스티커는 이벤트 전 그대로예요!";
-  render();
-}
-setTimeout(evTick, 1500); setInterval(evTick, 15000);
 /** 홈을 켜 두어도 세 칸이 줄어드는 게 보여요. 얼굴이나 부르는 버튼이 바뀔 때만 화면을 다시 그려요 */
 let careLook = "";
 setInterval(() => {

@@ -2,7 +2,6 @@
  * 🎁 91단계: 놀이 상자 — 이야기 모험에서 해 본 놀이가 장난감으로 모여요(언제든 다시 · 할 때마다 새 문제 · 쉬움/보통/어려움)
  * 모은 장난감은 탐험 지도 기록으로 정해져서 따로 저장하지 않고, 별 · 오늘 받은 포인트 횟수만 이 기기에 적어요
  */
-import { evOn } from "./xmas";
 import { TOYBOX } from "./rewards";
 import { boxMode } from "./parent";
 import { steps } from "./map";
@@ -26,7 +25,7 @@ export const TOY_BY: Record<string, Toy> = Object.fromEntries(TOYS.map((t) => [t
 export const LV_NAME = ["쉬움", "보통", "어려움"];
 
 /** 이야기를 끝까지 했으면 그 장난감이 생겨요(부모님이 '처음부터 모두'를 골랐거나 이벤트 날에는 모두 열려요) */
-export const toyOpen = (p: Player, t: Toy) => evOn() || boxMode() === "all" || (steps(p)[t.at[0]] || 0) > t.at[1];
+export const toyOpen = (p: Player, t: Toy) => boxMode() === "all" || (steps(p)[t.at[0]] || 0) > t.at[1];
 export const toysOf = (p: Player) => TOYS.filter((t) => toyOpen(p, t));
 /** 이 이야기를 처음 끝내면 생기는 장난감 */
 export const toyFrom = (ri: number, ep: number) => TOYS.find((t) => t.at[0] === ri && t.at[1] === ep);

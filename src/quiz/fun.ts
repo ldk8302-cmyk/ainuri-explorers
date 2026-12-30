@@ -1,7 +1,7 @@
 /**
  * 친구·캐릭터 문제(5단계)
- * 우리 반 친구 이름, 티니핑·공주 이야기, 공룡, 자동차(탈것)를 다섯 과목 문제에 섞어요.
- * 캐릭터 그림은 따라 그리지 않고 이름과 이야기만 써요. 공룡·공사 차량은 직접 그린 그림이에요.
+ * 지어낸 친구 이름, 옛이야기 주인공, 공룡, 자동차(탈것)를 다섯 과목 문제에 섞어요.
+ * 만화 · 영화 캐릭터 이름은 쓰지 않아요(오래된 옛이야기만). 공룡·공사 차량은 직접 그린 그림이에요.
  */
 import { R, rp, sh } from "../core/util";
 import { callName, josa, topic } from "../core/hangul";
@@ -13,13 +13,11 @@ import type { Big, QOut, Subj } from "./types";
 /** 문제에 나오는 친구들: 모두 지어낸 이름이에요(사용자 요청: 실제 반 친구 이름은 문제에 쓰지 않아요).
  *  이름을 바꾸거나 더하면 학습방 목소리(voice/st)도 새로 녹음해요 */
 export const FRIENDS: readonly string[] = ["콩이", "별이", "보리", "토리", "나리", "다온", "하람", "초롱"];
-/** 티니핑 친구들(이야기 속 이름만 써요) */
-export const PING = ["하츄핑", "바로핑", "아자핑", "차차핑", "라라핑"];
-/** 동화·영화 속 공주: [이름, 이야기 힌트, 그림] */
-export const PRINCESS: [string, string, string][] = [
+/** 옛이야기 주인공: [이름, 이야기 힌트, 그림]. 누구나 쓸 수 있는 오래된 이야기만(페로 · 그림 형제 · 안데르센 · 천일야화 · 전래동화), 첫 글자는 모두 달라요 */
+export const HERO: [string, string, string][] = [
   ["신데렐라", "유리 구두를 잃어버린 공주", "👠"], ["백설공주", "일곱 난쟁이와 함께 사는 공주", "🍎"], ["라푼젤", "아주 긴 머리를 탑 아래로 내려 준 공주", "🗼"],
-  ["아리엘", "바닷속에 사는 인어 공주", "🐚"], ["엘사", "얼음과 눈을 만드는 겨울 왕국의 여왕", "❄️"], ["벨", "책을 좋아하고 야수와 친구가 된 공주", "📚"],
-  ["모아나", "배를 타고 넓은 바다를 모험한 소녀", "🌊"], ["자스민", "알라딘과 마법 양탄자를 탄 공주", "🧞"], ["오로라", "물레 바늘에 찔려 깊이 잠든 공주", "💤"]
+  ["인어공주", "바다에 빠진 왕자님을 구해 준 공주", "🐚"], ["엄지공주", "꽃 속에서 태어난 아주 작은 공주", "🌷"], ["잠자는 숲속의 공주", "물레 바늘에 찔려 깊이 잠든 공주", "💤"],
+  ["콩쥐", "두꺼비가 깨진 항아리를 막아 준 아이", "🐸"], ["알라딘", "요술 램프를 문질러 지니를 만난 소년", "🧞"]
 ];
 /** 공룡: 그림 키, 이름, 먹이, 특징 */
 export interface Dino { k: string; n: string; eat: "고기" | "풀" | ""; clue: string }
@@ -101,14 +99,9 @@ const H: Row[] = [
     const dn = rp(DINO), f = rp(FRIENDS);
     return { t: "", big: dinoArt(dn.k, 190, "공룡"), bk: "svg", sub: `${ga(f)} 제일 좋아하는 공룡이에요. 이름은 무엇일까요?`, opts: o4(dn.n, DINO.map((x) => x.n)), ans: dn.n, long: true };
   } },
-  { t: "k:ping", lo: 2, hi: 5, g: () => {
-    const p = rp(PING), c = p[1];
-    const pool = ["츄", "로", "자", "차", "라", "리", "미", "소", "나", "도"];
-    return { t: "", big: `${p[0]} ○ ${p[2]}`, bk: "word", sub: `티니핑 친구 이름이에요. ○에 들어갈 글자는?`, opts: o4(c, pool), ans: c, voice: "티니핑 친구 이름이에요. 빈칸에 들어갈 글자는?" };
-  } },
   { t: "k:pfirst", lo: 1, hi: 3, g: () => {
-    const p = rp(PRINCESS), c = p[0][0];
-    const others = sh(PRINCESS.filter((x) => x[0][0] !== c)).slice(0, 3).map((x) => x[0]);
+    const p = rp(HERO), c = p[0][0];
+    const others = sh(HERO.filter((x) => x[0][0] !== c)).slice(0, 3).map((x) => x[0]);
     return { t: "", big: `‘${c}’`, bk: "word", sub: `‘${c}’ 글자로 시작하는 이야기 속 주인공은?`, opts: sh([p[0], ...others]), ans: p[0] };
   } }
 ];
@@ -118,10 +111,6 @@ const M: Row[] = [
     const [a, b] = friends(2), mx = d === 1 ? 4 : 7, x = R(1, mx), y = R(1, mx);
     return { t: "", big: `<span class="vs">${countRows("🦖", x, 4)}<b>+</b>${countRows("🦕", y, 4)}</span>`, bk: "html",
       sub: `${ga(a)} 공룡 인형 ${x}마리, ${ga(b)} ${y}마리를 가지고 왔어요. 모두 몇 마리일까요?`, opts: nums(x + y, 1, 20), ans: String(x + y) };
-  } },
-  { t: "k:ping−", lo: 2, hi: 5, g: (d) => {
-    const p = rp(PING), f = rp(FRIENDS), a = R(5, d >= 4 ? 15 : 10), b = R(1, a - 2);
-    return { t: "", big: countRows("💖", a, 5), bk: "html", sub: `${josa(p, "이/가")} 하트를 ${a}개 모았어요. ${cn(f)}에게 ${b}개를 나누어 주면 몇 개가 남을까요?`, opts: nums(a - b, 0, 15), ans: String(a - b) };
   } },
   { t: "k:more", lo: 1, hi: 3, g: () => {
     const [a, b] = friends(2), x = R(2, 9); let y = R(2, 9); if (y === x) y = x === 9 ? 8 : x + 1;
@@ -153,7 +142,7 @@ const GREET: [string, string, string[]][] = [
 ];
 const E: Row[] = [
   { t: "k:etalk", lo: 1, hi: 5, g: (d) => {
-    const ch = rp([["🦖", "티라노"], ["👸", "공주님"], ["🧚", rp(PING)], ["🧒", rp(FRIENDS)], ["👧", rp(FRIENDS)]]);
+    const ch = rp([["🦖", "티라노"], ["👸", "공주님"], ["🧚", "요정"], ["🧒", rp(FRIENDS)], ["👧", rp(FRIENDS)]]);
     const nmE = ch[0] === "🦖" ? "T-rex" : ch[0] === "👸" ? "Princess" : ch[1];
     const g = rp(/[가-힣]/.test(nmE) ? GREET.filter((x) => !x[0].includes("{n}")) : GREET); // 한글 이름은 영어 음성으로 읽지 않아요
     const line = g[0].replace("{n}", nmE), ans = g[1].replace("{n}", nmE);
@@ -192,17 +181,12 @@ const S: Row[] = [
 
 const A: Row[] = [
   { t: "k:story", lo: 1, hi: 5, g: () => {
-    const p = rp(PRINCESS), f = rp(FRIENDS);
-    return { t: "", big: p[2], sub: `${ga(f)} 좋아하는 이야기예요. ${topic(p[1])} 누구일까요?`, opts: o4(p[0], PRINCESS.map((x) => x[0])), ans: p[0] };
+    const p = rp(HERO), f = rp(FRIENDS);
+    return { t: "", big: p[2], sub: `${ga(f)} 좋아하는 이야기예요. ${topic(p[1])} 누구일까요?`, opts: o4(p[0], HERO.map((x) => x[0])), ans: p[0] };
   } },
   { t: "k:sound", lo: 1, hi: 4, g: () => {
     const pool = VEH.filter((x) => x.snd), v = rp(pool), others = sh(pool.filter((x) => x !== v)).slice(0, 3);
     return { t: "", big: "🔊", sub: `‘${v.snd}’ 소리를 내는 것은?`, opts: sh([v, ...others].map(vlab)), ans: vlab(v) };
-  } },
-  { t: "k:dance", lo: 1, hi: 3, g: () => {
-    const p = rp(PING), f = rp(FRIENDS), n = R(2, 4), r = R(2, 3);
-    return { t: "", big: `<span class="cgrid">${[...Array(r)].map(() => `<span class="crow">${[...Array(n)].map(() => "<i>👏</i>").join("")}</span>`).join("")}</span>`, bk: "html",
-      sub: `${josa(cn(f), "과/와")} ${josa(p, "이/가")} 박수를 ${n}번씩 ${r}줄 쳤어요. 박수는 모두 몇 번일까요?`, opts: nums(n * r, 2, 12), ans: String(n * r) };
   } }
 ];
 

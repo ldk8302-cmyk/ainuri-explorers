@@ -204,7 +204,7 @@ function edges(b: AudioBuffer): [number, number] {
 }
 // 🎵 53단계: 곡 다섯 개 — 크기는 파일마다 잰 소리 크기(LUFS)로 계산해 모두 같은 크기(-24 LUFS)로 들리게 맞췄어요
 //  · main(55단계: Pastel Lullaby): 앱을 켜면 바로 — 4개 방을 뺀 모든 곳. 한 번 시작하면 멈추지 않고, 방에 있는 동안은 소리만 0
-//  · 방 곡: 오늘의 모험(55단계: Princess's Little Dream) · 학습방(Learning Together) · 놀이방(Spot The Difference) · 영어 명작방(Storybook Reading)
+//  · 방 곡: 오늘의 모험(55단계: Princess's Little Dream) · 학습방(Learning Together) · 놀이방(Spot The Difference) · 이야기 책방(Storybook Reading)
 //    방에 들어갈 때마다 처음부터, 방을 나가면 멈춰요. 한 번에 한 방이라 오디오 요소 하나로 흘려 받으며 틀어요(메모리 절약 · 빨리 시작)
 //  · 퀴즈·책 읽기 중에는 그 방 곡을 작게 한 크기로 쭉(목소리 때 줄였다 키우지 않아요), 놀이방은 게임 중에도 그대로
 type Ch = "main";
@@ -413,14 +413,14 @@ export function initSound() {
 }
 
 /** 곡 바꾸기 (같은 곡이면 그대로 이어서) */
-/** 📖 49단계: 영어 명작방이 열려 있는 동안은 명작방 곡만 — 뒤에서 홈 화면을 다시 그려도(기록 맞추기 등) 홈 곡으로 바뀌지 않게 */
+/** 📖 49단계: 이야기 책방이 열려 있는 동안은 책방 곡만 — 뒤에서 홈 화면을 다시 그려도(기록 맞추기 등) 홈 곡으로 바뀌지 않게 */
 let storyHold = false;
 export function holdStory(on: boolean) { storyHold = on; }
 export function music(name: string | null) {
   name = name && ALIAS[name] ? ALIAS[name] : name;
   if (storyHold && name !== "story" && name !== "storyread") {
-    if (document.getElementById("storym") || document.getElementById("readm")) return; // 명작방이 열려 있으면 다른 곡은 무시
-    storyHold = false; // 명작방 창이 없어졌으면 풀어요
+    if (document.getElementById("storym") || document.getElementById("readm")) return; // 책방이 열려 있으면 다른 곡은 무시
+    storyHold = false; // 책방 창이 없어졌으면 풀어요
   }
   if (name !== kindNow) quietOn = false; // 다른 곳으로 가면 음악이 다시 나와요
   kindNow = name; want = name;

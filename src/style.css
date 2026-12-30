@@ -2332,14 +2332,6 @@ svg.qscene { border-radius: 16px; overflow: hidden; }
 .stk.hst.on { background: radial-gradient(circle at 50% 35%, #fffbe0, #ffb26b); border-color: #ff7a4d; box-shadow: 0 0 12px #ff9a5c99; }
 .stk.hst.champ.on { background: radial-gradient(circle at 50% 35%, #fff, #ffd23f 60%, #ff7a4d); }
 .sudo.s4 { grid-template-columns: repeat(4, 46px); } .sudo.s4 i { height: 46px; font-size: 27px; }
-/* 🎄 크리스마스 선물 이벤트 */
-.evcard { background: linear-gradient(135deg, #e63946, #b3202f 55%, #2f8f5b); color: #fff; border-color: #ffd86b; text-align: center; }
-.evcard h2 { color: #fff; margin: 0 0 4px; justify-content: center; } .evcard p { margin: 0 0 12px; font-size: 17px; }
-.evgo { display: flex; gap: 8px; }
-.evgo button { flex: 1; margin: 0; min-height: 76px; padding: 6px 2px; font-size: 28px; line-height: 1.15; border-radius: 18px; background: linear-gradient(#fffdf5, #ffeec4); color: #7a1f28; border: 0; box-shadow: 0 4px 0 #e2b95a; }
-.evgo button b { display: block; font-size: 17px; }
-.evbar small { display: block; opacity: 0.95; }
-.tag.own.evt { background: #2f8f5b; color: #fff; }
 /* 🌊 41단계: 휴대폰 가로(낮은 화면)에서 작게 보기 — 그림은 왼쪽, 말 고르기 · 글 · 버튼은 오른쪽(아래 버튼이 화면 밖으로 나가지 않게) */
 @media (orientation: landscape) and (max-height: 560px) {
   .sbox.reader { max-width: 1000px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 16px; row-gap: 6px; }
