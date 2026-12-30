@@ -174,14 +174,14 @@ TEXT = {
  10: [
   [
    "다음 발자국은 커다란 비행기 안으로 이어졌어요.",
-   "푸언니가 포근한 갈색 털옷을 입고 의자에 앉아 있었어요.",
+   "푸언니가 초록 단추가 달린 분홍 원피스를 입고 의자에 앉아 있었어요.",
    "아빠가 안전띠를 매 주며 말했어요. \"찰칵! 푸언니도 출발 준비 끝!\"",
    "비행기가 슈우웅 날아오르자, 푸언니는 창문에 코를 대고 반짝이는 불빛을 보았어요.",
    "채은이가 부러워하며 말했어요. \"우아, 자기 자리도 있어! 과자도 받았을까?\""
   ],
   [
    "The next footprints went into a big airplane.",
-   "Pu Unni was in a seat. She had a soft brown coat on.",
+   "Pu Unni was in a seat. Her pink dress had a green button on it.",
    "Dad put her seat belt on and said, “Click! Pu Unni is ready to go, too!”",
    "Whoosh! The plane flew up. Pu Unni put her nose on the window and looked at the lights.",
    "Chae-eun said, “Wow, she has her own seat! Did she get snacks, too?”"
@@ -191,7 +191,7 @@ TEXT = {
   [
    "철썩, 철썩! 이번에는 겨울 바다였어요.",
    "엄마 아빠는 모래밭에 앉아 차를 마시고, 푸언니는 컵 옆에서 파도를 보았어요.",
-   "휘잉! 바람이 불자, 털옷에서 초록 단추가 똑 떨어졌어요.",
+   "휘잉! 바람이 불자, 원피스에서 초록 단추가 똑 떨어졌어요.",
    "단추는 데굴데굴 굴러 모래 속으로 쏙 들어갔어요.",
    "파랑이가 깜짝 놀라 외쳤어요. \"저건 내가 바닷가에서 주운 단추야! 방울 양말에 넣어 뒀는데!\"",
    "채빈이가 손안의 단추를 꼭 쥐고 말했어요. \"푸언니 단추였구나. 내가 돌려줄게.\""
@@ -199,7 +199,7 @@ TEXT = {
   [
    "Splash, splash! Now they were at the winter sea.",
    "Mom and Dad sat on the sand and had warm tea. Pu Unni sat by a cup and watched the waves.",
-   "Whoosh! The wind blew, and a green button fell off her coat.",
+   "Whoosh! The wind blew, and a green button fell off her dress.",
    "It rolled and rolled, and went into the sand.",
    "Blue was surprised and shouted, “I found that button on the beach! I put it in the bell sock!”",
    "Chaebin held the button in her hand and said, “It’s Pu Unni’s button. I’ll give it back to her.”"
@@ -336,7 +336,7 @@ TEXT = {
  19: [
   [
    "마지막 발자국은 놀이터 벤치 앞에서 멈췄어요. 보슬비가 내리고 있었어요.",
-   "푸언니는 따뜻한 갈색 털옷을 입고, 커다란 우산꽃 아래에서 콧노래를 부르고 있었어요.",
+   "푸언니는 커다란 우산꽃 아래에 포근하게 앉아, 콧노래를 부르고 있었어요.",
    "푸언니가 옆자리를 톡톡 닦으며 말했어요. \"푸동이가 오면 여기 앉아야지.\"",
    "채은이가 달려가려다 멈추고 말했어요. \"언니가 먼저 가.\"",
    "채빈이가 작게 말했어요. \"푸언니가 나를 미워하면 어떡해?\"",
@@ -344,7 +344,7 @@ TEXT = {
   ],
   [
    "The last footprint stopped at the playground bench. Soft rain was falling.",
-   "Pu Unni had her warm brown coat on. She was humming a song under a big umbrella flower.",
+   "Pu Unni was cozy under a big umbrella flower. She was humming a song.",
    "Pu Unni wiped the seat next to her and said, “Pu-dong can sit here.”",
    "Chae-eun started to run. Then she stopped and said, “You go first.”",
    "Chaebin said softly, “What if she is mad at me?”",
@@ -389,7 +389,7 @@ TEXT = {
  ],
  22: [
   [
-   "채빈이가 초록 단추를 푸언니의 털옷에 달아 주었어요. 꼭 맞았어요!",
+   "채빈이가 초록 단추를 푸언니의 원피스에 달아 주었어요. 꼭 맞았어요!",
    "채빈이가 새끼손가락을 내밀며 말했어요. \"다시는 언니를 안 잃어버릴게. 약속!\"",
    "푸언니가 고개를 끄덕이며 말했어요. \"약속! 그런데 푸동아, 많이 커도 괜찮아.\"",
    "푸언니가 채빈이를 꼭 안고 말했어요. \"친구들이랑 신나게 놀아. 가끔 이렇게 안아 주면 돼.\"",
@@ -397,7 +397,7 @@ TEXT = {
    "추억의 길이 초록빛으로 환해지자, 파랑이가 등불을 흔들며 외쳤어요. \"또 만나자!\""
   ],
   [
-   "Chaebin put the green button back on Pu Unni’s coat. It was just right!",
+   "Chaebin put the green button back on Pu Unni’s dress. It was just right!",
    "Chaebin held out her little finger and said, “I’ll never lose you again. I promise!”",
    "Pu Unni nodded and said, “I promise, too! And Pu-dong, it’s OK to grow up.”",
    "Pu Unni hugged her tight and said, “Have fun with your friends. Just give me a hug sometimes.”",
@@ -408,16 +408,16 @@ TEXT = {
  23: [
   [
    "아침이에요. 채빈이는 눈을 뜨자마자 옆자리를 만져 보았어요.",
-   "푸언니가 다시 방긋 웃는 인형이 되어 누워 있었어요! 털옷에서 초록 단추가 반짝였어요.",
-   "엄마가 깜짝 놀라 말했어요. \"어머, 푸언니가 돌아왔네! 이건 옛날에 입던 털옷인데?\"",
+   "푸언니가 다시 방긋 웃는 인형이 되어 누워 있었어요! 원피스에서 초록 단추가 반짝였어요.",
+   "엄마가 깜짝 놀라 말했어요. \"어머, 푸언니가 돌아왔네! 이 단추는 옛날에 잃어버린 건데?\"",
    "채빈이가 엄마를 안으며 물었어요. \"엄마, 내가 푸동이였지?\"",
    "엄마가 웃으며 낡은 사진첩을 펼쳤어요. 비행기, 바다, 높은 탑, 그리고 아기 푸동이!",
    "채은이가 사진을 가리키며 외쳤어요. \"다 우리가 갔던 데야!\""
   ],
   [
    "It was morning. Chaebin opened her eyes and reached out.",
-   "Pu Unni was right there! She was a smiling doll again. The green button shone on her coat.",
-   "Mom was surprised and said, “Oh! Pu Unni is back! And this is her old coat!”",
+   "Pu Unni was right there! She was a smiling doll again. The green button shone on her dress.",
+   "Mom was surprised and said, “Oh! Pu Unni is back! And this is the button we lost long ago!”",
    "Chaebin hugged Mom and asked, “Mom, was I Pu-dong?”",
    "Mom smiled and opened an old photo book. They saw a plane, the sea, a tall tower, and baby Pu-dong!",
    "Chae-eun pointed at the photos and shouted, “We went to all of those places!”"
@@ -429,7 +429,7 @@ TEXT = {
    "채빈이가 친구들에게 말했어요. \"우리 언니야. 내가 태어나기 전부터 나를 기다려 줬어!\"",
    "이번에는 둘이 함께 미끄럼틀을 탔어요. 슝, 한 번 더!",
    "집에 갈 시간이 되자, 채빈이는 푸언니부터 꼭 안았어요.",
-   "그때, 푸언니의 털옷 주머니에서 무언가 톡 떨어졌어요.",
+   "그때, 푸언니의 품에서 무언가 톡 떨어졌어요.",
    "채은이가 눈을 반짝이며 외쳤어요. \"언니! 분홍 단추야!\"",
    "푸언니가 한쪽 눈을 찡긋했어요."
   ],
@@ -438,7 +438,7 @@ TEXT = {
    "Chaebin told her friends, “This is my big sister. She waited for me even before I was born!”",
    "This time, they went down the slide together. Whee, one more time!",
    "When it was time to go home, Chaebin hugged Pu Unni first.",
-   "Just then, something fell out of Pu Unni’s coat pocket.",
+   "Just then, something fell out of Pu Unni’s arms.",
    "Chae-eun’s eyes were shining. She shouted, “Look! It’s a pink button!”",
    "Pu Unni winked."
   ]
@@ -471,14 +471,14 @@ SCENE_KO = {
  19: "보슬비 내리는 놀이터, 커다란 우산꽃 아래 벤치에서 콧노래하며 옆자리를 닦는 푸언니",
  20: "우산꽃 아래에서 와락 껴안은 채빈이와 푸언니",
  21: "언니와 푸언니를 한꺼번에 끌어안은 채은이, 볼을 맞대고 웃는 셋",
- 22: "푸언니를 안고 눈을 감은 채빈이, 털옷에서 은은하게 빛나는 초록 단추",
+ 22: "푸언니를 안고 눈을 감은 채빈이, 원피스에서 은은하게 빛나는 초록 단추",
  23: "아침 햇살이 드는 침대에서 푸언니를 발견하고 활짝 웃는 채빈이, 옆에서 자는 채은이",
  24: "푸언니를 무릎에 꼭 안고 커다란 미끄럼틀을 내려오는 채빈이",
 }
 QUIZ = [  # 첫 보기가 정답(앱이 보기 순서를 섞어요)
     ("Where did Chaebin leave Pu Unni? (채빈이는 푸언니를 어디에 두고 왔나요?)", ["On a bench (벤치)", "On a bus (버스)", "In the kitchen (부엌)"]),
     ("What woke up the green button? (무엇이 초록 단추를 깨웠나요?)", ["A tear (눈물)", "The wind (바람)", "A bell (방울)"]),
-    ("Where did the green button come from? (초록 단추는 원래 어디에 달려 있었나요?)", ["Pu Unni’s coat (푸언니의 털옷)", "Blue’s scarf (파랑이의 목도리)", "Mom’s hat (엄마의 모자)"]),
+    ("Where did the green button come from? (초록 단추는 원래 어디에 달려 있었나요?)", ["Pu Unni’s dress (푸언니의 원피스)", "Blue’s scarf (파랑이의 목도리)", "Mom’s hat (엄마의 모자)"]),
     ("Who was Pu-dong? (푸동이는 누구였나요?)", ["Chaebin (채빈이)", "Chae-eun (채은이)", "Blue (파랑이)"]),
     ("What did Chaebin and Pu Unni do together at the end? (마지막에 둘은 함께 무엇을 했나요?)", ["They went down the slide. (미끄럼틀을 탔어요)", "They made bread. (빵을 만들었어요)", "They rode a bike. (자전거를 탔어요)"]),
 ]

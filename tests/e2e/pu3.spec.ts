@@ -24,7 +24,7 @@ test("🟢 초록 단추: 장 제목 · 퀴즈 · 끝 · 오늘의 영어", asyn
     await next.click();
   }
   expect(chap).toEqual(["0 1장 · 이따가, 푸언니", "32 2장 · 추억의 길", "73 3장 · 푸동아, 나는 푸언니야", "105 4장 · 언니, 푸동이가 왔어"]);
-  for (const a of ["On a bench", "A tear", "Pu Unni’s coat", "Chaebin", "They went down the slide."]) {
+  for (const a of ["On a bench", "A tear", "Pu Unni’s dress", "Chaebin", "They went down the slide."]) {
     await p.locator("#storym button", { hasText: a }).first().click(); await p.waitForTimeout(2600);
   }
   await expect(p.locator(".sdone")).toBeVisible({ timeout: 15000 });

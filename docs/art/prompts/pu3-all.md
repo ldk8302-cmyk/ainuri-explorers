@@ -780,7 +780,7 @@ NEVER: extra arms, hands, legs, feet or ears; loose or floating body parts; angr
 
 ### 37. `pu3-p10b.png`: 10쪽 b · 비행기 의자에 의젓하게 앉은 푸언니와 바라보는 셋
 
-- **읽는 글**: 다음 발자국은 커다란 비행기 안으로 이어졌어요. / 푸언니가 포근한 갈색 털옷을 입고 의자에 앉아 있었어요.
+- **읽는 글**: 다음 발자국은 커다란 비행기 안으로 이어졌어요. / 푸언니가 초록 단추가 달린 분홍 원피스를 입고 의자에 앉아 있었어요.
 - **함께 올릴 그림(차례로)**: `pu3-ref2(털옷 푸언니)` → [pu3-now1(두 자매의 지금 모습)](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/pu3/pu3-now1.webp) → [pu3-now2(푸언니 · 파랑이의 지금 모습)](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/pu3/pu3-now2.webp) → `pu3-ref4(작은 물건)`
 - **확인**: 사람 2명 · 곰 2 · 털옷에 초록 단추 있음 · 좌석에 숫자 없음
 
@@ -872,7 +872,7 @@ NEVER: extra arms, hands, legs, feet or ears; loose or floating body parts; angr
 
 ### 41. `pu3-p11c.png`: 11쪽 c · 털옷에서 떨어져 굴러가는 초록 단추
 
-- **읽는 글**: 휘잉! 바람이 불자, 털옷에서 초록 단추가 똑 떨어졌어요. / 단추는 데굴데굴 굴러 모래 속으로 쏙 들어갔어요.
+- **읽는 글**: 휘잉! 바람이 불자, 원피스에서 초록 단추가 똑 떨어졌어요. / 단추는 데굴데굴 굴러 모래 속으로 쏙 들어갔어요.
 - **함께 올릴 그림(차례로)**: `pu3-ref2(털옷 푸언니)` → [pu2-ref4](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/docs/art/ref/pu2-ref4.webp) → `pu3-p11b`
 - **확인**: 사람 없음 · 곰 1 · 초록 단추는 그림 전체에 1개(모래 위) · 털옷에는 없음
 
@@ -1427,7 +1427,7 @@ NEVER: extra arms, hands, legs, feet or ears; loose or floating body parts; angr
 
 ### 67. `pu3-p19.png`: 19쪽 a · ⭐ 우산꽃 아래에서 옆자리를 닦는 푸언니
 
-- **읽는 글**: 마지막 발자국은 놀이터 벤치 앞에서 멈췄어요. 보슬비가 내리고 있었어요. / 푸언니는 따뜻한 갈색 털옷을 입고, 커다란 우산꽃 아래에서 콧노래를 부르고 있었어요. / 푸언니가 옆자리를 톡톡 닦으며 말했어요. "푸동이가 오면 여기 앉아야지."
+- **읽는 글**: 마지막 발자국은 놀이터 벤치 앞에서 멈췄어요. 보슬비가 내리고 있었어요. / 푸언니는 커다란 우산꽃 아래에 포근하게 앉아, 콧노래를 부르고 있었어요. / 푸언니가 옆자리를 톡톡 닦으며 말했어요. "푸동이가 오면 여기 앉아야지."
 - **함께 올릴 그림(차례로)**: `pu3-ref6(놀이터)` → `pu3-ref2(털옷 푸언니)` → [pu2-p10](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/pu2/pu2-p10.webp) → `pu3-p04e`
 - **확인**: 사람 없음 · 곰 1 · 푸언니는 마르고 편안한 얼굴 · 옆자리가 비어 있음 · 우산꽃 1개 · 털옷에 단추 없음
 
@@ -1652,7 +1652,7 @@ NEVER: extra arms, hands, legs, feet or ears; loose or floating body parts; angr
 
 ### 78. `pu3-p22b.png`: 22쪽 b · 털옷에 초록 단추를 달아 주는 여섯 살 언니의 손
 
-- **읽는 글**: 채빈이가 초록 단추를 푸언니의 털옷에 달아 주었어요. 꼭 맞았어요!
+- **읽는 글**: 채빈이가 초록 단추를 푸언니의 원피스에 달아 주었어요. 꼭 맞았어요!
 - **함께 올릴 그림(차례로)**: `pu3-ref2(털옷 푸언니)` → [pu2-ref4](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/docs/art/ref/pu2-ref4.webp) → `pu3-p21c`
 - **확인**: 사람 1명 · 곰 1 · 초록 단추 1개 · 여섯 살 언니 손 2개만 · 바늘과 가위 없음
 
@@ -1738,7 +1738,7 @@ NEVER: extra arms, hands, legs, feet or ears; loose or floating body parts; angr
 
 ### 82. `pu3-p23.png`: 23쪽 a · ⭐ 눈 뜨자마자 푸언니를 발견한 여섯 살 언니
 
-- **읽는 글**: 아침이에요. 채빈이는 눈을 뜨자마자 옆자리를 만져 보았어요. / 푸언니가 다시 방긋 웃는 인형이 되어 누워 있었어요! 털옷에서 초록 단추가 반짝였어요.
+- **읽는 글**: 아침이에요. 채빈이는 눈을 뜨자마자 옆자리를 만져 보았어요. / 푸언니가 다시 방긋 웃는 인형이 되어 누워 있었어요! 원피스에서 초록 단추가 반짝였어요.
 - **함께 올릴 그림(차례로)**: [pu2-p24](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/public/art/tales/pu2/pu2-p24.webp) → [pu3-now1(두 자매의 지금 모습)](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/pu3/pu3-now1.webp) → `pu3-ref2(털옷 푸언니)` → `pu3-p05b`
 - **확인**: 사람 2명 · 곰 1 · 여동생은 자고 있음 · 푸언니는 다시 인형 · 초록 단추 반짝
 
@@ -1760,7 +1760,7 @@ NEVER: extra arms, hands, legs, feet or ears; loose or floating body parts; angr
 
 ### 83. `pu3-p23b.png`: 23쪽 b · 놀란 엄마와 꼭 안은 여섯 살 언니
 
-- **읽는 글**: 엄마가 깜짝 놀라 말했어요. "어머, 푸언니가 돌아왔네! 이건 옛날에 입던 털옷인데?" / 채빈이가 엄마를 안으며 물었어요. "엄마, 내가 푸동이였지?"
+- **읽는 글**: 엄마가 깜짝 놀라 말했어요. "어머, 푸언니가 돌아왔네! 이 단추는 옛날에 잃어버린 건데?" / 채빈이가 엄마를 안으며 물었어요. "엄마, 내가 푸동이였지?"
 - **함께 올릴 그림(차례로)**: `pu3-ref1(엄마 아빠)` → [pu3-now1(두 자매의 지금 모습)](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/pu3/pu3-now1.webp) → `pu3-p23` → `pu3-ref2(털옷 푸언니)`
 - **확인**: 사람 2명 · 곰 1 · 엄마는 푸언니를 보고 놀람 · 여섯 살 언니는 엄마를 올려다봄
 
@@ -1868,7 +1868,7 @@ NEVER: extra arms, hands, legs, feet or ears; loose or floating body parts; angr
 
 ### 88. `pu3-p24d.png`: 24쪽 d · 떨어진 분홍 단추를 가리키는 여동생
 
-- **읽는 글**: 그때, 푸언니의 털옷 주머니에서 무언가 톡 떨어졌어요. / 채은이가 눈을 반짝이며 외쳤어요. "언니! 분홍 단추야!"
+- **읽는 글**: 그때, 푸언니의 품에서 무언가 톡 떨어졌어요. / 채은이가 눈을 반짝이며 외쳤어요. "언니! 분홍 단추야!"
 - **함께 올릴 그림(차례로)**: `pu3-ref4(작은 물건)` → `pu3-ref2(털옷 푸언니)` → [pu3-now1(두 자매의 지금 모습)](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/prompts/docs/art/ref/pu3/pu3-now1.webp) → `pu3-p24c` → `pu3-p03b`
 - **확인**: 사람 1명 · 곰 1 · 분홍 단추 1개(바닥) · 초록 단추 1개(털옷) · 여동생은 만지지 않고 가리킴
 
