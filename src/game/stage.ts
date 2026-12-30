@@ -179,10 +179,18 @@ export function nextQuestion(S: Stage, p: Player): Q {
   return q;
 }
 
-/** 문제 하나를 끝냈을 때 기록·난이도 조절 */
-export function recordDone(S: Stage, p: Player, first: boolean) {
+/** 본 문제로 적어 둬요(가장 최근 것이 맨 뒤) */
+function sawKey(p: Player, key: string) {
+  const i = p.seen.indexOf(key);
+  if (i >= 0) p.seen.splice(i, 1);
+  p.seen.push(key);
+  if (p.seen.length > SEEN_LIMIT) p.seen.splice(0, p.seen.length - SEEN_LIMIT);
+}
+/** 문제 하나를 끝냈을 때 기록·난이도 조절. skip: 🙈 넘어가기(풀지 않은 문제라 정답률 · 기술 기록 · 난이도에 넣지 않아요) */
+export function recordDone(S: Stage, p: Player, first: boolean, skip = false) {
   const q = S.q!;
   S.i++;
+  if (skip) { if (!q.key.startsWith("fb")) { S.wrongs.push(q); sawKey(p, q.key); } p.ts = Date.now(); return; }
   if (first) S.first++;
   const f = q.f || "mc";
   const fq = (p.fq[f] ||= [0, 0]); fq[1]++; if (first) fq[0]++;
@@ -192,12 +200,7 @@ export function recordDone(S: Stage, p: Player, first: boolean) {
   else if (q.s === "m") { p.mt++; if (first) p.mc++; }
   else if (q.s === "c") { p.mt++; if (first) p.mc++; } // 코딩은 수학(생각하기) 기록에 함께 모아요
   else { const c = p.q[q.s]; c[1]++; if (first) c[0]++; }
-  if (!q.key.startsWith("fb")) {
-    const i = p.seen.indexOf(q.key);
-    if (i >= 0) p.seen.splice(i, 1);
-    p.seen.push(q.key);
-    if (p.seen.length > SEEN_LIMIT) p.seen.splice(0, p.seen.length - SEEN_LIMIT);
-  }
+  if (!q.key.startsWith("fb")) sawKey(p, q.key);
   if (first) { S.st++; S.wr = 0; if (S.st >= 3) { S.d = Math.min(5, S.d + 1); S.st = 0; } }
   else { S.st = 0; S.wr++; if (S.wr >= 2) { S.d = Math.max(S.hard ? 3 : 1, S.d - 1); S.wr = 0; } }
   if (S.dl) S.d = Math.max(S.dl[0], Math.min(S.dl[1], S.d)); // 탐험 지도는 섬 수준 안에서만

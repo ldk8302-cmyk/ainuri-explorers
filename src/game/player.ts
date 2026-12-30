@@ -147,4 +147,6 @@ export function accuracy(p: Player) {
   const pc = (c: number, t: number) => (t ? Math.round((c / t) * 100) : -1);
   return { h: pc(p.hc, p.ht), m: pc(p.mc, p.mt), e: pc(p.q.e[0], p.q.e[1]), s: pc(p.q.s[0], p.q.s[1]), a: pc(p.q.a[0], p.q.a[1]) };
 }
+/** 과목마다 푼 문제 수 */
+export const tryCount = (p: Player) => ({ h: N(p.ht), m: N(p.mt), e: N(p.q.e[1]), s: N(p.q.s[1]), a: N(p.q.a[1]) });
 export const totalTries = (p: Player) => p.ht + p.mt + p.q.e[1] + p.q.s[1] + p.q.a[1];

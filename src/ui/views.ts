@@ -24,7 +24,7 @@ import { ACTIVITY, BADGE, DAILY } from "../game/rewards";
 import { st, get, players, serverMode, isBaseClass, isBlueClass, isPreview, LS } from "../store";
 import { nuriArt, nuriNext, nuriStage, NURI_STEPS, NURI_TREATS, treatsGot, treatReady } from "../game/nuri";
 import { loadCare, mood, wish, restHours, ILL_TXT, MEAL, SNACK, LOVE_GOAL, type Ill } from "../game/care";
-import { accuracy, lookOf, lookWith, missionState, rankScore, type Player } from "../game/player";
+import { accuracy, lookOf, lookWith, missionState, rankScore, tryCount, type Player } from "../game/player";
 import { THUMB_VB } from "../art/avatar";
 import { isKo, isPu, shopPicUrl } from "../art/shopPics";
 import { soundPref } from "../core/sound";
@@ -36,7 +36,7 @@ import { FMT_ICON, FMT_NAME } from "../quiz/interactive";
 import { today, weekId } from "../core/util";
 import { josa } from "../core/hangul";
 import { studyState } from "../game/study";
-import { buildReport, reportTiles } from "../game/report";
+import { buildReport, MIN_SUBJ, reportTiles } from "../game/report";
 import { teacherOpen, hasLocalPin } from "../game/teacherLock";
 import { breakMin, studyMax, STUDY_OPTS, BREAK_OPTS, PLAY_OPTS, REFILL_OPTS, parentSet, UNL, boxMode, unlimitedStudy, unlimitedPlay, playMax } from "../game/parent";
 import type { Fmt } from "../quiz/types";
@@ -709,11 +709,11 @@ export function adminView() {
     ${manageCard(L)}
     ${teaCard()}
     <div class="card"><h2>📊 과목별 정답률</h2>
-    <div class="wrap"><table>
-      <thead><tr><th>이름</th><th>국어</th><th>수학</th><th>영어</th><th>과학</th><th>예체능</th><th>완료</th><th>지도</th><th>리포트</th></tr></thead>
-      <tbody>${L.map((x) => { const a = accuracy(x); return `<tr><td class="nm">${esc(x.n)}</td><td>${pc(a.h)}<small>Lv.${N(x.hL)}</small></td><td>${pc(a.m)}<small>Lv.${N(x.mL)}</small></td><td>${pc(a.e)}</td><td>${pc(a.s)}</td><td>${pc(a.a)}</td><td>${N(x.done)}</td><td>${N(x.pg)}/${MAP_TOTAL}</td><td><button class="repb" data-act="report" data-arg="${x.id}" aria-label="${esc(x.n)} 성장 리포트">📄</button></td></tr>`; }).join("")}</tbody>
+    <div class="wrap"><table class="ratet">
+      <thead><tr><th>이름</th><th>국어</th><th>수학</th><th>영어</th><th>과학</th><th>예체능</th><th>완료</th><th>지도<small>/${MAP_TOTAL}</small></th></tr></thead>
+      <tbody>${L.map((x) => { const a = accuracy(x), t = tryCount(x), c = (k: keyof typeof t) => (t[k] && t[k] < MIN_SUBJ ? `<span class="few">${t[k]}문제</span>` : pc(a[k])), lv = (v: number) => `<small>고른<br>단계 ${N(v)}</small>`; return `<tr><td class="nm"><button class="repb" data-act="report" data-arg="${x.id}" aria-label="${esc(x.n)} 성장 리포트">📄</button>${esc(x.n)}</td><td>${c("h")}${lv(x.hL)}</td><td>${c("m")}${lv(x.mL)}</td><td>${c("e")}</td><td>${c("s")}</td><td>${c("a")}</td><td>${N(x.done)}</td><td>${N(x.pg)}</td></tr>`; }).join("")}</tbody>
     </table></div>
-    <p class="tiny">정답률은 <b>처음 시도</b>에 맞힌 비율이에요. 빨간 칸(50% 미만) 영역을 함께 연습해 주세요. 📄을 누르면 아이별 성장 리포트를 부모님께 보낼 수 있어요.</p></div>
+    <p class="tiny">정답률은 <b>처음 시도</b>에 맞힌 비율이에요(넘어간 문제는 빼요). ${MIN_SUBJ}문제보다 적게 푼 과목은 푼 문제 수만 보여요. 빨간 칸(50% 미만) 영역을 함께 연습해 주세요.<br><b>고른 단계</b>는 실력이 아니라 아이가 고른 연습 단계예요.<br>이름 옆 📄을 누르면 아이별 성장 리포트를 부모님께 보낼 수 있어요.</p></div>
     ${fmtCard(L)}
     ${attCard(L)}
     ${bookCard(L)}

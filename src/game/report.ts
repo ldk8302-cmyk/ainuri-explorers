@@ -6,7 +6,7 @@ import { N, today } from "../core/util";
 import { skillStats } from "./skills";
 import { SUBJ_INFO, MAP_TOTAL } from "../data/regions";
 import type { Subj } from "../quiz/types";
-import { accuracy, type Player } from "./player";
+import { accuracy, tryCount, type Player } from "./player";
 import { prevDay } from "./extras";
 import { readCount } from "./hub";
 
@@ -29,7 +29,7 @@ export interface Report { name: string; date: string; subj: Stat[]; good: Stat[]
 
 export function buildReport(p: Player, t = today()): Report {
   const a = accuracy(p) as Record<string, number>;
-  const tries: Record<string, number> = { h: N(p.ht), m: N(p.mt), e: N(p.q.e[1]), s: N(p.q.s[1]), a: N(p.q.a[1]) };
+  const tries: Record<string, number> = tryCount(p);
   // 코딩은 수학 기록에 함께 모여 있어요
   const subj: Stat[] = (["h", "m", "e", "s", "a"] as Subj[]).map((k) => ({ k, icon: SUBJ_INFO[k].icon, name: k === "m" ? "수학·코딩" : SUBJ_INFO[k].name, pct: tries[k] >= MIN_SUBJ ? a[k] : -1, tip: SUBJ_TIP[k] }));
   // "더하기", "받침"처럼 자세한 기술이 먼저, 그 과목의 기술 기록이 없을 때만(다른 기기에서 풀었을 때 등) 과목으로 알려 줘요

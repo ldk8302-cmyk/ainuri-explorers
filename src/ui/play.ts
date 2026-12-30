@@ -537,7 +537,7 @@ function moveSkip() {
   if (!S?.q || S.lock) return;
   clearTimeout(moveT);
   S.lock = true; schedule(1500);
-  try { ixReveal(S); S.ix.solved = true; S.ok = 0; S.fb = "넓은 곳에 가면 꼭 해 봐요! 🌟"; recordDone(S, get(st.me!), false); } catch (e) { note(e); }
+  try { ixReveal(S); S.ix.solved = true; S.ok = 0; S.fb = "넓은 곳에 가면 꼭 해 봐요! 🌟"; recordDone(S, get(st.me!), false, true); } catch (e) { note(e); }
   try { saveLocal(); } catch { /* */ }
   draw();
 }
@@ -568,7 +568,7 @@ function micSkip(msg: string) {
   S.lock = true;
   schedule(2800);
   try { ixReveal(S); S.ok = 0; S.fb = msg || `정답은 “${q.x.say}”예요. 다음에 또 말해 봐요! 🌟`; } catch (e) { note(e); }
-  try { recordDone(S, get(st.me!), false); } catch (e) { note(e); }
+  try { recordDone(S, get(st.me!), false, true); } catch (e) { note(e); }
   try { saveLocal(); } catch { /* */ }
   draw();
   try { say(q.x.say, q.x.lang); } catch { /* */ }
