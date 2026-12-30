@@ -36,7 +36,7 @@ B_ = [  # 크기만(앞의 말: 어느 그림을 고치는지)
  ("02c", 0, "Make the yellow bear smaller, about two thirds of her size now: a small doll on a big bed, not wider than one pillow. She stays in the same place on the blanket.", "푸언니를 더 작게"),
  ("04b", 0, "BIG SISTER is too tall next to MOM. Make her smaller: the top of her head reaches only MOM's chest. Make the bear in her arm smaller in the same way. LITTLE SISTER is one full head shorter than BIG SISTER. All stand at the same distance from us.", "여섯 살 언니를 엄마 가슴 높이로"),
  ("09c", 1, "Make the yellow bear smaller: her head is only two thirds as big as MOM's head. MOM still hugs her with both arms.", "푸언니를 더 작게"),
- ("10b", 0, "Make the yellow bear smaller in the big seat: sitting, the top of her head reaches only the middle of the seat back, and her head is clearly smaller than BIG SISTER's head. The green button on her pink dress stays.", "푸언니를 더 작게(초록 단추 그대로)"),
+ ("10b", 0, "Make the yellow bear smaller in the big seat: sitting, the top of her head reaches only the middle of the seat back, and her head is clearly smaller than BIG SISTER's head. The green button on her pink dress stays. Her seat is the MIDDLE seat in ONE ROW OF THREE, as in the second attached picture: at the LEFT and the RIGHT of it we see a part of the next seat with an armrest between, both empty. The window is behind the seat at the RIGHT side.", "푸언니를 더 작게(초록 단추 그대로) · 세 자리 줄의 가운데 자리"),
  ("12", 0, "Make the yellow bear smaller, about two thirds of her size now: her head is clearly smaller than BIG SISTER's head. She still sits on the same cushion.", "푸언니를 더 작게"),
  ("18b", 0, "Make the yellow bear in the golden circle smaller: standing, the top of her head reaches only the chest of the ONE-YEAR-OLD. Her feet stay on the same round rug.", "푸언니를 아기보다 작게"),
  ("21c", 0, "Make the yellow bear smaller: sitting side by side on the bench, the top of her head reaches only BIG SISTER's shoulder. The dress has no button.", "푸언니를 더 작게"),
@@ -52,7 +52,18 @@ SRC_NEW = {"01", "05d", "08", "09b", "09c"} | {x[0] for x in A_}  # 새로 고�
 KEY = {"BIG SISTER": "the 6-year-old girl with two low pigtails", "LITTLE SISTER": "the small girl with one tiny ponytail on top", "ONE-YEAR-OLD": "the baby taking her first steps", "TWO-YEAR-OLD": "the small girl hugging the belly", "NEWBORN": "the baby in the white bed",
        "BLUE BEAR": "the blue patchwork bear with a scarf", "SMALL BEAR": "the yellow bear with the pink headband", "MOM": "the woman", "DAD": "the man"}
 def size(k): return re.sub(r" The coat.*", "", A.size(A.S[k]["w"])).replace("SIZE:", "SIZE CHECK:")
+# ✈️ 사용자 추억 그대로: 세 자리 줄에서 비어 있는 가운데 자리에 푸언니 혼자 앉아 안전띠를 맸어요(실제 사진은 쓰지 않아요)
+ROW3 = """Edit the attached picture. Keep the same two people with the same faces, hair and clothes, the same new white airplane cabin with the soft blue light, the same clean colors and the same soft colored-pencil drawing. LANDSCAPE 4:3, 1280x960.
+MAIN CHANGE: show clearly that this is ONE ROW OF THREE SEATS and that the small yellow bear has the MIDDLE SEAT all to herself, like a real passenger.
+1. CAMERA: move back a little and look at the row from the front, so that we see all THREE seats side by side: three seat backs, three headrests and three seat cushions, all the same light-gray and navy. Between the seats there are armrests: one armrest between the LEFT seat and the MIDDLE seat, and one armrest between the MIDDLE seat and the RIGHT seat, both down.
+2. LEFT SEAT: DAD sits in his own seat. MIDDLE SEAT: only the bear. RIGHT SEAT, next to the window: MOM sits in her own seat. DAD and MOM do not sit on the middle seat and do not cover it.
+3. THE BEAR sits in the middle of the wide middle seat, her back against the seat back, her two short legs straight out to the front on the cushion. She is a small doll in a big seat: the top of her head reaches only the middle of the seat back, and there is a lot of empty seat to see above her and on both sides of her. Same face, pink headband, pink dress with the green leaf collar, bare yellow arms, exactly ONE round green button.
+4. THE SEAT BELT: one plain navy belt with a silver buckle comes from both sides of the middle seat and lies low over her tummy, below the green button. DAD leans over the armrest from his seat and closes the buckle with both hands. His fingers touch the buckle. He looks at it and smiles.
+5. MOM rests her cheek on her hand, looks at the bear and laughs happily.
+COUNT: exactly 2 people (DAD, MOM), exactly 1 bear, exactly 3 seats in the row. Each person has 2 arms and 2 hands with five fingers. The bear has 2 arms and 2 legs.
+No text, no letters, no numbers, no logos, nothing written on the buckle, no extra arms, hands or legs."""
 def block(n, k):
+    if k == "10": return f"## {n}. `pu3-p10.png`: 세 자리 줄의 가운데 자리에 혼자 앉은 푸언니\n\n- **함께 올릴 그림**: 가장 최근에 만든 `pu3-p10`\n- **확인**: 의자 3개 · 가운데 자리에는 푸언니만 · 팔걸이 2개 · 아빠 손이 안전띠 고리에 닿음\n\n```text\n{ROW3}\n```\n"
     a = next((x for x in A_ if x[0] == k), None); b = next((x for x in B_ if x[0] == k), None); pl = next((p for p, v in WHERE.items() if k in v.split()), None)
     ch, ko = [], []; at = [f"`{A.fname(k)}`(" + ("**새로 고친 것**" + (", 털옷" if a else "") if k in SRC_NEW else "**처음 만든 것**") + ")"]
     if a: ch.append(DRESS + " " + BTN[a[1]]); ko.append("분홍 원피스로(" + a[3] + ")"); at.append("`pu3-ref2`(**처음 만든 것**, 분홍 원피스 네 마리)")
@@ -82,7 +93,7 @@ def build():
 
 ## 만드는 방법
 
-1. **견본 4장(1~4번)을 먼저 만들어서 보여 주세요.** 마음에 드는지 확인한 뒤에 5번부터 만들어요. 나머지가 모두 이 4장을 본보기로 써요.
+1. ✅ **견본 `p24` · `p13` · `p05d`는 합격이에요.** 다시 만들지 않아요. **4번 `p10`만 다시** 만들고, 비행기 그림 `p10b` · `p10c`는 새 `p10`이 나온 뒤에 만들어요. 나머지는 지금 만들어도 돼요.
 2. **함께 올릴 그림**을 적힌 차례대로 올려요. **첫 번째가 고칠 그림**이에요.
    - **새로 고친 것** = 두 번째로 만든 그림 · **처음 만든 것** = 맨 처음 만든 그림
    - `pu3-ref2`는 **처음 만든 분홍 원피스 네 마리**예요. 없으면 {A.link('ch-pu-basic')}을 올려요.
@@ -104,10 +115,10 @@ def build():
 | 여동생 | 언니보다 **머리 하나 작게**(언니 어깨쯤) |
 | 푸언니 · 파랑이 | 둘이 같은 크기. 서 있어도 **언니 허리에 못 미치고, 여동생 키의 절반쯤** |
 
-# 1부. 견본 {len(PILOT)}장 (먼저 만들어서 보여 주세요)
+# 1부. 견본 {len(PILOT)}장 (1~3번은 합격 · 4번만 다시)
 """]
     for n, k in enumerate(al, 1):
-        if n == len(PILOT) + 1: o.append(f"# 2부. 나머지 {len(al) - len(PILOT)}장 (견본이 마음에 들면)\n")
+        if n == len(PILOT) + 1: o.append(f"# 2부. 나머지 {len(al) - len(PILOT)}장\n")
         o.append(block(n, k))
     return al, "\n".join(o)
 if __name__ == "__main__":
