@@ -14,12 +14,13 @@ import { paintedPic, paintedScene, imgSvg } from "../art/painted";
 import { afterTalk, bookVoice, say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
 import { sfx, music, holdStory } from "../core/sound";
 import { emojify } from "./emoji";
-import { LS, isBlueClass, isPreview } from "../store";
+import { LS, st, isBlueClass, isPreview } from "../store";
 import { confetti } from "./fx";
 import { sh } from "../core/util";
 import { isOp } from "../game/op";
 import type { Gain } from "../game/activity";
 import { BOOK } from "../game/rewards";
+import { booksOf } from "../game/books";
 import { dinoStars, dinoEnglish, DINO_ADULT } from "./dinoExtra";
 import { hasEng, isPu, puChap, puDone, puEnglish, PU_SLOW } from "./puExtra";
 
@@ -134,10 +135,8 @@ function openLang() {
 function closeLang() { document.getElementById("slpick")?.remove(); if (pickWas) { pickWas = false; togglePlay(); } }
 
 const key = () => "kk-bk-" + (C?.id || "");
-/** 다 읽은 책: 키 → 별(맞힌 질문 수 0~3) */
-export function readBooks(id: string): Record<string, number> {
-  try { const o = JSON.parse(LS.get("kk-bk-" + id) || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; }
-}
+/** 다 읽은 책: 키 → 별(맞힌 질문 수 0~3). 다른 기기에서 읽은 책도 함께 세요(처음 읽기 선물을 두 번 주지 않게) */
+export const readBooks = (id: string): Record<string, number> => booksOf(st.P[id] ?? { id });
 /** 읽던 자리(아이마다): 책 → [읽던 화면, 다 들은 화면 수] */
 const posKey = () => "kk-bp-" + (C?.id || "");
 function allPos(): Record<string, [number, number]> {

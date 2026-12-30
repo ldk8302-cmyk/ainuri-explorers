@@ -38,8 +38,7 @@ export function giveSticker(p: Player, id: string): boolean {
   const g = STK_BY[id][3];
   if (g !== "special" && groupDone(p.stk, g)) {
     const gift = giftItem(p, 300);
-    addBonusPlay(p.id);
-    stkNews.push(`📒 ${STK_GROUP.find((x) => x[0] === g)?.[1] ?? ""} 스티커 다 모았어요! ${gift} + ⚡ +1`);
+    stkNews.push(`📒 ${STK_GROUP.find((x) => x[0] === g)?.[1] ?? ""} 스티커 다 모았어요! ${gift}${addBonusPlay(p.id) ? " + ⚡ +1" : ""}`);
   }
   return true;
 }
@@ -55,7 +54,7 @@ export function masterSticker(p: Player, grp: string | undefined, sc: number): s
   if (!id || sc < 80 || !giveSticker(p, id)) return null;
   return `🏅 ${STK_BY[id][1]} ${STK_BY[id][2]} 스티커!`;
 }
-/** 깜짝 상자: 이벤트(100점·레벨 업·지역 클리어)가 있으면 하나 열어요. 하루 BOX_MAX개까지 */
+/** 깜짝 상자: 이벤트(100점·지역 클리어)가 있으면 하나 열어요. 하루 BOX_MAX개까지 */
 export const BOX_MAX = 3;
 const BXK = (id: string) => "kk-bx-" + id;
 export function boxesLeft(id: string, t = today()): number {
@@ -67,8 +66,9 @@ export function surpriseBox(p: Player, t = today(), rnd = Math.random): string |
   try { localStorage.setItem(BXK(p.id), JSON.stringify({ d: t, n: BOX_MAX - left + 1 })); } catch { /* */ }
   const r = rnd();
   if (r < 0.45) { const id = luckySticker(p, 0, rnd); if (id) return `${stkLabel(id)} 스티커`; p.pt += BOX_PT.small; return `💰 ${BOX_PT.small}P`; }
-  if (r < 0.7) { addHints(p, 1); return "💡 힌트 +1"; }
-  if (r < 0.87) { p.pt += BOX_PT.big; return `💰 ${BOX_PT.big}P`; }
+  if (r < 0.7 && addHints(p, 1)) return "💡 힌트 +1";
+  if (r < 0.87 || (r < 0.95 && bonusPlay(p.id) >= PLAY_BONUS_MAX)) { // 힌트나 놀이 기회가 벌써 가득이면 포인트로 줘요
+    p.pt += BOX_PT.big; return `💰 ${BOX_PT.big}P`; }
   if (r < 0.95) { addBonusPlay(p.id); return "⚡ 놀이 기회 +1"; }
   return giftItem(p);
 }
@@ -114,14 +114,14 @@ export function stampToday(p: Player, t = today()): Stamp {
   const slot = stampSlots(p.ac);
   const g = STAMP[slot - 1], got: string[] = [];
   if (g.pt) { p.pt += g.pt; got.push(`+${g.pt}P`); }
-  if (g.bh) { addHints(p, g.bh); got.push(`💡 힌트 +${g.bh}`); }
-  if (g.tk) { for (let i = 0; i < g.tk; i++) addTicket(p); got.push(`🎟️ 티켓 +${g.tk}`); }
+  if (g.bh) got.push(giveHints(p, g.bh));
+  for (let i = 0; i < (g.tk || 0); i++) got.push(giveTicket(p));
   if (g.item) got.push(giftItem(p));
   if (g.stk) { const s = giveRandomSticker(p, g.item ? 1 : 0); stk.push(s); got.push(`${stkLabel(s)} 스티커`); }
   lines.push(slot === STAMP.length ? `🎉 사탕 7개 완성! ${got.join(" + ")}` : `${g.icon} → ${got.join(" · ")}`);
   // 연속 출석: 꾸준함 배지 스티커 + 작은 선물
-  if (streak === 3) { if (giveSticker(p, "x3")) stk.push("x3"); addHints(p, 1); lines.push("🏅 3일 연속! 배지 + 💡 +1"); }
-  if (streak > 0 && streak % 7 === 0) { if (giveSticker(p, "x7")) stk.push("x7"); addTicket(p); lines.push(`🏆 ${streak}일 연속! 배지 + 🎟️ +1`); }
+  if (streak === 3) { if (giveSticker(p, "x3")) stk.push("x3"); lines.push(`🏅 3일 연속! 배지 + ${giveHints(p, 1)}`); }
+  if (streak > 0 && streak % 7 === 0) { if (giveSticker(p, "x7")) stk.push("x7"); lines.push(`🏆 ${streak}일 연속! 배지 + ${giveTicket(p)}`); }
   lines.push(`🎯 오늘 ${"⭐".repeat(GOAL)} 모으면 🎟️!`);
   const ss = seasonOf(new Date(t + "T12:00:00"));
   const sid = ss === "xmas" ? "xm" : ss === "newyear" ? "xn" : ss === "kids" ? "xk" : "";
@@ -136,11 +136,12 @@ export function goalStep(p: Player, t = today(), noTk = false): string[] {
   p.dg = (p.dg || 0) + 1;
   if (noTk) return []; // 찍어서 푼 단계: 단계 수는 세지만 티켓은 없어요
   // 2단계째: 응원 티켓 1장(하루 1번)
-  if (p.dg === WARM && !p.gk && warmTicket(p, t)) return ["🎟️ 2단계 완료! 응원 티켓 +1 (한 단계 더 하면 오늘의 목표 달성!)"];
+  const had = N(p.tk);
+  if (p.dg === WARM && !p.gk && warmTicket(p, t)) return [`🎟️ 2단계 완료! 응원 ${N(p.tk) > had ? "티켓 +1" : TK_FULL} (한 단계 더 하면 오늘의 목표 달성!)`];
   if (p.dg >= GOAL && !p.gk) {
-    const pt = goalPt(streakOf(p.att, t)); p.gk = 1; p.pt += pt; p.xp += pt; addTicket(p);
+    const pt = goalPt(streakOf(p.att, t)); p.gk = 1; p.pt += pt; p.xp += pt; const tk = giveTicket(p);
     const got = giveSticker(p, "xg") ? "xg" : luckySticker(p);
-    return [`🎯 오늘 목표 달성! +${pt}P · 🎟️ +1${got ? ` · ${STK_BY[got][1]}` : ""}`];
+    return [`🎯 오늘 목표 달성! +${pt}P · ${tk}${got ? ` · ${STK_BY[got][1]}` : ""}`];
   }
   return [];
 }
@@ -200,7 +201,9 @@ export function delDrawing(id: string, i: number) { const a = gallery(id); a.spl
 /** 티켓 1장(최대 TK_MAX장까지 모아 둘 수 있어요) */
 export const BH_MAX = 20;
 /** 보너스 힌트(선생님 힌트를 다 쓰면 이걸로 더 받아요) */
-export function addHints(p: Player, n: number) { p.bh = Math.min(BH_MAX, (p.bh || 0) + n); }
+export function addHints(p: Player, n: number): number { const b = p.bh || 0; p.bh = Math.max(b, Math.min(BH_MAX, b + n)); return p.bh - b; }
+/** 힌트를 주고 결과에 보여 줄 말(가득이라 못 받으면 못 받았다고 말해요: 보이는 선물 = 진짜 받는 선물) */
+export function giveHints(p: Player, n: number): string { const k = addHints(p, n); return k ? `💡 힌트 +${k}` : "💡 힌트는 벌써 가득해요"; }
 /** 꾸미기 선물: 지금 열려 있고 아직 없는 아이템 하나(값이 싼 것 위주). 없으면 포인트 */
 export function giftItem(p: Player, cap = 150): string {
   const L = ITEMS.filter((i) => !i.ss && !RETIRED.has(i.id) && !GIFT_PATH[i.id] && !p.own.includes(i.id) && (cap > 150 || itemOpen(i, p)) && i.price <= cap);
@@ -212,16 +215,27 @@ export function giftItem(p: Player, cap = 150): string {
   return `🎁 꾸미기 선물 ‘${IT[pick.id].name}’`;
 }
 /** 부모님 선물로 TK_MAX 장보다 많이 가진 친구의 티켓은 줄이지 않아요 */
-export function addTicket(p: Player) { const n = p.tk || 0; p.tk = Math.max(n, Math.min(TK_MAX, n + 1)); }
+export function addTicket(p: Player): boolean { const n = p.tk || 0; p.tk = Math.max(n, Math.min(TK_MAX, n + 1)); return p.tk > n; }
+/** 티켓이 벌써 가득일 때 */
+export const TK_FULL = "티켓은 벌써 가득해요";
+/** 티켓 1장을 주고 결과에 보여 줄 말(가득이면 +1이라고 하지 않아요) */
+export const giveTicket = (p: Player): string => (addTicket(p) ? "🎟️ 티켓 +1" : `🎟️ ${TK_FULL}`);
+/** 티켓이 한 장도 없을 때: 지금 어떻게 하면 받을 수 있는지(오늘 이미 받은 길은 말하지 않아요) */
+export function ticketTip(p: Player, buy = false): string {
+  const n = N(p.dg), how = !p.gk ? `공부를 ${n < WARM && !gotToday(WTK(p.id)) ? WARM - n : Math.max(1, GOAL - n)}번 더 하면`
+    : !p.th || !p.tm ? "선생님 미션을 90점 넘게 하면" : !gotToday(ETK(p.id)) ? "탐험 지도에서 100점을 받으면" : "";
+  return `🎟️ 티켓이 필요해요! ${how ? `${how} 받을 수 있어요` : "내일 공부하면 또 받을 수 있어요"}${buy ? ". 포인트로 살 수도 있어요" : ""}`;
+}
 const ETK = (id: string) => "kk-et-" + id;
 const WTK = (id: string) => "kk-wt-" + id;
+const gotToday = (k: string, t = today()) => { try { return localStorage.getItem(k) === t; } catch { return false; } };
 /** 2단계 응원 티켓: 하루 1장만. 받았으면 true */
 export function warmTicket(p: Player, t = today()): boolean {
   try { if (localStorage.getItem(WTK(p.id)) === t) return false; localStorage.setItem(WTK(p.id), t); } catch { /* */ }
   addTicket(p);
   return true;
 }
-/** 이벤트(100점·레벨 업·지역 클리어) 티켓: 하루 1장만. 받았으면 true */
+/** 이벤트(100점·지역 클리어) 티켓: 하루 1장만. 받았으면 true */
 export function eventTicket(p: Player, t = today()): boolean {
   try { if (localStorage.getItem(ETK(p.id)) === t) return false; localStorage.setItem(ETK(p.id), t); } catch { /* 저장소가 없으면 그냥 줘요 */ }
   addTicket(p);
@@ -239,7 +253,8 @@ export const PLAY_BONUS_MAX = 3;
 const PBK = (id: string) => "kk-pb-" + id;
 export const bonusPlay = (id: string) => { try { return Math.max(0, Math.min(PLAY_BONUS_MAX, Number(localStorage.getItem(PBK(id))) || 0)); } catch { return 0; } };
 function setBonus(id: string, n: number) { try { localStorage.setItem(PBK(id), String(Math.max(0, Math.min(PLAY_BONUS_MAX, n)))); } catch { /* */ } }
-export function addBonusPlay(id: string) { setBonus(id, bonusPlay(id) + 1); }
+/** 보너스 놀이 기회 하나(가득이라 못 받으면 false) */
+export function addBonusPlay(id: string): boolean { const n = bonusPlay(id); setBonus(id, n + 1); return bonusPlay(id) > n; }
 /** 90점 이상을 2번 연속으로 받으면 true(그리고 다시 0부터 세요) */
 export const HIGH_SCORE = 90;
 const HSK = (id: string) => "kk-hs-" + id;
@@ -270,6 +285,11 @@ export function growPlay(id: string, from: number, to: number, now = Date.now())
   const t0 = a.length ? Math.max(now, Math.max(...a) + REFILL()) : now;
   for (let j = 0; j < to - from; j++) a.push(t0 + j * REFILL());
   try { localStorage.setItem(PLK(id), JSON.stringify(a)); } catch { /* */ }
+}
+/** 놀이를 시작하기 바로 앞의 놀이 기회를 기억해 둬요. 돌려받은 함수를 부르면 그때로 되돌려요(잘못 눌러 바로 그만뒀을 때) */
+export function keepPlay(id: string): () => void {
+  const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, ks = [PLK(id), PBK(id)], was = ks.map(read);
+  return () => ks.forEach((k, i) => { try { if (was[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, was[i]!); } catch { /* */ } });
 }
 /** 놀이 기회 1번 쓰기(없으면 false). 20분 충전 기회를 먼저 쓰고, 다 쓰면 보너스 기회를 써요 */
 export function usePlay(id: string, now = Date.now()): boolean {

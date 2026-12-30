@@ -157,7 +157,8 @@ export function qH(d: number): QOut {
     ord: () => {
       const s = rp(SO), ans = s.join(" "), bad = new Set<string>();
       let t = 0;
-      while (bad.size < 2 && t++ < 60) { const x = sh(s).join(" "); if (x !== ans) bad.add(x); }
+      // 우리말은 "우유를 아기가 마셔요"도 맞는 말이라, 움직임 말이 맨 끝에 오는 것은 틀린 보기로 내지 않아요
+      while (bad.size < 2 && t++ < 60) { const x = sh(s); if (x[x.length - 1] !== s[s.length - 1]) bad.add(x.join(" ")); }
       return { big: "🧩", sub: "낱말을 바른 순서로 놓은 문장은? [" + sh(s).join(" / ") + "]", opts: sh([ans, ...bad]), ans, long: true, voice: "낱말을 바른 순서로 놓은 문장을 골라요" };
     },
     sil: () => { const w = rp(W); return { big: w[0], sil: true, sub: "그림자를 보고 맞혀요. 무엇일까요?", opts: o4(w[1], WS), ans: w[1] }; },

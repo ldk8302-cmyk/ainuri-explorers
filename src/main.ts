@@ -54,7 +54,14 @@ function loadGames(): Promise<GamesMod> {
   return (gmP ??= import("./ui/games").then((m) => { gm = m; m.setGameExit(backToGames); return m; }).catch((e) => { gmP = null; throw e; }));
 }
 const gameState = () => (gm ? gm.gameState() : null);
-const exitGame = () => gm?.exitGame();
+const exitGame = () => { giveBack(); gm?.exitGame(); };
+/** 놀이를 열자마자(10초 안에) 그만두면 잘못 누른 것으로 보고 티켓과 놀이 기회를 돌려줘요 */
+const EARLY_QUIT = 10_000;
+let undoPlay: (() => void) | null = null;
+function giveBack() {
+  const g = gameState(), undo = undoPlay; undoPlay = null;
+  if (undo && g && !g.done && Date.now() - g.t0 < EARLY_QUIT) undo();
+}
 let gmErr = false;
 /** 📚 단계별 수업 화면(단계를 고르면 그때 받아요) */
 let LZ: typeof import("./ui/lesson") | null = null;
@@ -64,7 +71,7 @@ function gamesWait() {
 }
 import { certView, makeCert } from "./ui/cert";
 import { installDrag, installPad } from "./ui/widgets";
-import { growPlay, addTicket, delDrawing, gallery, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
+import { growPlay, addTicket, keepPlay, ticketTip, TK_FULL, delDrawing, gallery, playLeft, playWait, stampToday, streakOf, usePlay } from "./game/extras";
 import { seasonOf } from "./data/items";
 import { questOf } from "./data/quests";
 import * as play from "./ui/play";
@@ -509,7 +516,7 @@ function showGrow() {
   if (g === null) return;
   // 자랄 때마다 선물: 티켓 1장 + 포인트(단계 × 50)
   const gift = growGift(g);
-  if (g > 0) { for (let i = 0; i < gift.tk; i++) addTicket(p); p.pt = N(p.pt) + gift.pt; p.ts = Date.now(); saveLocal(); saveMe(); }
+  if (g > 0) { p.tk = Math.min(99, N(p.tk) + gift.tk); p.pt = N(p.pt) + gift.pt; p.ts = Date.now(); saveLocal(); saveMe(); }
   const m = document.createElement("div");
   m.id = "growm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "누리가 자랐어요");
   m.innerHTML = emojify(`<div class="mbox growbox">${confettiHtml(30)}<h2>🎉 누리가 자랐어요!</h2><div class="growart">${nuriArt(g, 160)}</div><p class="lead">${NURI_STEPS[g].name}</p><p>${NURI_STEPS[g].say}</p>${g > 0 ? `<p class="growgift">🎁 선물: 🎟️ 티켓 ${gift.tk}장 · 💰 ${gift.pt}포인트</p>` : ""}<button class="pri big wide" data-act="growX">좋아요!</button></div>`);
@@ -525,7 +532,7 @@ function showNews() {
   m.id = "newsm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "새로운 소식");
   m.innerHTML = emojify(newsModal(LS.get(NVK(st.me)) || ""));
   document.body.appendChild(m);
-  say("새로운 소식이 있어요! 이제 섬을 골라서 마음대로 탐험할 수 있어요. 보기도 읽어 줄게요!");
+  say("새로운 소식이 있어요!");
 }
 
 async function enter() {
@@ -924,13 +931,20 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!gameOpen(k, p)) { st.msg = `🔒 ${condSay(GAME_COND[k])} 열려요!`; ui.view = "games"; return render(); }
     const EV = evOn();
     if (k !== "draw" && !EV) {
-      if (N(p.tk) <= 0) { st.msg = "🎟️ 티켓이 필요해요! 오늘 2단계를 하면 받을 수 있어요"; return render(); }
+      if (N(p.tk) <= 0) { st.msg = ticketTip(p, tkBuyOpen(p)); return render(); }
     }
     // 놀이 기회(한 번에 2번, 20분마다 1번씩 다시 채워져요)
+    const back = keepPlay(p.id), paid = k !== "draw" && !EV && !isOp(p.id);
     if (!usePlay(p.id)) { st.msg = !playMax() ? "👨‍👩‍👧 지금은 부모님이 놀이방을 쉬게 했어요" : `⏰ 놀이 기회를 다 썼어요! ${Math.max(1, Math.ceil(playWait(p.id) / 60_000))}분 뒤에 다시 할 수 있어요`; ui.view = "games"; return render(); }
-    if (k !== "draw" && !EV && !isOp(p.id)) { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
+    if (paid) { p.tk = N(p.tk) - 1; p.ts = Date.now(); saveLocal(); saveMe(); }
     st.msg = "";
     gm!.startGame(k as GameKind);
+    undoPlay = isOp(p.id) ? null : () => {
+      if (st.me !== p.id) return;
+      back();
+      if (paid) { const q = get(p.id); q.tk = N(q.tk) + 1; q.ts = Date.now(); saveLocal(); saveMe(); }
+      st.msg = paid ? "↩️ 바로 그만둬서 🎟️ 티켓을 돌려줬어요" : "↩️ 바로 그만둬서 놀이 기회를 돌려줬어요";
+    };
     window.scrollTo(0, 0);
   },
   g: (a) => gm?.gAct(a),
@@ -1078,7 +1092,9 @@ const ACT: Record<string, (arg: string) => void> = {
       sfx(k < got ? "pop" : "no"); say(boxSay(k, k < got ? "had" : "wait")); hbubble(box, t); wiggle(box, "shake");
       return;
     }
-    if (k === 0) p.bh = Math.min(20, N(p.bh) + 1); else if (k === 1) addTicket(p); else p.pt = N(p.pt) + TREAT_PT;
+    if (k === 0 && N(p.bh) >= 20) { sfx("no"); hbubble(box, "💡 힌트가 벌써 가득해요! 힌트를 하나 쓰고 열어 봐요"); return; }
+    // 자랄 때 한 번뿐인 선물이라 티켓이 가득이어도 그대로 더해 줘요
+    if (k === 0) p.bh = N(p.bh) + 1; else if (k === 1) p.tk = Math.min(99, N(p.tk) + 1); else p.pt = N(p.pt) + TREAT_PT;
     markTreat(p, k + 1); p.ts = Date.now(); saveLocal(); saveMe(); sfx("fanfare");
     render();
     const t = `냠냠! 누리가 간식 상자를 열었어요! ${g.icon} ${josa(g.name, "을/를")} 받았어요!`;
@@ -1139,7 +1155,8 @@ function careDo(kind: "meal" | "snack" | "toilet" | "play") {
   }
   if (price) p.pt = pt - price;
   p.nu = N(p.nu) + r.grow;
-  for (let i = 0; i < r.gift; i++) addTicket(p);
+  let got = 0;
+  for (let i = 0; i < r.gift; i++) if (addTicket(p)) got++;
   saveCare(p.id, cs);
   if (price || r.gift) { p.ts = Date.now(); saveLocal(); saveMe(); }
   const ic = kind === "meal" ? pick1(["🍚", "🍙", "🍜", "🍛"]) : kind === "snack" ? pick1(["🍪", "🍎", "🍌", "🍰"]) : kind === "play" ? pick1(["⚽", "🎈", "🪁"]) : "🚽";
@@ -1149,8 +1166,8 @@ function careDo(kind: "meal" | "snack" | "toilet" | "play") {
     : kind === "play" ? (egg ? `${ic} ${EGG.play}` : `${ic} ${DID.play}`) : `🚽 ${DID.toilet}`) + warn;
   sfx(kind === "toilet" ? "pop" : "coin");
   render();
-  if (egg) say(t + (r.gift ? EGG.gift : "")); else say(t + (r.gift ? GIFT : ""), NURI);
-  hbubble(".nuric", t + (r.gift ? " 🎟️ 티켓 선물!" : ""), !!r.gift);
+  if (egg) say(t + (got ? EGG.gift : "")); else say(t + (got ? GIFT : ""), NURI);
+  hbubble(".nuric", t + (got ? " 🎟️ 티켓 선물!" : r.gift ? ` 🎟️ ${TK_FULL}` : ""), !!got);
   wiggle(".nuriav", kind === "play" ? "open" : "poke");
   const av = document.querySelector<HTMLElement>(".nav");
   if (av) { const f = document.createElement("span"); f.className = "cfly " + (food ? "feed" : kind === "play" ? "play" : "clean"); f.innerHTML = emojify(ic); av.appendChild(f); setTimeout(() => f.remove(), 1200); }
@@ -1229,7 +1246,7 @@ function firstBook() {
   try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch { return; }
   setTimeout(() => { if (ui.view === "book") showStkGuide(); }, 300);
 }
-function exitGameQuiet() { if (!gm) return; gm.setGameExit(() => {}); gm.exitGame(); gm.setGameExit(backToGames); }
+function exitGameQuiet() { if (!gm) return; giveBack(); gm.setGameExit(() => {}); gm.exitGame(); gm.setGameExit(backToGames); }
 /** 놀이의 ✕(그만하기)는 바로 앞 화면인 놀이방 목록으로 가요. 홈으로 가는 건 "홈으로" 버튼만 */
 function backToGames() { st.hold = false; ui.view = "games"; hush(); render(); window.scrollTo(0, 0); }
 
@@ -1384,7 +1401,8 @@ function showBreak() {
     <button class="ghost brkset" data-act="settings">⚙️ 설정 · 부모님 메뉴</button></div>`);
   document.body.appendChild(d);
   hush();
-  say("한 시간 동안 열심히 했어요! 이제 쉬는 시간이에요. 물도 마시고 몸도 움직여 봐요!");
+  if (studyMax() === 60) say("한 시간 동안 열심히 했어요! 이제 쉬는 시간이에요. 물도 마시고 몸도 움직여 봐요!");
+  else say("이제 쉬는 시간이에요. 물도 마시고 몸도 움직여 봐요!"); // 부모님이 정한 시간이 한 시간이 아니면 시간은 말하지 않아요
   const iv = setInterval(() => {
     const b = document.getElementById("brkBtn"), t = document.getElementById("brkLeft");
     if (!b) return clearInterval(iv);

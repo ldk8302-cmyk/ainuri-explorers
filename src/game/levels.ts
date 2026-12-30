@@ -9,7 +9,7 @@ import { N } from "../core/util";
 import { LH0, LH_RE, LS0, LS_RE, LP0, LP_RE, LQ0, LQ_RE, type Player } from "./player";
 import { LV_MAX, LV_SUBJ, type LvSubj } from "../quiz/levels";
 import { LV_HARD } from "../quiz/levels";
-import { addBonusPlay, giftItem, giveRandomSticker, giveSticker, stkLabel } from "./extras";
+import { addBonusPlay, addHints, giftItem, giveRandomSticker, giveSticker, stkLabel } from "./extras";
 import { STK_BY } from "../data/stickers";
 import { LV, SUBJ_BADGE } from "./rewards";
 
@@ -145,8 +145,8 @@ function recordBase(p: Player, s: LvSubj, lv: number, sc: number): LvGain {
     out.first = true;
     out.pt += LV_REWARD;
     const st = giveRandomSticker(p, l >= 4 ? 1 : 0);
-    p.bh = Math.min(20, N(p.bh) + 1);
-    out.lines.push(`🏅 ${l}단계 습득! +${LV_REWARD}P · ${stkLabel(st)} · 💡 +1`);
+    const bh = addHints(p, 1);
+    out.lines.push(`🏅 ${l}단계 습득! +${LV_REWARD}P · ${stkLabel(st)}${bh ? " · 💡 +1" : ""}`);
     if (masteredCount(p, s) === LV_MAX) {
       out.all = true;
       out.pt += LV_ALL;
@@ -170,12 +170,12 @@ function recordHard(p: Player, s: LvSubj, l: number, sc: number): LvGain {
   const K = HARD_STK[s];
   if (g >= 2 && old < 2) {
     out.first = true; out.pt += HARD_REWARD;
-    p.bh = Math.min(20, N(p.bh) + 2);
+    const bh = addHints(p, 2);
     if (K) out.lines.push(`🔥 도전 스티커 ${K[l - 1][0]} ${K[l - 1][1]}!`);
-    out.lines.push(`🔥 ${l}단계 도전 성공! +${HARD_REWARD}P · ${stkLabel(giveRandomSticker(p, 2))} · 💡 +2`);
+    out.lines.push(`🔥 ${l}단계 도전 성공! +${HARD_REWARD}P · ${stkLabel(giveRandomSticker(p, 2))} ${bh ? ` · 💡 +${bh}` : ""}`);
     if (masteredCount(p, s, true) === LV_MAX) {
-      out.all = true; out.pt += HARD_ALL; addBonusPlay(p.id);
-      out.lines.push(`🏆 도전 다섯 단계 모두 성공! ${K ? K[5][0] + " " + K[5][1] + " 스티커 · " : ""}+${HARD_ALL}P · ${giftItem(p, 400)} · ⚡ 놀이 +1`);
+      out.all = true; out.pt += HARD_ALL; const more = addBonusPlay(p.id);
+      out.lines.push(`🏆 도전 다섯 단계 모두 성공! ${K ? K[5][0] + " " + K[5][1] + " 스티커 · " : ""}+${HARD_ALL}P · ${giftItem(p, 400)}${more ? " · ⚡ 놀이 +1" : ""}`);
     }
   }
   if (g === 3 && old < 3) { out.perfect = true; out.pt += HARD_PERFECT; out.lines.push(`👑 ${l}단계 도전 만점! +${HARD_PERFECT}P`); }

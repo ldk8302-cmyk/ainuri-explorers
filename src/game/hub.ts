@@ -2,7 +2,8 @@
 import { evOn } from "./xmas";
 import { ITEMS, SETS, inShop } from "../data/items";
 import { GAME_COND, gameOpen, itemOpen, boxOpen } from "./unlock";
-import { addHints } from "./extras";
+import { giveHints } from "./extras";
+import { booksOf } from "./books";
 import { PRAC_GIFT, STAGE_MUL } from "./rewards";
 import { N } from "../core/util";
 import type { Player } from "./player";
@@ -23,8 +24,8 @@ export function pracStamp(p: Player, sc: number): string[] {
   const n = pracStamps(p.id) + 1;
   if (n >= PRAC_GOAL) {
     try { localStorage.setItem(PRK(p.id), "0"); } catch { /* */ }
-    addHints(p, PRAC_GIFT.bh); p.pt = N(p.pt) + PRAC_GIFT.pt;
-    return [`✏️ 연습 도장 ${PRAC_GOAL}개 완성! 💡 +${PRAC_GIFT.bh} · 💰 +${PRAC_GIFT.pt}P`];
+    p.pt = N(p.pt) + PRAC_GIFT.pt;
+    return [`✏️ 연습 도장 ${PRAC_GOAL}개 완성! ${giveHints(p, PRAC_GIFT.bh)} · 💰 +${PRAC_GIFT.pt}P`];
   }
   try { localStorage.setItem(PRK(p.id), String(n)); } catch { /* */ }
   return [`✏️ 연습 도장 ${n}/${PRAC_GOAL}`];
@@ -103,5 +104,5 @@ export function powersOf(eq: Record<string, string>): (SetPower & { id: string }
 
 /** 책장에서 뺀 처음 그림책 12권: 예전에 읽은 기록이 남아 있어도 세지 않아요 */
 export const GONE = new Set(["picnic", "sea", "party", "space", "rain", "farm", "garden", "beach", "winter", "town", "castle", "pond"]);
-/** 다 읽은 책 수(이 기기 기록) */
-export const readCount = (id: string) => { try { return Object.keys(JSON.parse(localStorage.getItem("kk-bk-" + id) || "{}") || {}).filter((k) => !GONE.has(k)).length; } catch { return 0; } };
+/** 다 읽은 책 수(이 기기 + 다른 기기에서 읽은 책, 책장에서 뺀 책은 빼고) — 홈 · 친구 창 · 리포트가 모두 이 수를 써요 */
+export const readCount = (p: Pick<Player, "id" | "bk">) => Object.keys(booksOf(p)).filter((k) => !GONE.has(k)).length;

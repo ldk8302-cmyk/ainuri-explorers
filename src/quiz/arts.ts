@@ -47,6 +47,7 @@ const AB: BankRow[] = [
   ["색종이를 자르고 남은 종이는?", "휴지통에 버려요", "바닥에 버려요", "친구에게 던져요", "🗑️"], ["크레파스로 그린 그림 위에 물감을 칠하면?", "크레파스 그림이 물감을 밀어내요", "다 지워져요", "불이 나요", "🖍️"]
 ];
 export const INSTRS: [string, string][] = [["🥁", "북"], ["🎹", "피아노"], ["🎸", "기타"], ["🎻", "바이올린"], ["🎺", "트럼펫"], ["🎷", "색소폰"], [INSTR.xylo, "실로폰"], [INSTR.triangle, "트라이앵글"], [INSTR.castanet, "캐스터네츠"], [INSTR.maraca, "마라카스"], [INSTR.recorder, "리코더"], [INSTR.tambourine, "탬버린"]];
+/** [그림, 악기, 소리 내는 방법] — 북도 채로 두드리고 리코더도 입으로 불어서, 서로 맞는 말이 되는 것은 PLAY_NEAR 로 묶어 한 문제에 함께 내지 않아요 */
 export const PLAY: [string, string, string][] = [["🥁", "북", "두드려서"], ["🎹", "피아노", "건반을 눌러서"], ["🎺", "트럼펫", "입으로 불어서"], ["🎸", "기타", "줄을 튕겨서"], ["🎻", "바이올린", "활로 줄을 켜서"], [INSTR.maraca, "마라카스", "흔들어서"], [INSTR.recorder, "리코더", "구멍을 막고 불어서"], [INSTR.xylo, "실로폰", "채로 두드려서"], [INSTR.castanet, "캐스터네츠", "맞부딪쳐서"]];
 const C = (name: string, icon: string, q: string, nq: string, items: [string, string][]): Cat => ({ name, icon, q, nq, items });
 const SPT: [string, string][] = [["⚽", "축구"], ["🏀", "농구"], ["🏊", "수영"], ["🚴", "자전거 타기"], ["⛸️", "스케이트"], ["🎾", "테니스"], ["🏐", "배구"], ["🥋", "태권도"], ["🤸", "체조"], ["⛷️", "스키"], ["⚾", "야구"], ["🏓", "탁구"], ["🏸", "배드민턴"], ["🏃", "달리기"], ["🤾", "핸드볼"], ["🏒", "하키"]];
@@ -84,6 +85,17 @@ export const SAFE: Cat[] = [
   C("안전", "✅", "안전한 행동은?", "", [["🚸", "손 들고 횡단보도 건너기"], ["🚴", "헬멧 쓰고 자전거 타기"], ["🚌", "차에서 안전벨트 매기"], ["🚶", "복도에서 천천히 걷기"], ["🧘", "운동 전에 준비 운동 하기"], ["🙋", "모르는 일은 어른께 묻기"]]),
   C("위험", "⚠️", "위험한 행동은?", "", [["🔌", "콘센트에 손가락 넣기"], ["🔥", "불장난하기"], ["🚗", "찻길에서 공놀이하기"], ["✂️", "가위 들고 뛰어다니기"], ["💊", "약을 사탕처럼 먹기"], ["🌊", "혼자 깊은 물에 들어가기"]])
 ];
+const PLAY_NEAR = [["두드려서", "채로 두드려서", "맞부딪쳐서"], ["입으로 불어서", "구멍을 막고 불어서"]];
+/** 둘 다 맞다고 볼 수 있는 말인가요?(같은 묶음) */
+const near = (G: string[][], a: string, b: string) => a !== b && G.some((g) => g.includes(a) && g.includes(b));
+/** 악기를 n개 골라요: 서로 헷갈리는 방법은 함께 뽑지 않아요 */
+export function playRows(n: number): [string, string, string][] {
+  const out: [string, string, string][] = [];
+  for (const r of sh(PLAY)) { if (out.length >= n) break; if (!out.some((o) => near(PLAY_NEAR, o[2], r[2]))) out.push(r); }
+  return out;
+}
+/** 토끼도 캥거루도 폴짝폴짝 뛰고, 거북이도 뱀도 기어요 → 한 문제에 함께 내지 않아요 */
+const MOVE_NEAR = [["깡충깡충 뛰어요", "껑충껑충 뛰어요"], ["구불구불 기어요", "엉금엉금 기어요"]];
 const MOVE: [string, string, string][] = [["🐰", "토끼", "깡충깡충 뛰어요"], ["🐍", "뱀", "구불구불 기어요"], ["🐧", "펭귄", "뒤뚱뒤뚱 걸어요"], ["🦋", "나비", "팔랑팔랑 날아요"], ["🐘", "코끼리", "쿵쿵 걸어요"], ["🐢", "거북이", "엉금엉금 기어요"], ["🦘", "캥거루", "껑충껑충 뛰어요"], ["🐟", "물고기", "살랑살랑 헤엄쳐요"]];
 /** [그림, 운동, 가장 많이 쓰는 곳, 함께 맞다고 볼 수 있는 곳(오답에서 빼요)] */
 const SBODY: [string, string, string, string[]][] = [
@@ -104,7 +116,7 @@ export function qA(d: number): QOut {
     },
     ains: () => {
       const a = rp(PLAY), isSvg = a[0].startsWith("<svg");
-      return { big: a[0], bk: isSvg ? "svg" : undefined, sub: `${topic(a[1])} 어떻게 소리를 낼까요?`, opts: o4(a[2], PLAY.map((x) => x[2])), ans: a[2], long: true };
+      return { big: a[0], bk: isSvg ? "svg" : undefined, sub: `${topic(a[1])} 어떻게 소리를 낼까요?`, opts: o4(a[2], PLAY.map((x) => x[2]).filter((x) => !near(PLAY_NEAR, a[2], x))), ans: a[2], long: true };
     },
     asp: () => { const w = rp(SPT); return { big: w[0], sub: "이 운동의 이름은?", opts: o4(w[1], SPT.map((x) => x[1])), ans: w[1] }; },
     asp2: () => { const a = rp(SPN); return { big: a[0], sub: `‘${a[1]}’ 운동에 필요한 것은?`, opts: o4(a[2], SPN.map((x) => x[2]).filter((x) => !a[3].includes(x))), ans: a[2] }; },
@@ -137,9 +149,9 @@ export function qA(d: number): QOut {
     acc2: () => { const g = rp(COLCAT), a = rp(g.items.filter((x) => !/(빨간|노란|초록|보라|주황|갈색|하얀|파란|분홍)/.test(x[1]))); return { big: a[0], sub: `${topic(a[1])} 무슨 색일까요?`, opts: o4(g.name, COLCAT.map((x) => x.name)), ans: g.name }; },
     asafe: () => classify(SAFE),
     amove: () => {
-      const a = rp(MOVE);
-      if (Math.random() < 0.5) return { big: a[0], sub: `${a[1]} 흉내를 내요. 어떻게 움직일까요?`, opts: o4(a[2], MOVE.map((x) => x[2])), ans: a[2], long: true };
-      return { big: "🕺", sub: `‘${a[2]}’ 하고 흉내 내는 동물은?`, opts: o4(a[0] + " " + a[1], MOVE.map((x) => x[0] + " " + x[1])), ans: a[0] + " " + a[1], long: true };
+      const a = rp(MOVE), M = MOVE.filter((x) => !near(MOVE_NEAR, a[2], x[2]));
+      if (Math.random() < 0.5) return { big: a[0], sub: `${a[1]} 흉내를 내요. 어떻게 움직일까요?`, opts: o4(a[2], M.map((x) => x[2])), ans: a[2], long: true };
+      return { big: "🕺", sub: `‘${a[2]}’ 하고 흉내 내는 동물은?`, opts: o4(a[0] + " " + a[1], M.map((x) => x[0] + " " + x[1])), ans: a[0] + " " + a[1], long: true };
     },
     abody: () => { const a = rp(SBODY); return { big: a[0], sub: `${topic(a[1])} 몸의 어디를 가장 많이 쓸까요?`, opts: o4(a[2], [...new Set([...SBODY.map((x) => x[2]), ...SBODY_NO])].filter((x) => !a[3].includes(x))), ans: a[2] }; },
     anpos: () => { const i = R(0, 6); return { big: "도 레 미 파 솔 라 시", bk: "word", sub: `‘${NOTES[i]}’${jo(NOTES[i], "은/는")} 몇 번째 음일까요?`, opts: o4(ORD[i] + " 번째", ORD.map((x) => x + " 번째")), ans: ORD[i] + " 번째" }; },

@@ -10,7 +10,7 @@ import { sfx } from "../core/sound";
 import { cheer } from "../data/cheer";
 import { ITEMS } from "../data/items";
 import { STK_BY, TIER_NAME, stkPic, tierOf } from "../data/stickers";
-import { bonusPlay } from "../game/extras";
+import { bonusPlay, TK_FULL } from "../game/extras";
 import type { Player } from "../game/player";
 import type { Result } from "../game/stage";
 import type { Toy } from "../game/toybox";
@@ -63,7 +63,7 @@ function sheet() {
   return `<div class="gsh"><h2>🎉 선물 ${L.length}개를 받았어요!</h2><div class="gcs">${cards(L)}</div>
     ${r.levelUp ? `<button data-act="cert">📜 인증서 보기</button>` : ""}
     ${why.length || ev ? `<details class="gwhy"><summary>어떻게 받았을까요?</summary>${why.length ? `<ul class="bonus">${why.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
-      ${ev ? `<div class="evbox">${r.ev!.join(" · ")}<br>${r.tk ? "🎟️ +1" : "🎟️ 오늘은 이미 받았어요"}${r.box ? `<div class="boxopen"><span class="gbox">🎁</span> 깜짝 상자: <b>${r.box}</b></div>` : ""}</div>` : ""}</details>` : ""}
+      ${ev ? `<div class="evbox">${r.ev!.join(" · ")}<br>${r.tk ? "🎟️ +1" : r.tkFull ? `🎟️ ${TK_FULL}` : "🎟️ 오늘은 이미 받았어요"}${r.box ? `<div class="boxopen"><span class="gbox">🎁</span> 깜짝 상자: <b>${r.box}</b></div>` : ""}</div>` : ""}</details>` : ""}
     <button class="pri big gok" data-act="rgift">좋아요!</button></div>`;
 }
 /** 상자 열기(흔들흔들 → 펑! → 하나씩) · 다시 누르면 닫기 */

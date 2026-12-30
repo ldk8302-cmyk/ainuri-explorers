@@ -10,7 +10,7 @@ import { W, SO, AN, ANIM, CATW, catClash } from "./hangul";
 import { OBJ } from "./math";
 import { EW } from "./english";
 import { HABIT, BIRTH, BUG, PLANT, FLOAT, MAG, LIVE, TEMP, LIGHT, FOOD, HOME, GROW, apartRows } from "./science";
-import { INSTRS, PLAY, SPN, TEMPC, COLCAT, SAFE, NOTES } from "./arts";
+import { INSTRS, playRows, SPN, TEMPC, COLCAT, SAFE, NOTES } from "./arts";
 import { INSTR, countRows, shape } from "../art/quizArt";
 import type { Cat } from "./common";
 import { DINO, EWORD, VEH, dlab, vlab } from "./fun";
@@ -321,7 +321,7 @@ const A: Row[] = [
     }
   },
   { f: "match", lo: 2, hi: 4, g: (d) => match("a:sport", "운동과 필요한 물건을 이어요", apartRows(SPN, d >= 3 ? 4 : 3).map((x) => [lab(x[0], x[1]), x[2]])) },
-  { f: "match", lo: 3, hi: 5, g: (d) => match("a:play", "악기와 소리 내는 방법을 이어요", sh(PLAY).slice(0, d >= 4 ? 4 : 3).map((x) => [x[0].startsWith("<svg") ? x[1] : lab(x[0], x[1]), x[2]])) },
+  { f: "match", lo: 3, hi: 5, g: (d) => match("a:play", "악기와 소리 내는 방법을 이어요", playRows(d >= 4 ? 4 : 3).map((x) => [x[0].startsWith("<svg") ? x[1] : lab(x[0], x[1]), x[2]])) },
   { f: "sort", lo: 2, hi: 4, g: () => sortCats("a:warm", TEMPC, 6) },
   { f: "sort", lo: 3, hi: 5, g: (d) => sortCats("a:safe", SAFE, d >= 4 ? 6 : 4) },
   { f: "order", lo: 2, hi: 5, g: (d) => { const k = d >= 4 ? 7 : d >= 3 ? 5 : 4, ns = NOTES.slice(0, k); return slots("a:notes", "order", "‘도’부터 음 이름을 차례로 놓아요", ns.map(() => null), ns, []); } },

@@ -29,7 +29,9 @@ export function coinQ(d: number): TQ {
     case "swap": {
       const [a, b, n] = rp<[string, string, number]>([["백 원", "십 원", 10], ["오백 원", "백 원", 5], ["천 원", "오백 원", 2], ["오천 원", "천 원", 5], ["만 원", "오천 원", 2], ["만 원", "천 원", 10], ["오십 원", "십 원", 5], ["오만 원", "만 원", 5]]);
       const v = MONEY.find((x) => x.name === a)!.v, w = MONEY.find((x) => x.name === b)!;
-      return T("t:mswap", { big: `<div class="mswap">${billCoin(v)}<i>=</i>${billCoin(w.v)}<b>× ?</b></div>`, bk: "html", sub: `${josa(a, "은/는")} ${b}짜리 몇 ${w.bill ? "장" : "개"}와 같을까요?`, opts: o4(n + (w.bill ? "장" : "개"), [2, 3, 4, 5, 8, 10].map((x) => x + (w.bill ? "장" : "개"))), ans: n + (w.bill ? "장" : "개") });
+      const ask = (j: string) => `${josa(a, "은/는")} ${b}짜리 몇 ${j} 같을까요?`, sub = ask(w.bill ? "장과" : "개와");
+      // 🎙️ "장과"는 아직 녹음이 없어요 → 녹음이 생길 때까지는 예전 녹음("장와")으로 읽어요. 네 문장을 녹음하면 voice 를 지워요(docs/voice-google.md)
+      return T("t:mswap", { ...(w.bill ? { voice: ask("장와") } : {}), big: `<div class="mswap">${billCoin(v)}<i>=</i>${billCoin(w.v)}<b>× ?</b></div>`, bk: "html", sub, opts: o4(n + (w.bill ? "장" : "개"), [2, 3, 4, 5, 8, 10].map((x) => x + (w.bill ? "장" : "개"))), ans: n + (w.bill ? "장" : "개") });
     }
     case "who": { const m = rp(MONEY), L = MONEY.filter((x) => (x.v >= 100 && x.v !== 500) === (m.v >= 100 && m.v !== 500)), all = [...L, ...(L.length < 4 ? [{ pic: "거북선" }] : [])]; return T("t:mwho", { big: `<div class="mswap"><b>${m.name}</b></div>`, bk: "html", sub: `${m.name}에는 무엇이 그려져 있을까요?`, opts: o4(m.pic, all.map((x) => x.pic)), ans: m.pic }); }
     case "sort": return { ...sort("t:msort", "동전과 지폐로 나누어요", "동전", "지폐", MONEY.filter((x) => !x.bill).map((x) => won(x.v)), MONEY.filter((x) => x.bill).map((x) => won(x.v)), 4), t: "t:msort" };

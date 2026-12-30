@@ -27,7 +27,7 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await enter(p, "소식이");
     await expect(p.locator("#newsm")).toBeVisible();
     await expect(p.locator("#newsm")).toContainText("새로운 소식");
-    await expect(p.locator("#newsm .newsl li")).toHaveCount(28); // 도전 선물 소식 2 + 28단계 소식 4 + 27단계 1 + 26단계 1 + 25단계 소식 3 + 24단계 1 + 23단계 1 + 22단계 1 + 21단계 1 + 20단계 1 + 18단계 1 + 17단계 1 + 16단계 1 + 15단계 1 + 14단계 1 + 13단계 5 + 지난 소식 1
+    await expect(p.locator("#newsm .newsl li")).toHaveCount(7); await expect(p.locator("#newsm")).not.toContainText("지난 소식"); // 처음 온 친구에게는 이번 소식만
     if (ti.project.name === "w390") await shot(p, "1-업데이트-소식");
     await p.locator("[data-act=newsOk]").click();
     await expect(p.locator("#newsm")).toHaveCount(0);
@@ -51,7 +51,9 @@ test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 
     await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(0);
     await toMap(p); await p.locator(".chp", { hasText: "용암 섬" }).click();
     await toMap(p); await expect(p.locator(".map .reg.lock")).toHaveCount(6);
-    await expect(p.locator(".chname .chlock")).toContainText("배낭 섬");
+    await expect(p.locator(".chname .chlock")).toContainText("‘배낭 섬’을 모두 깨면 열려요");
+    await p.locator(".chp", { hasText: "배낭 섬" }).click(); await expect(p.locator(".chname .chlock")).toContainText("새싹 섬·나침반 섬·수정 섬");
+    await p.locator(".chp", { hasText: "용암 섬" }).click();
     await toMap(p); expect(await p.locator(".map .reg b").allTextContents()).toEqual(["이야기 숲", "추리 탐정 사무소", "큰 수 광산", "꼬마 실험실", "영어 대화 마을", "용암 성"]);
     await toMap(p); if (ti.project.name === "w390") { await p.locator(".mapcard").scrollIntoViewIfNeeded(); await shot(p, "3-도전섬-잠김"); }
     await toMap(p); await p.locator(".map .reg", { hasText: "추리 탐정 사무소" }).click();

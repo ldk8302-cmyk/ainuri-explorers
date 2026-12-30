@@ -1,5 +1,5 @@
 /** 선생님 미션: 날마다 바뀌는 “성과” 미션 + 성과에 따라 달라지는 보상 */
-import { addTicket, addHints } from "./extras";
+import { giveTicket, giveHints } from "./extras";
 import { topicOf, type StageSub } from "../data/regions";
 import type { Player } from "./player";
 import { today } from "../core/util";
@@ -54,10 +54,10 @@ export const REWARD_GUIDE = `100점 🎟️티켓+${MISSION_PT.perfect}P · 90�
 
 /** 미션 보상: 점수가 높을수록 좋은 선물 → 안내 문구 */
 export function missionReward(p: Player, sc: number, noTk = false): string {
-  if (noTk) { addHints(p, 1); return "💡 힌트 +1 (찍어서 푼 단계라 티켓 대신)"; }
+  if (noTk) { return `${giveHints(p, 1)} (찍어서 푼 단계라 티켓 대신)`; }
   const pt = sc >= 100 ? MISSION_PT.perfect : sc >= 90 ? MISSION_PT.good : MISSION_PT.ok;
   p.pt += pt;
-  if (sc >= 90) { addTicket(p); return `🎟️ 티켓 +1 · 💰 +${pt}P`; }
-  addHints(p, 2); return `💡 힌트 +2 · 💰 +${pt}P`;
+  if (sc >= 90) return `${giveTicket(p)} · 💰 +${pt}P`;
+  return `${giveHints(p, 2)} · 💰 +${pt}P`;
 }
 

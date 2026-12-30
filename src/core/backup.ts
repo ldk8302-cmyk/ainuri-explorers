@@ -3,24 +3,37 @@
  * - 이 기기의 내 캐릭터 기록과 설정을 한 덩어리로 묶어요(다른 친구 기록은 넣지 않아요)
  * - 파일로 저장하거나, 짧게 줄인 "이어하기 코드"(글자)로 옮겨요
  * - 서버에는 아무것도 보내지 않아요
+ * - 관리자 · 선생님 정보와 다른 친구의 기록 · 비밀번호는 넣지도, 불러오지도 않아요
  */
 import { LS, st } from "../store";
 
 export interface Backup { app: "ainuri"; v: 1; at: number; me: string; n: string; p: unknown; kv: Record<string, string> }
 
 /** 다른 기기로 옮기면 안 되는 값(반 기록 보관함 · 선생님 화면) */
-const SKIP = /^kk-(p|p@.*|me@.*|tch|tpw|code|pc|cls|tea)$/;
+const SKIP = /^kk-(p|p@.*|me@.*|tch|tpw|tpin|code|pc|cls|tea|adm|admoff|orph)$/;
+/** 친구마다 따로 있는 값: kk-이름-친구id(-…) */
+const OWNER = /^kk-[a-z]+-(p[0-9a-z]+|__[a-z]+)(?:-|$)/;
+/** 친구 모두의 것이 한 칸에 들어 있는 값(그림 비밀번호 · 이 기기에서 맞힌 친구) → 내 것만 골라 옮겨요 */
+const PW = "kk-pw", OK = "kk-pwok";
+const read = (v: string | null | undefined): unknown => { try { return JSON.parse(v || "null"); } catch { return null; } };
+const pwMap = (v: string | null | undefined) => { const m = read(v); return m && typeof m === "object" && !Array.isArray(m) ? (m as Record<string, string>) : {}; };
+const okList = (v: string | null | undefined) => { const a = read(v); return Array.isArray(a) ? a.filter((x): x is string => typeof x === "string") : []; };
+/** 이 값을 me 의 기록으로 옮겨도 되나요? */
+const mine = (k: string, me: string) => /^kk[-_]/.test(k) && !SKIP.test(k) && k !== PW && k !== OK && (OWNER.exec(k)?.[1] ?? me) === me;
 
-function keys(): string[] {
+function keys(me: string): string[] {
   const out: string[] = [];
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^kk[-_]/.test(k) && !SKIP.test(k)) out.push(k); } } catch { /* */ }
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && mine(k, me)) out.push(k); } } catch { /* */ }
   return out;
 }
 
 export function makeBackup(): Backup | null {
   if (!st.me || !st.P[st.me]) return null;
   const kv: Record<string, string> = {};
-  for (const k of keys()) { const v = LS.get(k); if (v !== null) kv[k] = v; }
+  for (const k of keys(st.me)) { const v = LS.get(k); if (v !== null) kv[k] = v; }
+  const pw = pwMap(LS.get(PW))[st.me];
+  if (pw) kv[PW] = JSON.stringify({ [st.me]: pw });
+  if (okList(LS.get(OK)).includes(st.me)) kv[OK] = JSON.stringify([st.me]);
   return { app: "ainuri", v: 1, at: Date.now(), me: st.me, n: st.P[st.me].n, p: st.P[st.me], kv };
 }
 
@@ -62,7 +75,10 @@ function check(o: unknown): Backup {
 
 /** 불러오기: 내 캐릭터를 이 기기 기록에 넣고 설정을 덮어써요(다른 친구 기록은 그대로) */
 export function applyBackup(b: Backup) {
-  for (const [k, v] of Object.entries(b.kv)) if (/^kk[-_]/.test(k) && !SKIP.test(k) && typeof v === "string") LS.set(k, v);
+  for (const [k, v] of Object.entries(b.kv)) if (mine(k, b.me) && typeof v === "string") LS.set(k, v);
+  const pw = pwMap(b.kv[PW])[b.me];
+  if (typeof pw === "string") LS.set(PW, JSON.stringify({ ...pwMap(LS.get(PW)), [b.me]: pw }));
+  if (okList(b.kv[OK]).includes(b.me)) LS.set(OK, JSON.stringify([...new Set([...okList(LS.get(OK)), b.me])]));
   let all: Record<string, unknown> = {};
   try { all = JSON.parse(LS.get("kk-p") || "{}") || {}; } catch { all = {}; }
   all[b.me] = b.p;

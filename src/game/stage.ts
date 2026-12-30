@@ -12,7 +12,7 @@ import { REG, GROUP_BY, TEACHERS, CHAPTERS, type StageSub } from "../data/region
 import { chDone, chOpen, isHard, nextReg, passOf, setSteps, steps } from "./map";
 import { rp } from "../core/util";
 import { rollDay, type Player } from "./player";
-import { addBonusPlay, addTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, luckySticker, masterSticker, mixBonus, surpriseBox, takeStkNews, stkLabel } from "./extras";
+import { addBonusPlay, giveTicket, eventTicket, giftItem, giveRandomSticker, giveSticker, goalStep, highStreak, luckySticker, masterSticker, mixBonus, surpriseBox, takeStkNews, stkLabel } from "./extras";
 import { STK_BY } from "../data/stickers";
 import type { MissionCtx } from "./missions";
 import { checkMissions } from "./activity";
@@ -208,7 +208,7 @@ export function recordDone(S: Stage, p: Player, first: boolean) {
 /** 맞히면 10점, 틀릴 때마다 −3점 */
 export const gainFor = (w: number) => Math.max(0, 10 - 3 * w);
 
-export interface Result { /** 새로 생긴 장난감(놀이 상자) */ toy?: string; /** 이야기 모험: 이야기에서 해낸 일 한마디 */ story?: string; lh?: boolean; sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[]; tk?: boolean; pt?: number; noTk?: boolean; need?: number; re?: boolean; play?: boolean; ri?: number; box?: string; prac?: boolean; lvg?: LvGain; lv?: number; lsub?: string }
+export interface Result { /** 티켓을 받을 차례였지만 벌써 가득이에요 */ tkFull?: boolean; /** 새로 생긴 장난감(놀이 상자) */ toy?: string; /** 이야기 모험: 이야기에서 해낸 일 한마디 */ story?: string; lh?: boolean; sc: number; stars: number; bonus: number; got: number; lines: string[]; win: boolean; levelUp: boolean; mapPass: boolean | null; msg: string; ev?: string[]; tk?: boolean; pt?: number; noTk?: boolean; need?: number; re?: boolean; play?: boolean; ri?: number; box?: string; prac?: boolean; lvg?: LvGain; lv?: number; lsub?: string }
 
 export function finishStage(S: Stage, p: Player): Result {
   rollDay(p);
@@ -238,7 +238,7 @@ export function finishStage(S: Stage, p: Player): Result {
           tickets.push("👑 도전 보스 특별 티켓");
           if (giveSticker(p, "xb")) lines.push("🔥 도전 보스 스티커!");
           const st = giveRandomSticker(p, 2);
-          lines.push(`🏅 도전 보스 선물 🎟️ + ${stkLabel(st)}`);
+          lines.push(`🏅 도전 보스 선물 ${stkLabel(st)}`); // 티켓은 찍지 않았을 때만 아래에서 따로 알려요
         }
       } else {
         if (hard) { bonus += STAGE.hard; lines.push(`🔥 도전 섬 +${STAGE.hard}P`); }
@@ -249,8 +249,7 @@ export function finishStage(S: Stage, p: Player): Result {
         const c = CHAPTERS[g.ch];
         lines.push(`⭐ 별 조각을 찾았어요! ${CHAPTERS.filter((_, k) => chDone(a, k)).length}/${CHAPTERS.length}`);
         lines.push(`🎉 ${c.icon} ${c.name} 클리어! ${giftItem(p, hard ? 400 : 150)}`);
-        addBonusPlay(p.id); play = true;
-        lines.push("⚡ 놀이 기회 +1");
+        if (addBonusPlay(p.id)) { play = true; lines.push("⚡ 놀이 기회 +1"); }
         if (giveSticker(p, "xi")) lines.push("🏝️ 섬 정복 스티커!");
         const nx = CHAPTERS[g.ch + 1];
         if (nx && nx.hard && chOpen(a, g.ch + 1)) lines.push(`🔓 새 섬 ${nx.icon} ${nx.name}!`);
@@ -264,12 +263,6 @@ export function finishStage(S: Stage, p: Player): Result {
   if (S.first >= 8) { bonus += STAGE.firstTry; lines.push(`🧐 한 번에 ${S.first}개! +${STAGE.firstTry}P`); }
   // 노력 보상: 점수가 낮아도 끝까지 한 친구에게
   if (sc < 70) { bonus += STAGE.effort; lines.push(`💪 끝까지 해냈어요 +${STAGE.effort}P`); }
-  let levelUp = false;
-  if (sc >= 80) {
-    const ks: ("hL" | "mL")[] = S.grp || S.lv ? [] : S.sub === "h" ? ["hL"] : S.sub === "m" ? ["mL"] : S.sub === "x" ? ["hL", "mL"] : [];
-    ks.forEach((k) => { if (N(p[k]) < 5) { p[k] = N(p[k]) + 1; levelUp = true; } });
-    if (levelUp) lines.push("⬆️ 레벨이 올랐어요!");
-  }
   // 세트 효과(세트를 모두 입고 있을 때)
   const pw = powersOf(eqOf(p));
   let ptMul = 1, xpMul = 1;
@@ -285,36 +278,38 @@ export function finishStage(S: Stage, p: Player): Result {
   // 과목별 단계 연습: 단계 기록 + 처음 습득하면 메달·스티커·힌트(포인트는 절반 규칙 없이 그대로)
   let lvg: LvGain | undefined;
   if (S.lv) { lvg = recordLv(p, S.sub as LvSubj, S.lv, sc, S.lh); lines.unshift(...lvg.lines); }
+  // 레벨 업 = 학습방 단계를 처음 습득했을 때. 아이가 고른 단계(hL · mL)는 모험이나 점수로 바꾸지 않아요
+  const levelUp = !!lvg?.first && !S.lh;
   const got = Math.round((sc + bonus) * mul * xpMul);
   // 포인트는 점수의 일부만(아이템을 너무 빨리 사지 않도록) + 보너스
   const ptGot = Math.round((Math.round(sc * PT_RATE) + bonus) * mul * ptMul);
   p.xp += got; p.pt += ptGot; p.wx += got; p.ts = Date.now();
-  // 이벤트(본게임에서만): 100점 · 레벨 업 · 지역 클리어 → 미니게임 티켓(하루 1장까지)·깜짝 상자
+  // 이벤트(본게임에서만): 100점 · 지역 클리어 → 미니게임 티켓(하루 1장까지)·깜짝 상자
   const ev: string[] = [];
-  if (levelUp) giveSticker(p, "xl");
+  if (levelUp && giveSticker(p, "xl")) lines.push(`⬆️ ${stkLabel("xl")} 스티커!`);
   if (!prac) {
     if (sc === 100) ev.push("💯 100점");
-    if (levelUp) ev.push("⬆️ 레벨 업");
     if (mapPass && S.boss && !S.re) ev.push("🗺️ 지역 클리어");
   }
   // 높은 점수 연속(본게임 90점 이상 2번 연속) → 놀이 기회 +1
-  if (!prac && highStreak(p.id, sc) && !noTk) { addBonusPlay(p.id); play = true; lines.push("⚡ 90점 2번 연속! 놀이 기회 +1"); }
-  let tkGot = false, box: string | undefined;
+  if (!prac && highStreak(p.id, sc) && !noTk && addBonusPlay(p.id)) { play = true; lines.push("⚡ 90점 2번 연속! 놀이 기회 +1"); }
+  let tkGot = false, tkFull = false, box: string | undefined;
   if (noTk) {
     lines.push(`🚫 찍은 것 같아요 · 🎟️ 없어요`);
     goalStep(p, undefined, true);
   } else {
-    tkGot = ev.length > 0 && eventTicket(p);
+    const had = N(p.tk), won = ev.length > 0 && eventTicket(p);
+    tkGot = N(p.tk) > had; tkFull = won && !tkGot;
     if (ev.length) box = surpriseBox(p) ?? undefined;
     const ms = masterSticker(p, S.grp, sc); if (ms) lines.push(ms);
     if (prac) lines.push(...pracStamp(p, sc));
-    for (const t of tickets) { addTicket(p); lines.push(`🎟️ ${t} +1`); }
+    for (const t of tickets) lines.push(`${t}: ${giveTicket(p)}`);
     lines.push(...goalStep(p));
   }
   if (!noTk) lines.push(...mixBonus(p, S.map ? "map" : "learn"));
   lines.push(...takeStkNews(), ...giftNews(p));
   const msg = sc === 100 ? "우와! 100점이야! 너는 최고의 탐험가야!" : sc >= 90 ? "정말 대단해! 거의 다 맞혔어!" : sc >= 70 ? "아주 잘했어! 멋진 탐험가야!" : sc >= 50 ? "잘했어! 조금만 더 하면 별이 더 생겨!" : "끝까지 해낸 네가 정말 멋져! 우리 같이 또 해 보자!";
-  return { sc, stars, bonus, got, lines, win: sc >= 70, levelUp, mapPass, msg, ev, tk: tkGot, pt: ptGot + (lvg?.pt || 0), noTk, need: S.need, re: S.re, play, ri: S.ri, box, prac, lvg, lh: S.lh, lv: S.lv, lsub: S.lv ? S.sub : undefined };
+  return { sc, stars, bonus, got, lines, win: sc >= 70, levelUp, mapPass, msg, ev, tk: tkGot, tkFull, pt: ptGot + (lvg?.pt || 0), noTk, need: S.need, re: S.re, play, ri: S.ri, box, prac, lvg, lh: S.lh, lv: S.lv, lsub: S.lv ? S.sub : undefined };
 }
 
 export const STAGE_SIZE = STAGE_LEN;

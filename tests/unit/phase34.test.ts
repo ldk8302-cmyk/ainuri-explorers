@@ -240,14 +240,14 @@ describe("4단계: 출석·목표·복습·스티커·이벤트", () => {
     expect(p.gk).toBe(1); expect(p.tk).toBe(2); expect(p.stk).toContain("xg");
     expect(goalStep(p)).toEqual([]);
   });
-  test("이벤트: 100점·레벨 업이면 미니게임 티켓(하루 1장), 90점은 티켓 없음", () => {
+  test("이벤트: 100점이면 미니게임 티켓(하루 1장), 90점은 티켓 없음", () => {
     const p = blank("p6");
     p.day = today(); p.th = p.tm = p.tj = 1; // 오늘의 선생님 미션(날짜마다 바뀌어요)은 이미 했다고 두고 시험해요 — 미션 날이면 티켓이 더 나와요
     const S = startStage(p, "x", true, undefined, 0); // 이벤트는 본게임(탐험 지도)에서만
     S.pts = 100;
     const r = finishStage(S, p);
-    expect(r.ev).toContain("💯 100점"); expect(r.ev).toContain("⬆️ 레벨 업");
-    expect(p.tk).toBe(1); expect(p.stk).toContain("xl");
+    expect(r.ev).toContain("💯 100점"); expect(r.ev).not.toContain("⬆️ 레벨 업"); // 모험은 학습방 단계를 올리지 않아요
+    expect(p.tk).toBe(1); expect([p.hL, p.mL]).toEqual([1, 1]);
     const S2 = startStage(p, "x", true, undefined, 0); S2.pts = 60;
     expect(finishStage(S2, p).ev).toEqual([]);
     const S3 = startStage(p, "x", true, undefined, 0); S3.pts = 90;

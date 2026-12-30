@@ -64,7 +64,7 @@ export const SUBJ_BADGE: Record<LvSubj, string> = { h: "xh", m: "xq", e: "xe", s
 export const BADGE: Record<string, [string, string, string]> = {
   x3: ["3일 연속 출석!", "", ""], x7: ["7일 연속 출석!", "", ""], xg: ["오늘의 목표 해내기!", "tab", "home"],
   xm: ["크리스마스에 와요!", "", ""], xn: ["설날에 와요!", "", ""], xk: ["어린이날에 와요!", "", ""],
-  xl: ["레벨 업 하기!", "tab", "map"], xb: ["도전 보스 이기기!", "tab", "map"], xi: ["섬 하나 다 깨기!", "tab", "map"],
+  xl: ["레벨 업 하기!", "tab", "learn"], xb: ["도전 보스 이기기!", "tab", "map"], xi: ["섬 하나 다 깨기!", "tab", "map"],
   xo: [`책 ${BOOK.badgeAt}권 다 읽기!`, "stories", ""],
   xc: ["코딩 주제 80점!", "topic", "code"], xt: ["시계 읽기 주제 80점!", "topic", "clock"], xs: ["돈 세기 주제 80점!", "topic", "shop"], xj: ["국내 유명한 곳 퀴즈 80점!", "topic", "spot-kr"],
   xy: ["달력·날짜 주제 80점!", "topic", "cal"], xw: ["세계 여행 퀴즈 80점!", "topic", "world"], xp: ["유명한 곳 퀴즈 80점!", "topic", "spot"], xu: ["위인 퀴즈 80점!", "topic", "great"], xf: ["꽃과 식물이나 동물 퀴즈 80점!", "topic", "flower"],

@@ -238,7 +238,7 @@ function goCard(p: Player, a: number[], nx: number, all: boolean, boss: boolean)
 
 /** 학습방 · 놀이방 · 영어 명작방(41단계: 그림책방에서 이름 바꿈) */
 function rooms(p: Player) {
-  const pg = N(p.pg), boxOn = boxOpen(p), ng = boxOn ? newGames(p) : 0, rd = readCount(p.id);
+  const pg = N(p.pg), boxOn = boxOpen(p), ng = boxOn ? newGames(p) : 0, rd = readCount(p);
   const gsub = !boxOn ? "🔒" : `${evOn() ? "🎄 모두 열림" : `🎟️ ${N(p.tk)}`}</small><small class="rplay">⚡ ${unlimitedPlay() ? "♾️" : `${playLeft(p.id)}/${playMax()}`}`;
   const gnb = !boxOn ? "" : ng ? `<span class="nb">NEW!</span>` : "";
   return `<div class="rooms">
@@ -277,7 +277,7 @@ export function mapView() {
     return `<button class="chp ${k === ch ? "on" : ""} ${ok ? "ok" : lk ? "lock" : ""}" data-act="mapch" data-arg="${k}"${k === ch ? ' aria-current="true"' : ""}><img src="art/islands/is-${k + 1}.webp?v=3" width="1200" height="675" alt="" draggable="false" decoding="async"><span class="isnm">${c.name}</span>${lk ? '<i class="fog" aria-hidden="true"><b></b><b></b><b></b><b></b></i><span class="islk" aria-label="잠겨 있어요">🔒</span>' : ok ? '<span class="isok" aria-label="모두 통과했어요">⭐</span>' : ""}${k === curCh && !lk && !all ? `<span class="isme" aria-hidden="true">${av(lookOf(p), { size: 58 })}</span>` : ""}</button>`;
   }).join("");
   const dotsHtml = CHAPTERS.map((_, k) => `<i class="${k === ch ? "on" : ""} ${chDone(a, k) ? "ok" : ""}"></i>`).join("");
-  const chNote = chLock ? `<small class="chlock">🔒 ${CHAPTERS[ch - 1]?.name ?? ""} 다음에 열려요</small>`
+  const chNote = chLock ? `<small class="chlock">🔒 ${lockReason(a, REG.findIndex((g) => g.ch === ch))}</small>`
     : C.hard ? `<small class="chhard">🔥 🎯${C.pass}점</small>` : `<small class="chfree">🎯 ${C.pass}점</small>`;
   const R0 = all ? null : REG[nx];
   const theme = R0 && R0.th.length === 1 ? THEMES[R0.th[0]]?.name : "";
@@ -851,7 +851,7 @@ export function friendModal(f: Player) {
   const worn = Object.values(eqOf(f)).filter((id) => IT[id]);
   const me = f.id === st.me;
   // 친구끼리 단계(Lv.)를 견주지 않게, 모으고 해낸 것만 보여 줘요
-  const got: [string, number, string][] = [["🗺️", steps(f).filter((n) => n >= 4).length, "탐험한 곳"], ["📖", Object.keys(booksOf(f)).length, "읽은 책"], ["🌟", f.stk.length, "스티커"], ["👗", f.own.length, "아이템"]];
+  const got: [string, number, string][] = [["🗺️", steps(f).filter((n) => n >= 4).length, "탐험한 곳"], ["📖", readCount(f), "읽은 책"], ["🌟", f.stk.length, "스티커"], ["👗", f.own.length, "아이템"]];
   // ✏️ 학습방: 과목마다 모은 ⭐(기본 + 도전)
   const LS = LV_ALL.map((s): [string, string, number] => [SUBJ_INFO[s].icon, SUBJ_INFO[s].name, [1, 2, 3, 4, 5].reduce((n, l) => n + starsOf(f, s, l) + starsOf(f, s, l, true), 0)]), sum = LS.reduce((n, x) => n + x[2], 0);
   return `<div class="mbox fbox">
@@ -949,7 +949,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
       <li>🚀 <b>모험</b>: 섬 여섯 곳을 다니며 이야기 속 문제를 풀어요. 섬을 다 깨면 별 조각을 받아요.</li>
       <li>✏️ <b>학습방</b>: 과목마다 5단계예요. ${LV_PASS}점을 넘을 때마다 ⭐ 하나, 단계마다 다섯 개까지 모아요.</li>
       <li>📖 <b>영어 명작방</b>: 한글·영어로 읽어 주는 그림책이에요.</li>
-      <li>🎮 <b>놀이방</b>: 🎟️ 티켓 1장으로 한 번 놀아요. 모험 · 책 · 학습방을 하면 놀이가 하나씩 열려요. 티켓은 선생님 미션과 오늘의 ⭐ 목표로 받아요. 문제를 읽지 않고 찍으면 못 받아요.</li>
+      <li>🎮 <b>놀이방</b>: 🎟️ 티켓 1장으로 한 번 놀아요. 잘못 눌러서 10초 안에 그만두면 티켓을 돌려줘요. 모험 · 책 · 학습방을 하면 놀이가 하나씩 열려요. 티켓은 선생님 미션과 오늘의 ⭐ 목표로 받아요. 문제를 읽지 않고 찍으면 못 받아요.</li>
       <li>🥚 <b>누리</b>: 문제를 풀어 모은 💰 포인트로 밥을 주면 자라요. 간식을 너무 많이 주거나 돌보지 않으면 아파요.</li>
       <li>🛍️ <b>상점 · 스티커북</b>: 섬과 마을을 통과하면 새 물건이 열려요. 포인트로 사거나, 책 · 별 · 위인 · 출석 · 스티커로 🏅 도전 선물을 받아요(문제를 다 풀면 나오는 🎁 상자나 상점에서).</li>
     </ul>
@@ -1009,6 +1009,7 @@ export function reportModal(p: Player) {
 export const NEWS_VER = "30";
 /** 📢 업데이트 소식(이번 소식 + 예전에 못 본 소식) */
 export function newsModal(prev = "") {
+  const seen = prev ? Number(prev) || 0 : Infinity; // 처음 온 친구에게는 지난 소식을 보여 주지 않아요
   const L = [
     ["🏅", "<b>도전 선물</b>: 책을 읽고, 별을 모으고, 위인을 만나면 멋진 옷과 친구를 <b>그냥 받아요</b>!"],
     ["🗺️", "상점과 놀이방이 <b>마을 · 섬을 통과할 때마다</b> 새로 열려요 · 🌈 골고루 공부하면 포인트가 더!"],
@@ -1018,33 +1019,33 @@ export function newsModal(prev = "") {
     ["👫", "<b>친구</b> 탭에서 함께하는 친구들이 <b>어떻게 꾸몄는지</b> 구경해요"],
     ["🎤", "<b>영어 말하기</b> 문제가 많아졌어요 · 그린 그림을 누르면 <b>크게 🔍</b>"]
   ];
-  if (Number(prev || 0) < 27) L.push(["📖", "지난 소식: 명작·옛이야기를 끝까지 다시 쓰고, 한국어도 녹음 목소리로 읽어 줘요"]);
-  if (Number(prev || 0) < 26) L.push(["🏰", "지난 소식: 그림책방에 세계 명작·우리 옛이야기 12권"]);
-  if (Number(prev || 0) < 25) L.push(
+  if (seen < 27) L.push(["📖", "지난 소식: 명작·옛이야기를 끝까지 다시 쓰고, 한국어도 녹음 목소리로 읽어 줘요"]);
+  if (seen < 26) L.push(["🏰", "지난 소식: 그림책방에 세계 명작·우리 옛이야기 12권"]);
+  if (seen < 25) L.push(
     ["🧸", "글은 줄이고 <b>그림</b>은 크게! 선생님 얼굴을 누르면 미션을 <b>🔊 읽어 줘요</b>"],
     ["🚀", "<b>출발하기</b>를 누르면 탐험 지도로 가요 · 학습방은 <b>📚 과목 / 🌈 주제</b>로 나눴어요"],
     ["📖", "줄인 설명은 <b>⚙️ 설정 → 부모님 메뉴 → 더 보기 → 📖 게임 안내</b>에 모았어요"]
   );
-  if (Number(prev || 0) < 24) L.push(["🏠", "지난 소식: 새 홈 · 학습방·놀이방·그림책방 · 아래 탭"]);
-  if (Number(prev || 0) < 23) L.push(["📖", "지난 소식: 한·영 그림책 · 영어 듣기·읽기·쓰기·말하기 새 문제 · 결과 화면 정리"]);
-  if (Number(prev || 0) < 22) L.push(["📚", "지난 소식: 그림책 읽기 · 🥚 누리 · 📅 주간 도전 · 그림책 그림 · 🎙️ 영어 녹음 목소리 · 💾 기록 백업"]);
-  if (Number(prev || 0) < 21) L.push(["🧩", "지난 소식: 그림책 놀이방 · 밑그림 72가지 · 그림 퍼즐"]);
-  if (Number(prev || 0) < 20) L.push(["🔬", "지난 소식: 과학·예체능·코딩 1~5단계 · ⭕❌ 문제 · 첫 오답 힌트 · 영어로 묻고 🇰🇷 한국어 도움"]);
-  if (Number(prev || 0) < 18) L.push(["✏️", "지난 소식: 끝까지 쓰는 따라 쓰기 · 말하기 문제 🎤 · 그림 비밀번호 🔑 · 학습지처럼 차근차근 문제"]);
-  if (Number(prev || 0) < 17) L.push(["📚", "지난 소식: 과목별 연습 <b>1~5단계</b> · 단계 메달·👑 왕관·박사 스티커 · 탐험 지도 섬별 수준"]);
-  if (Number(prev || 0) < 16) L.push(["🔊", "지난 소식: 읽는 보기가 빛나요 · 힌트 두 번 · 세트 효과 · 스티커 크게 보기 · 부모님 메뉴 무제한"]);
-  if (Number(prev || 0) < 15) L.push(
+  if (seen < 24) L.push(["🏠", "지난 소식: 새 홈 · 학습방·놀이방·그림책방 · 아래 탭"]);
+  if (seen < 23) L.push(["📖", "지난 소식: 한·영 그림책 · 영어 듣기·읽기·쓰기·말하기 새 문제 · 결과 화면 정리"]);
+  if (seen < 22) L.push(["📚", "지난 소식: 그림책 읽기 · 🥚 누리 · 📅 주간 도전 · 그림책 그림 · 🎙️ 영어 녹음 목소리 · 💾 기록 백업"]);
+  if (seen < 21) L.push(["🧩", "지난 소식: 그림책 놀이방 · 밑그림 72가지 · 그림 퍼즐"]);
+  if (seen < 20) L.push(["🔬", "지난 소식: 과학·예체능·코딩 1~5단계 · ⭕❌ 문제 · 첫 오답 힌트 · 영어로 묻고 🇰🇷 한국어 도움"]);
+  if (seen < 18) L.push(["✏️", "지난 소식: 끝까지 쓰는 따라 쓰기 · 말하기 문제 🎤 · 그림 비밀번호 🔑 · 학습지처럼 차근차근 문제"]);
+  if (seen < 17) L.push(["📚", "지난 소식: 과목별 연습 <b>1~5단계</b> · 단계 메달·👑 왕관·박사 스티커 · 탐험 지도 섬별 수준"]);
+  if (seen < 16) L.push(["🔊", "지난 소식: 읽는 보기가 빛나요 · 힌트 두 번 · 세트 효과 · 스티커 크게 보기 · 부모님 메뉴 무제한"]);
+  if (seen < 15) L.push(
     ["🧭", "<b>탐험을 떠나자!</b>가 본게임이에요. 연습장은 포인트 절반 + ✏️ 연습 도장"]
   );
-  if (Number(prev || 0) < 14) L.push(["🔍", "퀴즈를 꼼꼼히 다시 살펴봤어요: 영어 문제의 그림·보기·말투를 다듬었어요"]);
-  if (Number(prev || 0) < 13) L.push(
+  if (seen < 14) L.push(["🔍", "퀴즈를 꼼꼼히 다시 살펴봤어요: 영어 문제의 그림·보기·말투를 다듬었어요"]);
+  if (seen < 13) L.push(
     ["⚙️", "캐릭터 왼쪽 <b>⚙️ 설정</b> 버튼에 음악·소리·로그아웃·부모님 메뉴가 모였어요"],
     ["👨‍👩‍👧", "<b>부모님 메뉴</b>: 성장 리포트 · 공부 시간·쉬는 시간 · 놀이방 횟수 정하기 · 지인에게 소개하기 · 기록 관리"],
     ["🎨", "남자 친구는 파란 하늘에 공룡·자동차, 여자 친구는 분홍 하늘에 공주·궁전 바탕화면!"],
     ["🎶", "배경음악 5곡 추가! 소풍 가는 길 · 꼬마 행진 · 회전목마 · 우주 탐험 · 바닷가 산책"],
     ["😊", "꾸미기에 <b>얼굴</b>이 생겼어요: 얼굴형 · 눈 모양 · 입 모양을 바꿔요 (화장은 <b>메이크업</b>으로)"]
   );
-  if (Number(prev || 0) < 12) L.push(["🤖", "지난 소식: 코딩 · 시간·달력 · 돈·가게 놀이 · 직업 탐험 · 스티커 46종 · 깜짝 상자"]);
+  if (seen < 12) L.push(["🤖", "지난 소식: 코딩 · 시간·달력 · 돈·가게 놀이 · 직업 탐험 · 스티커 46종 · 깜짝 상자"]);
   return `<div class="mbox news">
     <div class="newsic">📢</div>
     <h2>새로운 소식이 있어요!</h2>
