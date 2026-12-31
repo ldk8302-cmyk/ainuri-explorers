@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { closeStamp, enter, fakeSpeech, LOCAL, toQuiz } from "./helpers";
+import { closeStamp, enter, fakeSpeech, LOCAL, toQuiz, pickBook } from "./helpers";
 
 /** 📖 85단계: 표지는 한 번만 · 질문은 영어 목소리 → 한국어 · 읽는 동안 눈 쉬기 화면 없음 · 읽은 지 몇 분 */
 test("읽던 책은 표지가 한 번만 나오고, 자동 재생 옆에 같은 모양으로 읽은 지 몇 분 지났는지 보여요", async ({ page: p }) => {
   await p.clock.install(); await p.goto(LOCAL); await enter(p, "표지한번"); await closeStamp(p);
-  await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:cinderella"]').click(); await p.locator("#sresume .srfirst").click();
+  await p.locator("[data-act=stories]").first().click(); await pickBook(p, "cinderella"); await p.locator("#sresume .srfirst").click();
   const t = p.locator(".rdt b"); await expect(t).toHaveText("방금 시작");
   const same = () => p.evaluate(() => { const [a, b] = [...document.querySelectorAll(".sapair > *")].map((e) => { const h = e as HTMLElement, c = getComputedStyle(e); return [h.offsetWidth, h.offsetHeight, h.offsetTop, c.borderRadius, c.fontSize].join(); }); return a === b; });
   expect(await same()).toBe(true);
@@ -16,13 +16,13 @@ test("읽던 책은 표지가 한 번만 나오고, 자동 재생 옆에 같은 
   await p.locator('[data-s="small"]').click(); await expect(t).toHaveText("2분 지남"); expect(await same()).toBe(true);
   // ✕ 책 닫기 → 책 고르는 화면(작게 보기 · 크게 보기 모두)
   await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible();
-  await p.locator('[data-s="o:cinderella"]').click(); await expect(p.locator("#sresume .srgo")).toBeVisible();
+  await pickBook(p, "cinderella"); await expect(p.locator("#sresume .srgo")).toBeVisible();
   await p.locator("#sresume .srfirst").click(); await expect(p.locator("#sresume")).toHaveCount(0); await expect(p.locator("#stext")).toContainText("옛날 옛날에");
 });
 test("책을 읽는 동안에는 눈 쉬기도 쉬는 시간도 뜨지 않고, 책을 닫으면 알려요", async ({ page: p }) => {
   await p.goto(LOCAL); await enter(p, "눈쉬기"); await closeStamp(p);
   const tick = () => p.evaluate(() => (window as any).__kk.study.tick());
-  await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:cinderella"]').click(); await p.locator("#sresume .srfirst").click(); await expect(p.locator("#stext")).toBeVisible();
+  await p.locator("[data-act=stories]").first().click(); await pickBook(p, "cinderella"); await p.locator("#sresume .srfirst").click(); await expect(p.locator("#stext")).toBeVisible();
   await p.evaluate(() => (window as any).__kk.study.eyes()); await tick(); await expect(p.locator("#rest")).toHaveCount(0);
   await p.evaluate(() => (window as any).__kk.study.set(60)); await tick(); await expect(p.locator("#brk")).toHaveCount(0);
   await p.evaluate(() => (window as any).__kk.study.clear());
@@ -37,7 +37,7 @@ test("영어 질문은 영어 목소리로, 한국어 뜻은 한국어 목소리
   test.setTimeout(90_000);
   await p.addInitScript(fakeSpeech);
   await p.goto(LOCAL + "?preview=on"); await enter(p, "질문"); await closeStamp(p);
-  await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:pu"]').click(); await p.locator("#sresume .srfirst").click(); await expect(p.locator("#stext")).toBeVisible();
+  await p.locator("[data-act=stories]").first().click(); await pickBook(p, "pu"); await p.locator("#sresume .srfirst").click(); await expect(p.locator("#stext")).toBeVisible();
   await p.evaluate(() => { (window as any).__said.length = 0; }); await toQuiz(p); await toQuiz(p); // 화면이 80쪽보다 많은 책
   const q = () => p.evaluate(() => (window as any).__said.filter((x: any) => /^Where was the road|^푸언니 마을로 가는 길은/.test(x.text)).map((x: any) => [x.lang, x.text]));
   await expect.poll(q, { timeout: 15_000 }).toEqual([["en-US", "Where was the road?"], ["ko-KR", "푸언니 마을로 가는 길은 어디에 있었나요?"]]);
@@ -48,7 +48,7 @@ test("보기도 하나씩 읽어 줘요: 읽는 보기가 반짝이고, 고르�
   test.setTimeout(90_000);
   await p.addInitScript(fakeSpeech);
   await p.goto(LOCAL + "?preview=on"); await enter(p, "보기"); await closeStamp(p);
-  await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:cinderella"]').click(); await p.locator("#sresume .srfirst").click(); await expect(p.locator("#stext")).toBeVisible();
+  await p.locator("[data-act=stories]").first().click(); await pickBook(p, "cinderella"); await p.locator("#sresume .srfirst").click(); await expect(p.locator("#stext")).toBeVisible();
   await toQuiz(p); await p.evaluate(() => { (window as any).__said.length = 0; }); await p.locator('[data-s="qread"]').click();
   await expect(p.locator(".sopt.reading")).toHaveCount(1, { timeout: 15_000 });
   const names = (await p.locator(".sopts .sopt small, .sopts .sopt .qtx b").allTextContents()).map((x) => x.trim());

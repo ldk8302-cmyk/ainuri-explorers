@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, nextPic, openBook } from "./helpers";
+import { LOCAL, enter, nextPic, openBook, toRoom } from "./helpers";
 
 // 40단계: 그림책은 열면 바로 전체 화면이에요. 이 파일은 작은 읽기 화면을 시험해서 예전 화면으로 열어요
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("kk-bk", "s")); });
@@ -19,9 +19,9 @@ test.describe("30단계: 세계 명작 새 그림", () => {
     await p.goto(LOCAL); await enter(p, "새그림");
     await p.locator("[data-act=stories]").click();
     // 세계 명작 7권 + 옛이야기 5권 표지는 새 그림
-    await expect(p.locator('[data-s="o:redhood"]')).toBeVisible();
+    await toRoom(p, "redhood");
     const covers = await loads(p, '.sbook svg.painted image');
-    expect(covers.n).toBeGreaterThanOrEqual(12); expect(covers.ok).toBe(true); // 36단계부터 다른 책 표지도 그린 그림
+    expect(covers.n).toBeGreaterThanOrEqual(10); expect(covers.ok).toBe(true); // 36단계부터 다른 책 표지도 그린 그림
     await openBook(p, "redhood");
     await expect(p.locator(".sart > svg.painted image")).toHaveAttribute("href", /art\/tales\/redhood\/redhood-p01\.webp$/);
     await expect(p.locator(".spop svg.painted image")).toHaveAttribute("href", /art\/chars\/ch-redhood\.webp$/);
@@ -47,6 +47,7 @@ test.describe("30단계: 세계 명작 새 그림", () => {
         if (await p.locator(".squiz").count()) break;
       }
       await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible();
+      await p.locator('#storym [data-s="rooms"]').click(); // 다른 방의 책도 읽게 방 고르기로
     }
   });
 

@@ -12,7 +12,7 @@ export type Page = [string, string, string] | [string, string, string, number];
 /** pre: 아직 배포하지 않은 미리 보기 책(주소에 ?preview=on 을 붙여 들어온 기기에서만 보여요) */
 /** 🔒 cls: 파랑새반에서만 보이는 글(화면 번호 → [한국어, 영어]). pages 에는 늘 실제 이름을 뺀 공개용 글을 둬요 · pub: 공개 화면의 동그라미 이름표
  *  화면에 보이는 글은 꼭 storyFor() 를 거쳐요 */
-export interface Story { cls?: Record<string, [string, string]>; pub?: Record<string, string>; k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cuts?: string[]; cat: "world" | "korea" | "blue" | "sea"; on?: string; pre?: boolean }
+export interface Story { cls?: Record<string, [string, string]>; pub?: Record<string, string>; k: string; title: string; en: string; pages: Page[]; quiz: StoryQ[]; cuts?: string[]; cat: "world" | "korea" | "blue" | "pu" | "sea"; on?: string; pre?: boolean }
 
 
 /** 세계 명작(7) · 전래동화(5): 아이들이 이미 아는 이야기를 처음부터 끝까지 9~12쪽으로 다시 썼어요. 쪽마다 장면 그림이 바뀌어요 */
@@ -1337,7 +1337,7 @@ export const SEA: Story[] = [
   ] },
   /** 🏮 파랑새반 이야기 5권 「푸언니 마을의 노란 등불」: 채빈이와 동생 채은이가 푸언니의 엄마 아빠가 사는 천 인형 마을에 다녀와요(표지 + 22쪽).
    *  원고(최종본)는 scripts/story/pu.py 그대로(한 줄 = 한 화면) · 그림은 표지 pu-p00, 쪽 pu-p01~22 · 배포 전에는 pre(미리 보기)로 숨겨요 */
-  { k: "pu", cat: "blue", on: "2026-12-25", title: "푸언니 마을의 노란 등불", en: "The Yellow Lantern of Pu Unni’s Village", cuts: ["bbaac","bbaaa","bbbaa","bbaac","bbbaac","aabbcc","bbacc","bbbaacc","aaabbb","aaabb","bbccaaa","bbaacc","bbaac","aabcdd","bbccaa","bcaa","bbaac","bbaa","abcc","aabbcc","bbcaaa","bccaa"], pages: [
+  { k: "pu", cat: "pu", on: "2026-12-25", title: "푸언니 마을의 노란 등불", en: "The Yellow Lantern of Pu Unni’s Village", cuts: ["bbaac","bbaaa","bbbaa","bbaac","bbbaac","aabbcc","bbacc","bbbaacc","aaabbb","aaabb","bbccaaa","bbaacc","bbaac","aabcdd","bbccaa","bcaa","bbaac","bbaa","abcc","aabbcc","bbcaaa","bccaa"], pages: [
     ["잠잘 시간이에요.", "chaebin2", "It was bedtime.", 0],
     ["채빈이가 고운 목소리로 노래를 불렀어요. \"자장자장, 푸언니.\"", "chaebin2", "Chaebin sang in a sweet voice, “Sleep, sleep, Pu Unni.”", 0],
     ["동생 채은이가 엉덩이춤을 추며 말했어요. \"나도! 나도 푸언니 안을래!\"", "chaeeun", "Her little sister Chae-eun danced and said, “Me too! I want to hug Pu Unni!”", 0],
@@ -1464,7 +1464,7 @@ export const SEA: Story[] = [
     { q: "How did they light the big lantern? (큰 등불은 무엇으로 켰나요?)", opts: ["With love (사랑하는 마음)", "With fire (불)", "With star bread (별빵)"], a: "With love (사랑하는 마음)" },
     { q: "How many homes does Pu Unni have? (푸언니의 집은 몇 개인가요?)", opts: ["Two (두 개)", "One (한 개)", "Three (세 개)"], a: "Two (두 개)" }
   ] },
-  { k: "pu2", cat: "blue", on: "2026-12-26", title: "파란 단추의 비밀", en: "The Secret of the Blue Button", cuts: ["aabbcc","bccaa","bbccaa","bcccdaa","bccaadd","bccaa","baacc","bbaac","bbcaa","bbcaa","bbcaa","bbaacc","baaacc","bbaac","bbbac","bcca","baacc","bcaad","bbaacc","bbcaa","bcdaa","bcdda","bbcca","bbccad"], pages: [
+  { k: "pu2", cat: "pu", on: "2026-12-26", title: "파란 단추의 비밀", en: "The Secret of the Blue Button", cuts: ["aabbcc","bccaa","bbccaa","bcccdaa","bccaadd","bccaa","baacc","bbaac","bbcaa","bbcaa","bbcaa","bbaacc","baaacc","bbaac","bbbac","bcca","baacc","bcaad","bbaacc","bbcaa","bcdaa","bcdda","bbcca","bbccad"], pages: [
     ["봄이 가고, 여름이 가고, 빨간 나뭇잎이 떨어졌어요.", "chaebin2", "Spring went by. Summer went by. Red leaves began to fall.", 0],
     ["채빈이는 키가 훌쩍 자랐고, 채은이는 신발이 작아졌어요.", "chaebin2", "Chaebin was much taller now. Chae-eun’s shoes were too small.", 0],
     ["푸언니 마을에 다녀온 일도 먼 꿈처럼 희미해졌어요.", "pu-basic", "Their trip to Pu Unni’s village felt like a dream from long ago.", 0],
@@ -1714,7 +1714,7 @@ export const SEA: Story[] = [
     { q: "Who held out her hand first? (누가 먼저 손을 내밀었나요?)", opts: ["Chaebin (채빈이)", "Hayul (하율이)", "Somin (소민이)"], a: "Chaebin (채빈이)" },
     { q: "What did Chaebin do when the music stopped? (음악이 멈추자 채빈이는 무엇을 했나요?)", opts: ["She sang. (노래했어요)", "She cried. (울었어요)", "She ran away. (도망갔어요)"], a: "She sang. (노래했어요)" }
   ] },
-  { k: "pu3", cat: "blue", on: "2026-12-31", title: "푸동이와 초록 단추", en: "Pu-dong and the Green Button", cuts: ["bbcaa","baacc","bbaaa","bacdde","bbbda","bbcaad","bbcccaa","bbaacc","bbaacc","bbacc","bbccaa","bccaaa","aaacc","bbccaa","bbaaad","bbaacdd","bbcdaa","bbddefa","aaaccd","bbcdda","bbccad","bccaee","aabbdd","bbacdde"], pages: [
+  { k: "pu3", cat: "pu", on: "2026-12-31", title: "푸동이와 초록 단추", en: "Pu-dong and the Green Button", cuts: ["bbcaa","baacc","bbaaa","bacdde","bbbda","bbcaad","bbcccaa","bbaacc","bbaacc","bbacc","bbccaa","bccaaa","aaacc","bbccaa","bbaaad","bbaacdd","bbcdaa","bbddefa","aaaccd","bbcdda","bbccad","bccaee","aabbdd","bbacdde"], pages: [
     ["방울 양말에서 나온 초록 단추를 꾹꾹 눌러도, 길은 열리지 않았어요.", "chaebin2", "They pushed and pushed the green button from the bell sock. But no road opened.", 0],
     ["채은이가 단추를 톡톡 두드리며 말했어요. \"언니, 단추가 쿨쿨 자나 봐.\"", "chaeeun", "Chae-eun tapped it and said, “I think it’s sleeping.”", 0],
     ["채빈이가 단추를 머리맡 상자에 넣으며 말했어요. \"그럼 깰 때까지 기다리자.\"", "chaebin2", "Chaebin put it in a little box by the bed and said, “Let’s wait until it wakes up.”", 0],

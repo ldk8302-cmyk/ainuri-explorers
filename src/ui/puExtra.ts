@@ -53,6 +53,8 @@ const PU: Record<string, PuBook> = {
   }
 };
 /** 푸언니 이야기 책인가요?(그림이 4:3) */
+/** 푸언니 이야기 1 · 2 · 3권(표지의 번호) */
+export const PU_NO: Record<string, number> = { pu: 1, pu2: 2, pu3: 3 };
 export const isPu = (k = ""): boolean => k === "pu" || k === "pu2" || k === "pu3";
 /** 책 뒤에 "오늘의 영어"가 이 파일에 있는 책인가요? */
 export const hasEng = (k = ""): boolean => k in PU;

@@ -11,7 +11,7 @@ describe("📖 다 읽은 책 기록", () => {
     expect(encBk(o)).toMatch(/^b_[a-z]+$/); expect(decBk(encBk(o))).toEqual(o);
     expect(encBk({})).toBe(""); expect(decBk("a_hat")).toEqual({}); expect(decBk(undefined)).toEqual({});
     expect(joinBk({ pu: 1, dino: 3 }, { pu: 2, pu2: 0 })).toEqual({ pu: 2, dino: 3, pu2: 0 });
-    for (const s of STORIES) expect(["world", "korea", "blue"], s.k).toContain(s.cat); // 관리자 화면 책 목록에서 빠지지 않게
+    for (const s of STORIES) expect(["world", "korea", "blue", "pu"], s.k).toContain(s.cat); // 관리자 화면 책 목록에서 빠지지 않게
   });
   test("지금 쓰는 구글 시트 코드를 바꾸지 않아도 저장되고, 옷은 그대로예요", () => {
     const gas = makeGas("우리반"), bk = { dino: 3, pu2: 0, jungle: 1 };

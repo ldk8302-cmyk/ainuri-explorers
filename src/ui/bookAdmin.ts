@@ -12,7 +12,7 @@ export function loadBookList(done: () => void) {
   if (list || fail) return;
   import("../data/stories").then((m) => { list = m.STORIES; }).catch(() => { fail = true; }).then(done);
 }
-const CAT: [Story["cat"], string][] = [["blue", "🐦 파랑새반 이야기"], ["world", "🏰 세계 명작"], ["korea", "🏯 전래동화"]];
+const CAT: [Story["cat"], string][] = [["pu", "🧸 푸언니 이야기"], ["blue", "🐦 파랑새반 이야기"], ["world", "🏰 세계 명작"], ["korea", "🏯 전래동화"]];
 
 export function bookCard(L: Player[]) {
   const head = `<h2>📖 책마다 읽은 친구</h2>`;

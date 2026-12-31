@@ -482,7 +482,7 @@ def book():
             prev = circle(k, prev); out.append(f"    [{J(k)}, {J(prev)}, {J(e)}, {p - 1}]")
     cuts = ",".join(J(CUTS[p]) for p in range(1, 25))
     quiz = ",\n".join(f"    {{ q: {J(q)}, opts: [{', '.join(J(x) for x in o)}], a: {J(o[0])} }}" for q, o in QUIZ)
-    return f'  {{ k: "pu2", cat: "blue", {"pre: true, " if PRE else ""}on: "{ON}", title: {J(TITLE)}, en: {J(TITLE_EN)}, cuts: [{cuts}], pages: [\n' + ",\n".join(out) + "\n  ], quiz: [\n" + quiz + "\n  ] }"
+    return f'  {{ k: "pu2", cat: "pu", {"pre: true, " if PRE else ""}on: "{ON}", title: {J(TITLE)}, en: {J(TITLE_EN)}, cuts: [{cuts}], pages: [\n' + ",\n".join(out) + "\n  ], quiz: [\n" + quiz + "\n  ] }"
 
 def write():
     f = os.path.join(ROOT, "src/data/stories.ts"); s = open(f).read()

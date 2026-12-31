@@ -43,12 +43,13 @@ describe("22단계", () => {
     expect(CH_STORY.length).toBe(CHAPTERS.length);
     CH_STORY.forEach((c, i) => { expect(c.lines.length).toBe(3); expect(existsSync(`public/art/islands/is-${i + 1}.webp`)).toBe(true); });
   });
-  it("책 19권(세계 명작 10 · 전래동화 9): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
+  it("책 22권(푸언니 3 · 세계 명작 10 · 전래동화 9): 장면 그림이 있고, 질문마다 정답이 보기에 있어요", () => {
     // 🐦 파랑새반 이야기는 파랑새반 코드로 들어왔을 때만 보여요(맨 뒤에 따로)
     const pub = STORIES.filter((s) => s.cat !== "blue" && !s.pre); // 🔒 미리 보기 책(pre)은 따로
-    expect(pub.length).toBe(19);
+    expect(pub.length).toBe(22);
     expect(pub.length).toBe(STORY_N);
-    expect(STORIES.filter((s) => s.cat === "blue").map((s) => s.k)).toEqual(["jungle", "santa", "ocean", "dino", "pu", "pu2", "ballet", "pu3"]);
+    expect(STORIES.filter((s) => s.cat === "blue").map((s) => s.k)).toEqual(["jungle", "santa", "ocean", "dino", "ballet"]);
+    expect(STORIES.filter((s) => s.cat === "pu").map((s) => s.k)).toEqual(["pu", "pu2", "pu3"]); // 🧸 푸언니 이야기는 모든 반에서
     expect(STORIES.slice(0, 7).every((s) => s.cat === "world")).toBe(true); // 새 이야기가 맨 앞
     expect(STORIES.slice(7, 12).every((s) => s.cat === "korea")).toBe(true);
     const has = (k: string) => !!(TOYS[k] || PROPS[k] || PEOPLE[k] || PAINTED_CHARS.includes(k)); // 파랑새반 친구들은 새로 그린 그림만 있어요

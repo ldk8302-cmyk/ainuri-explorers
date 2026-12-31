@@ -1,5 +1,5 @@
 /**
- * 📚 그림책 읽기: 책장 → 장면 그림 + 한 쪽씩 읽어 주기(읽는 낱말이 빛나요) → 질문 3개 → 보상
+ * 📚 그림책 읽기: 방 고르기(푸언니 · 파랑새반 · 명작 · 전래동화) → 책장 → 장면 그림 + 한 쪽씩 읽어 주기(읽는 낱말이 빛나요) → 질문 3개 → 보상
  * 처음 불러올 때 따로 받아요(첫 화면을 가볍게)
  */
 import { cheer } from "../data/cheer";
@@ -22,7 +22,7 @@ import type { Gain } from "../game/activity";
 import { BOOK } from "../game/rewards";
 import { booksOf } from "../game/books";
 import { dinoStars, dinoEnglish, DINO_ADULT } from "./dinoExtra";
-import { hasEng, isPu, puChap, puDone, puEnglish, PU_SLOW } from "./puExtra";
+import { hasEng, isPu, PU_NO, puChap, puDone, puEnglish, PU_SLOW } from "./puExtra";
 
 export interface StoryCtx { id: string; name: string; reward: (o: { first: boolean; star: number; full: boolean; count: number }) => Gain; onClose: () => void }
 
@@ -171,32 +171,50 @@ function mount(html: string) {
   m.scrollTop = 0;
 }
 
-export function openShelf(ctx: StoryCtx) {
+/** 지금 들어가 있는 방("" = 방 고르기) */
+let room = "";
+export function openShelf(ctx: StoryCtx, r = "") {
   bookVoice(true); // 그림책은 그림책 목소리로
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice();
   holdStory(true); music("story"); // 📖 47단계: 책방 곡(책장에서는 보통) · 49단계: 열려 있는 동안 다른 곡이 끼어들지 않게
-  const done = readBooks(ctx.id), pos = allPos();
-  const nDone = shown().filter((s) => done[s.k] !== undefined).length;
-  mount(`${quizBg(null)}<div class="sbox shelf">
-    <div class="shead"><h2><span class="shname">📚 이야기 책방</span><span class="shcnt">다 읽은 책 <b>${nDone}</b>권</span></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
-    <div class="bcase">${shelves().map(([c, h]) => `<section class="shcase sc-${c || "pic"}"><div class="shroof" aria-hidden="true"></div><h3 class="shelfh">${h}</h3><div class="shlights" aria-hidden="true">${"<i></i>".repeat(9)}</div><div class="shelfg">${onShelf(c).map((s) => {
-      const st = done[s.k], at = pos[s.k]?.[0] || 0, fresh = st === undefined && !at && isNew(s);
+  const R = shelves(); room = R.some(([c]) => c === r) ? r : "";
+  if (room) return mountShelf(room, R.find(([c]) => c === room)!);
+  // 🏘️ 첫 화면: 책이 많아져서 방(주제)을 먼저 골라요
+  const done = readBooks(ctx.id), pos = allPos(), all = shown().filter((s) => done[s.k] !== undefined).length;
+  mount(`${quizBg(null)}<div class="sbox shelf srooms n${R.length}">
+    <div class="shead"><h2><span class="shname">📚 이야기 책방</span><span class="shcnt">다 읽은 책 <b>${all}</b>권</span></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
+    <div class="srms">${R.map(([c, h, n]) => {
+      const L = onShelf(c), d = L.filter((s) => done[s.k] !== undefined).length, nw = L.some((s) => fresh(s, done, pos));
+      return `<button class="shcase srm sc-${c}" data-s="t:${c}" data-ks="${L.map((s) => s.k).join(" ")}" aria-label="${n} · 책 ${L.length}권 · ${d}권 읽었어요${nw ? " · 새 책이 있어요" : ""}"><span class="shroof" aria-hidden="true"></span><b class="shelfh">${n}</b>
+        <span class="srmin" aria-hidden="true"><span class="srmic">${h}<small><b>${d}</b> / ${L.length}권</small></span><span class="srmbk">${L.slice(0, 3).map((s) => bookFace(s, 100)).join("")}</span></span>${nw ? `<span class="bknew">새 책</span>` : ""}</button>`;
+    }).join("")}</div>
+  </div>`);
+}
+/** 새로 나왔고 아직 펼쳐 보지 않은 책 */
+const fresh = (s: Story, done: Record<string, number>, pos: ReturnType<typeof allPos>) => done[s.k] === undefined && !pos[s.k]?.[0] && isNew(s);
+/** 📚 방 안의 책장 */
+function mountShelf(c: string, [, h, n]: [string, string, string]) {
+  const done = readBooks(C?.id || ""), pos = allPos(), L = onShelf(c), nDone = L.filter((s) => done[s.k] !== undefined).length;
+  mount(`${quizBg(null)}<div class="sbox shelf in-${c}">
+    <div class="shead"><h2><button class="shback" data-s="rooms" aria-label="다른 이야기 고르기"><i aria-hidden="true">◀</i>책방</button><span class="shcnt">다 읽은 책 <b>${nDone}</b> / ${L.length}권</span></h2><button class="sx" data-s="x" aria-label="닫기">✕</button></div>
+    <div class="bcase"><section class="shcase sc-${c}"><div class="shroof" aria-hidden="true"></div><h3 class="shelfh">${h}${n}</h3><div class="shlights" aria-hidden="true">${"<i></i>".repeat(9)}</div><div class="shelfg">${L.map((s) => {
+      const st = done[s.k], at = pos[s.k]?.[0] || 0, nw = fresh(s, done, pos);
       const tag = st !== undefined ? `<span class="shst">${"⭐".repeat(st)}${"☆".repeat(3 - st)}</span>` : at ? `<span class="shst rd" style="--p:${Math.max(8, Math.round((at / s.pages.length) * 100))}%">읽는 중</span>` : "";
-      const say = st !== undefined ? ` · 다 읽었어요, 별 ${st}개` : at ? " · 읽는 중" : fresh ? " · 새 책" : "";
-      return `<button class="sbook" data-s="o:${s.k}" aria-label="${s.title}${say}">${bookFace(s, 120)}${fresh ? `<span class="bknew">새 책</span>` : ""}<small>${tag}</small></button>`;
-    }).join("")}</div></section>`).join("")}</div>
+      const say = st !== undefined ? ` · 다 읽었어요, 별 ${st}개` : at ? " · 읽는 중" : nw ? " · 새 책" : "";
+      return `<button class="sbook" data-s="o:${s.k}" aria-label="${PU_NO[s.k] ? `${PU_NO[s.k]}권 · ` : ""}${s.title}${say}">${bookFace(s, 120)}${nw ? `<span class="bknew">새 책</span>` : ""}<small>${tag}</small></button>`;
+    }).join("")}</div></section></div>
   </div>`);
   shelfDeco();
 }
 /** 책장 빈칸에는 인형 · 화분 같은 장식을 놓아요(줄마다 책이 몇 권 들어가는지는 화면 너비에 따라 달라요) */
-const DECO = ["art/chars/ch-pu-wave.webp", "art/chars/ch-bunny.webp", "🌻", "art/chars/ch-bear.webp", "art/start/st-nuri.webp", "🌍", "🧸"];
+const DECO = ["art/chars/ch-pu-wave.webp", "art/chars/ch-bunny.webp", "🌻", "art/chars/ch-bear.webp", "art/start/st-nuri.webp", "🌍", "🧸"], PU_DECO = ["wave", "heart", "laugh", "flower"].map((k) => `art/chars/ch-pu-${k}.webp`);
 function shelfDeco() {
-  let n = 0;
+  let n = 0; const D = room === "pu" ? PU_DECO : DECO;
   document.querySelectorAll<HTMLElement>("#storym .shelfg").forEach((g) => {
     g.querySelectorAll(".shdeco").forEach((x) => x.remove());
     const cols = getComputedStyle(g).gridTemplateColumns.split(" ").length, left = (cols - (g.children.length % cols)) % cols;
     for (let i = 0; i < left; i++) {
-      const d = DECO[n++ % DECO.length], e = document.createElement("span"); e.className = "shdeco"; e.setAttribute("aria-hidden", "true");
+      const d = D[n++ % D.length], e = document.createElement("span"); e.className = "shdeco"; e.setAttribute("aria-hidden", "true");
       e.innerHTML = d.includes(".webp") ? `<img src="${d}" alt="" draggable="false">` : emojify(d, true);
       g.appendChild(e);
     }
@@ -204,26 +222,29 @@ function shelfDeco() {
 }
 window.addEventListener("resize", () => { if (document.querySelector("#storym .shelfg")) shelfDeco(); });
 
-/** 책장 칸: 세계 명작 → 전래동화 */
-const SHELVES: [string, string][] = [["world", "🏰 세계 명작"], ["korea", "🏯 전래동화"]];
-/** 🐦 파랑새반 코드로 들어왔을 때만 맨 앞에 "파랑새반 이야기" 칸이 생겨요 */
-const shelves = (): [string, string][] => [...(isBlueClass() || isPreview() ? [["blue", "🐦 파랑새반 이야기"] as [string, string]] : []), ...SHELVES];
+/** 🏘️ 책방의 방 [열쇠, 그림, 이름]: 푸언니(모든 반) → 파랑새반(파랑새반 · 토끼반 코드로 들어왔을 때만) → 세계 명작 → 전래동화 */
+const shelves = (): [string, string, string][] => [
+  ["pu", `<img class="shpu" src="art/chars/ch-pu-wave.webp" alt="" draggable="false">`, "푸언니 이야기"],
+  ...(isBlueClass() || isPreview() ? [["blue", "🐦", "파랑새반 이야기"] as [string, string, string]] : []),
+  ["world", "🏰", "세계 명작"], ["korea", "🏯", "전래동화"]
+];
 /** 이 반에서 볼 수 있는 책 */
 const shown = () => STORIES.filter((s) => (s.cat !== "blue" || isBlueClass() || isPreview()) && (!s.pre || isPreview())).map((s) => storyFor(s, isBlueClass())); // 🔒 반 친구 이름은 파랑새반에서만 · ?preview=on: 숨긴 책까지 미리 보기
 /** 칸 안의 책: 새로 나온 책이 앞으로(같은 날 나온 책은 data/stories.ts 에서 뒤에 있는 책이 더 새 책 · 날짜가 없는 책은 원래 차례 그대로) */
 export const onShelf = (c: string) => {
   const L = shown().filter((s) => (s.cat || "") === c);
+  if (c === "pu") return L.sort((a, b) => PU_NO[a.k] - PU_NO[b.k]); // 푸언니 이야기는 1권부터 차례대로
   return L.map((s, i) => ({ s, i })).sort((a, b) => (b.s.on || "").localeCompare(a.s.on || "") || (a.s.on ? b.i - a.i : a.i - b.i)).map((x) => x.s);
 };
 /** 나온 지 14일이 안 된 책 */
 const isNew = (s: Story) => !!s.on && Date.now() - Date.parse(s.on) < 14 * 864e5;
 /** 📕 진짜 책처럼: 책등 · 표지 그림 · 제목 */
 const CLOTH = ["#b5483d", "#2f6f73", "#7a4f9a", "#3c6aa8", "#a8632a", "#4d7a3a", "#a63f6b", "#4a5a8c"];
-/** 파랑새반 책은 그림에 어울리는 색 */
-const CLOTH_OF: Record<string, string> = { ballet: "#c25c8a", pu: "#3b4590", pu2: "#2f62a8", pu3: "#1f6b4a", dino: "#4c8a3c", ocean: "#1c7bb0", santa: "#b9403d", jungle: "#38865a", rapunzel: "#6b7f3a", snowqueen: "#4a5fa5", patjuk: "#a4472f", magpie: "#3f5f86", toots: "#b8722c", gyeonu: "#4b4a9c", peterpan: "#2b4a78" };
+/** 푸언니 이야기는 단추 색(1권 노랑 · 2권 파랑 · 3권 초록) · 파랑새반 책은 그림에 어울리는 색 */
+const CLOTH_OF: Record<string, string> = { ballet: "#c25c8a", pu: "#c98a14", pu2: "#2f62a8", pu3: "#1f7a4c", dino: "#4c8a3c", ocean: "#1c7bb0", santa: "#b9403d", jungle: "#38865a", rapunzel: "#6b7f3a", snowqueen: "#4a5fa5", patjuk: "#a4472f", magpie: "#3f5f86", toots: "#b8722c", gyeonu: "#4b4a9c", peterpan: "#2b4a78" };
 function bookFace(s: Story, size: number, en = false) {
   const wide = isPu(s.k), art = cover(s, size); // 푸언니 책은 그림이 4:3
-  return `<span class="bk${wide ? " wide" : ""}" style="--bc:${CLOTH_OF[s.k] || CLOTH[Math.max(0, STORIES.findIndex((x) => x.k === s.k)) % CLOTH.length]}"><span class="bkart">${art}</span><span class="bkt"><b>${s.title}</b>${en ? `<i lang="en">${s.en}</i>` : ""}</span></span>`;
+  return `<span class="bk${wide ? " wide" : ""}" style="--bc:${CLOTH_OF[s.k] || CLOTH[Math.max(0, STORIES.findIndex((x) => x.k === s.k)) % CLOTH.length]}"><span class="bkart">${art}</span>${wide ? `<span class="bkvol"><i aria-hidden="true" style="background-image:url(art/chars/ch-pu-basic.webp)"></i><span>푸언니 </span>${PU_NO[s.k]}권</span>` : ""}<span class="bkt"><b>${s.title}</b>${en ? `<i lang="en">${s.en}</i>` : ""}</span></span>`;
 }
 /** 표지·장면 그림 */
 /** 표지로 쓸 장면(쪽 번호 0부터, 중간 그림 글자) */
@@ -689,12 +710,12 @@ function finish() {
   say(cheer("book"));
 }
 
-/** ✕ 책 닫기: 책 고르는 화면으로 돌아가요(읽던 책이 보이는 자리로) */
+/** ✕ 책 닫기: 그 방의 책 고르는 화면으로 돌아가요(읽던 책이 보이는 자리로) */
 function toShelf() {
   if (!C) return close();
   const k = B?.k;
   if (big) setBig(false);
-  hush(); readSeq++; awake(false); openShelf(C);
+  hush(); readSeq++; awake(false); openShelf(C, room);
   if (k) document.querySelector(`#storym [data-s="o:${k}"]`)?.scrollIntoView({ block: "center" });
 }
 
@@ -757,7 +778,9 @@ function onClick(e: Event) {
   if (!t) return;
   const a = t.dataset.s!;
   if (a === "x") return document.querySelector("#storym .shelf, #storym .sdone") ? close() : toShelf(); // 책장의 ✕ · 다 읽은 뒤 "홈으로"만 홈으로 가요
-  if (a === "shelf") return C && openShelf(C);
+  if (a === "shelf") return C && openShelf(C, room);
+  if (a === "rooms") return C && openShelf(C);
+  if (a.startsWith("t:")) return C && openShelf(C, a.slice(2));
   if (a.startsWith("o:")) return pickBook(a.slice(2));
   if (a === "rx") { hush(); document.getElementById("sresume")?.remove(); if (big) setBig(false); return; }
   if (a === "open") { const k = document.getElementById("sresume")?.dataset.k, s = shown().find((v) => v.k === k); if (s) startBook(s, 0); return; }

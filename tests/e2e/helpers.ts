@@ -311,8 +311,17 @@ export async function toQuiz(p: Page) {
   for (let i = 0; i < 80 && !(await p.locator(".squiz").count()); i++) await p.locator('[data-s="next"]').first().click();
 }
 /** 📚 책장에서 책을 꺼내 처음부터 읽기: 책 → 표지 → 읽기 시작 */
+/** 🏘️ 책방 첫 화면(방 고르기)이면 그 책이 있는 방으로 들어가요 */
+export async function toRoom(p: Page, k: string) {
+  await expect(p.locator("#storym .shelf")).toBeVisible();
+  if (!(await p.locator("#storym .srooms").count()) && !(await p.locator(`[data-s="o:${k}"]`).count())) await p.locator('#storym [data-s="rooms"]').click(); // 다른 방에 있으면 방 고르기로
+  if (await p.locator("#storym .srooms").count()) await p.locator(`#storym [data-ks~="${k}"]`).click();
+  await expect(p.locator(`[data-s="o:${k}"]`)).toBeVisible();
+}
+/** 책장에서 책을 눌러요(표지가 나와요) */
+export async function pickBook(p: Page, k: string) { await toRoom(p, k); await p.locator(`[data-s="o:${k}"]`).click(); }
 export async function openBook(p: Page, k: string) {
-  await p.locator(`[data-s="o:${k}"]`).click();
+  await pickBook(p, k);
   await p.locator("#sresume .srfirst").click(); // 처음 보는 책: 책 펼치기 · 읽던 책: 처음부터 읽기 → 바로 첫 쪽
   await p.evaluate(() => { const w = window as any; if ("__wa" in w) w.__wa = 0; if (w.__vlog) w.__vlog.length = 0; }); // 표지에서 읽어 준 제목은 세지 않아요(읽기는 책이 펼쳐진 뒤에 시작해요)
 }

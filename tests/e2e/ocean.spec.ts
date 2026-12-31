@@ -28,9 +28,9 @@ const fits = (p: Page) => p.evaluate(() => {
 test("🔒 파랑새반이 아니면(미리 보기 주소도 없으면) 바다 이야기는 보이지 않아요", async ({ page: p }, info) => {
   test.skip(info.project.name !== "w390", "한 번만");
   await p.goto(LOCAL); await enter(p, "바다");
-  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 19");
+  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 22");
   await shelf(p);
-  await expect(p.locator('[data-s="o:ocean"]')).toHaveCount(0);
+  await expect(p.locator('#storym [data-ks~="ocean"], [data-s="o:ocean"]')).toHaveCount(0);
   await expect(p.locator(".shelf")).not.toContainText("파랑새반 이야기");
 });
 
@@ -44,7 +44,7 @@ test("🌊 바다 이야기: 휴대폰 · 태블릿, 세로 · 가로 모두 잘
   await p.goto(LOCAL + "?preview=on"); await enter(p, "바다");
   await expect(p.locator("[data-act=stories]").first()).toContainText("/ 27");
   await shelf(p);
-  await expect(p.locator(".shelfh").first()).toContainText("파랑새반 이야기");
+  await expect(p.locator(".shelfh")).toHaveText([/푸언니 이야기/, /파랑새반 이야기/, /세계 명작/, /전래동화/]);
   await p.screenshot({ path: "shots/ocean/shelf.png" });
   await openBook(p, "ocean");
   await expect(p.locator("#bigv")).toBeVisible();
@@ -91,6 +91,6 @@ test("🌊 바다 이야기: 휴대폰 · 태블릿, 세로 · 가로 모두 잘
   await expect(p.locator("#storym .sbox")).toHaveCount(0);
   // ?preview=off 로 다시 숨겨요
   await p.goto(LOCAL + "?preview=off"); await shelf(p);
-  await expect(p.locator('[data-s="o:ocean"]')).toHaveCount(0);
+  await expect(p.locator('#storym [data-ks~="ocean"], [data-s="o:ocean"]')).toHaveCount(0);
   await ctx.close();
 });

@@ -2,7 +2,7 @@
  * 64단계: 🎤 국어 5단계 '말하기' · 68단계: 📖 영어 5단계 '읽기' — 이야기 책방 책 속 문장을 아이가 먼저 큰소리로 읽어요
  * - 국어는 한국어 문장, 영어는 영어 문장이 나와요(영어 아래에는 작은 한국어 뜻).
  * - 정답·점수·힌트가 없어요. 문장을 먼저 읽어 주지 않아요. 큰소리로 읽고 → 🔊 맞는지 들어 보고 → '다음' 을 누르면 다른 문장이 나와요.
- * - 문장은 책장에 보이는 책에서만 골라요(파랑새반 이야기는 파랑새반에서만).
+ * - 문장은 책장에 보이는 책에서만 골라요(파랑새반 · 푸언니 이야기는 파랑새반에서만).
  * - 별 하나 = 읽은 다음 맞는지 끝까지 들어 본 것. 별 10개를 모으면 한 번 해낸 거예요(그냥 막 넘기면 별이 안 차요).
  */
 import { cheer } from "../data/cheer";
@@ -23,8 +23,8 @@ export const READ_GOAL = 10;
 export const ASK = "먼저 큰소리로 읽어 보세요", CHECK = "맞게 읽었나요? 한 번 더 읽어 봐요";
 /** 읽기 좋은 길이만(너무 짧은 외침·두 줄 넘는 긴 말은 빼요) */
 export const readable = (t: string) => t.length >= 8 && t.length <= 34;
-/** 이 반에서 읽을 책(🔒 반 친구 이름은 파랑새반에서만) */
-const readBooks = (blue: boolean) => STORIES.filter((s) => (blue || s.cat !== "blue") && !s.pre).map((s) => storyFor(s, blue));
+/** 이 반에서 읽을 책(🔒 반 친구 이름은 파랑새반에서만 — 푸언니 이야기도 채빈 · 채은이가 나와서 읽기 문제에는 파랑새반에서만 써요) */
+const readBooks = (blue: boolean) => STORIES.filter((s) => (blue || (s.cat !== "blue" && s.cat !== "pu")) && !s.pre).map((s) => storyFor(s, blue));
 /** 읽을 문장 전부 */
 export function lines(blue: boolean): Line[] {
   return readBooks(blue).flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[0] }))).filter((x) => readable(x.t));
