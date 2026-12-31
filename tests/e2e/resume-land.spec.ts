@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { LOCAL, enter } from "./helpers";
+import { LOCAL, enter, pickBook } from "./helpers";
 
 /** 📖 읽던 곳부터 이어 읽기 · 읽을 그림 고르기 · 다 들은 화면은 바로 넘기기 */
 test.use({ viewport: { width: 844, height: 390 } });
@@ -10,7 +10,7 @@ test("가로 화면(낮은 창)에서도 이어서 읽기 버튼이 찌그러지
   const id = await p.evaluate(() => { for (let i = 0; i < localStorage.length; i++) { const m = /^kk-play-(.+)$/.exec(localStorage.key(i)!); if (m) return m[1]; } return ""; });
   const next = p.locator('#storym [data-s="next"]'), pop = p.locator("#sresume");
   const leave = async () => { if (await p.locator('[data-s="small"]').count()) await p.locator('[data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator("#storym")).toHaveCount(0); };
-  const open = async () => { await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:cinderella"]').click(); };
+  const open = async () => { await p.locator("[data-act=stories]").first().click(); await pickBook(p, "cinderella"); };
   // 처음 보는 책은 큰 표지가 먼저 나오고(어디부터 읽을지는 묻지 않아요), "읽기 시작"을 누르면 읽어요
   await open(); await expect(pop.locator(".srcov")).toBeVisible(); await expect(pop.locator(".srp")).toHaveCount(0); await expect(p.locator("#stext")).toHaveCount(0);
   await pop.locator(".srfirst").click(); await expect(p.locator("#stext")).toContainText("옛날 옛날에"); await expect(next).toHaveClass(/locked/);
@@ -40,6 +40,6 @@ test("가로 화면(낮은 창)에서도 이어서 읽기 버튼이 찌그러지
   await open(); await expect(pop).toContainText("어디부터 읽을까요?");
   await expect(pop.locator(".srp:not([disabled])")).toHaveCount(12);
   await pop.locator('[data-s="rx"]').click(); await expect(pop).toHaveCount(0); await expect(p.locator(".shelf")).toBeVisible();
-  await p.locator('[data-s="o:cinderella"]').click(); await pop.locator(".srp").nth(11).click();
+  await pickBook(p, "cinderella"); await pop.locator(".srp").nth(11).click();
   await expect(p.locator("#stext")).toContainText("정원에서 결혼"); await expect(next).not.toHaveClass(/locked/);
 });

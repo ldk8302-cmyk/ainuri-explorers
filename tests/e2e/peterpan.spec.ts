@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, SERVER, enter } from "./helpers";
+import { LOCAL, SERVER, enter, pickBook } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -16,7 +16,7 @@ for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["휴대폰 가로", 8
     const shot = (n: string) => (process.env.SHOTS ? p.screenshot({ path: `${process.env.SHOTS}/pp-${w}-${n}.png` }) : null);
     await p.setViewportSize({ width: w, height: h }); await p.goto(LOCAL); await enter(p, "명작");
     await p.locator("[data-act=stories]").first().click(); await shot("shelf");
-    await p.locator('[data-s="o:peterpan"]').click(); await expect(p.locator("#sresume")).toBeVisible(); await p.waitForTimeout(500); await shot("cover");
+    await pickBook(p, "peterpan"); await expect(p.locator("#sresume")).toBeVisible(); await p.waitForTimeout(500); await shot("cover");
     await p.locator("#sresume .srfirst").click();
     const next = p.locator('#storym [data-s="next"]');
     for (let i = 0; i < ALL; i++) {
@@ -48,7 +48,7 @@ for (const [code, blue] of [["blue", true], ["sun2027", false]] as const) {
     });
     await p.goto(SERVER); await p.evaluate(() => localStorage.setItem("kk-bk", "s")); // 작게 보기(동그라미 그림이 보여요)
     await p.locator("#cc").fill(code); await p.locator("[data-act=setCode]").click(); await enter(p, "서윤", "f");
-    await p.locator("[data-act=stories]").first().click(); await p.locator('[data-s="o:peterpan"]').click(); await p.locator("#sresume .srfirst").click();
+    await p.locator("[data-act=stories]").first().click(); await pickBook(p, "peterpan"); await p.locator("#sresume .srfirst").click();
     await expect(p.locator("#storym .reader .spop")).toBeVisible();
     let text = "";
     for (let i = 0; i < ALL; i++) { text += await seen(p); if (i < ALL - 1) await p.locator('#storym [data-s="next"]').click(); }

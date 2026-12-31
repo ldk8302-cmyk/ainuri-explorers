@@ -1,5 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
-import { LOCAL, SERVER, enter, subj, playStage, openBook } from "./helpers";
+import { LOCAL, SERVER, enter, subj, playStage, openBook, pickBook } from "./helpers";
 // @ts-ignore
 import { makeGas } from "../gas-mock.cjs";
 
@@ -95,7 +95,7 @@ test.describe("23단계", () => {
     await p.goto(LOCAL);
     await enter(p, "두말책");
     await p.locator("[data-act=stories]").click();
-    await p.locator('[data-s="o:cinderella"]').click(); // 표지 화면에 영어 제목
+    await pickBook(p, "cinderella"); // 표지 화면에 영어 제목
     await expect(p.locator("#sresume .bkt")).toContainText("Cinderella"); await p.locator('[data-s="rx"]').click();
     await openBook(p, "race");
     await expect(p.locator("#stext")).toContainText("옛날 옛날 푸른 언덕");

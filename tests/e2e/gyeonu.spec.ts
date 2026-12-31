@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { LOCAL, enter, openBook } from "./helpers";
+import { LOCAL, enter, openBook, pickBook } from "./helpers";
 
 /** 🌌 전래동화 「견우와 직녀」: 누구나 보이는 책 · 18쪽 90화면 · 퀴즈 5개 · 휴대폰/태블릿 세로 · 가로에서 글이 그림을 가리지 않아요 */
 for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["휴대폰 가로", 844, 390], ["태블릿 세로", 820, 1180], ["태블릿 가로", 1180, 820]] as const) {
@@ -9,7 +9,7 @@ for (const [nm, w, h] of [["휴대폰 세로", 390, 844], ["휴대폰 가로", 8
     const shot = (n: string) => (process.env.SHOTS ? p.screenshot({ path: `${process.env.SHOTS}/gn-${w}-${n}.png` }) : null);
     await p.setViewportSize({ width: w, height: h }); await p.goto(LOCAL); await enter(p, "명작");
     await p.locator("[data-act=stories]").first().click(); await shot("shelf");
-    await p.locator('[data-s="o:gyeonu"]').click(); await expect(p.locator("#sresume")).toBeVisible(); await p.waitForTimeout(500); await shot("cover");
+    await pickBook(p, "gyeonu"); await expect(p.locator("#sresume")).toBeVisible(); await p.waitForTimeout(500); await shot("cover");
     await p.locator('#storym [data-s="x"], #sresume [data-s="x"]').first().waitFor({ state: "attached" });
     await p.locator("#sresume .srfirst").click();
     const next = p.locator('#storym [data-s="next"]'), pics = new Set<string>();

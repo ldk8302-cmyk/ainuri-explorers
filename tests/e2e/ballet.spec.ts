@@ -12,7 +12,7 @@ test("🩰 파랑새반 코드가 아니면 책장에 없어요", async ({ page:
   await p.goto(LOCAL); await enter(p, "발레");
   await p.locator("[data-act=stories]").first().click();
   await expect(p.locator(".shelf")).toBeVisible();
-  await expect(p.locator('[data-s="o:ballet"]')).toHaveCount(0);
+  await expect(p.locator('#storym [data-ks~="ballet"], [data-s="o:ballet"]')).toHaveCount(0);
 });
 test("🩰 손잡고: 장 제목 · 퀴즈 · 끝 · 오늘의 영어", async ({ page: p }) => {
   test.setTimeout(240_000); p.setDefaultTimeout(10000);

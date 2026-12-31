@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { LOCAL, enter, openBook } from "./helpers";
+import { LOCAL, enter, openBook, pickBook } from "./helpers";
 
 /** 📖 82단계: 책을 고르면 가로 · 표지 먼저, 그림이 바뀔 때 책장 넘기기 */
 test("📖 읽던 책도 '처음부터'를 누르면 바로 첫 쪽 · 가로 화면, 그림이 바뀔 때만 책장이 넘어가요", async ({ page: p }, info) => {
   test.setTimeout(90_000); p.setDefaultTimeout(8000);
   const shot = (n: string) => p.screenshot({ path: `shots/phase82/${info.project.name}-${n}.png` });
   await p.goto(LOCAL + "?preview=on"); await enter(p, "표지");
-  await p.locator("[data-act=stories]").first().click(); await expect(p.locator(".shcase")).toHaveCount(3); await p.waitForTimeout(400); await shot("shelf");
+  await p.locator("[data-act=stories]").first().click(); await expect(p.locator(".shcase")).toHaveCount(4); await p.waitForTimeout(400); await shot("shelf");
   await openBook(p, "pu"); await expect(p.locator("#storym.big .bigv")).toBeVisible();
   const next = p.locator('#storym [data-s="next"]'), fx = p.locator(".pgfx");
   await expect(p.locator(".sresume.opening")).toHaveCount(0);
@@ -19,13 +19,13 @@ test("📖 읽던 책도 '처음부터'를 누르면 바로 첫 쪽 · 가로 �
   }
   expect(flips).toBeGreaterThan(1);
   await p.locator('#storym [data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible();
-  await p.locator('[data-s="o:pu"]').click();
+  await pickBook(p, "pu");
   const d = p.locator("#sresume"), land = async () => { const r = (await d.boundingBox())!; const rot = await d.evaluate((e) => e.classList.contains("rot")); return rot ? r.height > r.width : r.width > r.height; };
   await expect(d.locator(".srp").first()).toBeVisible(); expect(await land()).toBe(true); await p.waitForTimeout(500); await shot("pick");
   await d.locator(".srfirst").click(); await expect(d).toHaveCount(0); await shot("open"); // 표지는 한 번만: 바로 첫 쪽
   await expect(p.locator("#stext")).toBeVisible();
   // 표지에서 ✕ → 책장으로
   await p.locator('#storym [data-s="small"]').click(); await p.locator('#storym [data-s="x"]').click(); await expect(p.locator(".shelf")).toBeVisible();
-  await p.locator('[data-s="o:race"]').click(); await p.locator('[data-s="rx"]').click();
+  await pickBook(p, "race"); await p.locator('[data-s="rx"]').click();
   await expect(d).toHaveCount(0); await expect(p.locator("#storym.rot, #storym.big")).toHaveCount(0); await expect(p.locator(".shcase").first()).toBeVisible();
 });

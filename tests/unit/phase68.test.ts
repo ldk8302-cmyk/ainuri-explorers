@@ -68,7 +68,7 @@ describe("68단계: 영어 다섯 단계 · 🔥 도전", () => {
   it("5단계 읽기: 기본은 3~7낱말, 도전은 8~12낱말 · 파랑새반 책은 파랑새반에서만", () => {
     const a = linesEn(false), b = linesEn(false, true);
     expect(a.length).toBeGreaterThan(300); expect(b.length).toBeGreaterThan(80);
-    expect(a.every((x) => enWords(x.t) >= 3 && enWords(x.t) <= 7 && !/[가-힣]/.test(x.t) && /[가-힣]/.test(x.ko!) && x.b.cat !== "blue")).toBe(true);
+    expect(a.every((x) => enWords(x.t) >= 3 && enWords(x.t) <= 7 && !/[가-힣]/.test(x.t) && /[가-힣]/.test(x.ko!) && x.b.cat !== "blue" && x.b.cat !== "pu")).toBe(true);
     expect(b.every((x) => enWords(x.t) >= 8 && enWords(x.t) <= 12)).toBe(true);
     expect(linesEn(true).length).toBeGreaterThan(a.length);
   });

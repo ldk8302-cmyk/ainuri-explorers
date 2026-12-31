@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { LOCAL, enter, subj, toMap, noHorizontalOverflow, nextPic, toQuiz, openBook } from "./helpers";
+import { LOCAL, enter, subj, toMap, noHorizontalOverflow, nextPic, toQuiz, openBook, toRoom } from "./helpers";
 
 // 40단계: 그림책은 열면 바로 전체 화면이에요. 이 파일은 작은 읽기 화면을 시험해서 예전 화면으로 열어요
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("kk-bk", "s")); });
@@ -90,8 +90,11 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await enter(p, "책읽기");
     const pt0 = await K(p, `window.__kk.st.P[window.__kk.st.me].pt`) as number;
     await p.locator("[data-act=stories]").click();
-    await expect(p.locator("#storym .sbook")).toHaveCount(19);
+    await expect(p.locator("#storym .srm")).toHaveCount(2); // 🏘️ 방을 먼저 골라요: 명작 · 전래동화
     await expect(p.locator("#storym .shelfh").first()).toContainText("세계 명작");
+    await toRoom(p, "race");
+    await expect(p.locator("#storym .sbook")).toHaveCount(10);
+    await expect(p.locator("#storym .shelfh")).toContainText("세계 명작");
     await expect(p.locator("#storym .sbook").first()).toHaveAttribute("data-s", "o:peterpan");
     await shot(p, "2-책장");
     await openBook(p, "race");

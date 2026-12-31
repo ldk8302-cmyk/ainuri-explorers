@@ -67,7 +67,7 @@ describe("64단계: 5단계 말하기(동화책 문장 따라 읽기)", () => {
   it("책장에 있는 책의 문장만 나오고, 파랑새반 이야기는 파랑새반에서만 나와요", () => {
     const a = lines(false), b = lines(true);
     expect(a.length).toBeGreaterThan(300);
-    expect(a.some((x) => x.b.cat === "blue")).toBe(false);
+    expect(a.some((x) => x.b.cat === "blue" || x.b.cat === "pu")).toBe(false);
     expect(b.some((x) => x.b.cat === "blue")).toBe(true);
     for (const x of b) { expect([...STORIES, ...STORIES.map((s) => storyFor(s, true))]).toContain(x.b); expect(x.b.pages[x.i][0]).toBe(x.t); expect(readable(x.t)).toBe(true); }
   });

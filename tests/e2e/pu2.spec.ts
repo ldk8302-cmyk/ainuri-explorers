@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { LOCAL, enter, openBook } from "./helpers";
+import { LOCAL, enter, openBook, toRoom } from "./helpers";
 
 /** 🔵 「파란 단추의 비밀」(파랑새반 6권): 장 제목 · 퀴즈 5개 · 끝 · 오늘의 영어 · 어른 안내, 휴대폰 · 태블릿에서 글이 잘리지 않아요 */
 const N = 129;
@@ -8,11 +8,14 @@ const open = async (p: import("@playwright/test").Page) => {
   await p.locator("[data-act=stories]").first().click();
   await openBook(p, "pu2");
 };
-test("🔵 파랑새반 코드가 아니면 책장에 없어요", async ({ page: p }) => {
+test("🔵 파랑새반 코드가 아니면 푸언니 방이 없어요 · 미리 보기에서는 1 · 2 · 3권 차례로", async ({ page: p }) => {
   await p.goto(LOCAL); await enter(p, "단추");
   await p.locator("[data-act=stories]").first().click();
-  await expect(p.locator(".shelf")).toBeVisible();
-  await expect(p.locator('[data-s="o:pu2"]')).toHaveCount(0);
+  await expect(p.locator("#storym .shelfh")).toHaveText([/세계 명작/, /전래동화/]);
+  await expect(p.locator('#storym [data-ks~="pu2"]')).toHaveCount(0);
+  await p.goto(LOCAL + "?preview=on"); await p.locator("[data-act=stories]").first().click();
+  await toRoom(p, "pu2");
+  await expect(p.locator(".in-pu .sbook .bkvol")).toHaveText(["푸언니 1권", "푸언니 2권", "푸언니 3권"]);
 });
 test("🔵 파란 단추: 장 제목 · 퀴즈 · 끝 · 오늘의 영어", async ({ page: p }) => {
   test.setTimeout(240_000); p.setDefaultTimeout(10000);

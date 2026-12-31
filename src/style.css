@@ -2888,6 +2888,26 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .shdeco { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 28px; min-width: 0; pointer-events: none; } .shdeco img, .shdeco .emo { width: min(80%, 104px); height: auto; max-height: 78%; object-fit: contain; margin: 0; filter: drop-shadow(0 4px 4px #3c1e5a33); } .shdeco .emo { width: min(56%, 74px); }
 .lite .shlights i, .lite .bknew { animation: none; }
 @media (prefers-reduced-motion: reduce) { .shlights i, .shcase .bknew { animation: none; } }
+/* 🏘️ 책방 첫 화면: 방(주제)마다 가게 하나 → 누르면 그 방 책장으로 */
+.sc-pu { --a: #f08a92; --w: #ffd3d3; --wall: #fff3f1; --pt: #ffdedb; }
+.srms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; padding-bottom: 26px; }
+.srm { --bw: min(18vw, 92px); --bh: calc(var(--bw) * 1.42); display: block; width: 100%; min-width: 0; min-height: 0; border: 0; padding: 0 12px 10px; font: inherit; color: #4a3a75; text-align: center; cursor: pointer; transition: transform .15s; }
+.srm:active, .srm:focus-visible { transform: translateY(4px) scale(.99); }
+.srooms.n2 .srm { --bw: min(22vw, 100px); }
+.srm .shroof { display: block; height: 34px; margin: 0 -12px; } .srm .shelfh { display: block; padding: 6px 20px; }
+.srmin { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 0 4px; border-radius: 16px; background: linear-gradient(180deg, transparent calc(100% - 12px), #fdf3e4 calc(100% - 12px), #f3dfc3 calc(100% - 3px), #d9b98f 0), radial-gradient(circle, var(--pt) 4px, transparent 4.6px) 0 0 / 24px 24px, var(--wall); }
+.srmic { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 18px; } .srmic .emo { width: 54px; height: 54px; margin: 0; } .srmic .shpu { width: 62px; height: 62px; object-fit: contain; }
+.srmic small { border-radius: 99px; padding: 3px 11px; background: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 3px #0000002e; } .srmic small b { color: #e0487a; }
+.srmbk { flex: none; display: flex; gap: 7px; align-items: flex-end; padding: 14px 6px 9px 0; } .srmbk .bk { width: var(--bw); height: var(--bh); } .srmbk .bkt b { display: none; }
+.srm .bknew { top: 24px; right: 8px; z-index: 2; }
+.shback { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; margin: 0; padding: 6px 18px 6px 13px; border: 0; border-radius: 99px; background: #fff; color: #4a3a75; font: inherit; font-size: 20px; box-shadow: 0 4px 0 #0000001c; } .shback i { font-style: normal; font-size: 15px; color: #8a6fe0; }
+.shelfh .emo { margin-right: 6px; } .shelfh .shpu { width: 46px; height: 52px; object-fit: contain; margin: -22px 6px -8px -10px; vertical-align: middle; }
+/* 🧸 푸언니 방: 세 권을 크게 · 표지마다 크림색 띠에 푸언니 얼굴 + 몇 권 */
+.sbox.shelf.in-pu { --bw: min(39vw, 190px, max(42vh, 130px)); } .in-pu .sbook .bkt b { font-size: calc(var(--fw) * .118); } .in-pu .sbook .bkt { padding-left: 13%; padding-right: 8%; } .in-pu .shdeco img { width: min(82%, 160px); }
+.bk.wide { --fw: var(--bw, 110px); } .srcov .bk.wide { --fw: var(--cw); }
+.bkvol { position: absolute; left: 0; right: 0; top: calc(var(--fw) * .66); z-index: 1; display: flex; align-items: center; justify-content: center; height: calc(var(--fw) * .2); padding-left: calc(var(--fw) * .36); background: #fff6e2; color: color-mix(in srgb, var(--bc) 88%, #000); font-size: calc(var(--fw) * .115); font-weight: 800; line-height: 1; white-space: pre; box-shadow: 0 1px 3px #0004; }
+.bkvol i { position: absolute; left: calc(var(--fw) * .06); top: 50%; width: calc(var(--fw) * .33); height: calc(var(--fw) * .33); transform: translateY(-50%); border-radius: 50%; border: calc(var(--fw) * .018) solid #fff; background: #fff6e4 50% 12% / 122% no-repeat; box-shadow: 0 1px 4px #0005; }
+.bk.wide .bkt { padding-top: calc(var(--fw) * .13); } .srmbk .bkvol span { display: none; } .srmbk .bkvol { font-size: calc(var(--fw) * .18); }
 
 /* 🧭 84단계: 나침반 섬 놀이 — 시계 맞추기 · 길 찾기 · 짝 기억하기 */
 .qclk { display: block; width: min(100%, 14vh, 112px); height: auto; }

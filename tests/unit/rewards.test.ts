@@ -119,7 +119,7 @@ describe("책 · 말하기 · 위인 카드 보상", () => {
     finishBook(p, { first: true, star: 1, full: true, count: BOOK.badgeAt }); expect(p.stk).toContain("xo"); expect(p.gk).toBe(1);
   });
   test("책 배지는 누구나 받을 수 있어요(파랑새반이 아니어도 책이 충분해요)", () => {
-    expect(STORIES.filter((s) => s.cat !== "blue" && !s.pre).length).toBeGreaterThanOrEqual(BOOK.badgeAt);
+    expect(STORIES.filter((s) => s.cat !== "blue" && s.cat !== "pu" && !s.pre).length).toBeGreaterThanOrEqual(BOOK.badgeAt);
   });
   test("말하기는 하루 첫 번만, 위인은 다 만나면 더", () => {
     const p = seq("a1"); expect(finishAloud(p, "h").pt).toBeGreaterThan(0); expect(finishAloud(p, "h").pt).toBe(0); expect(finishAloud(p, "e").pt).toBeGreaterThan(0); expect(p.dg).toBe(2);
@@ -147,7 +147,7 @@ describe("균형", () => {
 describe("🏅 도전 선물: 포인트 말고도 얻는 길", () => {
   const ids = Object.keys(GIFT_PATH), num = (c: string) => Number(c.split(":")[1]);
   test("진짜 있는 아이템이고, 앱 안에서 모두 해낼 수 있는 조건이에요", () => {
-    const max: Record<string, number> = { book: STORIES.filter((s) => s.cat !== "blue" && !s.pre).length, star: 150, man: PEOPLE.length, trip: COUNTRIES.length + PLACES.length, day: 60, stk: STK_ON.length, ch: CHAPTERS.length - 1 };
+    const max: Record<string, number> = { book: STORIES.filter((s) => s.cat !== "blue" && s.cat !== "pu" && !s.pre).length, star: 150, man: PEOPLE.length, trip: COUNTRIES.length + PLACES.length, day: 60, stk: STK_ON.length, ch: CHAPTERS.length - 1 };
     for (const id of ids) {
       expect(ITEMS.some((i) => i.id === id && !i.ss && !RETIRED.has(id)), id).toBe(true);
       const [k] = GIFT_PATH[id].split(":"); expect(max[k], id).toBeDefined(); expect(num(GIFT_PATH[id]), id).toBeLessThanOrEqual(max[k]);
