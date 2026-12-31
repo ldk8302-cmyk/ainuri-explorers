@@ -8,6 +8,7 @@ import importlib, json, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 from gemini_tts import batch, fetch, say, usage
+NAME = " 이름의 첫소리 '푸'는 입술을 터뜨려 거센소리로 또렷하게 말해요('부'가 아니에요)."  # 푸언니 · 푸동이가 "부언니"로 들리지 않게
 REAL = "진짜 아이가 그 순간에 말하듯이 자연스럽게. "
 WHO = {  # 인물: (목소리, 인물 설명)
     "chaebin": ("Zephyr", "여섯 살 한국 여자아이. 높고 맑고 앳된 어린아이 목소리로, " + REAL),
@@ -17,8 +18,8 @@ def lines(book, path):
     cast = importlib.import_module(book + "_cast").WHO; L = json.load(open(path))
     return [(n, w, re.search(r'"([^"]+)"', L[n + 1][0])[1]) for n, w in sorted(cast.items())]
 def make(path, out, who, takes):
-    book = os.environ["BOOK"]; S = importlib.import_module(book + "_style").STYLE; os.makedirs(out, exist_ok=True)
-    J = [(t, n, w, x) for t in range(1, takes + 1) for n, w, x in lines(book, path) if w in who]
+    book = os.environ["BOOK"]; S = {n: importlib.import_module(book + "_style").STYLE[n] + (NAME if "푸" in x else "") for n, w, x in lines(book, path)}; only = [int(v) for v in os.environ.get("ONLY", "").split(",") if v]; os.makedirs(out, exist_ok=True)
+    J = [(t, n, w, x) for t in range(1, takes + 1) for n, w, x in lines(book, path) if w in who and (not only or n in only)]
     J = [j for j in J if not os.path.exists(f"{out}/ko{j[1]:03d}_t{j[0]}.wav")]; print("새로", len(J), "벌", flush=True)
     if os.environ.get("BATCH"): return print(batch([(WHO[w][0], WHO[w][1] + S[n], x, os.path.abspath(f"{out}/ko{n:03d}_t{t}.wav")) for t, n, w, x in J])) if J else None
     with ThreadPoolExecutor(4) as e: R = list(e.map(lambda j: say(WHO[j[2]][0], WHO[j[2]][1] + S[j[1]], j[3], f"{out}/ko{j[1]:03d}_t{j[0]}.wav"), J))
@@ -32,12 +33,18 @@ def look(a):
     f = parselmouth.Sound(y.astype("float64"), sr).to_formant_burg(max_number_of_formants=5, maximum_formant=7000); t = np.arange(.05, len(y) / sr - .05, .02)
     v = np.array([[f.get_value_at_time(k, u) for k in (1, 2, 3, 4)] for u in t]); v = v[~np.isnan(v).any(1)]; d = float(np.mean(np.median(v, 0) / [.5, 1.5, 2.5, 3.5])) if len(v) else 0
     k = np.where(np.abs(y) > np.abs(y).max() * .03)[0]; return SequenceMatcher(None, n(x), n(h)).ratio(), g[0], g[1], g[2], d, (k[-1] - k[0]) / sr, h.strip()
+def burst(p):
+    """첫소리가 터진 뒤 목소리가 떨리기까지(ms) — 'ㅍ'은 60 넘게, 'ㅂ'은 짧아요"""
+    import numpy as np, parselmouth, soundfile as sf
+    y, sr = sf.read(p, dtype="float32"); w = sr // 200; e = np.sqrt((y[:len(y) // w * w].reshape(-1, w) ** 2).mean(1)); a = np.argmax(e > e.max() * .02) * .005
+    t = parselmouth.Sound(y.astype("float64"), sr).to_pitch_ac(time_step=.002, pitch_floor=150, pitch_ceiling=800, voicing_threshold=.5); v = [u for u, f in zip(t.xs(), t.selected_array["frequency"]) if f > 0 and u > a - .02]
+    return (v[0] - a) * 1000 if v else 0
 def pick(path, out, dst, who):
     """줄마다 가장 좋은 한 벌 → dst/koNNN_1.wav · json [인물, 글, 점수, 고른 벌, 글자, 높이, 폭, 끝, 들린 글]. 잰 값은 out/look.json 에 남겨 두고 다시 써요"""
     import shutil, statistics as st; from concurrent.futures import ProcessPoolExecutor
     book = os.environ["BOOK"]; ACT = importlib.import_module(book + "_act").ACT; os.makedirs(dst, exist_ok=True); from story_act import WANT
     m = os.path.join(out, "look.json"); M = json.load(open(m)) if os.path.exists(m) else {}
-    X = {f"ko{n:03d}_t{t}": (n, w, x) for n, w, x in lines(book, path) if w in who for t in range(1, 13) if os.path.exists(f"{out}/ko{n:03d}_t{t}.wav")}
+    X = {f"ko{n:03d}_t{t}": (n, w, x) for n, w, x in lines(book, path) if w in who for t in range(1, 17) if os.path.exists(f"{out}/ko{n:03d}_t{t}.wav")}
     N = [k for k in X if k not in M]
     with ProcessPoolExecutor(int(os.environ.get("JOBS", "4"))) as e: M.update(zip(N, e.map(look, [(f"{out}/{k}.wav", X[k][2]) for k in N])))
     json.dump(M, open(m, "w"), ensure_ascii=False)
@@ -46,6 +53,7 @@ def pick(path, out, dst, who):
         q, f0, wide, end, d, sec, h = M[k]; way, mood = ACT.get(n, ("v", "속삭")); lo = WANT[mood][0]; per = sec / max(3, len(re.sub(r"[^가-힣]", "", x)))
         bad = {"글자": (1 - q) * 1.5, "끝": (max(0, end - 1) if way == "v" else max(0, 2 - end) if way == "^" else 0) * .05, "폭": max(0, lo - wide) * .03, "목소리": abs(d / mid[w][0] - 1) * 1.2, "빠르기": max(0, per - .45) * 1.5 + max(0, .1 - per) * 4,
                "높이": (max(0, 1 - f0 / mid[w][1]) if mood in ("외침", "놀람", "신남") else 0) * .6}
+        if "푸" in x: bad["이름"] = .06 * (h.count("푸") < x.count("푸")) + (.2 * (burst(f"{out}/{k}.wav") < 50) if x[0] == "푸" else 0)  # 이름이 또렷한 벌을 먼저
         sc = 1 - sum(bad.values())
         if n not in best or sc > best[n][0]: best[n] = (sc, k, bad)
     for n, (sc, k, bad) in sorted(best.items()):
