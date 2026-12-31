@@ -26,8 +26,31 @@ WHO = {  # 인물: (목소리, 인물 설명)
     "dad": ("Algieba", "푸언니의 아빠 곰. 굵고 따뜻하고 든든한 한국 아빠 목소리로 자연스럽게. "),
     "baker": ("Sadachbia", "빵집 아저씨 곰. 유쾌하고 넉살 좋은 한국 아저씨 목소리로 자연스럽게. "),
     "apple": ("Aoede", "작고 동글동글한 사과 친구. 아주 작고 새침하고 귀여운 어린아이 목소리로 자연스럽게. "),  # 사과푸
+    # 파랑새반 책(사용자가 맡겨서 견본 129벌을 재어 고름 · 한 책에서 목소리가 겹치지 않게)
+    "hayul": ("Kore", "여섯 살 한국 여자아이. 높고 맑고 앳된 어린아이 목소리로, 똑똑하고 또랑또랑하게, " + REAL),  # 하율
+    "somin": ("Laomedeia", "여섯 살 한국 여자아이. 높고 맑고 앳된 어린아이 목소리로, 시원시원하고 자신 있게, " + REAL),  # 소민
+    "jia": ("Despina", "여섯 살 한국 여자아이. 높고 맑고 앳된 어린아이 목소리로, 차분하고 다정하게, " + REAL),  # 지아
+    "roun": ("Puck", "여섯 살 한국 남자아이. 높고 맑고 앳된 어린아이 목소리로, 씩씩하고 신나게, " + REAL),  # 로운
+    "siwoo": ("Autonoe", "여섯 살 한국 남자아이. 높고 맑고 앳된 어린아이 목소리로, 수줍고 순하게, " + REAL),  # 시우
+    "juhwan": ("Umbriel", "여섯 살 한국 남자아이. 높고 맑고 앳된 어린아이 목소리로, 시크하고 능청스럽게, " + REAL),  # 주환
+    "gyeol": ("Autonoe", "여섯 살 한국 남자아이. 높고 맑고 앳된 어린아이 목소리로, 겁이 많지만 다정하게, " + REAL),  # 결이
+    "saebom": ("Aoede", "여섯 살 한국 여자아이. 높고 맑고 앳된 어린아이 목소리로, 씩씩하고 장난스럽게, " + REAL),  # 새봄
+    "divemom": ("Erinome", "서른 살쯤 된 한국 엄마. 바다를 좋아하는 밝고 활기차고 따뜻한 목소리로 자연스럽게. "),  # 바다 엄마
+    "somi": ("Erinome", "이십 대 한국 어린이집 선생님. 상냥하고 밝고 부드러운 목소리로 자연스럽게. "),  # 소미 선생님
+    "hyangkyung": ("Vindemiatrix", "삼십 대 한국 어린이집 선생님. 쾌활하고 따뜻하고 힘을 주는 목소리로 자연스럽게. "),  # 향경 선생님
+    "bteacher": ("Erinome", "삼십 대 초반 한국 발레 선생님. 밝고 또렷하고 우아하고 격려하는 어른 목소리로 자연스럽게. "),  # 발레 선생님
+    "harin": ("Aoede", "네 살 한국 여자아이. 아주 작고 높고 혀 짧은 듯 앳된 아기 같은 목소리로 자연스럽게. "),  # 하린
+    "yunsik": ("Puck", "네 살 한국 남자아이. 아주 작고 높고 혀 짧은 듯 앳된 아기 같은 목소리로 자연스럽게. "),  # 윤식
+    "santa": ("Algenib", "예순 살 넘은 한국 산타 할아버지. 배에서 울리는 깊고 둥글고 넉넉하고 따뜻한 목소리로 자연스럽게. "),  # 산타 할아버지
+    "book": ("Charon", "오래된 마법 책 속 이야기꾼 할아버지. 깊고 차분하고 조금 신비한 목소리로 천천히. "),  # 공룡 책
+    "tiger": ("Algieba", "덩치는 크지만 순하고 수줍은 호랑이. 깊고 부드러운 한국 아저씨 목소리로 자연스럽게. "),  # 호랑이
+    "sloth": ("Enceladus", "잠이 덜 깬 나무늘보. 낮고 느리고 졸린 한국 아저씨 목소리로 아주 천천히. "),  # 나무늘보
+    "elephant": ("Achird", "다섯 살 아기 코끼리. 둥글고 살짝 콧소리가 나는 순한 남자아이 목소리로 자연스럽게. "),  # 코끼리
+    "monkey": ("Fenrir", "장난꾸러기 아기 원숭이. 빠르고 가볍고 까부는 높은 목소리로 재미있게. "),  # 원숭이
+    "parrot": ("Zephyr", "말하는 앵무새. 높고 날카롭고 익살맞은 목소리로 재미있게. "),  # 앵무새
+    "frog": ("Sadachbia", "통통 튀는 아기 개구리. 살짝 걸걸하고 능청스러운 목소리로 재미있게. "),  # 개구리
 }
-LOW = {"chaebin": 270, "chaeeun": 290, "pu": 270, "mongi": 240, "baby": 330, "kongi": 240, "apple": 270}  # 이보다 낮으면 덜 골라요(Hz)
+LOW = {"chaebin": 270, "chaeeun": 290, "pu": 270, "mongi": 240, "baby": 330, "kongi": 240, "apple": 270, **dict.fromkeys("hayul somin jia saebom".split(), 270), **dict.fromkeys("roun siwoo juhwan gyeol elephant".split(), 240), "harin": 290, "yunsik": 290}  # 이보다 낮으면 덜 골라요(Hz)
 def style(book):
     """{줄 또는 (줄, 토막): (끝 억양, 마음, 연기 지시)} — 3권만 끝 억양을 <책>_act.py 에 따로 적었어요"""
     S = importlib.import_module(book + "_style").STYLE
@@ -36,7 +59,9 @@ def style(book):
 def lines(book, path):
     """[(줄 번호, 토막 번호, 인물, 대사)…] — path 는 BOOKS_OUT 으로 뽑은 책 글(json). 연기 지시가 있는 대사만(아기 울음처럼 지시가 없는 줄은 지금 녹음 그대로)"""
     import chirp_ko; S = style(book)
-    return [(i - 1, j, w, x) for i, p in enumerate(chirp_ko.book_parts(book, json.load(open(path))[book]["lines"])) for j, (w, x) in enumerate(p) if w != "narr" and ((i - 1, j) in S or i - 1 in S)]
+    L = [(i - 1, j, w, x) for i, p in enumerate(chirp_ko.book_parts(book, json.load(open(path))[book]["lines"])) for j, (w, x) in enumerate(p) if w != "narr" and ((i - 1, j) in S or i - 1 in S)]
+    import story_cast as c  # 여럿이 함께 말하는 줄(all · chaebin+jia)은 한 사람씩 따로 녹음하고(토막 이름 "0+roun") 고를 때 겹쳐요
+    return [(n, j if len(g) < 2 else f"{j}+{q}", q, x) for n, j, w, x in L for g in [c.group(w)] for q in g]
 say_as = lambda S, n, j: S.get((n, j)) or S[n]
 name = lambda n, j: f"ko{n:03d}" + ("" if j == 1 else f"_{j}")
 def make(path, out, who, takes):
@@ -63,6 +88,16 @@ def burst(p):
     y, sr = sf.read(p, dtype="float32"); w = sr // 200; e = np.sqrt((y[:len(y) // w * w].reshape(-1, w) ** 2).mean(1)); a = np.argmax(e > e.max() * .02) * .005
     t = parselmouth.Sound(y.astype("float64"), sr).to_pitch_ac(time_step=.002, pitch_floor=150, pitch_ceiling=800, voicing_threshold=.5); v = [u for u, f in zip(t.xs(), t.selected_array["frequency"]) if f > 0 and u > a - .02]
     return (v[0] - a) * 1000 if v else 0
+def chorus(G, to):
+    """다 같이 말하는 줄: 사람마다 여러 벌 가운데 말 빠르기와 쉬는 자리가 가장 잘 맞는 벌끼리 골라 겹쳐요"""
+    import itertools, librosa, numpy as np, soundfile as sf; from chirp_ko import trim; from polish import SR; from story_cast import level, together
+    Y = [[trim(librosa.resample(y, orig_sr=r, target_sr=SR) if r != SR else y) for y, r in (sf.read(p, dtype="float32") for p in g)] for g in G]
+    def shape(y): e = librosa.feature.rms(y=y)[0]; e = np.interp(np.linspace(0, 1, 200), np.linspace(0, 1, len(e)), e); e = np.sqrt(e / e.max()); return (e - e.mean()) / e.std()
+    E = [[shape(y) for y in g] for g in Y]; top = None
+    for c in itertools.product(*[range(len(g)) for g in Y]):
+        t = [len(Y[i][k]) for i, k in enumerate(c)]; q = np.mean([(E[i][c[i]] * E[j][c[j]]).mean() for i in range(len(c)) for j in range(i)]) - np.std(np.log(t))
+        if top is None or q > top[0]: top = (q, c)
+    sf.write(to, together([level(Y[i][k], "") for i, k in enumerate(top[1])]), SR); print("다 같이", os.path.basename(to), "사람", len(G), f"맞음 {top[0]:.2f}")
 def pick(path, out, dst, who):
     """줄마다 가장 좋은 한 벌 → dst/koNNN_1.wav · json [인물, 글, 점수, 고른 벌, 글자, 높이, 폭, 끝, 들린 글]. 잰 값은 out/look.json 에 남겨 두고 다시 써요"""
     import shutil, statistics as st; from concurrent.futures import ProcessPoolExecutor
@@ -81,7 +116,10 @@ def pick(path, out, dst, who):
         if "푸" in x: bad["이름"] = .06 * (h.count("푸") < x.count("푸")) + (.2 * (burst(f"{out}/{k}.wav") < 50) if x[0] == "푸" else 0)  # 이름이 또렷한 벌을 먼저
         sc = 1 - sum(bad.values())
         if n not in best or sc > best[n][0]: best[n] = (sc, k, bad)
-    for n, (sc, k, bad) in sorted(best.items()):
+    both = {}
+    for n in [n for n in best if "+" in str(n[1])]: both.setdefault((n[0], int(str(n[1]).split("+")[0])), []).append(n)
+    for (a, j), g in sorted(both.items()): chorus([[f"{out}/{k}.wav" for k in X if X[k][0] == n and M[k][0] > max(M[q][0] for q in X if X[q][0] == n) - .12] for n in g], f"{dst}/ko{a:03d}_{j}.wav")
+    for n, (sc, k, bad) in sorted(best.items(), key=lambda v: (v[0][0], str(v[0][1]))):
         _, w, x = X[k]; q, f0, wide, end, *_, h = M[k]; to = f"{dst}/ko{n[0]:03d}_{n[1]}"; shutil.copy(f"{out}/{k}.wav", to + ".wav"); json.dump([w, x, round(sc, 2), k.split('_t')[1], round(q, 2), round(f0), round(wide, 1), round(end, 1), h], open(to + ".json", "w"), ensure_ascii=False)
         print(f"{n[0]:3d} {w:8s}{say_as(T, *n)[:2]} 점수 {sc:.2f} {k.split('_t')[1]} 글자 {q:.2f} 높이 {f0:.0f} 폭 {wide:.1f} 끝 {end:+.1f}", x, "→", h, {a: round(b, 2) for a, b in bad.items() if b > .06})
 def join(path, best, dst):
