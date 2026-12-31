@@ -12,17 +12,23 @@ NAME = " 이름의 첫소리 '푸'는 입술을 터뜨려 거센소리로 또렷
 REAL = "진짜 아이가 그 순간에 말하듯이 자연스럽게. "
 WHO = {  # 인물: (목소리, 인물 설명)
     "chaebin": ("Zephyr", "여섯 살 한국 여자아이. 높고 맑고 앳된 어린아이 목소리로, " + REAL),
+    "chaeeun": ("Achernar", "다섯 살 한국 여자아이, 장난꾸러기 여동생. 아주 높고 앳되고 통통 튀는 어린아이 목소리로, " + REAL),
+    "pu": ("Despina", "작고 포근한 곰 인형 친구, 다정한 언니 같은 아이. 달콤하고 밝고 귀여운 목소리로 과장 없이 자연스럽게. "),
+    "mongi": ("Autonoe", "여섯 살 한국 남자아이. 맑고 앳되고 다정한 어린아이 목소리로, " + REAL),
+    "mama": ("Callirrhoe", "서른 살쯤 된 다정한 한국 엄마. 부드럽고 맑고 따뜻한 목소리로, 집에서 아이에게 말하듯 자연스럽게. "),
+    "papa": ("Iapetus", "서른 살쯤 된 다정한 한국 아빠. 밝고 산뜻하고 장난기 있는 목소리로 자연스럽게. "),
+    "baby": ("Zephyr", "세 살 한국 여자 아기. 아주 작고 높고 혀 짧은 듯 앳된 아기 목소리로, " + REAL),  # 꼬마 채빈 = 채빈이와 같은 목소리
 }
 def lines(book, path):
     """[(줄 번호, 인물, 대사)…] — 대사는 책 글의 큰따옴표 안 그대로"""
     cast = importlib.import_module(book + "_cast").WHO; L = json.load(open(path))
     return [(n, w, re.search(r'"([^"]+)"', L[n + 1][0])[1]) for n, w in sorted(cast.items())]
 def make(path, out, who, takes):
-    book = os.environ["BOOK"]; S = {n: importlib.import_module(book + "_style").STYLE[n] + (NAME if "푸" in x else "") for n, w, x in lines(book, path)}; only = [int(v) for v in os.environ.get("ONLY", "").split(",") if v]; os.makedirs(out, exist_ok=True)
+    book = os.environ["BOOK"]; T = importlib.import_module(book + "_style").STYLE; P = {n for n, _, x in lines(book, path) if "푸" in x}; S = lambda n, t: T[n] + (NAME if n in P and t % 2 else ""); only = [int(v) for v in os.environ.get("ONLY", "").split(",") if v]; os.makedirs(out, exist_ok=True)
     J = [(t, n, w, x) for t in range(1, takes + 1) for n, w, x in lines(book, path) if w in who and (not only or n in only)]
     J = [j for j in J if not os.path.exists(f"{out}/ko{j[1]:03d}_t{j[0]}.wav")]; print("새로", len(J), "벌", flush=True)
-    if os.environ.get("BATCH"): return print(batch([(WHO[w][0], WHO[w][1] + S[n], x, os.path.abspath(f"{out}/ko{n:03d}_t{t}.wav")) for t, n, w, x in J])) if J else None
-    with ThreadPoolExecutor(4) as e: R = list(e.map(lambda j: say(WHO[j[2]][0], WHO[j[2]][1] + S[j[1]], j[3], f"{out}/ko{j[1]:03d}_t{j[0]}.wav"), J))
+    if os.environ.get("BATCH"): return print(batch([(WHO[w][0], WHO[w][1] + S(n, t), x, os.path.abspath(f"{out}/ko{n:03d}_t{t}.wav")) for t, n, w, x in J])) if J else None
+    with ThreadPoolExecutor(4) as e: R = list(e.map(lambda j: say(WHO[j[2]][0], WHO[j[2]][1] + S(j[1], j[0]), j[3], f"{out}/ko{j[1]:03d}_t{j[0]}.wav"), J))
     print("못 만든 것", [j[:2] for j, r in zip(J, R) if not r], usage(), flush=True)
 def look(a):
     """한 벌을 들어 보고 재요: (글자 맞음 0~1, 높이 Hz, 폭 반음, 끝 반음, 목 길이 dF Hz, 길이 초, 들린 글)"""
