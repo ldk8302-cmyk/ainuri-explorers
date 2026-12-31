@@ -1,6 +1,6 @@
 {
- "limit_usd": 3.0,
- "used_usd": 1.00973,
- "calls": 1259,
- "audio_sec": 4368.8
+ "limit_usd": 5.0,
+ "used_usd": 2.3897,
+ "calls": 3454,
+ "audio_sec": 10453.1
 }
