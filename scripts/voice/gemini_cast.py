@@ -105,8 +105,8 @@ def pick(path, out, dst, who):
     m = os.path.join(out, "look.json"); M = json.load(open(m)) if os.path.exists(m) else {}
     X = {f"{name(n, j)}_t{t}": ((n, j), w, x) for n, j, w, x in lines(book, path) if w in who for t in range(1, 17) if os.path.exists(f"{out}/{name(n, j)}_t{t}.wav")}
     N = [k for k in X if k not in M]
-    with ProcessPoolExecutor(int(os.environ.get("JOBS", "4"))) as e: M.update(zip(N, e.map(look, [(f"{out}/{k}.wav", X[k][2]) for k in N])))
-    json.dump(M, open(m, "w"), ensure_ascii=False)
+    with ProcessPoolExecutor(int(os.environ.get("JOBS", "4"))) as e:  # 한 사람이 메모리 2.3GB쯤 써요. 멈춰도 이어 할 수 있게 조금씩 남겨 둬요
+        for i in range(0, len(N), 60): M.update(zip(N[i:i + 60], e.map(look, [(f"{out}/{k}.wav", X[k][2]) for k in N[i:i + 60]]))); json.dump(M, open(m, "w"), ensure_ascii=False)
     mid = {w: (st.median(M[k][4] for k in X if X[k][1] == w), st.median(M[k][1] for k in X if X[k][1] == w)) for w in {v[1] for v in X.values()}}; best = {}
     for k, (n, w, x) in X.items():
         q, f0, wide, end, d, sec, h = M[k]; way, mood, _ = say_as(T, *n); lo = WANT[mood][0]; per = sec / max(3, len(re.sub(r"[^가-힣]", "", x)))
