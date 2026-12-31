@@ -2,7 +2,7 @@
 import { esc } from "../core/util";
 import { booksOf } from "../game/books";
 import type { Player } from "../game/player";
-import { isBlueClass, isPreview, serverMode } from "../store";
+import { classOnly, isBlueClass, isPreview, serverMode } from "../store";
 import type { Story } from "../data/stories";
 
 let list: Story[] | null = null, fail = false, open = "";
@@ -18,7 +18,7 @@ export function bookCard(L: Player[]) {
   const head = `<h2>📖 책마다 읽은 친구</h2>`;
   if (!list) return `<div class="card bkadm">${head}<p class="tiny">${fail ? "책 목록을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요." : "책 목록을 불러오는 중이에요… ⏳"}</p></div>`;
   const read = L.map((p) => ({ n: p.n, b: booksOf(p) }));
-  const seen = list.filter((s) => !s.pre && (s.cat !== "blue" || isBlueClass() || isPreview() || read.some((r) => r.b[s.k] !== undefined)));
+  const seen = list.filter((s) => !s.pre && (!classOnly(s.cat) || isBlueClass() || isPreview() || read.some((r) => r.b[s.k] !== undefined)));
   const row = (s: Story) => {
     const yes = read.filter((r) => r.b[s.k] !== undefined), no = read.filter((r) => r.b[s.k] === undefined), on = open === s.k;
     return `<button class="bkrow${on ? " on" : ""}" data-act="bkOpen" data-arg="${s.k}" aria-expanded="${on}"><b>${esc(s.title)}</b><em>${yes.length} / ${L.length}명</em></button>${on ? `<div class="bkwho">

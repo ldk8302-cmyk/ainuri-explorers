@@ -327,10 +327,10 @@ export function illModal(stage: number, ill: Ill, shotDone: boolean): string {
     ? `<div class="mbox illbox"><h2>💉 따끔! 잘 참았어요</h2><div class="growart">${nuriArt(stage, 150, "rest")}</div><p class="lead">푹 쉬면 다 나아요</p><p>쉬는 동안은 자라지 않아요</p><button class="pri big wide" data-act="illX">잘 자, 누리야!</button></div>`
     : `<div class="mbox illbox"><h2>🤒 누리가 아파요</h2><div class="growart shaky">${nuriArt(stage, 150, "sick")}</div><p class="lead">${why}</p><p class="illtip">💡 ${tip}</p><button class="pri big wide" data-act="careShot">💉 주사 맞기</button></div>`;
 }
-/** 모든 반에서 보는 책: 푸언니 이야기 3 · 세계 명작 10 · 전래동화 9 */
-export const STORY_N = 22;
-/** 🐦 파랑새반 이야기(파랑새반 코드로 들어왔을 때만 더해요) */
-export const BLUE_N = 5;
+/** 모든 반에서 보는 책: 세계 명작 10 · 전래동화 9 */
+export const STORY_N = 19;
+/** 🐦 파랑새반 이야기 5 · 🧸 푸언니 이야기 3(파랑새반 · 토끼반 코드로 들어왔을 때만 더해요) */
+export const BLUE_N = 8;
 /** 그 가운데 아직 배포하지 않은 책(pre) — 미리 보기에서만 세요 */
 export const BLUE_PRE = 0;
 /** 연습 도장판: 연습장 보상은 포인트 절반 + 도장 */
@@ -949,7 +949,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
     <ul class="acctl">
       <li>🚀 <b>모험</b>: 섬 여섯 곳을 다니며 이야기 속 문제를 풀어요. 섬을 다 깨면 별 조각을 받아요.</li>
       <li>✏️ <b>학습방</b>: 과목마다 5단계예요. ${LV_PASS}점을 넘을 때마다 ⭐ 하나, 단계마다 다섯 개까지 모아요.</li>
-      <li>📖 <b>이야기 책방</b>: 한글·영어로 읽어 주는 그림책이에요. 푸언니 이야기 · 세계 명작 · 전래동화 방을 골라서 들어가요.</li>
+      <li>📖 <b>이야기 책방</b>: 한글·영어로 읽어 주는 그림책이에요. 세계 명작 · 전래동화처럼 방을 골라서 들어가요.</li>
       <li>🎮 <b>놀이방</b>: 🎟️ 티켓 1장으로 한 번 놀아요. 잘못 눌러서 10초 안에 그만두면 티켓을 돌려줘요. 모험 · 책 · 학습방을 하면 놀이가 하나씩 열려요. 티켓은 선생님 미션과 오늘의 ⭐ 목표로 받아요. 문제를 읽지 않고 찍으면 못 받아요.</li>
       <li>🥚 <b>누리</b>: 문제를 풀어 모은 💰 포인트로 밥을 주면 자라요. 간식을 너무 많이 주거나 돌보지 않으면 아파요.</li>
       <li>🛍️ <b>상점 · 스티커북</b>: 섬과 마을을 통과하면 새 물건이 열려요. 포인트로 사거나, 책 · 별 · 위인 · 출석 · 스티커로 🏅 도전 선물을 받아요(문제를 다 풀면 나오는 🎁 상자나 상점에서).</li>

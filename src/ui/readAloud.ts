@@ -11,7 +11,7 @@ import { bookPainted } from "../art/bookPainted";
 import { taleArt } from "../art/tales";
 import { bookVoice, say, hush, hasVoice, voiceHash, preloadVoice, warmVoice } from "../core/speech";
 import { holdStory, music, sfx } from "../core/sound";
-import { isBlueClass } from "../store";
+import { classOnly, isBlueClass } from "../store";
 import { sh } from "../core/util";
 import { starRow } from "./result";
 import { emojify } from "./emoji";
@@ -23,8 +23,8 @@ export const READ_GOAL = 10;
 export const ASK = "먼저 큰소리로 읽어 보세요", CHECK = "맞게 읽었나요? 한 번 더 읽어 봐요";
 /** 읽기 좋은 길이만(너무 짧은 외침·두 줄 넘는 긴 말은 빼요) */
 export const readable = (t: string) => t.length >= 8 && t.length <= 34;
-/** 이 반에서 읽을 책(🔒 반 친구 이름은 파랑새반에서만 — 푸언니 이야기도 채빈 · 채은이가 나와서 읽기 문제에는 파랑새반에서만 써요) */
-const readBooks = (blue: boolean) => STORIES.filter((s) => (blue || (s.cat !== "blue" && s.cat !== "pu")) && !s.pre).map((s) => storyFor(s, blue));
+/** 이 반에서 읽을 책(🔒 반 친구 이름이 나오는 파랑새반 · 푸언니 이야기는 파랑새반에서만) */
+const readBooks = (blue: boolean) => STORIES.filter((s) => (blue || !classOnly(s.cat)) && !s.pre).map((s) => storyFor(s, blue));
 /** 읽을 문장 전부 */
 export function lines(blue: boolean): Line[] {
   return readBooks(blue).flatMap((b) => b.pages.map((p, i) => ({ b, i, t: p[0] }))).filter((x) => readable(x.t));

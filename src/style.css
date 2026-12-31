@@ -2893,7 +2893,7 @@ body:has(.card.play) #app { padding-bottom: calc(14px + env(safe-area-inset-bott
 .srms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; padding-bottom: 26px; }
 .srm { --bw: min(18vw, 92px); --bh: calc(var(--bw) * 1.42); display: block; width: 100%; min-width: 0; min-height: 0; border: 0; padding: 0 12px 10px; font: inherit; color: #4a3a75; text-align: center; cursor: pointer; transition: transform .15s; }
 .srm:active, .srm:focus-visible { transform: translateY(4px) scale(.99); }
-.srooms.n3 .srm { --bw: min(22vw, 100px); }
+.srooms.n2 .srm { --bw: min(22vw, 100px); }
 .srm .shroof { display: block; height: 34px; margin: 0 -12px; } .srm .shelfh { display: block; padding: 6px 20px; }
 .srmin { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 0 4px; border-radius: 16px; background: linear-gradient(180deg, transparent calc(100% - 12px), #fdf3e4 calc(100% - 12px), #f3dfc3 calc(100% - 3px), #d9b98f 0), radial-gradient(circle, var(--pt) 4px, transparent 4.6px) 0 0 / 24px 24px, var(--wall); }
 .srmic { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 18px; } .srmic .emo { width: 54px; height: 54px; margin: 0; } .srmic .shpu { width: 62px; height: 62px; object-fit: contain; }

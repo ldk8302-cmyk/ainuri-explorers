@@ -28,17 +28,17 @@ test("🐦 파랑새반 이야기: 파랑새반 · 토끼반 코드로 들어왔
   await p.locator("#cc").fill("sun2027"); await p.locator("[data-act=setCode]").click();
   await enter(p, "서윤", "f");
   await expect(p.locator(".clsname")).toContainText("해님반");
-  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 22");
+  await expect(p.locator("[data-act=stories]").first()).toContainText("/ 19");
   await shelf(p);
   await expect(p.locator(".shelf")).not.toContainText("파랑새반 이야기");
   await expect(p.locator('#storym [data-ks~="jungle"]')).toHaveCount(0);
   await expect(p.locator('#storym [data-ks~="santa"]')).toHaveCount(0);
   await expect(p.locator('#storym [data-ks~="ocean"]')).toHaveCount(0);
   await expect(p.locator('#storym [data-ks~="dino"]')).toHaveCount(0);
-  await expect(p.locator('#storym [data-ks~="pu"]')).toHaveCount(1); // 🧸 푸언니 이야기는 모든 반에서
-  await expect(p.locator('#storym [data-ks~="pu2"]')).toHaveCount(1); // 🧸 푸언니 이야기는 모든 반에서
+  await expect(p.locator('#storym [data-ks~="pu"]')).toHaveCount(0);
+  await expect(p.locator('#storym [data-ks~="pu2"]')).toHaveCount(0);
   await expect(p.locator('#storym [data-ks~="ballet"]')).toHaveCount(0);
-  await expect(p.locator('#storym [data-ks~="pu3"]')).toHaveCount(1); // 🧸 푸언니 이야기는 모든 반에서
+  await expect(p.locator('#storym [data-ks~="pu3"]')).toHaveCount(0);
   await p.close();
   // 파랑새반에서는 푸언니 다음 방으로 보여요
   const q = await ctx.newPage();

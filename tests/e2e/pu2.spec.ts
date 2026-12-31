@@ -8,10 +8,12 @@ const open = async (p: import("@playwright/test").Page) => {
   await p.locator("[data-act=stories]").first().click();
   await openBook(p, "pu2");
 };
-test("🔵 다른 반에서도 푸언니 방에서 볼 수 있어요", async ({ page: p }) => {
+test("🔵 파랑새반 코드가 아니면 푸언니 방이 없어요 · 미리 보기에서는 1 · 2 · 3권 차례로", async ({ page: p }) => {
   await p.goto(LOCAL); await enter(p, "단추");
   await p.locator("[data-act=stories]").first().click();
-  await expect(p.locator("#storym .shelf")).not.toContainText("파랑새반");
+  await expect(p.locator("#storym .shelfh")).toHaveText([/세계 명작/, /전래동화/]);
+  await expect(p.locator('#storym [data-ks~="pu2"]')).toHaveCount(0);
+  await p.goto(LOCAL + "?preview=on"); await p.locator("[data-act=stories]").first().click();
   await toRoom(p, "pu2");
   await expect(p.locator(".in-pu .sbook .bkvol")).toHaveText(["푸언니 1권", "푸언니 2권", "푸언니 3권"]);
 });

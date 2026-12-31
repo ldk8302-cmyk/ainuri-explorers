@@ -14,7 +14,7 @@ import { paintedPic, paintedScene, imgSvg } from "../art/painted";
 import { afterTalk, bookVoice, say, hush, getSpeed, SPEEDS, hasVoice, voiceHash, preloadVoice, warmVoice, ttsBusy, vlog, voiceLog } from "../core/speech";
 import { sfx, music, holdStory } from "../core/sound";
 import { emojify } from "./emoji";
-import { LS, st, isBlueClass, isPreview } from "../store";
+import { classOnly, LS, st, isBlueClass, isPreview } from "../store";
 import { confetti } from "./fx";
 import { sh } from "../core/util";
 import { isOp } from "../game/op";
@@ -222,14 +222,16 @@ function shelfDeco() {
 }
 window.addEventListener("resize", () => { if (document.querySelector("#storym .shelfg")) shelfDeco(); });
 
-/** 🏘️ 책방의 방 [열쇠, 그림, 이름]: 푸언니(모든 반) → 파랑새반(파랑새반 · 토끼반 코드로 들어왔을 때만) → 세계 명작 → 전래동화 */
-const shelves = (): [string, string, string][] => [
+/** 🏘️ 책방의 방 [열쇠, 그림, 이름]: 푸언니 → 파랑새반(두 방은 파랑새반 · 토끼반 코드로 들어왔을 때만) → 세계 명작 → 전래동화 */
+const shelves = () => ([
   ["pu", `<img class="shpu" src="art/chars/ch-pu-wave.webp" alt="" draggable="false">`, "푸언니 이야기"],
-  ...(isBlueClass() || isPreview() ? [["blue", "🐦", "파랑새반 이야기"] as [string, string, string]] : []),
+  ["blue", "🐦", "파랑새반 이야기"],
   ["world", "🏰", "세계 명작"], ["korea", "🏯", "전래동화"]
-];
+] as [string, string, string][]).filter(([c]) => canSee(c));
+/** 🔒 푸언니 · 파랑새반 이야기는 파랑새반 · 토끼반에서만(미리 보기에서는 모두) */
+const canSee = (c?: string) => !classOnly(c) || isBlueClass() || isPreview();
 /** 이 반에서 볼 수 있는 책 */
-const shown = () => STORIES.filter((s) => (s.cat !== "blue" || isBlueClass() || isPreview()) && (!s.pre || isPreview())).map((s) => storyFor(s, isBlueClass())); // 🔒 반 친구 이름은 파랑새반에서만 · ?preview=on: 숨긴 책까지 미리 보기
+const shown = () => STORIES.filter((s) => canSee(s.cat) && (!s.pre || isPreview())).map((s) => storyFor(s, isBlueClass())); // 🔒 반 친구 이름은 파랑새반에서만 · ?preview=on: 숨긴 책까지 미리 보기
 /** 칸 안의 책: 새로 나온 책이 앞으로(같은 날 나온 책은 data/stories.ts 에서 뒤에 있는 책이 더 새 책 · 날짜가 없는 책은 원래 차례 그대로) */
 export const onShelf = (c: string) => {
   const L = shown().filter((s) => (s.cat || "") === c);

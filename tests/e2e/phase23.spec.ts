@@ -90,8 +90,8 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     await enter(p, "책읽기");
     const pt0 = await K(p, `window.__kk.st.P[window.__kk.st.me].pt`) as number;
     await p.locator("[data-act=stories]").click();
-    await expect(p.locator("#storym .srm")).toHaveCount(3); // 🏘️ 방을 먼저 골라요: 푸언니 · 명작 · 전래동화
-    await expect(p.locator("#storym .shelfh").first()).toContainText("푸언니 이야기");
+    await expect(p.locator("#storym .srm")).toHaveCount(2); // 🏘️ 방을 먼저 골라요: 명작 · 전래동화
+    await expect(p.locator("#storym .shelfh").first()).toContainText("세계 명작");
     await toRoom(p, "race");
     await expect(p.locator("#storym .sbook")).toHaveCount(10);
     await expect(p.locator("#storym .shelfh")).toContainText("세계 명작");
@@ -123,7 +123,7 @@ test.describe("22단계: 전체 점검 후 보강", () => {
     expect(pt1 - pt0).toBe(70 + ((await K(p, `window.__kk.missions.today(0)`)) === "bk" ? 20 : 0));
     await p.locator('.sdone [data-s="x"]').click();
     await expect(p.locator("#storym")).toHaveCount(0);
-    await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*22/);
+    await expect(p.locator("[data-act=stories]")).toContainText(/1\s*\/\s*19/);
   });
 
   test("🥚 누리 키우기: 설명 · 자라면 선물 · 간식 상자(출석 카드 바로 위, 주간 상자 없음)", async ({ page: p }) => {
@@ -238,7 +238,7 @@ test.describe("26단계: 명작·옛이야기 · 소리와 낱말 맞추기", ()
     await p.goto(LOCAL);
     await enter(p, "명작");
     await p.locator("[data-act=stories]").click();
-    await expect(p.locator("#storym .shelfh")).toHaveText([/푸언니 이야기/, /세계 명작/, /전래동화/]);
+    await expect(p.locator("#storym .shelfh")).toHaveText([/세계 명작/, /전래동화/]);
     await openBook(p, "cinderella");
     const scene = () => p.locator(".sart > svg").getAttribute("aria-label");
     expect(await scene()).toBe("청소하는 신데렐라");

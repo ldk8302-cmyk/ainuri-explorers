@@ -96,4 +96,6 @@ export function isPreview(): boolean {
 }
 /** 🐰 토끼반도 파랑새반 이야기를 모두 함께 봐요(반 이름에 "토끼"가 들어간 반) */
 export const isRabbitClass = () => !!st.cls && /토끼/.test(st.cls);
+/** 🔒 파랑새반 · 토끼반에서만 보이는 책방의 방: 파랑새반 이야기 · 푸언니 이야기 */
+export const classOnly = (cat?: string) => cat === "blue" || cat === "pu";
 export const isBlueClass = () => serverMode() && !!st.code && st.code !== "together" && (isBaseClass() || isRabbitClass());
