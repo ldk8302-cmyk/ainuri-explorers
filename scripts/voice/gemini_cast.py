@@ -2,7 +2,7 @@
 #   BOOK=pu3 python3 -B scripts/voice/gemini_cast.py make <books.json> <대사폴더> [인물,인물…] [벌 수]   — 줄마다 여러 벌(koNNN_t1.wav …). 이미 있는 것은 건너뛰어요
 #   하루 한도(모델마다 100번)를 넘는 양은 BATCH=1 을 붙여 묶음으로 맡기고, 나온 이름으로 fetch <이름>
 #   BOOK=pu3 python3 -B scripts/voice/gemini_cast.py pick <books.json> <대사폴더> <고른폴더> [인물…]   — 줄마다 가장 좋은 한 벌을 골라요(글자 · 끝 억양 · 높낮이 · 같은 목소리)
-#   그다음 chirp_ko.py join(TALK=대사폴더) → level.py
+#   BOOK=pu python3 -B scripts/voice/gemini_cast.py join <books.json> <고른폴더> public/voice   — 설명은 그대로 두고 대사만 바꿔 넣어요 → level.py --check(새 책은 chirp_ko.py join TALK=고른폴더)
 # VOICE 는 사용자가 견본을 듣고 고른 목소리라 바꾸지 않아요. 돈이 드는 목소리: 쓴 돈은 gemini_tts.py 가 기록하고 한도에서 멈춰요
 import importlib, json, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -76,8 +76,33 @@ def pick(path, out, dst, who):
     for n, (sc, k, bad) in sorted(best.items()):
         _, w, x = X[k]; q, f0, wide, end, *_, h = M[k]; to = f"{dst}/ko{n[0]:03d}_{n[1]}"; shutil.copy(f"{out}/{k}.wav", to + ".wav"); json.dump([w, x, round(sc, 2), k.split('_t')[1], round(q, 2), round(f0), round(wide, 1), round(end, 1), h], open(to + ".json", "w"), ensure_ascii=False)
         print(f"{n[0]:3d} {w:8s}{say_as(T, *n)[:2]} 점수 {sc:.2f} {k.split('_t')[1]} 글자 {q:.2f} 높이 {f0:.0f} 폭 {wide:.1f} 끝 {end:+.1f}", x, "→", h, {a: round(b, 2) for a, b in bad.items() if b > .06})
+def join(path, best, dst):
+    """고른 대사를 책 녹음에 넣어요: 설명(Leda)은 지금 녹음에서 그대로 잘라 쓰고 대사 토막만 바꿔요 → dst/ko/<해시>.mp3 · tm.json. 새로 만드는 설명이 없어 돈이 들지 않아요"""
+    import subprocess, numpy as np, chirp_ko as ck, story_cast as c; from faster_whisper import WhisperModel; from level import GOAL, limit, loud; from polish import SR, load, warm
+    book = os.environ["BOOK"]; rows = json.load(open(path))[book]["lines"]; tp = os.path.join(dst, "tm.json"); TM = json.load(open(tp)); even = lambda y: y * 10 ** ((-20 - loud(y)) / 20)
+    asr = WhisperModel(os.environ.get("FW_MODEL", "small"), device="cpu", compute_type="int8", cpu_threads=4); out = {}
+    for i, ((t, h, *_), ps) in enumerate(zip(rows, ck.book_parts(book, rows))):
+        f = {j: f"{best}/ko{i - 1:03d}_{j}.wav" for j, (w, _) in enumerate(ps) if w != "narr" and os.path.exists(f"{best}/ko{i - 1:03d}_{j}.wav")}
+        if not f: continue
+        old = ck.cut(load(f"{dst}/ko/{h}.mp3"), TM[h], ps); z, tm, pos = [np.zeros(int(.05 * SR), np.float32)], [], .05
+        for j, (w, x) in enumerate(ps):
+            y, st = old[j] if j not in f else (lambda y: (y, c.starts(asr, c.speak(x, "ko"), y, "ko")))(ck.trim(warm(load(f[j]))))
+            y = even(y).astype(np.float32); n = ck.W; y[:n] *= np.linspace(0, 1, n); y[-n:] *= np.linspace(1, 0, n); gap = .12 if j == len(ps) - 1 else .3 if w == "narr" else .4
+            tm += [pos + v for v in st]; z += [y, np.zeros(int(gap * SR), np.float32)]; pos += len(y) / SR + gap
+        assert len(tm) == len(t.split()), (t, len(tm)); x = np.concatenate(z).astype(np.float32); y, g = x, GOAL - loud(x)
+        for _ in range(4):
+            y = limit(x * 10 ** (g / 20)); e = GOAL - loud(y)
+            if abs(e) < .3: break
+            g += e
+        ms = [max(0, round(v * 1000)) for v in tm]
+        for k in range(1, len(ms)): ms[k] = max(ms[k], ms[k - 1] + 1)
+        out[h] = (y, ms)
+    for h, (y, ms) in out.items():  # 모두 잘 되었을 때만 넣어요. 설명을 두 번 줄이는 셈이라 조금 더 좋은 음질(-q:a 3)로 담아요
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-c:a", "libmp3lame", "-q:a", "3", f"{dst}/ko/{h}.mp3"], input=y.astype(np.float32).tobytes(), check=True); TM[h] = ms
+    json.dump(TM, open(tp, "w"), separators=(",", ":")); print("넣음", len(out), flush=True)
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "make": make(a[1], a[2], a[3].split(",") if len(a) > 3 else list(WHO), int(a[4]) if len(a) > 4 else 4)
     if a[0] == "fetch": print(fetch(a[1]), usage())
     if a[0] == "pick": pick(a[1], a[2], a[3], a[4].split(",") if len(a) > 4 else list(WHO))
+    if a[0] == "join": join(*a[1:4])
