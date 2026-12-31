@@ -24,6 +24,8 @@ VOICES = {
     "dad": ("A kind Korean father in his thirties with a warm, deep, friendly voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 100, 150),
     "grandpa": ("A jolly old Korean grandfather with a low, slightly husky, kind voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 90, 145),
     "grandma": ("A loving old Korean grandmother with a soft, tender voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 165, 225),
+    # 🟢 푸언니 3편의 아빠(사람): 푸언니 아빠 곰(dad)보다 젊고 밝게
+    "papa": ("A young Korean father, about thirty years old, with a bright, light, friendly, cheerful male voice, medium pitch, smiling. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 125, 185),
     "baker": ("A cheerful, plump middle-aged Korean man, a baker, with a round, friendly voice. Speaks naturally and simply in a relaxed everyday tone, not theatrical.", "안녕? 오늘은 날씨가 참 좋구나. 우리 같이 재미있는 이야기를 나눠 볼까?", 115, 175),
     "baby": ("A two-year-old Korean baby, a little kindergarten child. A small, high, clear young child's voice, very tiny and babyish. Speaks naturally and simply like a real young child, not theatrical.", "안녕? 나는 그림책이 정말 좋아. 오늘은 친구들이랑 재미있게 놀았어!", 380, 470),
     "kongi": ("A seven-year-old Korean boy, a little kindergarten child. A small, high, clear young child's voice, lively, playful and brave. Speaks naturally and simply like a real young child, not theatrical.", "안녕? 나는 그림책이 정말 좋아. 오늘은 친구들이랑 재미있게 놀았어!", 300, 360),

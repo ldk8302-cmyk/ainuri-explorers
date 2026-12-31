@@ -351,6 +351,7 @@ const puS = (p: number, n: string): Scene => ({ n, bg: puBg(String(p).padStart(2
 const balBg = (p: string) => `<defs><radialGradient id="bag${p}" cx="50%" cy="60%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fbe3ef"/><stop offset="1" stop-color="#cfdcf7"/></radialGradient></defs><rect width="100" height="100" fill="url(#bag${p})"/><ellipse cx="50" cy="80" rx="34" ry="8" fill="#fff" opacity=".8"/>`;
 const balS = (p: number, n: string, alts: Record<string, string> = {}): Scene => ({ n, bg: balBg(String(p).padStart(2, "0")), it: [], alts });
 const BALLET_COVER = { n: "꽃과 풍선으로 꾸민 어린이집 무대에서 색색의 발레 옷을 입은 다섯 친구가 손잡고 폴짝 뛰어올라요.", bg: balBg("00") };
+const PU3_COVER = { n: "밤하늘 아래 초록빛 추억의 길을 손잡고 걷는 채빈이와 채은이, 파란 등불을 든 파랑이, 길 끝 우산꽃 아래 작게 보이는 푸언니", bg: puBg("00") };
 const PU2_COVER = { n: "솜구름 배를 타고 파란 실을 따라가는 채빈이와 채은이, 망토를 휘날리는 푸언니, 뒤로 거대한 털실 고래와 거꾸로 숲", bg: puBg("00") };
 const PU_COVER = { n: "언덕 위에서 푸언니를 사이에 두고 손을 잡은 채빈이와 채은이의 뒷모습, 아래로 노란 등불이 가득한 마을", bg: puBg("00") };
 export const SEA_COVER = { n: "결이와 새봄이가 엄마와 함께 반짝이는 바닷속에서 손을 잡고 헤엄치고, 위로 만타가오리가 날아가요.", bg: seaBg("00") };
@@ -590,6 +591,32 @@ export const TALE_SCENES: Record<string, Scene[]> = {
     balS(22, "네 친구가 가운데 선 채빈이를 바라봐요.", {"b": "채빈이가 의자에 앉은 푸언니를 보며 숨을 크게 쉬어요.", "c": "채빈이의 노래가 분홍빛 물결이 되어 퍼져요.", "d": "채은이가 노래에 맞춰 엉덩이를 살랑살랑 흔들어요.", "e": "다섯 친구가 둥글게 손잡고 춤추고 모두가 손뼉을 쳐요."}),
     balS(23, "다섯 친구가 치마를 잡고 발레 인사를 해요.", {"b": "채빈이가 두근두근 웃고 친구들이 손을 번쩍 들어요.", "c": "채은이가 배를 톡톡 두드리고 언니들이 크게 웃어요.", "d": "다섯 친구가 손잡고 햇살 속으로 달려가요."})
   ],
+  pu3: [
+    puS(1, "녹아 가는 눈 옆으로 노란 개나리가 핀 길에서 안전모를 쓰고 활짝 웃으며 자전거를 타는 채빈이"),
+    puS(2, "침대 위에 앉아 있는 푸언니와, 문가에서 손을 흔들고 나가는 채빈이"),
+    puS(3, "푸언니 볼에 뽀뽀하는 채은이와 그 모습을 보고 웃는 채빈이"),
+    puS(4, "나무 벤치에 푸언니를 앉히고 손가락 하나를 세우며 말하는 채빈이, 뒤에 커다란 미끄럼틀"),
+    puS(5, "빈 벤치 위에서 노랗게 반짝이는 동그란 발자국 하나, 그 앞에 선 채빈이와 아빠의 뒷모습"),
+    puS(6, "남색 별 이불이 들리며 그 속에 초록빛 길이 열리는 순간, 놀란 두 자매"),
+    puS(7, "어두운 길 위로 하나둘 켜지는 동그란 발자국, 폴짝 뛰는 채은이와 채빈이와 파랑이"),
+    puS(8, "반짝이는 유리 집 안에서 인형들 사이에 앉은 푸언니, 유리 밖에서 손잡고 다가오는 남자와 여자"),
+    puS(9, "두 팔로 집게를 꼭 붙잡고 대롱대롱 매달린 푸언니"),
+    puS(10, "비행기 의자에 앉은 푸언니에게 안전띠를 매 주는 아빠와 옆자리의 엄마"),
+    puS(11, "겨울 바닷가에서 손안의 초록 단추를 보는 채빈이와 깜짝 놀란 파랑이, 멀리 파도를 보는 푸언니"),
+    puS(12, "높은 탑 창가에 앉아 노란 불빛이 켜진 강을 보는 푸언니, 뒤에서 고개를 갸웃하는 채빈이"),
+    puS(13, "눈 오는 밤, 푸언니에게 커다란 방울 모자를 씌워 주는 엄마와 전구 줄을 든 아빠, 엉덩이춤을 추는 채은이"),
+    puS(14, "따뜻한 어둠에 손을 넣은 채빈이, 손끝에서 은은하게 번지는 주황빛"),
+    puS(15, "노래하는 채빈이와, 노래가 금빛 실처럼 흘러 하나씩 켜지는 발자국"),
+    puS(16, "엄마의 동그란 배에 귀를 대고 노래하는 푸언니, 문가에서 놀라 바라보는 채빈이"),
+    puS(17, "엄마 아빠가 잠든 밤, 아기 침대 옆에서 작은 회색 꿈 구름을 쫓는 푸언니"),
+    puS(18, "둥근 빛 속 추억들에 둘러싸여 눈물을 글썽이며 웃는 채빈이"),
+    puS(19, "보슬비 내리는 놀이터, 커다란 우산꽃 아래 벤치에서 콧노래하며 옆자리를 닦는 푸언니"),
+    puS(20, "우산꽃 아래에서 와락 껴안은 채빈이와 푸언니"),
+    puS(21, "언니와 푸언니를 한꺼번에 끌어안은 채은이, 볼을 맞대고 웃는 셋"),
+    puS(22, "푸언니를 안고 눈을 감은 채빈이, 원피스에서 은은하게 빛나는 초록 단추"),
+    puS(23, "아침 햇살이 드는 침대에서 푸언니를 발견하고 활짝 웃는 채빈이, 옆에서 자는 채은이"),
+    puS(24, "푸언니를 무릎에 꼭 안고 커다란 미끄럼틀을 내려오는 채빈이")
+  ],
   pu2: [
     puS(1, "빨간 나뭇잎이 떨어지는 창가, 푸언니를 안고 멀리 바라보는 채빈이, 작아진 신발을 신어 보는 채은이"),
     puS(2, "쏟아진 장난감 더미 속에서 희미하게 빛나는 파란 단추, 놀란 두 자매"),
@@ -673,7 +700,7 @@ for (const [k, L] of Object.entries(CLASSIC_ALT)) TALE_SCENES[k] = L.map((x) => 
 
 /** 장면 그림 한 장 */
 /** 그림이 4:3(가로로 긴)인 책의 세로 비율 · 다른 책은 정사각형 */
-const artH = (k: string) => (k === "pu" || k === "pu2" ? 75 : 100);
+const artH = (k: string) => (k === "pu" || k === "pu2" || k === "pu3" ? 75 : 100);
 export function taleArt(k: string, i = 0, size = 300, cls = "book", cut = "") {
   const list = TALE_SCENES[k]; if (!list) return "";
   const b = list[Math.max(0, Math.min(list.length - 1, i))];
@@ -690,7 +717,7 @@ export function taleArt(k: string, i = 0, size = 300, cls = "book", cut = "") {
 
 /** 🌊 바다 이야기 표지(ocean-p00) · 그림이 없으면 바다색 바탕 */
 export function seaCover(k: string, size = 300, cls = "book") {
-  const C = k === "dino" ? DINO_COVER : k === "pu" ? PU_COVER : k === "pu2" ? PU2_COVER : k === "ballet" ? BALLET_COVER : SEA_COVER; // 🦖 공룡 이야기도 같은 방법
+  const C = k === "dino" ? DINO_COVER : k === "pu" ? PU_COVER : k === "pu2" ? PU2_COVER : k === "pu3" ? PU3_COVER : k === "ballet" ? BALLET_COVER : SEA_COVER; // 🦖 공룡 이야기도 같은 방법
   const url = paintedCover(k);
   if (url) return imgSvg(url, size, `${cls} painted`, C.n, 6, `tc-${k}-${size}`, artH(k));
   return `<svg class="${cls}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${C.n}"><clipPath id="tc-${k}-${size}"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#tc-${k}-${size})">${C.bg}</g></svg>`;
