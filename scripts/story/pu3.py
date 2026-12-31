@@ -11,8 +11,8 @@ import json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 
 TITLE, TITLE_EN = "푸동이와 초록 단추", "Pu-dong and the Green Button"
-PRE = True  # 배포할 때 False 로 바꾸고 ON 에 나온 날을 적어요(사용자가 "배포해 줘"라고 할 때만)
-ON = "2026-12-30"
+PRE = False  # 배포할 때 False 로 바꾸고 ON 에 나온 날을 적어요(사용자가 "배포해 줘"라고 할 때만)
+ON = "2026-12-31"
 # 쪽: [[한글 줄 …], [영어 줄 …]]
 TEXT = {
  1: [

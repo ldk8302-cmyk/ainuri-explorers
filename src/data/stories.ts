@@ -1714,7 +1714,7 @@ export const SEA: Story[] = [
     { q: "Who held out her hand first? (누가 먼저 손을 내밀었나요?)", opts: ["Chaebin (채빈이)", "Hayul (하율이)", "Somin (소민이)"], a: "Chaebin (채빈이)" },
     { q: "What did Chaebin do when the music stopped? (음악이 멈추자 채빈이는 무엇을 했나요?)", opts: ["She sang. (노래했어요)", "She cried. (울었어요)", "She ran away. (도망갔어요)"], a: "She sang. (노래했어요)" }
   ] },
-  { k: "pu3", cat: "blue", pre: true, on: "2026-12-30", title: "푸동이와 초록 단추", en: "Pu-dong and the Green Button", cuts: ["bbcaa","baacc","bbaaa","bacdde","bbbda","bbcaad","bbcccaa","bbaacc","bbaacc","bbacc","bbccaa","bccaaa","aaacc","bbccaa","bbaaad","bbaacdd","bbcdaa","bbddefa","aaaccd","bbcdda","bbccad","bccaee","aabbdd","bbacdde"], pages: [
+  { k: "pu3", cat: "blue", on: "2026-12-31", title: "푸동이와 초록 단추", en: "Pu-dong and the Green Button", cuts: ["bbcaa","baacc","bbaaa","bacdde","bbbda","bbcaad","bbcccaa","bbaacc","bbaacc","bbacc","bbccaa","bccaaa","aaacc","bbccaa","bbaaad","bbaacdd","bbcdaa","bbddefa","aaaccd","bbcdda","bbccad","bccaee","aabbdd","bbacdde"], pages: [
     ["방울 양말에서 나온 초록 단추를 꾹꾹 눌러도, 길은 열리지 않았어요.", "chaebin2", "They pushed and pushed the green button from the bell sock. But no road opened.", 0],
     ["채은이가 단추를 톡톡 두드리며 말했어요. \"언니, 단추가 쿨쿨 자나 봐.\"", "chaeeun", "Chae-eun tapped it and said, “I think it’s sleeping.”", 0],
     ["채빈이가 단추를 머리맡 상자에 넣으며 말했어요. \"그럼 깰 때까지 기다리자.\"", "chaebin2", "Chaebin put it in a little box by the bed and said, “Let’s wait until it wakes up.”", 0],
