@@ -1,7 +1,7 @@
 # 🎭 그림책 인물 대사를 연기 지시와 함께 녹음해요(Gemini TTS) — 지문은 그대로 Leda(chirp_ko.py), 영어는 그대로 F1
-#   BOOK=pu3 python3 -B scripts/voice/gemini_cast.py make <lines.json> <대사폴더> [인물,인물…] [벌 수]   — 줄마다 여러 벌(koNNN_t1.wav …). 이미 있는 것은 건너뛰어요
+#   BOOK=pu3 python3 -B scripts/voice/gemini_cast.py make <books.json> <대사폴더> [인물,인물…] [벌 수]   — 줄마다 여러 벌(koNNN_t1.wav …). 이미 있는 것은 건너뛰어요
 #   하루 한도(모델마다 100번)를 넘는 양은 BATCH=1 을 붙여 묶음으로 맡기고, 나온 이름으로 fetch <이름>
-#   BOOK=pu3 python3 -B scripts/voice/gemini_cast.py pick <lines.json> <대사폴더> <고른폴더> [인물…]   — 줄마다 가장 좋은 한 벌을 골라요(글자 · 끝 억양 · 높낮이 · 같은 목소리)
+#   BOOK=pu3 python3 -B scripts/voice/gemini_cast.py pick <books.json> <대사폴더> <고른폴더> [인물…]   — 줄마다 가장 좋은 한 벌을 골라요(글자 · 끝 억양 · 높낮이 · 같은 목소리)
 #   그다음 chirp_ko.py join(TALK=대사폴더) → level.py
 # VOICE 는 사용자가 견본을 듣고 고른 목소리라 바꾸지 않아요. 돈이 드는 목소리: 쓴 돈은 gemini_tts.py 가 기록하고 한도에서 멈춰요
 import importlib, json, os, re, sys
@@ -20,20 +20,26 @@ WHO = {  # 인물: (목소리, 인물 설명)
     "baby": ("Zephyr", "세 살 한국 여자 아기. 아주 작고 높고 혀 짧은 듯 앳된 아기 목소리로, " + REAL),  # 꼬마 채빈 = 채빈이와 같은 목소리
 }
 LOW = {"chaebin": 270, "chaeeun": 290, "pu": 270, "mongi": 240, "baby": 330}  # 이보다 낮으면 덜 골라요(Hz)
+def style(book):
+    """{줄 또는 (줄, 토막): (끝 억양, 마음, 연기 지시)} — 3권만 끝 억양을 <책>_act.py 에 따로 적었어요"""
+    S = importlib.import_module(book + "_style").STYLE
+    if all(isinstance(v, tuple) for v in S.values()): return S
+    A = importlib.import_module(book + "_act").ACT; return {n: (*A.get(n, ("v", "속삭")), v) for n, v in S.items()}
 def lines(book, path):
-    """[(줄 번호, 인물, 대사)…] — 대사는 책 글의 큰따옴표 안 그대로"""
-    cast = importlib.import_module(book + "_cast").WHO; L = json.load(open(path))
-    return [(n, w, re.search(r'"([^"]+)"', L[n + 1][0])[1]) for n, w in sorted(cast.items())]
+    """[(줄 번호, 토막 번호, 인물, 대사)…] — path 는 BOOKS_OUT 으로 뽑은 책 글(json). 연기 지시가 있는 대사만(아기 울음처럼 지시가 없는 줄은 지금 녹음 그대로)"""
+    import chirp_ko; S = style(book)
+    return [(i - 1, j, w, x) for i, p in enumerate(chirp_ko.book_parts(book, json.load(open(path))[book]["lines"])) for j, (w, x) in enumerate(p) if w != "narr" and ((i - 1, j) in S or i - 1 in S)]
+say_as = lambda S, n, j: S.get((n, j)) or S[n]
+name = lambda n, j: f"ko{n:03d}" + ("" if j == 1 else f"_{j}")
 def make(path, out, who, takes):
-    book = os.environ["BOOK"]; T = importlib.import_module(book + "_style").STYLE; X = lines(book, path); W, P = {n: w for n, w, _ in X}, {n for n, _, x in X if "푸" in x}
-    only = [int(v) for v in os.environ.get("ONLY", "").split(",") if v]; os.makedirs(out, exist_ok=True)
-    def S(n, t):  # 홀수 벌은 이름을 또렷하게 · 여섯 번째 벌부터는 더 앳되게(여러 가지로 뽑아 그중에서 골라요)
-        return T[n] + (NAME if n in P and t % 2 else "") + (" 처음부터 끝까지 어린아이처럼 높고 앳된 목소리를 지켜요." if t > 5 and W[n] in LOW else "")
-    J = [(t, n, w, x) for t in range(1, takes + 1) for n, w, x in lines(book, path) if w in who and (not only or n in only)]
-    J = [j for j in J if not os.path.exists(f"{out}/ko{j[1]:03d}_t{j[0]}.wav")]; print("새로", len(J), "벌", flush=True)
-    if os.environ.get("BATCH"): return print(batch([(WHO[w][0], WHO[w][1] + S(n, t), x, os.path.abspath(f"{out}/ko{n:03d}_t{t}.wav")) for t, n, w, x in J])) if J else None
-    with ThreadPoolExecutor(4) as e: R = list(e.map(lambda j: say(WHO[j[2]][0], WHO[j[2]][1] + S(j[1], j[0]), j[3], f"{out}/ko{j[1]:03d}_t{j[0]}.wav"), J))
-    print("못 만든 것", [j[:2] for j, r in zip(J, R) if not r], usage(), flush=True)
+    book = os.environ["BOOK"]; T, only = style(book), [int(v) for v in os.environ.get("ONLY", "").split(",") if v]; os.makedirs(out, exist_ok=True)
+    def S(n, j, w, x, t):  # 홀수 벌은 이름을 또렷하게 · 여섯 번째 벌부터는 더 앳되게(여러 가지로 뽑아 그중에서 골라요)
+        return WHO[w][1] + say_as(T, n, j)[2] + (NAME if "푸" in x and t % 2 else "") + (" 처음부터 끝까지 어린아이처럼 높고 앳된 목소리를 지켜요." if t > 5 and w in LOW else "")
+    J = [(WHO[w][0], S(n, j, w, x, t), x, os.path.abspath(f"{out}/{name(n, j)}_t{t}.wav")) for t in range(1, takes + 1) for n, j, w, x in lines(book, path) if w in who and (not only or n in only)]
+    J = [q for q in J if not os.path.exists(q[3])]; print("새로", len(J), "벌", flush=True)
+    if os.environ.get("BATCH"): return print(batch(J)) if J else None
+    with ThreadPoolExecutor(4) as e: R = list(e.map(lambda q: say(*q), J))
+    print("못 만든 것", [q[3] for q, r in zip(J, R) if not r], usage(), flush=True)
 def look(a):
     """한 벌을 들어 보고 재요: (글자 맞음 0~1, 높이 Hz, 폭 반음, 끝 반음, 목 길이 dF Hz, 길이 초, 들린 글)"""
     import librosa, numpy as np, parselmouth, soundfile as sf; from difflib import SequenceMatcher; from faster_whisper import WhisperModel; from story_act import tune
@@ -52,15 +58,15 @@ def burst(p):
 def pick(path, out, dst, who):
     """줄마다 가장 좋은 한 벌 → dst/koNNN_1.wav · json [인물, 글, 점수, 고른 벌, 글자, 높이, 폭, 끝, 들린 글]. 잰 값은 out/look.json 에 남겨 두고 다시 써요"""
     import shutil, statistics as st; from concurrent.futures import ProcessPoolExecutor
-    book = os.environ["BOOK"]; ACT = importlib.import_module(book + "_act").ACT; os.makedirs(dst, exist_ok=True); from story_act import WANT
+    book = os.environ["BOOK"]; T = style(book); os.makedirs(dst, exist_ok=True); from story_act import WANT
     m = os.path.join(out, "look.json"); M = json.load(open(m)) if os.path.exists(m) else {}
-    X = {f"ko{n:03d}_t{t}": (n, w, x) for n, w, x in lines(book, path) if w in who for t in range(1, 17) if os.path.exists(f"{out}/ko{n:03d}_t{t}.wav")}
+    X = {f"{name(n, j)}_t{t}": ((n, j), w, x) for n, j, w, x in lines(book, path) if w in who for t in range(1, 17) if os.path.exists(f"{out}/{name(n, j)}_t{t}.wav")}
     N = [k for k in X if k not in M]
     with ProcessPoolExecutor(int(os.environ.get("JOBS", "4"))) as e: M.update(zip(N, e.map(look, [(f"{out}/{k}.wav", X[k][2]) for k in N])))
     json.dump(M, open(m, "w"), ensure_ascii=False)
     mid = {w: (st.median(M[k][4] for k in X if X[k][1] == w), st.median(M[k][1] for k in X if X[k][1] == w)) for w in {v[1] for v in X.values()}}; best = {}
     for k, (n, w, x) in X.items():
-        q, f0, wide, end, d, sec, h = M[k]; way, mood = ACT.get(n, ("v", "속삭")); lo = WANT[mood][0]; per = sec / max(3, len(re.sub(r"[^가-힣]", "", x)))
+        q, f0, wide, end, d, sec, h = M[k]; way, mood, _ = say_as(T, *n); lo = WANT[mood][0]; per = sec / max(3, len(re.sub(r"[^가-힣]", "", x)))
         bad = {"글자": (1 - q) * 1.5, "끝": (max(0, end - 1) if way == "v" else max(0, 2 - end) if way == "^" else 0) * .05, "폭": max(0, lo - wide) * .03, "목소리": abs(d / mid[w][0] - 1) * 1.2, "빠르기": max(0, per - .45) * 1.5 + max(0, .1 - per) * 4,
                "높이": (max(0, 1 - f0 / mid[w][1]) if mood in ("외침", "놀람", "신남") else 0) * .6}
         if w in LOW: bad["앳됨"] = max(0, 1 - f0 / LOW[w]) * .8  # 차분한 줄이 어른처럼 낮아지지 않게(아이 · 푸언니)
@@ -68,8 +74,8 @@ def pick(path, out, dst, who):
         sc = 1 - sum(bad.values())
         if n not in best or sc > best[n][0]: best[n] = (sc, k, bad)
     for n, (sc, k, bad) in sorted(best.items()):
-        _, w, x = X[k]; q, f0, wide, end, *_, h = M[k]; shutil.copy(f"{out}/{k}.wav", f"{dst}/ko{n:03d}_1.wav"); json.dump([w, x, round(sc, 2), k[-2:], round(q, 2), round(f0), round(wide, 1), round(end, 1), h], open(f"{dst}/ko{n:03d}_1.json", "w"), ensure_ascii=False)
-        print(f"{n:3d} {w:8s}{ACT.get(n, ('v', '자장'))} 점수 {sc:.2f} {k[-2:]} 글자 {q:.2f} 높이 {f0:.0f} 폭 {wide:.1f} 끝 {end:+.1f}", x, "→", h, {a: round(b, 2) for a, b in bad.items() if b > .06})
+        _, w, x = X[k]; q, f0, wide, end, *_, h = M[k]; to = f"{dst}/ko{n[0]:03d}_{n[1]}"; shutil.copy(f"{out}/{k}.wav", to + ".wav"); json.dump([w, x, round(sc, 2), k.split('_t')[1], round(q, 2), round(f0), round(wide, 1), round(end, 1), h], open(to + ".json", "w"), ensure_ascii=False)
+        print(f"{n[0]:3d} {w:8s}{say_as(T, *n)[:2]} 점수 {sc:.2f} {k.split('_t')[1]} 글자 {q:.2f} 높이 {f0:.0f} 폭 {wide:.1f} 끝 {end:+.1f}", x, "→", h, {a: round(b, 2) for a, b in bad.items() if b > .06})
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "make": make(a[1], a[2], a[3].split(",") if len(a) > 3 else list(WHO), int(a[4]) if len(a) > 4 else 4)
