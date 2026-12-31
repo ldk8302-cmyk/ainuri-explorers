@@ -135,6 +135,7 @@ def join(path, best, dst):
             y, st = old[j] if j not in f else (lambda y: (y, c.starts(asr, c.speak(x, "ko"), y, "ko")))(ck.trim(warm(load(f[j]))))
             y = even(y).astype(np.float32); n = ck.W; y[:n] *= np.linspace(0, 1, n); y[-n:] *= np.linspace(1, 0, n); gap = .12 if j == len(ps) - 1 else .3 if w == "narr" else .4
             tm += [pos + v for v in st]; z += [y, np.zeros(int(gap * SR), np.float32)]; pos += len(y) / SR + gap
+        if len(ps) == 1: tm = [round(.01 * k, 3) for k in range(len(t.split()) - len(tm))] + tm  # 이름표("하율:")는 소리 없이 지나가요
         assert len(tm) == len(t.split()), (t, len(tm)); x = np.concatenate(z).astype(np.float32); y, g = x, GOAL - loud(x)
         for _ in range(4):
             y = limit(x * 10 ** (g / 20)); e = GOAL - loud(y)
