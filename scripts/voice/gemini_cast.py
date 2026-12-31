@@ -19,12 +19,16 @@ WHO = {  # 인물: (목소리, 인물 설명)
     "papa": ("Iapetus", "서른 살쯤 된 다정한 한국 아빠. 밝고 산뜻하고 장난기 있는 목소리로 자연스럽게. "),
     "baby": ("Zephyr", "세 살 한국 여자 아기. 아주 작고 높고 혀 짧은 듯 앳된 아기 목소리로, " + REAL),  # 꼬마 채빈 = 채빈이와 같은 목소리
 }
+LOW = {"chaebin": 270, "chaeeun": 290, "pu": 270, "mongi": 240, "baby": 330}  # 이보다 낮으면 덜 골라요(Hz)
 def lines(book, path):
     """[(줄 번호, 인물, 대사)…] — 대사는 책 글의 큰따옴표 안 그대로"""
     cast = importlib.import_module(book + "_cast").WHO; L = json.load(open(path))
     return [(n, w, re.search(r'"([^"]+)"', L[n + 1][0])[1]) for n, w in sorted(cast.items())]
 def make(path, out, who, takes):
-    book = os.environ["BOOK"]; T = importlib.import_module(book + "_style").STYLE; P = {n for n, _, x in lines(book, path) if "푸" in x}; S = lambda n, t: T[n] + (NAME if n in P and t % 2 else ""); only = [int(v) for v in os.environ.get("ONLY", "").split(",") if v]; os.makedirs(out, exist_ok=True)
+    book = os.environ["BOOK"]; T = importlib.import_module(book + "_style").STYLE; X = lines(book, path); W, P = {n: w for n, w, _ in X}, {n for n, _, x in X if "푸" in x}
+    only = [int(v) for v in os.environ.get("ONLY", "").split(",") if v]; os.makedirs(out, exist_ok=True)
+    def S(n, t):  # 홀수 벌은 이름을 또렷하게 · 여섯 번째 벌부터는 더 앳되게(여러 가지로 뽑아 그중에서 골라요)
+        return T[n] + (NAME if n in P and t % 2 else "") + (" 처음부터 끝까지 어린아이처럼 높고 앳된 목소리를 지켜요." if t > 5 and W[n] in LOW else "")
     J = [(t, n, w, x) for t in range(1, takes + 1) for n, w, x in lines(book, path) if w in who and (not only or n in only)]
     J = [j for j in J if not os.path.exists(f"{out}/ko{j[1]:03d}_t{j[0]}.wav")]; print("새로", len(J), "벌", flush=True)
     if os.environ.get("BATCH"): return print(batch([(WHO[w][0], WHO[w][1] + S(n, t), x, os.path.abspath(f"{out}/ko{n:03d}_t{t}.wav")) for t, n, w, x in J])) if J else None
@@ -59,6 +63,7 @@ def pick(path, out, dst, who):
         q, f0, wide, end, d, sec, h = M[k]; way, mood = ACT.get(n, ("v", "속삭")); lo = WANT[mood][0]; per = sec / max(3, len(re.sub(r"[^가-힣]", "", x)))
         bad = {"글자": (1 - q) * 1.5, "끝": (max(0, end - 1) if way == "v" else max(0, 2 - end) if way == "^" else 0) * .05, "폭": max(0, lo - wide) * .03, "목소리": abs(d / mid[w][0] - 1) * 1.2, "빠르기": max(0, per - .45) * 1.5 + max(0, .1 - per) * 4,
                "높이": (max(0, 1 - f0 / mid[w][1]) if mood in ("외침", "놀람", "신남") else 0) * .6}
+        if w in LOW: bad["앳됨"] = max(0, 1 - f0 / LOW[w]) * .8  # 차분한 줄이 어른처럼 낮아지지 않게(아이 · 푸언니)
         if "푸" in x: bad["이름"] = .06 * (h.count("푸") < x.count("푸")) + (.2 * (burst(f"{out}/{k}.wav") < 50) if x[0] == "푸" else 0)  # 이름이 또렷한 벌을 먼저
         sc = 1 - sum(bad.values())
         if n not in best or sc > best[n][0]: best[n] = (sc, k, bad)
