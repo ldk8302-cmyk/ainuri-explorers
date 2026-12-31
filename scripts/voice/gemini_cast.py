@@ -98,6 +98,14 @@ def chorus(G, to):
         t = [len(Y[i][k]) for i, k in enumerate(c)]; q = np.mean([(E[i][c[i]] * E[j][c[j]]).mean() for i in range(len(c)) for j in range(i)]) - np.std(np.log(t))
         if top is None or q > top[0]: top = (q, c)
     sf.write(to, together([level(Y[i][k], "") for i, k in enumerate(top[1])]), SR); print("다 같이", os.path.basename(to), "사람", len(G), f"맞음 {top[0]:.2f}")
+# 받아쓰기가 소리 나는 대로 · 숫자로 적어도 맞는 말로 봐요(결이야 → 겨리야, 세 개 → 3개)
+SAME = [v.split("=") for v in "결이=겨리 뿔이=뿌리 새봄=세범 떼=때 뀌었=꼈 우아=우와 랄라=라라 어떻게=어떡해 맞혔=맞췄 맞혀=맞춰 쭈욱=쭉 365=삼백육십오 60=육십 7=일곱 3=세 1등=일등 푸=부 퓨=부".split()]
+def same(x, h):
+    from difflib import SequenceMatcher
+    def n(t):
+        for a, b in SAME: t = t.replace(a, b)
+        return re.sub(r"[^가-힣]", "", t)
+    return SequenceMatcher(None, n(x), n(h)).ratio()
 def pick(path, out, dst, who):
     """줄마다 가장 좋은 한 벌 → dst/koNNN_1.wav · json [인물, 글, 점수, 고른 벌, 글자, 높이, 폭, 끝, 들린 글]. 잰 값은 out/look.json 에 남겨 두고 다시 써요"""
     import shutil, statistics as st; from concurrent.futures import ProcessPoolExecutor
@@ -109,7 +117,7 @@ def pick(path, out, dst, who):
         for i in range(0, len(N), 60): M.update(zip(N[i:i + 60], e.map(look, [(f"{out}/{k}.wav", X[k][2]) for k in N[i:i + 60]]))); json.dump(M, open(m, "w"), ensure_ascii=False)
     mid = {w: (st.median(M[k][4] for k in X if X[k][1] == w), st.median(M[k][1] for k in X if X[k][1] == w)) for w in {v[1] for v in X.values()}}; best = {}
     for k, (n, w, x) in X.items():
-        q, f0, wide, end, d, sec, h = M[k]; way, mood, _ = say_as(T, *n); lo = WANT[mood][0]; per = sec / max(3, len(re.sub(r"[^가-힣]", "", x)))
+        q, f0, wide, end, d, sec, h = M[k]; q = max(q, same(x, h)); way, mood, _ = say_as(T, *n); lo = WANT[mood][0]; per = sec / max(3, len(re.sub(r"[^가-힣]", "", x)))
         bad = {"글자": (1 - q) * 1.5, "끝": (max(0, end - 1) if way == "v" else max(0, 2 - end) if way == "^" else 0) * .05, "폭": max(0, lo - wide) * .03, "목소리": abs(d / mid[w][0] - 1) * 1.2, "빠르기": max(0, per - .45) * 1.5 + max(0, .1 - per) * 4,
                "높이": (max(0, 1 - f0 / mid[w][1]) if mood in ("외침", "놀람", "신남") else 0) * .6}
         if w in LOW: bad["앳됨"] = max(0, 1 - f0 / LOW[w]) * .8  # 차분한 줄이 어른처럼 낮아지지 않게(아이 · 푸언니)
