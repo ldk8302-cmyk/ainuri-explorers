@@ -24,9 +24,9 @@ CLIPS = [  # 이름, 만들 초, 쓸 초, 대사, 참고 그림, 한국어 연�
   "One continuous shot. The camera starts at knee height in front of her, rises and circles a quarter turn around BIG SISTER, then pushes in fast on each call.",
   ["[0-2s] BIG SISTER skids to a stop in the rain, bends over with hands on her knees and pants twice, shoulders heaving. She lifts her head; her eyes search and then shine.", "[2-3s] She stands up tall, cups both hands around her mouth and leans far back, filling her chest with air.", "[3-5s] FIRST call: her whole body springs forward onto her toes, mouth wide open, pigtails whip forward, tiny raindrops shake off her hair. The camera jumps closer.", "[5-8s] She gulps one more breath and calls AGAIN, longer, bouncing on her toes, then opens both arms wide, smiling with wet shining eyes. Warm golden light grows on her face from the RIGHT."],
   "반가운 외침(화나거나 우는 얼굴 아님) · 손가락 5개씩 · “언니!”와 “푸동이가 왔어!”에 몸이 한 번씩 튀는지"),
- ("5_알아봄", 5, 5.2, "푸언니가 고개를 들었어요. 까만 눈이 동그래졌어요.", ["시트3_푸언니", "장소2_벤치"], "콧노래를 부르며 옆자리를 닦던 푸언니. 귀가 쫑긋, 손이 멈추고, 천천히 고개를 들어 눈이 동그래져요.",
+ ("5_알아봄", 5, 5.2, "푸언니가 고개를 들었어요. 까만 눈이 동그래졌어요.", ["시트3_푸언니", "장소2_벤치"], "콧노래를 부르며 옆자리를 토닥이던 푸언니. 귀가 쫑긋, 손이 멈추고, 천천히 고개를 들어 눈이 동그래져요.",
   "One continuous slow push-in from a medium shot under the umbrella flower to a big close-up of SMALL BEAR's face.",
-  ["[0-1.3s] SMALL BEAR sits on the bench, swings her short legs, nods to her own tune with happily closed eyes and pats the empty seat beside her with one small paw, as if saving it for a friend. Her paws are empty.", "[1.3-2.2s] One ear twitches. Paw and legs stop. She holds perfectly still and listens.", "[2.2-3.4s] She lifts her head and turns to the LEFT; lamp light slides across her face. She blinks once.", "[3.4-5s] Big close-up: her eyebrows jump up and her eyes open wider and rounder. They stay simple, solid BLACK bead eyes with one tiny white highlight, exactly as on the reference sheet: no stars, no golden iris, no eyelashes. Her mouth opens in joyful surprise, both paws fly up to her cheeks and she gives a tiny happy hop on her seat."],
+  ["[0-1.4s] SMALL BEAR sits on the bench under the umbrella flower, swinging her short legs and nodding to her own tune. She gently pats the empty place beside her.", "[1.4-2.2s] One round ear twitches. She stops and listens.", "[2.2-3.4s] She slowly lifts her head and turns it to the LEFT. Lamp light slides across her face. She blinks once.", "[3.4-5s] Close-up of her face: her eyebrows jump up, her small mouth makes a round O and then a big smile, and she puts both paws on her cheeks. Her eyes stay simple shiny BLACK buttons, exactly as on the reference sheet, only a little rounder. No stars or gold in the eyes."],
   "푸언니는 혼자 · 초록 단추 없음 · 정지 → 놀람의 차이가 또렷한지"),
  ("6_점프", 6, 4.6, "푸언니가 벤치에서 뛰어내리며 외쳤어요. “푸동아!”", ["시트3_푸언니", "시트1_언니", "장소2_벤치"], "벤치 위에 벌떡 서서 웅크렸다가 활짝 점프! 구르듯 내려앉아 짧은 다리로 달려가고, 언니도 마주 달려와요.",
   "Dynamic low-angle shot that follows the jump, then swings around to run behind SMALL BEAR toward BIG SISTER.",
@@ -82,6 +82,48 @@ def md():
     for c in CLIPS:
         t = clip(c); L.append(f"## {c[0].replace('_', '번 · ')} ({c[1]}초)\n- **연출**: {c[5]}\n- **대사**: {c[3]}\n- **올릴 그림(순서대로)**: " + " → ".join(f"`{r}`" for r in c[4]) + f"\n- **받은 뒤 볼 것**: {c[8]}\n\n```text\n{t}\n```\n")
     return "\n".join(L)
+# ── 구글 플로용: 올릴 그림 이름을 영어로, 제외할 것까지 한 칸에 ──
+FILE = {"시트1_언니": "1_big_sister", "시트2_동생": "2_little_sister", "시트3_푸언니": "3_small_bear", "장소1_미끄럼틀": "4_slide_place", "장소2_벤치": "5_bench_place"}
+def flow_clip(c): return clip(c).replace("@Image", "Image ") + "\nAVOID: " + NEG + "."
+def flow():
+    N = {c[0][0]: c for c in CLIPS}; order = "5 2 7 4 6 3 1".split(); cr = lambda c: c[1] * 3
+    L = [f"""# 🎬 구글 플로(Google Flow)에서 만들기 · 「푸동이와 초록 단추」 20쪽
+
+> 회색 칸 오른쪽 위의 복사 단추를 누르면 프롬프트가 통째로 복사돼요.
+
+## 💰 먼저 볼 것 (2027년 1월 1일, 구글 공식 도움말에서 확인)
+- 구독하지 않아도 **하루 50크레딧이 무료**예요. 남은 것은 다음 날로 넘어가지 않아요.
+- Omni Flash 1.2 는 720p **1초에 3크레딧**, 360p **1초에 1크레딧**이에요. 7개를 모두 720p 로 한 번씩 만들면 {sum(map(cr, CLIPS))}크레딧이라 **사흘**에 나눠요.
+- **구독 · 업그레이드 · 크레딧 구매 단추는 누르지 않아요.** 크레딧이 모자라면 다음 날 이어서 해요.
+- 안전 필터에 막히거나 실패하면 크레딧은 한 시간 안에 돌아와요.
+- 무료로는 한국 시간 **밤 11시~새벽 2시쯤** 영상 만들기가 막힐 수 있어요.
+- 한국의 무료 영상에는 눈에 보이는 워터마크가 붙어요.
+
+## 처음 한 번만
+1. 컴퓨터나 휴대폰 브라우저에서 `labs.google/fx/tools/flow` 를 열고 구글 계정으로 로그인해요(18세 이상).
+2. **More(더보기) → "Help improve Google Flow" 를 꺼요.** 그림과 영상이 구글 개선용으로 쓰이지 않게 해요.
+3. 새 프로젝트를 만들고 그림 5장을 올려요: {" · ".join(f"`{f}.jpg`" for f in FILE.values())}
+
+## 클립마다
+1. 프롬프트 칸에서 모델 이름을 누르고 **Video → Ingredients** 를 골라요. **Frames(첫 화면)는 쓰지 않아요.** 책 그림이 그대로 움직이는 영상이 돼요.
+2. 모델 **Omni Flash 1.2** · 비율 **16:9** · 개수 **1개** · 길이는 아래 표대로 · 화질 **720p**. 개수가 2개 이상이면 크레딧이 더 들 수 있어요.
+3. 그림을 **적힌 순서대로** 넣어요. 프롬프트의 `Image 1` 이 첫 번째 그림이에요.
+4. 프롬프트를 붙여 넣고, **설정에 나오는 크레딧이 표와 같은지 본 뒤** Generate 를 눌러요.
+5. 마음에 들면 More → Download 로 받아 이 대화창에 올려 주세요. 녹음 · 자막 · 소리는 무료로 얹어 드려요.
+
+## 추천 순서
+| 순서 | 클립 | 길이 | 크레딧(720p) | 까닭 |
+|---|---|---|---|---|"""]
+    why = {"5": "지난번에 제대로 안 나와서 꼭 필요해요", "2": "움직임이 좋은지 가장 잘 보여요", "7": "표정과 둘의 크기", "4": "외치는 몸짓", "6": "점프와 구르기", "3": "물 튀김", "1": "두 아이가 함께"}
+    day, left = 1, 50
+    for k in order:
+        c = N[k]
+        if cr(c) > left: day, left = day + 1, 50
+        left -= cr(c); L.append(f"| {day}일째 | {c[0].replace('_', '번 · ')} | {c[1]}초 | {cr(c)} | {why[k]} |")
+    L.append("\n첫날 5번은 **360p(5크레딧)로 한 번 맛보기**를 하고, 괜찮으면 720p 로 만들어도 50크레딧 안이에요.\n")
+    for k in order:
+        c = N[k]; L.append(f"## {c[0].replace('_', '번 · ')} ({c[1]}초 · {cr(c)}크레딧)\n- **장면**: {c[5]}\n- **넣을 그림(순서대로)**: " + " → ".join(f"`{FILE[r]}.jpg`" for r in c[4]) + f"\n- **받은 뒤 볼 것**: {c[8]}\n\n```text\n{flow_clip(c)}\n```\n")
+    return "\n".join(L)
 if __name__ == "__main__":
-    d = md(); open("prompts/pu3-p20.md", "w", encoding="utf8").write(d)
+    d = md(); open("prompts/pu3-p20.md", "w", encoding="utf8").write(d); f = flow(); open("prompts/pu3-p20-flow.md", "w", encoding="utf8").write(f); d += f
     import re; assert not re.search("chae|pu-dong", d, re.I); print("쓸 길이", sum(c[2] for c in CLIPS), "클립 글자 수", [len(clip(c)) for c in CLIPS])
