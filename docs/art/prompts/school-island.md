@@ -1,11 +1,11 @@
-# 학교 섬 · 건널목 · 혼자 하기 집 그림 6장
+# 학교 섬 · 건널목 · 혼자 하기 집 그림 7장
 
 학교에 가기 전에 스스로 할 수 있는 힘을 기르는 섬이에요. 첫 마을 **건널목**의 주인은 얼룩말(횡단보도와 줄무늬가 닮았어요), 둘째 마을 **혼자 하기 집**의 주인은 노란 아기 오리예요.
 
-- 1 · 2 · 3번은 **가로 16:9**, 4 · 5 · 6번은 **정사각형 1:1**이고 **뒷배경이 없는(투명) PNG**예요.
+- 1 · 2 · 3번은 **가로 16:9**, 7번은 **가로 4:3**, 4 · 5 · 6번은 **정사각형 1:1**이고 **뒷배경이 없는(투명) PNG**예요.
 - 번호마다 적힌 그림을 함께 올려 주세요.
 - 받은 그림은 main 가지의 `art-src/school/`에 아래 이름으로 올려 주세요. 먼저 된 것부터 올려 주셔도 돼요.
-- `cafe-park-snack.md`의 영어 섬 그림이 먼저예요. 이 그림은 그다음에 해 주세요.
+- 5번 그림의 넷째 줄을 바꾸고 7번 그림을 더했어요. 예전 글을 이미 복사하셨다면 5번과 7번만 다시 복사해 주세요.
 
 | 번호 | 이름 | 들어 있는 것 | 함께 올릴 그림 |
 |---|---|---|---|
@@ -13,8 +13,9 @@
 | 2 | `cw-day.png` | 건널목 | [간판 거리](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/art-src/street/st-street.png) |
 | 3 | `hm-day.png` | 혼자 하기 집 안 | [빵집 안](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/art-src/bakery/bk-day.png) |
 | 4 | `sl-cards.png` | 길 건너기 · 스스로 하기 그림 카드 16장 | [인사 카드](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/art-src/english/en-scenes.png) |
-| 5 | `sl-items.png` | 신호등과 생활 물건 16개 | [낱말 그림](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/art-src/hangul/hg-words.png) |
+| 5 | `sl-items.png` | 신호등과 생활 물건 12개, 뒷모습 4개 | [낱말 그림](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/art-src/hangul/hg-words.png) · [인사 카드](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/art-src/english/en-scenes.png) |
 | 6 | `sl-kit.png` | 얼룩말 네 모습, 오리 네 모습, 자동차 | [앵무새와 손님](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/art-src/english/en-kit.png) |
+| 7 | `cw-road.png` | 위에서 본 건널목 길 | [간판 거리](https://github.com/ldk8302-cmyk/ainuri-explorers/blob/main/art-src/street/st-street.png) |
 
 ## 1. 학교 섬 → `is-school.png`
 
@@ -126,12 +127,12 @@ Row 4:
 No people, no crashes, no injuries, no crying, no letters, no numbers, no speech bubbles, no writing anywhere.
 ```
 
-## 5. 신호등과 생활 물건 16개 → `sl-items.png`
+## 5. 신호등과 생활 물건, 뒷모습 → `sl-items.png`
 
-한국어 요약: 투명 배경에 4×4로 놓아요. 첫째 줄 빨간불 · 초록불 · 둘 다 꺼진 신호등 · 빨간 공, 둘째 줄 바르게 놓은 신발 · 거꾸로 놓은 신발 · 양말 한 켤레 · 점퍼, 셋째 줄 칫솔 · 치약 · 비누 · 수건, 넷째 줄 우산 · 물통 · 필통 · 휴대전화예요. 신발은 왼발과 오른발을 배우는 그림이라 모양이 꼭 맞아야 해요.
+한국어 요약: 투명 배경에 4×4로 놓아요. 첫째 줄 빨간불 · 초록불 · 둘 다 꺼진 신호등 · 빨간 공, 둘째 줄 바르게 놓은 신발 · 거꾸로 놓은 신발 · 양말 한 켤레 · 점퍼, 셋째 줄 칫솔 · 치약 · 비누 · 수건, 넷째 줄은 토끼와 아기 돼지의 **뒷모습**이에요(서 있기 · 손 들고 걷기). 길을 건너는 놀이에서 아이와 같은 쪽을 보고 걸어가요. 신발은 왼발과 오른발을 배우는 그림이라 모양이 꼭 맞아야 해요.
 
 ```
-Square 1:1 sheet with exactly SIXTEEN separate objects in a neat 4x4 grid. The background is FULLY TRANSPARENT: a real transparent PNG with an alpha channel, not white, not green, and not a drawn checkerboard. Every object stays inside its own cell with clear empty space around it. Nothing touches another object or the edge. All objects are about the same visual size. No shadows on the background. Style: warm colored pencil and soft watercolor, gentle brown outlines, same as the attached picture. Each object must be recognizable at a glance by a five-year-old, even when it is small.
+Square 1:1 sheet with exactly SIXTEEN separate pictures in a neat 4x4 grid: twelve objects in rows 1 to 3 and four characters seen from behind in row 4. The background is FULLY TRANSPARENT: a real transparent PNG with an alpha channel, not white, not green, and not a drawn checkerboard. Every object stays inside its own cell with clear empty space around it. Nothing touches another object or the edge. All objects are about the same visual size. No shadows on the background. Style: warm colored pencil and soft watercolor, gentle brown outlines, same as the attached picture. Each object must be recognizable at a glance by a five-year-old, even when it is small.
 
 Row 1. Pictures 1, 2 and 3 are the SAME pedestrian traffic light box in exactly the same size and position: a dark gray upright rectangle with two round lights, one above the other. The upper light shows a simple standing figure, the lower light shows a simple walking figure.
 1. RED: the UPPER light is brightly lit red with a standing figure. The lower light is dark.
@@ -151,11 +152,11 @@ Row 3:
 11. SOAP: one pink bar of soap with a few white bubbles.
 12. TOWEL: one folded plain light-blue towel.
 
-Row 4:
-13. UMBRELLA: one open yellow umbrella with a curved handle.
-14. WATER BOTTLE: one plain mint-green children's water bottle with a carrying strap.
-15. PENCIL CASE: one plain orange pencil case with a zipper, closed.
-16. PHONE: one plain dark smartphone with an empty light-blue screen.
+Row 4. Two characters from the attached picture, seen STRAIGHT FROM BEHIND: we see only the back of the head, the back and the legs, no face. They stand upright on two legs. Each has exactly two arms and two legs, all attached to the body, and the whole body is visible from the top of the ears to the feet. All four are the same height.
+13. RABBIT STANDING: the small white rabbit with the plain yellow scarf, from behind, standing still, both feet together, arms at its sides, a small round white tail.
+14. RABBIT WALKING: the same rabbit, from behind, walking away from us with one foot forward and ONE arm raised straight up, open hand.
+15. PIGLET STANDING: the small pink piglet with the plain blue T-shirt, from behind, standing still, both feet together, arms at its sides, a small curly tail.
+16. PIGLET WALKING: the same piglet, from behind, walking away from us with one foot forward and ONE arm raised straight up, open hand.
 
 No letters, no numbers, no labels, no logos, no faces on the objects.
 ```
@@ -198,11 +199,29 @@ Row 3:
 No motion lines, no people, no letters, no numbers, no extra objects.
 ```
 
+## 7. 위에서 본 건널목 길 → `cw-road.png`
+
+한국어 요약: 맑은 가을날 낮, 조금 위에서 내려다본 길이에요. 아래는 우리가 서 있는 보도, 가운데는 왼쪽에서 오른쪽으로 뻗은 회색 길, 위는 건너편 보도예요. 가운데 하얀 줄 횡단보도가 있어요. 차와 신호등과 사람은 앱에서 움직여야 해서 그리지 않아요.
+
+```
+Landscape 4:3 illustration used as a play board in a children's game. Match the attached picture in style: warm colored-pencil and soft watercolor texture, gentle brown outlines, cozy storybook feeling.
+
+Scene: a quiet neighborhood street on a clear sunny autumn day around noon, seen straight from the front and from slightly above, like looking down from a low window. Everything is perfectly level and symmetrical, and nothing is tilted.
+- Bottom 24% of the picture: the near sidewalk, plain light-beige paving, completely empty, with a low pale curb along its upper edge.
+- Middle, from 24% to 72% of the height measured from the bottom: one flat, plain gray road that runs straight from the left edge to the right edge of the picture. It has two lanes, with one thin dashed white line in the middle. The dashed line stops before the crosswalk on both sides.
+- In the exact center of the road: one crosswalk, about 26% of the picture width, that connects the near sidewalk with the far sidewalk. It is made of wide, clean white bars. Each bar lies flat from left to right, and the bars are stacked one above another like the rungs of a ladder.
+- Top 28% of the picture: the far sidewalk, a low green hedge, two round trees with yellow autumn leaves, one on the far left and one on the far right, and light blue sky. The middle of the far sidewalk is empty.
+
+The road and both sidewalks are COMPLETELY EMPTY: no cars, no bicycles, no people, no animals, no traffic lights, no poles, no signs, no leaves on the road, no letters, no numbers, no frame, no border.
+```
+
 ## 받은 뒤에 제가 확인할 것
 
 - 4 · 5 · 6번의 뒷배경이 진짜로 투명한지, 카드와 그림이 서로 떨어져 있고 잘린 곳이 없는지
 - 섬의 마을이 꼭 여섯 곳인지, 오른쪽 앞 풀밭이 비어 있는지
 - 건널목 길에 차가 없는지, 두 탁자가 앞 마을 탁자와 같은 자리인지
 - "안전해요"와 "위험해요" 카드가 작게 봐도 바로 나뉘는지, 다치는 모습이 없는지
+- 7번 길의 하얀 줄이 사다리처럼 놓였는지, 길이 기울지 않고 비어 있는지
+- 뒷모습 넷의 팔다리와 크기가 맞는지
 - 빨간불은 위, 초록불은 아래인지, 바른 신발과 거꾸로 놓은 신발이 진짜로 다른지
 - 얼룩말과 오리의 눈이 표대로 보고 있는지, 팔과 다리가 둘씩인지, 여덟 모습의 크기가 같은지
