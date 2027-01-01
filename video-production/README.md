@@ -4,7 +4,10 @@
 만든 영상(`out/`)과 복사한 그림 · 녹음(`media/`)은 저장소가 공개라서 올리지 않아요. 아래 명령으로 언제든 다시 만들 수 있어요.
 
 > **지금 방식(사용자가 정함)**: 책 그림을 오려 움직이지 않아요. 캐릭터와 주요 배경만 참고로 주고 장면은 영상 AI가 새로 만들어요 → [`prompts/pu3-p20.md`](prompts/pu3-p20.md)
-> (`python3 tools/prompts.py` 가 프롬프트와 올릴 기준판 `out/기준판/`을 만들어요.) 받은 클립에는 책 녹음 · 자막 · 소리를 얹어 이어요.
+> ⛔ **유료 AI는 쓰지 않아요(사용자가 정함).** 돈이 드는 것은 금액을 알리는 데서 그치지 않고, 꼭 "써도 돼요"라는 답을 받은 뒤에만 써요. 첫 30초에 약 $4.5를 썼고(`film_usage.json`) 한도는 0으로 잠갔어요.
+> - 올릴 그림: `.venv/bin/python tools/refs.py`(책 그림에서 오리기 · 무료) · 프롬프트: `python3 tools/prompts.py` · 이어 붙이기: `.venv/bin/python tools/edit.py`(녹음 · 자막 · 소리 · 무료)
+> - 배경 지우기: [BiRefNet_lite](https://huggingface.co/onnx-community/BiRefNet_lite-ONNX)(MIT)
+>
 > 아래는 처음 시험한 "그림 오려 움직이기" 방식이에요. 그림이 깨지고 움직임이 적어서 더 쓰지 않아요. 녹음 · 소리 모으기와 `finish.sh`만 계속 써요.
 
 ## 새 클라우드에서 시작하기
