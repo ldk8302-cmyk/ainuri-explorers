@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 🎬 「푸동이와 초록 단추」 20쪽(첫 3초는 19쪽): 빗속으로 뛰어든 채빈이가 푸언니를 다시 만나요. 30초
+  모습: 책 그림 그대로(색연필). 캐릭터는 원본 픽셀을 층으로 나눠 움직이기만 해요
+  0.0  미끄럼틀 뒤에서 망설임 → 숨 들이마시기 | 3.05 빗속 달리기 · 첨벙 | 8.15 외침 | 14.5 벤치의 푸언니 · 눈이 동그래짐 | 19.6 폴짝폴짝 → 점프 | 24.2 와락 -->
+<html lang="ko" data-width="1920" data-height="1080" data-fps="30" data-duration="30">
+<head><meta charset="utf-8"><title>푸동이와 초록 단추 · 다시 만난 날</title>
+<style>
+@font-face { font-family: Jua; src: url(media/jua-korean-400-normal.woff2); unicode-range: U+AC00-D7AF, U+1100-11FF, U+3130-318F; }
+@font-face { font-family: Jua; src: url(media/jua-latin-400-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+body { background: #2b2233; margin: 0; }
+canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.sub { position: absolute; left: 0; right: 0; bottom: 54px; text-align: center; font: 400 58px/1.3 Jua, sans-serif; color: #fff; -webkit-text-stroke: 12px #4a2f2a; paint-order: stroke fill; word-break: keep-all; }
+.sub.r { text-align: right; right: 90px; }
+#shade { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(transparent, rgba(40,24,34,.42)); }
+#veil { position: absolute; inset: 0; background: #fff6e6; }
+</style></head>
+<body>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<canvas id="fx" width="1920" height="1080"></canvas>
+<div id="shade"></div>
+<div class="sub" data-check="carry-ok" data-start="0.35" data-end="3.0">채빈이는 깊이 숨을 들이마셨어요.</div>
+<div class="sub r" data-check="carry-ok" data-start="3.05" data-end="5.25">그리고 빗속으로 뛰어들었어요!</div>
+<div class="sub r" data-check="carry-ok" data-start="5.3" data-end="8.1">찰박, 찰박, 찰박!</div>
+<div class="sub" data-check="carry-ok" data-start="8.3" data-end="10.6">채빈이가 온 힘을 다해 외쳤어요.</div>
+<div class="sub" data-check="carry-ok" data-start="10.65" data-end="14.5">“언니! 푸동이가 왔어!”</div>
+<div class="sub" data-check="carry-ok" data-start="15.3" data-end="17.35">푸언니가 고개를 들었어요.</div>
+<div class="sub" data-check="carry-ok" data-start="17.4" data-end="19.55">까만 눈이 동그래졌어요.</div>
+<div class="sub" data-check="carry-ok" data-start="19.75" data-end="23.0">푸언니가 벤치에서 뛰어내리며 외쳤어요.</div>
+<div class="sub" data-check="carry-ok" data-start="23.05" data-end="24.25">“푸동아!”</div>
+<div class="sub" data-check="carry-ok" data-start="24.6" data-end="28.7">둘은 우산꽃 아래에서 와락 껴안았어요.</div>
+<div id="veil"></div>
+<audio src="media/line1.mp3" data-start="0.35" data-duration="5.1"></audio>
+<audio src="media/line2.mp3" data-start="5.3" data-duration="2.8"></audio>
+<audio src="media/line3.mp3" data-start="8.25" data-duration="6.4"></audio>
+<audio src="media/line4.mp3" data-start="14.65" data-duration="5.1"></audio>
+<audio src="media/line5.mp3" data-start="19.75" data-duration="4.5"></audio>
+<audio src="media/line6.mp3" data-start="24.35" data-duration="4.2"></audio>
+<audio src="media/bgm-story.mp3" data-volume="0.13" data-fade-in="0.8" data-fade-out="1.8"></audio>
+<audio src="media/rain.mp3" data-volume="0:0.10 20:0.10 25:0.05 28:0" loop></audio>
+<audio src="media/splash.mp3" data-start="3.760" data-duration="0.42" data-from="0.17" data-volume="0.9" data-fade-out="0.12"></audio>
+<audio src="media/splash.mp3" data-start="4.525" data-duration="0.34" data-from="1.38" data-volume="0.9" data-fade-out="0.12"></audio>
+<audio src="media/splash.mp3" data-start="5.290" data-duration="0.3" data-from="2.66" data-volume="0.9" data-fade-out="0.12"></audio>
+<audio src="media/splash.mp3" data-start="6.055" data-duration="0.42" data-from="0.17" data-volume="0.9" data-fade-out="0.12"></audio>
+<audio src="media/splash.mp3" data-start="6.820" data-duration="0.34" data-from="1.38" data-volume="0.9" data-fade-out="0.12"></audio>
+<audio src="media/splash.mp3" data-start="7.585" data-duration="0.3" data-from="4.08" data-volume="0.9" data-fade-out="0.12"></audio>
+<script src="../lib/puppet.js"></script>
+<script src="scene.js"></script>
+</body></html>

@@ -1,0 +1,18 @@
+{
+  "name": "ainuri-video",
+  "private": true,
+  "version": "0.1.0",
+  "description": "동화책 그림 · 녹음을 그대로 써서 만드는 애니메이션 영상(앱과 따로)",
+  "type": "module",
+  "scripts": {
+    "setup": "npm ci && python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt",
+    "assets": "python3 tools/collect.py && .venv/bin/python tools/layers.py",
+    "check": "givemotion check scenes/pu3-p20/index.html",
+    "render": "givemotion render scenes/pu3-p20/index.html -o out/raw.mp4 --quality high && tools/finish.sh out/raw.mp4 out/pu3-p20-test30.mp4",
+    "still": "givemotion still scenes/pu3-p20/index.html"
+  },
+  "dependencies": {
+    "@fontsource/jua": "6.0.1",
+    "givemotion": "0.1.9"
+  }
+}
