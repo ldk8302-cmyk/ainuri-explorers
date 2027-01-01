@@ -107,11 +107,23 @@ FLOW = [  # 무료로 한 번에 만들 수 있는 가장 긴 길이(10초) 4개
   ["[0-1.6s] SMALL BEAR runs in from the RIGHT and jumps; BIG SISTER, arms wide open at the LEFT, catches her and hugs her tight, rocking back one step.", "[1.6-3.8s] BIG SISTER spins around once with SMALL BEAR in her arms, both laughing, pigtails, dress and raindrops swinging outward, and steps in under the umbrella flower.", "[3.8-7.5s] She kneels down on the dry ground. Close-up: cheek to cheek, eyes closed in happy smiles, they sway gently left and right. SMALL BEAR's arms are around her neck; BIG SISTER pats her back softly.", "[7.5-10s] A soft golden glow spreads around them. The raindrops outside turn into slow golden sparks and pale pink petals. No ring and no circle of lights, only loose drifting sparks."],
   "언니 팔 2 · 푸언니 팔 2 · 두 얼굴이 모두 크게 보이는지 · 푸언니가 언니 키의 절반쯤"),
 ]
+F_LOOK = "STYLE: soft hand-painted 2D animation, colored-pencil outlines in warm brown, gentle gouache colors, warm light, clear faces. The picture fills the whole frame, without border."
+F_CAST = {"시트1_언니": "BIG SISTER, our own original character: " + SIS, "시트2_동생": "LITTLE SISTER, our own original character: " + LIL.replace(" with a small white bunny face", ""), "시트3_푸언니": "SMALL BEAR, our own original cloth doll: " + PU.replace(", half as tall as BIG SISTER", ", small enough to sit on a bench with her feet off the ground"), "장소1_미끄럼틀": "the playground with the yellow slide", "장소2_벤치": "the bench under the giant umbrella flower"}
 def flow_clip(c):
-    t = clip(c).replace("@Image", "Image ") + "\nAVOID: " + NEG + "."
-    if "시트1_언니" not in c[4]: t = t.replace(", half as tall as BIG SISTER", ", small enough to sit on a bench with her feet off the ground")
-    if "시트2_동생" in c[4]: t = t.replace("one of each, nobody else.", "one of each, nobody else (in SHOT 2 only BIG SISTER).")
-    return t.replace("10-second shot for", "10-second sequence of 2 shots for" if "SHOT 2" in c[6] else "10-second shot for", 1)
+    """플로의 저작권 필터가 오해할 말(영화 · 애니메이션 종류 · 긴 제외 목록)을 뺀 짧은 글. 그림은 우리가 만든 책의 캐릭터예요"""
+    n = [F_CAST[r].split(",")[0] for r in c[4] if r.startswith("시트")]
+    who = " and ".join(n) + (" (in SHOT 2 only BIG SISTER)" if "시트2_동생" in c[4] else "")
+    return "10-second hand-drawn animation, 16:9.\n" + "\n".join(f"Image {i}: {F_CAST[r]}." for i, r in enumerate(c[4], 1)) + f"""
+Use the images only for how the characters and the place look. Create new poses, new views and lively movement.
+
+CAMERA: {c[6]}
+ACTION:
+""" + "\n".join(c[7]) + f"""
+
+LIGHT: {EVE}
+{F_LOOK}
+KEEP: only {who}, nobody else. Same faces, hair, clothes and sizes all the time, two arms and two legs each, white socks, no shoes. Feet touch the ground firmly when they run.
+SOUND: only rain, steps, splashes and cloth. No voices, no music, no writing."""
 def flow():
     L = [f"""# 🎬 구글 플로에서 만들기 · 「푸동이와 초록 단추」 20쪽 · 10초 × 4개
 
@@ -126,6 +138,13 @@ def flow():
 ## 처음 한 번만
 1. `labs.google/fx/tools/flow` 에 로그인하고 **More(더보기) → "Help improve Google Flow" 를 꺼요.**
 2. 새 프로젝트에 그림 5장을 올려요: {" · ".join(f"`{f}.jpg`" for f in FILE.values())}
+
+## 🚫 "서드파티 콘텐츠" 때문에 막히면
+다른 회사의 캐릭터와 비슷하다고 본 거예요. 막힌 크레딧은 한 시간 안에 돌아와요. **360p · 3초(3크레딧)** 로 무엇이 걸리는지 먼저 찾아요.
+1. 이 글의 프롬프트로 다시 해요(걸릴 만한 말을 뺐어요). 프로젝트에 올린 것 가운데 **그 장면에 적힌 그림만** 넣어요.
+2. 또 막히면 그림 없이 글만 넣어요. 되면 그림이 걸린 거예요.
+3. 그림을 한 장씩만 넣어 봐요. 막히는 그림이 범인이에요.
+4. 푸언니 그림이 걸리면 억지로 통과시키지 않아요. 푸언니 장면은 이미 만들어 둔 것을 쓰고, 플로의 의견 보내기(Feedback)로 "직접 만든 캐릭터"라고 알려요.
 
 ## 클립마다
 1. 모델 이름 → **Video → Ingredients**(Frames 는 쓰지 않아요) → 모델 **Omni Flash 1.2** · **16:9** · **1개** · **10초**

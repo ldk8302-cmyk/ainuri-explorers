@@ -12,6 +12,13 @@
 1. `labs.google/fx/tools/flow` 에 로그인하고 **More(더보기) → "Help improve Google Flow" 를 꺼요.**
 2. 새 프로젝트에 그림 5장을 올려요: `1_big_sister.jpg` · `2_little_sister.jpg` · `3_small_bear.jpg` · `4_slide_place.jpg` · `5_bench_place.jpg`
 
+## 🚫 "서드파티 콘텐츠" 때문에 막히면
+다른 회사의 캐릭터와 비슷하다고 본 거예요. 막힌 크레딧은 한 시간 안에 돌아와요. **360p · 3초(3크레딧)** 로 무엇이 걸리는지 먼저 찾아요.
+1. 이 글의 프롬프트로 다시 해요(걸릴 만한 말을 뺐어요). 프로젝트에 올린 것 가운데 **그 장면에 적힌 그림만** 넣어요.
+2. 또 막히면 그림 없이 글만 넣어요. 되면 그림이 걸린 거예요.
+3. 그림을 한 장씩만 넣어 봐요. 막히는 그림이 범인이에요.
+4. 푸언니 그림이 걸리면 억지로 통과시키지 않아요. 푸언니 장면은 이미 만들어 둔 것을 쓰고, 플로의 의견 보내기(Feedback)로 "직접 만든 캐릭터"라고 알려요.
+
 ## 클립마다
 1. 모델 이름 → **Video → Ingredients**(Frames 는 쓰지 않아요) → 모델 **Omni Flash 1.2** · **16:9** · **1개** · **10초**
 2. 그림을 **적힌 순서대로** 넣고 프롬프트를 붙여 넣어요.
@@ -26,11 +33,11 @@
 - **받은 뒤 볼 것**: 겁남 → 용기로 얼굴이 바뀌는지 · 두 발이 번갈아 땅에 닿는지 · 달릴 때는 언니 혼자
 
 ```text
-10-second sequence of 2 shots for an animated feature film, 16:9, 24 fps.
-Image 1 BIG SISTER: a reference sheet with several views of ONE and the same girl, a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two French braids along her head that end in two LOW pigtails, soft dark brows, warm dark eyes; light-pink pajamas with tiny pale-yellow stars and a button front, long sleeves, long pants, white socks, no shoes.
-Image 2 LITTLE SISTER: a reference sheet with several views of ONE and the same girl, a small, chubby little Korean girl, short straight black bob, ONE tiny ponytail standing up on top with a pink hair tie, round cheeks; pale-yellow pajamas with one front pocket with a small white bunny face, long pants, white socks.
-Image 3 the PLACE: the slide side of the playground.
-Use the reference images only for the design of the characters and the place. Do NOT start from them, do not show them as still pictures. Stage everything new.
+10-second hand-drawn animation, 16:9.
+Image 1: BIG SISTER, our own original character: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two French braids along her head that end in two LOW pigtails, soft dark brows, warm dark eyes; light-pink pajamas with tiny pale-yellow stars and a button front, long sleeves, long pants, white socks, no shoes.
+Image 2: LITTLE SISTER, our own original character: a small, chubby little Korean girl, short straight black bob, ONE tiny ponytail standing up on top with a pink hair tie, round cheeks; pale-yellow pajamas with one front pocket, long pants, white socks.
+Image 3: the playground with the yellow slide.
+Use the images only for how the characters and the place look. Create new poses, new views and lively movement.
 
 CAMERA: SHOT 1 (0-5.5s): the camera glides slowly around the wet yellow slide and moves in to BIG SISTER's face. Clean cut. SHOT 2 (5.5-10s): side-view tracking shot, the camera races along with BIG SISTER from LEFT to RIGHT; hedge, trees and puddles rush past with strong parallax; full body, she fills most of the frame height. No bench and no umbrella in either shot: they are far away outside the picture. The playground has only the things on the place picture: no second slide, no extra benches, no seesaw.
 ACTION:
@@ -41,12 +48,10 @@ ACTION:
 [7.5-8.7s] One foot slips a little. She wobbles, throws both arms out, finds her balance with two quick steps and laughs.
 [8.7-10s] She runs even faster with shining eyes toward warm golden lamp light at the RIGHT.
 
-MOTION: lively, full-body character animation with anticipation, weight, follow-through and overlapping movement of hair and cloth. Something changes in every second; no one ever freezes unless the action says so. Feet grip the ground.
 LIGHT: Early EVENING in spring, soft blue-violet sky, it is raining the whole time: thin silver rain streaks are clearly visible in every frame, drops ring in the puddles, small round puddles that mirror the warm golden light of the street lamp. Cozy and hopeful, never gloomy.
-LOOK: a hand-crafted 2D animated feature film with the warmth of a picture book. Clean confident brown outlines, smooth painterly color, only a very light paper grain that stays still, soft volumetric light, real depth of field. Crisp edges on faces, hands and fur at every frame. Not photorealistic, not plastic 3D, not anime. The picture fills the whole frame to all four edges: never a paper border, torn edge, frame or vignette.
-KEEP: exactly 2 characters: BIG SISTER and LITTLE SISTER, one of each, nobody else (in SHOT 2 only BIG SISTER). The same faces, hair, clothes and sizes from the first to the last frame; each has exactly 2 arms and 2 legs. BIG SISTER always moves and looks to the RIGHT.
-SOUND: only natural sounds (rain, steps, splashes, cloth). No voices, no singing, no music, no text on screen.
-AVOID: still picture, slideshow, pan over a still image, only blinking, paper cut-out, puppet animation, floating or sliding feet, frozen pose, slow-motion everywhere, warping, melting, flickering texture, blurry face, low resolution, changed face, changed hairstyle, changed clothes, changed size, duplicate characters, extra arms, extra legs, extra fingers, shoes, green button on the dress, crying in pain, scary, text, letters, subtitles, logo, watermark, photorealistic, plastic 3D, anime.
+STYLE: soft hand-painted 2D animation, colored-pencil outlines in warm brown, gentle gouache colors, warm light, clear faces. The picture fills the whole frame, without border.
+KEEP: only BIG SISTER and LITTLE SISTER (in SHOT 2 only BIG SISTER), nobody else. Same faces, hair, clothes and sizes all the time, two arms and two legs each, white socks, no shoes. Feet touch the ground firmly when they run.
+SOUND: only rain, steps, splashes and cloth. No voices, no music, no writing.
 ```
 
 ## 2일째 · 2번 (10초)
@@ -56,10 +61,10 @@ AVOID: still picture, slideshow, pan over a still image, only blinking, paper cu
 - **받은 뒤 볼 것**: 물보라 세 번이 모두 발밑에서 · 반가운 외침(화나거나 우는 얼굴 아님) · 손가락 5개씩
 
 ```text
-10-second sequence of 2 shots for an animated feature film, 16:9, 24 fps.
-Image 1 BIG SISTER: a reference sheet with several views of ONE and the same girl, a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two French braids along her head that end in two LOW pigtails, soft dark brows, warm dark eyes; light-pink pajamas with tiny pale-yellow stars and a button front, long sleeves, long pants, white socks, no shoes.
-Image 2 the PLACE: the slide side of the playground.
-Use the reference images only for the design of the characters and the place. Do NOT start from them, do not show them as still pictures. Stage everything new.
+10-second hand-drawn animation, 16:9.
+Image 1: BIG SISTER, our own original character: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two French braids along her head that end in two LOW pigtails, soft dark brows, warm dark eyes; light-pink pajamas with tiny pale-yellow stars and a button front, long sleeves, long pants, white socks, no shoes.
+Image 2: the playground with the yellow slide.
+Use the images only for how the characters and the place look. Create new poses, new views and lively movement.
 
 CAMERA: SHOT 1 (0-3s): extreme low angle, the camera almost touches the wet ground; three puddles in a row lead toward the camera; only BIG SISTER's lower legs in pink star pajama pants and white socks are seen. Clean cut. SHOT 2 (3-10s): BIG SISTER from head to toe, then the camera moves around her and comes closer with each call, ending at waist-up. No bench and no umbrella in the picture. The playground has only the things on the place picture: no second slide, no extra benches, no seesaw.
 ACTION:
@@ -69,12 +74,10 @@ ACTION:
 [6.4-8.4s] She takes a quick breath and calls a SECOND time, longer and even happier, bouncing on her toes.
 [8.4-10s] She opens both arms wide and smiles with her whole face while warm golden light grows on her from the RIGHT.
 
-MOTION: lively, full-body character animation with anticipation, weight, follow-through and overlapping movement of hair and cloth. Something changes in every second; no one ever freezes unless the action says so. Feet grip the ground.
 LIGHT: Early EVENING in spring, soft blue-violet sky, it is raining the whole time: thin silver rain streaks are clearly visible in every frame, drops ring in the puddles, small round puddles that mirror the warm golden light of the street lamp. Cozy and hopeful, never gloomy.
-LOOK: a hand-crafted 2D animated feature film with the warmth of a picture book. Clean confident brown outlines, smooth painterly color, only a very light paper grain that stays still, soft volumetric light, real depth of field. Crisp edges on faces, hands and fur at every frame. Not photorealistic, not plastic 3D, not anime. The picture fills the whole frame to all four edges: never a paper border, torn edge, frame or vignette.
-KEEP: exactly 1 character: BIG SISTER, nobody else. The same faces, hair, clothes and sizes from the first to the last frame; each has exactly 2 arms and 2 legs. BIG SISTER always moves and looks to the RIGHT.
-SOUND: only natural sounds (rain, steps, splashes, cloth). No voices, no singing, no music, no text on screen.
-AVOID: still picture, slideshow, pan over a still image, only blinking, paper cut-out, puppet animation, floating or sliding feet, frozen pose, slow-motion everywhere, warping, melting, flickering texture, blurry face, low resolution, changed face, changed hairstyle, changed clothes, changed size, duplicate characters, extra arms, extra legs, extra fingers, shoes, green button on the dress, crying in pain, scary, text, letters, subtitles, logo, watermark, photorealistic, plastic 3D, anime.
+STYLE: soft hand-painted 2D animation, colored-pencil outlines in warm brown, gentle gouache colors, warm light, clear faces. The picture fills the whole frame, without border.
+KEEP: only BIG SISTER, nobody else. Same faces, hair, clothes and sizes all the time, two arms and two legs each, white socks, no shoes. Feet touch the ground firmly when they run.
+SOUND: only rain, steps, splashes and cloth. No voices, no music, no writing.
 ```
 
 ## 3일째 · 3번 (10초)
@@ -84,10 +87,10 @@ AVOID: still picture, slideshow, pan over a still image, only blinking, paper cu
 - **받은 뒤 볼 것**: 푸언니 혼자 · 까만 단추 눈 그대로(별 · 금빛 없음) · 초록 단추 없음 · 왼쪽으로 달리는지
 
 ```text
-10-second sequence of 2 shots for an animated feature film, 16:9, 24 fps.
-Image 1 SMALL BEAR: a reference sheet with several views of ONE and the same bear, a small yellow cloth teddy bear, small enough to sit on a bench with her feet off the ground, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, green leaf collar, plain pink dress with NO button on it, soft stuffed arms and legs, no fingers.
-Image 2 the PLACE: the bench under the giant umbrella flower.
-Use the reference images only for the design of the characters and the place. Do NOT start from them, do not show them as still pictures. Stage everything new.
+10-second hand-drawn animation, 16:9.
+Image 1: SMALL BEAR, our own original cloth doll: a small yellow cloth teddy bear, small enough to sit on a bench with her feet off the ground, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, green leaf collar, plain pink dress with NO button on it, soft stuffed arms and legs, no fingers.
+Image 2: the bench under the giant umbrella flower.
+Use the images only for how the characters and the place look. Create new poses, new views and lively movement.
 
 CAMERA: SHOT 1 (0-5s): one slow push-in from a medium view under the umbrella flower to a close-up of SMALL BEAR's face. Clean cut. SHOT 2 (5-10s): dynamic low-angle view that follows the jump and then runs along beside SMALL BEAR to the LEFT. The playground has only the things on the place picture: no second slide, no extra benches, no seesaw.
 ACTION:
@@ -99,12 +102,10 @@ ACTION:
 [6.3-7.8s] She leaps off toward the LEFT, high through the air, arms and legs wide open, dress and leaf collar fluttering, mouth open in a joyful call.
 [7.8-10s] She lands with a soft bouncy squash like a plush toy, hops once, and runs on tiny fast legs to the LEFT through the sparkling rain, both arms stretched forward.
 
-MOTION: lively, full-body character animation with anticipation, weight, follow-through and overlapping movement of hair and cloth. Something changes in every second; no one ever freezes unless the action says so. Feet grip the ground.
 LIGHT: Early EVENING in spring, soft blue-violet sky, it is raining the whole time: thin silver rain streaks are clearly visible in every frame, drops ring in the puddles, small round puddles that mirror the warm golden light of the street lamp. Cozy and hopeful, never gloomy.
-LOOK: a hand-crafted 2D animated feature film with the warmth of a picture book. Clean confident brown outlines, smooth painterly color, only a very light paper grain that stays still, soft volumetric light, real depth of field. Crisp edges on faces, hands and fur at every frame. Not photorealistic, not plastic 3D, not anime. The picture fills the whole frame to all four edges: never a paper border, torn edge, frame or vignette.
-KEEP: exactly 1 character: SMALL BEAR, nobody else. The same faces, hair, clothes and sizes from the first to the last frame; each has exactly 2 arms and 2 legs. SMALL BEAR looks to the LEFT.
-SOUND: only natural sounds (rain, steps, splashes, cloth). No voices, no singing, no music, no text on screen.
-AVOID: still picture, slideshow, pan over a still image, only blinking, paper cut-out, puppet animation, floating or sliding feet, frozen pose, slow-motion everywhere, warping, melting, flickering texture, blurry face, low resolution, changed face, changed hairstyle, changed clothes, changed size, duplicate characters, extra arms, extra legs, extra fingers, shoes, green button on the dress, crying in pain, scary, text, letters, subtitles, logo, watermark, photorealistic, plastic 3D, anime.
+STYLE: soft hand-painted 2D animation, colored-pencil outlines in warm brown, gentle gouache colors, warm light, clear faces. The picture fills the whole frame, without border.
+KEEP: only SMALL BEAR, nobody else. Same faces, hair, clothes and sizes all the time, two arms and two legs each, white socks, no shoes. Feet touch the ground firmly when they run.
+SOUND: only rain, steps, splashes and cloth. No voices, no music, no writing.
 ```
 
 ## 4일째 · 4번 (10초)
@@ -114,11 +115,11 @@ AVOID: still picture, slideshow, pan over a still image, only blinking, paper cu
 - **받은 뒤 볼 것**: 언니 팔 2 · 푸언니 팔 2 · 두 얼굴이 모두 크게 보이는지 · 푸언니가 언니 키의 절반쯤
 
 ```text
-10-second shot for an animated feature film, 16:9, 24 fps.
-Image 1 BIG SISTER: a reference sheet with several views of ONE and the same girl, a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two French braids along her head that end in two LOW pigtails, soft dark brows, warm dark eyes; light-pink pajamas with tiny pale-yellow stars and a button front, long sleeves, long pants, white socks, no shoes.
-Image 2 SMALL BEAR: a reference sheet with several views of ONE and the same bear, a small yellow cloth teddy bear, half as tall as BIG SISTER, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, green leaf collar, plain pink dress with NO button on it, soft stuffed arms and legs, no fingers.
-Image 3 the PLACE: the bench under the giant umbrella flower.
-Use the reference images only for the design of the characters and the place. Do NOT start from them, do not show them as still pictures. Stage everything new.
+10-second hand-drawn animation, 16:9.
+Image 1: BIG SISTER, our own original character: a tall, slim 6-year-old Korean girl, black-brown hair parted in the middle, two French braids along her head that end in two LOW pigtails, soft dark brows, warm dark eyes; light-pink pajamas with tiny pale-yellow stars and a button front, long sleeves, long pants, white socks, no shoes.
+Image 2: SMALL BEAR, our own original cloth doll: a small yellow cloth teddy bear, small enough to sit on a bench with her feet off the ground, round ears, pink headband, small round dark eyes, brown nose, rosy cheeks, green leaf collar, plain pink dress with NO button on it, soft stuffed arms and legs, no fingers.
+Image 3: the bench under the giant umbrella flower.
+Use the images only for how the characters and the place look. Create new poses, new views and lively movement.
 
 CAMERA: One continuous shot. Start as a medium view with both already near each other, filling the frame. The camera circles around them against their spin and comes in to a big close-up of both faces cheek to cheek. In the last two seconds it gently pulls back and up to show the glowing umbrella flower above them. The playground has only the things on the place picture: no second slide, no extra benches, no seesaw.
 ACTION:
@@ -127,10 +128,8 @@ ACTION:
 [3.8-7.5s] She kneels down on the dry ground. Close-up: cheek to cheek, eyes closed in happy smiles, they sway gently left and right. SMALL BEAR's arms are around her neck; BIG SISTER pats her back softly.
 [7.5-10s] A soft golden glow spreads around them. The raindrops outside turn into slow golden sparks and pale pink petals. No ring and no circle of lights, only loose drifting sparks.
 
-MOTION: lively, full-body character animation with anticipation, weight, follow-through and overlapping movement of hair and cloth. Something changes in every second; no one ever freezes unless the action says so. Feet grip the ground.
 LIGHT: Early EVENING in spring, soft blue-violet sky, it is raining the whole time: thin silver rain streaks are clearly visible in every frame, drops ring in the puddles, small round puddles that mirror the warm golden light of the street lamp. Cozy and hopeful, never gloomy.
-LOOK: a hand-crafted 2D animated feature film with the warmth of a picture book. Clean confident brown outlines, smooth painterly color, only a very light paper grain that stays still, soft volumetric light, real depth of field. Crisp edges on faces, hands and fur at every frame. Not photorealistic, not plastic 3D, not anime. The picture fills the whole frame to all four edges: never a paper border, torn edge, frame or vignette.
-KEEP: exactly 2 characters: BIG SISTER and SMALL BEAR, one of each, nobody else. The same faces, hair, clothes and sizes from the first to the last frame; each has exactly 2 arms and 2 legs. BIG SISTER comes from the LEFT, SMALL BEAR from the RIGHT.
-SOUND: only natural sounds (rain, steps, splashes, cloth). No voices, no singing, no music, no text on screen.
-AVOID: still picture, slideshow, pan over a still image, only blinking, paper cut-out, puppet animation, floating or sliding feet, frozen pose, slow-motion everywhere, warping, melting, flickering texture, blurry face, low resolution, changed face, changed hairstyle, changed clothes, changed size, duplicate characters, extra arms, extra legs, extra fingers, shoes, green button on the dress, crying in pain, scary, text, letters, subtitles, logo, watermark, photorealistic, plastic 3D, anime.
+STYLE: soft hand-painted 2D animation, colored-pencil outlines in warm brown, gentle gouache colors, warm light, clear faces. The picture fills the whole frame, without border.
+KEEP: only BIG SISTER and SMALL BEAR, nobody else. Same faces, hair, clothes and sizes all the time, two arms and two legs each, white socks, no shoes. Feet touch the ground firmly when they run.
+SOUND: only rain, steps, splashes and cloth. No voices, no music, no writing.
 ```
