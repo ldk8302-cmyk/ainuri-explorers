@@ -238,12 +238,12 @@ function initHidden() {
   hintLater("hidden", hidLeft);
 }
 const hidLeft = () => (G.items as { t: number }[]).findIndex((it) => !G.found.includes(it.t));
-/** 보기 그림: art/emoji 에 없는 물건은 art/hide/obj 에서 */
-const hidPic = (c: string) => `<img src="art/${/^[0-9a-f]{4,5}$/.test(c) ? `emoji/${c}.webp` : `hide/obj/${c}.svg`}" alt="">`;
+/** 보기 그림: 진짜 숨은그림은 숨은 물건과 같은 쪽 · 같은 개수로 놓은 그림 */
+const hidSrc = (c: string) => HIDE_REAL[G.key] ? `art/hide/real-${G.key.slice(1)}/${c}.webp` : `art/emoji/${c}.webp`;
 function hiddenHtml() {
-  const T = G.targets as RealHide[], over = HIDE_REAL[G.key] ? "" : `<clipPath id="hdc">${T.map(([, , P]) => P.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 1.12}"/>`).join("")).join("")}</clipPath><image href="art/hide/hd-${G.key}.webp" width="100" height="100" clip-path="url(#hdc)"/>`;
+  const T = G.targets as RealHide[], real = !!HIDE_REAL[G.key], over = real ? "" : `<clipPath id="hdc">${T.map(([, , P]) => P.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 1.12}"/>`).join("")).join("")}</clipPath><image href="art/hide/hd-${G.key}.webp" width="100" height="100" clip-path="url(#hdc)"/>`;
   const field = `<div class="hfield" data-zoom="1"><svg viewBox="0 0 100 100" class="hscn" role="img" aria-label="${scName(G.key)}"><image href="${SCN(G.key)}" width="100" height="100"/>${over}</svg>${(G.items as any[]).map((it, i) => { const r = hitR(it.r), ok = G.found.includes(it.t); return `<button class="hit${ok ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${(it.x - r).toFixed(1)}%;top:${(it.y - r).toFixed(1)}%;width:${(r * 2).toFixed(1)}%;height:${(r * 2).toFixed(1)}%" data-act="g" data-arg="i:${i}" aria-label="${ok ? T[it.t][0] : "그림 속 " + (i + 1)}"></button>`; }).join("")}</div>`;
-  const targets = `<div class="htargets">${T.map(([nm, c], t) => `<span class="ht${G.found.includes(t) ? " ok" : ""}"><span class="crop">${hidPic(c)}</span><small>${nm}</small></span>`).join("")}</div>`;
+  const targets = `<div class="htargets${real ? " real" : ""}">${T.map(([nm, c], t) => `<span class="ht${G.found.includes(t) ? " ok" : ""}"><span class="crop"><img src="${hidSrc(c)}" alt=""></span><small>${nm}</small></span>`).join("")}</div>`;
   if (G.zoom) return `<div class="gzoom gzh" role="dialog" aria-label="크게 보기"><div class="gzt"><b>찾은 그림 ${G.found.length}/${T.length}</b>${zoomBtn()}</div><div class="zb">${field}</div>${targets}</div>`;
   return `<p class="gq"><b>${scName(G.key)}</b>에 숨은 그림을 찾아요!</p>${field}${targets}<p class="tiny gtip">🔍 누르면 크게 · 40초 뒤 힌트 ✨</p>`;
 }

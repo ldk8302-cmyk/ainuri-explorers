@@ -57,7 +57,7 @@ describe("🎪 새 놀이방", () => {
   test("진짜 숨은그림: 한 판 8개가 넘고, 보기 그림이 모두 있고, 다른 물건의 자리를 덮지 않아요", () => {
     for (const [k, [nm, src, l]] of Object.entries(HIDE_REAL)) {
       expect(nm).toMatch(/[가-힣]/); expect(existsSync(`public/${src}`), k).toBe(true); expect(l.length, k).toBeGreaterThanOrEqual(8); expect(new Set(l.map((h) => h[0])).size, k).toBe(l.length); expect(HIDEAWAY[k], k).toBeUndefined();
-      for (const [n, c, P] of l) { expect(existsSync(/^[0-9a-f]{4,5}$/.test(c) ? `public/art/emoji/${c}.webp` : `public/art/hide/obj/${c}.svg`), `${k} ${n}`).toBe(true); expect(P.length).toBeGreaterThan(0); for (const [x, y] of P) expect(inside(x, y), `${k} ${n}`).toBe(true); }
+      for (const [n, c, P] of l) { expect(existsSync(`public/art/hide/real-${k.slice(1)}/${c}.webp`), `${k} ${n}`).toBe(true); expect(P.length).toBeGreaterThan(0); for (const [x, y] of P) expect(inside(x, y), `${k} ${n}`).toBe(true); }
       l.forEach(([n, , P], i) => l.slice(i + 1).forEach(([m, , Q]) => P.forEach((a) => Q.forEach((b) => expect(hideApart(["", "", ...a], ["", "", ...b]), `${k} ${n} ${m}`).toBe(true)))));
     }
   });
