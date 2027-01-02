@@ -40,11 +40,30 @@ function bigText(e: HTMLElement) {
   s.fontSize = f0 === f ? "" : f - (f > f0 * 1.4 ? 6 : 0) + "px";
 }
 
+/** 종이의 빈 가장자리를 잘라 그림을 더 크게 보여 줘요(글자 쓰기는 안내선이 있어 그대로 · 여러 번 불려도 늘 같은 자리) */
+function trim(m: SVGSVGElement) {
+  const v = m.viewBox.baseVal, o = (m.dataset.vb ||= [v.x, v.y, v.width, v.height].join(" ")).split(" ").map(Number);
+  let a: number[] | null = null, pad = 6;
+  if (m.id === "tpad") {
+    if (!m.closest(".trwrap.art") || m.querySelector(".tbasep")) return;
+    const n = [...m.querySelectorAll(".tguide path")].flatMap((p) => (p.getAttribute("d") || "").match(/-?[\d.]+/g) || []).map(Number), X = n.filter((_, i) => !(i % 2)), Y = n.filter((_, i) => i % 2); pad = 12;
+    if (X.length > 1) a = [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)];
+  } else {
+    m.setAttribute("viewBox", o.join(" "));
+    for (const e of m.querySelectorAll<SVGGraphicsElement>(".preg")) { const b = e.getBBox(); a = a ? [Math.min(a[0], b.x), Math.min(a[1], b.y), Math.max(a[2], b.x + b.width), Math.max(a[3], b.y + b.height)] : [b.x, b.y, b.x + b.width, b.y + b.height]; }
+    const g = m.querySelector<SVGGraphicsElement>(".pov")?.getBBox(); if (a && g?.width) a = [Math.min(a[0], g.x), Math.min(a[1], g.y), Math.max(a[2], g.x + g.width), Math.max(a[3], g.y + g.height)];
+  }
+  if (!a) return;
+  const x = Math.max(o[0], a[0] - pad), y = Math.max(o[1], a[1] - pad), w = Math.min(o[0] + o[2], a[2] + pad) - x, h = Math.min(o[1] + o[3], a[3] + pad) - y; if (w < 20 || h < 12) return;
+  m.setAttribute("viewBox", [x, y, w, h].map((n) => +n.toFixed(1)).join(" "));
+  const bg = m.querySelector(".tbg"); if (bg) { bg.setAttribute("x", String(x + 0.8)); bg.setAttribute("y", String(y + 0.8)); bg.setAttribute("width", String(w - 1.6)); bg.setAttribute("height", String(h - 1.6)); bg.setAttribute("rx", "6"); }
+}
 /** ✏️ 그리기 · 색칠: 그림 칸을 자리에 꽉 차게 직접 키우고, 단추 · 크레파스는 넓으면 옆에, 좁으면 아래에 */
 function bigMain(ans: HTMLElement, m: SVGSVGElement, w: number, h: number) {
-  const v = m.viewBox.baseVal, r = v.width / v.height, A = w - 32, B = h - 28, pal = !!ans.querySelector(".ppal"), side = Math.min(B, (A - 218) / r), low = Math.min(A / r, B - (pal ? (ans.querySelector(".trbtns") ? 176 : 104) : 84)), on = side >= low, y = Math.floor(Math.max(120, on ? side : low));
+  trim(m); const v = m.viewBox.baseVal, r = v.width / v.height, A = w - 32, B = h - 28, pal = !!ans.querySelector(".ppal"), side = Math.min(B, (A - 218) / r), low = Math.min(A / r, B - (pal ? (ans.querySelector(".trbtns") ? 176 : 104) : 84)), on = side >= low, y = Math.floor(Math.max(120, on ? side : low));
   ans.classList.add("bigm"); ans.classList.toggle("side", on);
-  ans.style.cssText = `width:${w}px;height:${h}px`; m.style.cssText = `width:${Math.floor(y * r)}px;height:${y}px`;
+  const sw = Math.round(Math.min(340, Math.max(190, A - y * r - 24))); ans.style.cssText = `width:${w}px;height:${h}px;--sw:${sw}px;--sz:${(sw / 190).toFixed(2)}`; // 남는 자리만큼 단추 · 크레파스도 크게
+  m.style.cssText = `width:${Math.floor(y * r)}px;height:${y}px`;
 }
 
 /** 📝 문제 화면 */

@@ -353,7 +353,7 @@ html.wide body:has(.card.play):has(.nextbar) #app { padding-bottom: 12px; }
 /* 🔎 문제판을 꽉 채워요: 그리기 · 색칠은 그림 칸을 크게, 나머지는 칸과 단추가 남는 높이까지 늘어나요 */
 .wide .card.play { padding: 12px 16px 12px; }
 .wide .card.play > .ix.bigm { display: grid; justify-content: center; align-content: center; justify-items: center; gap: 10px 20px; box-sizing: border-box; padding: 12px; margin: 0; }
-.wide .card.play > .ix.bigm.side { grid-template-columns: auto 190px; align-items: center; } .wide .ix.bigm.side > svg, .wide .ix.bigm.side .tpad, .wide .ix.bigm.side .trwrap .trbtns { grid-row: 1 / span 2; }
+.wide .card.play > .ix.bigm.side { grid-template-columns: auto var(--sw, 190px); align-items: center; } .wide .ix.bigm.side > svg, .wide .ix.bigm.side .tpad, .wide .ix.bigm.side .trwrap .trbtns { grid-row: 1 / span 2; }
 .wide .ix.bigm .trwrap { display: contents; } .wide .ix.bigm .tpad, .wide .ix.bigm .pnt { max-width: none !important; aspect-ratio: auto; }
 .wide .card.play .bigm .trbtns { width: 100%; gap: 12px; } .wide .card.play .bigm .trbtns button { font-size: 24px; min-height: 64px; border-radius: 24px; padding: 6px 8px; }
 .wide .bigm.side .trbtns { flex-direction: column; grid-column: 2; } .wide .card.play .bigm.side .trbtns button { flex: none; min-height: 92px; width: 100%; white-space: normal; line-height: 1.2; }
@@ -376,3 +376,4 @@ html.wide body:has(.card.play):has(.nextbar) #app { padding-bottom: 12px; }
 .wide .card.play .opts:not(.long):not(.ox) .optw .opt { font-size: 26px; padding-top: 14px; }
 .wide .card.play.qstory > .qtext, .wide .card.play.qstory > .qtext :is(.lvstory, .lvask) { font-size: var(--sf, 26px); line-height: 1.4; } .wide .card.play.qstory > .qtext .lvstory { padding: 6px 10px; margin: 0 0 6px; }
 .wide .card.play:has(> .lvpeek) > .fb { right: 250px; bottom: 18px; max-width: 48%; text-align: right; font-size: 23px; } @media (max-width: 1000px) { .wide .card.play .opts.ox .opt { font-size: 19px !important; } .wide .card.play:has(> .lvpeek) > .fb { font-size: 20px; } }
+.wide .card.play .bigm.side .trbtns button { font-size: min(calc(24px * var(--sz, 1)), 36px); min-height: min(calc(92px * var(--sz, 1)), 130px); } .wide .bigm.side .pcol { min-height: min(calc(84px * var(--sz, 1)), 112px); } .wide .bigm.side .pcol i { width: min(calc(50px * var(--sz, 1)), 72px); height: min(calc(50px * var(--sz, 1)), 72px); } .wide .bigm.side .pcol small { font-size: min(calc(17px * var(--sz, 1)), 24px); }

@@ -570,8 +570,8 @@ export function installDrag(drop: (from: string, to: string) => void) {
 export function installPad(getIx: () => Stage["ix"] | null, onUp: () => void) {
   let cur: Pt[] | null = null, pid = -1;
   const pt = (e: PointerEvent, el: Element): Pt => {
-    const r = el.getBoundingClientRect(), vw = Number((el as HTMLElement).dataset?.w) || 108;
-    return [+((((e.clientX - r.left) / r.width) * vw) - 4).toFixed(1), +((((e.clientY - r.top) / r.height) * 108) - 4).toFixed(1)];
+    const r = el.getBoundingClientRect(), v = (el as SVGSVGElement).viewBox?.baseVal, b = v?.width ? v : { x: -4, y: -4, width: Number((el as HTMLElement).dataset?.w) || 108, height: 108 }; // 보이는 부분(viewBox)이 잘려 있어도 그린 자리가 꼭 맞게
+    return [+(((e.clientX - r.left) / r.width) * b.width + b.x).toFixed(1), +(((e.clientY - r.top) / r.height) * b.height + b.y).toFixed(1)];
   };
   document.addEventListener("pointerdown", (e) => {
     const el = (e.target as Element)?.closest?.("#tpad");

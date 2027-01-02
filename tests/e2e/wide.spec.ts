@@ -79,7 +79,13 @@ test.describe("문제판 크기", () => {
     test.skip(info.project.name !== "w360", "한 번만 봐요");
     const f = await enter(page); await act(f, "lvQuiz", "m:1"); await expect(f.locator(".card.play")).toBeVisible();
     const part = (t: [string, number, string], sel: string) => f.evaluate(async ([t, sel]) => { (window as any).__kk.demoLv(t[0], t[1], t[2], ""); await new Promise((r) => setTimeout(r, 450)); const c = document.querySelector(".card.play")!.getBoundingClientRect(), q = document.querySelector(".card.play .qtext")!.getBoundingClientRect(), e = document.querySelector(sel as string)!.getBoundingClientRect(); return e.height / (c.bottom - q.bottom); }, [t, sel] as const);
-    expect(await part(["a", 1, "lv:b1ctline"], "#tpad")).toBeGreaterThan(0.8); expect(await part(["a", 1, "lv:b1ccode"], ".pnt")).toBeGreaterThan(0.8);
+    expect(await part(["a", 1, "lv:b1ctline"], "#tpad")).toBeGreaterThan(0.5); expect(await f.evaluate(() => { const r = document.querySelector("#tpad")!.getBoundingClientRect(), c = document.querySelector(".card.play > .ix")!.getBoundingClientRect(); return Math.max(r.height / c.height, r.width / (c.width - 220)); })).toBeGreaterThan(0.8);
+    // 커진 칸에서도 그린 자리가 꼭 맞아요: 안내선 위를 그리면 같은 자리에 선이 생겨요
+    const at = await f.evaluate(() => { const p = document.querySelector<SVGPathElement>("#tpad .tguide path")!, m = p.getScreenCTM()!, L = p.getTotalLength(); return [0, 0.25, 0.5, 0.75, 1].map((t) => { const q = p.getPointAtLength(L * t); return { x: q.x, y: q.y, sx: q.x * m.a + m.e, sy: q.y * m.d + m.f }; }); });
+    await f.evaluate((at) => { const e = document.querySelector("#tpad")!, go = (t: string, a: any) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, clientX: a.sx, clientY: a.sy })); go("pointerdown", at[0]); at.slice(1).forEach((a) => go("pointermove", a)); }, at);
+    const d = (await f.locator("#tcur").getAttribute("d"))!.match(/-?[\d.]+/g)!.map(Number); at.forEach((a, i) => { expect(Math.abs(d[i * 2] - a.x)).toBeLessThan(1); expect(Math.abs(d[i * 2 + 1] - a.y)).toBeLessThan(1); });
+    await f.evaluate(() => document.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 7 })));
+    expect(await part(["a", 1, "lv:b1ccode"], ".pnt")).toBeGreaterThan(0.6);
     expect(await part(["m", 2, "lv:mjoin"], ".opts")).toBeGreaterThan(0.85); expect(await part(["s", 5, "lv:n5relec"], ".fgrid")).toBeGreaterThan(0.8);
     for (const t of [["a", 1, "lv:b1ctline"], ["c", 5, "lv:c5lrep"], ["h", 4, "lv:hstory"], ["a", 5, "lv:b5mfreem"]] as [string, number, string][]) { await part(t, ".card.play"); expect(await out(f, ".card.play > .ix, .card.play > .opts, .card.play button:not(.quit)"), t[2]).toEqual([]); }
     expect(await f.evaluate(async () => { (window as any).__kk.demoLv("h", 4, "lv:hstory", ""); await new Promise((r) => setTimeout(r, 450)); const q = document.querySelector(".qtext")!; return q.scrollHeight - q.clientHeight; })).toBeLessThanOrEqual(1);
