@@ -932,7 +932,7 @@ export function acctModal(step: AcctStep, p: Player, q?: { a: number; b: number 
   if (step === "set") {
     const sp = soundPref();
     return `<div class="mbox acct setm">
-    <h2>⚙️ 설정</h2>
+    <h2>⚙️ 설정</h2>${isWide() ? `<button class="setlogo" data-act="titleTap" tabindex="-1">아이누리 <i>탐험대</i></button>` : ""}
     <div class="setgrid">
       <button class="setb ${sp.bgm ? "on" : "off"}" data-act="bgm" aria-pressed="${sp.bgm}"><span>🎵</span><b>배경음악</b><small>${sp.bgm ? "켜짐" : "꺼짐"}</small></button>
       <button class="setb ${sp.sfx ? "on" : "off"}" data-act="sfxT" aria-pressed="${sp.sfx}"><span>🔔</span><b>효과음</b><small>${sp.sfx ? "켜짐" : "꺼짐"}</small></button>

@@ -88,6 +88,7 @@ import { getTone, hush, NURI, preloadVoice, say, setOnTalk, setSpeed, setTone, s
 import { startHtml } from "./ui/start";
 import { duck, initSound, music, sfx, toggleBgm, toggleSfx, soundState, setSong, soundPref, tryAutoStart, soundReady } from "./core/sound";
 import { flag, petPoke, poke, startIdle, stopIdle } from "./ui/idle";
+import { startAwake } from "./core/awake";
 import { backdrop, homeSky } from "./ui/backdrop";
 import { emojify } from "./ui/emoji";
 import { initInstall, installModal, platform, promptInstall, showInstall as canInstall } from "./ui/install";
@@ -867,7 +868,7 @@ const ACT: Record<string, (arg: string) => void> = {
   devOff: () => { dropDevice(); lockTeacher(); ACT.opExit(""); st.msg = "🔒 이 기기의 관리자를 껐어요"; render(); },
   opExit: () => { if (device()) pause(true); delete st.P[OP_ID]; opWipe(); st.me = LS.get("kk-me"); if (st.me && !st.P[st.me]) st.me = null; ui.view = "home"; st.msg = ""; render(); window.scrollTo(0, 0); },
   notMe: () => { if (st.me) untrust(st.me); document.getElementById("acctm")?.remove(); acctNow = null; st.me = null; LS.del("kk-me"); ui.view = "home"; render(); },
-  titleTap: () => { if (titleTap() && !st.playing && !gameState()) { tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
+  titleTap: () => { if (titleTap() && !st.playing && !gameState()) { document.getElementById("acctm")?.remove(); tlockMsg = ""; ui.view = teacherOpen() ? "admin" : "tlock"; st.hold = false; render(); window.scrollTo(0, 0); } },
   tpin: () => { tryPin().catch(() => { tlockMsg = "문제가 생겼어요. 다시 해 주세요."; render(); }); },
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
   bkOpen: (k) => { toggleBook(k); render(); },
@@ -1476,6 +1477,7 @@ function showRest(sec = 20) {
   }, 1000);
 }
 
+startAwake(); // 🔆 만지지 않아도 화면이 꺼지지 않게
 // 태블릿(아이패드 사파리)은 확대 막기 설정을 무시해서 손가락 확대 동작을 직접 막아요
 for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false } as AddEventListenerOptions);
 

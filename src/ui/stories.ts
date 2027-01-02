@@ -109,20 +109,11 @@ function turnSoon(seq: number) {
   setTimeout(turn, TURN + (B.k === "pu" && PU_SLOW.has((B.pages[page]?.[3] ?? -9) + 1) ? 1600 : 0)); // 🏮 아련한 쪽은 줄 사이를 더 쉬어요
 }
 function toggleAuto() {
-  const on = !autoOn(); LS.set("kk-bkauto", on ? "1" : "0"); awake(on);
+  const on = !autoOn(); LS.set("kk-bkauto", on ? "1" : "0");
   const b = document.querySelector<HTMLElement>('[data-s="auto"]'); if (b) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", `자동 재생 ${on ? "켜짐" : "꺼짐"}`); }
   if (!on) return;
   if (playSt === "off") togglePlay(); else if (playSt === "done") turnSoon(readSeq);
 }
-/** 자동 재생 중에는 만지지 않아도 화면이 꺼지지 않게(되는 기기만) */
-let wl: { release: () => Promise<void> } | null = null, wlWant = false;
-function awake(on: boolean) {
-  wlWant = on;
-  if (!on) { wl?.release().catch(() => { /* */ }); wl = null; return; }
-  const w = (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock;
-  if (!wl) w?.request("screen").then((x) => { if (wlWant) wl = x; else x.release().catch(() => { /* */ }); }).catch(() => { /* */ });
-}
-document.addEventListener("visibilitychange", () => { if (!document.hidden && wlWant) { wl = null; awake(true); } }); // 앱을 내리면 기기가 풀어 버려요
 
 /** 읽기 말 고르기 창(크게 보기). 고르는 동안은 읽기를 잠깐 멈춰요 */
 let pickWas = false;
@@ -331,7 +322,7 @@ function settled(url: string): Promise<void> {
 }
 function startBook(s: Story, at: number) {
   hush(); const cov = document.getElementById("sresume");
-  far = posOf(s)[1]; hold = false; awake(autoOn()); B = s; page = at; qi = 0; okN = 0; readMs = 0; readTick = Date.now();
+  far = posOf(s)[1]; hold = false; B = s; page = at; qi = 0; okN = 0; readMs = 0; readTick = Date.now();
   if (LS.get("kk-bk") !== "s") setBig(true); else big = false; // 40단계: 책은 바로 크게(가로로)
   opening = true; showPage();
   if (cov) { el()?.appendChild(cov); openCover(cov); } // 표지가 열리면서 첫 쪽이 나와요
@@ -624,7 +615,7 @@ function read(which: Lang, at?: At | null) {
 const confettiQ = Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;animation-delay:${(i % 3) * 0.05}s">${i % 2 ? "⭐" : "✨"}</i>`).join("");
 function showQ() {
   if (!B) return;
-  stopHl(); hush(); readSeq++; awake(false);
+  stopHl(); hush(); readSeq++;
   const q = B.quiz[qi];
   tried = false;
   opts = sh([...q.opts]);
@@ -721,13 +712,13 @@ function toShelf() {
   if (!C) return close();
   const k = B?.k;
   if (big) setBig(false);
-  hush(); readSeq++; awake(false); openShelf(C, room);
+  hush(); readSeq++; openShelf(C, room);
   if (k) document.querySelector(`#storym [data-s="o:${k}"]`)?.scrollIntoView({ block: "center" });
 }
 
 function close() {
   if (big) setBig(false);
-  stopHl(); hush(); readSeq++; awake(false);
+  stopHl(); hush(); readSeq++;
   el()?.remove(); bookVoice(false);
   holdStory(false); music("home"); // 책방을 나가면 홈 곡으로(홈이 아닌 화면이면 다음 그리기 때 맞는 곡으로)
   const f = C?.onClose; C = null; B = null;

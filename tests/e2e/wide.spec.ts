@@ -159,3 +159,30 @@ test.describe("상점 벗기", () => {
     }
   });
 });
+
+test("메뉴는 얇게 · 제목은 설정 창에, 만지지 않아도 화면이 꺼지지 않게 해요", async ({ page }, info) => {
+  test.skip(info.project.name !== "w360", "한 번만 봐요");
+  // 기기의 "화면 켜 두기"를 흉내 내서 언제 걸고 다시 거는지 세어요
+  await page.addInitScript(() => { const T = window.top as any; T.__wl ??= []; Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: async () => { const l: any = new EventTarget(); l.released = false; T.__wl.push(l); return l; } } }); });
+  await page.setViewportSize({ width: 1280, height: 800 }); const f = await enter(page), held = () => page.evaluate(() => (window as any).__wl.filter((l: any) => !l.released).length);
+  await expect.poll(held).toBe(1);
+  await page.evaluate(() => (window as any).__wl.forEach((l: any) => { l.released = true; l.dispatchEvent(new Event("release")); })); expect(await held()).toBe(0); // 기기가 풀어 버려도
+  await f.locator('.tabs [data-arg="shop"]').click(); await expect.poll(held).toBe(1); // 만지면 다시
+  await expect(f.locator("header.title")).toBeHidden();
+  const r = await f.evaluate(() => { const n = document.querySelector(".btabs")!.getBoundingClientRect(); return { w: n.width, cut: [...document.querySelectorAll<HTMLElement>(".btabs .tl, .btabs .ti")].filter((e) => { const b = e.getBoundingClientRect(); return b.left < n.left || b.right > n.right || b.bottom > n.bottom; }).length }; });
+  expect(r.w).toBeLessThanOrEqual(80); expect(r.cut).toBe(0);
+  await f.locator(".tset").click(); await expect(f.locator(".setlogo")).toContainText("아이누리 탐험대"); await page.waitForTimeout(400);
+  for (let i = 0; i < 5; i++) await f.locator(".setlogo").click(); // 선생님 화면으로 가는 길은 그대로
+  await expect(f.locator("#acctm")).toHaveCount(0); await expect(f.locator('[data-act="tpin"]')).toBeVisible();
+});
+
+test("상점 무대: 배경이 칸 끝까지 꽉 차고 캐릭터는 바닥에 서요", async ({ page }, info) => {
+  test.skip(info.project.name !== "w360", "한 번만 봐요");
+  await page.setViewportSize({ width: 1280, height: 800 }); const f = await enter(page);
+  await f.evaluate(() => { const k = (window as any).__kk, p = k.st.P[k.st.me]; p.own.push("g_class"); p.eq = { sc: "g_class" }; k.render(); }); await act(f, "tab", "shop"); await act(f, "cat", "8");
+  for (const pv of [false, true]) {
+    if (pv) await act(f, "preview", "g_class"); await page.waitForTimeout(300);
+    const g = await f.evaluate(() => { const R = (s: string) => document.querySelector(s)!.getBoundingClientRect(), c = R(".shopstage"), b = R(".shopstage svg.scene"), a = R(".shopstage svg.av"), chip = R(".shopstage .chips"), bar = document.querySelector(".shopstage .pvbar")?.getBoundingClientRect(); const end = bar ? bar.top : c.bottom - 6; return { side: b.left <= c.left + 7 && b.right >= c.right - 7, top: b.top <= c.top + 7, bottom: b.bottom >= end - 1, feet: Math.abs(a.bottom - chip.top) < 16, bar: !bar || bar.bottom <= c.bottom }; });
+    expect(g, String(pv)).toEqual({ side: true, top: true, bottom: true, feet: true, bar: true });
+  }
+});
