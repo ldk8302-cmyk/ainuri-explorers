@@ -17,6 +17,9 @@
 | 6 | step-cards.png | 장소마다 배우기 · 문제 · 이야기 · 보물 단추 |
 | 7 | rooms.png | 학습방 · 놀이방 · 책방 · 상점 그림 |
 | 8 | home-wide.png | 홈의 큰 모험 그림(16:10) |
+| 9 | talk-pairs.png | 수업 첫 장면 · 마지막 장면에서 둘이 마주 보고 이야기 |
+
+⭐ 급한 차례: **5 → 1 → 9 → 4 → 3 → 6 → 2 → 7 → 8**
 
 ## 1. 여섯 살 언니 몸짓 ① → `friend-big-1.png`
 
@@ -189,4 +192,25 @@ The four friends:
 Scene: a sunny spring morning on a green hill path that leads to a colorful fairy-tale land far away: a rainbow village with round roofs, a clock tower, a small castle, a blue sea. Blue sky with soft clouds and a rainbow.
 All FIVE friends walk along the path on the RIGHT half of the picture, from left to right order: BABY DRAGON in front pointing toward the land, BIG SISTER holding a map, BABY SISTER holding the big sister's hand, PINK BEAR, APPLE BEAR. The dragon looks toward the land; the big sister looks at the viewer; the baby sister looks up at the big sister; the two bears look at the viewer and wave. Exactly five characters.
 Keep the LOWER LEFT third calm and simple (only grass and path) because a title will be placed there. Characters are large: the big sister is about half of the picture height. Full bodies, nothing cut off. No text, no letters, no numbers, no signboards. Two arms, two hands, two legs for each child and bear; the dragon has two arms and two legs.
+```
+
+## 9. 마주 보고 이야기하는 두 친구 → `talk-pairs.png`
+
+- 함께 올릴 그림: ch-pu-basic.webp · ch-pu-wave.webp + public/art/quest/museum/tiger.webp(색동옷 아기 호랑이)
+- 윗줄 분홍 옷 곰(왼쪽에 서서 **오른쪽을 봐요**): 말하기 · 듣기 · 깜짝 / 아랫줄 아기 호랑이(오른쪽에 서서 **왼쪽을 봐요**): 말하기 · 듣기 · 신나기
+
+```text
+Character pose sheet, landscape 3:2 (1536x1024), 3 columns x 2 rows, six separate figures.
+PINK BEAR: an original small cloth bear doll: soft yellow fur, pink hair band, pink dress with green leaf collar (same as reference).
+BABY TIGER: a small orange baby tiger wearing a Korean pink jacket with rainbow-striped sleeves, white ribbon and light blue pants (same as reference).
+Warm hand-drawn children's picture-book style: soft colored-pencil texture, gentle thin brown outlines, rounded chubby shapes, bright cheerful colors, exactly the same style as the attached reference pictures.
+TOP ROW, PINK BEAR standing, body turned three-quarter to the RIGHT of the picture, head and BOTH pupils looking to the RIGHT (white of the eye visible on the left side of each pupil):
+1) talking: one paw held out toward the right, mouth open, warm smile.
+2) listening: both paws together in front, mouth closed, kind smile.
+3) surprised: one paw on the cheek, small round open mouth, happy surprise.
+BOTTOM ROW, BABY TIGER standing, body turned three-quarter to the LEFT of the picture, head and BOTH pupils looking to the LEFT (white of the eye visible on the right side of each pupil):
+4) talking: one paw raised toward the left, mouth open, bright smile.
+5) listening: paws at the sides, head tilted a little, curious closed-mouth smile.
+6) excited: both paws up, big open smile, still looking to the LEFT.
+The tiger is 90 percent of the bear's height in every figure. TRANSPARENT background (PNG with alpha). No ground, no shadow, no text, no letters, no numbers. Wide empty space between figures; each figure is shown from head to toe, nothing is cut off. Exactly two arms and two legs each, feet flat on the floor line. Eyes are friendly, never glaring.
 ```
