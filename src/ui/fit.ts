@@ -130,11 +130,15 @@ function fitModal() {
   const L = document.querySelector<HTMLElement>(".modal > .mbox.lvbox");
   if (L) { const s = L.style; s.zoom = s.width = s.maxHeight = ""; for (let z = 0.97; z > 0.8 && L.scrollHeight > L.clientHeight + 2; z -= 0.03) { s.zoom = String(z); s.width = (innerWidth - 48) / z + "px"; s.maxHeight = (innerHeight - 24) / z + "px"; } }
 }
+/** 🖼️ 홈 배경 그림이 이름표 뒤 맨 위까지 올라가게 높이를 재요 */
+function fitHome() {
+  const h = document.querySelector<HTMLElement>(".whome .hero"), w = h?.querySelector<HTMLElement>(".stagewrap"); if (h && w) h.style.setProperty("--wt", w.offsetTop + "px");
+}
 let busy = false;
 export function fitNow() {
   if (busy) return;
   busy = true;
-  try { fitNotes(); pagers(); fitPlay(); fitLesson(); fitModal(); } catch (e) { console.warn("fit", e); }
+  try { fitNotes(); pagers(); fitPlay(); fitLesson(); fitModal(); fitHome(); } catch (e) { console.warn("fit", e); }
   mo?.takeRecords(); busy = false;
 }
 let mo: MutationObserver | null = null;

@@ -124,3 +124,15 @@ for (const [name, W, H] of [["세로로 든 휴대폰", 412, 840], ["가로 휴�
     }
   });
 });
+
+test.describe("홈 배경", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test("산 배경은 이름표 뒤까지 꽉 찬 카드로 보이고, 말풍선은 얼굴을 가리지 않아요", async ({ page }, info) => {
+    test.skip(info.project.name !== "w360", "한 번만 봐요");
+    const f = await enter(page); await f.evaluate(() => { const k = (window as any).__kk, p = k.st.P[k.st.me]; p.own.push("g_castle"); p.eq.sc = "g_castle"; k.render(); });
+    await expect(f.locator(".whome .stage.hasbg > svg.scene")).toBeVisible();
+    await expect.poll(() => f.evaluate(() => { const q = (s: string) => document.querySelector(s)!.getBoundingClientRect(), h = q(".whome .hero"), b = q(".whome .stage > svg.scene"), w = q(".whome .wtop"), g = q(".whome .wquick"); return b.top <= w.top + 2 && b.left <= h.left + 2 && b.right >= h.right - 2 && b.bottom < g.top && [...document.querySelectorAll(".whome .wq")].every((e) => e.getBoundingClientRect().right <= h.right + 1); })).toBe(true);
+    const low = await f.evaluate(() => { const b = document.getElementById("sbub")!, a = document.querySelector(".whome .stage > svg.av")!.getBoundingClientRect(); b.textContent = "소미 선생님 미션 같이 해 볼까?"; b.style.display = "block"; return (b.getBoundingClientRect().bottom - a.top) / a.height; });
+    expect(low).toBeLessThan(0.27); // 눈은 머리 아래쪽(키의 3분의 1)에 있어요
+  });
+});

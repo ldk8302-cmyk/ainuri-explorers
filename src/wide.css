@@ -393,3 +393,12 @@ html.wide body:has(.card.play):has(.nextbar) #app { padding-bottom: 12px; }
 .wide .mbox.two .instico { display: block; margin: 0 auto 8px; }
 .wide .mbox.csbox.two { columns: auto; display: grid; grid-template-columns: 54% minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 10px 20px; align-items: center; text-align: center; } .wide .csbox.two > h2 { grid-column: 2; margin: 0; justify-content: center; text-align: center; } .wide .csbox.two > .csart { grid-column: 1; grid-row: 1 / 4; } .wide .csbox.two .csisl { aspect-ratio: 4 / 3; } .wide .csbox.two > .cslines { grid-column: 2; } .wide .csbox.two > .pri { grid-column: 2; margin: 0; }
 .wide .mbox.fbox.two { columns: auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; } .wide .fbox.two > .fscr { display: grid; grid-template-columns: 40% minmax(0, 1fr); gap: 0 20px; align-content: start; margin: 0; } .wide .fbox.two > .fscr > * { grid-column: 2; } .wide .fbox.two > .fscr > .stagewrap { grid-column: 1; grid-row: 1 / 9; align-self: center; } .wide .fbox.two .fitems { max-height: 150px; overflow-y: auto; }
+/* 🖼️ 홈에서 산 배경: 이름표 뒤까지 꽉 찬 그림 카드로(옆 카드와 같은 흰 테두리) · 그림자는 발바닥에 붙게 */
+.whome .hero:has(.stage.hasbg) { isolation: isolate; }
+.whome .stage.hasbg { position: relative; width: 100%; justify-content: center; animation: none; }
+.whome .stage.hasbg > svg.scene { z-index: -1; inset: auto 0 0 0; width: 100%; height: calc(100% + var(--wt, 104px)); box-sizing: border-box; border: 6px solid #fff; border-radius: 34px; box-shadow: 0 8px 0 #cdb9f2, 0 14px 22px #1b124f40; }
+.whome .hero:has(.stage.hasbg) .wtop { padding-top: 12px; box-sizing: border-box; z-index: 2; position: relative; } .whome .stage.hasbg > svg.av { padding-bottom: 8px; box-sizing: border-box; }
+.whome .stage::after { left: 24%; right: 24%; bottom: 2%; height: 20px; } .whome .hero:has(.stage.hasbg) .sbub { right: 10px; top: 4px; } .whome .hero:has(.stage.hasbg) .wquick { margin-top: 18px; }
+/* 말풍선은 얼굴을 가리지 않게 머리 위에 옆으로 길게 · 아래 두 단추는 칸 안에 쏙 */
+.wide .whome .hero .sbub { left: auto; right: 8px; top: 0; width: max-content; max-width: calc(100% - 16px); padding: 5px 14px 7px; font-size: 20px; line-height: 1.25; text-wrap: balance; box-sizing: border-box; }
+.whome .wquick { gap: 10px; } .wide .whome .wq { min-width: 0; padding: 4px 2px; } .whome .wq > span > * { width: 54px; height: 54px; } .whome .wq > span { font-size: 48px; } .whome .wq b { font-size: 25px; }
