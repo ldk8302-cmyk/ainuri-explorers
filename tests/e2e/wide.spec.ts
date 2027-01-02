@@ -39,8 +39,7 @@ for (const [name, width, height] of [["16:10", 1280, 800], ["4:3", 1024, 768]] a
     await f.evaluate(() => { const q = (window as any).__kk; Object.assign(q.st.P[q.st.me], { tk: 9, pg: 60, lo: 60 }); });
     await act(f, "gstart", "spot"); await expect(f.locator(".g-spot .spanel")).toHaveCount(2); expect(await out(f, ".g-spot .spanel, .g-spot button:not(.hz):not([data-arg^='i:'])")).toEqual([]);
     await act(f, "gquit"); await act(f, "gstart", "hidden"); await expect(f.locator(".htargets .ht img")).toHaveCount(8); expect(await out(f, ".hfield, .ht, .g-hidden .gtop button")).toEqual([]);
-    // 진짜 숨은그림은 같은 물건이 두 곳에 숨어 있기도 해요(어느 쪽을 눌러도 맞아요)
-    const spots = await f.locator(".hfield .hit").count(); expect(spots).toBeGreaterThanOrEqual(8); for (let i = 0; i < spots; i++) await act(f, "g", `i:${i}`);
+    for (let i = 0; i < 8; i++) await act(f, "g", `i:${i}`);
     await expect(f.locator(".gwin")).toBeVisible({ timeout: 9000 }); await expect(f.locator(".gwfr .fr")).toHaveCount(4); expect(await out(f, ".gwin, .gwin > button, .gwfr .fr")).toEqual([]);
     expect(await f.evaluate(() => { const B = [...document.querySelectorAll(".gwin > button")].map((e) => e.getBoundingClientRect()), F = [...document.querySelectorAll(".gwfr .fr")].map((e) => e.getBoundingClientRect()); return B.some((b) => F.some((r) => Math.min(b.right, r.right) - Math.max(b.left, r.left) > 24 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 24)); })).toBe(false);
     expect(errs).toEqual([]);

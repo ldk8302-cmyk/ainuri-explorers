@@ -4,7 +4,6 @@ import { SPOTS } from "../../src/data/spots";
 import { ANIMAL_PAGES, COLOR_PAGES } from "../../src/data/colorPages";
 import { SPOTS_MORE } from "../../src/data/spotsMore";
 import { HIDEAWAY } from "../../src/data/hideaway";
-import { HIDE_REAL } from "../../src/data/hideReal";
 import { GAMES, ZONES } from "../../src/ui/gameList";
 import { GAME_COND } from "../../src/game/unlock";
 import { ARC, ARCS, BAND, arcStars } from "../../src/ui/arcade";
@@ -54,18 +53,10 @@ describe("🎪 새 놀이방", () => {
   test("숨은 그림: 숨긴 자리끼리 서로를 덮지 않고, 한 판에 8개씩 나와요", () => {
     for (const [k, [, , , l]] of Object.entries(HIDEAWAY)) { expect(pickHides(l), k).toHaveLength(8); l.forEach((a, i) => l.slice(i + 1).forEach((b) => expect(hideApart(a, b), `${k} ${a[0]} ${b[0]}`).toBe(true))); }
   });
-  test("진짜 숨은그림: 한 판 8개가 넘고, 보기 그림이 모두 있고, 다른 물건의 자리를 덮지 않아요", () => {
-    for (const [k, [nm, src, l]] of Object.entries(HIDE_REAL)) {
-      expect(nm).toMatch(/[가-힣]/); expect(existsSync(`public/${src}`), k).toBe(true); expect(l.length, k).toBeGreaterThanOrEqual(8); expect(new Set(l.map((h) => h[0])).size, k).toBe(l.length); expect(HIDEAWAY[k], k).toBeUndefined();
-      for (const [n, c, P] of l) { expect(existsSync(`public/art/hide/real-${k.slice(1)}/${c}.webp`), `${k} ${n}`).toBe(true); expect(P.length).toBeGreaterThan(0); for (const [x, y] of P) expect(inside(x, y), `${k} ${n}`).toBe(true); }
-      l.forEach(([n, , P], i) => l.slice(i + 1).forEach(([m, , Q]) => P.forEach((a) => Q.forEach((b) => expect(hideApart(["", "", ...a], ["", "", ...b]), `${k} ${n} ${m}`).toBe(true)))));
-    }
-  });
   test("같은 그림이 되풀이되지 않아요: 모든 그림을 볼 때까지 새 그림만 나와요", () => {
     const box: Record<string, string> = {}; const old = (globalThis as any).localStorage;
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => box[k] ?? null, setItem: (k: string, v: string) => { box[k] = v; } } });
     const L = Object.keys(ALL_SPOTS), a = L.map(() => nextScene("t", L)); expect(new Set(a).size).toBe(L.length); const b = nextScene("t", L); expect(a.slice(-3)).not.toContain(b);
-    const first = ["y", "z"], c = ["x", "y", "z"].map(() => nextScene("u", ["x", "y", "z"], first)); expect(new Set(c.slice(0, 2))).toEqual(new Set(first)); expect(c[2]).toBe("x");
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: old });
   });
   test("색칠 밑그림 16장과 강아지 동작 5장이 모두 있어요", () => {

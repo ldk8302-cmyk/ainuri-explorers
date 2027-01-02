@@ -345,4 +345,3 @@ html.wide body:has(.card.play):has(.nextbar) #app { padding-bottom: 12px; }
 @media (max-width: 880px) { .yaypal { zoom: .84; left: 140px; } }
 /* 놀이방 이름표 위에 친구(오락실 = 사과푸, 생각 놀이 = 언니) */
 .pgr > .fzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; } .pgr > .fzone::before { content: ""; flex: none; width: 150px; height: 190px; background: url(/art/friends/fr-apple-jump.webp) 50% 100% / contain no-repeat; filter: drop-shadow(0 4px 4px #0003); } .pgr > .fzone ~ .fzone::before { background-image: url(/art/friends/fr-big-look.webp); height: 220px; }
-.wide .g-hidden > .htargets.real .ht .crop { width: min(13vh, 8.6vw); height: min(13vh, 8.6vw); } .htargets.real .ht .crop img { width: 88%; height: 88%; object-fit: contain; }
