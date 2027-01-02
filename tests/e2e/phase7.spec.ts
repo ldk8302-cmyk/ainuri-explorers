@@ -6,7 +6,8 @@ import { makeGas } from "../gas-mock.cjs";
 
 const DIR = "shots/phase7";
 mkdirSync(DIR, { recursive: true });
-const myXp = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return k.st.me ? k.st.P[k.st.me].xp : -1; });
+/** 새로고침 뒤에는 앱이 켜지는 중일 수 있어서(src/boot.ts) -2로 두고 다시 재요 */
+const myXp = (p: Page) => p.evaluate(() => { const k = (window as any).__kk; return !k?.st ? -2 : k.st.me ? k.st.P[k.st.me].xp : -1; });
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(500); await p.screenshot({ path: `${DIR}/${name}.png` }); };
 
 /** 실제 apps-script-code.gs 를 Node 에서 돌려 구글 시트 서버를 흉내 내요(old: 지우기 기능 없는 예전 서버) */

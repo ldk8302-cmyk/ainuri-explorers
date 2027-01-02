@@ -1,0 +1,561 @@
+@버섯 마을|A mushroom village in a green summer forest: five round mushroom houses with little doors, a stone path, a tiny brook, ferns and flowers. Morning light. Two hedgehogs carry one basket together along the path and look at it.
+ul 연필|PENCIL|a straight strip of bark on the big tree trunk|bark brown
+uc 우산|open UMBRELLA|the folds under the cap of a mushroom house|cream
+ur 고래|WHALE|a rounded clump of leaves in the tree top|leaf green
+ml 양말|SOCK|a mossy stone beside the brook|moss green
+mc 숟가락|SPOON|the wood grain of a mushroom house door|wood brown
+mr 나비|BUTTERFLY|two pairs of fern leaves that meet|fern green
+ll 바나나|BANANA|a curved tree root|root brown
+lc 신발|SHOE|a flat stepping stone in the path|stone gray
+lr 하트|HEART|two petals of a large flower pressed together|petal pink
+c2 물고기|FISH|the ripples of the brook|water blue
+@시장 골목|A busy old market lane on a sunny autumn day: fruit stalls, striped awnings, baskets, sacks and cobblestones. A raccoon shopkeeper hands a pear to a small rabbit; they look at each other.
+ul 돛단배|SAILBOAT|the folds of a striped awning|awning stripes of red and white
+uc 빗|COMB|the fringe along an awning edge|awning cream
+ur 부엉이|OWL|knots and grain in a wooden roof beam|wood brown
+ml 장갑|MITTEN|a fold in a tall grain sack|sack beige
+mc 달|CRESCENT MOON|the rim of a round woven basket|basket straw
+mr 열쇠|KEY|a twisted hanging rope|rope tan
+ll 거북이|TURTLE|a group of cobblestones|cobble gray
+lc 모자|CAP|a fold of the cloth on a table|cloth blue
+lr 당근|CARROT|a narrow gap of wood grain on a crate|crate brown
+c2 오리|DUCK|the leaves of a big cabbage|cabbage green
+@놀이터|A cheerful playground in late spring: a wooden climbing tower, slide, swings, sandbox, bushes and tall trees. Two squirrels sit on the seesaw and smile at each other.
+ul 기타|GUITAR|bark and a round knot on a thick tree trunk|bark brown
+uc 물고기|FISH|a cluster of leaves|leaf green
+ur 자동차|CAR|a puffy cloud|cloud white
+ml 칫솔|TOOTHBRUSH|one wooden board of the climbing tower|board brown
+mc 리본|RIBBON BOW|a knot in the climbing rope net|rope tan
+mr 토끼|RABBIT|a round trimmed bush with two tall shoots|bush green
+ll 컵|CUP with a handle|a heap of sand in the sandbox|sand yellow
+lc 숟가락|SPOON|a line of shadow and grass blades|grass green
+lr 도넛|DONUT|a round stump top with rings|wood beige
+c2 가위|SCISSORS|two crossing ropes of the swing|rope tan
+@도서관|A warm old library on a rainy afternoon: tall bookshelves, a ladder, a round rug, a reading lamp and an armchair. An owl in glasses reads a big book and looks down at it. Book covers are plain.
+ul 양초|CANDLE|one tall thin book spine on the shelf|book cream
+uc 집|HOUSE|books leaning together on a shelf|book red and brown
+ur 물병|BOTTLE|a carved pattern in the shelf side|shelf brown
+ml 오리|DUCK|a fold of the long curtain|curtain green
+mc 달팽이|SNAIL|a swirl of the wood grain on the desk|desk brown
+mr 장화|BOOT|the folded corner of a blanket on the armchair|blanket plaid
+ll 나뭇잎|LEAF|the woven pattern of the rug|rug red
+lc 연필|PENCIL|one floor board|floor brown
+lr 버섯|MUSHROOM|the padded armrest and leg of the armchair|armchair green
+c2 별|STAR|the crossed bars of the ladder shadow|shadow brown
+@꽃 정원|A blooming summer flower garden with a stone fountain, a rose arch, a picket fence, a bench and butterflies. A white rabbit waters tulips and looks down at them.
+ul 아이스크림|ICE CREAM CONE|a pointed spray of leaves with a round rose on top|leaf green and rose pink
+uc 안경|EYEGLASSES|two loops of the vine on the rose arch|vine green
+ur 새|BIRD|a cloud edge|cloud white
+ml 망치|HAMMER|one post and cross bar of the picket fence|fence white
+mc 종|BELL|the carved bowl of the fountain|stone gray
+mr 달걀|EGG|a closed tulip bud|tulip yellow
+ll 물고기|FISH|overlapping hosta leaves|leaf green
+lc 양말|SOCK|a bend of the stone path|stone beige
+lr 부채|HAND FAN|a spread fern|fern green
+c2 자동차|CAR|the splash of fountain water|water blue
+@우주 정거장|A cozy space station room with round windows full of stars, pipes, soft pillows, control panels with plain buttons and floating plants. A little bear astronaut floats and looks at a planet outside the window.
+ul 강아지|DOG|a group of stars and blue nebula dust|nebula blue
+uc 우산|open UMBRELLA|the curved ceiling panels|panel white
+ur 바나나|BANANA|the lit rim of a planet|planet orange
+ml 뱀|SNAKE|a bending pipe|pipe silver
+mc 나비|BUTTERFLY|the leaves of a floating plant|leaf green
+mr 컵|CUP with a handle|a round hatch and its latch|hatch gray
+ll 모자|CAP|a fold of a soft pillow|pillow lilac
+lc 열쇠|KEY|a line of buttons and a cable|cable gray
+lr 신발|SHOE|a padded floor cushion|cushion teal
+c2 당근|CARROT|a fold on the curtain of the sleeping bunk|curtain yellow
+@농장 아침|A sunny morning farm: a red barn, a hay wagon, a wooden fence, a duck pond, a vegetable patch and rolling hills. A cow and a small calf stand side by side and look at each other, four legs each.
+ul 물고기|FISH|a cloud|cloud white
+uc 연필|PENCIL|one board of the barn wall|barn red
+ur 곰|BEAR|a round tree crown|leaf green
+ml 빗|COMB|the rails of the wooden fence|fence brown
+mc 장갑|MITTEN|a bulge of the hay on the wagon|hay yellow
+mr 돛단배|SAILBOAT|the patches of a far field|field green
+ll 하트|HEART|two lettuce leaves|lettuce green
+lc 숟가락|SPOON|a furrow in the soil|soil brown
+lr 전구|LIGHT BULB|a gourd-shaped reed clump beside the pond|reed green
+c2 신발|SHOE|a patch of hay on the ground|straw yellow
+@숲속 캠핑|A summer camp in the forest in the late afternoon: two tents, a campfire, log seats, backpacks, pine trees and a lake. Two foxes toast bread over the fire and look at the bread.
+ul 물고기|FISH|pine needles and cones|pine green
+uc 연|KITE|the gap of sky shape between branches|sky blue
+ur 기린|GIRAFFE|a tall branching pine trunk|bark brown
+ml 양말|SOCK|a fold on the side of the tent|tent orange
+mc 아이스크림|ICE CREAM CONE|the smoke and flame of the campfire|fire orange and smoke gray
+mr 오리|DUCK|ripples on the lake|lake blue
+ll 포크|FORK|a small forked stick on the ground|twig brown
+lc 도넛|DONUT|the cut end of a log seat|wood beige
+lr 가방|HANDBAG|a big rounded rock with a loop of root|rock gray
+c2 나뭇잎|LEAF|a fold on the backpack flap|backpack green
+@동물원 나들이|A friendly open zoo on a bright spring day: a pond, palm trees, rocks, a wooden bridge, an elephant mother and baby looking at each other, two giraffes eating leaves and looking at the leaves.
+ul 우산|open UMBRELLA|palm leaves|palm green
+uc 비행기|AIRPLANE|a long cloud|cloud white
+ur 고양이|CAT|the crown of a tree with two pointed tips|leaf green
+ml 전화기|OLD TELEPHONE|stacked rocks|rock gray
+mc 시계|WRISTWATCH|the planks and round post of the bridge|plank brown
+mr 부엉이|OWL|cracks in a tall rock wall|rock tan
+ll 물병|BOTTLE|a clump of tall reeds|reed green
+lc 나비|BUTTERFLY|lily pads|lily green
+lr 망치|HAMMER|a fallen branch|bark brown
+c2 사과|APPLE|the wrinkles on a rock|rock brown
+@토끼 빵집|A bright bakery in the morning: shelves of bread, a big oven, flour sacks, a counter with a checked cloth and a window with a view of spring trees. A rabbit baker kneads dough and looks down at it.
+ul 달팽이|SNAIL|a rolled pastry on the shelf|pastry brown
+uc 장화|BOOT|a fold of the window curtain|curtain white
+ur 새|BIRD|a loaf of bread with a pinched end|crust brown
+ml 연필|PENCIL|one narrow brick line of the oven|brick orange
+mc 고래|WHALE|the lump of dough on the board|dough cream
+mr 모자|TOP HAT|a stack of plates|plate white
+ll 고양이|CAT HEAD with two ears|the tied top of a flour sack|sack beige
+lc 물고기|FISH|the checks of the counter cloth|cloth blue checks
+lr 우산|closed UMBRELLA|the grain of the counter leg|wood brown
+c2 별|STAR|flour spread on the table|flour white
+@동물 기차|A little steam train crosses a stone bridge through autumn hills, with trees, a river and clouds of steam. A bear, a fox and a duck sit in the open wagons and look at the river.
+ul 코끼리|ELEPHANT|a big puff of steam|steam white
+uc 컵|CUP with a handle|another puff of steam|steam white
+ur 나뭇잎|LEAF|the side of a far hill|hill orange
+ml 숟가락|SPOON|a tree trunk with a round crown hole|bark brown
+mc 단추|BUTTON|one wheel hub of a wagon|wheel brown
+mr 다람쥐|SQUIRREL|a round orange tree crown|autumn orange
+ll 칫솔|TOOTHBRUSH|the stones along one row of the bridge|stone gray
+lc 물고기|FISH|river waves|river blue
+lr 책|OPEN BOOK|two flat river rocks|rock gray
+c2 하트|HEART|a knot of bushes under the bridge|bush green
+@고래와 바닷길|A big friendly blue whale swims near a sunny island with a lighthouse, seagulls, small boats and large waves. The whale smiles and looks up at one seagull; the seagull looks down at the whale.
+ul 토끼|RABBIT|a cloud|cloud white
+uc 깃털|FEATHER|a thin cloud streak|cloud white
+ur 집게|CLOTHESPIN|the rocks under the lighthouse|rock gray
+ml 바나나|BANANA|the curl of a wave|wave blue
+mc 모자|CAP|the spray above the whale|spray white
+mr 부채|HAND FAN|palm leaves on the island|palm green
+ll 신발|SHOE|white foam on a wave|foam white
+lc 나뭇잎|LEAF|ripples|water blue
+lr 열쇠|KEY|a line of foam on the sand|sand beige
+c2 양초|CANDLE|a lit stripe of sunlight on the sea|light yellow
+@펭귄 눈썰매|A bright winter snow hill with ice blocks, snowy pines, an igloo and blue ice. Four penguins ride one long sled downhill and look ahead in the same direction.
+ul 강아지|DOG|snow on a pine tree|snow white
+uc 돛단배|SAILBOAT|a far icy mountain|ice blue
+ur 아이스크림|ICE CREAM CONE|a snow-covered pine top|snow white and pine green
+ml 책|BOOK|lines between the igloo blocks|snow blue
+mc 연필|PENCIL|one sled track in the snow|shadow blue
+mr 장갑|MITTEN|a snow drift|snow white
+ll 달|CRESCENT MOON|the edge of a snow bank|shadow blue
+lc 물고기|FISH|cracks in the ice|ice blue
+lr 컵케이크|CUPCAKE|a snowy round bush|snow white
+c2 가위|SCISSORS|two bare crossing twigs|twig brown
+@숲속 음악회|A forest clearing concert on a spring afternoon: a wooden stage, flower garlands, mushrooms and birch trees. A bear plays a cello, a rabbit plays a flute and a mouse conducts; the players look at the mouse.
+ul 숟가락|SPOON|a birch trunk mark|birch white and gray
+uc 바나나|BANANA|a loop of the garland|leaf green
+ur 거북이|TURTLE|a mound of leaves|leaf green
+ml 양말|SOCK|a bend in a thick branch|bark brown
+mc 사다리|LADDER|boards of the stage back wall|board brown
+mr 물고기|FISH|a knot and grain on a tree trunk|bark brown
+ll 모자|HAT|the cap of a mushroom beside a stone|mushroom brown
+lc 자동차|CAR|the carved front edge of the stage|wood brown
+lr 나비|BUTTERFLY|clover leaves|clover green
+c2 컵|CUP with a handle|a tree stump|wood beige
+@열기구 여행|Five colorful hot air balloons float over green hills, a river, a windmill and little villages at sunrise. A cat in the nearest basket looks down at the river through a small telescope.
+ul 물고기|FISH|a pink cloud|cloud pink
+uc 당근|CARROT|one panel of a balloon|balloon orange
+ur 오리|DUCK|a cloud|cloud peach
+ml 우산|open UMBRELLA|the stripes at the top of a balloon|balloon stripes
+mc 장화|BOOT|a bend of the river|river blue
+mr 나뭇잎|LEAF|a patch of fields|field green
+ll 고슴도치|HEDGEHOG|a hill covered with small trees|tree green
+lc 열쇠|KEY|a winding road|road beige
+lr 빵|LOAF OF BREAD|a rounded hill|hill green
+c2 빗|COMB|the woven side of the basket|basket brown
+@강아지 해적선|A wooden pirate ship with big sails near a palm island on a bright day. Three puppy sailors: one steers and looks ahead, one looks at a plain map, one pulls a rope and looks at the rope.
+ul 고양이|CAT|folds of the big sail|sail cream
+uc 사다리|SHORT LADDER|the rope net below the mast|rope tan
+ur 달걀|EGG|a small cloud|cloud white
+ml 악어|CROCODILE|a long wave|wave blue
+mc 포크|FORK|the carved wood of the ship rail|wood brown
+mr 깃털|FEATHER|a palm leaf|palm green
+ll 도넛|DONUT|a coil of rope on deck|rope tan
+lc 숟가락|SPOON|one deck board|deck brown
+lr 오리|DUCK|white foam beside the ship|foam white
+c2 전구|LIGHT BULB|the shape of a wooden barrel and its tap|barrel brown
+@꿀벌 꽃밭|A giant wildflower meadow in early summer seen from close up: sunflowers, poppies, a beehive in a tree, tall grass and honey jars. Three honey bees carry one drop of honey together and look at it.
+ul 곰|BEAR|bumps of the beehive|hive gold
+uc 안경|EYEGLASSES|two round leaves with a stem|leaf green
+ur 새|BIRD|sunflower petals at the edge of the flower|petal yellow
+ml 연필|PENCIL|one thick flower stem|stem green
+mc 단추|BUTTON|the seed center of a sunflower|seed brown
+mr 치마|SKIRT|a hanging poppy flower|poppy red
+ll 물고기|FISH|two grass leaves that cross|grass green
+lc 컵|CUP with a handle|a stone with a bent grass stem|stone gray
+lr 부채|HAND FAN|a half-open daisy|daisy white
+c2 열쇠|KEY|a curling vine|vine green
+@개구리 연못|A lotus pond at noon in summer: big lotus leaves, pink lotus flowers, reeds, stones and dragonflies. Two green frogs sit on lotus leaves and sing, looking at each other.
+ul 칫솔|TOOTHBRUSH|a cattail reed|reed brown
+uc 왕관|CROWN|petals of a lotus flower|lotus pink
+ur 비행기|AIRPLANE|crossing reed leaves|reed green
+ml 피자|SLICE OF PIZZA|a wedge of a big lotus leaf|leaf green
+mc 달팽이|SNAIL|a curled new leaf|leaf green
+mr 신발|SHOE|a wet stone|stone gray
+ll 하트|HEART|a floating leaf with a notch|leaf green
+lc 양말|SOCK|the reflection in the water|water green
+lr 토끼|RABBIT|a stone with two reed leaves behind it|stone gray
+c2 숟가락|SPOON|a lotus stem and seed pod|stem green
+@하늘나라 언덕|A dreamy hill above the clouds with cherry blossom trees, a curved stone bridge, a tile-roof pavilion and grazing sheep that look at the grass. Soft spring daylight.
+ul 물병|BOTTLE|a mass of cherry blossoms|blossom pink
+uc 오리|DUCK|a cloud|cloud white
+ur 빗|COMB|the roof tiles of the pavilion|tile gray
+ml 나비|BUTTERFLY|blossoms and two small leaves|blossom pink
+mc 우산|open UMBRELLA|the curled wool of a sheep|wool cream
+mr 숟가락|SPOON|a wooden post of the pavilion|wood red
+ll 고슴도치|HEDGEHOG|a rounded grass mound|grass green
+lc 자동차|CAR|stones of the bridge|stone gray
+lr 고래|WHALE|a low cloud below the hill|cloud white
+c2 열쇠|KEY|a thin bent blossom branch|branch brown
+@까치 나무|A huge old tree on a green mountain with a magpie nest, small flowers, rocks and far blue mountains. A magpie mother feeds one baby in the nest and looks at it.
+ul 장갑|MITTEN|a lump of bark|bark brown
+uc 물고기|FISH|a patch of leaves|leaf green
+ur 모자|HAT|a far mountain top|mountain blue
+ml 양초|CANDLE|a straight broken branch|bark brown
+mc 하트|HEART|a hollow knot in the trunk|dark bark brown
+mr 거북이|TURTLE|a round mossy rock|moss green
+ll 포크|FORK|the split end of a root|root brown
+lc 달|CRESCENT MOON|a bent patch of grass|grass green
+lr 컵|CUP with a handle|a rock with a looping root|rock gray
+c2 연|KITE|four leaves that meet|leaf green
+@할머니 콩밭|A Korean thatched-roof cottage with a bean garden, clay jars, a stone wall and azalea bushes in spring. An old hen leads four chicks between the rows; the chicks look at the hen.
+ul 물고기|FISH|azalea flowers|azalea pink
+uc 고슴도치|HEDGEHOG|the thick straw of the roof|straw yellow
+ur 숟가락|SPOON|a wooden post of the cottage|wood brown
+ml 거북이|TURTLE|stones in the wall|stone gray
+mc 종|BELL|the shape and shine of a clay jar|jar brown
+mr 양말|SOCK|a fold of the cloth drying on a line|cloth white
+ll 나비|BUTTERFLY|two bean sprouts side by side|sprout green
+lc 연필|PENCIL|one straight soil ridge|soil brown
+lr 빗|COMB|a short bamboo fence|bamboo tan
+c2 오리|DUCK|a clump of bean leaves|leaf green
+@가을 마당|A Korean country yard in golden autumn: a persimmon tree, a straw mat with red peppers, straw bundles, clay jars and maple leaves. A puppy and a kitten nap side by side on a straw mat with closed eyes.
+ul 다람쥐|SQUIRREL|a cluster of autumn leaves|leaf orange
+uc 바나나|BANANA|a curved persimmon branch|branch brown
+ur 돛단배|SAILBOAT|a far mountain and tree line|mountain blue
+ml 칫솔|TOOTHBRUSH|a tied straw bundle|straw yellow
+mc 우산|closed UMBRELLA|a wooden post and its beam|wood brown
+mr 전구|LIGHT BULB|a hanging gourd|gourd beige
+ll 가위|SCISSORS|two crossing straws of the mat|straw yellow
+lc 물고기|FISH|one red pepper pile edge|pepper red
+lr 별|STAR|a fallen maple leaf|maple red
+c2 신발|SHOE|a shadow on a clay jar|jar brown
+@요정의 숲|A magic forest clearing with a hollow-tree house, hanging lanterns, bluebells, mushrooms and sunbeams in summer. Two tiny fairies with leaf dresses sit on a branch and look at a firefly between them.
+ul 코끼리|ELEPHANT|thick bark folds of a giant tree|bark brown
+uc 가위|SCISSORS|two crossing vines|vine green
+ur 물고기|FISH|sunlit leaves|leaf yellow-green
+ml 신발|SHOE|a shelf mushroom on a trunk|mushroom tan
+mc 연필|PENCIL|one sunbeam edge between trees|light yellow
+mr 모자|POINTED HAT|the roof of the hollow-tree house|bark brown
+ll 종|BELL|a large bluebell leaf curl|leaf green
+lc 도마뱀|LIZARD|a tree root with small side roots|root brown
+lr 컵케이크|CUPCAKE|a round mushroom on a stump|mushroom cream
+c2 조각배|SMALL BOAT|a curled fallen leaf|leaf brown
+@탑 속의 방|A round tower room with a big window, a long curtain, a patchwork quilt, paint pots, a braided rug and hanging plants on a spring day. A white cat paints on a canvas and looks at the canvas, which shows only soft color shapes.
+ul 새|BIRD|leaves of a hanging plant|leaf green
+uc 양말|SOCK|a fold of the curtain|curtain cream
+ur 집|HOUSE|stones of the wall|stone beige
+ml 물고기|FISH|one patch of the quilt|patch print blue
+mc 숟가락|SPOON|one leg of the painting stand|wood brown
+mr 버섯|MUSHROOM|a paint pot with a cloth on top|pot brown and cloth cream
+ll 달팽이|SNAIL|the round braided rug end|rug red
+lc 자|RULER|one floor board with small marks|floor brown
+lr 하트|HEART|a fold of the quilt corner|quilt pink
+c2 나비|BUTTERFLY|the knot of the curtain tie|curtain gold
+@가을 시냇물|A clear brook in a red and gold autumn forest with stepping stones, a small waterfall, fallen leaves and ferns. A mother deer and fawn drink water and look at the water, four legs each.
+ul 부엉이|OWL|bark and two knots on a trunk|bark brown
+uc 하트|HEART|a group of red leaves|maple red
+ur 물병|BOTTLE|the falling water of the waterfall|water white
+ml 장화|BOOT|a tall wet rock|rock gray
+mc 깃털|FEATHER|a long fern|fern green
+mr 오리|DUCK|foam below the waterfall|foam white
+ll 단추|BUTTON|a round stepping stone with four small dents|stone gray
+lc 바나나|BANANA|a curved floating leaf|leaf yellow
+lr 토끼|RABBIT|a rock with two upright leaves|rock gray
+c2 연필|PENCIL|a fallen straight branch|branch brown
+@장미 지붕|Two neighboring roof balconies in an old town full of rose boxes, tiled roofs, chimneys and laundry lines in summer. Two sparrows sit on the laundry line and look at each other.
+ul 오리|DUCK|chimney smoke|smoke gray
+uc 빗|COMB|a row of roof tiles|tile orange
+ur 모자|CAP|a small round cloud|cloud white
+ml 달걀|EGG|a closed rose bud|rose pink
+mc 바지|PAIR OF TROUSERS|two wooden posts with a beam|wood brown
+mr 물고기|FISH|a fold of a sheet on the line|sheet white
+ll 나비|BUTTERFLY|rose leaves|leaf green
+lc 책|BOOK|a loose roof tile|tile orange
+lr 사다리|LADDER|the wooden trellis below the roses|wood brown
+c2 달팽이|SNAIL|an iron scroll of the balcony rail|iron black
+@난롯가의 밤|A snug living room on a snowy winter evening: a fireplace, knitted blankets, a rocking chair, a wool basket, wooden shelves and a window with falling snow. A grandmother bear knits and looks at her knitting.
+ul 돛단배|SAILBOAT|frost on the window glass|frost white
+uc 바이올린|VIOLIN|carved wood above the fireplace|wood brown
+ur 집|HOUSE|books and a box on a shelf|shelf brown
+ml 물고기|FISH|the stitches of a blanket|blanket blue
+mc 새|BIRD|a flame in the fireplace|fire orange
+mr 열쇠|KEY|the rail and knob of the rocking chair|wood brown
+ll 달팽이|SNAIL|a ball of wool and its loose end|wool red
+lc 연필|PENCIL|a log beside the fire|log brown
+lr 양말|SOCK|a fold in the rug|rug green
+c2 별|STAR|the crossed bricks of the fireplace|brick red
+@호숫가 오두막|A flower-covered cottage beside a calm blue lake on a summer morning with a rowing boat, a wooden dock and mountains. A duck mother swims with three ducklings; the ducklings look at her.
+ul 전구|LIGHT BULB|a hanging flower basket|flower pink and leaf green
+uc 사다리|LADDER|beams in the cottage wall|beam brown
+ur 강아지|DOG|a cloud|cloud white
+ml 숟가락|SPOON|the cottage door frame|wood brown
+mc 고래|WHALE|a far mountain and its reflection|mountain blue
+mr 깃털|FEATHER|tall reeds|reed green
+ll 아이스크림|ICE CREAM CONE|a pointed stone with a round flower cluster|stone gray and flower white
+lc 물병|BOTTLE|one plank end of the dock|plank gray
+lr 나뭇잎|LEAF|ripples|lake blue
+c2 모자|HAT|a cushion in the rowing boat|cushion red
+@통나무집|Inside a log cabin in autumn: log walls, a stove, hanging herbs, a patchwork rug, firewood and a window with orange trees. Two raccoons cook soup; one stirs, and both look at the pot.
+ul 악어|CROCODILE|one long log of the wall|log brown
+uc 깃털|FEATHER|a bunch of hanging herbs|herb green
+ur 안경|EYEGLASSES|two knots in the log wall|log brown
+ml 코끼리|ELEPHANT|the stove and its bent pipe|stove gray
+mc 오리|DUCK|steam from the pot|steam white
+mr 달|CRESCENT MOON|the frost pattern of a lamp glass|glass amber
+ll 단추|BUTTON|the cut end of firewood|wood beige
+lc 물고기|FISH|one patch of the rug|patch green
+lr 당근|CARROT|a pointed piece of firewood|wood orange-brown
+c2 양말|SOCK|a hanging towel fold|towel blue
+@강 위의 나룻배|A wide calm river in golden autumn with a wooden ferry boat, reeds, maple trees, far villages and wild geese in the sky. An old goat rows the boat and looks ahead; a small goat sits and looks at the geese.
+ul 나비|BUTTERFLY|maple leaves|maple red
+uc 숟가락|SPOON|a thin cloud|cloud white
+ur 토끼|RABBIT|a hill with two tall trees|hill gold
+ml 빗|COMB|reeds in a row|reed gold
+mc 신발|SHOE|the shape of a straw sack in the boat|sack tan
+mr 집게|CLOTHESPIN|two posts in the water|post brown
+ll 물고기|FISH|water ripples|river blue
+lc 바나나|BANANA|the curved edge of the boat|boat brown
+lr 버섯|MUSHROOM|a rock with a grass cap|rock gray and grass green
+c2 하트|HEART|a reflection of a tree|reflection orange
+@정글 나무|A dense bright jungle with giant leaves, vines, a wooden rope bridge, orchids and a waterfall. A toucan and a small monkey sit on one branch and share a fruit, looking at the fruit.
+ul 우산|open UMBRELLA|a giant leaf|leaf green
+uc 지팡이|WALKING CANE|a curling vine|vine green
+ur 말|HORSE HEAD|the edge of the waterfall rock|rock gray
+ml 장갑|MITTEN|a leaf with one side lobe|leaf green
+mc 기차|TOY TRAIN|boards and ropes of the bridge|board brown
+mr 물고기|FISH|an orchid petal group|orchid purple
+ll 칫솔|TOOTHBRUSH|a fern stem|fern green
+lc 거북이|TURTLE|a mossy rock|moss green
+lr 컵|CUP with a handle|a stump and its root|wood brown
+c2 나비|BUTTERFLY|four leaves that meet|leaf green
+@만들기 교실|A bright craft classroom in winter with a big window showing snow: round tables, paper chains, paint jars, shelves and a soft rug. Three kittens cut and glue paper and look at their own hands. Papers are blank.
+ul 별|STAR|folds of the curtain top|curtain yellow
+uc 안경|EYEGLASSES|two links of the paper chain|paper red and green
+ur 토끼|RABBIT|snow on a tree outside the window|snow white
+ml 기타|GUITAR|the back of a wooden chair|wood brown
+mc 물고기|FISH|a scrap of paper on the table|paper blue
+mr 로켓|ROCKET|a tall paint jar with a pointed lid|jar red
+ll 오리|DUCK|a fold of the rug|rug yellow
+lc 바나나|BANANA|a table leg|wood beige
+lr 가방|HANDBAG|a basket with a curved handle|basket tan
+c2 나뭇잎|LEAF|the grain of the table top|wood beige
+@산타의 밤|A quiet village on a starry winter night with snowy roofs, chimneys, warm windows, pine trees and a sleigh on a roof. A jolly original old man in a red coat puts a gift into a chimney and looks at it; one plain brown reindeer looks at him.
+ul 돛단배|SAILBOAT|a group of stars and night cloud|night blue
+uc 고양이|CAT|chimney smoke|smoke gray
+ur 종|BELL|a snow-covered pine top|snow white
+ml 컵|CUP with a handle|a chimney with snow on top|brick red
+mc 바나나|BANANA|the curved runner of the sleigh|wood brown
+mr 물고기|FISH|roof tiles under thin snow|roof blue
+ll 토끼|RABBIT|a snow drift|snow blue-white
+lc 열쇠|KEY|footpath tracks in the snow|shadow blue
+lr 숟가락|SPOON|a fence post|fence brown
+c2 하트|HEART|the frame of a small window|wood brown
+@성 안 마당|A sunny castle courtyard with towers, ivy walls, flags, a well, rose bushes and a drawbridge in spring. A small mouse king walks with a mouse queen, looking at each other. Flags are plain.
+ul 연필|PENCIL|a tall thin tower with a pointed roof|stone gray
+uc 물고기|FISH|a waving flag fold|flag blue
+ur 곰|BEAR|a cloud|cloud white
+ml 공룡|DINOSAUR|a patch of ivy|ivy green
+mc 빗|COMB|the iron gate bars|iron black
+mr 숟가락|SPOON|the crack between wall stones|stone beige
+ll 물병|BOTTLE|the bucket and post of the well|wood brown
+lc 거북이|TURTLE|stones of the courtyard floor|stone gray
+lr 나비|BUTTERFLY|rose leaves|leaf green
+c2 집게|CLOTHESPIN|two boards of the drawbridge|board brown
+@사막 오아시스|A warm desert oasis with sand dunes, palm trees, a blue pool, striped tents and red rocks. Two camels rest near the water and look at the pool, four folded legs each.
+ul 고래|WHALE|the top of a sand dune|sand gold
+uc 깃털|FEATHER|a palm leaf|palm green
+ur 고양이|CAT|a red rock with two points|rock red
+ml 뱀|SNAKE|a wavy line of the dune|sand gold
+mc 우산|open UMBRELLA|the roof stripes of a tent|tent stripes
+mr 장갑|MITTEN|a red rock|rock red
+ll 포크|FORK|a small branching dry plant|plant tan
+lc 물고기|FISH|ripples on the pool|water blue
+lr 컵|CUP with a handle|a clay-colored rock with an arch|rock orange
+c2 달|CRESCENT MOON|the shadow edge of a dune|shadow brown
+@바닷가 하루|A sunny summer beach with parasols, sand castles, rocks, a lighthouse and small waves. A crab and a baby seal build a sand castle together and look at it.
+ul 강아지|DOG|a cloud|cloud white
+uc 나뭇잎|LEAF|one panel of a parasol|parasol green
+ur 양초|CANDLE|a tall rock beside the lighthouse|rock gray
+ml 기린|GIRAFFE|patches on a rocky cliff|cliff tan
+mc 숟가락|SPOON|the pole and shadow of a parasol|shadow brown
+mr 자동차|CAR|wave foam|foam white
+ll 양말|SOCK|a fold of a beach towel|towel stripes
+lc 열쇠|KEY|a mark in the wet sand|sand brown
+lr 고슴도치|HEDGEHOG|a tuft of beach grass on a mound|grass green and sand
+c2 사과|APPLE|a bump on the sand castle|sand yellow
+@반짝 동굴|A magical crystal cave with an underground pool, glowing mushrooms, stone pillars and wooden steps. Two little moles with lamps walk together and look at the crystals.
+ul 아이스크림|ICE CREAM CONE|a hanging stone point with a round top|stone purple-gray
+uc 물고기|FISH|cracks in the ceiling|stone brown
+ur 로켓|ROCKET|a tall crystal|crystal blue
+ml 낙타|CAMEL|a bumpy stone wall|stone brown
+mc 양초|CANDLE|a stone pillar|stone cream
+mr 나비|BUTTERFLY|a group of four crystals|crystal pink
+ll 모자|HAT|the cap of a wide mushroom|mushroom teal
+lc 바나나|BANANA|the curved edge of the pool|water green
+lr 신발|SHOE|a flat rock|stone gray
+c2 빗|COMB|the wooden steps|wood brown
+@대나무 숲|A fresh bamboo forest in early summer with a stone lantern, a narrow path, a small bridge and morning mist. A mother panda and her cub eat bamboo and look at the bamboo, two arms and two legs each.
+ul 칫솔|TOOTHBRUSH|a bamboo stem with a leaf tuft|bamboo green
+uc 새|BIRD|a group of bamboo leaves|leaf green
+ur 사다리|LADDER|two bamboo stems and their rings|bamboo green
+ml 물고기|FISH|leaves in the mist|mist green
+mc 집|HOUSE|the top of the stone lantern|stone gray
+mr 연필|PENCIL|a cut bamboo stem with a slanted tip|bamboo yellow
+ll 거북이|TURTLE|a stone with moss|stone gray
+lc 리본|RIBBON BOW|two leaves on the path tied by a stem|leaf brown
+lr 달팽이|SNAIL|a curled fern|fern green
+c2 숟가락|SPOON|one rail of the bridge|wood brown
+@빨래하는 날|A breezy sunny backyard in spring with long laundry lines, sheets, baskets, a wooden tub, an apple tree and a picket fence. Two mice hang a big sheet together and look at it.
+ul 코끼리|ELEPHANT|folds of a big sheet|sheet white
+uc 오리|DUCK|a cloud|cloud white
+ur 포도|BUNCH OF GRAPES|round leaves of the apple tree|leaf green
+ml 돛단배|SAILBOAT|a folded towel on the line|towel blue
+mc 버섯|MUSHROOM|folds of a skirt on the line|cloth green
+mr 연필|PENCIL|one board of the picket fence|fence white
+ll 왕관|CROWN|the woven edge of a basket|basket tan
+lc 고래|WHALE|soap foam in the tub|foam white
+lr 나비|BUTTERFLY|clover leaves|clover green
+c2 컵|CUP with a handle|the wooden tub side and its grip|wood brown
+@꽃가게|A charming flower shop in spring with buckets of roses, tulips and lavender, a wooden counter, ribbons, hanging ivy and a shop window. A hedgehog florist ties a bouquet and looks at it. The sign board is blank.
+ul 공룡|DINOSAUR|hanging ivy leaves|ivy green
+uc 나비|BUTTERFLY|a ribbon roll and its loops|ribbon pink
+ur 물병|BOTTLE|the frame and shade of the window|wood brown
+ml 빗|COMB|a row of lavender stems|lavender purple
+mc 달팽이|SNAIL|the swirl of an open rose|rose pink
+mr 깃털|FEATHER|one long palm leaf in a pot|leaf green
+ll 모자|CAP|the rim of a metal bucket|bucket gray
+lc 숟가락|SPOON|the grain of the counter|wood brown
+lr 물고기|FISH|a tulip lying among leaves|tulip orange and leaf green
+c2 전구|LIGHT BULB|a closed tulip upside down|tulip yellow
+@산골 기차역|A small mountain train station in winter snow with a wooden platform, lanterns, luggage, pine trees and a blue train. A polar bear family waits with suitcases and looks at the train. No signs with writing.
+ul 아이스크림|ICE CREAM CONE|snow on a pine tree|snow white and pine green
+uc 물고기|FISH|train smoke|smoke white
+ur 모자|HAT|a snowy mountain top|snow blue
+ml 책|BOOK|a flat suitcase side|suitcase brown
+mc 안경|EYEGLASSES|two round train windows joined by a line|train blue
+mr 열쇠|KEY|the iron arm of a lantern|iron black
+ll 양말|SOCK|a snow drift by the platform|snow white
+lc 연필|PENCIL|one platform board|board brown
+lr 토끼|RABBIT|a snowy bush with two twigs|snow white
+c2 하트|HEART|a folded scarf on a suitcase|scarf red
+@언니와 푸언니의 숲 산책|{big} walks with {pu} on a forest path in early summer with tall trees, ferns, wild strawberries and a wooden bridge. They hold hands and look at each other.|big,pu
+ul 물고기|FISH|a patch of leaves|leaf green
+uc 가위|SCISSORS|two crossing branches|branch brown
+ur 곰 얼굴|BEAR FACE|a round tree crown|leaf green
+ml 기타|GUITAR|a bent tree trunk foot|bark brown
+mr 연필|PENCIL|a straight strip of bark|bark brown
+m2 나비|BUTTERFLY|fern leaves|fern green
+ll 컵|CUP with a handle|a stump and a side root|wood brown
+lc 오리|DUCK|stones of the path|stone beige
+lr 하트|HEART|strawberry leaves|leaf green
+c2 빗|COMB|the planks of the bridge|plank brown
+@동생과 사과푸의 과수원|{little} sits on the grass next to {apple} in an autumn apple orchard with baskets, a ladder, hay and a wooden cart. They look at one red apple between them.|little,apple
+ul 고래|WHALE|a round crown of leaves|leaf green
+uc 바나나|BANANA|a curved branch|branch brown
+ur 모자|HAT|a far hill|hill gold
+ml 빗|COMB|the ladder steps|ladder brown
+mr 숟가락|SPOON|the handle and side of the cart|cart brown
+m2 물고기|FISH|hay straws|hay yellow
+ll 거북이|TURTLE|a woven basket turned over|basket tan
+lc 조각배|SMALL BOAT|a curled leaf in the grass|leaf brown
+lr 신발|SHOE|a stone in the grass|stone gray
+c2 별|STAR|a tuft of grass|grass green
+@두 자매의 놀이방|{big} and {little} build a block tower together in a bright playroom with toy shelves, a tent, a striped rug, curtains and a window showing spring trees. Both look at the top of the tower. No shoes indoors.|big,little
+ul 돛단배|SAILBOAT|a fold of the curtain|curtain blue
+uc 집|HOUSE|boxes on the toy shelf|shelf cream
+ur 토끼|RABBIT|a tree outside the window|leaf green
+ml 아이스크림|ICE CREAM CONE|the pointed top of the play tent|tent pink
+mr 물병|BOTTLE|the side board of the shelf|wood beige
+m2 나비|BUTTERFLY|a cushion with two folds|cushion yellow
+ll 양말|SOCK|a stripe bend of the rug|rug stripes
+lc 연필|PENCIL|a floor board|floor beige
+lr 오리|DUCK|a soft blanket fold|blanket white
+c2 열쇠|KEY|the string of a pull toy|string tan
+@푸언니와 사과푸의 부엌|{pu} and {apple} stir pancake batter in a warm kitchen with shelves, pots, a tiled wall, a checked tablecloth and a window with autumn trees. Both look into the bowl.|pu,apple
+ul 새|BIRD|a hanging cloth fold|cloth green
+uc 모자|TOP HAT|a stack of bowls|bowl white
+ur 나뭇잎|LEAF|the glass pattern of the window|glass yellow
+ml 물고기|FISH|the pattern of the tiles|tile blue
+mr 양초|CANDLE|the edge of a cupboard|wood brown
+m2 달팽이|SNAIL|a curl of steam|steam white
+ll 가방|HANDBAG|a basket and its handle|basket tan
+lc 하트|HEART|a fold of the tablecloth|cloth red checks
+lr 빗자루|BROOM|the table leg and its shadow|wood brown
+c2 달|CRESCENT MOON|the rim of a plate|plate blue
+@네 친구의 바다 소풍|{big}, {little}, {pu} and {apple} sit in a row on a picnic mat on a sunny beach with rocks, palm trees, a small boat and waves. All four look at the boat on the sea.|big,little,pu,apple
+ul 깃털|FEATHER|a palm leaf|palm green
+uc 토끼|RABBIT|a cloud|cloud white
+ur 강아지|DOG|a rocky cliff|rock tan
+ml 바나나|BANANA|a wave curl|wave blue
+mr 우산|closed UMBRELLA|a palm trunk|bark brown
+m2 물고기|FISH|wave foam|foam white
+ll 나비|BUTTERFLY|the pattern of the picnic mat|mat checks
+lc 숟가락|SPOON|a mark in the sand|sand brown
+lr 모자|CAP|a round rock|rock gray
+c2 별|STAR|beach grass|grass green
+@네 친구의 눈 놀이|{big}, {little}, {pu} and {apple} make one big snowman in a snowy garden with pine trees, a fence and a cottage. Both children wear warm yellow winter coats, mittens and boots over their clothes. All four look at the snowman.|big,little,pu,apple
+ul 오리|DUCK|snow on a branch|snow white
+uc 물고기|FISH|chimney smoke|smoke gray
+ur 종|BELL|a snowy pine top|snow white
+ml 사다리|LADDER|the cottage wall boards|board brown
+mr 기린|GIRAFFE|a tall bare tree trunk|bark brown
+m2 달|CRESCENT MOON|a snow bank edge|shadow blue
+ll 고래|WHALE|a snow drift|snow white
+lc 포크|FORK|bird tracks in the snow|shadow blue
+lr 컵케이크|CUPCAKE|a snowy round bush|snow white and bush green
+c2 연필|PENCIL|one fence board|fence brown
+@언니와 사과푸의 도서관|{big} reads a picture book to {apple} on a big beanbag in a sunny library corner with shelves, plants, a lamp and a rug. Both look at the book. Books have no writing.|big,apple
+ul 양초|CANDLE|a thin book spine|book cream
+uc 코끼리|ELEPHANT|a round plant crown with one hanging leaf|leaf green
+ur 집|HOUSE|books leaning together|book brown
+ml 물고기|FISH|a curtain fold|curtain green
+mr 버섯|MUSHROOM|the lamp shade and its stand|lamp cream
+m2 칫솔|TOOTHBRUSH|a shelf edge|wood brown
+ll 조개|SEASHELL|a fold of the beanbag|beanbag blue
+lc 나뭇잎|LEAF|the rug pattern|rug red
+lr 거북이|TURTLE|a round floor cushion|cushion green
+c2 가위|SCISSORS|two crossing plant stems|stem green
+@동생과 푸언니의 꽃밭|{little} and {pu} smell one big daisy together in a spring flower meadow with tulips, a windmill, a little brook and butterflies. Both look at the daisy.|little,pu
+ul 고양이|CAT|a cloud|cloud white
+uc 연|KITE|one windmill wing|wing beige
+ur 고슴도치|HEDGEHOG|a hill with small trees|hill green
+ml 아이스크림|ICE CREAM CONE|a tulip and its leaf|tulip pink and leaf green
+mr 숟가락|SPOON|a tall flower stem and bud|stem green
+m2 나뭇잎|LEAF|brook ripples|water blue
+ll 물고기|FISH|two crossing leaves|leaf green
+lc 단추|BUTTON|the center of a big flower|flower yellow
+lr 장갑|MITTEN|a stone beside the brook|stone gray
+c2 안경|EYEGLASSES|two curled stems|stem green
+@네 친구의 보물 동산|{big}, {little}, {pu} and {apple} stand around an open treasure chest full of round golden coins on a green hill with an old oak, stone ruins and flowers in the afternoon. All four look into the chest. Coins are blank.|big,little,pu,apple
+ul 부엉이|OWL|knots in the oak bark|bark brown
+uc 물고기|FISH|oak leaves|leaf green
+ur 돛단배|SAILBOAT|a cloud|cloud white
+ml 열쇠|KEY|a thin oak branch|branch brown
+mr 집|HOUSE|stones of the ruin|stone gray
+m2 빗|COMB|cracks in a broken stone pillar|stone beige
+ll 뱀|SNAKE|a long winding root|root brown
+lc 나비|BUTTERFLY|clover leaves|clover green
+lr 모자|HAT|a round boulder|stone gray
+c2 바나나|BANANA|a curved line of grass|grass green
+@두 자매와 공룡 친구|{big} and {little} sit on the back of one gentle green long-neck baby dinosaur in a prehistoric valley with giant ferns, a waterfall and a small volcano. The children look at the waterfall; the dinosaur looks back at the children. The dinosaur has four legs.|big,little
+ul 우산|open UMBRELLA|a giant fern top|fern green
+uc 고양이|CAT|a cloud of volcano steam|steam white
+ur 물병|BOTTLE|falling water|water white
+ml 연필|PENCIL|a palm trunk|bark brown
+mr 전화기|OLD TELEPHONE|stacked rocks|rock brown
+m2 깃털|FEATHER|a long fern leaf|fern green
+ll 거북이|TURTLE|a mossy rock|moss green
+lc 자동차|CAR|a muddy stone|stone brown
+lr 하트|HEART|two broad leaves|leaf green
+c2 물고기|FISH|ripples of the stream|water blue
