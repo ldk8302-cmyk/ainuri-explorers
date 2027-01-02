@@ -1477,7 +1477,7 @@ function showRest(sec = 20) {
   }, 1000);
 }
 
-startAwake(); // 🔆 만지지 않아도 화면이 꺼지지 않게
+startAwake(); // 만지지 않아도 화면이 꺼지지 않게
 // 태블릿(아이패드 사파리)은 확대 막기 설정을 무시해서 손가락 확대 동작을 직접 막아요
 for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false } as AddEventListenerOptions);
 
