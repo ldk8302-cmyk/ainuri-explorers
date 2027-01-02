@@ -102,7 +102,7 @@
 .wide .card.play.qstory { grid-template-rows: minmax(0, 1fr) auto; } .wide .card.play.qstory > .qtext { grid-column: 1; grid-row: 1; padding: 64px 8px 8px; font-size: 26px; overflow-y: auto; align-content: safe center; } .wide .card.play.qstory .lvstory { font-size: 25px; } .wide .card.play.qstory > .ix, .wide .card.play.qstory > .opts { grid-row: 1; grid-column: 2; }
 .wide .card.play > i { grid-area: 2 / 1; } .wide .card.play.qstory > i { grid-area: 1 / 1; }
 .wide .card.play > .opts { grid-auto-rows: minmax(74px, auto); align-content: center; } .wide .card.play > .opts .opt { font-size: 26px; } .wide .card.play > .opts:not(.long):not(.svgs):not(.emos) .opt { font-size: 30px; }
-.wide .card.play > .tbar { grid-column: 1 / -1; grid-row: 3; margin: 0; max-width: 70%; } .wide .card.play.qstory > .tbar { grid-row: 2; } .wide .card.play .tbub { font-size: 20px; }
+.wide .card.play.low > .tbar { grid-column: 1 / -1; grid-row: 3; margin: 0; max-width: 70%; min-height: 84px; } .wide .card.play:not(.low) > .tbar { position: absolute; left: 10px; top: 8px; margin: 0; min-height: 0; zoom: .8; } .wide .card.play:not(.low) > .tbar .tbub { display: none; } .wide .card.play.qstory.low > .tbar { grid-row: 2; } .wide .card.play .tbub { font-size: 20px; }
 .wide .card.play > .fb { position: absolute; right: 20px; bottom: 22px; max-width: 46%; margin: 0; min-height: 0; font-size: 26px; z-index: 2; } .wide .card.play > .fb:empty { display: none; }
 .wide .card.play .quit { position: fixed; right: 18px; top: 10px; width: auto; min-height: 42px; margin: 0; padding: 4px 16px; font-size: 18px; z-index: 5; } .wide .card.play .lvpeek { position: absolute; right: 20px; bottom: 14px; z-index: 3; margin: 0; }
 .wide .nextbar { position: fixed; left: auto; right: 26px; bottom: 22px; padding: 0; background: none; width: 300px; z-index: 40; } .wide .nextb { font-size: 36px; min-height: 80px; border-radius: 32px; border: 5px solid #fff; } .wide #app:has(> .nextbar) .card.play > .fb { right: 350px; bottom: 34px; text-align: right; }
@@ -349,3 +349,30 @@ html.wide body:has(.card.play):has(.nextbar) #app { padding-bottom: 12px; }
 @media (max-aspect-ratio: 5/4) { .whome .stage > svg.av { width: 100%; height: auto; max-height: 100%; } .whome .wgo .wbg { object-position: 97% 50%; } }
 /* 알림 줄이 떠서 홈이 낮아지면 글자와 출발 단추가 겹치지 않게 */
 .wide[style*="--nt"] .whome .wgo .wgt { top: 14px; } .wide[style*="--nt"] .whome .wgo .wplay { bottom: 16px; width: 100px; height: 100px; }
+
+/* 🔎 문제판을 꽉 채워요: 그리기 · 색칠은 그림 칸을 크게, 나머지는 칸과 단추가 남는 높이까지 늘어나요 */
+.wide .card.play { padding: 12px 16px 12px; }
+.wide .card.play > .ix.bigm { display: grid; justify-content: center; align-content: center; justify-items: center; gap: 10px 20px; box-sizing: border-box; padding: 12px; margin: 0; }
+.wide .card.play > .ix.bigm.side { grid-template-columns: auto 190px; align-items: center; } .wide .ix.bigm.side > svg, .wide .ix.bigm.side .tpad, .wide .ix.bigm.side .trwrap .trbtns { grid-row: 1 / span 2; }
+.wide .ix.bigm .trwrap { display: contents; } .wide .ix.bigm .tpad, .wide .ix.bigm .pnt { max-width: none !important; aspect-ratio: auto; }
+.wide .card.play .bigm .trbtns { width: 100%; gap: 12px; } .wide .card.play .bigm .trbtns button { font-size: 24px; min-height: 64px; border-radius: 24px; padding: 6px 8px; }
+.wide .bigm.side .trbtns { flex-direction: column; grid-column: 2; } .wide .card.play .bigm.side .trbtns button { flex: none; min-height: 92px; width: 100%; white-space: normal; line-height: 1.2; }
+.wide .bigm .ppal { margin: 0; max-width: none; gap: 10px; } .wide .bigm.side .ppal { display: grid; grid-template-columns: 1fr 1fr; grid-column: 2; width: 100%; } .wide .bigm .pcol { min-width: 84px; min-height: 84px; } .wide .bigm .pcol i { width: 50px; height: 50px; } .wide .bigm .pcol small { font-size: 17px; }
+.wide .bigm.side .ppal:last-of-type:not(:has(~ .trbtns)) { grid-row: 1 / span 2; }
+.wide .card.play > .ix:not(.bigm):not(.f-code):not(.f-anim) { display: flex; flex-direction: column; justify-content: center; gap: 12px; margin: 0; }
+.wide .card.play .ix:not(.bigm) > * { margin-top: 0; margin-bottom: 0; } .wide .card.play .ix > :is(.mwrap, .baskets, .fgrid, .pads, .kpad, .nrow, .tiles, .slots, .xylo, .mvall) { max-width: none; width: 100%; }
+.wide .card.play .ix > :is(.mwrap, .baskets, .fgrid, .pads, .kpad, .xylo) { flex: 1 1 auto; } .wide .card.play .ix > :is(.fgrid, .pads, .kpad) { grid-auto-rows: minmax(0, 1fr); } .wide .card.play .mcol { justify-content: stretch; } .wide .card.play .mcol .mc { flex: 1 1 auto; }
+.wide .card.play .mvall:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wide .card.play .mvall:not(:has(> :nth-child(5))) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .wide .card.play .mvall > :last-child:nth-child(odd) { grid-column: auto; width: auto; justify-self: stretch; }
+.wide .card.play .kpad .key { min-height: 52px; } .wide .card.play .kdisp { min-height: 58px; font-size: 42px; margin: 0 auto; }
+.wide .card.play > .opts { align-content: stretch; grid-auto-rows: minmax(74px, 1fr); }
+.wide .card.play.only > .opts.svgs { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } .wide .card.play.only > .opts.svgs .opt svg { width: 100%; height: auto; max-height: none; max-width: none; }
+.wide .card.play .opts > :last-child:nth-child(odd) { min-width: 0; } .wide .card.play.only > .opts.svgs > * { grid-column: auto !important; width: auto !important; }
+.wide .card.play:not(.only) > .opts.svgs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide .card.play:not(.only) > .opts.svgs .opt svg { width: auto; height: auto; min-width: 62%; max-width: 92%; }
+.wide .card.play .opts.emos .opt img.emo { width: 1.9em; height: 1.9em; } .wide .card.play .opts.labs .lab .le img.emo { width: 1.75em; height: 1.75em; } .wide .card.play .fcell img.emo { width: 2.5em; height: 2.5em; } .wide .card.play .fcell svg { min-width: 70%; height: auto; }
+.wide .card.play .opts:not(.long):not(.ox) .sayopt { top: 6px; right: 6px; bottom: auto; translate: none; transform: none; scale: .7; transform-origin: 100% 0; } .wide .card.play .opts:not(.long):not(.ox) .optw .opt { padding-left: 8px; padding-right: 8px; }
+.wide .card.play .xylo .pad { max-width: none; } .wide .card.play .xylo { min-height: 190px; } .wide .ix.f-code .ccards, .wide .ix.f-code .cprog, .wide .ix.f-anim .acards { max-width: 440px; } .wide .ix.f-code .ccards { gap: 7px; }
+.wide .card.play.qstory:has(> .plate) { grid-template-rows: minmax(0, 1fr) 130px auto; } .wide .card.play.qstory > .plate { grid-row: 2; grid-column: 1; } .wide .card.play.qstory:has(> .plate) > :is(.opts, .ix) { grid-row: 1 / 3; } .wide .card.play.qstory:has(> .plate) > i { grid-area: 1 / 1 / 3 / 2; } .wide .card.play.qstory.low:has(> .plate) > .tbar { grid-row: 3; }
+.wide .card.play.qstory > .qhead { right: calc(50% + 14px); } .wide .card.play.qstory:has(> .plate) > .qhead { right: auto; width: 42%; }
+.wide .card.play .opts:not(.long):not(.ox) .optw .opt { font-size: 26px; padding-top: 14px; }
+.wide .card.play.qstory > .qtext, .wide .card.play.qstory > .qtext :is(.lvstory, .lvask) { font-size: var(--sf, 26px); line-height: 1.4; } .wide .card.play.qstory > .qtext .lvstory { padding: 6px 10px; margin: 0 0 6px; }
+.wide .card.play:has(> .lvpeek) > .fb { right: 250px; bottom: 18px; max-width: 48%; text-align: right; font-size: 23px; } @media (max-width: 1000px) { .wide .card.play .opts.ox .opt { font-size: 19px !important; } .wide .card.play:has(> .lvpeek) > .fb { font-size: 20px; } }

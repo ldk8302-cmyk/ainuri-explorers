@@ -72,3 +72,16 @@ test.describe("여러 화면", () => {
     await page.setViewportSize({ width: 740, height: 340 }); await fits("글자판 내린 뒤", 740, 340);
   });
 });
+
+test.describe("문제판 크기", () => {
+  test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  test("그리기 · 색칠 · 고르기가 휴대폰에서도 문제 자리를 꽉 채워요", async ({ page }, info) => {
+    test.skip(info.project.name !== "w360", "한 번만 봐요");
+    const f = await enter(page); await act(f, "lvQuiz", "m:1"); await expect(f.locator(".card.play")).toBeVisible();
+    const part = (t: [string, number, string], sel: string) => f.evaluate(async ([t, sel]) => { (window as any).__kk.demoLv(t[0], t[1], t[2], ""); await new Promise((r) => setTimeout(r, 450)); const c = document.querySelector(".card.play")!.getBoundingClientRect(), q = document.querySelector(".card.play .qtext")!.getBoundingClientRect(), e = document.querySelector(sel as string)!.getBoundingClientRect(); return e.height / (c.bottom - q.bottom); }, [t, sel] as const);
+    expect(await part(["a", 1, "lv:b1ctline"], "#tpad")).toBeGreaterThan(0.8); expect(await part(["a", 1, "lv:b1ccode"], ".pnt")).toBeGreaterThan(0.8);
+    expect(await part(["m", 2, "lv:mjoin"], ".opts")).toBeGreaterThan(0.85); expect(await part(["s", 5, "lv:n5relec"], ".fgrid")).toBeGreaterThan(0.8);
+    for (const t of [["a", 1, "lv:b1ctline"], ["c", 5, "lv:c5lrep"], ["h", 4, "lv:hstory"], ["a", 5, "lv:b5mfreem"]] as [string, number, string][]) { await part(t, ".card.play"); expect(await out(f, ".card.play > .ix, .card.play > .opts, .card.play button:not(.quit)"), t[2]).toEqual([]); }
+    expect(await f.evaluate(async () => { (window as any).__kk.demoLv("h", 4, "lv:hstory", ""); await new Promise((r) => setTimeout(r, 450)); const q = document.querySelector(".qtext")!; return q.scrollHeight - q.clientHeight; })).toBeLessThanOrEqual(1);
+  });
+});

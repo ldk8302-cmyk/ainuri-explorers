@@ -13,16 +13,16 @@ function grow(e: HTMLElement, w: number, h: number, max: number, fill = false) {
   const s = e.style;
   s.alignSelf = s.justifySelf = "start"; s.transform = ""; s.margin = "0"; s.minHeight = ""; s.maxWidth = "none"; s.boxSizing = "border-box";
   s.display = getComputedStyle(e).display === "block" ? "flow-root" : ""; // 안쪽 여백이 밖으로 새지 않게
-  let k = max, nh = 0;
-  for (let cap = getComputedStyle(e).display === "grid" && !e.classList.contains("opts") ? 600 : CAP; ; cap += 200) { // 놀이판이 너비를 따라 끝없이 커지지 않게 본디 너비를 막아 둬요(옆으로 넘치면 조금씩 풀어요)
-    for (k = max; ; k -= 0.1) {
-      s.width = Math.min(w / k, Math.max(cap, fill ? w / k : 0)) + "px"; nh = e.offsetHeight;
-      if (nh * k <= h + 1 || k <= 0.5) break;
-    }
-    if (e.scrollWidth <= e.clientWidth + 2 || cap >= 1000) break;
+  // 여러 너비로 놓아 보고, 가장 크게 키울 수 있는 너비를 골라요(넓은 자리에서는 한 줄로 펼친 모양이 이길 때가 많아요)
+  let k = 0, nh = 0, cap = CAP; const wide = e.scrollWidth <= 0 ? 0 : 1, at = (q: number, c: number) => { s.width = Math.min(w / q, Math.max(c, 1)) + "px"; return e.offsetHeight * q <= h + 1 && e.scrollWidth <= e.clientWidth + 2; };
+  for (const c of wide ? [400, 470, CAP, 640, 760, 900, 1060] : [CAP]) {
+    if (!at(0.5, c)) continue;
+    let lo = 0.5, hi = max; if (at(max, c)) lo = max; else for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (at(m, c)) lo = m; else hi = m; }
+    if (lo > k + 0.02) { k = lo; cap = c; }
   }
-  if (nh * k > h) k = Math.max(0.4, h / nh);
-  if (fill) { s.width = w / k + "px"; s.minHeight = h / k + "px"; nh = e.offsetHeight; }
+  if (!k) { k = 0.5; cap = 1060; }
+  s.width = Math.min(w / k, cap) + "px"; nh = e.offsetHeight; if (nh * k > h) k = Math.max(0.4, h / nh);
+  if (fill) { s.width = w / k + "px"; if (e.offsetHeight * k > h + 2) s.width = Math.min(w / k, cap) + "px"; s.minHeight = h / k + "px"; nh = e.offsetHeight; }
   const ew = e.offsetWidth;
   s.transformOrigin = "0 0"; s.transform = `scale(${k})`;
   // 커진 만큼 자리도 차지하게 · 남는 높이는 위아래로 똑같이
@@ -40,11 +40,20 @@ function bigText(e: HTMLElement) {
   s.fontSize = f0 === f ? "" : f - (f > f0 * 1.4 ? 6 : 0) + "px";
 }
 
+/** ✏️ 그리기 · 색칠: 그림 칸을 자리에 꽉 차게 직접 키우고, 단추 · 크레파스는 넓으면 옆에, 좁으면 아래에 */
+function bigMain(ans: HTMLElement, m: SVGSVGElement, w: number, h: number) {
+  const v = m.viewBox.baseVal, r = v.width / v.height, A = w - 32, B = h - 28, pal = !!ans.querySelector(".ppal"), side = Math.min(B, (A - 218) / r), low = Math.min(A / r, B - (pal ? (ans.querySelector(".trbtns") ? 176 : 104) : 84)), on = side >= low, y = Math.floor(Math.max(120, on ? side : low));
+  ans.classList.add("bigm"); ans.classList.toggle("side", on);
+  ans.style.cssText = `width:${w}px;height:${h}px`; m.style.cssText = `width:${Math.floor(y * r)}px;height:${y}px`;
+}
+
 /** 📝 문제 화면 */
 function fitPlay() {
   const card = document.querySelector<HTMLElement>("#app > .card.play"); if (!card) return;
   const Q = card.querySelector<HTMLElement>(".qtext"), plate = card.querySelector<HTMLElement>(":scope > .plate"), ans = card.querySelector<HTMLElement>(":scope > .ix, :scope > .opts");
   if (!ans) return;
+  // 누리는 평소에 문제 옆에 작게 · 말(힌트)이나 "다음" 단추가 나오면 아래에 자리를 내줘요
+  card.classList.toggle("low", !!document.querySelector("#app > .nextbar") || !!card.querySelector(".lvpeek, .err, .tbub .hl, .tbub img, .tbub svg") || !!card.querySelector(":scope > .fb")?.textContent?.trim());
   const all = [plate, ans].filter(Boolean) as HTMLElement[];
   for (const e of all) e.style.cssText = "position:absolute;visibility:hidden";
   card.classList.toggle("qstory", !!Q && (!!Q.querySelector(".lvstory") || Q.offsetHeight > 150));
@@ -57,12 +66,16 @@ function fitPlay() {
   const probe = document.createElement("i"); probe.style.cssText = "align-self:stretch"; card.appendChild(probe);
   const H = Math.max(150, box(probe)[1]); probe.remove();
   for (const e of all) { e.style.display = ""; }
+  const st2 = !!plate && card.classList.contains("qstory"); // 글이 긴 이야기 문제: 왼쪽 위에 글, 아래에 그림
   const only = !plate, lw = only ? 0 : Math.round((W - gap) * (ans.querySelector(".trwrap.n3, .trwrap.n4") ? 0.28 : free ? 0.44 : 0.5)), rw = only ? (card.classList.contains("qstory") ? (W - gap) / 2 : W) : W - gap - lw;
   card.style.gridTemplateColumns = only ? (card.classList.contains("qstory") ? "1fr 1fr" : "1fr") : `${lw}px ${rw}px`;
-  if (plate) { plate.style.fontSize = ""; grow(plate, lw, H, 2.3, true); bigText(plate); }
+  if (plate) { plate.style.fontSize = ""; grow(plate, lw, st2 ? 130 : H, 2.3, true); bigText(plate); }
+  // 이야기 글은 칸에 들어가는 가장 큰 글자로
+  if (Q && card.classList.contains("qstory")) { let f = 34; for (; f > 17; f -= 1) { Q.style.setProperty("--sf", f + "px"); if (Q.scrollHeight <= Q.clientHeight + 1) break; } } else Q?.style.removeProperty("--sf");
   // 긴 낱말은 끊지 않고 그 보기만 글자를 줄여요
   ans.querySelectorAll<HTMLElement>(".opt").forEach((o) => { o.style.fontSize = ""; });
-  grow(ans, ans.classList.contains("opts") && only ? Math.min(rw, 980) : rw, H, ans.classList.contains("opts") ? 2 : 1.9);
+  const main = ans.querySelector<SVGSVGElement>("#tpad, .pnt"); ans.style.setProperty("--n", String(ans.childElementCount));
+  if (main) bigMain(ans, main, rw, H); else grow(ans, rw, H, ans.classList.contains("opts") ? 2.2 : 2.6, true);
   if (ans.classList.contains("opts")) ans.querySelectorAll<HTMLElement>(".opt").forEach((o) => { let f = parseFloat(getComputedStyle(o).fontSize); for (let n = 0; n < 12 && o.scrollWidth > o.clientWidth + 1; n++) o.style.fontSize = (f -= 1.5) + "px"; });
 }
 
