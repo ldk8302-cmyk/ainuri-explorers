@@ -6,7 +6,7 @@ import { giftItem, giveSticker, luckySticker, stkLabel, goalStep, mixBonus, take
 import { giftNews } from "./unlock";
 import { missionReward, todayMission, type MissionCtx } from "./missions";
 import { rollDay, type Player } from "./player";
-import { ALOUD, BOOK, gamePt, GUIDE_PT, LESSON_PT, PERSON_ALL, PERSON_PT } from "./rewards";
+import { ALOUD, BOOK, gamePt, GUIDE_PT, LESSON_PT, PERSON_ALL, PERSON_PT, PLACE_PT } from "./rewards";
 
 export interface Gain { pt: number; lines: string[] }
 /** 포인트와 경험치를 함께(이번 주 점수에도 세요) */
@@ -64,6 +64,9 @@ export function finishPerson(p: Player, left: number, kind = "great"): Gain {
 /** 📚 단계별 수업을 처음 끝까지 배웠을 때 */
 export function finishLesson(p: Player): Gain { rollDay(p); add(p, LESSON_PT); return { pt: LESSON_PT, lines: [...mixBonus(p, "learn"), ...giftNews(p)] }; }
 export function finishGuide(p: Player): Gain { rollDay(p); add(p, GUIDE_PT); return { pt: GUIDE_PT, lines: [...mixBonus(p, "learn"), ...giftNews(p)] }; }
+
+/** 🗺️ 장소 길을 끝까지 건넜어요: 보물 상자 */
+export function finishPlace(p: Player): Gain { rollDay(p); add(p, PLACE_PT); return { pt: PLACE_PT, lines: [giftItem(p), ...takeStkNews(), ...giftNews(p)] }; }
 
 /** 놀이 하나 완성: 오늘 공부한 만큼 더 받아요 */
 export function finishGame(p: Player): number { rollDay(p); const pt = gamePt(N(p.dg)); p.pt = N(p.pt) + pt; p.xp = N(p.xp) + pt; p.ts = Date.now(); return pt; }

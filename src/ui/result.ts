@@ -12,15 +12,12 @@ import type { Result, Stage } from "../game/stage";
 import { N } from "../core/util";
 import type { Player } from "../game/player";
 import { giftBtn } from "./giftBox";
+import { FR, friendImg } from "../data/friends";
+import { isWide } from "../wide";
+import { REG_SCENE } from "../data/placeArt";
+import { placeAt } from "../game/way";
 
 const B = import.meta.env.BASE_URL + "art/";
-/** 이야기 지역마다: 끝났을 때 배경 · 함께 기뻐하는 친구 */
-const SCENE: [string, string][] = [["rainbow/color", "rainbow/cat"], ["yum/feast", "yum/bear"], ["farm/party", "farm/chick"], ["sea/under", "sea/bturtle"], ["safe/parade", "safe/dog"], ["castle/hall", "castle/king-wow"], // 나침반 섬
-  ["heart/ht-bloom", "heart/rabbit"], ["clock/ck-day", "clock/owl"], ["town/tw-street", "town/mail"], ["season/fr-spring", "season/deer"], ["museum/ms-hall", "museum/tiger"], ["compass/cp-hall", "compass/fox"], // 수정 섬
-  ["star/sk-hill", "star/star"], ["eco/ec-clean", "eco/polar"], ["cave/pz-cave", "cave/bat"], ["library/lb-hall", "library/mouse"], ["world/wd-plaza", "world/goose"], ["wise/ws-hall", "wise/wise"], // 배낭 섬
-  ["school/sc-class", "school/duck"], ["market/mk-street", "market/rac"], ["smart/sm-town", "smart/ham"], ["body/bd-field", "body/roo"], ["robot/rb-yard", "robot/bolt"], ["grad/gr-hall", "grad/elep"], // 용암 섬
-  ["tales/tl-wood", "tales/badg"], ["detect/dt-room", "detect/otter"], ["mine/mn-cave", "mine/mole"], ["lab/la-room", "lab/frog"], ["talk/en-plaza", "talk/parr"], ["lava/lv-warm", "lava/drag"], // 별빛 섬
-  ["honor/ho-yard", "honor/crane"], ["space/sp-base", "space/monk"], ["observ/ob-hill", "observ/gira"], ["ship/cs-home", "ship/alien"], ["harbor/ha-deck", "harbor/seal"], ["final/fi-light", "final/uni"]];
 /** 끝난 놀이 정보(다시 하기에 써요) */
 export interface Again { act: string; arg: string }
 export const againOf = (S: Stage, ep = -1): Again => S.map ? (questOf(S.ri) && ep >= 0 ? { act: "questGo", arg: `${S.ri}:${ep}` } : { act: "regGo", arg: String(S.ri) }) : S.grp ? { act: "topic", arg: S.grp } : { act: "start", arg: S.sub };
@@ -32,11 +29,11 @@ const btn = (b: Btn, cls: string) => `<button class="${cls}" data-act="${b.act}"
 
 /** 무대: 배경 + 누리와 친구 */
 function stage(r: Result) {
-  const ri = r.ri ?? -1, q = !r.prac && ri >= 0 && questOf(ri) ? SCENE[ri] : null, joy = r.sc >= 50;
+  const ri = r.ri ?? -1, q = !r.prac && ri >= 0 && questOf(ri) ? REG_SCENE[ri] : null, joy = r.sc >= 50;
   // 이야기 지역은 이야기 마지막 배경, 퀴즈 지역은 그 섬, 학습방은 별 섬 하늘
   const bg = q ? `quest/${q[0]}` : !r.prac && ri >= 0 ? `islands/is-${REG[ri].ch + 1}` : "start/st-tall", pal = q ? `quest/${q[1]}` : "start/st-puppy";
   return `<div class="qbg" style="background-image:url(${B}${bg}.webp)"></div>
-    <div class="rcast ${joy ? "" : "calm"}" aria-hidden="true"><span class="m-hop"><img src="${B}quest/farm/nuri${joy ? "-joy" : ""}.webp" alt=""></span><span class="m-hop2"><img src="${B}${pal}.webp" alt=""></span></div>`;
+    <div class="rcast ${joy ? "" : "calm"} ${isWide() && joy ? "four" : ""}" aria-hidden="true"><span class="m-hop"><img src="${B}quest/farm/nuri${joy ? "-joy" : ""}.webp" alt=""></span><span class="m-hop2"><img src="${B}${pal}.webp" alt=""></span>${isWide() && joy ? `<span class="rfr">${friendImg(FR.big2, 250, "b")}${friendImg(FR.little, 250, "l")}</span><span class="rfr r">${friendImg(FR.puHeart, 250)}${friendImg(FR.apple, 250)}</span>` : ""}</div>`;
 }
 /** 별 아래 한 줄: 지금 가장 알려 줘야 할 것 하나만 */
 function note(r: Result, p: Player) {
@@ -54,7 +51,13 @@ function acts(p: Player, r: Result, nd: Nudge | null, ag: Again, LS: LvSubj | un
   const ri = r.ri ?? -1, sub: Btn[] = [];
   let main: Btn;
   const again: Btn = { ...ag, ic: "🔁", t: "다시 하기" };
-  if (!r.prac && ri >= 0) {
+  const at = placeAt();
+  if (at >= 0 && r.mapPass !== false) { // 🗺️ 장소 길에서 왔으면 다음 돌로 돌아가요
+    main = { act: "place", arg: String(at), ic: "🗺️", t: "다음으로 가기" };
+    sub.push(LS ? { act: "lvQuiz", arg: `${LS}:${LL}`, ic: "🔁", t: "더 풀기" } : again);
+    if (LS && r.sc < 80) sub.push({ act: "lvGo", arg: `${LS}:${LL}`, ic: "📖", t: "다시 배우기" });
+    if (r.toy) sub.push({ act: "toys", ic: "🎁", t: "놀이 상자" });
+  } else if (!r.prac && ri >= 0) {
     const a = steps(p), nx = nextReg(a, ri), quest = !!questOf(ri);
     if (r.mapPass === false) main = { act: "regGo", arg: String(ri), ic: "🔁", t: "다시 도전" };
     else if (nx < 0) main = again;

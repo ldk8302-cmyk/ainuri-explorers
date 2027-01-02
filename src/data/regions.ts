@@ -78,6 +78,8 @@ export const GROUPS: { k: string; icon: string; name: string; th: string[]; hide
   ...([["shop-coin", "🟡", "동전과 지폐"], ["shop-mart", "🛒", "마트 장보기"], ["shop-slip", "🧾", "영수증"],
     ["world-all", "🧳", "나라 특징"], ["world-flag", "🚩", "국기"], ["world-hello", "👋", "인사말"], ["world-weather", "🌤️", "날씨"], ["world-money", "💱", "나라마다 다른 돈"],
     ["spot-kr", "🏯", "국내 유명한 곳"], ["spot-w", "🗽", "해외 유명한 곳"], ["flower-flo", "🌸", "꽃 이름"], ["flower-pla", "🌿", "식물 이름"], ["ani-all", "🦁", "동물"], ["ani-sea", "🐠", "수중동물"], ...(PET_OPEN ? [["ani-pet", "🐶", "개와 고양이"] as const] : []), ...(DINO_OPEN ? [["ani-din", "🦖", "공룡"] as const] : []), ["great-kr", "👑", "국내 위인"], ["great-w", "👑", "해외 위인"]] as const).map(([k, icon, name]) => ({ k, icon, name, th: [k], hide: true })),
+  // 🏰 성: 섬에서 배운 것을 모아 풀기(장소 길 · game/way.ts)
+  ...CHAPTERS.map((c, k) => ({ k: `isle-${k + 1}`, icon: c.icon, name: `${c.name} 모아 풀기`, th: REG[k * 6 + 5].th, hide: true })),
   // 과목별 연습의 🤖 코딩 버튼(주제 목록에는 안 보여요)
   { k: "code", icon: "🤖", name: "코딩", th: ["code2", "code2", "coding"], hide: true }
 ];

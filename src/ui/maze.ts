@@ -3,6 +3,7 @@
  * - 그림과 벽 · 길은 scripts/art/maze.py 가 만들어요(좌표 1200×1800)
  * - 선은 벽을 넘지 못하고 벽을 따라 미끄러져요. 끊어 그은 선도 서로 닿으면 이어진 길로 봐요
  */
+import { isWide } from "../wide";
 import { cheer } from "../data/cheer";
 import { MAZE_GEO, type MazeGeo } from "../data/mazes";
 import { sfx } from "../core/sound";
@@ -106,7 +107,7 @@ export const mazeState = () => ({ k: M?.k || "", ink, tool, won, path: M ? F.m.p
 type FsDoc = Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
 const fsOn = () => !!(document.fullscreenElement || (document as FsDoc).webkitFullscreenElement);
 function goFull() {
-  if (fsOn()) return;
+  if (fsOn() || isWide()) return;
   const r = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
   try {
     if (r.requestFullscreen) r.requestFullscreen({ navigationUI: "hide" }).then(() => {

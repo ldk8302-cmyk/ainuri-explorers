@@ -26,6 +26,8 @@ export const GUIDE_PT = 15;
 /** 📚 단계별 수업을 처음 끝까지 배우면 */
 export const LESSON_PT = 10;
 export const PERSON_ALL = 50;
+/** 🗺️ 장소 길을 끝까지 건너면 보물 상자(꾸미기 선물 하나와 함께) */
+export const PLACE_PT = 50;
 /** 놀이 한 판: 기본 + 오늘 공부한 횟수(3번까지)마다 더 — 공부를 먼저 하면 놀이 포인트도 커져요 */
 export const GAME_PT = { base: 10, study: 5, max: 3 } as const;
 export const gamePt = (studied: number) => GAME_PT.base + GAME_PT.study * Math.max(0, Math.min(GAME_PT.max, studied));
@@ -85,6 +87,7 @@ export const ACTIVITY: Record<string, Activity> = {
   book: { icon: "📖", name: "책 읽기", gives: `처음 ${BOOK.first + BOOK.firstStar * 3}P까지 · 다시 읽어도 하루 한 번 ${BOOK.again + BOOK.againStar * 3}P까지`, pt: BOOK.first + BOOK.firstStar * 2, min: 20, ui: "stories" },
   aloud: { icon: "🎤", name: "말하기 · 영어 읽기", gives: `하루 첫 번 ${ALOUD.h}P · 영어는 ${ALOUD.e}P`, pt: ALOUD.h, min: 5, ui: "readAloud" },
   cards: { icon: "👑", name: "위인 · 나라 · 유명한 곳 카드", gives: `한 장 끝낼 때마다 ${PERSON_PT}P · 다 모으면 ${PERSON_ALL}P`, pt: PERSON_PT, min: 2, ui: "topicCards" },
+  place: { icon: "🗺️", name: "장소 길", gives: `장소마다 길을 다 건너면 보물 상자 · ${PLACE_PT}P와 꾸미기 선물`, pt: PLACE_PT, min: 25, ui: "place" },
   lesson: { icon: "🎒", name: "단계별 배우기", gives: `단계마다 처음 끝까지 배우면 ${LESSON_PT}P`, pt: LESSON_PT, min: 5, ui: "lesson" },
   guide: { icon: "⏰", name: "시계 · 달력 보는 방법", gives: `처음 끝까지 배우면 ${GUIDE_PT}P`, pt: GUIDE_PT, min: 5, ui: "timeGuide" },
   games: { icon: "🎮", name: "놀이방", gives: `${gamePt(0)}~${gamePt(3)}P(오늘 공부를 많이 할수록 커져요) · 가끔 스티커`, pt: gamePt(1), min: 3, ui: "games" },

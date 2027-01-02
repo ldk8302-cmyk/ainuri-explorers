@@ -1,6 +1,6 @@
 /** ⏰📅 시계 · 달력 보는 방법 안내: 글 · 그림 · 요일 · 녹음 */
 import { describe, expect, test } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DAYLINE, DOW, EX, GUIDE, MDAY, NEAR, guideLines, timeSay } from "../../src/data/timeGuide";
 import { bigCal, bigClock } from "../../src/ui/timeGuide";
 import { voiceHash } from "../../src/core/speech";
@@ -36,6 +36,8 @@ describe("시계 · 달력 보는 방법", () => {
   });
   test("읽어 주는 말은 모두 학습방 목소리로 녹음돼 있어요", () => {
     const st = new Set(JSON.parse(readFileSync("public/voice/st/index.json", "utf8")) as string[]);
-    expect(guideLines().filter((t) => !st.has(voiceHash(t)) || !existsSync(`public/voice/st/${voiceHash(t)}.mp3`))).toEqual([]);
+    const no = guideLines().filter((t) => !st.has(voiceHash(t)) || !existsSync(`public/voice/st/${voiceHash(t)}.mp3`));
+    if (process.env.GUIDE_OUT) return writeFileSync(process.env.GUIDE_OUT, JSON.stringify(Object.fromEntries(no.map((t) => [voiceHash(t), t])), null, 1));
+    expect(no).toEqual([]);
   });
 });

@@ -4,6 +4,8 @@
  * - 이미 아는 친구는 첫 화면의 퀴즈 버튼으로 바로 갈 수 있어요. ✕ 는 바로 앞 화면으로 가요
  * - 연습은 점수 없이: 틀려도 다시 하고, 세 번 틀리면 한 칸을 같이 해 줘요
  */
+import { isWide } from "../wide";
+import { FR } from "../data/friends";
 import { say, hush, warmVoice } from "../core/speech";
 import { animal, instrument, seqLen, sfx, stopInstrument } from "../core/sound";
 import { emojify as emo, plainArrow } from "./emoji";
@@ -52,7 +54,7 @@ const img = (cls: string, src: string, alt: string) => `<img class="${cls}" src=
 /** 무대: 과목 친구가 가르쳐 주고(연습할 때는 Pu언니), 랑이는 옆에서 같이 배워요 */
 function stage(face: string, talk: string, big = false) {
   const p = PAL[G!.s], pal = img("lzpal", p.face[face] || p.face.hi, p.name), at = `style="background-image:url(${p.bg})"`, bub = `<div class="lzsay" id="lzsay" ${big ? "" : 'data-g="skip:0"'} aria-live="polite">${talk}</div>`;
-  if (big) return `<div class="lzst big" ${at}>${bub}<div class="lzteam">${pal}${img("lzpu", face === "joy" ? PU.heart : PU.wave, "Pu언니")}${img("lzko", face === "joy" ? RANG.joy : RANG.sit, "랑이")}</div></div>`;
+  if (big) return `<div class="lzst big" ${at}>${bub}<div class="lzteam">${pal}${img("lzpu", face === "joy" ? PU.heart : PU.wave, "Pu언니")}${isWide() ? img("lzko", face === "joy" ? FR.little.src : FR.apple.src, "") + img("lzko two", FR.big.src, "") : img("lzko", face === "joy" ? RANG.joy : RANG.sit, "랑이")}</div></div>`;
   if (page().k === "skit") return `<div class="lzst skit">${bub}</div>`;
   return `<div class="lzst" ${at}>${G!.S ? img("lzpal pu", PU[G!.s], "Pu언니") : pal}${bub}${img("lzko", RANG.sit, "랑이")}</div>`;
 }

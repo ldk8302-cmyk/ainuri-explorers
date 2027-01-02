@@ -4,13 +4,15 @@
  * - 아이폰·아이패드: 사파리 공유 버튼 → ‘홈 화면에 추가’ 순서를 그림으로 알려 줘요.
  * - 카카오톡·네이버 앱 안에서 열었으면: 다른 브라우저로 여는 방법부터 알려 줘요.
  */
+import { inFrame, outer } from "../wide";
+
 let deferred: any = null;
 let installed = false;
 
 /** 이미 홈 화면 앱으로 열었나요? */
 export function isStandalone(): boolean {
   try {
-    return window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+    return outer().matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
   } catch { return false; }
 }
 
@@ -27,6 +29,7 @@ export function platform(ua = navigator.userAgent, touch = (navigator as any).ma
 export function initInstall(onChange: () => void) {
   try {
     window.addEventListener("beforeinstallprompt", (e: Event) => { e.preventDefault(); deferred = e; onChange(); });
+    if (inFrame()) { const take = () => { deferred = (outer() as any).__kkInst || null; onChange(); }; window.addEventListener("kk-inst", take); deferred = (outer() as any).__kkInst || null; } // 가로 틀 안쪽
     window.addEventListener("appinstalled", () => { installed = true; deferred = null; onChange(); });
   } catch { /* */ }
   try {

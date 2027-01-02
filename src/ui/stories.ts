@@ -2,6 +2,8 @@
  * 📚 그림책 읽기: 방 고르기(푸언니 · 파랑새반 · 명작 · 전래동화) → 책장 → 장면 그림 + 한 쪽씩 읽어 주기(읽는 낱말이 빛나요) → 질문 3개 → 보상
  * 처음 불러올 때 따로 받아요(첫 화면을 가볍게)
  */
+import { isWide } from "../wide";
+import { FR, friendImg, type Friend } from "../data/friends";
 import { cheer } from "../data/cheer";
 import { STORIES, SEA_FB, cutAt, storyFor, type Story } from "../data/stories";
 import { bookPainted, bookPaintUrl } from "../art/bookPainted";
@@ -173,6 +175,8 @@ function mount(html: string) {
 
 /** 지금 들어가 있는 방("" = 방 고르기) */
 let room = "";
+/** 방마다 맞아 주는 친구들(가로 화면) */
+const ROOM_FR: Record<string, Friend[]> = { pu: [FR.puHeart], blue: [FR.big2, FR.little], world: [FR.puBallet, FR.big], korea: [FR.apple, FR.little] };
 export function openShelf(ctx: StoryCtx, r = "") {
   bookVoice(true); // 그림책은 그림책 목소리로
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice();
@@ -186,7 +190,7 @@ export function openShelf(ctx: StoryCtx, r = "") {
     <div class="srms">${R.map(([c, h, n]) => {
       const L = onShelf(c), d = L.filter((s) => done[s.k] !== undefined).length, nw = L.some((s) => fresh(s, done, pos));
       return `<button class="shcase srm sc-${c}" data-s="t:${c}" data-ks="${L.map((s) => s.k).join(" ")}" aria-label="${n} · 책 ${L.length}권 · ${d}권 읽었어요${nw ? " · 새 책이 있어요" : ""}"><span class="shroof" aria-hidden="true"></span><b class="shelfh">${n}</b>
-        <span class="srmin" aria-hidden="true"><span class="srmic">${h}<small><b>${d}</b> / ${L.length}권</small></span><span class="srmbk">${L.slice(0, 3).map((s) => bookFace(s, 100)).join("")}</span></span>${nw ? `<span class="bknew">새 책</span>` : ""}</button>`;
+        <span class="srmin" aria-hidden="true"><span class="srmic">${isWide() && ROOM_FR[c] ? `<span class="srfr">${ROOM_FR[c].map((x) => friendImg(x, 150)).join("")}</span>` : h}<small><b>${d}</b> / ${L.length}권</small></span><span class="srmbk">${L.slice(0, 3).map((s) => bookFace(s, 100)).join("")}</span></span>${nw ? `<span class="bknew">새 책</span>` : ""}</button>`;
     }).join("")}</div>
   </div>`);
 }
@@ -733,6 +737,7 @@ function close() {
 /** 크게 보기 켜고 끄기: 브라우저 전체 화면을 쓸 수 있으면 쓰고, 아이폰처럼 안 되면 화면 전체를 덮어요(읽던 쪽은 그대로) */
 function setBig(on: boolean, fs = true) {
   big = on;
+  if (isWide()) return; // 늘 가로 화면이라 전체 화면 · 돌리기가 필요 없어요
   const d = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
   const r = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
   try {

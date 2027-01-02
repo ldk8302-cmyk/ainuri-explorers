@@ -1,3 +1,5 @@
+import { isWide } from "../wide";
+import { friendImg, YAY } from "../data/friends";
 import { PT_RATE } from "../config";
 import { cheer } from "../data/cheer";
 import { errText, fault, rp, N } from "../core/util";
@@ -610,7 +612,7 @@ export function draw() {
     note(e);
     // 그림이 그려지지 않아도 진행할 수 있는 최소 화면
     const q = S.q;
-    app().innerHTML = `<div class="card play"><p class="qtext">${q.sub}</p><div class="opts">${q.opts.map((o, i) => `<button class="opt" data-act="pick" data-arg="${i}">${o}</button>`).join("")}</div><div class="err">⚠ ${S.er}</div>${S.lock ? nextBtn() : ""}<button class="ghost wide" data-act="quit">그만하기</button></div>`;
+    app().innerHTML = `<div class="card play" data-sj="${q.s}"><p class="qtext">${q.sub}</p><div class="opts">${q.opts.map((o, i) => `<button class="opt" data-act="pick" data-arg="${i}">${o}</button>`).join("")}</div><div class="err">⚠ ${S.er}</div>${S.lock ? nextBtn() : ""}<button class="ghost wide" data-act="quit">그만하기</button></div>`;
   }
 }
 const nextBtn = () => `<div class="nextbar"><button class="pri nextb" data-act="next">다음 ▶</button></div>`;
@@ -635,7 +637,7 @@ function playHtml(S: Stage) {
     <span class="chip pscore">${S.pts}점</span>
     ${S.gs >= GUESS_MAX ? '<span class="chip notk" title="찍어서 푼 단계">🚫🎟️</span>' : ""}
   </div>
-  <div class="card play">
+  <div class="card play" data-sj="${q.s}">
     <div class="qhead${[q.rv, fmtChip, sa, koBtn].filter(Boolean).length >= 2 ? " crowd" : ""}"><span class="qno">${S.i + 1}/${STAGE_SIZE}</span>${q.rv ? '<span class="rvchip">🔁 복습</span>' : ""}${fmtChip}${sa ? '<button class="sayall" data-act="sayAll" aria-label="보기 모두 듣기">🔊 보기<span class="lg"> 듣기</span></button>' : ""}${koBtn}<button class="spk" data-act="speak" aria-label="다시 듣기">🔊</button></div>
     ${bigHtml(q, rev)}
     <p class="qtext${q.ko ? " en" : ""}">${q.sub}${q.ko ? `<small class="kosub">${q.ko}</small>` : ""}</p>
@@ -651,7 +653,7 @@ function playHtml(S: Stage) {
     ${S.er ? `<div class="err">⚠ ${S.er}</div>` : ""}
     <button class="ghost wide quit" data-act="quit">그만하기</button>
   </div>
-  ${S.lock ? nextBtn() : ""}`;
+  ${rev && isWide() ? `<div class="yaypal" aria-hidden="true">${friendImg(YAY[(S.i + q.ans.length + q.sub.length) % YAY.length], 240)}</div>` : ""}${S.lock ? nextBtn() : ""}`;
 }
 
 /** 누리 자리: 얼굴(누르면 힌트) · 짧은 말 · 그림 힌트 */

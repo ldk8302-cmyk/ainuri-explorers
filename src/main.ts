@@ -7,11 +7,19 @@ import { micOn, micPref, setMicPref } from "./core/listen";
 import { applyLite, litePref, setLite } from "./ui/fx";
 import { GAME_COND, TK_PRICE, claimGift, condAt, condSay, gameOpen, giftCond, itemCond, itemOpen, tkBuyOpen } from "./game/unlock";
 import { missionSay, todayMission } from "./game/missions";
-import { finishAloud, finishBook, finishGuide, finishLesson, finishPerson } from "./game/activity";
+import { finishAloud, finishBook, finishGuide, finishLesson, finishPerson, finishPlace } from "./game/activity";
 import { TREAT_PT } from "./game/rewards";
 import "@fontsource/jua/400.css";
 import { FUN } from "./quiz/fun";
 import "./style.css";
+import "./questWide.css";
+import "./wide.css";
+import { isWide } from "./wide";
+import { boxTaken, isTopic, placeAt, setPlace, stones, takeBox } from "./game/way";
+import { WAY_SAY } from "./data/placeWay";
+import { boxHtml, placeLine, placeView } from "./ui/place";
+import { initFit } from "./ui/fit";
+initFit();
 import { REFRESH_MS, TK_MAX } from "./config";
 import { studyMax, breakMin, setParent, adultQ, playMax, setBoxMode } from "./game/parent";
 import { cleanName, errText, esc, N, pid, weekId } from "./core/util";
@@ -21,7 +29,7 @@ import { setTeachers, teaName, TEACHERS, REG, GROUP_BY, topicOf, lvSay, MODE_SAY
 import { recordLv, setLv, hardOn, setHard } from "./game/levels";
 import { today } from "./core/util";
 import { genLevel, LV_ALL, type LvSubj } from "./quiz/levels";
-import { nextReg, regOpen, steps } from "./game/map";
+import { nextReg, regOpen, setSteps, steps } from "./game/map";
 import { buildReport, reportText } from "./game/report";
 import { st, get, loadLocal, LS, players, isBaseClass, saveLocal, serverMode, useClass, leaveClass } from "./store";
 import { adminCall, checkPin, classList, deleteRemote, loadAll, makeClass, loadOrphans, pwCall, saveMe, saveOrphans, type AdminOp } from "./api";
@@ -126,9 +134,9 @@ function render() {
         if (sp.first) { ui.stamp = sp; saveMe(); setTimeout(() => sfx("fanfare"), 200); }
       }
       const body = ui.view === "shop" ? shopView() : ui.view === "board" ? boardView() : ui.view === "admin" ? adminView()
-        : ui.view === "map" ? mapView() : ui.view === "toys" ? (tb ? tb.shelf() : toysWait()) : ui.view === "learn" ? learnView()
+        : ui.view === "map" ? mapView() : ui.view === "place" && placeAt() >= 0 ? placeView(placeAt()) : ui.view === "toys" ? (tb ? tb.shelf() : toysWait()) : ui.view === "learn" ? learnView()
         : ui.view === "book" ? bookView() : ui.view === "games" ? (!gm ? gamesWait() : gm.gamesMenu(me, playLeft(me.id), playWait(me.id))) + `<p class="center"><button class="ghost" data-act="tab" data-arg="home">🏠 홈으로</button></p>` : homeView();
-      html = header(true, ui.view === "home") + `<main class="view v-${ui.view}">${body}</main>` + tabs();
+      html = header(true, ui.view === "home" || isWide()) + `<main class="view v-${ui.view}">${body}</main>` + tabs();
     }
     app().innerHTML = emojify(html);
     if (ui.view === "admin") loadBookList(() => { if (ui.view === "admin") render(); });
@@ -728,11 +736,37 @@ function toysWait() {
   if (!tbErr) Promise.all([import("./ui/toybox"), import("./ui/quest")]).then(([m, q]) => { tb = m; qm = q; m.setBack(() => ACT.toys("")); if (ui.view === "toys") { render(); m.hello(); } }).catch(() => { tbErr = true; if (ui.view === "toys") render(); });
   return tbErr ? `<div class="card center"><h2>📡 놀이 상자를 못 불러왔어요</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요</p><button class="pri" data-act="toys">🔄 다시 불러오기</button></div>` : `<div class="card center gload"><h2>🎁 놀이 상자를 여는 중…</h2></div>`;
 }
+/** 🗺️ 장소 길 열기(가로 화면) */
+function openPlace(i: number, quiet = false) {
+  setPlace(i); ui.lastReg = i; st.hold = false; ui.mapCh = -1; ui.view = "place"; render(); window.scrollTo(0, 0);
+  if (!quiet) say(placeLine(i));
+}
+/** 수업 · 카드 창을 닫으면 길을 새로 그려요(방금 배운 돌에 별이 붙게) */
+new MutationObserver((L) => { if (ui.view === "place" && !st.playing && L.some((m) => [...m.removedNodes].some((n) => (n as Element).classList?.contains("modal"))) && !document.querySelector(".modal")) render(); }).observe(document.body, { childList: true });
+/** 길의 돌을 눌렀어요 */
+function wayGo(i: number, k: number) {
+  const p = get(st.me!), s = stones(p, i)[k]; if (!s) return;
+  if (!s.open) { sfx("no"); say(WAY_SAY.lock); const e = document.querySelector(`.pstep[data-arg="${i}:${k}"]`); e?.classList.remove("shake"); void (e as HTMLElement)?.offsetWidth; e?.classList.add("shake"); return; }
+  if (s.k === "box") {
+    if (boxTaken(p.id, i)) return say(WAY_SAY.end);
+    takeBox(p.id, i); const g = finishPlace(p); saveLocal(); saveMe();
+    const m = document.createElement("div"); m.id = "wboxm"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "보물 상자");
+    m.innerHTML = emojify(boxHtml([`💰 +${g.pt}P`, ...g.lines])); document.body.appendChild(m); sfx("fanfare"); say(cheer("win")); return;
+  }
+  if (s.k === "story") return ACT.questGo(`${i}:${s.ref}`);
+  if (s.k === "mix") { if (studyGate()) play.start("x", false, s.ref); return; }
+  const topic = isTopic(s.ref), a = topic ? s.ref.slice(2) : `${s.ref[0]}:${s.ref[1]}`;
+  if (s.k === "learn") return topic ? ACT.topic(a) : ACT.lvGo(a);
+  if (!topic) return ACT.lvQuiz(a);
+  if (studyGate()) { play.start("x", false, a); cardGrp = a; }
+}
+
 function adventure(reg = -1, ep = -1) {
   const a = steps(get(st.me!));
   let i = reg >= 0 && regOpen(a, reg) ? reg : nextReg(a, ui.lastReg);
   if (i < 0) i = Math.floor(Math.random() * REG.length);
   ui.lastReg = i;
+  if (isWide() && reg < 0) return openPlace(i); // 가로 화면은 장소 길로 가요(배우기 → 문제 → 이야기)
   // 📖 76단계: 이야기가 있는 지역은 이야기 모험, 아직 없는 지역은 다섯 과목을 섞은 종합 퀴즈예요
   if (questOf(i)) { ui.view = "map"; return void import("./ui/quest").then((m) => { qm = m; m.start(i, ep); }).catch(() => play.start("x", true, undefined, i)); }
   play.start("x", true, undefined, i);
@@ -837,7 +871,9 @@ const ACT: Record<string, (arg: string) => void> = {
   tcancel: () => { tlockMsg = ""; ui.view = "home"; render(); },
   bkOpen: (k) => { toggleBook(k); render(); },
   tlock: () => { lockTeacher(); ui.view = "home"; st.msg = "🔒 관리자 화면을 잠갔어요"; render(); },
-  tab: (v) => { if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; ui.tr = []; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
+  /** 🖥️ 가로 홈의 작은 창: nuri 누리 돌보기 · day 오늘(출석 · 미션) */
+  hp: (k) => { ui.hp = ui.hp === k ? "" : k as typeof ui.hp; render(); },
+  tab: (v) => { ui.hp = ""; setPlace(-1); if (v === "games") return ACT.games(""); if (v === "shop" && st.me) visited(st.me, "s"); ui.view = v; st.msg = ""; ui.pv = null; ui.tr = []; render(); if (v === "book") firstBook(); window.scrollTo(0, 0); if (v === "board" || v === "admin") loadAll().then(() => { if (ui.view === v) render(); }); },
   start: (s) => { document.getElementById("lvm")?.remove(); if (studyGate()) play.start(s as StageSub, false, undefined, -1, 0, !!st.me && (LV_ALL as string[]).includes(s) && hardOn(get(st.me), s as LvSubj)); },
   lvMode: (a) => { const [s, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); saveMe().catch(() => {}); showLevels(s as LvSubj, MODE_SAY[on === "1" ? 1 : 0]); },
   lvTry: (a) => { const [s, l, on] = a.split(":"); if (!st.me) return; setHard(get(st.me), s as LvSubj, on === "1"); ACT.lvQuiz(`${s}:${l}`); },
@@ -849,7 +885,7 @@ const ACT: Record<string, (arg: string) => void> = {
     if (!LV_ALL.includes(s as LvSubj) || !(lv >= 1 && lv <= 5) || !me || !studyGate()) return;
     import("./ui/lesson").then((m) => {
       if (st.me !== me) return; LZ = m;
-      m.openLesson({ s: s as LvSubj, lv, who: me, go: () => ACT.lvQuiz(a), ...(lv < 5 ? { next: () => ACT.lvGo(`${s}:${lv + 1}`) } : {}), reward: () => { const g = finishLesson(get(me)); saveLocal(); saveMe(); return g; } });
+      m.openLesson({ s: s as LvSubj, lv, who: me, go: () => ACT.lvQuiz(a), ...(lv < 5 && placeAt() < 0 ? { next: () => ACT.lvGo(`${s}:${lv + 1}`) } : {}), reward: () => { const g = finishLesson(get(me)); saveLocal(); saveMe(); return g; } });
       document.getElementById("lvm")?.remove();
     }).catch(() => ACT.lvQuiz(a));
   },
@@ -918,13 +954,14 @@ const ACT: Record<string, (arg: string) => void> = {
   quit: () => {
     const S = play.currentStage(), s = !S || S.map ? null : S.grp === "code" ? "c" : S.grp ? null : S.sub, card = S?.grp && S.grp === cardGrp && (GROUP_BY[topicOf(S.grp)]?.cards || GROUP_BY[S.grp]?.guide) ? S.grp : "";
     play.quit(); cardGrp = "";
+    if (placeAt() >= 0) return openPlace(placeAt(), true); // 장소 길에서 왔으면 길로
     if (card) return ACT.topic(GROUP_BY[card]?.guide ? card + "-back" : card); // 주제 카드에서 시작한 퀴즈는 보던 카드 목록으로
     if (s && (LV_ALL as string[]).includes(s)) showLevels(s as LvSubj);
   },
   /** 점수 화면에서: 탐험 지도 · 학습방으로 */
-  rgo: (v) => { st.hold = false; hush(); ui.mapCh = -1; ui.view = v; st.msg = ""; render(); window.scrollTo(0, 0); },
+  rgo: (v) => { setPlace(-1); st.hold = false; hush(); ui.mapCh = -1; ui.view = v; st.msg = ""; render(); window.scrollTo(0, 0); },
   rgift: () => toggleGifts(),
-  home: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "home"; hush(); render(); },
+  home: () => { setPlace(-1); if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "home"; hush(); render(); },
   ix: (a) => (LZ?.ixState() ? LZ.ix(a) : play.ix(a)),
   replay: () => play.replaySound(),
   games: () => { if (gameState()) exitGameQuiet(); st.hold = false; ui.view = "games"; try { seeGames(get(st.me!)); visited(st.me!, "g"); } catch { /* */ } hush(); render(); window.scrollTo(0, 0); },
@@ -991,7 +1028,12 @@ const ACT: Record<string, (arg: string) => void> = {
   ltab: (k) => { ui.lt = k === "t" ? "t" : "s"; render(); },
   mapch: (k) => goIsle(Number(k)),
   isgo: (d) => stepIsle(Number(d)),
-  reg: (i) => showRegion(Number(i)),
+  reg: (i) => { const k = Number(i); if (!isWide() || !st.me || !REG[k] || !regOpen(steps(get(st.me)), k)) return showRegion(k);
+    if (fxOk() && !chSeen(st.me, REG[k].ch)) return showChStory(REG[k].ch, () => openPlace(k)); openPlace(k); },
+  place: (i) => openPlace(Number(i)),
+  waySay: (i) => say(placeLine(Number(i))),
+  wayGo: (a) => { const [i, k] = a.split(":").map(Number); wayGo(i, k); },
+  wayBoxX: () => { document.getElementById("wboxm")?.remove(); render(); },
   growX: () => { document.getElementById("growm")?.remove(); hush(); },
   csGo: () => { document.getElementById("csm")?.remove(); hush(); const f = csThen; csThen = null; f?.(); },
   regX: () => { document.getElementById("regm")?.remove(); },
@@ -1308,7 +1350,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 // 학습방·탐험지도에서 시작한 퀴즈는 끝나면 그 방으로 돌아가요
-play.setHome(() => { st.hold = false; if (!["learn", "map", "toys"].includes(ui.view)) ui.view = "home"; render(); });
+play.setHome(() => { st.hold = false; if (!["learn", "map", "toys", "place"].includes(ui.view)) ui.view = "home"; render(); });
 // 첫 화면이 뜬 뒤 쉬는 틈에 놀이방을 미리 받아 둬요(오프라인 대비)
 setTimeout(() => { loadGames().catch(() => {}); }, 4000);
 setTimeout(() => { try { preloadVoice(); preloadVoice("st"); preloadVoice("nu"); } catch { /* */ } }, 1500);
@@ -1351,7 +1393,7 @@ function readAloud(s: "h" | "e" = "h") {
       return { lines: out, stars: g.stars ?? 0, star: g.star };
     },
     // 다 읽고 나가면 홈으로, 중간에 닫으면 단계 고르기로
-    onClose: (fin) => { st.hold = false; ui.view = fin ? "home" : "learn"; render(); if (!fin) showLevels(s); }
+    onClose: (fin) => { st.hold = false; if (placeAt() >= 0) return openPlace(placeAt(), true); ui.view = fin ? "home" : "learn"; render(); if (!fin) showLevels(s); }
   })).catch(() => { st.msg = "📡 " + nm + "를 불러오지 못했어요. 인터넷을 확인해 주세요"; render(); });
 }
 function studyGate() {
@@ -1473,6 +1515,10 @@ setInterval(() => {
 
 // 테스트·디버그용
 (window as any).__kk = {
+  /** 장소 길 열기 */
+  place: (i: number) => openPlace(i, true),
+  /** 지도 진행을 마음대로(화면 확인용) */
+  rg: (v: string) => { const p = get(st.me!); setSteps(p, [...v].map(Number)); render(); },
   quest: () => qm?.questState() ?? null, lesson: () => LZ?.stageNow() ?? null,
   install: { platform }, parent: { pass: () => { parUntil = Date.now() + PAR_MS; }, q: () => ({ ...gateQ }) }, missions: { today: (t: number) => todayMission(t).id }, st, render, play, saveLocal, sound: soundState, rest: (sec?: number) => showRest(sec), study: { set: setStudy, clear: clearStudy, state: studyState, tick: studyTick, eyes: () => { active = REST_MS; }, brk: () => { startBreak(); showBreak(); } }, games: { startGame: (k: GameKind) => gm?.startGame(k), gameState, maze: () => gm?.mazeState(), arc: () => gm?.arcState(), sketches: () => gm?.sketches() ?? [], load: () => loadGames().then(() => true) }, streakOf, seasonOf, art: { av, ITEMS, BASE, SETS, IT, applyItem, pet, scene, stageHtml },
   /** 테마 문제를 화면에 띄워요(디자인 확인용) */
@@ -1517,6 +1563,8 @@ setInterval(() => {
   },
   /** 과목별 연습 단계 문제 띄우기: t = 유형(예: "lv:mtens"), g = 따라 쓰기 글자 조건(정규식) */
   micOn: () => micOn(),
+  /** 아무 문제나 하나(가로 화면 배치 점검용) */
+  any(s: LvSubj, lv: number, hard = false) { let t = ""; for (let i = 0; i < 9 && !t; i++) t = genLevel(s, lv, -1, hard).t; return (window as any).__kk.demoLv(s, lv, t, "", hard); },
   demoLv(s: LvSubj, lv: number, t: string, g = "", hard = false) {
     const S = play.currentStage();
     if (!S) return false;

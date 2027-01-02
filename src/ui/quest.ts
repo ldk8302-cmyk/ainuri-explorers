@@ -2,6 +2,7 @@
  * 📖 76단계: 이야기 모험 화면(무대 하나에 배경 · 동물 · 문제 · 놀이가 차례로 나와요)
  * 끝나면 지도 한 단계를 깬 것으로 기록하고, 보상은 지금까지의 모험과 똑같이 받아요(game/stage.ts)
  */
+import { isWide } from "../wide";
 import { cheer } from "../data/cheer";
 import { readOpts } from "../data/questKit";
 import { questOf, PARTS, type Actor, type Card, type Step } from "../data/quests";
@@ -103,7 +104,7 @@ function bg(s: Step) {
   return one(k, 1, "b-" + k) + (s.bg2 ? one(s.bg2[0], s.bg2[1] * (isPlay(s) ? rate(s, X!.g) : 1), "b2") : "") + (s.rainbow ? `<div class="arcs">${arcSvg(7)}</div>` : "");
 }
 /** cls: 표정(누리는 듣기 listen · 살피기 look · 신남 joy) */
-const act = ([id, x, y, w, mv]: Actor, cls = "") => `<span class="qa ${mv ? "m-" + mv : ""} " style="left:${x}%;bottom:${y}%;width:${w}%">${pic(id, cls || (mv === "sad" ? "sad" : mv ? "joy" : ""))}</span>`;
+const act = ([id, x, y, w, mv]: Actor, cls = "") => { if (isWide() && X?.list[X.i]?.k === "tell") { const k = Math.min(1, 1.5 / Math.max(1, (innerWidth - 24) / (innerHeight - 92))); x = 40 + (x - 50) * 0.68; y = Math.max(0, y * 0.7 - 3); w *= 0.68 * k; } /* 말풍선에 머리가 닿지 않고 · 오른쪽 아래 다음 단추에 가리지 않게 */ return `<span class="qa ${mv ? "m-" + mv : ""} " style="left:${x}%;bottom:${y}%;width:${w}%">${pic(id, cls || (mv === "sad" ? "sad" : mv ? "joy" : ""))}</span>`; };
 const SHAPE: Record<string, string> = { tri: '<path d="M50 12 92 86H8z"/>', cir: '<circle cx="50" cy="50" r="40"/>', sq: '<rect x="13" y="13" width="74" height="74" rx="4"/>', half: '<path d="M8 74a42 42 0 0 1 84 0z"/>', star: '<path d="m50 7 13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 39l31-4z"/>' };
 const card = (c: Card) => `${c.shape ? `<svg class="qshape ${c.hole ? "hole" : ""}" viewBox="0 0 100 100" style="--c:${c.col || "#fff"}">${SHAPE[c.shape]}</svg>` : ""}${c.pic ? (c.off || c.gray || c.sil ? `<span class="${c.off ? "coff" : c.sil ? "csil" : "cgray"}">${pic(c.pic)}</span>` : pic(c.pic)) : ""}${c.clk ? clockSvg(...c.clk) : ""}${c.won ? `<span class="qwon n${c.won.length}${c.off ? " coff" : ""}">${c.won.map((v) => billCoin(v)).join("")}</span>` : ""}${c.col && !c.shape ? `<i class="qcol" style="--c:${c.col}"></i>` : ""}${c.n !== undefined && !c.pic ? `<b class="qnum">${c.n}</b>` : ""}${c.txt ? `<b class="qtxt">${c.txt}</b>` : ""}${c.ani ? `<span class="qbox">${pic("crate")}<em>🔊</em></span>` : ""}`;
 
@@ -237,7 +238,7 @@ function paint() {
     <div class="qtop">${b ? `<div class="qbox1"><span>${pic(b.icon)}</span><b>${b.name}</b><p role="img" aria-label="${X.list.length}판 가운데 ${X.i + 1}판">${X.list.map((_, i) => `<i class="${i < X!.i || (i === X!.i && X!.lock) ? "d" : i === X!.i ? "on" : ""}"></i>`).join("")}</p></div>` : `<div class="qpath" role="img" aria-label="${PARTS[s.part]}">${PARTS.map((n, i) => `<span class="${i < s.part ? "d" : i === s.part ? "on" : ""}"><i>${["📖", "🔍", "🎈", "🧩", "🎁"][i]}</i><small>${n}</small></span>`).join("")}</div>`}<button class="ghost qx" data-act="qquit" aria-label="그만하기">✕</button></div>
     <div class="qstage k-${s.k}" aria-label="${nm}">${bg(s)}
       <button class="qsay ${X.tip ? "tip" : ""}" data-act="q" data-arg="say" aria-label="다시 듣기"><span>${X.tip || s.say}</span><em>🔊</em></button>
-      ${body(s)}</div></div>`);
+      ${isWide() && !["tell", "pick", "listen", "order"].includes(s.k) ? `<div class="qin">${body(s)}</div>` : body(s)}</div></div>`);
 }
 
 // ── 맞힘 · 틀림 ──

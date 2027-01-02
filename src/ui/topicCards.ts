@@ -8,6 +8,7 @@
  * - ✕ 는 늘 바로 앞 화면으로: 퀴즈 → 카드 → 목록 → 주제 고르기(나라 카드에서 온 유명한 곳은 그 나라 카드로)
  * - 아래 큰 버튼은 지금 탭의 카드로 푸는 10문제 주제 연습(보상은 그대로 stage.ts)
  */
+import { wideCard } from "./wideCards";
 import { LAND_STORY } from "../data/landStory";
 import { PLACE_STORY } from "../data/placeStory";
 import { cheer } from "../data/cheer";
@@ -143,11 +144,13 @@ function back() {
 /** 유명한 곳에서 나라 카드로 */
 function home() { const f = C!.from!; C!.from = undefined; C!.k = "world"; C!.tab = "all"; show(f); }
 
+/** 내려 보는 상자(가로 화면은 오른쪽 목록 칸) */
+const scr = (m: HTMLElement) => m.querySelector<HTMLElement>(".tcscr") ?? m;
 function paint() {
   const m = root(); if (!m || !C) return;
   m.innerHTML = emojify(`<div class="mbox tcbox tk-${C.k}">${C.page === "list" ? list() : C.page === "quiz" ? quiz() : C.page === "done" ? done() : C.k === "world" ? land() : C.k === "shop" ? coinCard() : C.k !== "great" ? photo() : person()}</div>`);
   if (C.tab === "sea") m.querySelectorAll<HTMLElement>(".lzst, .tcset").forEach((e) => { e.style.backgroundImage = "url(art/quest/sea/beach.webp)"; }); // 🐠 바다 친구는 농장 대신 바닷가에서 만나요
-  m.scrollTop = C.page === "list" ? C.top : 0; // 목록으로 돌아오면 보던 자리부터
+  wideCard(m); scr(m).scrollTop = C.page === "list" ? C.top : 0; // 목록으로 돌아오면 보던 자리부터
 }
 const X = `<button class="mx" data-tc="x" aria-label="닫기">✕</button>`; // 카드에서는 목록으로 돌아가요
 const h3 = (t: string) => `<h3 class="tch3">${t}</h3>`, grid = (L: string[], c = "") => `<div class="tcgrid ${c}">${L.join("")}</div>`;
@@ -366,7 +369,7 @@ function onClick(ev: Event) {
   if (a === "zoom") return zoom(x); if (a === "zbig") return void el.classList.toggle("big"); if (a === "zx") { sfx("tap"); return unzoom(); } // 이야기 소리는 멈추지 않아요
   stop(); m.querySelectorAll(".tcl.on,.tcc.on,.tcdid li.on").forEach((e) => e.classList.remove("on"));
   if (a === "x") return back();
-  if (C.page === "list") C.top = m.scrollTop;
+  if (C.page === "list") C.top = scr(m).scrollTop;
   if (a === "go") { const { go, k, tab } = C; closeCards(); return go(tab ? `${k}-${tab}` : k); }
   if (a === "tab") { C.tab = x; C.top = 0; sfx("tap"); return paint(); }
   if (a === "fact") { const c = COUNTRY[x]; el.classList.add("on"); say(FACT[C.tab as Exclude<Bundle, "all">](c), "ko-KR", () => el.classList.remove("on")); return; }

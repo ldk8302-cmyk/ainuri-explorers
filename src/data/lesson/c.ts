@@ -79,7 +79,7 @@ const c4: Lesson = {
 
 const B5 = B({ w: 4, h: 3, me: [0, 2], goal: [2, 0], hero: "bunny", tile: [[2, 2, "빨강"]] }), P5 = ["R", "R", "U", "U"];
 const B5m = B({ w: 5, h: 3, me: [0, 2], goal: [4, 1], get: [[2, 2]], wall: [[3, 2]] }), P5m = ["R2", "JR", "U"];
-const GM: [string, string, string][] = [["🤖", "주인공", "먼저 주인공을 정해요. 로봇, 강아지, 토끼, 누구든 좋아요!"], ["🚩", "이기는 법", "어디까지 가면 이기는지 정해요."], ["🪨", "장애물", "장애물을 놓으면 더 재미있어요."], ["⭐", "점수", "별을 주우면 점수가 올라가요."]];
+const GM: [string, string, string][] = [["🤖", "주인공", "먼저 주인공을 정해요. 로봇, 강아지, 토끼, 누구든 좋아요!"], ["🚩", "이기는 법", "어디까지 가면 이기는지 정해요."], ["🗺️", "장애물", "장애물을 놓으면 더 재미있어요."], ["⭐", "점수", "별을 주우면 점수가 올라가요."]];
 const RAIN = ["art/chars/ch-pu-rain.webp", "art/chars/ch-pu-flower.webp"];
 const ifs = (s: LS, i: number) => (s.t >= 0 ? s.t === i : s.on === i + 1);
 const c5: Lesson = {

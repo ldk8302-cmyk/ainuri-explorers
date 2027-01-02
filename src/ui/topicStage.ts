@@ -1,10 +1,11 @@
 /** 🎭 주제별 무대 그리기: 말풍선 + 안내 친구 + 짝꿍(글 · 그림은 data/topicStage.ts) */
 import { HOST, PAL, type HostKey } from "../data/topicStage";
+import { FR } from "../data/friends";
 import { emojify } from "./emoji";
 type Face = "hi" | "tell" | "ask" | "joy" | "oops";
 const img = (src: string, cls: string, a = "") => `<img class="${cls}" src="${src}" alt="" draggable="false" ${a}>`;
 /** 좁은 무대: 안내 친구 · 말풍선 · 짝꿍가 한 줄로(목록 · 시계 · 달력) */
-export const bar = (k: HostKey, text: string, face: Face = "hi") => `<div class="lzst tcst" style="background-image:url(${HOST[k].bg})">${img(HOST[k][face], "lzpal", 'data-host')}<p class="lzsay" id="tcsay" aria-live="polite">${text}</p>${img(HOST[k].pal[PAL.sit], "lzko pal", "data-pal")}</div>`;
+export const bar = (k: HostKey, text: string, face: Face = "hi") => `<div class="lzst tcst" style="background-image:url(${HOST[k].bg})">${img(HOST[k][face], "lzpal", 'data-host')}<p class="lzsay" id="tcsay" aria-live="polite">${text}</p>${img(HOST[k].pal[PAL.sit], "lzko pal", "data-pal")}${img(FR.puWave.src, "fcov")}${img(FR.big.src, "fcov b")}</div>`;
 const NAV = `<button class="tcnav l" data-tc="turn:-1" aria-label="앞 이야기" hidden><i></i></button><button class="tcnav r" data-tc="turn:1" aria-label="다음 이야기"><i></i></button><span class="tchand" aria-hidden="true">👆</span>`;
 /** 넓은 무대: 위에는 말풍선, 가운데 액자에는 사진, 양옆에 두 친구. fresh: 처음 나올 때만 걸어 들어와요 */
 export const theater = (k: HostKey, text: string, frame: string, o: { face?: Face; who?: "h" | "k"; cls?: string; say?: string; fresh?: boolean; pal?: number; /** 장면 넘기기: 양옆 화살표(그림을 옆으로 밀어도 돼요) */ nav?: boolean } = {}) => `<div class="tcsc ${o.cls ?? ""} ${o.fresh ? "fresh" : ""}">${o.say ?? `<p class="tcbub ${o.who === "k" ? "k" : ""}" id="tcsay" aria-live="polite">${text}</p>`}<div class="tcset" style="background-image:url(${HOST[k].bg})"><div class="tcfr" id="tcfr">${frame}</div>${img(HOST[k][o.face ?? "tell"], "tchost", "data-host")}${img(HOST[k].pal[o.pal ?? PAL.sit], "tcko pal", "data-pal")}${o.nav ? NAV : ""}</div></div>`;

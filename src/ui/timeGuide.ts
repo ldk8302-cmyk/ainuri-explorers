@@ -7,12 +7,13 @@
 import { say, hush, warmVoice } from "../core/speech";
 import { sfx } from "../core/sound";
 import { emojify as emo, plainArrow } from "./emoji";
+import { isWide } from "../wide";
 import { bar, quiet, speak } from "./topicStage";
-import { DAYLINE, DOW, EX, GUIDE, HAND_SAY, MDAY, NEAR, daySay, dowSay, fiveSay, minSay, monSay, timeSay, weekSay, type GuideKind } from "../data/timeGuide";
+import { DAYLINE, DOW, EX, GUIDE, HAND_SAY, MDAY, NEAR, daySay, dowSay, fiveSay, minSay, monSay, numSay, TAP_SAY, timeSay, weekSay, type GuideKind } from "../data/timeGuide";
 import type { Gain } from "../game/activity";
 const emojify = (h: string) => emo(plainArrow(h));
 
-interface State { k: GuideKind; who: string; go: () => void; reward?: () => Gain; i: number; /** 지금 읽는 줄(-1: 안 읽어요) */ on: number; run: number; /** 직접 해 보는 중 */ try: boolean; h: number; m: number; pick: number; show: boolean; gain?: Gain; /** 앞 쪽 끝에서 짝꿍이 이미 물어본 쪽 */ hint?: number }
+interface State { k: GuideKind; who: string; go: () => void; reward?: () => Gain; i: number; /** 지금 읽는 줄(-1: 안 읽어요) */ on: number; run: number; /** 직접 해 보는 중 */ try: boolean; h: number; m: number; pick: number; show: boolean; gain?: Gain; /** 앞 쪽 끝에서 짝꿍이 이미 물어본 쪽 */ hint?: number; /** 짧은 바늘 찾기: 맞힌 수 */ hit?: number; /** 방금 맞혔어요 */ good?: boolean }
 let G: State | null = null;
 const root = () => document.getElementById("tgm");
 const KEY = (id: string) => "kk-tg-" + id;
@@ -36,7 +37,7 @@ export function closeGuide() { if (!G) return; G = null; hush(); root()?.remove(
 // ───────── 그림 ─────────
 const F = 'font-family="Jua,sans-serif" text-anchor="middle"';
 const at = (deg: number, r: number) => { const a = (deg * Math.PI) / 180; return [50 + r * Math.sin(a), 50 - r * Math.cos(a)].map((n) => n.toFixed(2)); };
-interface Look { /** 빛나는 곳 */ hl?: "num" | "h" | "m" | "turn" | "tick" | ""; /** 바깥에 5, 10, 15… */ five?: boolean; /** 색칠한 부채꼴(도) */ arc?: [number, number]; ring?: number[]; tap?: boolean; drag?: boolean; noM?: boolean }
+interface Look { /** 빛나는 곳 */ hl?: "num" | "h" | "m" | "turn" | "tick" | ""; /** 바깥에 5, 10, 15… */ five?: boolean; /** 색칠한 부채꼴(도) */ arc?: [number, number]; ring?: number[]; tap?: boolean; drag?: boolean; noM?: boolean; /** 숫자만(바늘 없이) */ noH?: boolean }
 /** 안내용 큰 시계: 바깥 테두리에 분 숫자를 쓸 수 있고, 숫자를 누를 수 있어요 */
 export function bigClock(h: number, m: number, o: Look = {}) {
   const R = o.five ? 40 : 47, k = R / 47; let t = "";
@@ -46,7 +47,7 @@ export function bigClock(h: number, m: number, o: Look = {}) {
   const ha = ((h % 12) + m / 60) * 30, ma = m * 6, [hx, hy] = at(ha, 17 * k), [mx, my] = at(ma, (m % 5 ? 40 : 26.5) * k), [kx, ky] = at(ma, 20 * k);
   const glow = (x: string, y: string, w: number) => `<line x1="50" y1="50" x2="${x}" y2="${y}" stroke="#ffd43b" stroke-width="${w}" stroke-linecap="round" class="tgglow"/>`;
   const hands = `${o.noM ? "" : `<g data-g="hand:1">${o.hl === "m" ? glow(mx, my, 9) : ""}<line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="#2b2d42" stroke-width="3.2" stroke-linecap="round"/>${o.drag ? `<circle cx="${kx}" cy="${ky}" r="6" fill="#3a86ff" stroke="#fff" stroke-width="2" class="tgknob"/>` : `<line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="transparent" stroke-width="13"/>`}</g>`}
-    <g data-g="hand:0">${o.hl === "h" ? glow(hx, hy, 12) : ""}<line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="#e63946" stroke-width="5.6" stroke-linecap="round"/><line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="transparent" stroke-width="14"/></g><circle cx="50" cy="50" r="3.4" fill="#2b2d42"/>`;
+    ${o.noH ? "" : `<g data-g="hand:0">${o.hl === "h" ? glow(hx, hy, 12) : ""}<line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="#e63946" stroke-width="5.6" stroke-linecap="round"/><line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="transparent" stroke-width="14"/></g><circle cx="50" cy="50" r="3.4" fill="#2b2d42"/>`}`;
   let num = "", out = "";
   for (let i = 1; i <= 12; i++) {
     const [x, y] = at(i * 30, 34 * k), hot = o.hl === "num" || o.ring?.includes(i);
@@ -54,7 +55,7 @@ export function bigClock(h: number, m: number, o: Look = {}) {
     if (o.five) { const [u, v] = at(i * 30, 46); out += `<text x="${u}" y="${(+v + 2).toFixed(2)}" font-size="5.6" fill="${o.ring?.includes(i) ? "#e8590c" : "#3a6ff7"}" ${F}>${i === 12 ? 60 : i * 5}</text>`; }
   }
   const turn = o.hl === "turn" ? `<g class="tgturn"><path d="M50 23A27 27 0 0 1 77 50" fill="none" stroke="#2f9e44" stroke-width="3.4" stroke-linecap="round"/><path d="M71.5 47.5L77 55L82.5 47.5Z" fill="#2f9e44"/></g>` : "";
-  return `<svg class="tgclock" viewBox="0 0 100 100" role="img" aria-label="${h}시 ${m}분을 가리키는 시계"><circle cx="50" cy="50" r="${R}" fill="#fff" stroke="#ff7b54" stroke-width="${5 * k}"/>${t}${hands}${num}${out}${turn}</svg>`;
+  return `<svg class="tgclock" data-ha="${ha}" data-ma="${ma}" viewBox="0 0 100 100" role="img" aria-label="${h}시 ${m}분을 가리키는 시계"><circle cx="50" cy="50" r="${R}" fill="#fff" stroke="#ff7b54" stroke-width="${5 * k}"/>${t}${hands}${num}${out}${turn}</svg>`;
 }
 interface CalLook { /** 글 제목 · 요일 줄 · 숫자가 빛나요 */ hl?: "m" | "w" | "d" | ""; col?: number; row?: number; cells?: Record<number, string>; tapD?: boolean; tapW?: boolean; red?: number[]; /** 손가락이 올라가는 길: 날짜 */ up?: number; rows?: number[]; wk?: number[] }
 /** 안내용 큰 달력(st: 1일의 요일, 0 = 일요일) */
@@ -86,6 +87,10 @@ function fig(): string {
   const g = G!, k = page().k, on = g.on, t = g.try, ex = (o: CalLook) => bigCal(EX.m, EX.st, EX.n, o);
   switch (k) {
     // ⏰ 시계
+    case "num": return bigClock(12, 0, { tap: true, noM: true, noH: true, ring: t ? [g.pick] : on === 0 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : on === 1 ? [12, 6] : on === 2 ? [1, 2, 3] : [] }) + badge(t ? String(g.pick) : on === 1 ? "위 12 · 아래 6" : "1부터 12까지");
+    case "short": { const h = t ? g.h : on < 1 ? 12 : on; return bigClock(h, 0, { tap: true, noM: true, hl: "h", ring: t || on > 0 ? [h] : [] }) + badge(t || on > 0 ? `${h}시` : "몇 시일까요?"); }
+    case "tap": return bigClock(g.h, 0, { tap: true, noM: true, hl: "h", ring: g.good ? [g.h] : [] }) + badge(g.good ? `${g.h}시` : "몇 시일까요?") + `<div class="tghit">${[0, 1, 2].map((i) => `<i class="${i < (g.hit ?? 0) ? "on" : ""}">⭐</i>`).join("")}</div>`;
+    case "near": { const s = t ? g.pick : on; return `<div class="tgtwo">${[[7, 0, "7시"], [7, 24, "7시쯤"]].map(([h, m, n], i) => `<button data-g="pair:${i}" class="${s === i || s === 2 ? "on" : ""}">${bigClock(h as number, m as number, { noM: true, hl: s === i || s === 2 ? "h" : "", ring: [7] })}<b>${n}</b></button>`).join("")}</div>`; }
     case "hands": return bigClock(10, 10, { hl: t ? (g.pick === 0 ? "h" : g.pick === 1 ? "m" : "") : (["num", "h", "m", "turn"] as const)[on] }) + `<div class="tgrow">${btn("hand:0", "🔴 짧은 바늘", t && g.pick === 0)}${btn("hand:1", "⚫ 긴 바늘", t && g.pick === 1)}</div>`;
     case "hour": return bigClock(t ? g.h : 3, 0, { tap: true, hl: t ? "h" : on === 0 ? "m" : on > 0 ? "h" : "", ring: t ? [g.h] : on === 0 ? [12] : on > 0 ? [3] : [] }) + badge(`${t ? g.h : 3}시`);
     case "half": return bigClock(t ? g.h : 3, 30, { tap: true, hl: t ? "h" : on === 0 ? "m" : on > 0 ? "h" : "", ring: t ? [g.h] : on === 0 ? [6] : on === 1 ? [3, 4] : on > 1 ? [3] : [], arc: !t && (on === 1 || on === 2) ? [90, 120] : undefined }) + badge(`${t ? g.h : 3}시 30분`);
@@ -115,27 +120,40 @@ function list() {
   const L = pages(), n = L.filter((p) => has(p.k)).length, all = n === L.length, next = Math.max(0, L.findIndex((p) => !has(p.k)));
   return `${X}<h2>${GUIDE[G!.k].title}</h2><p class="tcwho">${G!.k === "clock" ? "시계 보는 방법" : "달력 보는 방법"}을 배워요</p>${bar("clock", GUIDE[G!.k].hello)}
     <p class="tcprog">⭐ ${n} / ${L.length}<span><i style="width:${Math.round((n / L.length) * 100)}%"></i></span></p>
-    <div class="tcls">${L.map((p, i) => `<button class="tcl tgl" data-g="open:${i}"><i>${p.icon}</i><span><b>${i + 1}. ${p.name}</b><small>${p.hint}</small></span><em>${has(p.k) ? "⭐" : "▶"}</em></button>`).join("")}</div>
-    <div class="tcfoot tgfoot">${all ? "" : `<button class="pri" data-g="open:${next}">${n ? "이어서 배우기" : "처음부터 배우기"} ▶</button>`}<button class="${all ? "pri" : "ghost"}" data-g="quiz">${GUIDE[G!.k].quiz} ▶</button></div>`;
+    <div class="tcls lzmap">${L.map((p, i) => `<button class="tcl tgl ${has(p.k) ? "done" : i === next && !all ? "next" : ""}" data-g="open:${i}"><i>${p.icon}</i><span><b>${i + 1}. ${p.name}</b><small>${p.hint}</small></span><em>${has(p.k) ? "⭐" : "▶"}</em></button>`).join("")}</div>
+    <div class="tcfoot tgfoot lzfoot">${all ? "" : `<button class="pri" data-g="open:${next}">${n ? "이어서 배우기" : "처음부터 배우기"} ▶</button>`}<button class="${all ? "pri" : "ghost"}" data-g="quiz">${GUIDE[G!.k].quiz} ▶</button></div>`;
 }
 function body() {
   const p = page(), L = pages();
   return `${X}<div class="tcdots">${L.map((_, i) => `<i class="${i < G!.i ? "d" : i === G!.i ? "c" : ""}"></i>`).join("")}</div><h2>${p.icon} ${p.name}</h2>${bar("clock", p.hook, "tell")}
-    <div class="tgfig" id="tgfig">${fig()}</div>${p.ask ? `<button class="tgask" data-g="ask">👆 ${p.ask}</button>` : ""}
+    <div class="tgfig lzfig" id="tgfig">${fig()}</div>${p.ask ? `<button class="tgask lztease" data-g="ask">👆 ${p.ask}</button>` : ""}
     <ol class="tcdid path keys">${p.lines.map((t, i) => `<li data-g="line:${i}" data-i="${i}" role="button" tabindex="0" aria-label="${t}"><i>${i + 1}</i></li>`).join("")}</ol>
-    <div class="tcfoot"><div class="tcrow"><button class="ghost" data-g="step:-1">◀ ${G!.i ? "앞" : "목록"}</button><button class="ghost" data-g="read">🔊 듣기</button><button class="pri" data-g="step:1">${G!.i === L.length - 1 ? "다 배웠어요!" : "다음 ▶"}</button></div></div>`;
+    <div class="tcfoot lzfoot"><div class="tcrow"><button class="ghost" data-g="step:-1">◀ ${G!.i ? "앞" : "목록"}</button><button class="ghost" data-g="read">🔊 듣기</button><button class="pri" data-g="step:1">${G!.i === L.length - 1 ? "다 배웠어요!" : "다음 ▶"}</button></div></div>`;
 }
-const done = () => `${X}<h2>🎉 다 배웠어요!</h2>${bar("clock", GUIDE[G!.k].done, "joy")}<div class="tgfig">${G!.k === "clock" ? bigClock(3, 0) : bigCal(EX.m, EX.st, EX.n, { cells: { 15: Y } })}</div>${G!.gain ? `<p class="tcgain">💰 +${G!.gain.pt}P${G!.gain.lines.map((l) => `<br>${l}`).join("")}</p>` : ""}
-  <button class="pri big wide" data-g="quiz">${GUIDE[G!.k].quiz} ▶</button><button class="ghost wide" data-g="list">목록으로</button>`;
+const done = () => `${X}<h2>🎉 다 배웠어요!</h2>${bar("clock", GUIDE[G!.k].done, "joy")}<div class="tgfig lzfig">${G!.k === "clock" ? bigClock(3, 0) : bigCal(EX.m, EX.st, EX.n, { cells: { 15: Y } })}</div>${G!.gain ? `<p class="tcgain">💰 +${G!.gain.pt}P${G!.gain.lines.map((l) => `<br>${l}`).join("")}</p>` : ""}
+  <div class="tcfoot lzfoot"><button class="ghost" data-g="list">목록으로</button><button class="pri" data-g="quiz">${GUIDE[G!.k].quiz} ▶</button></div>`;
 function paint() {
   const m = root(); if (!m || !G) return;
-  m.innerHTML = emojify(`<div class="mbox tcbox tgbox">${G.i < 0 ? list() : G.i >= pages().length ? done() : body()}</div>`); m.scrollTop = 0;
+  m.innerHTML = emojify(`<div class="mbox tcbox tgbox${isWide() ? " lzbox" : ""}">${G.i < 0 ? list() : G.i >= pages().length ? done() : body()}</div>`); m.scrollTop = 0;
 }
 /** 그림만 다시(읽는 줄이 바뀌거나 해 볼 때) */
 function redraw() {
   const f = document.getElementById("tgfig"); if (!f || !G) return;
+  const old = f.querySelectorAll<SVGElement>(".tgclock"), was = [...old].map((e) => [Number(e.dataset.ha), Number(e.dataset.ma)]);
   f.innerHTML = emojify(fig());
+  spin(f, was);
   root()!.querySelectorAll<HTMLElement>(".tcdid li").forEach((e) => { const on = Number(e.dataset.i) === G!.on; if (on || (G!.on >= 0 && e.classList.contains("on"))) e.classList.add("ok"); e.classList.toggle("on", on); });
+}
+/** 바늘이 휙 바뀌지 않고 시계 방향으로 돌아가요(시간은 늘 앞으로) */
+function spin(f: HTMLElement, was: number[][]) {
+  const k = page().k; if (k === "free" || k === "near" || k === "day") return;
+  f.querySelectorAll<SVGElement>(".tgclock").forEach((e, i) => {
+    if (!was[i]) return;
+    [["hand:0", 0], ["hand:1", 1]].forEach(([s, j]) => {
+      const g = e.querySelector(`[data-g="${s}"]`), d = ((Number(j ? e.dataset.ma : e.dataset.ha) - was[i][j as number]) % 360 + 360) % 360;
+      if (g && d) g.animate?.([{ transform: `rotate(${-d}deg)` }, { transform: "rotate(0deg)" }], { duration: Math.min(1400, 500 + d * 4), easing: "ease-in-out" });
+    });
+  });
 }
 function stop() { if (G) G.run++; hush(); }
 function read(i = 0, one = false) {
@@ -155,7 +173,7 @@ function read(i = 0, one = false) {
   if (!one && i === 0 && G.hint !== G.i) { G.on = -1; pal(page().hook, () => step(0)); } else { G.hint = undefined; step(i); }
 }
 function open(i: number) {
-  const g = G!; stop(); g.i = i; g.on = -1; g.try = false; g.h = 10; g.m = 10; g.pick = -1; g.show = false; sfx("tap");
+  const g = G!; stop(); g.i = i; g.on = -1; g.try = false; g.h = 10; g.m = 10; g.pick = -1; g.show = false; g.hit = 0; g.good = false; if (pages()[i]?.k === "tap") g.h = 4; sfx("tap");
   if (i >= pages().length) {
     g.gain = undefined; // 포인트는 처음 한 번만
     if (!seen(g.who).includes(g.k + ":all")) { mark(g.who, g.k + ":all"); g.gain = g.reward?.(); }
@@ -187,6 +205,17 @@ function onClick(ev: Event) {
   if (a === "ask") { stop(); return say(page().ask!); }
   const k = page().k;
   if (a === "hand") { if (k === "hands") act((g) => { g.pick = n; return HAND_SAY[n]; }); return; }
+  if (a === "pair") return act((g) => { g.pick = n; return page().lines[n]; });
+  if (a === "n" && k === "num") return act((g) => { g.pick = n; return numSay(n); });
+  if (a === "n" && k === "tap") {
+    if (G.good) return;
+    if (n !== G.h) { stop(); sfx("no"); const c = root()?.querySelector(".tgclock"); c?.animate?.([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 120, iterations: 3 }); speak(root(), "clock", TAP_SAY.no, "h"); return say(TAP_SAY.no, "ko-KR", () => quiet(root())); }
+    const g = G, end = (g.hit = (g.hit ?? 0) + 1) >= 3; g.good = true;
+    act(() => (end ? [timeSay(g.h, 0), TAP_SAY.end] : timeSay(g.h, 0))); sfx("ok"); mark(g.who, `${g.k}:tap`);
+    if (end) { root()?.querySelector('[data-g="step:1"]')?.classList.add("bob"); return; }
+    setTimeout(() => { if (G !== g || page()?.k !== "tap") return; g.good = false; let h = g.h; while (h === g.h) h = 1 + Math.floor(Math.random() * 12); g.h = h; redraw(); }, 2600);
+    return;
+  }
   if (a === "n") return act((g) => { if (k === "five") { g.pick = n; return fiveSay(n); } g.h = n; return timeSay(n, k === "half" ? 30 : 0); });
   if (a === "min") return act((g) => { if (g.pick !== 1) { g.pick = 1; g.h = 3; g.m = 13; } add(g, n); return minSay(g.m); });
   if (a === "ans") return G.try ? act((g) => { g.show = true; return timeSay(g.h, g.m); }) : act((g) => { g.h = 7; g.m = 20; g.show = true; return timeSay(7, 20); });

@@ -33,7 +33,7 @@ export const drill = (k: string, icon: string, name: string, q: () => QOut): LPa
 /** 그림체를 맞춰요: 새 그림이 없는 이모지는 앱에 있는 같은 화풍의 그림으로 바꿔요 */
 export const ALT: Record<string, string> = {
   "🐰": "quest/heart/rabbit", "🐇": "quest/heart/rabbit", "🦊": "chars/ch-fox", "🐻": "chars/ch-bear", "🐭": "quest/library/mouse", "🐱": "items/it-cat", "🎩": "wear/t_magic", "👻": "chars/ch-p-ghost", "🐚": "quest/sea/shell", "🧲": "quest/lab/magnet",
-  "🤖": "code/cr-wave", "😊": "arts/face-happy", "😢": "arts/face-sad", "😠": "arts/face-angry", "😴": "arts/face-sleepy", "👋": "chars/ch-pu-wave", "👏": "arts/pose-clap-0", "🦘": "quest/body/roo-jump", "🪨": "items/it-rock", "🚩": "items/it-flag", "⭐": "quest/star/star", "🏷️": "quest/market/mk-tag", "💖": "items/it-pl-heart"
+  "🤖": "code/cr-wave", "😊": "arts/face-happy", "😢": "arts/face-sad", "😠": "arts/face-angry", "😴": "arts/face-sleepy", "👋": "chars/ch-pu-wave", "👏": "arts/pose-clap-0", "🦘": "quest/body/roo-jump", "🗺️": "items/it-rock", "🚩": "items/it-flag", "⭐": "quest/star/star", "🏷️": "quest/market/mk-tag", "💖": "items/it-pl-heart"
 };
 /** 그림 하나: 파일(art/…) · SVG · 이모지 */
 export const pic = (e: string, cls = ""): string => { const p = ALT[e] ? `art/${ALT[e]}.webp` : e; return p.startsWith("art/") ? `<img class="lzp ${ALT[e] ? "al " : ""}${cls}" src="${p}" alt="" draggable="false">` : p.startsWith("<") ? `<span class="lzsvg ${cls}">${p}</span>` : `<span class="lze ${cls}">${p}</span>`; };

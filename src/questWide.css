@@ -1,0 +1,130 @@
+/* 저절로 만든 파일: scripts/quest_wide.py (고치지 않아요) */
+.wide .qin .qopt { min-width: 104px; min-height: 90px; }
+.wide .qin .qband { grid-template-columns: repeat(4, 1fr); }
+.wide .qin .qband button { width: 100px; }
+.wide .qin .qa { max-width: 120px; }
+.wide .qin .qh { max-width: 92px; }
+.wide .k-trail .qa, .wide .k-jump .qa { max-width: 84px; }
+.wide .qin .qt { width: 42px; height: 42px; }
+.wide .qin .qt b { font-size: 21px; }
+.wide .qin .qshow img { width: 40px; }
+.wide .qin .qshow { padding: 6px 12px; }
+.wide .qin .qshow.n1 img { width: 60px; max-height: 60px; object-fit: contain; }
+.wide .qin .qshow.n1 .qtxt { font-size: 18px; }
+.wide .qin .qopt > img:not(:only-child) { max-height: 46px; }
+.wide .k-give .qshow img { width: 30px; }
+.wide .k-give .qshow.n1 img { width: 48px; }
+.wide .qin .qplate { width: 250px; min-height: 52px; padding: 4px 14px; }
+.wide .qin .qplate img { width: 24px; }
+.wide .qin .qpool { max-width: none; flex-wrap: nowrap; }
+.wide .qin .qpool button { width: 44px; height: 44px; }
+.wide .qin .k-give .qok { padding: 8px 22px; }
+.wide .qin .qslots span { width: 58px; height: 58px; }
+.wide .qin .qslots img { width: 46px; }
+.wide .qin .qdots i { font-size: 26px; }
+.wide .qin .qf { width: 78px; }
+.wide .qin .qf.y1 { margin-left: 16%; }
+.wide .qin .qleft { top: 58px; }
+.wide .qin .qnow { width: 120px; }
+.wide .qin .qbins { width: auto; }
+.wide .qin .qbin { min-width: 110px; min-height: 130px; }
+.wide .qin .qbin .bp { display: none; }
+.wide .qin .qbin .in img { width: 28px; height: 28px; }
+.wide .qin .wide .qopt { min-height: 44px; padding: 4px 10px; }
+.wide .qin .qopts.wide { gap: 5px; }
+.wide .qin .qbowl { width: 150px; height: 90px; }
+.wide .qin .mt .qopt, .wide .qin .mb .qopt { min-height: 78px; min-width: 88px; }
+.wide .qin .qshape { width: 52px; }
+.wide .qin .qcols { max-width: none; flex-wrap: nowrap; padding: 0; }
+.wide .qin .qcols button { width: 46px; height: 46px; }
+.wide .k-arc .qturn { padding: 2px 12px; }
+.wide .qin .qlight { width: 60px; bottom: 34%; }
+.wide .qin .qcop { width: 92px; bottom: 30%; }
+.wide .k-light .walk { width: 80px !important; bottom: 4% !important; }
+.wide .qin .qr { width: 104px; }
+.wide .qin .qr.one { width: 170px; bottom: 6% !important; }
+.wide .qin .qic { width: 46px; height: 46px; }
+.wide .qin .qside { gap: 7px; }
+.wide .qin .qmz { flex-direction: row; justify-content: center; }
+.wide .qin .qmaze { width: min(304px, 189px * var(--ar)); margin: 0; }
+.wide .qin .qdial { width: 175px; }
+.wide .qin .qck { flex-direction: row; }
+.wide .qin .qmem { width: min(100%, 420px); }
+.wide .qin .qmem button { aspect-ratio: 5 / 4; }
+.wide .qin .qmem.n12 { grid-template-columns: repeat(6, 1fr); width: min(100%, 540px); }
+.wide .qin .qmem.n12 button { aspect-ratio: 1; }
+.wide .qin .qpad button { height: 48px; }
+.wide .qin .qmz > .qleft { flex-direction: column; order: -1; padding: 8px 4px; }
+.wide .qin .qword { font-size: 22px; }
+.wide .qin .qs { width: 44px; height: 44px; }
+.wide .qin .qs b { font-size: 15px; }
+.wide .qin .qtap { width: 100px; }
+.wide .qin .qpl { flex-direction: row; justify-content: center; }
+.wide .qin .qshelf { width: 182px; margin: 0; }
+.wide .qin .qshelf img { max-height: 40px; }
+.wide .qin .qpl .qgoal { max-width: 40%; }
+.wide .qin .qch { gap: 8px; }
+.wide .qin .qsee { grid-template-columns: repeat(4, 1fr); width: min(100%, 520px); }
+.wide .qin .qsee img { width: 60px; height: 60px; }
+.wide .qin .qpay { flex-flow: row wrap; justify-content: center; align-content: center; }
+.wide .qin .qtray { width: 260px; min-height: 96px; margin: 0; }
+.wide .qin .qtray { --cw: 38px; }
+.wide .qin .qpurse button { width: 74px; height: 62px; }
+.wide .qin .qpurse { --cw: 48px; }
+.wide .qin .qcd { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; }
+.wide .qin .qgrid { width: 189px; grid-row: 1 / 3; margin: 0; }
+.wide .qin .qprog span { width: 28px; height: 28px; }
+.wide .qin .qkeys button { height: 44px; }
+.wide .qin .qsc, .wide .qin .qts, .wide .qin .qdl, .wide .qin .qsh, .wide .qin .qtn, .wide .qin .qtk, .wide .qin .qhr, .wide .qin .qcl { display: flex; flex-flow: row wrap; align-items: center; justify-content: center; align-content: center; gap: 10px 18px; }
+.wide .qin .qsc > *, .wide .qin .qts > *, .wide .qin .qdl > *, .wide .qin .qsh > *, .wide .qin .qtn > *, .wide .qin .qhr > * { margin: 0; }
+.wide .qin .qbal { width: 300px; height: 212px; }
+.wide .qin .qbal .pan b { height: 112px; }
+.wide .qin .qlab { height: 200px; width: 230px; }
+.wide .qin .qlab .it, .wide .qin .qlab .mag { width: 74px; height: 74px; margin-left: -37px; }
+.wide .qin .qlab.water.yes .it { top: 40px; }
+.wide .qin .qlab.water.no .it { top: 116px; }
+.wide .qin .qlab.magnet .it { top: 118px; }
+.wide .qin .qlab.magnet.yes .it { top: 70px; }
+.wide .qin .qwall { width: 230px; height: 168px; }
+.wide .qin .qwall span { width: 138px; height: 138px; margin-left: -69px; }
+.wide .qin .qtorch { width: 230px; }
+.wide .qin .qtk .qopts { width: 330px; }
+.wide .qin .qpal > img { width: 96px; height: 96px; }
+.wide .qin .qbub b { font-size: 21px; }
+.wide .qin .qsus { grid-template-columns: repeat(4, 1fr); width: 460px; }
+.wide .qin .qsus img { width: 84px; height: 84px; }
+.wide .qin .qpile { width: 240px; }
+.wide .qin .qfr .who img { width: 58px; height: 58px; }
+.wide .qin .qlock { margin-top: 34px; padding: 6px; }
+.wide .qin .qlock .arch { top: -40px; height: 44px; }
+.wide .qin .wh button { height: 34px; }
+.wide .qin .qten { grid-template-columns: repeat(5, 36px); }
+.wide .qin .qten span { width: 36px; height: 36px; }
+.wide .qin .qten img, .wide .qin .qheap img { width: 32px; height: 32px; }
+.wide .qin .qheap { width: 220px; }
+.wide .qin .qjig { width: 196px; }
+.wide .qin .qshelf.w1 { width: 60px; }
+.wide .qin .qopts:not(.wide) .qopt.tx:not(.dg) b, .wide .qin .qopts:not(.wide) .qopt.tx:not(.dg) { font-size: 19px; }
+.wide .qin .qopt.dg b, .wide .qin .qopt.dg { font-size: 28px; }
+.wide .qin .qsc { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; }
+.wide .qin .qsc .qbal { grid-row: 1 / 3; }
+.wide .qin .qsc > :nth-child(2) { align-self: end; }
+.wide .qin .qsc > :nth-child(3) { align-self: start; justify-self: center; }
+.wide .qin .qcd > .qgrid { grid-row: 1 / 5; }
+.wide .qin .qcd { row-gap: 6px; }
+.wide .qin .qbox1 { min-height: 38px; padding: 1px 12px 1px 8px; }
+.wide .qin .qbox1 > span img, .wide .qin .qbox1 > span svg { width: 30px; height: 30px; }
+.wide .qin .qmem.n16 { grid-template-columns: repeat(8, 1fr); width: min(100%, 640px); }
+.wide .qin .qmem.n10 { width: min(100%, 420px); }
+.wide .qin .qmem.n6 { grid-template-columns: repeat(6, 1fr); width: min(100%, 460px); }
+.wide .qin .qsee.n5, .wide .qin .qsee.n3 { grid-template-columns: repeat(5, 1fr); width: min(100%, 560px); }
+.wide .qin .qsee.n3 { grid-template-columns: repeat(3, 1fr); width: min(100%, 380px); }
+.wide .qin .qsus.n6 { grid-template-columns: repeat(6, 1fr); width: min(100%, 620px); }
+.wide .qin .qsus.n6 img { width: 76px; height: 76px; }
+.wide .qin .qjig.full { aspect-ratio: 4 / 3; width: min(396px, 294px); }
+.wide .qin .qjg { display: flex; flex-flow: row; align-items: center; justify-content: center; gap: 16px; }
+.wide .qin .qjg .qjig.full { aspect-ratio: 3 / 4; width: auto; height: 203px; margin: 34px 0 0; }
+.wide .qin .qjsee { width: 90px; height: 120px; }
+.wide .qin .qstars { top: 56px; }
+.wide .qin .qfr.n4 { width: auto; flex-wrap: nowrap; }
+.wide .qin .qfr.n4 button { width: 78px; flex: none; }

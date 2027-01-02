@@ -4,6 +4,7 @@ import { expect, test, vi } from "vitest";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { voiceHash } from "../../src/core/speech";
 import { CHEER, CHEER_ALL } from "../../src/data/cheer";
+import { WAY_LINES } from "../../src/data/placeWay";
 import { lvSay, MODE_SAY } from "../../src/data/regions";
 import { SETS } from "../../src/data/items";
 import { STORIES as BOOKS, storyFor } from "../../src/data/stories";
@@ -33,7 +34,7 @@ function appLines(): string[] {
   for (const h of [8, 13, 19]) lines(p, h).forEach((t) => add(idleSay(t, p)));
   SETS.forEach((s) => add(s.line)); Object.values(PET_NAME).forEach((n) => add(`${n}도 같이 놀자!`)); add("동물 친구도 같이 놀자!", ...Object.values(PET_SAY), "야옹!", "안녕!");
   add(...Object.values(INTRO), ...sketches().map((s) => paintSay(s.n)), ...MAZES.flatMap((m) => [m.go, m.done]));
-  add(...MISSIONS.flat().map(missionSay), ...Object.keys(BADGE).map((id) => stkHow(id)[0]), stkHow("-")[0], ...LV_ALL.map(lvSay), ...MODE_SAY, ...CH_STORY.flatMap((c) => c.lines), warnTalk());
+  add(...MISSIONS.flat().map(missionSay), ...Object.keys(BADGE).map((id) => stkHow(id)[0]), stkHow("-")[0], ...LV_ALL.map(lvSay), ...MODE_SAY, ...WAY_LINES, ...CH_STORY.flatMap((c) => c.lines), warnTalk());
   // 누리: 알일 때와 까닭을 알려 주는 말(태어난 뒤의 말은 누리 목소리 → nurisay.test.ts)
   add(...EGG.talk, EGG.money, EGG.snack, EGG.full, EGG.toilet, EGG.food, EGG.play, EGG.food + EGG.gift, EGG.play + EGG.gift, growSay(0), growSay(1), GREW, SHOT_SAY, ...(Object.keys(ILL_TXT) as (keyof typeof ILL_TXT)[]).map(illSay));
   for (const i of [0, 1]) add(NURI_STEPS[i].say, `${GREW} ${NURI_STEPS[i].say}`);

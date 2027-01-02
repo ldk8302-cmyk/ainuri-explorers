@@ -1,3 +1,4 @@
+import { markQuiz } from "./way";
 import { N } from "../core/util";
 import { josa } from "../core/hangul";
 import { PT_RATE, SEEN_LIMIT, STAGE_LEN } from "../config";
@@ -259,6 +260,7 @@ export function finishStage(S: Stage, p: Player): Result {
     } else lines.push(`💪 ${need - sc}점만 더! 🎯 ${need}점 ${S.boss ? "👑 보스" : "통과"}`);
   }
   // 오늘의 선생님 미션: 성과(점수)에 따라 티켓·스티커·힌트, 둘 다 하면 꾸미기 선물
+  if (S.grp) markQuiz(p.id, S.grp); // 🗺️ 장소 길: 주제 문제를 끝까지 풀었어요
   const mc: MissionCtx = { sub: S.sub, grp: S.grp, map: S.map, mapPass, sc, hu: S.hu, first: S.first };
   lines.push(...checkMissions(p, mc, noTk));
   // 꼼꼼 보상: 찍지 않고 잘 생각해서 한 번에 맞힌 문제가 많으면

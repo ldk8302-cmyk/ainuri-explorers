@@ -90,7 +90,7 @@ test("아이템 모아 보기 이미지", async ({ page: p }, info) => {
   test.skip(info.project.name !== "w390", "한 번만 만들어요");
   test.setTimeout(120000);
   await p.setViewportSize({ width: 1200, height: 800 });
-  await p.goto(LOCAL);
+  await p.goto(LOCAL); await p.waitForFunction(() => (window as any).__kk?.art); // 앱은 boot.ts 가 이어서 불러와요
   const n = await p.evaluate(() => {
     const k = (window as any).__kk.art;
     const cell = (html: string, name: string) => `<div style="display:inline-block;width:150px;text-align:center;font:13px sans-serif;margin:4px;vertical-align:top">${html}<div>${name}</div></div>`;
