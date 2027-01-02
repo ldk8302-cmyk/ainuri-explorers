@@ -214,3 +214,18 @@ BOTTOM ROW, BABY TIGER standing, body turned three-quarter to the LEFT of the pi
 6) excited: both paws up, big open smile, still looking to the LEFT.
 The tiger is 90 percent of the bear's height in every figure. TRANSPARENT background (PNG with alpha). No ground, no shadow, no text, no letters, no numbers. Wide empty space between figures; each figure is shown from head to toe, nothing is cut off. Exactly two arms and two legs each, feet flat on the floor line. Eyes are friendly, never glaring.
 ```
+
+---
+
+## 🔁 다시 부탁할 그림 1장 → `art-src/friends/step-story.png`
+
+**한국어 요약** — 9장 모두 아주 좋아요. 다만 `step-cards`의 셋째 칸(책을 타고 나는 그림)에서 푸언니 옷이 달라요(초록 잎 깃이 없고 소매가 길어요). 이 칸 한 장만 다시 그려 주세요. 그때까지 앱에는 언니와 동생이 책 읽는 그림을 써요.
+**함께 올릴 그림**: `art-src/friends/step-cards.png`(그림체) · `art-src/friends/friend-pu-1.png`(푸언니 옷) · `art-src/friends/friend-apple-1.png`(사과푸).
+
+```text
+Square 1:1 illustration, 1024x1024, same warm colored-pencil and watercolor storybook style, same soft rounded vignette on a pure white background as the attached step-cards picture.
+SCENE: two small yellow bear friends ride on a big open storybook that flies through a pastel sky with soft clouds and little golden stars. The book is seen from the side and slightly above, flying toward the right.
+LEFT BEAR (must match the attached friend-pu-1 picture exactly): pink headband between the ears, SLEEVELESS pink A-line dress, a collar made of dark green leaves around the neck. Both arms are bare yellow fur, no sleeves. She sits on the left page, leans a little forward and looks at the star ahead on the right, eyes toward the right, happy open smile.
+RIGHT BEAR (must match friend-apple-1 exactly): red apple hood with a brown stem and one green leaf, red round apple body. Sits on the right page, one arm points forward to the right, looks at the same star ahead, happy open smile.
+Each bear has exactly 2 arms and 2 legs. Both bears are the same size. Heads, feet and the whole book are fully inside the picture with a margin. No letters, no numbers, no writing on the pages (only tiny picture shapes).
+```
