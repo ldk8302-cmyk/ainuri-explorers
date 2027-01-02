@@ -7,17 +7,26 @@ test("⏰ 시계 읽기: 보는 방법을 먼저 배우고 퀴즈로 가요", as
   await expect(p.locator("#tgm h2")).toContainText("시계 읽기");
   await expect(p.locator(".psubj")).toHaveCount(0);
   const n = await p.locator(".tgl").count(); expect(n).toBeGreaterThanOrEqual(8);
-  await p.locator(".tgfoot .pri").click();
-  // 짧은 바늘 보기(1쪽): 숫자를 누르면 그 시로 바뀌어요
-  await p.locator('[data-g="step:1"]').click();
-  await p.locator('#tgfig [data-g="n:8"]').click(); await expect(p.locator("#tgsay")).toHaveText("8시");
-  // 짧은 바늘로 몇 시 · 몇 시쯤을 먼저 익히고, 몇 시(5쪽) → 몇 시 30분(6쪽)으로 이어져요
-  for (let i = 2; i <= 5; i++) await p.locator('[data-g="step:1"]').click();
+  // 첫 시계 수업(전체 화면): 바늘 달기 → 배우기 → 같이 하기 → 혼자 하기 → 선물
+  await p.evaluate(() => { (window as any).__cfFast = 1; }); await p.locator(".tgfoot .pri").click(); await expect(p.locator("#cfm")).toBeVisible();
+  const ans = (n: number) => expect(p.locator("#cfm")).toHaveAttribute("data-ans", String(n)), key = (n: number) => p.locator(`.cfk[data-n="${n}"]`).click();
+  await p.locator(".cfdrop").click(); await ans(3); await key(4); await expect(p.locator(".cfb")).toHaveText("숫자 3을 찾아봐요."); await p.waitForTimeout(200); await key(3);
+  await p.locator(".cfo.go").click(); await ans(5); await key(7); await expect(p.locator(".cfb")).toHaveText("숫자 5를 찾아봐요."); await p.waitForTimeout(200); await key(5);
+  // 8시는 바늘을 끌어서 맞춰요
+  await ans(8); await expect(p.locator(".cfb")).toContainText("이번에는 8시"); await p.waitForTimeout(700);
+  const q = (await p.locator(".cfclock circle").first().boundingBox())!, cx = q.x + q.width / 2, cy = q.y + q.height / 2, R = q.width * 0.3;
+  await p.mouse.move(cx + R * 0.5, cy + R * 0.86); await p.mouse.down(); await p.mouse.move(cx, cy + R, { steps: 4 }); await p.mouse.move(cx - R * 0.87, cy + R * 0.5, { steps: 4 }); await p.mouse.up();
+  await expect(p.locator(".cfo.pick")).toHaveCount(3); await ans(2); await p.locator('.pick[data-n="10"]').click(); await expect(p.locator(".pick.no")).toHaveCount(1); await p.waitForTimeout(200); await p.locator('.pick[data-n="2"]').click();
+  await ans(10); await key(10); await ans(6); await p.locator('.pick[data-n="6"]').click();
+  await p.locator(".cfgift").dispatchEvent("click"); // 통통 튀는 상자라 바로 눌러요
+  await expect(p.locator(".cfgain")).toContainText("+10P"); await p.locator(".cfo.go").click(); await expect(p.locator("#cfm")).toHaveCount(0);
+  // 이어서 몇 시(3쪽) → 몇 시 30분(4쪽)
+  await expect(p.locator("#tgm h2")).toContainText("시계와 인사하기"); await p.locator('[data-g="step:1"]').click();
   await p.locator('#tgfig [data-g="n:8"]').click(); await expect(p.locator("#tgsay")).toHaveText("8시");
   await p.locator('[data-g="step:1"]').click();
   await p.locator('#tgfig [data-g="n:12"]').click(); await expect(p.locator("#tgsay")).toHaveText("12시 30분");
   // 화면마다 옆으로 넘치지 않아요
-  for (let i = 6; i < n - 1; i++) { await p.locator('[data-g="step:1"]').click(); expect(await p.locator(".tgbox").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0); }
+  for (let i = 3; i < n - 1; i++) { await p.locator('[data-g="step:1"]').click(); expect(await p.locator(".tgbox").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0); }
   // 마음대로 시계: + 1시간, 긴 바늘 끌기(12 → 3, 정각에서 15분)
   await expect(p.locator("#tgsay")).toHaveText("10시 10분");
   await p.locator('[data-g="add:60"]').click(); await expect(p.locator("#tgsay")).toHaveText("11시 10분");

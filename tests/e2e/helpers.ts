@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-export const LOCAL = "http://localhost:4173/";
+export const LOCAL = process.env.E2E_URL || "http://localhost:4173/"; // 다른 빌드를 나란히 시험할 때만 주소를 바꿔요
 export const SERVER = "http://localhost:4174/";
 
 export async function enter(p: Page, name: string, g: "m" | "f" = "m") {

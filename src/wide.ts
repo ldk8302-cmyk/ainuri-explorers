@@ -40,6 +40,16 @@ function fresh(f: HTMLIFrameElement) {
   };
   document.addEventListener("visibilitychange", look); addEventListener("pageshow", look); setInterval(look, 300000); setTimeout(look, 4000);
 }
+/** 📱 휴대폰 · 태블릿의 위아래 막대(시계 · 뒤로 가기 줄)를 숨겨 화면을 꽉 채워요. 브라우저가 "누를 때"만 허락해서, 앱을 열거나 다시 돌아온 뒤 첫 터치에 한 번만 해요(아이폰은 안 돼요) */
+export function fullOnTap() {
+  const w = outer(), d = w.document, r = d.documentElement; let ready = true;
+  if (!inFrame() || (navigator.webdriver && !(window as any).__full) || !r.requestFullscreen || !matchMedia("(pointer: coarse)").matches) return;
+  d.addEventListener("visibilitychange", () => { if (!d.hidden) ready = true; });
+  document.addEventListener("click", (e) => {
+    if (!ready || d.fullscreenElement || w.matchMedia("(display-mode: fullscreen)").matches || (e.target as Element).closest?.("input, textarea")) return;
+    ready = false; r.requestFullscreen({ navigationUI: "hide" }).catch(() => { /* 안 되는 기기는 그대로 */ });
+  }, true);
+}
 /** 틀을 만들고 기기 크기에 맞춰요 */
 export function openFrame() {
   const f = document.createElement("iframe"), pad = document.createElement("i");

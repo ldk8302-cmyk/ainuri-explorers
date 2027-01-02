@@ -241,7 +241,7 @@ function wideHome(p: Player, a: number[], nx: number, all: boolean, boss: boolea
       </div>
     </section>
     <button class="wgo gcta ${boss ? "boss" : ""}" data-act="tab" data-arg="map"><img class="wbg" src="art/friends/home-wide.webp" alt="" draggable="false">
-      <span class="wgt"><small>${R0 ? R0.name : "다 깼어요!"} <em>${stars}</em></small><b>${boss ? "보스 도전!" : "모험 출발!"}</b></span><span class="wplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="54" height="54"><path d="M7 4.6v14.8c0 1 1.1 1.6 2 1.1l12-7.4c.8-.5.8-1.7 0-2.2L9 3.500c-.9-.5-2 .1-2 1.100z" fill="#fff"/></svg></span></button>
+      <span class="wgt"><small>${R0 ? R0.name : "다 깼어요!"} <em>${stars}</em></small><b>${boss ? "보스 도전!" : "모험 출발!"}</b></span><span class="wplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="54" height="54"><path transform="translate(-1 0)" d="M7 4.6v14.8c0 1 1.1 1.6 2 1.1l12-7.4c.8-.5.8-1.7 0-2.2L9 3.500c-.9-.5-2 .1-2 1.100z" fill="#fff"/></svg></span></button>
     ${room("w1", 'data-act="tab" data-arg="learn"', "friends/rm-learn", "", "✏️", "학습방")}
     ${room("w2", 'data-act="games"', "friends/rm-play", "", "🎮", "놀이방", boxOn ? (ng ? '<span class="nb">NEW!</span>' : "") : '<span class="wlk">🔒</span>', !boxOn)}
     ${room("w3", 'data-act="stories"', "friends/rm-book", "", "📖", "책방")}

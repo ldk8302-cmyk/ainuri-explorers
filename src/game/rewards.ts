@@ -23,6 +23,8 @@ export const ALOUD = { h: 25, e: 30 } as const;
 export const PERSON_PT = 10;
 /** 시계 · 달력 보는 방법 안내를 처음 끝까지 보면 */
 export const GUIDE_PT = 15;
+/** 첫 시계 수업(ui/clockFirst.ts)을 처음 끝내면 선물 상자 */
+export const FIRST_PT = 10;
 /** 📚 단계별 수업을 처음 끝까지 배우면 */
 export const LESSON_PT = 10;
 export const PERSON_ALL = 50;
@@ -89,7 +91,7 @@ export const ACTIVITY: Record<string, Activity> = {
   cards: { icon: "👑", name: "위인 · 나라 · 유명한 곳 카드", gives: `한 장 끝낼 때마다 ${PERSON_PT}P · 다 모으면 ${PERSON_ALL}P`, pt: PERSON_PT, min: 2, ui: "topicCards" },
   place: { icon: "🗺️", name: "장소 길", gives: `장소마다 길을 다 건너면 보물 상자 · ${PLACE_PT}P와 꾸미기 선물`, pt: PLACE_PT, min: 25, ui: "place" },
   lesson: { icon: "🎒", name: "단계별 배우기", gives: `단계마다 처음 끝까지 배우면 ${LESSON_PT}P`, pt: LESSON_PT, min: 5, ui: "lesson" },
-  guide: { icon: "⏰", name: "시계 · 달력 보는 방법", gives: `처음 끝까지 배우면 ${GUIDE_PT}P`, pt: GUIDE_PT, min: 5, ui: "timeGuide" },
+  guide: { icon: "⏰", name: "시계 · 달력 보는 방법", gives: `첫 시계 수업 ${FIRST_PT}P · 처음 끝까지 배우면 ${GUIDE_PT}P`, pt: GUIDE_PT, min: 5, ui: "timeGuide" },
   games: { icon: "🎮", name: "놀이방", gives: `${gamePt(0)}~${gamePt(3)}P(오늘 공부를 많이 할수록 커져요) · 가끔 스티커`, pt: gamePt(1), min: 3, ui: "games" },
   toybox: { icon: "🎁", name: "놀이 상자", gives: `한 판 ${TOYBOX.pt[0]}~${TOYBOX.pt[2]}P · 하루 ${TOYBOX.perDay}판 · 황금 장난감은 스티커`, pt: TOYBOX.pt[1], min: 1.5, ui: "toybox" }
 };

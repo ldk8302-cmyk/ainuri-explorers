@@ -5,6 +5,8 @@ import type { Player } from "../game/player";
 import { N } from "../core/util";
 import { TK_MAX } from "../config";
 import { GAMES, ZONES, type GameKind } from "./gameList";
+import { isWide } from "../wide";
+import { TOYS, toysOf } from "../game/toybox";
 import { ARCS, arcBest, type ArcKind } from "./arcade";
 
 const Q = (p: string) => `art/quest/${p}.webp`, IT = (k: string) => `art/items/it-${k}.webp`, EM = (k: string) => `art/emoji/${k}.webp`, SC = (k: string) => `art/scenes/sc-${k}.webp`;
@@ -59,7 +61,8 @@ export function gamesMenu(p: Player, left = playMax(), wait = 0) {
       <div class="pchance"><b>⚡ 놀이 기회</b>${unl ? "<em>♾️ 무제한</em>" : `<span class="pips" role="img" aria-label="${left}번 남았어요">${pips}</span>`}</div></div>
     ${rest && !PM ? `<div class="restnote">👨‍👩‍👧 부모님이 놀이방을 쉬게 했어요</div>` : rest ? `<div class="restnote">⏰ <b>${mins}분 뒤</b>에 또 놀아요!</div>` : tk ? "" : `<p class="restnote gnotk">🎟️ 0 · 📚 공부하면 🎟️ 받아요!</p>`}
     ${rest ? `<button class="pri big wide" data-act="adventure">🚀 모험 출발!</button>` : ""}
-    <button class="tbgo" data-act="toys"><span aria-hidden="true">🎁</span><b>놀이 상자</b><em>이야기 놀이</em></button>
+    ${isWide() ? "" : `<button class="tbgo" data-act="toys"><span aria-hidden="true">🎁</span><b>놀이 상자</b><em>이야기 놀이</em></button>`}
     ${zones}
+    ${isWide() ? `<h3 class="fzone z2"><span>🎁 놀이 상자</span></h3><button class="tbgo" data-act="toys"><img src="art/friends/st-box.webp" alt=""><span><b>모은 장난감 <i>${toysOf(p).length}</i>/${TOYS.length}</b><em>이야기 놀이를 또 해요!</em></span><u aria-hidden="true">›</u></button>` : ""}
     ${!unl && PM && refillMin() ? `<p class="tiny">⚡ 놀이 기회는 ${refillMin()}분마다 1번 채워져요</p>` : ""}</div>`;
 }

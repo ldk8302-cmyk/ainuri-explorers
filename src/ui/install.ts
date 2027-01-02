@@ -12,7 +12,7 @@ let installed = false;
 /** 이미 홈 화면 앱으로 열었나요? */
 export function isStandalone(): boolean {
   try {
-    return outer().matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+    return outer().matchMedia?.("(display-mode: standalone)").matches || (!outer().document.fullscreenElement && outer().matchMedia?.("(display-mode: fullscreen)").matches) || (navigator as any).standalone === true;
   } catch { return false; }
 }
 

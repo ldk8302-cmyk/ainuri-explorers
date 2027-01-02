@@ -8,6 +8,7 @@
  * - ✕ 는 늘 바로 앞 화면으로: 퀴즈 → 카드 → 목록 → 주제 고르기(나라 카드에서 온 유명한 곳은 그 나라 카드로)
  * - 아래 큰 버튼은 지금 탭의 카드로 푸는 10문제 주제 연습(보상은 그대로 stage.ts)
  */
+import { isWide } from "../wide";
 import { wideCard } from "./wideCards";
 import { LAND_STORY } from "../data/landStory";
 import { PLACE_STORY } from "../data/placeStory";
@@ -328,7 +329,7 @@ let swiped = 0;
 function swipe(ev: PointerEvent) {
   if (C?.page !== "card" || !(ev.target as Element).closest(".tcset, .tcbub")) return;
   const x = ev.clientX, y = ev.clientY, off = () => { removeEventListener("pointerup", up); removeEventListener("pointercancel", off); };
-  const up = (e: PointerEvent) => { off(); const dx = e.clientX - x; if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(e.clientY - y) * 1.4) { swiped = Date.now(); turn(dx < 0 ? 1 : -1); } else if (Math.hypot(dx, e.clientY - y) > 12) swiped = Date.now(); /* 조금 밀린 손가락은 사진을 키우지 않아요 */ };
+  const up = (e: PointerEvent) => { off(); const dx = e.clientX - x, dy = e.clientY - y, d = isWide() && Math.abs(dy) > Math.abs(dx) ? dy : dx, o = d === dx ? dy : dx; /* 가로 큰 화면: 위아래로 밀어도 넘어가요 */ if (Math.abs(d) > 36 && Math.abs(d) > Math.abs(o) * 1.4) { swiped = Date.now(); turn(d < 0 ? 1 : -1); } else if (Math.hypot(dx, dy) > 12) swiped = Date.now(); /* 조금 밀린 손가락은 사진을 키우지 않아요 */ };
   addEventListener("pointerup", up); addEventListener("pointercancel", off);
 }
 /** 장면마다 사진을 조금씩 다르게 비춰요. 나라는 사진과 이름표도 바뀌어요 */

@@ -1,8 +1,9 @@
 /** 🖥️ 가로 큰 화면(16:10 태블릿이 기준 · 4:3도): 꽉 차고, 아무것도 화면 밖으로 나가지 않아요 */
 import { expect, test, type Frame, type Page } from "@playwright/test";
+import { LOCAL } from "./helpers";
 
 async function enter(p: Page): Promise<Frame> {
-  await p.goto("http://localhost:4173/?wide=on"); await expect(p.locator("iframe[name=kkwide]")).toBeVisible();
+  await p.goto(LOCAL + "?wide=on"); await expect(p.locator("iframe[name=kkwide]")).toBeVisible();
   const f = p.frame("kkwide")!;
   await f.locator("#nm, #tapgo").first().waitFor(); if (await f.locator("#tapgo").count()) await f.locator("#tapgo").click().catch(() => { /* */ });
   await f.locator("#nm").fill("하늘이"); await f.locator("[data-act=gender][data-arg=f]").click(); await f.locator("[data-act=enter]").click();
@@ -104,11 +105,11 @@ for (const [name, W, H] of [["세로로 든 휴대폰", 412, 840], ["가로 휴�
       for (let i = 1; i <= 10; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [at(i / 10)] }); await page.waitForTimeout(16); }
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await page.waitForTimeout(900);
     };
-    const isle = () => f.evaluate(() => { const r = document.getElementById("isrow")!, on = [...r.children].findIndex((c) => c.classList.contains("on")), c = r.children[on] as HTMLElement; return [on, Math.abs(c.offsetLeft + c.offsetWidth / 2 - r.clientWidth / 2 - r.scrollLeft) < 4]; });
+    const isle = () => f.evaluate(() => { const r = document.getElementById("isrow")!, on = [...r.children].findIndex((c) => c.classList.contains("on")), c = r.children[on] as HTMLElement; return [on, Math.abs(c.offsetTop + c.offsetHeight / 2 - r.clientHeight / 2 - r.scrollTop) < 4]; });
     await act(f, "tab", "map"); await expect(f.locator("#isrow")).toBeVisible();
-    await drag(0.42, 0.5, -130, 0); expect(await isle()).toEqual([1, true]);
-    await drag(0.42, 0.5, -130, 0); expect(await isle()).toEqual([2, true]);
-    await drag(0.25, 0.5, 130, 0); expect(await isle()).toEqual([1, true]);
+    await drag(0.3, 0.6, 0, -130); expect(await isle()).toEqual([1, true]);
+    await drag(0.3, 0.6, 0, -130); expect(await isle()).toEqual([2, true]);
+    await drag(0.3, 0.4, 0, 130); expect(await isle()).toEqual([1, true]);
     await act(f, "games"); await expect(f.locator(".pgv")).toBeVisible();
     await drag(0.4, 0.8, 0, -150); expect(await f.evaluate(() => document.querySelector(".pgv")!.scrollTop)).toBeGreaterThan(100);
     // 상점: 물건도 종류 단추도 위아래로(사용자 요청). 옆으로 넘치는 것이 없고, 고른 종류와 화살표가 가려지지 않아요
@@ -189,10 +190,33 @@ test("상점 무대: 배경이 칸 끝까지 꽉 차고 캐릭터는 바닥에 �
 
 for (const [w, h] of [[412, 840], [840, 412], [1280, 800], [1024, 768], [768, 884]]) test(`첫 화면 ${w}×${h}: 제목은 크게, 시작 단추는 가운데 크게`, async ({ page }, info) => {
   test.skip(info.project.name !== "w360", "한 번만 봐요");
-  await page.addInitScript(() => { (window as any).__tapStart = true; }); await page.setViewportSize({ width: w, height: h }); await page.goto("http://localhost:4173/?wide=on");
+  await page.addInitScript(() => { (window as any).__tapStart = true; }); await page.setViewportSize({ width: w, height: h }); await page.goto(LOCAL + "?wide=on");
   const f = page.frame("kkwide")!; await expect(f.locator("#tapgo .stbtn")).toBeVisible(); await page.waitForTimeout(1500);
   const g = await f.evaluate(() => { const W = innerWidth, H = innerHeight, R = (s: string) => { const e = document.querySelector(s)!, r = document.createRange(); r.selectNodeContents(e); return s === ".stt" ? r.getBoundingClientRect() : e.getBoundingClientRect(); }, t = R(".stt"), b = R(".stbtn"), s = R(".stsub");
     const inside = [".stt", ".stbtn", ".stnuri", ".stf.f1", ".stf.f3"].filter((q) => { const r = R(q); return r.left < -6 || r.top < -6 || r.right > W + 6 || r.bottom > H + 6; });
-    return { off: Math.abs(b.left + b.width / 2 - W / 2) < 6 && Math.abs(t.left + t.width / 2 - W / 2) < 6, title: t.width / W > 0.58, btn: b.width / W > 0.35 && b.height > 120, apart: t.bottom <= s.bottom && s.bottom < b.top, inside }; });
+    return { off: Math.abs(b.left + b.width / 2 - W / 2) < 6 && Math.abs(t.left + t.width / 2 - W / 2) < 6, title: t.width / W > 0.58, btn: b.width / W > 0.35 && b.height > 120, apart: t.bottom <= s.bottom && s.bottom < b.top && b.top - s.bottom < 60 && s.top - t.bottom < 60, inside }; });
   expect(g).toEqual({ off: true, title: true, btn: true, apart: true, inside: [] });
+});
+
+/** 사용자 요청: 윗줄이 겹치지 않고, 오락실 · 생각 놀이터 · 놀이 상자가 따로 한 단락씩 */
+for (const [w, h] of [[840, 412], [1280, 800], [1024, 768]]) test(`놀이방 ${w}×${h}: 윗줄이 겹치지 않고 세 단락으로 나뉘어요`, async ({ page }, info) => {
+  test.skip(info.project.name !== "w360", "한 번만 봐요"); await page.setViewportSize({ width: w, height: h });
+  const f = await enter(page); await f.evaluate(() => { const k = (window as any).__kk; k.rg("4".repeat(36)); k.render(); }); await act(f, "games"); await expect(f.locator(".v-games .pgv > .fzone")).toHaveCount(3);
+  const g = await f.evaluate(() => { const R = (e: Element) => e.getBoundingClientRect(), P = document.querySelector(".v-games .pgv")!, top = [".fhead", ".ftk", ".pchance"].map((s) => R(document.querySelector(".v-games " + s)!));
+    const over = top.some((a, i) => top.some((b, j) => i < j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)), W = R(P).width;
+    const box = R(document.querySelector(".v-games .pgv > .tbgo")!), toyIn = [...document.querySelectorAll(".v-games .pgv > .tbgo *")].every((e) => R(e).right <= box.right + 1);
+    return { over, right: top.every((a) => a.right <= innerWidth && a.bottom <= R(P).top + 1), rows: [...document.querySelectorAll(".v-games .pgv > .fzone")].every((e) => R(e).width > W * 0.8), cards: [...document.querySelectorAll(".v-games .pgv .gbtn")].every((e) => e.scrollWidth <= e.clientWidth + 2), toyIn }; });
+  expect(g).toEqual({ over: false, right: true, rows: true, cards: true, toyIn: true });
+  await f.locator(".v-games .tbgo").click(); await expect(f.locator(".tbox")).toBeVisible();
+});
+
+/** 사용자 요청: 그림책 종이 말고는 모두 위아래로 넘겨요 */
+test("옆으로 미는 칸이 없어요: 지도 · 스티커북 · 놀이 상자 · 카드 목록 · 그림 고르기", async ({ page }, info) => {
+  test.skip(info.project.name !== "w360", "한 번만 봐요"); await page.setViewportSize({ width: 1280, height: 800 });
+  const f = await enter(page); await f.evaluate(() => { const k = (window as any).__kk; k.rg("4".repeat(36)); k.st.P[k.st.me].tk = 9; k.render(); });
+  for (const [a, g, sel] of [["tab", "map", "#isrow"], ["tab", "book", ".v-book .pgv"], ["toys", "", ".v-toys .pgv"], ["topic", "world", ".tcscr .pgv"], ["topic", "great", ".tcscr .pgv"], ["topic", "ani", ".tcscr .pgv"], ["topic", "shop", ".tcscr .pgv"], ["gstart", "draw", ".g-draw .pgv"]]) {
+    await f.evaluate(() => document.querySelectorAll(".modal").forEach((e) => e.remove())); await act(f, a, g); await expect(f.locator(sel), a + g).toBeVisible();
+    const r = await f.evaluate((sel) => { const e = document.querySelector(sel)!; return { down: e.scrollHeight > e.clientHeight + 20, side: [...document.querySelectorAll("*")].filter((x) => x.clientWidth > 120 && x.scrollWidth > x.clientWidth + 6 && /auto|scroll/.test(getComputedStyle(x).overflowX)).map((x) => x.className) }; }, sel);
+    expect(r, a + ":" + g).toEqual({ down: true, side: [] });
+  }
 });

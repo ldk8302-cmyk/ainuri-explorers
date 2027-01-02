@@ -14,7 +14,7 @@ import { FUN } from "./quiz/fun";
 import "./style.css";
 import "./questWide.css";
 import "./wide.css";
-import { isWide } from "./wide";
+import { isWide, fullOnTap } from "./wide";
 import { boxTaken, isTopic, placeAt, setPlace, stones, takeBox } from "./game/way";
 import { WAY_SAY } from "./data/placeWay";
 import { boxHtml, placeLine, placeView } from "./ui/place";
@@ -911,7 +911,7 @@ const ACT: Record<string, (arg: string) => void> = {
     document.getElementById("lvm")?.remove();
     if (!studyGate()) return;
     const go = (g: string) => { if (studyGate()) { play.start("x", false, g); cardGrp = g; } };
-    if (GROUP_BY[k]?.guide && st.me) return openGuide(k as "clock" | "cal", st.me, () => go(k), () => { const g = finishGuide(get(st.me!)); saveLocal(); saveMe(); return g; }, tab === "back");
+    if (GROUP_BY[k]?.guide && st.me) return openGuide(k as "clock" | "cal", st.me, () => go(k), (first) => { const g = finishGuide(get(st.me!), first); saveLocal(); saveMe(); return g; }, tab === "back");
     if (GROUP_BY[k]?.cards && st.me) openCards(k as CardTopic, st.me, go, (kind, left) => { const g = finishPerson(get(st.me!), left, kind); saveLocal(); saveMe(); return g; }, tab); else go(k);
   },
   mread: (t) => { const m = todayMission(Number(t) === 1 ? 1 : 0); say(missionSay(m)); },
@@ -1477,6 +1477,7 @@ function showRest(sec = 20) {
   }, 1000);
 }
 
+fullOnTap(); // 휴대폰 위아래 막대를 숨겨 꽉 차게
 startAwake(); // 만지지 않아도 화면이 꺼지지 않게
 // 태블릿(아이패드 사파리)은 확대 막기 설정을 무시해서 손가락 확대 동작을 직접 막아요
 for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false } as AddEventListenerOptions);

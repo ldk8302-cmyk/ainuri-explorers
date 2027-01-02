@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DAYLINE, DOW, EX, GUIDE, MDAY, NEAR, guideLines, timeSay } from "../../src/data/timeGuide";
 import { bigCal, bigClock } from "../../src/ui/timeGuide";
+import { SOLO, TOGETHER, firstLines } from "../../src/data/clockFirst";
 import { voiceHash } from "../../src/core/speech";
 import { GROUPS } from "../../src/data/regions";
 
@@ -30,6 +31,12 @@ describe("시계 · 달력 보는 방법", () => {
       const [mm, hh] = hands(h, m); expect(Math.abs(mm - a), `${h}:${m} 분`).toBeLessThanOrEqual(1); expect(Math.abs(hh - b), `${h}:${m} 시`).toBeLessThanOrEqual(1);
     }
     expect(timeSay(3, 0)).toBe("3시예요."); expect(timeSay(3, 5)).toBe("3시 5분이에요.");
+  });
+  test("첫 시계 수업: 고를 것에 정답이 한 번 있고, 말은 짧고 문장부호로 끝나요", () => {
+    expect(GUIDE.clock.pages[0].k).toBe("first");
+    for (const L of SOLO) { expect(L.length).toBe(3); for (const s of L) if (s[0] === "read") expect(s[3].filter((n) => n === s[1])).toHaveLength(1); }
+    for (const [n, from] of TOGETHER) expect(n).not.toBe(from);
+    for (const t of firstLines()) { expect(t.length, t).toBeLessThanOrEqual(40); expect(t).toMatch(/[.,!?]$/); }
   });
   test("달력에는 그달의 날이 모두 있어요", () => {
     for (const [st, n] of [[3, 30], [5, 31], [0, 28], [6, 31]]) expect([...bigCal(4, st, n).matchAll(/>(\d+)<\/text>/g)].map((x) => Number(x[1]))).toEqual(Array.from({ length: n }, (_, i) => i + 1));

@@ -3,16 +3,14 @@
  * 퀴즈보다 먼저 보여 주는 안내예요. 한 쪽 = 그림 + 차례로 읽어 주는 글 + 직접 해 보기.
  * 그림은 글 한 줄마다 가리키는 곳이 바뀌어요(그리는 코드: src/ui/timeGuide.ts)
  */
+import { CF, firstLines } from "./clockFirst";
 export type GuideKind = "clock" | "cal";
 export interface GuidePage { k: string; icon: string; name: string; hint: string; /** 짝꿍이 궁금해서 묻는 말(앞 쪽 끝에서 예고로도 나와요) */ hook: string; lines: string[]; /** 직접 해 보기 */ ask?: string }
 export const GUIDE: Record<GuideKind, { title: string; quiz: string; hello: string; done: string; pages: GuidePage[] }> = {
   clock: {
     title: "⏰ 시계 읽기", quiz: "⏰ 시계 퀴즈", hello: "시계 보는 방법을 먼저 알아볼까요?", done: "시계 보는 방법을 다 배웠어요! 이제 퀴즈도 풀 수 있어요!",
     pages: [
-      { k: "num", hook: "시계에는 숫자가 몇 개 있을까요?", icon: "🔢", name: "시계 숫자 친구들", hint: "1부터 12까지", ask: "숫자를 하나씩 눌러 봐요.", lines: ["시계에는 숫자가 열두 개 있어요.", "맨 위에는 12, 맨 아래에는 6이 있어요.", "12 다음에는 1, 2, 3! 숫자가 차례대로 커져요."] },
-      { k: "short", hook: "짧은 바늘은 무엇을 알려 줄까요?", icon: "🔴", name: "짧은 바늘 보기", hint: "숫자에 딱 오면 몇 시", ask: "숫자를 누르면 짧은 바늘이 움직여요.", lines: ["짧은 바늘이에요. 몇 시인지 알려 줘요.", "짧은 바늘이 1에 딱 오면, 1시!", "짧은 바늘이 2에 딱 오면, 2시!", "짧은 바늘이 3에 딱 오면, 3시!"] },
-      { k: "tap", hook: "짧은 바늘이 어디에 왔는지 찾을 수 있을까요?", icon: "👆", name: "몇 시일까요?", hint: "짧은 바늘 끝을 따라가요", lines: ["짧은 바늘이 어떤 숫자에 왔나요?", "바늘 끝이 가리키는 숫자를 눌러 봐요."] },
-      { k: "near", hook: "바늘이 숫자를 조금 지나면 뭐라고 할까요?", icon: "🤏", name: "몇 시와 몇 시쯤", hint: "딱 올 때와 조금 지날 때", ask: "두 시계를 눌러 견주어 봐요.", lines: ["짧은 바늘이 7에 딱 왔어요. 7시예요.", "이 시계는 7을 조금 지났어요. 이럴 때는 7시쯤이에요.", "숫자에 딱 오면 몇 시! 조금 지나면 몇 시쯤!"] },
+      { k: "first", hook: "첫 시계 수업", icon: "⏰", name: "시계와 첫 만남", hint: "짧은 바늘 · 몇 시 · 몇 시쯤", lines: [CF.twelve, CF.short, CF.sum] },
       { k: "hands", hook: "똑딱똑딱! 시계에는 왜 바늘이 두 개나 있을까요?", icon: "🕰️", name: "시계와 인사하기", hint: "짧은 바늘 · 긴 바늘", ask: "바늘을 눌러 봐요.", lines: ["시계에는 숫자가 1부터 12까지 있어요.", "짧고 굵은 빨간 바늘은 몇 시인지 알려 줘요.", "길고 가는 까만 바늘은 몇 분인지 알려 줘요.", "두 바늘은 숫자가 커지는 쪽으로 빙글빙글 돌아요."] },
       { k: "hour", hook: "긴 바늘이 맨 위에 있으면 몇 시일까요?", icon: "🕒", name: "몇 시 읽기", hint: "긴 바늘이 12에 있을 때", ask: "숫자를 누르면 짧은 바늘이 움직여요.", lines: ["긴 바늘이 12를 가리키면 정각이에요. 딱 맞는 몇 시라는 뜻이에요.", "짧은 바늘이 가리키는 숫자를 그대로 읽어요.", "짧은 바늘이 3에 있으니까 3시예요."] },
       { k: "half", hook: "긴 바늘이 맨 아래로 내려오면 어떻게 읽을까요?", icon: "🕞", name: "몇 시 30분 읽기", hint: "긴 바늘이 6에 있을 때", ask: "숫자를 누르면 그 시의 30분이 돼요.", lines: ["긴 바늘이 6을 가리키면 30분이에요.", "이때 짧은 바늘은 두 숫자의 가운데에 있어요.", "먼저 지나온 숫자를 읽어요. 3과 4 사이에 있으면 3시예요.", "그래서 3시 30분이에요. 3시 반이라고도 해요."] },
@@ -54,15 +52,12 @@ export const monSay = (m: number) => (m === 2 ? "2월은 28일이나 29일까지
 export const NEAR: [string, number, string][] = [["그저께", 13, "그저께는 13일이에요."], ["어제", 14, "어제는 14일이에요."], ["오늘", 15, "오늘은 15일이에요."], ["내일", 16, "내일은 16일이에요."], ["모레", 17, "모레는 17일이에요."]];
 /** 하루: 그림 · 때 · 시각 · 읽는 말 */
 export const DAYLINE: [string, string, number, string][] = [["sky-morning", "오전", 8, "아침 8시는 오전 8시예요. 유치원에 갈 준비를 해요."], ["sky-noon", "오후", 12, "낮 12시예요. 점심을 먹어요."], ["sky-evening", "오후", 6, "저녁 6시는 오후 6시예요. 저녁을 먹어요."], ["sky-night", "오후", 9, "밤 9시는 오후 9시예요. 잠자리에 들어요."]];
-/** 숫자를 눌렀을 때 · 짧은 바늘 찾기(맞음 · 다시) */
-export const numSay = (n: number) => (n === 12 ? "맨 위에 있는 12예요." : n === 6 ? "맨 아래에 있는 6이에요." : `숫자 ${n}${[3, 6].includes(n % 10) || n === 10 || n === 7 || n === 8 || n === 1 || n === 11 ? "이에요" : "예요"}.`);
-export const TAP_SAY = { no: "짧은 바늘 끝을 따라가 봐요.", end: "짧은 바늘을 아주 잘 찾았어요!" };
 /** 읽어 주는 말 모두(녹음 확인용) */
 export const guideLines = (): string[] => {
-  const S = new Set<string>([...HAND_SAY, ...Object.values(TAP_SAY)]);
-  for (const g of Object.values(GUIDE)) { S.add(g.hello); S.add(g.done); for (const p of g.pages) { S.add(p.hook); p.lines.forEach((t) => S.add(t)); if (p.ask) S.add(p.ask); } }
+  const S = new Set<string>([...HAND_SAY, ...firstLines()]);
+  for (const g of Object.values(GUIDE)) { S.add(g.hello); S.add(g.done); for (const p of g.pages) { if (p.k !== "first") S.add(p.hook); p.lines.forEach((t) => S.add(t)); if (p.ask) S.add(p.ask); } }
   for (let h = 1; h <= 12; h++) for (let m = 0; m < 60; m += 5) S.add(timeSay(h, m));
-  for (let n = 1; n <= 12; n++) { S.add(numSay(n)); S.add(fiveSay(n)); S.add(monSay(n)); for (let d = 1; d <= (n === 2 ? 29 : MDAY[n - 1]); d++) S.add(daySay(n, d)); }
+  for (let n = 1; n <= 12; n++) { S.add(fiveSay(n)); S.add(monSay(n)); for (let d = 1; d <= (n === 2 ? 29 : MDAY[n - 1]); d++) S.add(daySay(n, d)); }
   for (let m = 0; m < 60; m++) S.add(minSay(m));
   for (let i = 0; i < 7; i++) { S.add(weekSay(i)); S.add(dowSay(i)); }
   NEAR.forEach((x) => S.add(x[2])); DAYLINE.forEach((x) => S.add(x[3]));
