@@ -29,6 +29,7 @@ import { initArc, arcHtml, mountArc, leaveArc, arcState, ARCS, ARC, type ArcKind
 import { SPOTS, type SpotPos } from "../data/spots";
 import { SPOTS_MORE } from "../data/spotsMore";
 import { HIDEAWAY, type Hideaway } from "../data/hideaway";
+import { HIDE_REAL, type RealHide } from "../data/hideReal";
 export { gamesMenu } from "./playMenu";
 
 import { GAMES, type GameKind } from "./gameList";
@@ -174,18 +175,18 @@ export function gAct(arg: string) {
 // ───────── 40단계: 선생님이 만든 놀이방 장면(sc-hb 16 · sc-pz 12) ─────────
 /** 그림 퍼즐 장면. 장면 이름과 그림은 모두 data/hideaway.ts 에 있어요(장면을 더하면 숨은그림 · 다른그림에 함께 나와요) */
 const PZ: Record<string, string> = Object.fromEntries(["picnic", "bakery", "train", "whale", "penguin", "concert", "balloon", "dino", "pirate", "starcamp", "bee", "frog"].map((k) => [k, HIDEAWAY[k][0]]));
-const SCN = (k: string) => HIDEAWAY[k]?.[1] || "";
-const scName = (k: string) => HIDEAWAY[k]?.[0] || "";
+const SCN = (k: string) => (HIDE_REAL[k] || HIDEAWAY[k])?.[1] || "";
+const scName = (k: string) => (HIDE_REAL[k] || HIDEAWAY[k])?.[0] || "";
 /** 그 반에서 볼 수 있는 장면만(파랑새반 · 푸언니 책 그림은 파랑새반 · 토끼반에서만) */
 const openScn = (l: string[]) => l.filter((k) => !HIDEAWAY[k][2] || isBlueClass());
-/** 같은 그림이 되풀이되지 않게: 모든 그림을 한 번씩 볼 때까지 아직 안 본 그림만 골라요(친구마다 이 기기에 기억해요) */
-export function nextScene(kind: string, l: string[]): string {
+/** 같은 그림이 되풀이되지 않게: 모든 그림을 한 번씩 볼 때까지 아직 안 본 그림만 골라요(친구마다 이 기기에 기억해요). first 에 적은 그림을 먼저 보여 줘요 */
+export function nextScene(kind: string, l: string[], first: string[] = []): string {
   const K = "kk-seen-" + (st.me || ""); let all: Record<string, string[]> = {};
   try { all = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch { /* 저장 공간을 못 써도 놀이는 돼요 */ }
   let seen = Array.isArray(all[kind]) ? all[kind] : [];
   let left = l.filter((k) => !seen.includes(k));
   if (!left.length) { seen = seen.slice(-Math.min(3, l.length - 1)); left = l.filter((k) => !seen.includes(k)); }
-  const k = rp(left);
+  const k = rp(left.some((q) => first.includes(q)) ? left.filter((q) => first.includes(q)) : left);
   try { localStorage.setItem(K, JSON.stringify({ ...all, [kind]: [...seen, k] })); } catch { /* 위와 같아요 */ }
   return k;
 }
@@ -231,20 +232,23 @@ const hitR = (r: number) => Math.max(r * 1.1, 4.4);
 export const hideApart = (a: Hideaway, b: Hideaway) => Math.hypot(a[2] - b[2], a[3] - b[3]) > Math.max(hitR(a[4]), hitR(b[4])) * 1.1;
 export const pickHides = (l: Hideaway[]): Hideaway[] => sh(l).slice(0, HIDE_N);
 function initHidden() {
-  const key = nextScene("hidden", openScn(Object.keys(HIDEAWAY))), targets = pickHides(HIDEAWAY[key][3]);
-  Object.assign(G, { key, targets, items: targets.map(([, , x, y, r], t) => ({ t, x, y, r })), found: [] as number[], hint: -1 });
+  const real = Object.keys(HIDE_REAL), key = nextScene("hidden", [...real, ...openScn(Object.keys(HIDEAWAY))], real);
+  const targets: RealHide[] = HIDE_REAL[key] ? sh(HIDE_REAL[key][2]).slice(0, HIDE_N) : pickHides(HIDEAWAY[key][3]).map(([n, c, x, y, r]) => [n, c, [[x, y, r]]]);
+  Object.assign(G, { key, targets, items: targets.flatMap(([, , P], t) => P.map(([x, y, r]) => ({ t, x, y, r }))), found: [] as number[], hint: -1 });
   hintLater("hidden", hidLeft);
 }
 const hidLeft = () => (G.items as { t: number }[]).findIndex((it) => !G.found.includes(it.t));
+/** 보기 그림: art/emoji 에 없는 물건은 art/hide/obj 에서 */
+const hidPic = (c: string) => `<img src="art/${/^[0-9a-f]{4,5}$/.test(c) ? `emoji/${c}.webp` : `hide/obj/${c}.svg`}" alt="">`;
 function hiddenHtml() {
-  const T = G.targets as Hideaway[];
-  const field = `<div class="hfield" data-zoom="1"><svg viewBox="0 0 100 100" class="hscn" role="img" aria-label="${scName(G.key)}"><image href="${SCN(G.key)}" width="100" height="100"/><clipPath id="hdc">${T.map(([, , x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 1.12}"/>`).join("")}</clipPath><image href="art/hide/hd-${G.key}.webp" width="100" height="100" clip-path="url(#hdc)"/></svg>${(G.items as any[]).map((it, i) => { const r = hitR(it.r), ok = G.found.includes(it.t); return `<button class="hit${ok ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${(it.x - r).toFixed(1)}%;top:${(it.y - r).toFixed(1)}%;width:${(r * 2).toFixed(1)}%;height:${(r * 2).toFixed(1)}%" data-act="g" data-arg="i:${i}" aria-label="${ok ? T[it.t][0] : "그림 속 " + (i + 1)}"></button>`; }).join("")}</div>`;
-  const targets = `<div class="htargets">${T.map(([nm, c], t) => `<span class="ht${G.found.includes(t) ? " ok" : ""}"><span class="crop"><img src="art/emoji/${c}.webp" alt=""></span><small>${nm}</small></span>`).join("")}</div>`;
+  const T = G.targets as RealHide[], over = HIDE_REAL[G.key] ? "" : `<clipPath id="hdc">${T.map(([, , P]) => P.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 1.12}"/>`).join("")).join("")}</clipPath><image href="art/hide/hd-${G.key}.webp" width="100" height="100" clip-path="url(#hdc)"/>`;
+  const field = `<div class="hfield" data-zoom="1"><svg viewBox="0 0 100 100" class="hscn" role="img" aria-label="${scName(G.key)}"><image href="${SCN(G.key)}" width="100" height="100"/>${over}</svg>${(G.items as any[]).map((it, i) => { const r = hitR(it.r), ok = G.found.includes(it.t); return `<button class="hit${ok ? " found" : ""}${G.hint === i ? " hint" : ""}" style="left:${(it.x - r).toFixed(1)}%;top:${(it.y - r).toFixed(1)}%;width:${(r * 2).toFixed(1)}%;height:${(r * 2).toFixed(1)}%" data-act="g" data-arg="i:${i}" aria-label="${ok ? T[it.t][0] : "그림 속 " + (i + 1)}"></button>`; }).join("")}</div>`;
+  const targets = `<div class="htargets">${T.map(([nm, c], t) => `<span class="ht${G.found.includes(t) ? " ok" : ""}"><span class="crop">${hidPic(c)}</span><small>${nm}</small></span>`).join("")}</div>`;
   if (G.zoom) return `<div class="gzoom gzh" role="dialog" aria-label="크게 보기"><div class="gzt"><b>찾은 그림 ${G.found.length}/${T.length}</b>${zoomBtn()}</div><div class="zb">${field}</div>${targets}</div>`;
   return `<p class="gq"><b>${scName(G.key)}</b>에 숨은 그림을 찾아요!</p>${field}${targets}<p class="tiny gtip">🔍 누르면 크게 · 40초 뒤 힌트 ✨</p>`;
 }
 function hiddenTap(i: number) {
-  const it = G.items[i], T = G.targets as Hideaway[];
+  const it = G.items[i], T = G.targets as RealHide[];
   if (!it || G.found.includes(it.t)) return;
   G.found.push(it.t); sfx("pop"); say(cheer("found")); G.hint = -1;
   if (G.found.length === T.length) { G.zoom = false; paint(); win("숨은 그림을 모두 찾았어요! 명탐정이에요!"); return; }
