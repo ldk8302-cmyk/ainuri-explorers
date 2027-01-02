@@ -3,6 +3,7 @@
 #   하루 한도(모델마다 100번)를 넘는 양은 BATCH=1 을 붙여 묶음으로 맡기고, 나온 이름으로 fetch <이름>
 #   BOOK=pu3 python3 -B scripts/voice/gemini_cast.py pick <books.json> <대사폴더> <고른폴더> [인물…]   — 줄마다 가장 좋은 한 벌을 골라요(글자 · 끝 억양 · 높낮이 · 같은 목소리)
 #   BOOK=pu python3 -B scripts/voice/gemini_cast.py join <books.json> <고른폴더> public/voice   — 설명은 그대로 두고 대사만 바꿔 넣어요 → level.py --check(새 책은 chirp_ko.py join TALK=고른폴더)
+# 푸언니(pu)는 예전 목소리 그대로 두고, 나머지는 넣을 때 억양 폭을 절반으로 줄여요(calm · pip install praat-parselmouth). 이미 줄인 녹음을 다시 줄이지 않게 늘 고른폴더의 원본에서 넣어요
 # VOICE 는 사용자가 견본을 듣고 고른 목소리라 바꾸지 않아요. 돈이 드는 목소리: 쓴 돈은 gemini_tts.py 가 기록하고 한도에서 멈춰요
 import importlib, json, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -59,9 +60,32 @@ def style(book):
 def lines(book, path):
     """[(줄 번호, 토막 번호, 인물, 대사)…] — path 는 BOOKS_OUT 으로 뽑은 책 글(json). 연기 지시가 있는 대사만(아기 울음처럼 지시가 없는 줄은 지금 녹음 그대로)"""
     import chirp_ko; S = style(book)
-    L = [(i - 1, j, w, x) for i, p in enumerate(chirp_ko.book_parts(book, json.load(open(path))[book]["lines"])) for j, (w, x) in enumerate(p) if w != "narr" and ((i - 1, j) in S or i - 1 in S)]
+    L = [(i - 1, j, w, x) for i, p in enumerate(chirp_ko.book_parts(book, json.load(open(path))[book]["lines"])) for j, (w, x) in enumerate(p) if w not in ("narr", "pu") and ((i - 1, j) in S or i - 1 in S)]  # 푸언니(pu)는 예전 목소리(story_cast.py) 그대로예요
     import story_cast as c  # 여럿이 함께 말하는 줄(all · chaebin+jia)은 한 사람씩 따로 녹음하고(토막 이름 "0+roun") 고를 때 겹쳐요
     return [(n, j if len(g) < 2 else f"{j}+{q}", q, x) for n, j, w, x in L for g in [c.group(w)] for q in g]
+CALM, YOUNG = .5, 1.1  # 🤫 억양 폭은 절반으로, 아이들 음색은 조금 더 어리게(사용자가 견본을 듣고 고름: 감정이 과하고 어른 같다고 해서 고쳤어요)
+KIDS = set("chaebin chaeeun baby mongi kongi apple hayul somin jia roun siwoo juhwan gyeol saebom harin yunsik elephant monkey parrot frog".split())
+EASE = {("ocean", 4): (.7, 1.1), ("jungle", 107): (.5, 1.0)}  # 그대로 누르면 발음이 흐려지는 줄: (억양 폭, 음색)
+puff = lambda x, st: [t for w, t in zip(x.split(), st) if re.match(r"\W*푸", w)]  # 푸언니 · 푸동이 … 낱말이 시작되는 시각
+def calm(y, who, sr, keep=(), how=None):
+    """높낮이의 폭만 줄여요(가운데 높이 · 빠르기 · 길이는 그대로라 낱말 시각이 바뀌지 않아요). 숨소리 · 자음은 원래 소리 그대로 둬요 — 함께 누르면 흐려져요.
+    keep: "푸"로 시작하는 낱말의 시각(puff). 우리말 "푸"와 "부"는 첫소리 높이로도 구별돼서, 첫 글자만 원래 소리 · 높이를 남겨요(안 그러면 "부언니"로 들려요)"""
+    import numpy as np, parselmouth; from parselmouth.praat import call
+    width, young = how or (CALM, YOUNG); s = parselmouth.Sound(y.astype("float64"), sr); f = s.to_pitch_ac(pitch_floor=75, pitch_ceiling=900).selected_array["frequency"]; f = f[f > 0]
+    if len(f) < 5: return y
+    m = float(np.median(f)); lo, hi = max(75, m * .45), min(900, m * 2.4); src, k, first = s, width, []
+    if len(keep):
+        M = call(s, "To Manipulation", .005, lo, hi); P = call(M, "Extract pitch tier"); N = call("Create PitchTier", "n", 0, len(y) / sr); k = 1.0
+        q = [(call(P, "Get time from index", i), call(P, "Get value at index", i)) for i in range(1, call(P, "Get number of points") + 1)]
+        for t0 in keep:
+            on0 = next((t for t, *_ in q if t > t0 - .04), t0); first.append((min(t0, on0) - .15, on0)); q = [(t, h, max((w[0] if w else 0), float(np.interp(t, [on0 - .02, on0, on0 + .12, on0 + .22], [0, 1, 1, 0])))) for t, h, *w in q]
+        for t, h, w in q: call(N, "Add point", t, m * (h / m) ** (width + (1 - width) * w))
+        call([M, N], "Replace pitch tier"); src = call(M, "Get resynthesis (overlap-add)")
+    z = call(src, "Change gender", lo, hi, young if who in KIDS else 1.0, 0.0, k, 1.0).values[0].astype(np.float32); z = np.pad(z, (0, max(0, len(y) - len(z))))[:len(y)]
+    p = s.to_pitch_ac(time_step=.004, pitch_floor=max(75, m * .5), pitch_ceiling=900); v = p.selected_array["frequency"] > 0; v = v & np.r_[[False] * 3, v[:-3]]  # 울림이 시작되고 12ms 까지는 원래 소리
+    on = np.interp(np.arange(len(y)) / sr, p.xs(), v.astype(float)); k = int(.008 * sr); on = np.convolve(on, np.ones(k) / k, "same")
+    for a, b in first: on *= np.interp(np.arange(len(y)) / sr, [a - .02, a, b + .09, b + .12], [1, 0, 0, 1])  # "푸" 한 글자는 원래 소리
+    r = np.sqrt(((y * on) ** 2).mean() / max(1e-12, ((z * on) ** 2).mean())); return (y * (1 - on) + z * r * on).astype(np.float32)
 say_as = lambda S, n, j: S.get((n, j)) or S[n]
 name = lambda n, j: f"ko{n:03d}" + ("" if j == 1 else f"_{j}")
 def make(path, out, who, takes):
@@ -88,10 +112,10 @@ def burst(p):
     y, sr = sf.read(p, dtype="float32"); w = sr // 200; e = np.sqrt((y[:len(y) // w * w].reshape(-1, w) ** 2).mean(1)); a = np.argmax(e > e.max() * .02) * .005
     t = parselmouth.Sound(y.astype("float64"), sr).to_pitch_ac(time_step=.002, pitch_floor=150, pitch_ceiling=800, voicing_threshold=.5); v = [u for u, f in zip(t.xs(), t.selected_array["frequency"]) if f > 0 and u > a - .02]
     return (v[0] - a) * 1000 if v else 0
-def chorus(G, to):
+def chorus(G, to, who):
     """다 같이 말하는 줄: 사람마다 여러 벌 가운데 말 빠르기와 쉬는 자리가 가장 잘 맞는 벌끼리 골라 겹쳐요"""
     import itertools, librosa, numpy as np, soundfile as sf; from chirp_ko import trim; from polish import SR; from story_cast import level, together
-    Y = [[trim(librosa.resample(y, orig_sr=r, target_sr=SR) if r != SR else y) for y, r in (sf.read(p, dtype="float32") for p in g)] for g in G]
+    Y = [[trim(calm(librosa.resample(y, orig_sr=r, target_sr=SR) if r != SR else y, w, SR)) for y, r in (sf.read(p, dtype="float32") for p in g)] for g, w in zip(G, who)]
     def shape(y): e = librosa.feature.rms(y=y)[0]; e = np.interp(np.linspace(0, 1, 200), np.linspace(0, 1, len(e)), e); e = np.sqrt(e / e.max()); return (e - e.mean()) / e.std()
     E = [[shape(y) for y in g] for g in Y]; top = None
     for c in itertools.product(*[range(len(g)) for g in Y]):
@@ -126,7 +150,7 @@ def pick(path, out, dst, who):
         if n not in best or sc > best[n][0]: best[n] = (sc, k, bad)
     both = {}
     for n in [n for n in best if "+" in str(n[1])]: both.setdefault((n[0], int(str(n[1]).split("+")[0])), []).append(n)
-    for (a, j), g in sorted(both.items()): chorus([[f"{out}/{k}.wav" for k in X if X[k][0] == n and M[k][0] > max(M[q][0] for q in X if X[q][0] == n) - .12] for n in g], f"{dst}/ko{a:03d}_{j}.wav")
+    for (a, j), g in sorted(both.items()): chorus([[f"{out}/{k}.wav" for k in X if X[k][0] == n and M[k][0] > max(M[q][0] for q in X if X[q][0] == n) - .12] for n in g], f"{dst}/ko{a:03d}_{j}.wav", [n[1].split("+")[1] for n in g])
     for n, (sc, k, bad) in sorted(best.items(), key=lambda v: (v[0][0], str(v[0][1]))):
         _, w, x = X[k]; q, f0, wide, end, *_, h = M[k]; to = f"{dst}/ko{n[0]:03d}_{n[1]}"; shutil.copy(f"{out}/{k}.wav", to + ".wav"); json.dump([w, x, round(sc, 2), k.split('_t')[1], round(q, 2), round(f0), round(wide, 1), round(end, 1), h], open(to + ".json", "w"), ensure_ascii=False)
         print(f"{n[0]:3d} {w:8s}{say_as(T, *n)[:2]} 점수 {sc:.2f} {k.split('_t')[1]} 글자 {q:.2f} 높이 {f0:.0f} 폭 {wide:.1f} 끝 {end:+.1f}", x, "→", h, {a: round(b, 2) for a, b in bad.items() if b > .06})
@@ -136,11 +160,12 @@ def join(path, best, dst):
     book = os.environ["BOOK"]; rows = json.load(open(path))[book]["lines"]; tp = os.path.join(dst, "tm.json"); TM = json.load(open(tp)); even = lambda y: y * 10 ** ((-20 - loud(y)) / 20)
     asr = WhisperModel(os.environ.get("FW_MODEL", "small"), device="cpu", compute_type="int8", cpu_threads=4); out = {}
     for i, ((t, h, *_), ps) in enumerate(zip(rows, ck.book_parts(book, rows))):
-        f = {j: f"{best}/ko{i - 1:03d}_{j}.wav" for j, (w, _) in enumerate(ps) if w != "narr" and os.path.exists(f"{best}/ko{i - 1:03d}_{j}.wav")}
+        f = {j: f"{best}/ko{i - 1:03d}_{j}.wav" for j, (w, _) in enumerate(ps) if w not in ("narr", "pu") and os.path.exists(f"{best}/ko{i - 1:03d}_{j}.wav")}
         if not f: continue
         old = ck.cut(load(f"{dst}/ko/{h}.mp3"), TM[h], ps); z, tm, pos = [np.zeros(int(.05 * SR), np.float32)], [], .05
         for j, (w, x) in enumerate(ps):
             y, st = old[j] if j not in f else (lambda y: (y, c.starts(asr, c.speak(x, "ko"), y, "ko")))(ck.trim(warm(load(f[j]))))
+            if j in f and len(c.group(w)) < 2: y = calm(y, w, SR, puff(x, st), EASE.get((book, i - 1)))
             y = even(y).astype(np.float32); n = ck.W; y[:n] *= np.linspace(0, 1, n); y[-n:] *= np.linspace(1, 0, n); gap = .12 if j == len(ps) - 1 else .3 if w == "narr" else .4
             tm += [pos + v for v in st]; z += [y, np.zeros(int(gap * SR), np.float32)]; pos += len(y) / SR + gap
         if len(ps) == 1: tm = [round(.01 * k, 3) for k in range(len(t.split()) - len(tm))] + tm  # 이름표("하율:")는 소리 없이 지나가요
