@@ -112,11 +112,29 @@ function fitNotes() {
   document.querySelectorAll<HTMLElement>("#app > .note, #app > .clsname").forEach((e) => { const s = getComputedStyle(e); if (e.offsetHeight && s.position !== "fixed" && s.position !== "absolute") h += e.offsetHeight + Math.max(0, parseFloat(s.marginTop)) + Math.max(0, parseFloat(s.marginBottom)); });
   const v = h ? Math.ceil(h) + "px" : ""; if (document.documentElement.style.getPropertyValue("--nt") !== v) document.documentElement.style.setProperty("--nt", v);
 }
+/** 창(팝업)은 한 화면에 다 들어오게: 넘치면 옆으로 넓혀 두 줄로 나누고, 들어가는 가장 큰 크기로 맞춰요 */
+function fitModal() {
+  document.querySelectorAll<HTMLElement>(".modal > .mbox:not(.lzbox):not(.lvbox):not(.tcw):not(.wpbox):not(.growbox)").forEach((m) => {
+    const s = m.style, top = m.scrollTop, over = () => [m, ...m.querySelectorAll<HTMLElement>(".fscr")].some((e) => e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2);
+    if (m.parentElement!.id === "stampm") return; // 도장이 쾅 찍히는 움직임 때문에 넘친 것처럼 재져요(늘 한 화면에 들어와요)
+    m.classList.remove("two"); s.zoom = s.width = s.maxWidth = s.maxHeight = "";
+    if (!m.matches(".csbox, .fbox") && !over()) return;
+    m.classList.add("two"); s.maxWidth = "none";
+    const at = (z: number, w: number) => { s.zoom = String(z); s.width = Math.min(w, innerWidth - 40) / z + "px"; s.maxHeight = (innerHeight - 24) / z + "px"; return !over(); };
+    let z = 1.5; for (; z > 0.79; z -= 0.05) if (at(z, 940) || at(z, 1160)) break;
+    // 펼친 긴 글처럼 그래도 넘치면: 넓은 한 줄로 두고 위아래로 내려 봐요(잘려서 안 보이는 것은 없게)
+    if (z <= 0.79) { m.classList.remove("two"); at(1, 1120); }
+    m.scrollTop = top;
+  });
+  // 단계 고르기: 이름이 두 줄이 되어 조금 넘치면 살짝 줄여요
+  const L = document.querySelector<HTMLElement>(".modal > .mbox.lvbox");
+  if (L) { const s = L.style; s.zoom = s.width = s.maxHeight = ""; for (let z = 0.97; z > 0.8 && L.scrollHeight > L.clientHeight + 2; z -= 0.03) { s.zoom = String(z); s.width = (innerWidth - 48) / z + "px"; s.maxHeight = (innerHeight - 24) / z + "px"; } }
+}
 let busy = false;
 export function fitNow() {
   if (busy) return;
   busy = true;
-  try { fitNotes(); pagers(); fitPlay(); fitLesson(); } catch (e) { console.warn("fit", e); }
+  try { fitNotes(); pagers(); fitPlay(); fitLesson(); fitModal(); } catch (e) { console.warn("fit", e); }
   mo?.takeRecords(); busy = false;
 }
 let mo: MutationObserver | null = null;
@@ -125,5 +143,7 @@ export function initFit() {
   mo = new MutationObserver(() => fitNow());
   mo.observe(document.body, { childList: true, subtree: true });
   addEventListener("resize", fitNow);
+  // 창 속 그림이 늦게 뜨거나 접힌 글을 펼치면 다시 맞춰요
+  for (const ev of ["load", "toggle"]) document.addEventListener(ev, (e) => { if ((e.target as Element)?.closest?.(".modal > .mbox")) fitNow(); }, true);
   document.fonts?.ready.then(fitNow).catch(() => { /* */ });
 }

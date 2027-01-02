@@ -91,3 +91,36 @@ test.describe("문제판 크기", () => {
     expect(await f.evaluate(async () => { (window as any).__kk.demoLv("h", 4, "lv:hstory", ""); await new Promise((r) => setTimeout(r, 450)); const q = document.querySelector(".qtext")!; return q.scrollHeight - q.clientHeight; })).toBeLessThanOrEqual(1);
   });
 });
+
+for (const [name, W, H] of [["세로로 든 휴대폰", 412, 840], ["가로 휴대폰", 840, 412]] as [string, number, number][]) test.describe("밀기 · 창 " + name, () => {
+  test.use({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true });
+  test("섬은 한 번 밀면 한 섬 넘어가 그대로 있고, 놀이방은 위아래로 밀려요", async ({ page }, info) => {
+    test.skip(info.project.name !== "w360", "한 번만 봐요");
+    const f = await enter(page), cdp = await page.context().newCDPSession(page), up = H > W, fw = Math.max(W, H), fh = Math.min(W, H);
+    // 틀 안에서 본 방향(가로 · 세로)으로 진짜 손가락처럼 밀어요
+    const drag = async (x: number, y: number, dx: number, dy: number) => {
+      const at = (t: number) => { const a = fw * x + dx * t, b = fh * y + dy * t; return up ? { x: W - b, y: a } : { x: a, y: b }; };
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at(0)] });
+      for (let i = 1; i <= 10; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [at(i / 10)] }); await page.waitForTimeout(16); }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await page.waitForTimeout(900);
+    };
+    const isle = () => f.evaluate(() => { const r = document.getElementById("isrow")!, on = [...r.children].findIndex((c) => c.classList.contains("on")), c = r.children[on] as HTMLElement; return [on, Math.abs(c.offsetLeft + c.offsetWidth / 2 - r.clientWidth / 2 - r.scrollLeft) < 4]; });
+    await act(f, "tab", "map"); await expect(f.locator("#isrow")).toBeVisible();
+    await drag(0.42, 0.5, -130, 0); expect(await isle()).toEqual([1, true]);
+    await drag(0.42, 0.5, -130, 0); expect(await isle()).toEqual([2, true]);
+    await drag(0.25, 0.5, 130, 0); expect(await isle()).toEqual([1, true]);
+    await act(f, "games"); await expect(f.locator(".pgv")).toBeVisible();
+    await drag(0.4, 0.8, 0, -150); expect(await f.evaluate(() => document.querySelector(".pgv")!.scrollTop)).toBeGreaterThan(100);
+    await expect(f.locator(".game")).toHaveCount(0); // 밀었을 뿐 놀이가 열리지는 않아요
+  });
+  test("창은 밀지 않아도 한 화면에 다 들어와요", async ({ page }, info) => {
+    test.skip(info.project.name !== "w360", "한 번만 봐요");
+    const f = await enter(page); await f.evaluate(() => { (window as any).__kkFx = 1; (window as any).__kk.parent.pass(); });
+    await act(f, "tab", "map"); const me = await f.evaluate(() => (window as any).__kk.st.me as string);
+    for (const [a, g] of [["reg", "0"], ["friend", me], ["report", me], ["lvpick", "h"], ["acct", ""], ["settings", ""], ["install", ""], ["stkHelp", ""], ...["gate", "share", "reset", "del", "bak", "priv", "guide", "more", "out"].map((k) => ["acctStep", k])]) {
+      await act(f, a, g); await expect(f.locator(".modal > .mbox").last(), a + g).toBeVisible();
+      await expect.poll(() => f.evaluate(() => { const m = [...document.querySelectorAll<HTMLElement>(".modal > .mbox")].pop()!, r = m.getBoundingClientRect(); return [m, ...m.querySelectorAll<HTMLElement>(".fscr")].every((e) => e.scrollHeight <= e.clientHeight + 3 && e.scrollWidth <= e.clientWidth + 3) && r.top >= 0 && r.bottom <= innerHeight + 1; }), { message: a + ":" + g, timeout: 2500 }).toBe(true);
+      await f.evaluate(() => document.querySelectorAll(".modal").forEach((e) => e.remove()));
+    }
+  });
+});

@@ -3,6 +3,7 @@ import { CHAPTERS } from "../data/regions";
 import { emojify } from "./emoji";
 import { mapView, ui } from "./views";
 import { sfx } from "../core/sound";
+import { dragX } from "./drag";
 
 const row = () => document.getElementById("isrow");
 const left = (r: HTMLElement, k: number) => { const c = r.children[k] as HTMLElement; return c.offsetLeft + c.offsetWidth / 2 - r.clientWidth / 2; };
@@ -33,14 +34,14 @@ export const stepIsle = (d: number) => { const r = row(); if (r) goIsle(now(r) +
 export function bindIsles() {
   const r = row();
   if (!r) return;
-  let t = 0;
+  let t = 0, held = false, from = 0;
   r.scrollLeft = left(r, now(r));
   r.addEventListener("scroll", () => {
-    clearTimeout(t);
-    t = window.setTimeout(() => { if (!r.isConnected) return; delete r.dataset.to; pick(near(r)); }, 110);
-    if (r.dataset.to === undefined) pick(near(r)); // 손으로 미는 동안 바로바로
+    clearTimeout(t); if (held) return;
+    // 마우스 휠 · 터치판으로 민 뒤에는 가까운 섬에 맞춰 서요
+    t = window.setTimeout(() => { if (!r.isConnected || held) return; const k = r.dataset.to !== undefined ? Number(r.dataset.to) : near(r); delete r.dataset.to; if (Math.abs(left(r, k) - r.scrollLeft) > 3) goIsle(k); else pick(k); }, 140);
   }, { passive: true });
-  // 손을 대면 화살표로 가던 길은 잊어요
-  r.addEventListener("pointerdown", () => { delete r.dataset.to; }, { passive: true });
-  new ResizeObserver(() => { if (r.isConnected) r.scrollLeft = left(r, now(r)); }).observe(r);
+  // 손가락으로 밀기: 조금만(1/6) 밀거나 휙 넘겨도 다음 섬으로, 한 번에 한 섬씩
+  dragX(r, (d, v) => { held = false; const go = Math.abs(v) > 0.35 ? Math.sign(v) : Math.abs(d) > r.clientWidth / 6 ? Math.sign(d) : 0; goIsle(from + go); }, () => { held = true; clearTimeout(t); from = now(r); delete r.dataset.to; });
+  new ResizeObserver(() => { if (r.isConnected && !held && r.dataset.to === undefined) r.scrollLeft = left(r, now(r)); }).observe(r);
 }
