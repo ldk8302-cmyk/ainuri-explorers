@@ -23,6 +23,23 @@ export function frameFit(v: { x: number; y: number; w: number; h: number }, pad:
   const k = Math.min(H / WIDE_H, W / min), fw = Math.ceil(W / k), fh = Math.ceil(H / k);
   return { up, k, fw, fh, cx: v.x + l + w / 2, cy: v.y + (up ? t : 0) + h / 2 };
 }
+/** index.html 이 부르는 첫 파일 이름(배포할 때마다 달라요) */
+export const entryOf = (html: string) => html.match(/assets\/index-[\w-]+\.js/)?.[0] || "";
+/** 🔄 앱을 켜 둔 채 새 버전이 올라오면: 다시 들어왔을 때 · 홈에서 쉬고 있을 때만 새로 열어요(공부 중에는 건드리지 않아요) */
+function fresh(f: HTMLIFrameElement) {
+  const mine = entryOf(document.documentElement.outerHTML); if (!mine) return;
+  let at = 0;
+  const look = async () => {
+    if (document.hidden || Date.now() - at < 60000) return; at = Date.now();
+    try {
+      const r = await fetch(location.href.split("#")[0], { cache: "no-store" }), now = r.ok ? entryOf(await r.text()) : ""; if (!now || now === mine) return;
+      const d = f.contentDocument, idle = d?.querySelector(".whome, #tapgo") && !d.querySelector(".modal, #storym, .quest, .arc"), K = "kk-fresh";
+      if (!idle || sessionStorage.getItem(K) === now) return; // 같은 버전으로 두 번 다시 열지 않아요
+      sessionStorage.setItem(K, now); location.reload();
+    } catch { /* 인터넷이 없으면 그대로 */ }
+  };
+  document.addEventListener("visibilitychange", look); addEventListener("pageshow", look); setInterval(look, 300000); setTimeout(look, 4000);
+}
 /** 틀을 만들고 기기 크기에 맞춰요 */
 export function openFrame() {
   const f = document.createElement("iframe"), pad = document.createElement("i");
@@ -44,7 +61,7 @@ export function openFrame() {
   /** 글자판이 밀어 올린 화면을 제자리로 */
   const back = () => { if (!typing()) { scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; fit(); } };
   document.body.style.cssText = "margin:0;overflow:hidden;background:#1d2160;touch-action:none;position:fixed;inset:0";
-  document.body.replaceChildren(pad, f); fit(); f.src = location.href;
+  document.body.replaceChildren(pad, f); fit(); f.src = location.href; fresh(f);
   const soon = () => { fit(); setTimeout(fit, 250); };
   for (const e of ["resize", "orientationchange", "pageshow", "fullscreenchange"]) addEventListener(e, soon);
   vv?.addEventListener("resize", fit); vv?.addEventListener("scroll", fit);

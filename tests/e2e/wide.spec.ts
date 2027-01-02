@@ -63,6 +63,9 @@ test.describe("여러 화면", () => {
     await page.setViewportSize({ width: 740, height: 340 });
     await f.evaluate(() => { const n = document.createElement("div"); n.className = "note warn"; n.textContent = "인터넷을 확인해 주세요."; document.querySelector("#app > .title")!.after(n); });
     await fits("알림 줄", 740, 340);
+    // 🛠️ 관리자 줄 · 세로로 든 폰(사용자가 보내 준 사진)
+    await f.evaluate(() => { document.querySelector("#app > .note")!.outerHTML = `<div class="note opbar opon"><b>🛠️ 관리자</b><span class="opbt"><button class="ghost">🏫 반 바꾸기</button><button class="ghost">나가기</button></span></div>`; });
+    await page.setViewportSize({ width: 412, height: 840 }); await fits("관리자 줄", 412, 840); await page.setViewportSize({ width: 740, height: 340 });
     // 글자판이 올라왔다 내려가도 원래대로 돌아와요
     await f.evaluate(() => { document.querySelector("#app > .note")!.remove(); const i = document.createElement("input"); i.id = "tt"; document.querySelector("#app")!.append(i); i.focus(); });
     await page.setViewportSize({ width: 740, height: 160 }); await page.waitForTimeout(900); await f.evaluate(() => document.getElementById("tt")!.remove());

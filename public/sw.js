@@ -12,8 +12,9 @@ self.addEventListener("fetch", (e) => {
   if (r.method !== "GET" || new URL(r.url).origin !== self.location.origin) return;
   // 녹음(mp3)·부분 받기(Range)는 브라우저가 직접 받게 둬요. 서비스 워커를 거치면 안드로이드에서 소리가 중간에 멈출 수 있어요
   if (r.headers.has("range") || r.destination === "audio" || /\.mp3(\?|$)/.test(r.url)) return;
+  // 화면(index.html)은 브라우저가 간직해 둔 것을 쓰지 않고 꼭 새로 물어봐요(그러지 않으면 배포 뒤 10분쯤 예전 화면이 나와요)
   e.respondWith(
-    fetch(r).then((res) => {
+    (r.mode === "navigate" ? fetch(r.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(r)).then((res) => {
       if (res && res.ok && res.type === "basic") { const c = res.clone(); caches.open(CACHE).then((ca) => ca.put(r, c)).catch(() => {}); }
       return res;
     }).catch(() => caches.match(r).then((m) => m || caches.match("./")))
