@@ -8,13 +8,16 @@ test("⏰ 시계 읽기: 보는 방법을 먼저 배우고 퀴즈로 가요", as
   await expect(p.locator(".psubj")).toHaveCount(0);
   const n = await p.locator(".tgl").count(); expect(n).toBeGreaterThanOrEqual(8);
   await p.locator(".tgfoot .pri").click();
-  // 몇 시: 숫자를 누르면 그 시로 바뀌어요
+  // 짧은 바늘 보기(1쪽): 숫자를 누르면 그 시로 바뀌어요
   await p.locator('[data-g="step:1"]').click();
+  await p.locator('#tgfig [data-g="n:8"]').click(); await expect(p.locator("#tgsay")).toHaveText("8시");
+  // 짧은 바늘로 몇 시 · 몇 시쯤을 먼저 익히고, 몇 시(5쪽) → 몇 시 30분(6쪽)으로 이어져요
+  for (let i = 2; i <= 5; i++) await p.locator('[data-g="step:1"]').click();
   await p.locator('#tgfig [data-g="n:8"]').click(); await expect(p.locator("#tgsay")).toHaveText("8시");
   await p.locator('[data-g="step:1"]').click();
   await p.locator('#tgfig [data-g="n:12"]').click(); await expect(p.locator("#tgsay")).toHaveText("12시 30분");
   // 화면마다 옆으로 넘치지 않아요
-  for (let i = 2; i < n - 1; i++) { await p.locator('[data-g="step:1"]').click(); expect(await p.locator(".tgbox").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0); }
+  for (let i = 6; i < n - 1; i++) { await p.locator('[data-g="step:1"]').click(); expect(await p.locator(".tgbox").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0); }
   // 마음대로 시계: + 1시간, 긴 바늘 끌기(12 → 3, 정각에서 15분)
   await expect(p.locator("#tgsay")).toHaveText("10시 10분");
   await p.locator('[data-g="add:60"]').click(); await expect(p.locator("#tgsay")).toHaveText("11시 10분");
