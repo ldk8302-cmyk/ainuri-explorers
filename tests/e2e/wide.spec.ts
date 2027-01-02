@@ -186,3 +186,13 @@ test("상점 무대: 배경이 칸 끝까지 꽉 차고 캐릭터는 바닥에 �
     expect(g, String(pv)).toEqual({ side: true, top: true, bottom: true, feet: true, bar: true });
   }
 });
+
+for (const [w, h] of [[412, 840], [840, 412], [1280, 800], [1024, 768], [768, 884]]) test(`첫 화면 ${w}×${h}: 제목은 크게, 시작 단추는 가운데 크게`, async ({ page }, info) => {
+  test.skip(info.project.name !== "w360", "한 번만 봐요");
+  await page.addInitScript(() => { (window as any).__tapStart = true; }); await page.setViewportSize({ width: w, height: h }); await page.goto("http://localhost:4173/?wide=on");
+  const f = page.frame("kkwide")!; await expect(f.locator("#tapgo .stbtn")).toBeVisible(); await page.waitForTimeout(1500);
+  const g = await f.evaluate(() => { const W = innerWidth, H = innerHeight, R = (s: string) => { const e = document.querySelector(s)!, r = document.createRange(); r.selectNodeContents(e); return s === ".stt" ? r.getBoundingClientRect() : e.getBoundingClientRect(); }, t = R(".stt"), b = R(".stbtn"), s = R(".stsub");
+    const inside = [".stt", ".stbtn", ".stnuri", ".stf.f1", ".stf.f3"].filter((q) => { const r = R(q); return r.left < -6 || r.top < -6 || r.right > W + 6 || r.bottom > H + 6; });
+    return { off: Math.abs(b.left + b.width / 2 - W / 2) < 6 && Math.abs(t.left + t.width / 2 - W / 2) < 6, title: t.width / W > 0.58, btn: b.width / W > 0.35 && b.height > 120, apart: t.bottom <= s.bottom && s.bottom < b.top, inside }; });
+  expect(g).toEqual({ off: true, title: true, btn: true, apart: true, inside: [] });
+});

@@ -413,3 +413,11 @@ html.wide body:has(.card.play):has(.nextbar) #app { padding-bottom: 12px; }
 /* 말풍선은 얼굴을 가리지 않게 머리 위에 옆으로 길게 · 아래 두 단추는 칸 안에 쏙 */
 .wide .whome .hero .sbub { left: auto; right: 8px; top: 0; width: max-content; max-width: calc(100% - 16px); padding: 5px 14px 7px; font-size: 20px; line-height: 1.25; text-wrap: balance; box-sizing: border-box; }
 .whome .wquick { gap: 10px; } .wide .whome .wq { min-width: 0; padding: 4px 2px; } .whome .wq > span > * { width: 54px; height: 54px; } .whome .wq > span { font-size: 48px; } .whome .wq b { font-size: 25px; }
+
+/* 🌟 첫 화면(사용자 요청: 크게 · 시작 단추는 가운데): 제목은 위 가운데 한 줄, 단추는 가운데 아래, 누리는 왼쪽 · 친구들은 오른쪽 */
+.wide #tapgo { display: block; padding: 0; } .wide #tapgo > .stt, .wide #tapgo > .stsub, .wide #tapgo > .stgo, .wide #tapgo > .stcast { position: absolute; margin: 0; }
+.wide .stt { left: 0; right: 0; top: 4vh; font-size: min(10.4vw, 20vh); line-height: 1.05; white-space: nowrap; -webkit-text-stroke-width: 16px; } .wide .stt span { display: inline-block; } .wide .stt .t2 { font-size: 1.14em; }
+.wide .stsub { left: 0; right: 0; top: calc(4vh + min(10.4vw, 20vh) * 1.3); font-size: min(3.3vw, 36px); -webkit-text-stroke-width: 8px; }
+.wide .stcast { inset: 0; width: 100%; height: 100%; } .wide .stcast img { top: auto; right: auto; bottom: auto; left: auto; margin: 0; height: auto; } .wide .stglow { left: 50%; top: 66%; width: 62vw; height: auto; }
+.wide .stcast .stnuri { left: .4vw; bottom: 3vh; width: min(30.5vw, 72vh); } .wide .stcast .stf.f1 { right: 11vw; bottom: 3vh; width: min(20vw, 42vh); } .wide .stcast .stf.f3 { right: 1.5vw; bottom: 25vh; width: min(15vw, 33vh); }
+.wide .stgo { left: 50%; bottom: 17vh; translate: -50% 0; width: min(39vw, 540px); } .wide .stfeat { display: none; } .wide .stbtn { min-height: 128px; border-width: 7px; font-size: min(4.9vw, 62px); white-space: nowrap; box-shadow: 0 11px 0 #d97f0c, 0 0 44px #ffe08aaa; }
