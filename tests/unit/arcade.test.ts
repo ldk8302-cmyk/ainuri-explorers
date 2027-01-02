@@ -42,8 +42,8 @@ describe("🎪 새 놀이방", () => {
       for (let t = 0; t < 30; t++) expect(new Set(pickSpots(l)).size, k).toBe(5);
     }
   });
-  test("숨은 그림: 장면 104곳에 19개 넘게, 이름은 장면 안에서 서로 다르고 그림이 모두 있어요", () => {
-    expect(Object.keys(HIDEAWAY)).toHaveLength(104);
+  test("숨은 그림: 장면 105곳에 19개 넘게, 이름은 장면 안에서 서로 다르고 그림이 모두 있어요", () => {
+    expect(Object.keys(HIDEAWAY)).toHaveLength(105);
     for (const [k, [nm, src, cls, l]] of Object.entries(HIDEAWAY)) {
       expect(nm).toMatch(/[가-힣]/); expect(existsSync(`public/${src}`), k).toBe(true); expect(existsSync(`public/art/hide/hd-${k}.webp`), k).toBe(true); expect(l.length, k).toBeGreaterThanOrEqual(19); expect(new Set(l.map((h) => h[0])).size, k).toBe(l.length);
       for (const [, c, x, y] of l) { expect(existsSync(`public/art/emoji/${c}.webp`), c).toBe(true); expect(inside(x, y)).toBe(true); }

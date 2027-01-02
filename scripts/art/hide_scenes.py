@@ -40,6 +40,7 @@ SCENES = {
     "zoo": {"name": "동물원", "src": "scenes/sc-hb-zoo.webp", "no": ["거북이", "달팽이", "북"]},
     "park": {"name": "공원", "src": "scenes/sc-hb-park.webp", "no": ["거북이", "나비", "북", "사탕", "오리", "우산"]},
     "rainstreet": {"name": "비 오는 거리", "src": "scenes/sc-hb-rainstreet.webp", "skip": [(19, 37, 25, 45)], "no": ["달팽이", "오리", "우체통", "자", "자전거"]},
+    "oakpicnic": {"name": "큰 나무 아래 소풍", "src": "scenes/sc-hb-oakpicnic.webp", "skip": [(25, 42, 74, 76), (74, 30, 86, 41)], "no": ["무당벌레", "우산", "사과", "버섯", "빵"]},
     "picnic": {"name": "곰 가족 소풍", "src": "scenes/sc-pz-picnic.webp", "skip": [(11, 31, 33, 49), (36, 33, 58, 48), (53, 50, 68, 62), (67, 53, 81, 66)]},
     "bakery": {"name": "토끼 빵집", "src": "scenes/sc-pz-bakery.webp", "skip": [(30, 30, 58, 58), (66, 50, 80, 62), (12, 66, 26, 76), (22, 83, 39, 95)]},
     "train": {"name": "동물 기차", "src": "scenes/sc-pz-train.webp", "skip": [(30, 46, 44, 62), (44, 46, 66, 60), (62, 40, 88, 56)]},
