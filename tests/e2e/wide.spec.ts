@@ -111,6 +111,13 @@ for (const [name, W, H] of [["세로로 든 휴대폰", 412, 840], ["가로 휴�
     await drag(0.25, 0.5, 130, 0); expect(await isle()).toEqual([1, true]);
     await act(f, "games"); await expect(f.locator(".pgv")).toBeVisible();
     await drag(0.4, 0.8, 0, -150); expect(await f.evaluate(() => document.querySelector(".pgv")!.scrollTop)).toBeGreaterThan(100);
+    // 상점: 물건도 종류 단추도 위아래로(사용자 요청). 옆으로 넘치는 것이 없고, 고른 종류와 화살표가 가려지지 않아요
+    await act(f, "tab", "shop"); await act(f, "cat", "4"); await expect(f.locator(".v-shop .pgv")).toBeVisible(); expect(await f.locator(".v-shop .pgr").count()).toBe(0);
+    const shop = await f.evaluate(() => { const q = (s: string) => document.querySelector<HTMLElement>(".v-shop " + s)!, v = q(".pgv"), c = q(".cats"), on = q(".cats .on").getBoundingClientRect(), C = c.getBoundingClientRect(), V = v.getBoundingClientRect(), b = q(".pgb.r").getBoundingClientRect(); return { side: v.scrollWidth - v.clientWidth + c.scrollWidth - c.clientWidth, on: on.top >= C.top - 1 && on.bottom <= C.bottom + 1, arrow: b.top >= V.bottom - 1 }; });
+    expect(shop).toEqual({ side: 0, on: true, arrow: true });
+    await drag(0.8, 0.6, 0, -120); expect(await f.evaluate(() => document.querySelector(".v-shop .pgv")!.scrollTop)).toBeGreaterThan(60);
+    const c0 = await f.evaluate(() => document.querySelector(".cats")!.scrollTop), cx = await f.evaluate(() => { const r = document.querySelector(".cats")!.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; });
+    await drag(cx, 0.6, 0, -120); expect(Math.abs((await f.evaluate(() => document.querySelector(".cats")!.scrollTop)) - c0)).toBeGreaterThan(40);
     await expect(f.locator(".game")).toHaveCount(0); // 밀었을 뿐 놀이가 열리지는 않아요
   });
   test("창은 밀지 않아도 한 화면에 다 들어와요", async ({ page }, info) => {

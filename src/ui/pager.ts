@@ -1,5 +1,5 @@
 /**
- * 🖥️ 옆으로 넘기는 큰 그림 책장(가로 화면): 내용은 하나도 빼지 않고, 한 화면에는 큰 그림 몇 개만 보여요.
+ * 🖥️ 넘기는 큰 그림 책장(가로 화면 · 상점과 놀이방은 위아래로, 나머지는 옆으로): 내용은 하나도 빼지 않고, 한 화면에는 큰 그림 몇 개만 보여요.
  * 상점 · 스티커북 · 놀이방 · 놀이 상자 · 카드 목록을 같은 모양으로 묶고 ◀ ▶ 큰 단추를 달아요(손가락으로 밀어도 돼요).
  */
 import { isWide } from "../wide";
@@ -25,8 +25,11 @@ export function pagers() {
   if (!isWide()) return;
   const shop = document.querySelector(".v-shop");
   if (shop && !shop.querySelector(".pgw")) {
-    const on = shop.querySelector<HTMLElement>(".cats .on"), c = shop.querySelector<HTMLElement>(".cats"); if (c && on) { const a = on.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += a.left - b.left - (b.width - a.width) / 2; }
-    shelf(shop, all(shop, ":scope > .subcat, :scope > .lockh, :scope > .g3, :scope > .card:not(.shopstage)"), "shop" + (on?.textContent ?? ""));
+    // 종류 단추도 물건도 위아래로 넘겨요(사용자 요청). 고른 종류가 늘 보이게 가운데로
+    const on = shop.querySelector<HTMLElement>(".cats .on"), c = shop.querySelector<HTMLElement>(".cats");
+    if (c && !c.classList.contains("dragx")) dragX(c, (_, v) => { if (Math.abs(v) > 0.2) c.scrollBy({ top: v * 420, behavior: "smooth" }); }, undefined, true);
+    shelf(shop, all(shop, ":scope > .subcat, :scope > .lockh, :scope > .g3, :scope > .card:not(.shopstage)"), "shop" + (on?.textContent ?? ""), null, true);
+    if (c && on) { const a = on.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollTop += a.top - b.top - (b.height - a.height) / 2; }
   }
   const book = document.querySelector(".v-book");
   if (book && !book.querySelector(".pgw")) shelf(book, [...all(book, ".card.book > :not(h2)"), ...all(book, ":scope > .card:not(.book)")], "book");
