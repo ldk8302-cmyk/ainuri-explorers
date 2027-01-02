@@ -45,3 +45,27 @@ for (const [name, width, height] of [["16:10", 1280, 800], ["4:3", 1024, 768]] a
     expect(errs).toEqual([]);
   });
 });
+
+/** 📱 여러 화면: 휴대폰(세로는 돌려 보여 줘요) · 주소창이 뜬 폰 · 작은 폰 · 펼친 폴더블 · 넓은 화면 */
+test.describe("여러 화면", () => {
+  test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  test("어떤 크기에서도 틀이 화면을 꼭 채우고 홈이 잘리지 않아요", async ({ page }, info) => {
+    test.skip(info.project.name !== "w360", "한 번만 봐요");
+    const f = await enter(page); await expect(f.locator(".whome")).toBeVisible();
+    const IN = ".wgo, .wroom, .wq, .wplay, .wname, .whome .chips span, .btabs button, .whome svg.av";
+    const fits = async (n: string, w: number, h: number) => {
+      await expect.poll(() => page.evaluate(() => { const r = document.querySelector("iframe")!.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round).map((x) => x + 0); }).then((r) => r.every((x, i) => Math.abs(x - [0, 0, w, h][i]) <= 2)), { message: n, timeout: 4000 }).toBe(true);
+      expect(await out(f, IN), n).toEqual([]); expect(await f.evaluate(() => document.documentElement.scrollHeight - innerHeight), n).toBeLessThanOrEqual(2);
+    };
+    const S = [[844, 390], [740, 290], [640, 320], [568, 320], [932, 330], [390, 844], [360, 620], [320, 568], [884, 768], [768, 884], [1024, 1366], [1920, 1080], [1400, 600]];
+    for (const [w, h] of S) { await page.setViewportSize({ width: w, height: h }); await fits(`${w}×${h}`, w, h); }
+    // 알림 줄이 떠도(인터넷 안내 등) 아래가 밀려 잘리지 않아요
+    await page.setViewportSize({ width: 740, height: 340 });
+    await f.evaluate(() => { const n = document.createElement("div"); n.className = "note warn"; n.textContent = "인터넷을 확인해 주세요."; document.querySelector("#app > .title")!.after(n); });
+    await fits("알림 줄", 740, 340);
+    // 글자판이 올라왔다 내려가도 원래대로 돌아와요
+    await f.evaluate(() => { document.querySelector("#app > .note")!.remove(); const i = document.createElement("input"); i.id = "tt"; document.querySelector("#app")!.append(i); i.focus(); });
+    await page.setViewportSize({ width: 740, height: 160 }); await page.waitForTimeout(900); await f.evaluate(() => document.getElementById("tt")!.remove());
+    await page.setViewportSize({ width: 740, height: 340 }); await fits("글자판 내린 뒤", 740, 340);
+  });
+});

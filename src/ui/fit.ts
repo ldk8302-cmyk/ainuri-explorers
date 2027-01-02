@@ -74,11 +74,17 @@ function fitLesson() {
   b.style.display = "none"; const w = f.clientWidth, h = f.clientHeight; b.style.display = "";
   if (w > 50 && h > 50) grow(b, w, h, 1.8);
 }
+/** 위에 알림 줄(인터넷 안내 · 관리자 줄 등)이 뜨면 그만큼 본문 높이를 줄여 아래가 잘리지 않게 해요 */
+function fitNotes() {
+  let h = 0;
+  document.querySelectorAll<HTMLElement>("#app > .note, #app > .clsname").forEach((e) => { const s = getComputedStyle(e); if (e.offsetHeight && s.position !== "fixed" && s.position !== "absolute") h += e.offsetHeight + Math.max(0, parseFloat(s.marginTop)) + Math.max(0, parseFloat(s.marginBottom)); });
+  const v = h ? Math.ceil(h) + "px" : ""; if (document.documentElement.style.getPropertyValue("--nt") !== v) document.documentElement.style.setProperty("--nt", v);
+}
 let busy = false;
 export function fitNow() {
   if (busy) return;
   busy = true;
-  try { pagers(); fitPlay(); fitLesson(); } catch (e) { console.warn("fit", e); }
+  try { fitNotes(); pagers(); fitPlay(); fitLesson(); } catch (e) { console.warn("fit", e); }
   mo?.takeRecords(); busy = false;
 }
 let mo: MutationObserver | null = null;
