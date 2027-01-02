@@ -260,6 +260,8 @@ function legDrop(oi: string | undefined, wf?: [number, number, number, number]) 
 const CAPE_FIT: Record<string, [number, number, number]> = { k_red: [64.5, 68, 0.98], k_blue: [63.5, 75, 0.84], k_purple: [63.5, 80, 0.76] };
 /** 👜 손가방: 상점 그림 그대로 왼손에 들어요 [가운데 x, 손잡이 위 y, 너비] */
 const BAG_FIT: [number, number, number] = [27, 96, 25];
+/** 망토를 둘렀을 때: 망토 자락 아래로 가방이 나와요(망토보다 먼저 그려요) */
+const BAG_CAPE: [number, number, number] = [22.5, 97.5, 24];
 /** 손을 허리께에 모은 긴 드레스는 가방도 그 손에 */
 const BAG_AT: Record<string, [number, number, number]> = { o_gown: [33, 85.5, 25], o_ice: [33, 85.5, 25], o_star: [33, 85.5, 25] };
 /** 🐾🧸 동물 친구(왼쪽) · 인형(오른쪽): 그림의 여백을 빼고 진짜 그림이 [너비, 높이] 칸에 꽉 차게, 같은 바닥에 좌우 대칭으로 세워요 */
@@ -414,7 +416,7 @@ export function av(c: Look, o: AvOpt = {}): string {
     : "";
 
   const bagU = c.bg && c.bg !== "backpack" ? bagUrl(c.bg) : "";
-  const bf = (worn && BAG_AT[c.oi!]) || BAG_FIT;
+  const bf = c.cp ? BAG_CAPE : (worn && BAG_AT[c.oi!]) || BAG_FIT; // 망토를 두르면 손이 망토 속에 있어요 → 손잡이를 망토 자락 밑으로
   const bagPic = bagU ? `<image href="${bagU}" x="${bf[0] - bf[2] / 2}" y="${bf[1]}" width="${bf[2]}" height="${bf[2]}" preserveAspectRatio="xMidYMin meet"/>` : "";
 
   // ── 날개·망토 ──
@@ -488,7 +490,7 @@ const palX = o.pal ? 9 : 17, floor = 119.5 + ld;
     (bh ? `<g ${HEAD}><g fill="${hc}">${bh}</g><g fill="url(#${u}h)">${bh.replace(/fill="[^"]*"/g, "")}</g></g>` : "") +
     bagBack + (suit ? "" : ld ? legs.replace(/height="14"/g, `height="${14 + ld}"`) : legs) + `<g transform="translate(0 ${ld})">` + (suit ? (c.oi === "o_astro" ? "" : paintedShoes(c, true)) : paintedShoes(c)) + "</g>" +
     `<g ${bt}>${pantsOut || pants}${body}${ou ? "" : bagStrap}${arms}${c.dc && !ou ? I(c.dc, 38, 78, 0.6) : ""}${ou || bagU ? "" : handbag}</g>` +
-    `<g transform="translate(0 ${ld})">` + (suit && c.oi === "o_astro" ? "" : shoes(c)) + "</g>" + hood + neck + paintedOt + (kw ? cape : "") + (ou && !bagU ? `<g ${bt}>${bagStrap}${handbag}</g>` : "") + pal + doll + bagPic + `<g ${HEAD}>` + head + f +
+    `<g transform="translate(0 ${ld})">` + (suit && c.oi === "o_astro" ? "" : shoes(c)) + "</g>" + hood + neck + paintedOt + (kw ? bagPic + cape : "") + (ou && !bagU ? `<g ${bt}>${bagStrap}${handbag}</g>` : "") + pal + doll + (kw ? "" : bagPic) + `<g ${HEAD}>` + head + f +
     `<g fill="${hc}">${frontHair(c, pressed)}</g>${strands}${shine}${hat}${pin}${crown}</g>${capeClasp}` +
     `</g></svg>`
   );

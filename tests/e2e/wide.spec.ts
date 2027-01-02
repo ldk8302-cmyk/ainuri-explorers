@@ -136,3 +136,19 @@ test.describe("홈 배경", () => {
     expect(low).toBeLessThan(0.27); // 눈은 머리 아래쪽(키의 3분의 1)에 있어요
   });
 });
+
+test.describe("상점 벗기", () => {
+  test.use({ viewport: { width: 412, height: 840 }, isMobile: true, hasTouch: true });
+  test("망토와 가방을 벗으면 상점 캐릭터에서도 바로 사라지고, 가방은 망토 밑으로 들어요", async ({ page }, info) => {
+    test.skip(info.project.name !== "w360", "한 번만 봐요");
+    const f = await enter(page); await f.evaluate(() => { const k = (window as any).__kk, p = k.st.P[k.st.me]; p.own.push("k_red", "b_bag", "a_glass"); p.eq = { cp: "k_red", bg: "b_bag" }; k.render(); });
+    await act(f, "tab", "shop"); await act(f, "cat", String(await f.evaluate(() => [...document.querySelectorAll<HTMLElement>(".cats button")].find((e) => e.textContent!.includes("신발"))!.dataset.arg)));
+    const on = () => f.evaluate(() => [...document.querySelectorAll(".shopstage svg.av image")].map((e) => e.getAttribute("href")!).filter((h) => /k_red|b_bag/.test(h)).map((h) => (h.includes("k_red") ? "망토" : "가방")));
+    expect(await on()).toEqual(["가방", "망토"]); // 가방을 먼저 그려요 = 망토 밑
+    for (const [id, left] of [["k_red", ["가방"]], ["b_bag", []]] as [string, string[]][]) {
+      const t = f.locator(`.item[data-arg="${id}"]`).first(); await t.scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await t.tap();
+      await f.locator(".shopstage [data-act=wear]").tap(); await expect.poll(on).toEqual(left);
+      expect(await f.evaluate((id) => Object.values((window as any).__kk.st.P[(window as any).__kk.st.me].eq).includes(id), id)).toBe(false);
+    }
+  });
+});

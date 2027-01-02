@@ -724,7 +724,8 @@ function buy(id: string) {
 function wear(id: string) {
   const p = get(st.me!), it = IT[id];
   if (!it || !owns(p, id)) return;
-  if (p.eq[it.slot] === id) delete p.eq[it.slot]; else { equip(p.eq, it); flag.wear(); sfx("sparkle"); }
+  if (p.eq[it.slot] === id) { delete p.eq[it.slot]; ui.pv = null; ui.tr = ui.tr.filter((x) => x !== id); sfx("tap"); } // 벗은 것을 미리보기로 다시 입혀 보여 주지 않아요
+  else { equip(p.eq, it); flag.wear(); sfx("sparkle"); }
   p.ts = Date.now(); saveMe(); render();
 }
 

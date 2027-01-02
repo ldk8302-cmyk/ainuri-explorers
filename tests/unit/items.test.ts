@@ -60,7 +60,10 @@ describe("아이템", () => {
   test("🧣 망토는 옷 위 · 머리 밑에 두르고, 손가방은 상점 그림을 손에 들어요", () => {
     const p = blank("망토"); p.own = ["o_tee", "k_red", "b_bag"]; p.eq = { ot: "o_tee", cp: "k_red", bg: "b_bag" };
     const h = av(lookOf(p)), at = (x: string) => { const i = h.indexOf(x); expect(i, x).toBeGreaterThan(0); return i; };
-    expect(at("wear/k_red")).toBeGreaterThan(at("wr-o_tee")); expect(at("it-shop-b_bag")).toBeGreaterThan(at("wear/k_red")); expect(at('class="eyes"')).toBeGreaterThan(at("wear/k_red"));
+    expect(at("wear/k_red")).toBeGreaterThan(at("wr-o_tee")); expect(at('class="eyes"')).toBeGreaterThan(at("wear/k_red"));
+    // 가방: 망토를 두르면 손이 망토 속에 있으니 옷 위 · 망토 밑(망토 위에 붕 떠 보이지 않게 — 사용자 요청), 망토가 없으면 옷 위에 들어요
+    expect(at("it-shop-b_bag")).toBeGreaterThan(at("wr-o_tee")); expect(at("it-shop-b_bag")).toBeLessThan(at("wear/k_red")); expect(h.split("it-shop-b_bag").length).toBe(2);
+    delete (p.eq as Record<string, string>).cp; const g = av(lookOf(p)); expect(g.indexOf("it-shop-b_bag")).toBeGreaterThan(g.indexOf("wr-o_tee")); expect(g.split("it-shop-b_bag").length).toBe(2);
   });
   test("👓 안경은 모자 · 핀과 함께 써 봐요(써 보기에서도 앞에 쓴 것이 남아요)", () => {
     for (const h of ITEMS.filter((x) => x.slot === "ht" || x.slot === "pn")) for (const g of ITEMS.filter((x) => x.slot === "ac")) {
