@@ -214,6 +214,7 @@ export async function noHorizontalOverflow(p: Page) {
 export async function openTeacher(p: Page, pin = "1234") {
   const tab = p.locator("[data-act=tab][data-arg=admin]");
   if (await tab.count()) { await tab.click(); await expect(p.locator(".v-admin")).toBeVisible(); return; }
+  await p.waitForFunction(() => !!(window as any).__kk?.art); // 앱이 다 불러와진 뒤에 눌러요
   for (let i = 0; i < 5; i++) await p.locator("header.title").click();
   await expect(p.locator("#tpin")).toBeVisible();
   await p.locator("#tpin").fill(pin);

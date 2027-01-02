@@ -15,10 +15,10 @@ const fakeSpeech = () => {
 };
 
 test.describe("11단계: 회전 · 열린 섬 · 도전 섬 · 진짜 힌트 · 보기 읽기 · 찍기 경고 · 리포트 · 소식", () => {
-  test("앱은 기기의 화면 회전 설정을 따라요(매니페스트에 강제 회전 없음)", async ({ page: p }) => {
+  test("설치한 앱은 늘 가로로 열려요(가로 큰 화면 기준)", async ({ page: p }) => {
     const r = await p.request.get(LOCAL + "manifest.webmanifest");
     const m = await r.json();
-    expect(m.orientation).toBeUndefined();
+    expect(m.orientation).toBe("landscape");
   });
 
   test("업데이트 소식은 친구마다 한 번만 보여요", async ({ page: p }, ti) => {

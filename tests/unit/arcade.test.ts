@@ -2,12 +2,13 @@ import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { SPOTS } from "../../src/data/spots";
 import { ANIMAL_PAGES, COLOR_PAGES } from "../../src/data/colorPages";
-import { HIDES } from "../../src/data/hides";
+import { SPOTS_MORE } from "../../src/data/spotsMore";
+import { HIDEAWAY } from "../../src/data/hideaway";
 import { GAMES, ZONES } from "../../src/ui/gameList";
 import { GAME_COND } from "../../src/game/unlock";
 import { ARC, ARCS, BAND, arcStars } from "../../src/ui/arcade";
 import { HIT_SAMPLES, INST_SAMPLES } from "../../src/data/instSamples";
-import { hideApart, pickHides, pickSpots } from "../../src/ui/games";
+import { ALL_SPOTS, hideApart, nextScene, pickHides, pickSpots } from "../../src/ui/games";
 import { playPv } from "../../src/ui/playMenu";
 
 const inside = (...v: number[]) => v.every((n) => n >= 0 && n <= 100);
@@ -33,12 +34,30 @@ describe("🎪 새 놀이방", () => {
       for (let t = 0; t < 30; t++) expect(new Set(pickSpots(l)).size, k).toBe(5);
     }
   });
-  test("숨은 그림: 장면 16곳에 12개 넘게, 이름은 장면 안에서 서로 달라요", () => {
-    expect(Object.keys(HIDES)).toHaveLength(16);
-    for (const [k, l] of Object.entries(HIDES)) { expect(existsSync(`public/art/scenes/sc-hb-${k}.webp`)).toBe(true); expect(l.length).toBeGreaterThanOrEqual(12); expect(new Set(l.map((h) => h[0])).size).toBe(l.length); for (const [, ...v] of l) { expect(v.length % 3).toBe(0); expect(inside(...v)).toBe(true); } }
+  test("다른 그림 더하기: 새 장면 43곳도 6군데 넘게 있고, 바꾼 자리끼리 겹치지 않아요", () => {
+    expect(Object.keys(SPOTS_MORE)).toHaveLength(43); expect(Object.keys(ALL_SPOTS)).toHaveLength(55);
+    for (const [k, l] of Object.entries(SPOTS_MORE)) {
+      expect(HIDEAWAY[k], k).toBeTruthy(); expect(existsSync(`public/${HIDEAWAY[k][1]}`), k).toBe(true); expect(existsSync(`public/art/spot/sp-${k}.webp`), k).toBe(true); expect(l.length, k).toBeGreaterThanOrEqual(6);
+      for (const [n, x, y, a, b] of l) { expect(n).toMatch(/[가-힣]/); expect(inside(x, y)).toBe(true); expect(Math.max(a, b), `${k} ${n}`).toBeLessThanOrEqual(26); }
+      for (let t = 0; t < 30; t++) expect(new Set(pickSpots(l)).size, k).toBe(5);
+    }
   });
-  test("숨은 그림: 한 판에 뽑힌 8개는 누르는 자리가 서로를 덮지 않아요", () => {
-    for (const [k, l] of Object.entries(HIDES)) for (let t = 0; t < 40; t++) { const o = pickHides(l); expect(o, k).toHaveLength(8); o.forEach((a, i) => o.slice(i + 1).forEach((b) => expect(hideApart(a, b), `${k} ${a[0]} ${b[0]}`).toBe(true))); }
+  test("숨은 그림: 장면 61곳에 19개 넘게, 이름은 장면 안에서 서로 다르고 그림이 모두 있어요", () => {
+    expect(Object.keys(HIDEAWAY)).toHaveLength(61);
+    for (const [k, [nm, src, cls, l]] of Object.entries(HIDEAWAY)) {
+      expect(nm).toMatch(/[가-힣]/); expect(existsSync(`public/${src}`), k).toBe(true); expect(existsSync(`public/art/hide/hd-${k}.webp`), k).toBe(true); expect(l.length, k).toBeGreaterThanOrEqual(19); expect(new Set(l.map((h) => h[0])).size, k).toBe(l.length);
+      for (const [, c, x, y] of l) { expect(existsSync(`public/art/emoji/${c}.webp`), c).toBe(true); expect(inside(x, y)).toBe(true); }
+      if (/tales\/(pu|pu2|pu3|jungle|dino|ocean|santa|ballet)\//.test(src)) expect(cls, `${k}: 반 전용 책 그림`).toBe(1);
+    }
+  });
+  test("숨은 그림: 숨긴 자리끼리 서로를 덮지 않고, 한 판에 8개씩 나와요", () => {
+    for (const [k, [, , , l]] of Object.entries(HIDEAWAY)) { expect(pickHides(l), k).toHaveLength(8); l.forEach((a, i) => l.slice(i + 1).forEach((b) => expect(hideApart(a, b), `${k} ${a[0]} ${b[0]}`).toBe(true))); }
+  });
+  test("같은 그림이 되풀이되지 않아요: 모든 그림을 볼 때까지 새 그림만 나와요", () => {
+    const box: Record<string, string> = {}; const old = (globalThis as any).localStorage;
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => box[k] ?? null, setItem: (k: string, v: string) => { box[k] = v; } } });
+    const L = Object.keys(ALL_SPOTS), a = L.map(() => nextScene("t", L)); expect(new Set(a).size).toBe(L.length); const b = nextScene("t", L); expect(a.slice(-3)).not.toContain(b);
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: old });
   });
   test("색칠 밑그림 16장과 강아지 동작 5장이 모두 있어요", () => {
     expect(COLOR_PAGES).toHaveLength(16); expect(new Set(COLOR_PAGES.map((c) => c[1])).size).toBe(16);
