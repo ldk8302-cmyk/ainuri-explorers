@@ -176,7 +176,7 @@ function mount(html: string) {
 /** 지금 들어가 있는 방("" = 방 고르기) */
 let room = "";
 /** 방마다 맞아 주는 친구들(가로 화면) */
-const ROOM_FR: Record<string, Friend[]> = { pu: [FR.puHeart], blue: [FR.big2, FR.little], world: [FR.puBallet, FR.big], korea: [FR.apple, FR.little] };
+const ROOM_FR: Record<string, Friend[]> = { pu: [FR.puRead], blue: [FR.bigRead, FR.littleSit], world: [FR.appleRead, FR.bigGood], korea: [FR.littleWow, FR.tigerWow] };
 export function openShelf(ctx: StoryCtx, r = "") {
   bookVoice(true); // 그림책은 그림책 목소리로
   C = ctx; B = null; stopHl(); loadTm(); preloadVoice();

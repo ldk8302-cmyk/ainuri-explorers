@@ -212,9 +212,9 @@ export async function noHorizontalOverflow(p: Page) {
 
 /** 선생님 화면 열기: 이미 열린 기기면 탭, 아니면 제목 5번 → 비밀번호(이 기기 모드: 처음엔 정하기) */
 export async function openTeacher(p: Page, pin = "1234") {
+  await p.waitForFunction(() => !!(window as any).__kk?.art); // 앱이 다 불러와진 뒤에 봐요
   const tab = p.locator("[data-act=tab][data-arg=admin]");
   if (await tab.count()) { await tab.click(); await expect(p.locator(".v-admin")).toBeVisible(); return; }
-  await p.waitForFunction(() => !!(window as any).__kk?.art); // 앱이 다 불러와진 뒤에 눌러요
   for (let i = 0; i < 5; i++) await p.locator("header.title").click();
   await expect(p.locator("#tpin")).toBeVisible();
   await p.locator("#tpin").fill(pin);

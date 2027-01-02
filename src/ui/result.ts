@@ -33,7 +33,7 @@ function stage(r: Result) {
   // 이야기 지역은 이야기 마지막 배경, 퀴즈 지역은 그 섬, 학습방은 별 섬 하늘
   const bg = q ? `quest/${q[0]}` : !r.prac && ri >= 0 ? `islands/is-${REG[ri].ch + 1}` : "start/st-tall", pal = q ? `quest/${q[1]}` : "start/st-puppy";
   return `<div class="qbg" style="background-image:url(${B}${bg}.webp)"></div>
-    <div class="rcast ${joy ? "" : "calm"} ${isWide() && joy ? "four" : ""}" aria-hidden="true"><span class="m-hop"><img src="${B}quest/farm/nuri${joy ? "-joy" : ""}.webp" alt=""></span><span class="m-hop2"><img src="${B}${pal}.webp" alt=""></span>${isWide() && joy ? `<span class="rfr">${friendImg(FR.big2, 250, "b")}${friendImg(FR.little, 250, "l")}</span><span class="rfr r">${friendImg(FR.puHeart, 250)}${friendImg(FR.apple, 250)}</span>` : ""}</div>`;
+    <div class="rcast ${joy ? "" : "calm"} ${isWide() && joy ? "four" : ""}" aria-hidden="true"><span class="m-hop"><img src="${B}quest/farm/nuri${joy ? "-joy" : ""}.webp" alt=""></span><span class="m-hop2"><img src="${B}${pal}.webp" alt=""></span>${isWide() && joy ? `<span class="rfr">${friendImg(FR.bigJump, 236, "b")}${friendImg(FR.littleYay, 236, "l")}</span><span class="rfr r">${friendImg(FR.puJump, 236)}${friendImg(FR.appleJump, 236)}</span>` : ""}</div>`;
 }
 /** 별 아래 한 줄: 지금 가장 알려 줘야 할 것 하나만 */
 function note(r: Result, p: Player) {

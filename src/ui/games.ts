@@ -5,6 +5,8 @@
  * 놀이마다 탐험 지도를 일정 단계 깨야 열려요(game/unlock.ts) · 고르기 화면은 playMenu.ts
  */
 import { cheer } from "../data/cheer";
+import { FR, friendImg } from "../data/friends";
+import { isWide } from "../wide";
 import { esc, rp, sh, R } from "../core/util";
 import { st, get, saveLocal, isBlueClass } from "../store";
 import { saveMe } from "../api";
@@ -133,6 +135,7 @@ function win(extra = "") {
   const s = sid ? STK_BY[sid] : null, tn = tr >= 1 ? TIER_NAME[tr] + " " : "";
   said(() => {
     app().innerHTML = emojify(`${confetti(40)}<div class="result gwin">
+      ${isWide() ? `<span class="gwfr l" aria-hidden="true">${friendImg(FR.bigJump, 222)}${friendImg(FR.littleYay, 222)}</span><span class="gwfr r" aria-hidden="true">${friendImg(FR.puJump, 222)}${friendImg(FR.appleJump, 222)}</span>` : ""}
       <div class="cong">🎉 놀이 완성! 🎉</div>
       ${extra ? `<p class="msg">${extra}</p>` : ""}
       ${s ? `<div class="stkwin"><span class="stkbig t${tr}">${stkPic(s[0])}</span><b>${tr >= 1 ? `<span class="tierchip t${tr}">${TIER_NAME[tr]}</span> ` : ""}${esc(s[2])} 스티커를 받았어요!</b></div>` : ""}

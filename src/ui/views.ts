@@ -240,11 +240,11 @@ function wideHome(p: Player, a: number[], nx: number, all: boolean, boss: boolea
         <button class="wq dq" data-act="hp" data-arg="day" aria-label="오늘 할 일"><span>🍭</span><b>오늘</b>${left ? `<i class="tbadge">${left}</i>` : ""}</button>
       </div>
     </section>
-    <button class="wgo gcta ${boss ? "boss" : ""}" data-act="tab" data-arg="map"><img class="wbg" src="art/islands/is-${ch + 1}.webp?v=3" alt="" draggable="false"><img class="wnuri" src="art/start/st-nuri.webp" alt="" draggable="false"><span class="wfour" aria-hidden="true">${friendImg(FR.big, 168)}${friendImg(FR.little, 168)}${friendImg(FR.puWave, 168)}${friendImg(FR.apple, 168)}</span>
+    <button class="wgo gcta ${boss ? "boss" : ""}" data-act="tab" data-arg="map"><img class="wbg" src="art/friends/home-wide.webp" alt="" draggable="false">
       <span class="wgt"><small>${R0 ? R0.name : "다 깼어요!"} <em>${stars}</em></small><b>${boss ? "보스 도전!" : "모험 출발!"}</b></span><span class="wplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="54" height="54"><path d="M7 4.6v14.8c0 1 1.1 1.6 2 1.1l12-7.4c.8-.5.8-1.7 0-2.2L9 3.500c-.9-.5-2 .1-2 1.100z" fill="#fff"/></svg></span></button>
-    ${room("w1", 'data-act="tab" data-arg="learn"', "scenes/sc-g_class", "chars/ch-chaebin", "✏️", "학습방")}
-    ${room("w2", 'data-act="games"', "scenes/sc-hb-toyroom", "chars/ch-pu-dancer", "🎮", "놀이방", boxOn ? (ng ? '<span class="nb">NEW!</span>' : "") : '<span class="wlk">🔒</span>', !boxOn)}
-    ${room("w3", 'data-act="stories"', "scenes/sc-hb-library", "chars/ch-p-apple", "📖", "책방")}
+    ${room("w1", 'data-act="tab" data-arg="learn"', "friends/rm-learn", "", "✏️", "학습방")}
+    ${room("w2", 'data-act="games"', "friends/rm-play", "", "🎮", "놀이방", boxOn ? (ng ? '<span class="nb">NEW!</span>' : "") : '<span class="wlk">🔒</span>', !boxOn)}
+    ${room("w3", 'data-act="stories"', "friends/rm-book", "", "📖", "책방")}
   </div>${ui.hp ? `<div class="modal wpanel" role="dialog"><div class="mbox wpbox ${ui.hp}"><button class="wpx" data-act="hp" data-arg="" aria-label="닫기">✕</button>${ui.hp === "nuri" ? nuriCard(p) : `${todayCard(p)}<div class="card tmiss"><h2>📝 선생님 미션</h2>${mission}</div>`}</div></div>` : ""}`;
 }
 

@@ -54,7 +54,7 @@ const img = (cls: string, src: string, alt: string) => `<img class="${cls}" src=
 /** 무대: 과목 친구가 가르쳐 주고(연습할 때는 Pu언니), 랑이는 옆에서 같이 배워요 */
 function stage(face: string, talk: string, big = false) {
   const p = PAL[G!.s], pal = img("lzpal", p.face[face] || p.face.hi, p.name), at = `style="background-image:url(${p.bg})"`, bub = `<div class="lzsay" id="lzsay" ${big ? "" : 'data-g="skip:0"'} aria-live="polite">${talk}</div>`;
-  if (big) return `<div class="lzst big" ${at}>${bub}<div class="lzteam">${pal}${img("lzpu", face === "joy" ? PU.heart : PU.wave, "Pu언니")}${isWide() ? img("lzko", face === "joy" ? FR.little.src : FR.apple.src, "") + img("lzko two", FR.big.src, "") : img("lzko", face === "joy" ? RANG.joy : RANG.sit, "랑이")}</div></div>`;
+  if (big) return `<div class="lzst big" ${at}>${bub}<div class="lzteam">${pal}${img("lzpu", !isWide() ? (face === "joy" ? PU.heart : PU.wave) : face === "joy" ? FR.puJump.src : FR.puClap.src, "Pu언니")}${isWide() ? img("lzko", face === "joy" ? FR.littleYay.src : FR.appleHi.src, "") + img("lzko two", face === "joy" ? FR.bigJump.src : FR.bigHi.src, "") : img("lzko", face === "joy" ? RANG.joy : RANG.sit, "랑이")}</div></div>`;
   if (page().k === "skit") return `<div class="lzst skit">${bub}</div>`;
   return `<div class="lzst" ${at}>${G!.S ? img("lzpal pu", PU[G!.s], "Pu언니") : pal}${bub}${img("lzko", RANG.sit, "랑이")}</div>`;
 }

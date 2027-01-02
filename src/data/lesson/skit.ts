@@ -41,7 +41,11 @@ const S: Record<string, [L[], string]> = {
 };
 /** 같은 바닥에 나란히 선 두 친구. Pu언니 그림은 앉은 모습 · 선 모습의 크기가 달라서 키를 맞춰요 */
 const TALL = ["cook", "rain", "wave", "ballet", "birthday", "sleepy"];
-export const duo = (pu: string, ko: RangPose, say: "p" | "k" | "") => `<div class="lzskit"><button data-g="t:0" class="${say === "p" ? "say" : ""}${TALL.includes(pu) ? " tall" : ""}" aria-label="Pu언니"><img src="art/chars/ch-pu-${pu}.webp" alt="" draggable="false"></button><button data-g="t:1" class="ko ${say === "k" ? "say" : ""}${ko === "nap" ? " lie" : ""}" aria-label="랑이"><img src="${rang(ko)}" alt="" draggable="false"></button></div>`;
+/** 서로 마주 보고 이야기해요: 말하는 친구는 말하는 그림, 듣는 친구는 듣는 그림(요리 · 발레처럼 옷이 있는 장면과 자는 그림은 그대로) */
+const PLAIN = ["basic", "wave", "heart", "laugh", "surprise"];
+const puArt = (k: string, say: string) => (!PLAIN.includes(k) ? `art/chars/ch-pu-${k}.webp` : `art/friends/fr-pu-${k === "surprise" ? "wow" : say === "p" ? "talk" : "listen"}.webp`);
+const koArt = (k: RangPose, say: string) => (k === "nap" ? rang(k) : `art/friends/fr-tiger-${say !== "k" ? "listen" : k === "dance" ? "wow" : "talk"}.webp`);
+export const duo = (pu: string, ko: RangPose, say: "p" | "k" | "") => `<div class="lzskit${PLAIN.includes(pu) ? " fr2" : ""}"><button data-g="t:0" class="${say === "p" ? "say" : ""}${TALL.includes(pu) && !PLAIN.includes(pu) ? " tall" : ""}" aria-label="Pu언니"><img src="${puArt(pu, say)}" alt="" draggable="false"></button><button data-g="t:1" class="ko ${say === "k" ? "say" : ""}${ko === "nap" ? " lie" : ""}" aria-label="랑이"><img src="${koArt(ko, say)}" alt="" draggable="false"></button></div>`;
 /** 이야기가 풀리는 마무리: 랑이 → Pu언니 */
 export const finale = (id: string): L[] => { const e = ending(id); return [["k", "laugh", "dance", e[0]], ["p", "heart", "hi", e[1]]]; };
 const TAP = ["준비됐나요? 언니랑 함께 배워 봐요!", "어흥! 랑이도 준비됐어요!"] as const;

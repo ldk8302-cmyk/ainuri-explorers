@@ -6,7 +6,6 @@ import { LV_INFO } from "../quiz/levels";
 import { isTopic, nowStone, stones, wayLv, type Stone } from "../game/way";
 import { get, st } from "../store";
 import { ico } from "../art/icons";
-import { FR, friendImg, type Friend } from "../data/friends";
 import { REG_SCENE } from "../data/placeArt";
 
 const B = import.meta.env.BASE_URL + "art/";
@@ -21,14 +20,14 @@ const nameOf = (i: number, s: Stone): [string, string] => {
 export const placeLine = (i: number) => { const L = stones(get(st.me!), i), n = nowStone(L); return WAY_SAY[n < 0 ? "end" : L[n].k]; };
 
 /** 큰 네 걸음: 배우기 · 문제 · 이야기 · 보물(돌 여러 개를 묶어요) */
-const STEP: [string, Stone["k"][], string, Friend][] = [["배우기", ["learn"], "quest/library/book-red", FR.puWave], ["문제", ["quiz", "mix"], "quest/school/sc-pencil", FR.big], ["이야기", ["story"], "quest/library/book-pop", FR.apple], ["보물", ["box"], "quest/robot/rb-gift", FR.little]];
+const STEP: [string, Stone["k"][], string][] = [["배우기", ["learn"], "learn"], ["문제", ["quiz", "mix"], "quiz"], ["이야기", ["story"], "story"], ["보물", ["box"], "box"]];
 export function placeView(i: number): string {
   const p = get(st.me!), g = REG[i], L = stones(p, i), now = nowStone(L), [bg, pal] = REG_SCENE[i];
   // 걸음마다 지금 할 것 하나만: 누르면 바로 시작해요. 다 한 걸음은 처음부터 다시
-  const cards = STEP.map(([t, ks, pic, who], n) => {
+  const cards = STEP.map(([t, ks, pic], n) => {
     const at = L.map((s, k) => ({ s, k })).filter(({ s }) => ks.includes(s.k)); if (!at.length) return "";
     const nx = at.find(({ s }) => !s.done) ?? at[0], cur = now >= 0 && at.some(({ k }) => k === now), done = at.every(({ s }) => s.done);
-    return `<button class="pstep p${n} ${done ? "done" : ""} ${cur ? "cur" : ""} ${nx.s.open ? "" : "lock"}" data-act="wayGo" data-arg="${i}:${nx.k}" aria-label="${t} ${nameOf(i, nx.s)[1]}"><span class="ppic">${friendImg(who, 206)}<img class="pob" src="${B}${pic}.webp" alt="" draggable="false"></span><b>${t}</b>
+    return `<button class="pstep p${n} ${done ? "done" : ""} ${cur ? "cur" : ""} ${nx.s.open ? "" : "lock"}" data-act="wayGo" data-arg="${i}:${nx.k}" aria-label="${t} ${nameOf(i, nx.s)[1]}"><span class="ppic"><img src="art/friends/st-${pic}.webp" alt="" draggable="false"></span><b>${t}</b>
       ${at.length > 1 ? `<span class="pdots">${at.map(({ s }) => `<i class="${s.done ? "d" : ""}"></i>`).join("")}</span>` : ""}${done ? `<em>⭐</em>` : nx.s.open ? "" : `<em>🔒</em>`}</button>`;
   }).join("");
   // 누리는 지금 할 걸음 바로 아래에서 두 팔을 들고 아이를 불러요. 장소 친구는 빈 쪽에 서요
